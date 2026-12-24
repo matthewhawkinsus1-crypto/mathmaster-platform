@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-665-CARD-STAYS-IN-VIEW, the student's card stays beside the name pressed in the Student Matrix (public pages lane, at `5604fbb0b`) | `631a6df4ea18243e62c793cb4e7974bbee9fc684b317a9dc66623390ae858aa3` | the firm base `0ebb7031917e`, tree `62ee00308b54` | `2cb88c15cbcf` (matches) | **TAKE WITH ONE CHANGE:** the patch's own hunk in `TexasStandardsDashboard.jsx` has no ledger record, so the ledger exits 1 for it (the lane's note says it adds none; it adds one). The fix is right, works in the real teacher page in both views, and adds 0 bytes to the first load. No full suite was run by anyone. Test names removed: 0 (ninety-third round) |
 | TEST-IN-CLASS-TILES for the base after set A, second cut (screens lane, at `1503e203a`) | `4c10f187a03b…` (first 12, as fetched) | row 459's second cut on `3641bbfb520f` | `7efdb5bcad52` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** for bytes and for the new rule in a Test. Only context lines of one test file moved. The edge is now held by a test in row 459's patch: my fault is red. Replaces `a2a111385e4a` |
 | ROW-459-morning-after-a-lesson for the base after set A, second cut | `df5d26a7192f…` | "Your school" on `3641bbfb520f` | `895ae0ef174a` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** as before. Both changes made, tests only: 21 lines in two test files, no program line. Walk 52 of 52; the order reversed in the new Home is red, 4. Replaces `cdea2a9edf04` |
 | LC-ROW-638-ONE-ROOM-COUNT, one count of the room in both views (Live Challenge lane, at `ec3472c6b`) | `f023c9be478a189d5c7be073a17cd67d1a644996654f42b8d8e33321d95bff7e` | `c8c7f3daa0b0` (a base that is no longer the landing one) | `26c87b8902e7` (matches) | **NOT YET, three things:** (1) it and ROW-459 change the same lines of `LiveClassMonitor.jsx` and `homeModel.js`, and it does not apply on row 459; whichever lands second needs a real join, and the two rules must be made to agree; (2) the first load grows, **student Home +194 bytes, teacher Home +248** (names normalised), which the lane did not state and the owner must say yes to by number; (3) one test, for "all periods together". The fix itself is right and I reproduced the fault. Test names removed: 0 (ninety-second round) |
@@ -6163,6 +6164,64 @@ four test files, none touched by a cut I hold. Each cut below applied unchanged,
 Only the three marked are trees a lane has stated to me for this base; the rest are what I got, for the
 integrator to compare at apply time. Ledger and lint were not run again here: no program file differs
 between the two bases. Verdicts are unchanged.
+
+## Ninety-third round, 24 December: polish row 665, the student's card in the Student Matrix
+
+Public pages lane at `5604fbb0b`. Sha256 `631a6df4ea18243e62c793cb4e7974bbee9fc684b317a9dc66623390ae858aa3`
+on the firm base (`0ebb7031917e`, tree `62ee00308b54`) gives `2cb88c15cbcf9d8d4502e2a555513b8839fa4a4c`, as
+stated. Lint 0. No switch: a layout fault on a screen in use today.
+
+### Read
+
+One program line: the card's `<aside>` in `TexasStandardsDashboard.jsx` gains `position: sticky`, `top: 12px`,
+`maxHeight: calc(100vh - 24px)`, `overflowY: auto` and a `data-selected-student-card` mark. Nothing scrolls
+the page. The rest is one platform test and a browser check with its own page.
+
+### The ledger: one change needed
+
+`node scripts/switch-ledger.mjs --base <the firm base> --head HEAD` exits 1 with one line:
+`NO BOX: src/TexasStandardsDashboard.jsx +458,4`. That hunk is this patch's. The lane's note says the ledger
+fails on the base alone and that its patch adds nothing; against `origin/main` the base alone shows one hunk
+with no record and the patch shows two. **The patch needs its record** in
+`docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, with the reason there is no switch.
+
+### In a browser
+
+- The lane's check on my server: 33 of 33, twice. With the base's program files: 29 pass, 4 fail (the card's
+  heading about 2,200 pixels above the screen after a low name is pressed, by mouse and by keyboard).
+- **The real teacher page**, which the lane's check does not open: TEKS & Mastery in the teacher harness,
+  classic view and new view, 1366 by 768, the last of 28 or 29 names pressed with Enter. The page did not
+  move; the card's top was at 12 pixels, its heading in view and not covered; the pressed row in view. No
+  ancestor of the card scrolls, so the card holds to the screen.
+- At 390 wide the card is under the table as before, as the lane says. Not fixed there.
+
+### Faults put back
+
+| Fault | Platform test | Browser check |
+| --- | --- | --- |
+| Not sticky | red | red |
+| No maximum height | red | green |
+| Does not scroll inside itself | red | green |
+| Maximum height the whole screen | red | green |
+| Top at 200 pixels | red | green |
+
+The platform test reads the source text for the four style values. Only "sticky" is held by behaviour: the
+check's page has no card taller than the screen.
+
+### Bytes and counts
+
+First load against the base, names normalised: sign-in 0, student Home 0, teacher Home 0 (the dashboard loads
+on demand). Budget within baseline. Platform tests: the patch's 5 of 5, and 125 of 125 in the 14 files that
+read the dashboard. Test names removed: 0; added 5.
+
+**TAKE WITH ONE CHANGE** (the ledger record). For the integrator: the browser check is not named in any
+workflow or in `package.json`, so nothing runs it but a person.
+
+**Polish notes, one line each:** on a phone the card is still under the table, screens below a name pressed
+high in a long class; a card taller than the screen has no browser check.
+
+**Not checked:** a card taller than the screen, in a browser; dark colours; the demo school; a full suite,
+which neither the lane nor I ran, by the integrator's rule.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
