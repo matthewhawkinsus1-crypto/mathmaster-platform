@@ -260,6 +260,30 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Raised:** the numbers along the axes shrink with the drawing, to about 10 px at 390 wide and 8 px at 320, and a larger text setting does not make them bigger. The piecewise graphs do the same. Worth settling for both tools before the courses are turned on.
 - **Not checked:** the join with today's main, a real phone, Safari, a screen reader.
 
+### Accessibility groups 2 and 3, cut again on #928 `6dd58cbca` (main `df50a21a8`)
+
+From `claude/lane-accessibility-fixes` at `339629474904`. Both files, all 17 single patches and every tree match the lane's.
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| `A11Y-GROUP-2-STUDENT-SCREENS` (`955894485553`, tree `6e1f6130b9e4`) | **TAKE**, with the owner's yes | Nothing. |
+| `A11Y-GROUP-3-PLAN-SUPPORTS` (`09f4b5986494`, tree `c66e076e03df`) | **TAKE**, with the owner's yes, N and R included | Nothing. |
+| M, larger text, alone (`9e4887f6378c`, tree `f711f7b75b9a`) | **TAKE**, with the owner's yes; the audit of M is finished | Nothing in the patch. M and N go out in one release: without N, a true record of larger text would later be shown as "Buttons were larger; the question was not". |
+
+- **What differs from the cut I took:** outside the ledger pages, every added and removed line of group 2 is the same. In group 3 only `WeeklyPathGoalPanel.jsx` differs, the join the lane named.
+- **What a teacher sees there:** with the three supports on for the student, and with none, the same page: main's sentence for a teacher and all three "Recommended" lines, at 1366 and 390. Only a signed-in student's page can hide or grow anything.
+- **N and R read:** nothing stored is changed. The three sentences on earlier records are the ones on Q184, and are added when a record is read. A new record says the text is larger only when the page really is. Audit six took these same bytes. I did not run the rules tests.
+- **Run by me on both groups:** the lane's browser cases, 57 of 57 in one run. The six larger text cases on M alone, 6 of 6. 6,681 pass, 0 fail, 2 skipped in the 669 test files that touch these screens. Ledger 0 on group 2, on M alone and on both; lint 0; the same 97 workflow jobs, one more step. Full suites are the lane's: 22,895 and 22,899 pass, 0 fail.
+- **My walk:** Home, Assignments, a question, Grades and My Math Path, light and dark, 1366 and 390, with all three supports: nothing scrolls sideways, no page errors, and the page goes back exactly when they are taken away. My Rewards was not walked.
+- **Faults of mine:** 4 of 5 red. The green one gives a wrapper on My Math Path its old extra size again; I saw no words there that take their size from it.
+- **Built files that differ from #928:** group 2, eleven files besides the manifest: the question engine, the App script and stylesheet, the STAAR section, step algebra, My Math Path and its player, the Live Challenge student screen, the tool shell stylesheet, the main stylesheet and the test cycles model. Group 3, eighteen besides the manifest, and one new, `largerText`: the student screens named above, the support report, the case review and the stylesheets.
+- It joins cleanly with #978 and `SECURE-ONE-SLIP-2`, `STEP-BOX-CURSOR` and Grab the Graph.
+
+**Raised, not caused by these patches:**
+
+1. **On a phone the bottom of a fraction in the task is covered.** At 390 and 360 wide, the 8 of "Write 6/8 in lowest terms" sits partly under the "Language tools" button. It is so on main today, for a student with no support too. It needs its own fix.
+2. **The new student view would grow text twice.** Its switch is off, so nobody sees it. Its stylesheets write their own larger sizes (14 becomes 17), and M grows the page by a fifth on top: 20.4 where 16.8 is meant. Those rules must go before that view is turned on.
+
 ### Grab the Graph, cut again on main `df50a21a8` (five patches, switch `GRAB_THE_GRAPH` off)
 
 From `claude/lane-build-grab-the-graph` at `bb3ca6b7e`: 01 `66e413fc7cf4`, 02 `10d44b485a0c`, 03 `75ce6a2a3659`, 04 `c47b180284d1`, 05 `0efda4d7e61a`. End tree `037d5bb1bd40`; all five trees are the lane's. **TAKE, all five, in order, switch off.**
