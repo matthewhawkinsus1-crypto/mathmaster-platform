@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 11:23 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 11:47 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `45f9341d7e24`** (tree `91a552ff0ea1`; #954; from `git ls-remote`). Not called green here until its own CI ends. #954 changes three code files this lane's patches also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `secureExamNavigationModel.js`), in other places.
@@ -11,7 +11,12 @@ applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answ
   - `HELD-RETRY-V9-ALONE` `10f97f5224e9`, `-ONLY-AFTER-THE-YES` `a7b6fbc736a7`; `HELD-RETRY-V9-AFTER-LATE-ANSWERS` `f8564dff6965`, `-ONLY-AFTER-THE-YES` `d1c99373d38e`; `JOIN-LATE-ANSWERS-AND-RETRY-V9-LEDGER-ROWS` `5417e5483c11` (all still held for the owner's words)
 - **The same sha256:** slices 1, 2 and 3, the on-hold test, Q215, `PATH-KEEPS-TYPED-ANSWER`. The bell words are withdrawn and are not cut again before the owner's answer.
 - **Trees:** slices 1 to 4 in order `9b6747c795ec`, `d662f199ac0d`, `1aa7492c9da4`, `603f0beddfea`; with the on-hold test `747a09dcd8f6`; own numbers `befc488932d3`; retry alone, filled in, `7f6f53a9ed9e`; Q215 `de9bff27293b`; Warm-Up `ebd7642bfac8`; Path `928d08d99e87`; **everything but the bell words `9ec688ebdae7`**. Ledger 0 against `main` for each; `switchLedger.test.mjs` and each patch's own platform tests exit 0 (106 of 106 on everything). The two retry forms not filled in stay red on the ledger by design, until the owner's yes.
-- **All that was waiting for `96734c77e0d3` had not started, and runs once here instead.**
+- **`PATH-KEEPS-TYPED-ANSWER` (`a916fb11e5f8`) alone: every run asked for is done and green.**
+  - On `df50a21a8c9c` (tree `21f776f5f37e`): full suite exit 0, 22,904 tests, 0 fail, 2 skipped; first load the same by content; the 21 CI browser commands that open My Math Path, 25 runs at CI's sizes, all exit 0, no alarm (rig `ea9fbd901`).
+  - On `45f9341d7e24` (tree `928d08d99e87`): ledger 0, `switchLedger.test.mjs` and its own tests exit 0; `rig/journeys/pathKeeps.mjs` on the emulators with the real app, rules and functions (this lane's own rig): **7 of 7 with the patch; on `main` the first two are red**, the answer gone after a refresh and after leaving and coming back, and the drive cannot go on from there.
+  - Its full suite alone has not run on `45f9341d7e24`; it is inside the suite of everything together, running now.
+- **On `45f9341d7e24`, everything but the bell words (`9ec688ebdae7`):** tests/tools 2,051 of 2,051 and the 21 other plain checks exit 0. The two teacher views again the same, words and styles (`603f0beddfea`).
+- **Still to run here, once:** the full suite of everything (running), emulator suites, browser commands, first load, each cut's own suite.
 
 **`main` was `96734c77e0d3`** (tree `445bad634391`; #928; from `git ls-remote`). Green by its own CI, run 51557320966 (read by the lead, 10:39 UTC). **Every patch applies with the same sha256** and none shares a file with #928. Ledger 0 against `main` for each and for all together; `switchLedger.test.mjs` exit 0 on each tree.
 - **Trees:** slices 1 to 4 in order `54b07987e59d`, `ac681ca464f5`, `509d9f1e4893`, `c618349e1c2c`; with the on-hold test `9ce848456c81`; own numbers `1ffce26bc2d7`; retry alone, filled in, `2e4d801dc5cd`; Q215 `07aa2bfd145b`; Warm-Up `81628d392eca`; bell (withdrawn) `9d0c8c68f6a1`; `PATH-KEEPS-TYPED-ANSWER` `899d18dc39f7`; whole stack `3e142006d26c`, with the Warm-Up and bell words `e03dada548f7`.

@@ -1,5 +1,6 @@
 // Finding 3: does a My Math Path answer survive refresh and leaving, and does the next student on the same Chromebook
 // see none of it? RIG_ORIGIN picks the build. Prints one line per check; exit 1 if any fails.
+// First: seed.mjs 'questions=real&p3StartMin=30', then journeys/seedPathOnly.mjs.
 import { device, tab, enter, signIn, home, nav, log, browser } from '../work.mjs';
 const A = '910013', B = '910014'; let bad = 0;
 const check = (ok, what, got) => { if (!ok) bad += 1; log(ok ? 'ok  ' : 'FAIL', what, JSON.stringify(got)); };
