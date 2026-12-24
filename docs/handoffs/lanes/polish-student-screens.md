@@ -68,15 +68,31 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 
 - 03:28 UTC, on `4d09c8b56c4c`: **the 38 emulator suites, 38 of 38 exit 0, 1735 tests pass, none skipped** ([by name](polish-student-screens/set-one-emulator-suites.md)). `switchLedger.test.mjs` 14 of 14 after each of the nine and after the one-pull-request file.
 - **05:42 UTC, the 19 browser jobs on `4d09c8b56c4c`: 19 of 19 PASS**, none left out, in CI's fonts. PROVISIONAL, like everything here, on row 414's label patch as this lane joined it.
-- **06:15 UTC, both teacher views seen in a browser**, on the same tree: the table below. No difference between the two views in anything these patches draw.
+- **About 06:05 UTC, both teacher views seen in a browser**, on the same tree: the table below. No difference between the two views in anything these patches draw.
 
 **Main moved to `df50a21a8c9c`** (05:54 UTC; nine pull requests, 539 files). Tried there, not run there:
 
 - The label patch still does not apply as it was sent: the same two lists (`.github/workflows/student-teacher-journeys.yml`, `tests/platform/pass3BrowserDriversInCi.test.mjs`). This lane's join of it carries over with no clash: tree `c4b25173d4aa`.
 - All nine apply on top with no clash, and keep their sha256: tree **`f5ed22fc5e45a71263fd36938f99e7815e5ad555`**, ledger 0 from the label commit, `switchLedger.test.mjs` 14 of 14. The nine's own platform tests: 95 of 95.
 - One file is changed by both main and set one, `tests/platform/submitAndFinish.test.mjs`, in different places. No file under `src/` is changed by both.
-- That main's own checks had not finished at 06:20 UTC. The long checks above are on `60a4f37aa616`, not on this main.
-- Left: row 414's real cut; the owner's answer on row 235; the lead's word on what, if anything, to repeat on `df50a21a8c9c`.
+- That main's own checks had not finished at about 06:05 UTC. The long checks above are on `60a4f37aa616`, not on this main.
+- **Set one as eight, without ROW-235**, so either can go: tree **`53be7f5f27c006f509a7d08699626074bda17142`**, ledger 0 from the label commit, `switchLedger.test.mjs` 14 of 14 after each of the eight, the eight's own platform tests 75 of 75. The nine: 14 of 14 after each of the nine too. `LEDGER-IF-ONE-PULL-REQUEST.patch` still applies to the nine.
+- **Running from 06:22 UTC on `f5ed22fc5e45`, by the lanes lead's ruling of 06:10:** one platform suite, then ten browser jobs for the question screens the nine merges touched: `submit-and-finish`, `student-teaching`, `every-question-renders`, `pass3-student-journeys`, `student-runtime` 1 to 4, `question-family-cases`, keyboard and names. Everything else is CI's on the pull request.
+- **Set two on `df50a21a8c9c`:** twelve of the fourteen apply as they are. Two are cut again, each ledger 0 and 14 of 14 there: ROW-109 `713566990a65` (its records joined with main's, code and tests unchanged) and ROW-212 `4f3ae57e3adf` (the same words; one sentence had moved in `WeeklyPathGoalPanel.jsx`, and its platform tests pass). Files: `slice-patches/student-screens/set-two/`, names ending `-df50a21a`. Their own browser checks are still to run, so neither has gone to the audit. The fourteen on top of the nine: tree `629e87a2c6f7`, ledger 0. All still wait for the owner's answer.
+- **The owner's pictures of set one are taken again**, in CI's fonts with the mathematics fonts, main `df50a21a8c9c` against that main with the nine: the table below. For ROW-235 and ROW-55 the "before" borrows this lane's test page, because main's has no such scene; the app's own code and words are main's.
+- Left: row 414's real cut; the owner's answer on row 235; the runs above.
+
+| Patch | Laptop | Phone |
+| --- | --- | --- |
+| ROW-24-YOUR-ANSWER, with row 414's label | [before](polish-student-screens/set-one-pictures/24-laptop-before.jpg), [after](polish-student-screens/set-one-pictures/24-laptop-after.jpg) | [before](polish-student-screens/set-one-pictures/24-phone-before.jpg), [after](polish-student-screens/set-one-pictures/24-phone-after.jpg) |
+| ROW-23-ONE-CONTINUE | [before](polish-student-screens/set-one-pictures/23-laptop-before.jpg), [after](polish-student-screens/set-one-pictures/23-laptop-after.jpg) | [before](polish-student-screens/set-one-pictures/23-phone-before.jpg), [after](polish-student-screens/set-one-pictures/23-phone-after.jpg) |
+| ROW-168-ASSIGNMENTS-OPENS-ON-WORK | [before](polish-student-screens/set-one-pictures/168-laptop-before.jpg), [after](polish-student-screens/set-one-pictures/168-laptop-after.jpg) | [before](polish-student-screens/set-one-pictures/168-phone-before.jpg), [after](polish-student-screens/set-one-pictures/168-phone-after.jpg) |
+| ROW-55-DUE-TODAY-ONCE | [before](polish-student-screens/set-one-pictures/55-laptop-before.jpg), [after](polish-student-screens/set-one-pictures/55-laptop-after.jpg) | [before](polish-student-screens/set-one-pictures/55-phone-before.jpg), [after](polish-student-screens/set-one-pictures/55-phone-after.jpg) |
+| ROW-246-RADICAL-FACTORS | no change on a laptop | [before](polish-student-screens/set-one-pictures/246-phone-before.jpg), [after](polish-student-screens/set-one-pictures/246-phone-after.jpg) |
+| INTERVAL-KEEPS-BOTH-ENDS, in the teacher's preview | [before](polish-student-screens/set-one-pictures/interval-laptop-before.jpg), [after](polish-student-screens/set-one-pictures/interval-laptop-after.jpg) | [before](polish-student-screens/set-one-pictures/interval-phone-before.jpg), [after](polish-student-screens/set-one-pictures/interval-phone-after.jpg) |
+| ROW-368-PATH-SAYS-NOT-CORRECT, in the demo | [before](polish-student-screens/set-one-pictures/368-laptop-before.jpg), [after](polish-student-screens/set-one-pictures/368-laptop-after.jpg) | [before](polish-student-screens/set-one-pictures/368-phone-before.jpg), [after](polish-student-screens/set-one-pictures/368-phone-after.jpg) |
+| ROW-235-PATH-COULD-NOT | [before](polish-student-screens/set-one-pictures/235-laptop-before.jpg), [after](polish-student-screens/set-one-pictures/235-laptop-after.jpg) | [before](polish-student-screens/set-one-pictures/235-phone-before.jpg), [after](polish-student-screens/set-one-pictures/235-phone-after.jpg) |
+| PATH-MENU-AT-THE-LEFT | no change on a laptop | [before](polish-student-screens/set-one-pictures/menu-phone-before.jpg), [after](polish-student-screens/set-one-pictures/menu-phone-after.jpg) |
 
 **For the integrator: LABEL-BESIDE-ITS-BOX on `498674247c56`, both sides kept.** Tree `32f8985554d1`. These are its only two places that clashed, as they stand on this main; its other four files go on as they are in `7cef6ad5f5bb`. **Every result on `344495a4528b` is PROVISIONAL** until the integrator's own cut gives this tree. If it gives another, only what the difference reaches runs again.
 
@@ -554,7 +570,7 @@ Every existing test or CI check that any of the 26 patches edits, with old and n
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| View as Student on a phone (390 wide), any question | The teacher's floating "Teacher review" button lies over nearly all of Submit: about 6px at its left edge is left to press | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844` | teacher harness |
+| View as Student on a phone (390 wide), any question | The teacher's floating "Teacher review" button lies over nearly all of Submit: about 6px at its left edge is left to press. The owner's Q441 covers it, so it is not this lane's | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844` | teacher harness |
 | An equation question whose lesson gives no formula | A small empty grey box above "y =", where the formula would be | yes | student, teacher | `src/LiteralGrader.jsx:48`, on main | teacher harness |
 | Any equation question on a laptop | "y =" stands far to the left of its answer box, with a wide gap between | yes | student, visitor | `src/LiteralGrader.jsx:52` | demo school |
 | Any question that is not the section's last, after it closes | A big blue "Next Question" card, and "Next question →" in the bar just under it | yes | student | `src/QuestionEngine.jsx:3825`; read in the code | none |
