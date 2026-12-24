@@ -37,7 +37,7 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 
 - Both views: classic Home under Live Class; in the new view, Grading, To review, "Productivity review and notes". It is the one shared card. No file of the new view is changed.
 - Not offered for a day the teacher confirmed, a note, or an integrity incident. It answers that student's presses of the last 14 days, which is what the list counts, and nothing else.
-- **How it sits on `mark-contacted-once`:** that patch comes first and can land alone. This one moves the card's rows, the guard with them, to a file of their own, and gives its new button the same guard. Its ledger was run against that patch, exit 0. In one pull request together, one ledger line (`StudentSupportDashboard.jsx.json`) must be boxed again, because the lines taken away then differ.
+- **How it sits on `mark-contacted-once`:** that patch comes first and can land alone. This one moves the card's rows, the guard with them, to a file of their own, and gives its new button the same guard. Its ledger was run against that patch, exit 0. **So they are two pull requests, the second after the first has merged.** Both at once turn the ledger red: record `d0361e322f4e421a` is gone and hunk `a67065f43a50cd5a` has no box (audit two). If the integrator wants them in one, a joining record must be cut and audited.
 - The history keeps the press and adds "Teacher took the student off the Parent Follow-Up list." The notice after it is today's "Student support note recorded". The Action Center then counts the follow-up as completed.
 - **What it saves:** one new document in `studentSupportEvents`, by the function that saves every support event today: `kind` `resolved`, `stage` `actionTaken`, `summary` as above, `evidence.resolvesEventId` (the follow-up it answers), `source` `supportDashboard`, the student and the class; the rest is what that function writes for every event. The patch's own note has the table. **No rule, index or server function changes.**
 - **Fourth cut: take no other.** The second (`a313aa46e030`) could also close an older follow-up, still owed and not on the list (audits two and three), and a double click took the next student off too (audit three). The third (`cfeab1826ad4`) mended the first of these only. The first (`00dd47f07df9`) saved a kind the new view does not ask the server for. It looked right on the day, because the newest 750 events are read as well. About a week later the follow-up would have come back as owed in Families and on Home. A platform test now holds the kind; the browser check cannot see this fault.
@@ -46,6 +46,8 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 - The card's own sentence, "Requires repeated teacher-confirmed productivity concerns", is still untrue of a student added by one press. Its words are not changed here.
 
 ## A double click on "Mark contacted": a fault on main, mended
+
+**Audit two, 24 December: TAKE,** once the platform suite and CI's browser jobs are in. Of row 6's fourth cut: CONFIRMED, on the owner's yes and the same runs.
 
 Found by audit three; `mark-contacted-once.patch`, by the lead's order. The student's row goes as the button is pressed, and the next moves up under the pointer. The second press of a double click marked that family contacted too, and kept the student off the list for a week. Nothing said so. Now the second press does nothing; a single press and the keyboard are as before. No new word. One file, `StudentSupportDashboard.jsx`.
 

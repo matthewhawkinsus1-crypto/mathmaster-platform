@@ -10,6 +10,8 @@ Tree `445bad634391`; its own CI had not finished. Each patch alone: `git apply`,
 - **To cut again, for the ledger record only:** `gradebook-keeps-its-lesson` (row 10) and `contact-closes-its-follow-up`. Their code goes on as it is.
 - **#928 changes two files used here:** `gradebookTabView.jsx` and `TeacherWorkspace.jsx`. #928 also mends row 13.
 
+**Audit two:** `mark-contacted-once` `3ca14b47114b` TAKE; row 6's fourth cut `fb8a449a61f5` CONFIRMED, on the owner's yes. Both wait for the platform suite and CI's browser jobs. **They are two pull requests, the second after the first has merged:** in one, the ledger is red.
+
 Next, when the suite under way ends: both cuts on the newest main, their bytes and browser checks, then the double click on the other cards.
 
 ## 2026-12-24, 09:40 UTC: a double click on the Parent Follow-Up card: main's fault mended, row 6 cut again on top
