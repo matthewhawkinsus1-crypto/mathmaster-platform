@@ -2,6 +2,32 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 03:24 UTC: row 147 cut again: TAKE; every line says no more than its check tests
+
+**Covers:** `TEST-CHECKS-WORDS.patch` `e139bd15dec2` (replaces `158bf53753b9`), `claude/lane-polish-fixes-teacher-data` at `c2c1d01c8`, alone on main `60a4f37aa616`. Tree `48274643bc43`, the lane's. Ledger 0; the ledger order test passes; 245 tests of the files it touches and their neighbours pass. The owner's yes: Q389.
+
+I read each line against its code again and ran the patched check on my own fifteen made-up plans.
+
+| Line now | Crossed when, in my runs | Verdict |
+| --- | --- | --- |
+| Each part of the Test has enough kinds of question | a part names fewer approved kinds than it asks questions | **True** |
+| The Test's plan was found | there is no plan | **True** |
+| This lesson has a Review section | no section is a Review. An empty Review is ticked, and the words allow it | **True** |
+| Each part has a spare kind of question, or one that makes new versions | neither is there | **True** |
+| MathMaster can grade every kind of question in the Test's plan | the server cannot grade one, or does not hold it | **True** |
+| No section of this lesson is marked Test, Retest or Quiz | a section has any of the three | **True** |
+| No answer field was found in the Test's plan | a field with an answer's name is there | **True** |
+| All 12 questions can be shown with the tools they need / Every question can be shown with the tool it needs | a kind uses a tool that is not approved, or not the one the plan asks for | **True**, for a Test that has a plan |
+
+- **They are my sentences word for word,** and the two lines that tested nothing are gone. What is checked, and what blocks a Test, is unchanged.
+- **The new test is a real one.** It runs the check on faulty plans and wants only the line that names the fault crossed. Ten breaks of mine are each red: five checks made always true, the Retest's line given the Test's count, Quiz forgotten, the plan's tool ignored, an old claim put back, a line that tests nothing put back.
+- **Seen on Secure Exams' Test at 1366 by 768,** a good plan and a faulty one, in the classic view and the new (Grading, Tests): the same lines and headings in both, nothing cut. The plans were made up in scratch and went through the real check. The second screen, the lesson's own check before publishing, I read and did not open: it draws whatever lines the server sends.
+- **The headings** "Ready to assign" and "Not ready to assign yet" are true, as I said before. Q389 speaks of the ten sentences. "Ready to assign" stood in the words the owner was shown for this row under Q356; "Not ready to assign yet" and the message that quotes it I did not find on that page. For the lead to settle; no change to the patch asked.
+- **A teacher sees the lines only after a server release.** Until then the new heading stands over the old lines. The note says so.
+- **Still as today, because the yes does not name them:** the second screen's headings, and "the secure preflight above" beside the class-wide buttons, which now names a heading that is no longer there.
+
+**Not run:** the full suite, the emulators (one of the four edited tests runs only there), first load. They are the lane's.
+
 ## 24 December 2026, 03:07 UTC: row 491 cut again, and a check I had left out
 
 **My miss.** At 02:05 I confirmed `STAAR-ANSWER-BOX-COLOURS` `0f2e8ab1ca89`. **That confirmation is withdrawn.** One ledger record was not in key order, and `tests/platform/switchLedger.test.mjs` is red on it. I had run the ledger command, which does not look at the order, and not that test. The lane found it.
