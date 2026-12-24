@@ -1879,8 +1879,15 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const enabled = config?.enabled === true;
   const maxPoints = Number(config?.maxPoints) || WEEKLY_PATH_DEFAULT_MAX_POINTS;
 
-  const mappings = await db.collection("classroomCourseMappings").where("classId", "==", classId).limit(1).get();
-  const mapping = mappings.empty ? null : mappings.docs[0].data();
+  // The class's teacher now: a mapping left by an earlier teacher is not used.
+  const [mappings, classSnapshot] = await Promise.all([
+    db.collection("classroomCourseMappings").where("classId", "==", classId).limit(20).get(),
+    db.collection("classes").doc(classId).get(),
+  ]);
+  const { mappingStillOwned } = require("./lib/classroomMappingOwnership");
+  const classRecord = classSnapshot.exists ? classSnapshot.data() : null;
+  const mapping = mappings.docs.map((entry) => entry.data())
+    .find((entry) => mappingStillOwned(entry, classRecord, { isRootAdminEmail: authLib.isRootAdminEmail })) || null;
   const courseId = String(mapping?.courseId || "").trim();
   const teacherUid = String(mapping?.teacherUid || "").trim();
   if (!courseId || !teacherUid) {
@@ -3085,16 +3092,6 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   // transaction, a cold-start cost paid on a finished check (MP17).
   const retentionCheck = await import("./shared/pathRetentionCheck.mjs");
 
-  // The authorization context this evidence will carry, resolved from the
-  // student's class before the transaction so the read is not inside it.
-  const auth = await authorizationContext();
-  const studentRecord = await db.collection("grades").doc(studentId).get();
-  const authorizationFields = auth.buildAuthorizationContext({
-    studentId,
-    student: studentRecord.data() || null,
-    classRecord: await loadStudentClass(db, studentRecord.data()),
-  });
-
   // Everything routing needs to reason with, read BEFORE the transaction opens.
   // The mastery profile is what the student knew coming in; the coverage
   // indexes are what the bank can actually teach. Both are read-only inputs, so
@@ -3119,9 +3116,13 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   let answerHistoryInput = null;
   const transactionResult = await db.runTransaction(async (transaction) => {
     answerHistoryInput = null;
-    const [sessionSnapshot, submissionSnapshot] = await Promise.all([
+    // Who may read this evidence is the student's teacher as it is written:
+    // read here, so an answer sent during a class move cannot name the teacher
+    // the student just left.
+    const [sessionSnapshot, submissionSnapshot, authorizationFields] = await Promise.all([
       transaction.get(sessionRef),
       transaction.get(submissionRef),
+      currentClassContext(transaction, db, studentId),
     ]);
     if (submissionSnapshot.exists) return { duplicate: true, result: submissionSnapshot.data()?.result };
     if (!sessionSnapshot.exists || sessionSnapshot.data()?.studentId !== studentId) throw new HttpsError("not-found", "That My Math Path session is not available.");
@@ -3721,8 +3722,9 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
       const stored = profileSnapshot.exists ? (profileSnapshot.data() || {}) : {};
       const profiles = { ...(stored.profiles || {}) };
       // Read here, before the first write, as a transaction requires.
-      const authorizationSource = masteryHistory.masteryAuthorizationSource({ evidence, stored })
-        || await currentClassContext(transaction, db, studentId);
+      const authorizationSource = masteryHistory.masteryAuthorizationSource({
+        evidence, stored, current: await currentClassContext(transaction, db, studentId),
+      });
 
       // ONE definition of Mastered (functions/shared/masteryRule.mjs), read
       // by the wheel, the Path map, Recommended and the prerequisite locks.
@@ -3733,10 +3735,9 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
       // history (masteryScoring.mjs compactQuestionRows).
       masteryScoring.compactQuestionRows(profiles);
 
-      // The mastery profile inherits the evidence's authorization context, or,
-      // when the evidence names no teacher, keeps its own; the student's class
-      // answers only when neither does (masteryAuthorizationSource). The
-      // history below inherits the very same context object.
+      // Read by the student's teacher today, whoever the evidence names
+      // (masteryAuthorizationSource). The history below inherits the very same
+      // context object.
       const authorization = masteryHistory.derivedMasteryAuthorization(authorizationSource);
       // Whole, not merged: a merge would keep question rows dropped from the
       // bounded lists. `stored` was read in this transaction, so nothing else

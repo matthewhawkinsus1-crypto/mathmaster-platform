@@ -6,9 +6,10 @@
  * teacher's list reads only the questions addressed to them. A question still
  * waiting when the class (or the student) moved to another teacher stayed on
  * the old teacher's list, and a rewording went there too; the new teacher could
- * answer it but no screen showed it. So reauthorizeStudentRecords moves a
- * waiting question to the new teacher of record. An answered one stays with
- * the teacher who answered it.
+ * answer it but no screen showed it. So reauthorizeStudentRecords moves it to
+ * the new teacher of record. An answered one moves too: whoever it is addressed
+ * to can read it, and only the student's teacher now may. `answeredBy` keeps
+ * who answered. With no teacher it is addressed to nobody, until there is one.
  *
  * HOW LONG. Student-written text about a minor's work was kept until the
  * account was deleted. A question, and its answer, is now kept one school
@@ -23,12 +24,11 @@ export const ASK_TEACHER_RETENTION_MS = ASK_TEACHER_RETENTION_DAYS * 24 * 60 * 6
 const clean = (value) => String(value ?? '').trim();
 const email = (value) => clean(value).toLowerCase();
 
-/** The change that moves a waiting question to the student's new teacher of record, or null. */
-export const openQuestionHandover = (question = {}, classRecord = null) => {
-  const teacher = email(classRecord?.teacherOfRecord);
-  if (!teacher || clean(question?.status) !== 'open') return null;
-  const classId = classRecord?.classId ?? question?.classId ?? null;
-  if (email(question?.teacherEmail) === teacher && (question?.classId ?? null) === classId) return null;
+/** The change that addresses a question, waiting or answered, to the student's teacher now (null for nobody), or null when it is right. */
+export const questionHandover = (question = {}, classRecord = null) => {
+  const teacher = email(classRecord?.teacherOfRecord) || null;
+  const classId = classRecord?.classId ?? null;
+  if ((question?.teacherEmail || null) === teacher && (question?.classId ?? null) === classId) return null;
   return { teacherEmail: teacher, classId };
 };
 

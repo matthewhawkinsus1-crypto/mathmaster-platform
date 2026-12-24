@@ -28,7 +28,7 @@ test('repair request automatically includes MathMaster blockers plus optional te
 test('pasted replacement is checked before becoming the working assignment', () => {
   assert.match(modal, /parseQuestionRepairResponse\(raw\)/);
   assert.match(modal, /replaceQuestionAtFlatIndex/);
-  assert.match(modal, /buildAssignmentV5PreflightModel\(candidate\)/);
+  assert.match(modal, /buildAssignmentV5PreflightModel\(candidate, \{ modelNamesRequired: newAssignmentRules \}\)/);
   assert.match(modal, /The replacement still has blockers/);
   assert.match(modal, /newlyIntroducedPreflightErrors/);
   assert.match(modal, /The replacement introduced a new assignment blocker/);

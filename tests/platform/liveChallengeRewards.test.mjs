@@ -324,7 +324,7 @@ test('an award reaches only a student still on the class roster of record', asyn
   assert.equal((await validateRosterAuthorization(fakeDb(active, null, { gradeExists: false }), 'c1', 's1')).reason, 'grade_not_found');
   assert.equal(rosterAuthorizationFromRecords({ classId: 'c1', classRecord: { status: 'active' }, gradeData: enrolled }).reason, 'missing_teacher_of_record');
   assert.equal(rosterAuthorizationFromRecords({ classId: '' }).reason, 'missing_ids');
-  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null });
+  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null, studentRecord: enrolled });
   assert.equal(context.originTeacherEmail, 'teacher@school.org');
   assert.ok(context.authorizedTeacherEmails.includes('teacher@school.org'));
 });
@@ -359,6 +359,21 @@ test('removing a student from award jobs stays below the write limit however man
   assert.equal(Object.keys(db.written).length, 460);
   assert.equal(db.widest(), 1);
   assert.equal(outcome.jobsUpdated, 460);
+});
+
+test('removing a student from award jobs: one job that fails is thrown, once the others under way are done', async () => {
+  const db = jobsDb(Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`doc${index}`, { awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }])));
+  const { runTransaction } = db;
+  let asked = 0;
+  db.runTransaction = async (work) => {
+    asked += 1;
+    if (asked === 4) throw new Error('the database did not answer');
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    return runTransaction(work);
+  };
+  await assert.rejects(cleanupStudentLiveChallengeAchievements(db, 'targetStudent'), /did not answer/);
+  assert.equal(Object.keys(db.written).length, 8, 'the others are written before it answers');
+  assert.ok(!db.written.doc3);
 });
 
 test('removing a student from an award job judges the job as it is when it is written, not as the query found it', async () => {

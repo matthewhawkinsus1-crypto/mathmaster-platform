@@ -35,9 +35,13 @@
  * both collections are read in pages, every document checked.
  */
 
+const { readOnce } = require("./dryRunWrites");
+const { severalAtOnce } = require("./severalAtOnce");
 const { isTheirNumber, namesStudent, whoIs } = require("./studentWho");
 
 const PAGE = 300;
+/** Documents looked at, and rewritten, at a time: each in its own transaction, so their order does not matter. */
+const AT_ONCE = 25;
 
 const CHECKPOINT_COLLECTIONS = Object.freeze(["classroomGradeCheckpointState", "classroomSectionGradeCheckpointState"]);
 const CHECKPOINT_FIELDS = Object.freeze(["pendingStudentDueAt", "pendingStudentFinalAt"]);
@@ -53,18 +57,16 @@ const count = (deleted, label, by = 1) => {
   if (by > 0) deleted[label] = (deleted[label] || 0) + by;
 };
 
-/** Every document of a collection, in pages. */
+/** Every document of a collection, in pages; a page's documents several at a time. */
 async function eachDocument(db, collectionName, visit) {
   let last = null;
   for (;;) {
     let query = db.collection(collectionName).orderBy("__name__").limit(PAGE);
     if (last) query = query.startAfter(last);
+    // eslint-disable-next-line no-await-in-loop, no-loop-func
+    const page = await readOnce(`${collectionName} after ${last?.id ?? ""}`, () => query.get());
     // eslint-disable-next-line no-await-in-loop
-    const page = await query.get();
-    for (const document of page.docs) {
-      // eslint-disable-next-line no-await-in-loop
-      await visit(document);
-    }
+    await severalAtOnce(page.docs, AT_ONCE, visit);
     if (page.size < PAGE) return;
     last = page.docs[page.docs.length - 1];
   }
@@ -90,6 +92,26 @@ async function rewrite(db, ref, change) {
     if (!patch) return false;
     transaction.update(ref, patch);
     return true;
+  });
+}
+
+/** One transaction that takes several students out of one document, each from what the last left. Gives those it named. */
+async function rewriteForEach(db, ref, students, change) {
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists) return [];
+    let data = snapshot.data() || {};
+    const patch = {};
+    const changed = [];
+    for (const student of students) {
+      const part = change(data, student);
+      if (!part) continue;
+      Object.assign(patch, part);
+      data = { ...data, ...part };
+      changed.push(student);
+    }
+    if (changed.length) transaction.update(ref, patch);
+    return changed;
   });
 }
 
@@ -190,4 +212,4 @@ async function eraseStudentsOwnWork({ db, students, FieldPath, FieldValue }) {
   });
 }
 
-module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite };
+module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite, rewriteForEach, AT_ONCE };

@@ -1,3 +1,13 @@
 [
+{"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
+{"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
+{"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
+{"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
+{"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
+{"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
+{"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
+{"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
+{"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
+{"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
 {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
 ]

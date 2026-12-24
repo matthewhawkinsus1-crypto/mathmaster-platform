@@ -1,0 +1,3 @@
+[
+{"key":"9996357e06f13022","at":"+137,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+]

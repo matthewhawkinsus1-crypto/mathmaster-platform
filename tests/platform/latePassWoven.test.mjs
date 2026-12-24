@@ -508,15 +508,20 @@ test('Review My Work: the page only asks; the solutions are asked for by the stu
   const source = executableSource(read('src/components/student/ReviewMyWork.jsx'));
   assert.match(source, /useEffect\(\(\) => \{\s*fetchRows\('ask'\);/);
   assert.match(source, /if \(result\?\.latePassChoice\) setState\(\{ status: 'choice'/);
-  const choice = region(source, "{state.status === 'choice' && !reopened && (", '{reopened &&', 'the choice');
+  const choice = region(source, "{state.status === 'choice' && !reopened && (", "{state.status === 'lateChoice' && (", 'the choice');
   assert.match(choice, /LATE_PASS_OFFER\.solutionsWarning/);
   assert.match(choice, /onClick=\{\(\) => fetchRows\('seeSolutions'\)\}>\{LATE_PASS_OFFER\.solutionsAnywayLabel\}/);
   assert.match(choice, /onClick=\{\(\) => setLatePassOpen\(true\)\}/);
+  // The question asked while a late answer waits: its own press, and no other way.
+  const lateChoice = region(source, "{state.status === 'lateChoice' && (", "{state.status === 'lateNotNow' && (", 'the late answers choice');
+  assert.match(lateChoice, /onClick=\{\(\) => \{ headingRef\.current\?\.focus\(\); fetchRows\('seeSolutions'\); \}\}>\{LATE_ANSWER_CHOICE\.seeLabel\}/);
   // 'seeSolutions' is sent from nowhere else.
-  assert.equal(source.split("fetchRows('seeSolutions')").length - 1, 1);
+  assert.equal(choice.split("fetchRows('seeSolutions')").length - 1, 1);
+  assert.equal(lateChoice.split("fetchRows('seeSolutions')").length - 1, 1);
+  assert.equal(source.split("fetchRows('seeSolutions')").length - 1, 2);
   const service = executableSource(read('src/services/reviewMyWorkService.js'));
   assert.match(service, /\(\{ assignmentId, \.\.\.choice \}\)/);
-  assert.match(source, /load\(assignmentId, \{ latePass: choice === 'seeSolutions' \? 'seeSolutions' : 'ask' \}\)/);
+  assert.match(source, /load\(assignmentId, \{ latePass: choice === 'seeSolutions' \? 'seeSolutions' : 'ask', lateAnswers: 'ask' \}\)/);
   // "Use a Late Pass instead" opens the confirm step with the server's own callables.
   assert.match(source, /onCheck: \(\{ assignmentId \}\) => checkLatePassUse\(\{ assignmentId \}\)/);
   assert.match(choice, /latePass\?\.onCheck && latePass\?\.onUse/);

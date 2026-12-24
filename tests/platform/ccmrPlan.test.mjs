@@ -184,7 +184,7 @@ test('a later save keeps when each goal was chosen and when the plan began', () 
   assert.equal(record.updatedAt, later);
 });
 
-test('after a class move the new teacher gains access and the origin teacher keeps it', () => {
+test('after a class move the plan is for the new teacher to read, and no longer the old one', () => {
   const first = buildCcmrPlanRecord({
     studentId: 'S1',
     plan: ok({ goals: ['act'] }),
@@ -202,7 +202,7 @@ test('after a class move the new teacher gains access and the origin teacher kee
   assert.equal(record.classId, 'class-b');
   assert.equal(record.originClassId, 'class-a');
   assert.equal(record.originTeacherEmail, 'teacher.a@example.test');
-  assert.deepEqual(record.authorizedTeacherEmails, ['teacher.a@example.test', 'teacher.b@example.test']);
+  assert.deepEqual(record.authorizedTeacherEmails, ['teacher.b@example.test']);
 });
 
 test('re-saving the same plan writes nothing', () => {
@@ -228,7 +228,7 @@ test('re-saving the same plan writes nothing', () => {
     now: NOON + 5000,
   });
   assert.equal(newTeacher.unchanged, false);
-  assert.deepEqual(newTeacher.record.authorizedTeacherEmails, ['teacher.a@example.test', 'teacher.c@example.test']);
+  assert.deepEqual(newTeacher.record.authorizedTeacherEmails, ['teacher.c@example.test']);
 });
 
 test('a stored plan is read defensively and handed out without its access list', () => {

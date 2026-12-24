@@ -122,6 +122,15 @@ const goToStep = async (page, label) => {
   await reviewDialog(page).getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: new RegExp(label) }).click();
   await page.waitForTimeout(250);
 };
+// On a phone the bar says "Ready to create" on the last step only, the step that
+// creates: go there to read it, then back to the classes.
+const readyText = async (page, device) => {
+  if (device.name !== 'phone') return footerText(page);
+  await goToStep(page, 'Check');
+  const said = await footerText(page);
+  await goToStep(page, 'Classes');
+  return said;
+};
 
 const checkLayout = async (page, label) => {
   const seen = await page.evaluate((minTap) => {
@@ -192,7 +201,7 @@ const journey = async (page, device, server, label) => {
   expect(label, /Honors version checked\./.test(panel) && /already contains audited CCMR Practice that passes MathMaster’s checks/.test(panel), `Review says the review already carries its audited CCMR (${panel.slice(0, 240)})`);
   expect(label, (await honorsPanel(page).locator('[data-honors-ccmr-item]').count()) === 0, 'no Practice question is replaced for Honors');
   expect(label, server.state.requests.some((request) => request.includeCandidates && request.ensurePracticeTarget), 'the audited bank was asked for the Honors version');
-  expect(label, /Ready to create/.test(await footerText(page)), `Review is ready to create (${(await footerText(page)).slice(0, 160)})`);
+  expect(label, /Ready to create/.test(await readyText(page, device)), `Review is ready to create (${(await readyText(page, device)).slice(0, 160)})`);
   await checkLayout(page, `${label} Honors panel`);
   await page.screenshot({ path: path.join(ARTIFACTS, `${label}-1-honors-ready.png`), fullPage: false });
 

@@ -39,6 +39,7 @@ import {
   TestCycleStudentWindowForm,
   TestCycleWindowsPanel,
 } from './TestCycleManagement.jsx';
+import { stillTestingList } from './stillTestingList.js';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName, studentIdOf } from '../../platform/studentName.js';
 
 // The secure Test item analysis (the recommendations switch): its own chunk,
@@ -655,8 +656,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
             {!external && ['test', 'retest'].map((stage) => {
               const held = listing?.answersRelease?.[stage];
               if (!held || held.released || !rows.some((row) => row[stage]?.state === 'released')) return null;
-              const stillTestingIds = Array.isArray(held.stillTestingIds) ? held.stillTestingIds : [];
-              const stillTesting = stillTestingIds.map((studentId) => (
+              const waitingFor = stillTestingList(held, (studentId) => (
                 rosterStudentLabel(studentId, students, rows.find((row) => row.studentId === studentId)?.studentName)
               ));
               const stageNoun = stage === 'retest' ? 'retest' : noun;
@@ -669,9 +669,9 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                   style={{ ...button(null, !busy), minHeight: 44 }}
                   onClick={() => setPendingConfirm({
                     title: `Release ${stageNoun} answers and worked solutions now?`,
-                    body: `${stage === 'retest' ? 'Can still take the retest' : 'Still testing'} (${stillTesting.length}): ${stillTesting.join(', ')}. Every student whose result is released will see the correct answers and worked solutions now, before these students finish. If a student joins later, or you reset a student's attempt, they close again until that student finishes.`,
+                    body: `${stage === 'retest' ? 'Can still take the retest' : 'Still testing'} (${waitingFor.count}): ${waitingFor.words}. Every student whose result is released will see the correct answers and worked solutions now, before these students finish. If a student joins later, or you reset a student's attempt, they close again until that student finishes.`,
                     confirmLabel: 'Release answers and worked solutions',
-                    work: () => releaseTestCycleAnswers({ assignmentId, stage, confirmed: Array.isArray(held.confirmKeys) ? held.confirmKeys : [] }),
+                    work: () => releaseTestCycleAnswers({ assignmentId, stage, confirmed: Array.isArray(held.confirmKeys) ? held.confirmKeys : [], confirmedMoved: waitingFor.moved }),
                     done: () => `Released the ${stageNoun} answers and worked solutions.`,
                     context: { action: `Releasing ${stageNoun} answers`, callable: 'releaseTestCycleAnswers' },
                   })}

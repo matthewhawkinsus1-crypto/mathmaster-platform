@@ -18,6 +18,7 @@ import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
 import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
 import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
+import { saveLineWhenClosed } from '../../platform/student/saveStatusModel.js';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
 import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
@@ -181,6 +182,8 @@ export function createAssignmentWorkspaceView(
       && !lifecycle.isPracticeOnly
       && currentManualSectionState.enabled
       && !currentManualSectionState.isOpen;
+    // No answer is taken here now.
+    const currentSectionClosed = !preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked);
     const assignmentFeedbackHeld = !preview && !lifecycle.isPracticeOnly && renderMemo('heldTeacherFeedback', [assignment], () => assignmentHasHeldTeacherFeedback(assignment));
     const currentFeedbackReleased = lifecycle.isPracticeOnly || assignmentFeedbackWasReleased(assignment)
       || (activeActivityPolicy.feedback === 'afterAssignmentSubmit' && ['correct', 'expired'].includes(currentRecord.status));
@@ -1522,7 +1525,7 @@ export function createAssignmentWorkspaceView(
               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
               guidedNotesMode={currentGuidedNotesMode}
               classworkNotes={classworkNotes}
-              assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
+              assignmentLocked={currentSectionClosed}
               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
                 ? currentDolCopy.lockMessage
                 : closedUnansweredWarmup ? closedUnansweredWarmup
@@ -1614,7 +1617,7 @@ export function createAssignmentWorkspaceView(
                       is ever "Answer recorded", and only once the server has it
                       (RUN-11, saveStatusModel.describeRuntimeSaveLine). */}
                   {studentSaveLine
-                    ? studentSaveLine
+                    ? (currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine)
                             : studentPersistenceStatus === 'rejected'
                               ? 'This change was not accepted because the assignment is no longer available.'
                               // The device queue could not be written: the last

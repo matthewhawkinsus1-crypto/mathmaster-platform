@@ -84,7 +84,7 @@ test('the Repair Center computes readiness with the review context', () => {
   assert.notEqual(start, -1, 'preflightModel memo not found');
   const memo = source.slice(start, source.indexOf('const repairCenterModel', start));
 
-  assert.match(memo, /buildAssignmentV5PreflightModel\(\s*assignmentV5,\s*\{\s*teacherReviewContext\s*\}/);
+  assert.match(memo, /buildAssignmentV5PreflightModel\(\s*assignmentV5,\s*\{\s*teacherReviewContext, modelNamesRequired: true\s*\}/);
   assert.match(memo, /\[assignmentV5, teacherReviewContext\]/, 'readiness must recompute when an override is added');
 });
 

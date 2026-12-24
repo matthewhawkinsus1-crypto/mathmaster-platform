@@ -988,6 +988,16 @@
    "updatedAt": 1765000000000
   }
  },
+ "accessMoves/zz-probe-7731": {
+  "collection": "accessMoves",
+  "data": {
+   "attempts": 0,
+   "moveId": "zzp-move-1",
+   "nextAtMs": 1765400000000,
+   "requestedAtMs": 1765400000000,
+   "studentId": "zz-probe-7731"
+  }
+ },
  "helpAcknowledgements/zz-probe-7731": {
   "collection": "helpAcknowledgements",
   "data": {

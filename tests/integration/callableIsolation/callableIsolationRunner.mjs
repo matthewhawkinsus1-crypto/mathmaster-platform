@@ -93,7 +93,8 @@ const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\/
 
 /**
  * Call one callable as one person; the measured cell. A case with `prepare`
- * first has district A's own teacher (or, with `callAsStudent`, student) make the call that yields what the
+ * first has district A's own teacher (or, with `callAsStudent`, student; or, with `callAsAdministrator`, the
+ * platform's administrator) make the call that yields what the
  * request needs (a preview's plan hash, a revision), on the freshly seeded
  * world, so every caller sends a fully valid request.
  */
@@ -110,6 +111,7 @@ const callAs = async (person, name, entry, owners) => {
       extras = await entry.prepare({
         call: (callable, payload) => owners.ownerTeacher.call(callable, payload),
         callAsStudent: (callable, payload) => owners.ownerStudent.call(callable, payload),
+        callAsAdministrator: (callable, payload) => owners.administrator.call(callable, payload),
         A,
       });
     } catch (error) {

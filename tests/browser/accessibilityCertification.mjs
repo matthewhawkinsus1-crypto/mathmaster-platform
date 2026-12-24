@@ -164,7 +164,7 @@ const uxQuestion = (questionId, ready) => async (page, origins, { first }) => {
   await page.waitForTimeout(2500);
 };
 
-// An empty math box with its placeholder showing ("for example -4"). MathLive
+// An empty math box with its placeholder showing (an author's own hint). MathLive
 // paints that hint #bdbdbd, which axe measured at 1.66:1 (pass 3, A11Y-7) while
 // no scene rendered one, so nothing could fail (AX17). The scene waits for the
 // placeholder itself: a box that stopped drawing it cannot pass by being absent.
