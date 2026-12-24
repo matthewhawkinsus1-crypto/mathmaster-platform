@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): 22.R6 is audited
+
+The audit's word on `22.ON-4C.R6` (`ed95d787f0af`) is TAKE, passed on to this lane by the lead. It is not on the audit's own status page yet. **Nothing here is owed by this lane now: every patch from 3 on waits for the owner's answers** (O8, O57, O60, O61).
+
 ## 2026-12-24 (UTC): `main` is `8397800f19fe`
 
 #988. It shares no file with this lane, nor with the shuffle pair. Every patch file applies with the same sha256; ledger 0 with each of the seven joins and for 4B, 4C and 22 each on its parent; the ledger-order test passes; the sheet's own tests pass after 22, 139 of 139 (tree `ebcdac874561`). New trees are in `slice-patches/README.md`. 
@@ -17,7 +21,7 @@ The choice-shuffle lane cut its pair again for this `main`: patch 1 `4047cd73c22
 
 #928, accessibility. It shares no file with this lane. Every patch applies with the same sha256, whole-stack ledger 0 with each of the seven joins; new trees are in `slice-patches/README.md`. It changes `LessonPreflightModal.jsx`, a screen the 16 pre-flight browser jobs open, so CI's run on the pull request is the word there. The runs below, on `df50a21a8c9c`, count.
 
-**The suite on the whole order with 22.R6 last,** tree `5c5c7089309e` on this `main`: 23,044 tests, 23,042 pass, 0 fail, 2 skipped for want of the emulator; `tests/tools` 2,035 pass; every plain check, build, budget and lint exit 0; ledger 0 for 22 on 4C. Not run there: browser and emulator jobs. The audit has not yet read R6.
+**The suite on the whole order with 22.R6 last,** tree `5c5c7089309e` on this `main`: 23,044 tests, 23,042 pass, 0 fail, 2 skipped for want of the emulator; `tests/tools` 2,035 pass; every plain check, build, budget and lint exit 0; ledger 0 for 22 on 4C. Not run there: browser and emulator jobs.
 
 ## 2026-12-24 (UTC): what is missing from the paper, counted; 22, new
 
