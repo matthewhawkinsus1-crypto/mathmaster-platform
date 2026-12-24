@@ -190,13 +190,13 @@ Nothing went from wrong to right.
 
 ## Row 556 (Q335): a tool's number box takes a fraction
 
-`ROW-556.patch` (`b9c07f97e65c`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `5fc9a3f83fe1`; after rows 533, 534, 546, 549, 554 and 555, `5a7c04ee13ac`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
+`ROW-556.patch` (`a499653ec383`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `22c265199085`; after rows 533, 534, 546, 549, 554 and 555, `69dce106560b`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
 
 - **Before:** "2/3" in a tool's number box became 23, was saved as 23 and used a try. Now the box shows 2/3, 1 1/2 or -2/3 as typed.
 - **Tools changed:** Graphing Lines, point meaning, relationship model, axis set-up, interactive graph, function investigation, inverse and composition, inverse derivation, step algebra, inequality building, systems, transformations, constraint function builder.
 - **Data modeling** keeps its boxes and says "Type a decimal. These boxes do not take fractions."
 - **The two exact tools** (Graphing Lines, point meaning) now count 2/3 as right. A typed 0.67 or 0.6667 is still wrong there.
-- **A half-typed number** such as "2/" leaves Submit off, so no try is used.
+- **A half-typed number** such as "2/" is read as an empty box. In most tools that leaves Submit off, so no try is used. Composition, inverse, function investigation, transformations (match and anchor), the inequality's own point and the function builder let an empty box be submitted, before this change and after it, and a try is used there.
 - **Phone keypad:** a fraction key and a new "space" key for 1 1/2. All keys fit a 320 px screen.
 - **My Math Path** marks the systems tool in its own code; it was changed too. A blank boundary point there was read as 0 and is now sent back.
 

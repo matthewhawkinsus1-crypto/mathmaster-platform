@@ -34,14 +34,14 @@ index 0000000000000000000000000000000000000000..a92842947659197c105a9bfab916f439
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/functionInvestigation2.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/functionInvestigation2.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..78acc63c618fbdaf71e841f92ff86c729b76c365
+index 0000000000000000000000000000000000000000..7324a71353a9f719e44a461b9439992127adbe49
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/functionInvestigation2.mjs.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"0ad03c3ef32a7c83","at":"+54,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"0ad03c3ef32a7c83","at":"+54,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"54631a8ad4e3604f","at":"+25","box":"d","what":"the import of the shared number reader or the fraction box"},
-+{"key":"edd70d5bfeb5bd94","at":"+49,2","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"edd70d5bfeb5bd94","at":"+49,2","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/graphing.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/graphing.mjs.json
 new file mode 100644
@@ -58,38 +58,40 @@ index 0000000000000000000000000000000000000000..8af7fda75d9723ea65f2e367e37b925a
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/inverseCompositionLab.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/inverseCompositionLab.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..c09fe4f7340be6b8ece6e758129da75f35e83828
+index 0000000000000000000000000000000000000000..e5cdeb35df6baa22a09cd28a2c62f9b98b86e819
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/inverseCompositionLab.mjs.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,7 @@
 +[
 +{"key":"23b6f5ffded325dd","at":"+37","box":"d","what":"the import of the shared number reader or the fraction box"},
-+{"key":"4eb23248a44450e1","at":"+71","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"5aeb168503da7b89","at":"+76","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"4eb23248a44450e1","at":"+71","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"5aeb168503da7b89","at":"+76","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"5bcf94cc8ac157e7","at":"+27","box":"d","what":"an answer box holding no readable number (2/) is not a finished answer, as in the other tools; right and wrong do not change; toolNumberBoxFractions.test.mjs"},
++{"key":"5bf1acf94d976471","at":"+55","box":"d","what":"an answer box holding no readable number (2/) is not a finished answer, as in the other tools; right and wrong do not change; toolNumberBoxFractions.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/relationshipModel.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/relationshipModel.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..cf8459f82574dcb978922260756634c12d576ea7
+index 0000000000000000000000000000000000000000..e736146866513476a419aace6a7003612a35469c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/relationshipModel.mjs.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"1f2be052ca11ce9c","at":"+53,5","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"3d04627e3b20a28b","at":"+122,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"c753a74f893813e6","at":"+115,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"1f2be052ca11ce9c","at":"+53,5","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"3d04627e3b20a28b","at":"+122,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"c753a74f893813e6","at":"+115,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"c91dc1d959a67d23","at":"+43","box":"d","what":"the import of the shared number reader or the fraction box"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/transformationsLab.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/transformationsLab.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..215f9c9bf08cf680c73d9c70e58939ed9e1538e9
+index 0000000000000000000000000000000000000000..857602c87131e07aaf65597daa587a4d06f688dd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/transformationsLab.mjs.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"216fe2ad19b4a067","at":"+34,2","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"216fe2ad19b4a067","at":"+34,2","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"34e951fe70690fd3","at":"+57","box":"d","what":"the import of the shared number reader or the fraction box"},
-+{"key":"b1419ed4cb3145ec","at":"+137","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"b998d6acc87cd883","at":"+78,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"b1419ed4cb3145ec","at":"+137","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"b998d6acc87cd883","at":"+78,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/constraintFunctionBuilder/constraintFunctionMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/constraintFunctionBuilder/constraintFunctionMath.mjs.json
 new file mode 100644
@@ -103,67 +105,67 @@ index 0000000000000000000000000000000000000000..aca8bee0151a61c974405558310b7923
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/graphWorkspace/interactiveGraphEngine.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/graphWorkspace/interactiveGraphEngine.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..cbba28ff46d1878c9649f8f0d6c37fdc50c3921c
+index 0000000000000000000000000000000000000000..c31c684f6affa6ccde1038b9953c4e7f4d5c0cbb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/graphWorkspace/interactiveGraphEngine.mjs.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"222f34371e7006a0","at":"+188","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"222f34371e7006a0","at":"+188","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"697dea99907d9eef","at":"+13","box":"d","what":"the import of the shared number reader or the fraction box"},
-+{"key":"b193aa92e8eed7e6","at":"+131","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"b193aa92e8eed7e6","at":"+131","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/inverseComposition/inverseCompositionMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/inverseComposition/inverseCompositionMath.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..279e9f316c09b0627aac341fbcb84e17a1977588
+index 0000000000000000000000000000000000000000..7b7a6f47f0fb2ca276b2ecf34c8bdaa5075150f6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/inverseComposition/inverseCompositionMath.mjs.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"b945b0ec88f63991","at":"+173,3","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"b945b0ec88f63991","at":"+173,3","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"bf571c4b6e2411ea","at":"+1,2","box":"d","what":"the import of the shared number reader or the fraction box"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/scenario/contextInterpretationUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/scenario/contextInterpretationUtils.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..f97e747bff6fbe3016315b9a865d41215df769cf
+index 0000000000000000000000000000000000000000..8a88e10183df0f526e2a7db1dcba84ff35bf12b8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/scenario/contextInterpretationUtils.mjs.json
 @@ -0,0 +1,8 @@
 +[
 +{"key":"1d6b9b80bceabb87","at":"+13","box":"d","what":"the import of the shared number reader or the fraction box"},
-+{"key":"252c124782ca390d","at":"+35","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"4e36f2d9bdad47a2","at":"+119","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"66389c25c4bb1a42","at":"+33,0","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"929f4fdbef13a4f8","at":"+112","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"c0637f7f06467890","at":"+172,0","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"252c124782ca390d","at":"+35","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"4e36f2d9bdad47a2","at":"+119","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"66389c25c4bb1a42","at":"+33,0","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"929f4fdbef13a4f8","at":"+112","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"c0637f7f06467890","at":"+172,0","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fa3496c6c17d93c40ff00bdd9d738b12f193f42b
+index 0000000000000000000000000000000000000000..e70efe6ff0bd411e56d15081b356f951e35073e1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"45e6c1eb55baf8a5","at":"+214,20","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"45e6c1eb55baf8a5","at":"+214,20","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/transformations/transformationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/transformations/transformationsMath.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..8563194cc6cfda09cf651a3713bff40e0f309933
+index 0000000000000000000000000000000000000000..7fb090f8ae434955afb667c5c427a44a9a90b2c1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/transformations/transformationsMath.mjs.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"37a1620f32cbecf1","at":"+408","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"b0e6928fc5f4372c","at":"+403,2","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"c2b5d6fb6f5bd9ed","at":"+406","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"37a1620f32cbecf1","at":"+408","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"b0e6928fc5f4372c","at":"+403,2","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"c2b5d6fb6f5bd9ed","at":"+406","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"c3bbe15f3ad79f45","at":"+1","box":"d","what":"the import of the shared number reader or the fraction box"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowGrading.mjs.json
-index af3f050fcafb7ac68a0845ed7b997e3c4ca77ea8..f67e6cf7da2d605c19df2ae49bdae93620915696 100644
+index af3f050fcafb7ac68a0845ed7b997e3c4ca77ea8..69584b544b9701959334ccf5bbfdb431bbdfa27a 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowGrading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowGrading.mjs.json
 @@ -1,5 +1,7 @@
  [
-+{"key":"0b5dae1dbcfc89eb","at":"+378,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"0b5dae1dbcfc89eb","at":"+378,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
  {"key":"605fd122c4e81c8f","at":"+26","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 +{"key":"b2ea758d6f5484b4","at":"+29","box":"d","what":"the import of the shared number reader or the fraction box"},
  {"key":"fb82bba3e3d2b15b","at":"+218,5","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
@@ -171,7 +173,7 @@ index af3f050fcafb7ac68a0845ed7b997e3c4ca77ea8..f67e6cf7da2d605c19df2ae49bdae936
  ]
 diff --git a/docs/plans/switch-ledger/notes/tool-boxes-take-fractions.md b/docs/plans/switch-ledger/notes/tool-boxes-take-fractions.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..f9bafced0b409598bafd69ddb79b13174fd06f4a
+index 0000000000000000000000000000000000000000..7cf047d5557aee0d31c97d123c7fa02ef43d7fab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/tool-boxes-take-fractions.md
 @@ -0,0 +1,23 @@
@@ -181,7 +183,7 @@ index 0000000000000000000000000000000000000000..f9bafced0b409598bafd69ddb79b1317
 +
 +**A typed fraction is its value.** Two tools compare exactly. In Graphing Lines and in point meaning a stored key of two thirds is a rounded decimal, so 2/3 had no right entry. A fraction or a mixed number is right there when the key is that value written to three places or more (0.667, 0.6667). A typed decimal must still be the key.
 +
-+**An unfinished number is no answer yet.** "2/" or "3/0" leaves Submit off, so no try is used.
++**An unfinished number is no answer yet.** "2/" or "3/0" is read as an empty box. Where an empty box leaves Submit off, no try is used. Six places let an empty box be submitted, before this change and after it, and a try is used there: composition, inverse, function investigation, transformations (match and anchor), the inequality's own point, and the function builder, which submits the last number it could read.
 +
 +**My Math Path marks Systems Workspace itself** and is changed with it: a fraction was refused there and a mixed number marked wrong.
 +
@@ -269,15 +271,15 @@ index 0000000000000000000000000000000000000000..cb61a1d8a543655a2089128bd55e8b49
 +]
 diff --git a/docs/plans/switch-ledger/src/graphTypedCoordinate.js.json b/docs/plans/switch-ledger/src/graphTypedCoordinate.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..563635cb61e8b7be81ad08d42ec7b53c85345bac
+index 0000000000000000000000000000000000000000..65b6d003d27bc4a1bede32335a20f9ef3bcc41fd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/graphTypedCoordinate.js.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"036688d6efd729c1","at":"+29,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"99b80bfd3bceff6c","at":"+19,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"a3c0a56cffcb418d","at":"+6","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"a48d2d18d53bf9a4","at":"+8","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is no answer yet, so it uses no try; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
++{"key":"036688d6efd729c1","at":"+29,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"99b80bfd3bceff6c","at":"+19,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"a3c0a56cffcb418d","at":"+6","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"a48d2d18d53bf9a4","at":"+8","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/numberEntry.js.json b/docs/plans/switch-ledger/src/platform/interaction/numberEntry.js.json
 new file mode 100644
@@ -649,9 +651,18 @@ index 8437eac01903014d23c8b1bf0307a22ca3e3bcc4..ede1eecd14c56ca1b35e2c5144f84c8a
    };
  };
 diff --git a/functions/shared/serverGrading/tools/inverseCompositionLab.mjs b/functions/shared/serverGrading/tools/inverseCompositionLab.mjs
-index b4676b9d772b12607a8ba23965ab1291d4d6faea..6dc2eaa208cb7f0f422e6cc694252673cfef75e6 100644
+index b4676b9d772b12607a8ba23965ab1291d4d6faea..a86cb5c67658c7aba5fe843741a55cb72ce84e46 100644
 --- a/functions/shared/serverGrading/tools/inverseCompositionLab.mjs
 +++ b/functions/shared/serverGrading/tools/inverseCompositionLab.mjs
+@@ -24,7 +24,7 @@
+ import declaration from '../declarations/inverseCompositionLab.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult } from '../gradingResult.mjs';
+-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
++import { isBlankAnswer, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   DEFAULT_INVERSE_LAB_F,
+   INVERSE_RESTRICTION_CHOICES,
 @@ -34,6 +34,7 @@ import {
    hasFunctionalInverse,
    inverseLabFunctions,
@@ -660,6 +671,15 @@ index b4676b9d772b12607a8ba23965ab1291d4d6faea..6dc2eaa208cb7f0f422e6cc694252673
    inverseLabInputLocked,
    inverseLabRequiredParts,
    inverseLabRoundTrip,
+@@ -51,7 +52,7 @@ const TOLERANCE = 0.02;
+ // A box holds what was typed. Anything that is not text or a number was never
+ // typed into it, and counts as blank.
+ const typed = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
+-const filled = (value) => typed(value).trim() !== '';
++const filled = (value) => !isBlankAnswer(typed(value)); // "2/" is not a value yet
+ 
+ const PART_LABELS = Object.freeze({
+   fog: '(f ∘ g)(x)',
 @@ -67,12 +68,12 @@ const gradeLab = (question, work) => {
    const showComposition = labMode === 'composition' || labMode === 'full';
    const showInverse = labMode !== 'composition';
@@ -2022,10 +2042,10 @@ index 751a268294970005b80fe71ec74c14f118aa831e..7aae6e9bbe6832397205257c9d79a7db
  
 diff --git a/tests/browser/toolNumberBoxFractions.mjs b/tests/browser/toolNumberBoxFractions.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3143f2ca40eca162b5f45ef0210ca874af502d7b
+index 0000000000000000000000000000000000000000..cdddc91c84a8e62014e7cb3619f9b130402f39e3
 --- /dev/null
 +++ b/tests/browser/toolNumberBoxFractions.mjs
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,211 @@
 +// EVERY TOOL'S NUMBER BOX TAKES A FRACTION, A MIXED NUMBER AND A NEGATIVE, AND
 +// SHOWS WHAT WAS TYPED (polish row 556; owner's Q335, option A).
 +//
@@ -2204,6 +2224,19 @@ index 0000000000000000000000000000000000000000..3143f2ca40eca162b5f45ef0210ca874
 +      await page.close();
 +    }
 +  }
++  if (!ONLY || ONLY === 'function builder') {
++    // Undo takes the model back, and the box must say what the model is.
++    const page = await open(SCENES.find((item) => item.id === 'function builder'), device);
++    const box = page.locator(BOXES).first();
++    const before = await box.inputValue();
++    await typeEntry(page, device, box, '2/3');
++    await closePad(page);
++    const undo = page.locator('button:visible').filter({ hasText: /Undo/ }).first();
++    for (let step = 0; step < 12 && await undo.isEnabled(); step += 1) { await undo.click(); await page.waitForTimeout(120); }
++    const after = await box.inputValue();
++    check(after === before && !/\(2\/3\)/.test(await page.locator('body').innerText()), `${device}: function builder: after Undo the box shows the model again`, `${before} then ${after}`);
++    await page.close();
++  }
 +  for (const scene of DECIMAL_SCENES.filter((item) => !ONLY || item.id === ONLY)) {
 +    const page = await open(scene, device);
 +    let said = 0;
@@ -2274,10 +2307,10 @@ index d6da25c2da9e4c39cf4b033d7946df2911b778b3..382399c0d8a824e0b4c6fbd36a688932
    // The host holds a submitted question as MyMathPathProductionContainer does: closed, reviewed, and a way on.
 diff --git a/tests/platform/toolNumberBoxFractions.test.mjs b/tests/platform/toolNumberBoxFractions.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..0a09322927e9f54004ecd81115974459aed8afb4
+index 0000000000000000000000000000000000000000..8a2e64d78fca4478aa1f8f7f76b68b3dfe347484
 --- /dev/null
 +++ b/tests/platform/toolNumberBoxFractions.test.mjs
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,207 @@
 +/*
 + * A TOOL'S NUMBER BOX TAKES A FRACTION (polish row 556; owner's Q335, option A).
 + *
@@ -2297,8 +2330,10 @@ index 0000000000000000000000000000000000000000..0a09322927e9f54004ecd81115974459
 +import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
 +import { matchesExactNumber, typedNumber } from '../../functions/shared/toolMath/shared/toolMath.mjs';
 +import { applyNumberKey } from '../../src/platform/interaction/numberEntry.js';
-+import { resolveTaskExpected } from '../../functions/shared/toolMath/graphWorkspace/interactiveGraphEngine.mjs';
++import { gradePointPlacements, resolveTaskExpected } from '../../functions/shared/toolMath/graphWorkspace/interactiveGraphEngine.mjs';
 +import { builderEquation } from '../../functions/shared/toolMath/constraintFunctionBuilder/constraintFunctionMath.mjs';
++import { classifyMisconceptions } from '../../functions/shared/misconceptionClassifiers.mjs';
++import { gradeStage } from '../../functions/shared/toolMath/workflow/workflowGrading.mjs';
 +import { typedCoordinate } from '../../src/graphTypedCoordinate.js';
 +import { buildPrivateToolGrading, gradePathResponse } from '../../functions/shared/pathToolContracts.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
@@ -2341,6 +2376,7 @@ index 0000000000000000000000000000000000000000..0a09322927e9f54004ecd81115974459
 +test('an exact box: a decimal must be the key, a fraction is its own value', () => {
 +  assert.equal(matchesExactNumber('0.6667', 2 / 3), false, 'a rounded decimal is still not two thirds');
 +  assert.equal(matchesExactNumber('0.6667', 0.6667), true);
++  assert.equal(matchesExactNumber('0.6665', 0.667), false, 'close to the key is for a fraction only');
 +  assert.equal(matchesExactNumber('2/3', 0.666), true, 'a key cut off, not rounded');
 +  assert.equal(matchesExactNumber('1/8', 0.125), true);
 +  assert.equal(matchesExactNumber('1/9', 0.125), false);
@@ -2369,6 +2405,11 @@ index 0000000000000000000000000000000000000000..0a09322927e9f54004ecd81115974459
 +  assert.deepEqual(scaled('0.5', '2'), [true, true]);
 +  assert.deepEqual(scaled('12', '0'), [false, false]);
 +  assert.deepEqual(scaled('1/', '-1/2'), [false, false]);
++  // A staged question's axes, on the server and on the screen that says the step is done.
++  const axes = (xStep) => gradeStage({ stage: { id: 'axes', kind: 'axisSetup' }, rule: { requireUnits: false, requireScale: true, xLabel: 'time', yLabel: 'cost', xStep: 0.5, yStep: 2.5 }, responses: { axes: { xLabel: 'time', yLabel: 'cost', xStep, yStep: '2 1/2' } } }).isCorrect;
++  assert.deepEqual(['1/2', '0.5', '12', '1/', ''].map(axes), [true, true, false, false, false]);
++  const screen = executableSource(readFileSync(new URL('../../src/platform/workflow/AxisSetupStage.jsx', import.meta.url), 'utf8'));
++  assert.match(screen, /\(!requireScale \|\| \(typedNumber\(values\.xStep\) > 0 && typedNumber\(values\.yStep\) > 0\)\)/);
 +});
 +
 +test('function investigation: a vertex and asymptotes typed as fractions', async () => {
@@ -2400,6 +2441,15 @@ index 0000000000000000000000000000000000000000..0a09322927e9f54004ecd81115974459
 +  assert.equal(work('5/3', '13').isCorrect, false);
 +  assert.equal(work('5/3', '1/').isCorrect, false, 'an unfinished input is no input');
 +  assert.equal(mark(lab, question, { x: '', fogAnswer: '1', gofAnswer: '2' }).isCorrect, true, 'a cleared input is 0, as before');
++  for (const typed of UNFINISHED) {
++    assert.equal(work(typed).isComplete, false, `f(g(x)) "${typed}" is no answer yet`);
++    assert.equal(mark(lab, question, { x: '1/3', fogAnswer: '5/3', gofAnswer: typed }).isComplete, false, `g(f(x)) "${typed}" is no answer yet`);
++    assert.equal(mark(lab, { ...question, mode: 'inverse' }, { x: '1/3', inverseAnswer: typed }).isComplete, false, `the inverse "${typed}" is no answer yet`);
++  }
++  // The two compositions the wrong way round are still recognized from a fraction input.
++  const swapped = gradeToolCheck(lab, question, { x: '1/3', fogAnswer: '8/3', gofAnswer: '5/3' }).toolResponse;
++  const named = classifyMisconceptions({ question, response: swapped, grading: gradeServerResponse({ question, response: swapped }) });
++  assert.deepEqual(named.findings?.map((entry) => entry.code), ['composition-order-reversed'], JSON.stringify(named));
 +});
 +
 +test('graph workspace: a typed point and a chosen x', () => {
@@ -2407,6 +2457,13 @@ index 0000000000000000000000000000000000000000..0a09322927e9f54004ecd81115974459
 +  assert.equal(typedCoordinate('1/', '2'), null);
 +  assert.deepEqual(resolveTaskExpected({ id: 'p' }, { type: 'linear', m: 2, b: 1, a: 2, h: 0, k: 1 }, { p: '1/2' })?.[0], 0.5);
 +  assert.equal(resolveTaskExpected({ id: 'p' }, { type: 'linear', a: 2, h: 0, k: 1 }, { p: '1/' }), null);
++  // Two chosen x-values on each side of the vertex, or none of the points counts.
++  const tasks = ['a', 'b', 'c', 'd'].map((id) => ({ id, label: id, studentChoosesX: true }));
++  const points = { a: [-1.5, 2.25], b: [-0.5, 0.25], c: [0.5, 0.25], d: [1.5, 2.25] };
++  const placed = (chosen) => gradePointPlacements(tasks, points, { type: 'quadratic', a: 1, h: 0, k: 0 }, chosen).map((part) => part.isCorrect);
++  assert.deepEqual(placed({ a: '-1 1/2', b: '-1/2', c: '1/2', d: '3/2' }), [true, true, true, true]);
++  // The x may be typed, but a point cannot be placed until it is a number.
++  assert.match(executableSource(readFileSync(new URL('../../src/InteractiveGraphWorkspace.jsx', import.meta.url), 'utf8')), /const canPlace = task\.expected === 'undefined' \|\| Number\.isFinite\(typedNumber\(xValue\)\);/);
 +});
 +
 +test('My Math Path reads the same boxes the same way in Systems Workspace', () => {
