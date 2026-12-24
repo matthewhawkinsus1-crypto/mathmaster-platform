@@ -1,0 +1,370 @@
+From c2cba0fba66070855c3e0090453e228f8811e5a3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 05:14:58 +0000
+Subject: [PATCH 1/2] Teacher review never covers Submit in View as Student
+
+The button was fixed to the corner where the student's bar has Submit: on a
+phone a tap on Submit opened Teacher review. It now stands above whatever it
+would cover, and its panel is whole on the screen.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/teacher-review-clears-submit.md     |  11 ++
+ .../teacher/TeacherQuestionReviewPanel.jsx    |  10 +-
+ src/components/teacher/clearOfStudentBar.js   |  60 ++++++++++
+ .../teacherReviewClearsSubmitJourneys.mjs     | 113 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ .../platform/teacherReviewClearOfBar.test.mjs |  19 +++
+ 7 files changed, 217 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-review-clears-submit.md
+ create mode 100644 src/components/teacher/clearOfStudentBar.js
+ create mode 100644 tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
+ create mode 100644 tests/platform/teacherReviewClearOfBar.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index eb9ba3b9f..3f266184a 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -892,6 +892,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
++      - name: Teacher review never covers Submit
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
+       - name: My Math Path, when the server refuses
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/teacher-review-clears-submit.md b/docs/plans/switch-ledger/notes/teacher-review-clears-submit.md
+new file mode 100644
+index 000000000..e36855267
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-review-clears-submit.md
+@@ -0,0 +1,11 @@
++# "Teacher review" never covers Submit (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong.** In View as Student, the blue "Teacher review" button is fixed to the bottom right corner, where the student's own bar has Submit. On a phone a tap in the middle of Submit opened Teacher review, so a teacher could not send an answer. It also lay partly over Submit on a tablet held upright and on a 1024 pixel screen, and over the keys of the phone's number keypad.
++
++**What changes.** Where the button would cover something in that bar, or the number keypad, it stands just above it. Elsewhere, as on a 1366 pixel laptop, it keeps its corner. The panel it opens is also whole on the screen now: below about 1,060 pixels wide, its left 20 pixels were cut off.
++
++**What does not change.** Every word, what the button does, and everything a student sees. It is only in a teacher's preview.
++
++Held by `tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs` and `tests/platform/teacherReviewClearOfBar.test.mjs`.
+diff --git a/src/components/teacher/TeacherQuestionReviewPanel.jsx b/src/components/teacher/TeacherQuestionReviewPanel.jsx
+index 757488d81..121eff3dd 100644
+--- a/src/components/teacher/TeacherQuestionReviewPanel.jsx
++++ b/src/components/teacher/TeacherQuestionReviewPanel.jsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useMemo, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
++import { useLiftAboveStudentBar } from './clearOfStudentBar.js';
+ import { doc, getDoc } from 'firebase/firestore';
+ import { db } from '../../firebase.js';
+ import { teacherAdmin } from '../../auth/authService.js';
+@@ -36,6 +37,7 @@ import {
+ } from '../../platform/preflight/teacherReviewScreenshotCapture.js';
+ 
+ const panelStyle = {
++  boxSizing: 'border-box',
+   width: 'min(1040px, calc(100vw - 24px))',
+   maxHeight: 'min(88vh, 900px)',
+   overflow: 'auto',
+@@ -583,6 +585,8 @@ export default function TeacherQuestionReviewPanel({
+     }
+   };
+ 
++  const cornerRef = useRef(null);
++  const lift = useLiftAboveStudentBar(cornerRef);
+   const messageLine = message && <div role="status" style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{message}</div>;
+ 
+   if (!assignmentId || typeof document === 'undefined') return null;
+@@ -590,9 +594,9 @@ export default function TeacherQuestionReviewPanel({
+   return createPortal(
+     // `data-teacher-question-review`: the STAAR screen (StaarShell.css) lifts
+     // this above itself in a teacher's preview of a STAAR-mode section.
+-    <div data-teacher-question-review="" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 15000, display: 'grid', justifyItems: 'end', gap: 8 }}>
++    <div data-teacher-question-review="" style={{ position: 'fixed', right: 12, bottom: lift, zIndex: 15000, display: 'grid', justifyItems: 'end', gap: 8 }}>
+       {expanded && (
+-        <aside aria-label="Teacher question review" style={panelStyle}>
++        <aside aria-label="Teacher question review" style={{ ...panelStyle, maxHeight: `min(88vh, 900px, calc(100vh - ${lift + 64}px))` }}>
+           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+             <div>
+               <strong style={{ color: 'var(--mm-primary-text)' }}>Teacher review · student preview</strong>
+@@ -848,7 +852,7 @@ export default function TeacherQuestionReviewPanel({
+           {!saidByStaging && messageLine}
+         </aside>
+       )}
+-      <button type="button" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} style={{ ...buttonStyle, minHeight: 44, background: '#174ea6', borderColor: '#174ea6', color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,.22)' }}>
++      <button ref={cornerRef} type="button" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} style={{ ...buttonStyle, minHeight: 44, background: '#174ea6', borderColor: '#174ea6', color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,.22)' }}>
+         {expanded ? 'Close teacher review' : `Teacher review${openFlags.length ? ` · ${openFlags.length} open` : ''}`}
+       </button>
+     </div>,
+diff --git a/src/components/teacher/clearOfStudentBar.js b/src/components/teacher/clearOfStudentBar.js
+new file mode 100644
+index 000000000..7871d1264
+--- /dev/null
++++ b/src/components/teacher/clearOfStudentBar.js
+@@ -0,0 +1,60 @@
++/*
++ * How far up from the foot of the screen the "Teacher review" button stands so
++ * that it covers no control of the student's own bar (Submit, Calculator, More),
++ * on the page or in Work View. Where it covers nothing it keeps its corner.
++ *
++ * Measured, not a fixed height: the bar's height follows the text size, and at
++ * the foot of the page the bar rides up with the page.
++ */
++import { useEffect, useState } from 'react';
++
++const BAR_CONTROLS = ['.mathmaster-desktop-action-bar', '.portrait-action-bar', '.landscape-action-bar']
++  .map((bar) => `${bar} button`)
++  .concat('.mathmaster-mobile-numeric-keypad')
++  .join(', ');
++const EDGE = 12;
++const AIR = 8;
++
++/** `corner`: the button's { left, right, height }. `controls`: boxes on the screen. */
++export const liftAbove = ({ corner, controls, screenHeight }) => {
++  let lift = EDGE;
++  // One pass for each row the bar may have wrapped to.
++  for (let row = 0; row < 4; row += 1) {
++    const bottom = screenHeight - lift;
++    const covered = controls.filter((box) => box.left < corner.right + AIR && box.right > corner.left - AIR
++      && box.top < bottom + AIR && box.bottom > bottom - corner.height - AIR);
++    if (!covered.length) return lift;
++    lift = screenHeight - Math.min(...covered.map((box) => box.top)) + AIR;
++  }
++  return lift;
++};
++
++export const useLiftAboveStudentBar = (buttonRef) => {
++  const [lift, setLift] = useState(EDGE);
++  useEffect(() => {
++    let frame = 0;
++    const measure = () => {
++      frame = 0;
++      const corner = buttonRef.current?.getBoundingClientRect();
++      if (!corner?.width) return;
++      const panel = buttonRef.current.closest('[data-teacher-question-review]');
++      // The panel previews a repaired question, with a bar of its own.
++      const controls = [...document.querySelectorAll(BAR_CONTROLS)].filter((node) => !panel?.contains(node)).map((node) => node.getBoundingClientRect()).filter((box) => box.width > 0);
++      setLift(Math.round(liftAbove({ corner, controls, screenHeight: window.innerHeight })));
++    };
++    const soon = () => { if (!frame) frame = window.requestAnimationFrame(measure); };
++    soon();
++    window.addEventListener('resize', soon);
++    window.addEventListener('scroll', soon, true);
++    // The next question, a keypad and the bar's own buttons come and go.
++    const changes = new MutationObserver(soon);
++    changes.observe(document.body, { childList: true, subtree: true });
++    return () => {
++      window.cancelAnimationFrame(frame);
++      window.removeEventListener('resize', soon);
++      window.removeEventListener('scroll', soon, true);
++      changes.disconnect();
++    };
++  }, [buttonRef]);
++  return lift;
++};
+diff --git a/tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs b/tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
+new file mode 100644
+index 000000000..ac5e48864
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
+@@ -0,0 +1,113 @@
++// "TEACHER REVIEW" NEVER LIES ON SUBMIT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// View as Student has the student's own bar at the foot of the screen, with Submit at
++// its right end. The teacher's "Teacher review" button was fixed to the same corner: on
++// a phone, a tablet and a 1024 pixel screen a tap on Submit opened Teacher review. Here,
++// at each width: it covers no control of that bar, at the top of the page and at its
++// foot; a tap in the middle of Submit sends the answer; on a phone it covers no key of
++// the number keypad; and Teacher review still opens, whole and on the screen.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const BARS = '.mathmaster-desktop-action-bar, .portrait-action-bar, .landscape-action-bar';
++
++for (const [width, height] of [[1366, 768], [1024, 768], [820, 1180], [768, 1024], [600, 900], [390, 844], [320, 640], [844, 390]]) {
++  const at = `${width}x${height}`;
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: width < 700, hasTouch: width < 700 });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${at}: page error ${error.message}`));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await page.goto(`${ORIGIN}/teacher/preview/a-today`, { timeout: 180000 });
++  const review = page.getByRole('button', { name: /^Teacher review/ });
++  await review.waitFor({ timeout: 120000 });
++  await page.locator('math-field').first().waitFor({ timeout: 60000 });
++  await page.waitForTimeout(800);
++  const panel = page.getByRole('complementary', { name: 'Teacher question review' });
++  const look = () => page.evaluate((bars) => {
++    const corner = document.querySelector('[data-teacher-question-review] > button').getBoundingClientRect();
++    const controls = [...document.querySelectorAll(bars)].flatMap((bar) => [...bar.querySelectorAll('button')])
++      .filter((node) => node.checkVisibility() && node.getBoundingClientRect().width > 0);
++    const covered = controls.filter((node) => {
++      const box = node.getBoundingClientRect();
++      return box.left < corner.right && box.right > corner.left && box.top < corner.bottom && box.bottom > corner.top;
++    }).map((node) => node.innerText.replace(/\s+/g, ' '));
++    const submit = controls.filter((node) => /^Submit/.test(node.innerText.trim())).at(-1);
++    const box = submit?.getBoundingClientRect();
++    const hit = box && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++    return { covered, submitSeen: Boolean(box && box.bottom <= window.innerHeight + 1 && box.top >= 0), tapIsSubmit: Boolean(hit && !hit.closest('[data-teacher-question-review]')), onScreen: corner.top >= 0 && corner.bottom <= window.innerHeight && corner.right <= window.innerWidth };
++  }, BARS);
++  const clear = async (where) => {
++    const seen = await look();
++    check(seen.covered.length === 0 && seen.onScreen && (!seen.submitSeen || seen.tapIsSubmit), `${at}: ${where}, Teacher review is on the screen and covers nothing in the bar`, JSON.stringify(seen));
++    return seen;
++  };
++  const first = await clear('as the question opens');
++  if (width < height) check(first.submitSeen, `${at}: Submit is on the screen to be tapped`);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `review-${at}.png`) });
++  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
++  await page.waitForTimeout(400);
++  await clear('at the foot of the page');
++  // An answer, sent with a tap in the middle of Submit.
++  await page.evaluate(() => window.scrollTo(0, 0));
++  const field = page.locator('math-field:visible').first();
++  await field.click();
++  await page.keyboard.type('7');
++  await page.waitForTimeout(600);
++  if (width < 700) {
++    // The number keypad opens for any number box in a question; this lesson has none, so one is lent to it.
++    await page.evaluate(() => {
++      const box = Object.assign(document.createElement('input'), { type: 'text', inputMode: 'numeric', id: 'lent-number-box' });
++      document.querySelector('.math-tool-workspace').prepend(box);
++    });
++    await page.locator('#lent-number-box').click();
++    const pad = page.getByRole('group', { name: 'Number keypad' });
++    await pad.waitFor({ timeout: 15000 });
++    await page.waitForTimeout(600);
++    const [keys, corner] = [await pad.boundingBox(), await review.boundingBox()];
++    check(corner.y + corner.height <= keys.y || corner.y >= keys.y + keys.height, `${at}: it covers no key of the number keypad`, JSON.stringify([keys, corner]));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `keypad-${at}.png`) });
++    await pad.getByRole('button', { name: /Done/ }).click();
++    await page.evaluate(() => document.getElementById('lent-number-box').remove());
++    await page.waitForTimeout(500);
++  }
++  const submit = page.locator('button.mathmaster-bar-submit:visible').first();
++  await submit.scrollIntoViewIfNeeded();
++  await page.waitForTimeout(400);
++  await clear('with an answer typed');
++  const middle = await submit.boundingBox();
++  await page.mouse.click(middle.x + middle.width / 2, middle.y + middle.height / 2);
++  await page.waitForTimeout(1500);
++  check(await panel.count() === 0, `${at}: a tap on Submit does not open Teacher review`);
++  check(await page.locator('[data-attempt-results]').count() > 0, `${at}: a tap on Submit sends the answer`);
++  await review.click();
++  await panel.waitFor({ timeout: 30000 });
++  const box = await panel.boundingBox();
++  check(box.y >= 0 && box.x >= 0 && box.x + box.width <= width, `${at}: the open panel is whole on the screen`, JSON.stringify(box));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nTeacher review stands clear of the student bar at every width.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 30e10b395..368d25e0d 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -113,6 +113,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/upgradeNamesTheQuestionJourneys']],
+   // Classes & rosters names a tab that is there.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/accountsTabNamedJourneys']],
++  // In View as Student, Teacher review lay on Submit.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teacherReviewClearsSubmitJourneys']],
+   // A refused My Math Path read is said in words.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
+   // A finished Recovery says its limit
+diff --git a/tests/platform/teacherReviewClearOfBar.test.mjs b/tests/platform/teacherReviewClearOfBar.test.mjs
+new file mode 100644
+index 000000000..39d7d9427
+--- /dev/null
++++ b/tests/platform/teacherReviewClearOfBar.test.mjs
+@@ -0,0 +1,19 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { liftAbove } from '../../src/components/teacher/clearOfStudentBar.js';
++
++const corner = { left: 257, right: 378, height: 44 };
++const row = (top, left = 203, right = 379) => ({ top, bottom: top + 44, left, right });
++
++test('with nothing under it, Teacher review keeps its corner', () => {
++  assert.equal(liftAbove({ corner, controls: [], screenHeight: 844 }), 12);
++  // A bar that ends to the left of it, as on a laptop.
++  assert.equal(liftAbove({ corner, controls: [row(792, 20, 200)], screenHeight: 844 }), 12);
++  // A bar that has ridden up out of its way.
++  assert.equal(liftAbove({ corner, controls: [row(500)], screenHeight: 844 }), 12);
++});
++
++test('it stands above Submit, and above every row of a bar that wrapped', () => {
++  assert.equal(liftAbove({ corner, controls: [row(792)], screenHeight: 844 }), 60);
++  assert.equal(liftAbove({ corner, controls: [row(792), row(740)], screenHeight: 844 }), 112);
++});
+
+From c5258095c8784975c9fc3bc84dcfdad291ea1473 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 05:15:01 +0000
+Subject: [PATCH 2/2] Ledger: Teacher review never covers Submit, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../teacher/TeacherQuestionReviewPanel.jsx.json           | 8 +++++++-
+ .../src/components/teacher/clearOfStudentBar.js.json      | 3 +++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/clearOfStudentBar.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
+index fe372c6bc..4e187a650 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
+@@ -1,7 +1,13 @@
+ [
+ {"key":"1aea9b33bd661af0","at":"+848","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
++{"key":"3a7077c7cace2422","at":"+597","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"},
++{"key":"441115d8f3bd4b26","at":"+588,2","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"},
+ {"key":"4f795f102c0e021a","at":"+462,2","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
++{"key":"5a801110e34ccc73","at":"+599","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"},
++{"key":"8cd9c11638b9a295","at":"+3","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"},
++{"key":"ae268eb8888b5040","at":"+855","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"},
+ {"key":"b2fa6b3322ac7493","at":"+586,2","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
+ {"key":"e43c9d5795e1f0fe","at":"+155,3","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
+-{"key":"fb18b039f14326d5","at":"+645","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"}
++{"key":"fb18b039f14326d5","at":"+645","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
++{"key":"fd67395da8e06cff","at":"+40","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/clearOfStudentBar.js.json b/docs/plans/switch-ledger/src/components/teacher/clearOfStudentBar.js.json
+new file mode 100644
+index 000000000..55483b3f3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/clearOfStudentBar.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3d913e95de54a726","at":"+1,60 (added)","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"}
++]

@@ -12,6 +12,7 @@ The owner answered on 24 December 2026: the other lane's Weekly Path words win, 
 | `17-DELETION-IN-THE-CHECK.patch` | `49963a7b368d1afc7d42a018b8fffe2c98b10e9bd097987d83438cd6dd576dc4` | `1cd5b9dff69b5b4a74f2773cbf1c54cc15abfe5c` |
 | `18-REFUSED-CONTROLS-IN-WORDS.patch` | `61b7c7da6907ba8c86b338eb41078ca0a9f1e6d5116e3a9593a7fb24b8651a12` | `f81d3d09795a5a7490ad7ef854861ec8f0619b25` |
 | `19-TEACHER-ACCOUNTS-WORDS.patch` | `4e0b914f4023f9ad5d1eeb57fb6237035719cb49056188e4430e0a46fb9b6433` | `48d89e105e524eea5c8f4df6ac682583a741b7e3`, or `013d58ef38bee7b5fc156abc2680eec57647c016` without file 18 |
+| `20-TEACHER-REVIEW-CLEARS-SUBMIT.patch` | `737d3970b0e339258277bad1b94ef4af605d9f23f897aa9c3df31cc2a22cc56a` | `f0509149af1f1eb66cc421b7d0b910d04ec9df2c`, or `c425f8d51dc5ac1123d647039acebbaa7e50bfa8` with file 18 in |
 
 The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 
@@ -23,6 +24,9 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 - **File 19** is row 576. Under Teacher accounts, the owner's own words (Q421, Q425) say what a listed teacher sees. Words only. Its merge is a later yes. It goes on after file 17, or after file 18 with `git am -3`.
 
 ![Teacher accounts, before and after](../pictures/teacher-accounts-words.jpg)
+- **File 20** is row 577, and **the owner has not answered it yet: do not land it.** In View as Student, "Teacher review" no longer lies on Submit: where it would cover the bar or the number keypad, it stands above it. The panel it opens no longer loses its left 20 pixels below about 1,060 pixels wide. No words change, and nothing on a student's screen.
+
+![Teacher review on Submit, before and after](../pictures/teacher-review-clears-submit.jpg)
 
 ## Checks
 
@@ -36,6 +40,7 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | File 17: ledger, browser check at three widths, the 40 tests that read the pretend server | Pass |
 | File 18: ledger, lint, color check, 102 related tests, its browser check (14 of 14) | Pass |
 | File 19: ledger, lint, 242 related tests, its browser check (fails on the old words) | Pass; first load unchanged |
+| File 20: ledger, lint, color check, build, 175 related tests, its browser check at eight sizes (14 findings on the old code) | Pass; first load unchanged |
 | Plain checks with files 16 to 19, file 18 at its first cut (tree `dada1564dfa0`) | 20 of 21 exit 0. The ledger, run against the end of the twelve, is exit 1: see below |
 | Full platform run with files 16, 17 and 19, and not 18 (tree `013d58ef38be`) | Waiting its turn |
 | Full platform run with files 16 to 19 (tree `48d89e105e52`) | After that |
