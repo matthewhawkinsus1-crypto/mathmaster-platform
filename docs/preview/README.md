@@ -9,6 +9,7 @@ You said yes to these, and they are in MathMaster's own code. Teachers get them 
 - **What a teacher sees in a student's My Math Path** (#964): the week the student was given, in words for the teacher. To see it, open **Students** → search **Tran** → **Open** beside Quinn Tran → **My Math Path**.
 - **Fourteen small fixes for a visitor's first hour** (#925). One to try: click a student's name, then **Open full student record**. It now opens the record.
 - **The new teacher view's missing pieces** (#926). Today's view stays the one every teacher gets.
+- **A correction to how a student's account is permanently deleted** (#966). There is nothing to try for it here.
 
 ![](laptop-teacher-sees-the-given-week.jpg)
 
@@ -182,6 +183,6 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `498674247`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `53bbd182c`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

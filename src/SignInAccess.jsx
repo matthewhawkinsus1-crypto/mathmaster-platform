@@ -17,6 +17,7 @@ import {
 import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
 import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
 import { PASTED_LIST_ROSTERING } from './platform/admin/pastedRosterSwitch.js';
+import { wordsLeftInTheLog } from './platform/admin/deletionWords.js';
 import Dialog from './ui/Dialog.jsx';
 
 // Root administrator only, and rarely: loaded when it is opened.
@@ -206,7 +207,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
     const result = await runAction(
       `delete:${studentId}`,
       () => teacherAdmin.permanentlyDeleteStudent(studentId, deleteConfirmation),
-      `${formatStudentLabel(deleteTarget, { includeId: true })} and their MathMaster data were permanently deleted.`,
+      (deleted) => `${formatStudentLabel(deleteTarget, { includeId: true })} and their MathMaster data were permanently deleted.${wordsLeftInTheLog(deleted, studentId)}`,
     );
     if (result) {
       setDeleteTarget(null);
