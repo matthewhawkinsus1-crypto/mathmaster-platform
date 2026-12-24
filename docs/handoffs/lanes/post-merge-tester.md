@@ -30,6 +30,8 @@ Contains #958 (answers after solutions, late arrivals), #959 (content fixes), #9
 
 Not run: real Chromebooks, iPads or a screen reader; anything against the live project; a deploy.
 
+Not looked at by eye (covered by the suites above only): the late-answers panel and the student's answers-after-solutions screen (#958), the DOL or Quiz publish refusal (#945), the Pace Race banner (#956), the chosen-option colour and the lab graph (#968), the Solver Race pay (#967).
+
 ## Round 23: main `60a4f37aa` (#966, #965)
 
 Contains #966 (deleting a student removes their Live Challenge and sync records too) and #965 (the keypad calculator closes on Escape from its button). Made-up school only.
