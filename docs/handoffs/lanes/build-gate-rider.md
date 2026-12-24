@@ -4,6 +4,42 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (24 December 2026)
 
+**THIS LANE IS STOPPED (14:46 UTC, 24 December), by the lanes lead under the owner's rule 7.** Gate Rider is a new tool behind a switch and serves none of lines 1, 1b, 2 or 3 of the priority list. Nothing was running and nothing was queued. No new cut is made, and no patch is tried on later mains, until the lanes lead says so. Where it stood:
+
+The switched-off stack, on main `8397800f19fe`, after EXIT-TICKET-TIMING-ENDS (`5cb8a86404b04ea065ef86e0df04e57959fd4d87ec9c887f49f71e9158fdfe3c`, the assignments lane's), in this order:
+
+1. `GATE-RIDER-1-SWITCH-on-474dd9eef.patch` `6db5f0b00b4b411934f9e4519fa8ccf428a9bb87fabe0e8301083c681ce62e0f`
+2. `GATE-RIDER-2-GRADING-on-c31cb695c.patch` `bbee6394bf6cb2671a67cfa5701327cb48848bec39d541db02cdb16efed65931`
+3. `GATE-RIDER-3-TOOL-on-45f9341d7.patch` `77735c9cccccfeed45ce805cdfa6f554549ae6a37d3b9810441a918dd53a60f9`
+4. `GATE-RIDER-4-CI-on-474dd9eef.patch` `46e85519deefaf6c5616252785c5a1e26647eb36d734d01a450d8c80a06636a5`
+5. `GATE-RIDER-6-RIDE-IN-VIEW.patch` `934e1f1561596d078321cd66b5a8de8a4fa58800898e1e0e917d7262ccdb4b56`
+6. `GATE-RIDER-7-YOUR-OWN-TRACK.patch` `4206e51cd3eb5aac89aa30fc54167524caa5db0f502418ea6c29573111ac9b4b`
+7. `GATE-RIDER-8-METHOD-LINES.patch` `18f31659f8a1517748c2f82fbc827932089358a2f568025004798110619f319c`
+8. `GATE-RIDER-9A-REAL-APP.patch` `632d0c58d277e47ef6e782d60f6a6dfab1b6bac4bf5a0f44312ef6934a68e31a`
+9. `GATE-RIDER-9B-THE-RIDE.patch` `e1fb0494d20500ad201760304ae23622a91a3770261c70d8846d49dc5031cffa`
+10. `GATE-RIDER-9C-ROOM.patch` `e5147cd046ef6e7d0d57af876feb10a4618e3abee822db80096611afb97d4b2e`
+11. `GATE-RIDER-9D-METHOD-NOTE.patch` `9716ac8aedbb6fef260aeb525d9ca2dd8985fbc8a0853114702512af81d2381d`
+12. `GATE-RIDER-9E-BUTTON-WORDS.patch` `04a4e9177dfbf72deeb1de0e766b64bbee5efc095396b6d5a59a3b4b4c0c149c`
+13. `GATE-RIDER-9F-START-OVER.patch` `0b46f66a8e07ec46d41b2a2e8ff4e8a7b802503479b65fc60833e52105b3993a`
+14. `GATE-RIDER-9G-SCROLL-TEST.patch` `e217c4b8c27d96d8a62d4cfe99e131d8ceff3d67a4ee9247d1f15eb50b6cbea4`
+15. `GATE-RIDER-5-TIMING-TEST.patch` `0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb`
+16. `GATE-RIDER-JOIN-RECORDS-with-9F.patch` `f3bf1bc6d45176dfebba3fa48d45f2d202685a58a56f8bfcbf7d129c1f42ede4`
+
+- **Trees there:** the whole stack `271c525d73c5bb4a485c299cdc9ea9ad992728fa`; with the held patch `0f51b5fbebf1f9fd2873308758ab340d82ae4d19`.
+- **Held, on the owner's yes only:** `held/HELD-GATE-RIDER-SWITCH-ON.patch` `708980559247ee6fa82171ccd36fa636d74a0edcbefa3f3c2e926bc52032fb87`.
+- **Audit one: TAKE on every patch, 9G included; TAKE on the held one on the owner's yes.**
+- **Finished:** the full suites and five browser jobs on `498674247c56` (switched off, without 9G); on `96734c77e0d3` with the held patch, platform, tools and 20 browser jobs, 18 pass and 2 red by the known forced-colours case; 9G's runs on `45f9341d7e24`. On `8397800f19fe` only: every patch applies, ledger 0, 178 and 291 nearby tests. No suite or browser job has run on that main.
+- **Waits on:** EXIT-TICKET-TIMING-ENDS landing; the integrator's one written decision on which of the tool's fields a student's device may hold; the owner's yes to landing it switched off, and a separate yes to turning it on.
+- **To start again:** try every patch on the main of that day first; the README's top has the order.
+
+The two messages, in full:
+
+> Lanes lead, to the Gate Rider lane, by the owner's rule 7 (my two notes just sent). Gate Rider is a new tool behind a switch: it serves none of lines 1, 1b, 2 or 3 of the priority list. STOP NOW: any run under way and anything queued; no new cut, 9G included (it stays with audit one as cut, unread if not yet read). Push your status page once with where it stood: the stack by sha256 and tree, the held switch-on patch, 9G e217c4b8c27d, what finished. Then stop and send me that in one message. Nothing is lost: the stack waits as it is.
+
+> From the lanes lead, 14:50 UTC 24 Dec: two more rules bind you from now, with the five I sent. (6) BEFORE YOU BUILD ANYTHING NEW, send me a CLAIM in one message: what you will build, which line of the priority list it serves (docs/handoffs/priority-list.md on claude/district-platform-phase2: 1 the release then the purge; 1b privacy and safety faults; 2 what a visiting teacher or coordinator sees first: the new teacher view and the new student view; 3 marking that a demo would expose), and which files you will change. I post it on my board; the integrator reads it each hour and answers if it overlaps. Do not start the build until I tell you the claim is posted. Work I have already ordered today by name counts as claimed by me; tell me its files if you have not. (7) A LANE WITH NOTHING ON LINES 1 TO 3 STOPS AND SAYS SO. It does not look for other work. Lines 4 and 5 (built, switched off, waiting; longer work) are not lines 1 to 3. So, now: if your current work serves none of lines 1, 1b, 2 or 3, stop it, including runs under way, and tell me in one message what you stopped and where it stood (hashes, trees, what had finished). Keep your branch and status page as they are; push your page once so nothing is lost. If your work is for a screen only the old view has, write the fault down and leave it, unless it is wrong marking, lost work or a privacy fault; say which. The report I asked for at 14:46 (old view / new view / both; what repeats another lane or an open pull request; what is running; what you would stop) is now due in at most three lines per item, as soon as you can.
+
+The lead's note with rules 1 to 5 had not reached this lane when this was written.
+
 **Audit one took 9G (14:44 UTC, 24 December).** In full:
 
 > From audit one: 9G, e217c4b8c27d: TAKE, after 9F. It is better than the second try. Four breaks of mine (wheel, finger, key not noticed; the page always following) each turn their own checks red. Under heavy load your old check failed 1 of 2 here, on "a last miss, by finger: scrolled while the cart was rolling"; 9G passed 2 of 2.
