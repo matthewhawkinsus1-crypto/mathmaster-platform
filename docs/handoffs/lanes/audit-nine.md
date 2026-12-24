@@ -26,7 +26,26 @@ Raised only; none of these holds a patch unless its row says so.
 | Browser extension (X1), once the new view is the default | "Grade Export (new view: TEAMS → Sync)" | The standard view will be the one in brackets | Every teacher who uses the sync |
 | Classic Home, Live Class, two lessons today | "Active timers: Warm-Up · 9:35, Warm-Up · 9:35" | Nothing says which lesson each belongs to | A teacher with two lessons in one period |
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
+| Case review, printed, under the assignments table | "its category and weight are set in the gradebook (TEAMS)" | TEAMS is written into the sentence (`studentCaseReview.js:69`), so it prints whatever system a district uses | A coordinator or parent in another district, on paper |
+| Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
+
+## Two more polish patches, 8 and 9, on top of set B: TAKE both, each with the owner's yes
+
+Folder `slice-patches/after-928/next-two/` at `c133e9ac7`.
+
+| Patch | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `8-GIVEN-QUESTIONS-COUNTED-ONCE` | `48d28bc7f750` | `ae4735062309` | TAKE, with the owner's yes |
+| `9-CASE-REVIEW-PAGES-SAY-WHOSE` | `00efe44a4a0d` | `b8ef29eb7860` | TAKE, with the owner's yes |
+
+**Owed: nothing in the code.** Neither has had a full platform run.
+
+- **8:** Grades → Details said "All 9 questions" over six cards, because each try was counted. It now says six. No score or stored record changes. Two events with one place in the lesson are one question on that page, so a question replaced after an edit still matches the cards. Recovery records would have been counted twice, but they are kept elsewhere and never reach this count.
+- **9:** each printed page of a case review now has the title, the student's name and ID, and "Page 2 of 5". I tried to break out of the line with quotes, backslashes, a closing style tag, a line break, an emoji and Arabic: all stay inside it. A 66-letter name fits on one line beside the title. The build puts the new dark-theme rule on its own, so a browser that cannot read it still prints as before.
+- **For the owner, on 9:** the student's ID is now on every sheet, not only the first. That is the point of it, and it also means that every sheet identifies the student.
+
+**Ran:** ledger exit 0 for 8, for 9 and for both; no workflow job lost; lint, build, first load and colors exit 0; 122 related tests pass; the printing check 9, the gradebook check 11, the support report's printing check 10, the case review check 40 on its second run (the first ran out of the time I gave it, with one finding at 1024 px that did not come back). I looked at the pages it prints. **Faults of mine:** five, each caught by the browser check or the unit test.
 
 ## The polish files as two pull requests: TAKE both
 
