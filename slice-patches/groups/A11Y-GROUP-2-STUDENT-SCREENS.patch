@@ -187,17 +187,17 @@ index e0ab3d2c48c05c6ab36d5ad7b3e6484ed38c090b..48145f34a543bbc074d10278d521db02
  {"key":"f8e586276815879a","at":"+2665,3","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"fa5e09544cb81f2a","at":"+858,15","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 0e25fab8feb6dee58fc9e4dd10edb8b0144dc0ef..1d2df77cb44edc69490d1ef24d1f0ff3ec2f7995 100644
+index 5a669340a85f27276536ec7e58ec9c0c9e7ca670..f2197a94a165fbd39549118580f3219834bdd405 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+@@ -12,6 +12,7 @@
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
 +{"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
  {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 index 0b3f3b8993551f7cccb82555983f2f52090c893a..6de7e2ca1c0955eb1181d0979148312b39271c87 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
@@ -220,11 +220,12 @@ index 0000000000000000000000000000000000000000..e5c5475660398c136f515a56a1e4d1e5
 +{"key":"f62ed6e30f022406","at":"+1,52 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F5: a select that looks on an arrow key and opens on Enter or on a choice by mouse; the question is unchanged until then (WCAG 3.2.2)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 789389d2e641905b2efbeeb07846514d9b5ebbcc..5ad9fc308d6e9f1992b8d0afd946778beb7b646b 100644
+index 39500fecbe10ba5018f27e8bfe7a593773ab7679..058fb335a3c41513eb6c82c489ba06219ff9da3d 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,11 +1,17 @@
+@@ -1,17 +1,23 @@
  [
+ {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
 +{"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
  {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
@@ -232,27 +233,33 @@ index 789389d2e641905b2efbeeb07846514d9b5ebbcc..5ad9fc308d6e9f1992b8d0afd946778b
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"a69ac5c60d57d028","at":"+535,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
 +{"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
  {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+ {"key":"b9342d27cd91c6ef","at":"+1529","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
 +{"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"bf1d29290f1cd4c2","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+ {"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
 +{"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
 +{"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"},
  {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70de7f104b4251620fa007995c323b79e..4f8865ae53b4adad706a7f962bfcc5d0c39aa956 100644
+index 6dabd538ed68ba61e7852edc1ea45fdf9dbdbb9e..922712d6421a2040a7826c2e655b6ecde124054b 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,5 +1,7 @@
+@@ -1,6 +1,8 @@
  [
 +{"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+ {"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
  {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
 +{"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
  {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..548735686e5f55e1b6f2e6de49aff1550570fa7c
@@ -326,14 +333,17 @@ index 0000000000000000000000000000000000000000..321371e081759f976909f2c1214ff010
 +{"key":"87c141f4aa268d13","at":"+53,2","box":"a","what":"NEEDS THE OWNER'S YES. F20: a skill's name is an h3 that looks the same (WCAG 1.3.1)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..6ac446477ca75c6074d9febb568d88a17c5c2276
---- /dev/null
+index 1e3ba751215e632da0186ad8e1b906b87b0b4e08..be8b0c01eee1c5db56e2fd2dc2c0613b2422b1c7 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"}
-+]
+@@ -6,6 +6,7 @@
+ {"key":"939604f25220e38b","at":"+328","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"ababd8299398401d","at":"+140","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSupportBar.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..c88db41d18100be59fc48643cfb76a5e34af9da1
@@ -344,18 +354,21 @@ index 0000000000000000000000000000000000000000..c88db41d18100be59fc48643cfb76a5e
 +{"key":"c2b2a821ff384a3d","at":"+50,8","box":"a","what":"NEEDS THE OWNER'S YES. F38: high contrast is the theme's strongest words and edges, on the card and what is inside it (WCAG 1.4.3)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index e86768122ad8a2f36dd8c325830d9c7c781fd669..2c0c937b326cb8d035987d1bcd528f0d60df0a95 100644
+index 0c0949a763863e03216c9e0d493176ada9257495..b5f0791089c25f1f3cf926734fc4fed5847f3170 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
-@@ -1,3 +1,9 @@
+@@ -1,6 +1,12 @@
  [
--{"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
 +{"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+ {"key":"69e8d2395e9da30e","at":"+375,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 +{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
+ {"key":"a7578ae46c615270","at":"+510,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
 +{"key":"a8a142a9d90c060a","at":"+592,8","box":"a","what":"NEEDS THE OWNER'S YES. G4: the Warm-Up banner scrolls away where it would cover most of the window (WCAG 1.4.4)"},
 +{"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
 +{"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
-+{"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+-{"key":"dbbc828651e31824","at":"+331,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
++{"key":"dbbc828651e31824","at":"+331,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 +{"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
@@ -379,15 +392,15 @@ index 0000000000000000000000000000000000000000..7bd12a5c1c5337dc805c9bbedce85b07
 +{"key":"21fefd8b9253df5f","at":"+1278,8","box":"a","what":"NEEDS THE OWNER'S YES. G1: after a step change, if focus is nowhere or on a dead button, go to the step's heading (WCAG 2.4.3)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
-index 21e163e214930e077bbbf15edb4d1ab213d0b9f8..a81d7d68d1a83c9169073f8e019969330b25e462 100644
+index 542f54fe0f7fa4e20edfa96ec0a9080546e2fbb6..2e3e744688570da9d1db1e6f96f5a61a8a3ea06f 100644
 --- a/docs/plans/switch-ledger/src/theme/tokens.css.json
 +++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"},
+ {"key":"c36f4031dce05514","at":"+139,7","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
  {"key":"c786b8f16cc28927","at":"+150,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"e80232db40bef38c","at":"+61,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
- ]
 diff --git a/src/App.css b/src/App.css
 index 06e12d2c92943131f23e56db21cb2e06038024e9..35b0b7f6244e4fc74faabb3f6c9de8609b45d3c3 100644
 --- a/src/App.css
@@ -417,10 +430,10 @@ index 06e12d2c92943131f23e56db21cb2e06038024e9..35b0b7f6244e4fc74faabb3f6c9de860
  
  @media (max-width: 768px) and (orientation: portrait) {
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 6ef53fbf82d27a7bcfdcff901882bbd6df70ff42..f5217716801a748483d722073a16743d6a112e6e 100644
+index 13b301f3b7b216ff0a6110499ba3ab071f685a10..3da69a779ce03ce30ab7261668322d85ae46fbf9 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -3673,7 +3673,7 @@ function QuestionEngineBody({
+@@ -3680,7 +3680,7 @@ function QuestionEngineBody({
            it instead (`outcomeInTool`, PQ-022): one place, one announcement.
            A closed question says it once, in the closed card below (RUN-6). */}
        {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (
@@ -509,7 +522,7 @@ index 0000000000000000000000000000000000000000..2f4abc4cfde2b2440ac7004544bacd40
 +  );
 +}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 438276704926766964619d2e22d015c7fa4b616b..30bf4a653151c311c8d9a8437c8943834c988992 100644
+index a752fde782d63c82530dda955cc7f199ef0f8b9f..1f1d99136ba2f7b93e2844ef19bed7436e29a01c 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -51,6 +51,7 @@ import {
@@ -520,7 +533,7 @@ index 438276704926766964619d2e22d015c7fa4b616b..30bf4a653151c311c8d9a8437c894383
  import { db } from '../../firebase.js';
  import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
  import { districtSetting } from '../../platform/district/districtSettings.js';
-@@ -1009,6 +1010,8 @@ export function createAssignmentWorkspaceView(
+@@ -1013,6 +1014,8 @@ export function createAssignmentWorkspaceView(
              </section>
            )}
  
@@ -529,7 +542,7 @@ index 438276704926766964619d2e22d015c7fa4b616b..30bf4a653151c311c8d9a8437c894383
            <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
              <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 5 }}>
-@@ -1162,18 +1165,14 @@ export function createAssignmentWorkspaceView(
+@@ -1166,18 +1169,14 @@ export function createAssignmentWorkspaceView(
                    </div>
                    <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
                      <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
@@ -550,7 +563,7 @@ index 438276704926766964619d2e22d015c7fa4b616b..30bf4a653151c311c8d9a8437c894383
                      <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
                    </div>
                  </>
-@@ -1274,18 +1273,14 @@ export function createAssignmentWorkspaceView(
+@@ -1278,18 +1277,14 @@ export function createAssignmentWorkspaceView(
  
                <div className="mathmaster-unified-question-controls">
                  <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
@@ -572,7 +585,7 @@ index 438276704926766964619d2e22d015c7fa4b616b..30bf4a653151c311c8d9a8437c894383
                </div>
              </div>
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c70938385d2395328bf34e91c20335be62ca3..7b438aea93403807cb6f474f4ae30f0414dda52a 100644
+index 6d3b6e7bc7802db671fd0d4aaeafeb2ce1d3079f..a844f6777d4e6421ee211c601945bde77afaef03 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -224,6 +224,14 @@ const bannerStyle = (tone) => ({
@@ -590,7 +603,7 @@ index b29c70938385d2395328bf34e91c20335be62ca3..7b438aea93403807cb6f474f4ae30f04
  const screenTitle = { marginTop: 0, fontSize: 'clamp(calc(24 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(32 * var(--mm-px)))', lineHeight: 1.2 };
  // On the dark pause screen the title takes the screen's own white: a bare <h1>
  // takes the page's heading colour (index.css), which in the light theme is
-@@ -1116,7 +1124,7 @@ export const SecureExamContainer = ({
+@@ -1118,7 +1126,7 @@ export const SecureExamContainer = ({
      const summary = finishedSummary(session, { courseTest });
      const showResults = summary.canSeeResults && typeof onOpenResults === 'function';
      return (
@@ -788,10 +801,10 @@ index 5500db2f73a3133c3f2535a2fd2a8214f2b7529f..f22ae93d5c4cae96d4e4098cdadc2128
              {/* Two different facts, two chips: how the evidence stands (the
                  shared mastery rule's word) and whether the Path is open. */}
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index b6b59bb1a9245ce10e32a0423e609f84244c745b..1766c67e6ff78253d96bd4502e79bf431951117c 100644
+index 6f46e309e5733e630798ca6016266459c15414cb..df314af119204917f1a58aa5922adc9f0e01e757 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
-@@ -764,7 +764,9 @@ export const PathSessionPlayer = ({
+@@ -784,7 +784,9 @@ export const PathSessionPlayer = ({
              ref={feedbackRef}
              tabIndex={-1}
              aria-live="polite"
@@ -825,7 +838,7 @@ index fd621a4a6c7f2d71b60737ceb32e098139ddeffa..379f763751306d28d9170dbb118fe0b9
    return style;
  };
 diff --git a/src/index.css b/src/index.css
-index 5493f3ffa5eeb0ec9f2680854ffa0f50caaec099..f198583d202eff99803edcd4ab316ba618e38ac2 100644
+index bc9b927b2839437212f16d834c6d0189b098eba0..1fa804dc6284f47349f95a2ebf511f4342c05733 100644
 --- a/src/index.css
 +++ b/src/index.css
 @@ -144,7 +144,14 @@ code {
@@ -873,7 +886,7 @@ index 5493f3ffa5eeb0ec9f2680854ffa0f50caaec099..f198583d202eff99803edcd4ab316ba6
  #root :is(input, select, textarea, button, math-field):focus-visible {
    outline: 3px solid var(--mm-focus);
    outline-offset: 2px;
-@@ -346,7 +361,7 @@ body :is(
+@@ -342,7 +357,7 @@ body :is(
    background: var(--mm-input-bg) !important;
    color: var(--mm-input-text) !important;
    -webkit-text-fill-color: var(--mm-input-text) !important;
@@ -882,7 +895,7 @@ index 5493f3ffa5eeb0ec9f2680854ffa0f50caaec099..f198583d202eff99803edcd4ab316ba6
  }
  :root[data-theme='dark'] .mathmaster-question-stage :is(table, thead, tbody, tr, th, td) {
    background: var(--mm-surface) !important;
-@@ -553,6 +568,14 @@ body :is(
+@@ -537,6 +552,14 @@ body :is(
  .mm-assignment-card__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
  .mm-assignment-card__above,
  .mm-assignment-card :is(a, button, summary, select, input):not(.mm-assignment-card__open) { position: relative; z-index: 1; }
@@ -955,7 +968,7 @@ index 8fb4416e00f16b1be25c3f8fa9de48d7c6916040..ba2068868c6d726cf2ee303505f19678
    // In Work View: whether the step has the height to be bounded, and how tall
    // its plane may be, as the step is laid out (stepRoom.js, WorkViewShell.css).
 diff --git a/src/theme/tokens.css b/src/theme/tokens.css
-index 8fe63116cccc9ed4951428173ecf87ad178ff1ce..755ec5b0319b996d3b3ab62767a0fded3b4c3ea4 100644
+index 589aa86f79e52792ea90690995bedfe5dc969d26..77e930ff51f4970cd0e0fd3ac0a80c6f8414dcee 100644
 --- a/src/theme/tokens.css
 +++ b/src/theme/tokens.css
 @@ -72,7 +72,7 @@
@@ -1498,10 +1511,10 @@ index 0000000000000000000000000000000000000000..3333d8fcd7b50422db9441e23b8ccf4a
 +  },
 +];
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 471782aaeab2f654376b45f44d6056db643dfea9..0ebf19260152c9d7c7c733cada980bb1fa98ae4e 100644
+index 1755f314303b201a68a52044b0813c69550aa00f..4960e2bfc0d18dfb6eea7adba4f9077a63552dda 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
-@@ -1517,6 +1517,15 @@ const handlers = {
+@@ -1610,6 +1610,15 @@ const handlers = {
      harnessStore.update(`liveChallengeInvites/${studentId}`, { status: room.status === 'running' ? 'running' : 'joined' });
      return { roomId, joined: true, playerKey: invite.playerKey, rejoined };
    },

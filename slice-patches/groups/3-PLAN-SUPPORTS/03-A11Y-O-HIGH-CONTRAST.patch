@@ -27,14 +27,15 @@ index 2c84793a0fc1f07086887ae543fb55a2ed86d687..7ca6823db962edb6e9564b1d5053de7c
  {"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..a41013b013ebaf8da86d0dadae879d90803486b1
---- /dev/null
+index 88956cc16ba16c759a59671998a862136cbccb3e..2891b189a4e78b213db4597ef21e9e1522b12e91 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
 +++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"dce1aa62fe345c2b","at":"+876","box":"a","what":"NEEDS THE OWNER'S YES. The same change as the rest of this file"}
-+]
+@@ -1,4 +1,5 @@
+ [
+ {"key":"d33951c0c57e1246","at":"+30","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
++{"key":"dce1aa62fe345c2b","at":"+876","box":"a","what":"NEEDS THE OWNER'S YES. The same change as the rest of this file"},
+ {"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
+ ]
 diff --git a/src/App.css b/src/App.css
 index 72cc3f55e2cde1b75fe0d5e193dbad1e85b207e1..48a7731049701003870edfce8ad88a4ac65a3d6f 100644
 --- a/src/App.css
@@ -59,10 +60,10 @@ index 72cc3f55e2cde1b75fe0d5e193dbad1e85b207e1..48a7731049701003870edfce8ad88a4a
  
  /* ------------------------------------------------- Responsive dashboard pass
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
-index 04e3d2386cf8349c1086ba9f150de2771a2bedbd..ccfeb163d0582e617e20d10f55acaf51b96d0a82 100644
+index d494cb1feb4c928dcb0a56fe243db446998c398e..6ba2fc041366dc4d76225f28e8680ff17244e418 100644
 --- a/src/MathInput.jsx
 +++ b/src/MathInput.jsx
-@@ -873,7 +873,7 @@ export default function MathInput({
+@@ -875,7 +875,7 @@ export default function MathInput({
      ? '#d93025'
      : inputStatus === 'correct'
        ? '#188038'

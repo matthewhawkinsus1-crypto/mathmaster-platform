@@ -25,17 +25,17 @@ index 6ed206f9ae4d25d86d5a4590b0797c2681b06a6d..48145f34a543bbc074d10278d521db02
  {"key":"f8e586276815879a","at":"+2665,3","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"fa5e09544cb81f2a","at":"+858,15","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index c181c37d7c470280c19a8e3e49eae62a6903cc83..5ad9fc308d6e9f1992b8d0afd946778beb7b646b 100644
+index fd66614fea016b503c62c0da5fa6621ba80a8d7b..058fb335a3c41513eb6c82c489ba06219ff9da3d 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -7,6 +7,7 @@
- {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+@@ -9,6 +9,7 @@
  {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"a69ac5c60d57d028","at":"+535,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
 +{"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
  {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+ {"key":"b9342d27cd91c6ef","at":"+1529","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
  {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
- {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..f0208122f4cd42f373dff67b24dbf492be5d6f5f
@@ -46,15 +46,15 @@ index 0000000000000000000000000000000000000000..f0208122f4cd42f373dff67b24dbf492
 +{"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index f54a94ed3b3d9b6816a3ccddc50f3d74c62f29bf..c0d4b7183f256593281121846ac8cb8c3963031a 100644
+index c0161926b93c0d385e141ac6fca375d236995ca4..540d0b304dc70fd6ff2c95b20b0e6843cf8cb576 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"17073a6d93bc4552","at":"+592,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
  {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+ {"key":"69e8d2395e9da30e","at":"+375,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
- {"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
 diff --git a/src/App.css b/src/App.css
 index 2e3887cdf124e81070807cb6ccf365dd63a710cf..35b0b7f6244e4fc74faabb3f6c9de8609b45d3c3 100644
 --- a/src/App.css
@@ -71,10 +71,10 @@ index 2e3887cdf124e81070807cb6ccf365dd63a710cf..35b0b7f6244e4fc74faabb3f6c9de860
      display: block;
    }
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 3789beb818c95c6609c6c6829af31b0f5eea118f..30bf4a653151c311c8d9a8437c8943834c988992 100644
+index 20a8e0f20a7f7967489e10ce6d6d9da738747df8..1f1d99136ba2f7b93e2844ef19bed7436e29a01c 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -1010,6 +1010,8 @@ export function createAssignmentWorkspaceView(
+@@ -1014,6 +1014,8 @@ export function createAssignmentWorkspaceView(
              </section>
            )}
  
@@ -99,10 +99,10 @@ index 77c00524d2b1b75cf39c9c9618dcc6cf5ff6fb19..0cd7dda4cda11a36dc6702098690b3a7
      display: block;
    }
 diff --git a/src/index.css b/src/index.css
-index 92102eeaabc75064d148456c24ee47398cc21473..c2bfa7fb2f54155509aee2ac6becad1e645decb0 100644
+index fe26c5dcc32d27c30d7cc7419a230cbdf8dba9da..4af467f5d0b55fd754464a2c5c524d698dab3c75 100644
 --- a/src/index.css
 +++ b/src/index.css
-@@ -568,6 +568,8 @@ body :is(
+@@ -552,6 +552,8 @@ body :is(
  .mm-assignment-card__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
  .mm-assignment-card__above,
  .mm-assignment-card :is(a, button, summary, select, input):not(.mm-assignment-card__open) { position: relative; z-index: 1; }

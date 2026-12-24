@@ -15,32 +15,34 @@ index 0000000000000000000000000000000000000000..423f1f3989720451ea960354994408bc
 +
 +Held by `tests/browser/accessibilityFixes/cases/contrast.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 0e25fab8feb6dee58fc9e4dd10edb8b0144dc0ef..1d2df77cb44edc69490d1ef24d1f0ff3ec2f7995 100644
+index 5a669340a85f27276536ec7e58ec9c0c9e7ca670..f2197a94a165fbd39549118580f3219834bdd405 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+@@ -12,6 +12,7 @@
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
 +{"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
  {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index e86768122ad8a2f36dd8c325830d9c7c781fd669..7019121c7d7c0c782858b52fd0a31330fe55bdb9 100644
+index 0c0949a763863e03216c9e0d493176ada9257495..26e85b6519fa31a7fa6946c491a6c4c5c9ced795 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
-@@ -1,3 +1,5 @@
+@@ -1,5 +1,7 @@
  [
 +{"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+ {"key":"69e8d2395e9da30e","at":"+375,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 +{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
- {"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
- ]
+ {"key":"a7578ae46c615270","at":"+510,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
+ {"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"dbbc828651e31824","at":"+331,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 6ef53fbf82d27a7bcfdcff901882bbd6df70ff42..f5217716801a748483d722073a16743d6a112e6e 100644
+index 13b301f3b7b216ff0a6110499ba3ab071f685a10..3da69a779ce03ce30ab7261668322d85ae46fbf9 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -3673,7 +3673,7 @@ function QuestionEngineBody({
+@@ -3680,7 +3680,7 @@ function QuestionEngineBody({
            it instead (`outcomeInTool`, PQ-022): one place, one announcement.
            A closed question says it once, in the closed card below (RUN-6). */}
        {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (
@@ -50,7 +52,7 @@ index 6ef53fbf82d27a7bcfdcff901882bbd6df70ff42..f5217716801a748483d722073a16743d
                check of the Thanksgiving packets, 2026-11-21): the miss's own
                message, then the generic "Not quite. You can try again…". */}
 diff --git a/src/index.css b/src/index.css
-index 5493f3ffa5eeb0ec9f2680854ffa0f50caaec099..14a4e82b1546fcc3387fc8adab89b688a3375919 100644
+index bc9b927b2839437212f16d834c6d0189b098eba0..4f93a92d9618074773ba075fcf8e36b3f94deb23 100644
 --- a/src/index.css
 +++ b/src/index.css
 @@ -274,10 +274,18 @@ html[data-mm-pinch-zoomed="true"] * {

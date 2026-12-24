@@ -14,31 +14,32 @@ index 0000000000000000000000000000000000000000..2c5161dbe72da3da6dbd588d93a40672
 +
 +Held by `tests/browser/accessibilityFixes/cases/box-edges.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index 7019121c7d7c0c782858b52fd0a31330fe55bdb9..f54a94ed3b3d9b6816a3ccddc50f3d74c62f29bf 100644
+index 26e85b6519fa31a7fa6946c491a6c4c5c9ced795..c0161926b93c0d385e141ac6fca375d236995ca4 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
-@@ -1,5 +1,8 @@
- [
- {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
+@@ -3,6 +3,9 @@
+ {"key":"69e8d2395e9da30e","at":"+375,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
--{"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+ {"key":"a7578ae46c615270","at":"+510,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
 +{"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
 +{"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
-+{"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+-{"key":"dbbc828651e31824","at":"+331,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
++{"key":"dbbc828651e31824","at":"+331,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 +{"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
  ]
 diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
-index 21e163e214930e077bbbf15edb4d1ab213d0b9f8..a81d7d68d1a83c9169073f8e019969330b25e462 100644
+index 542f54fe0f7fa4e20edfa96ec0a9080546e2fbb6..2e3e744688570da9d1db1e6f96f5a61a8a3ea06f 100644
 --- a/docs/plans/switch-ledger/src/theme/tokens.css.json
 +++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"},
+ {"key":"c36f4031dce05514","at":"+139,7","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
  {"key":"c786b8f16cc28927","at":"+150,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"e80232db40bef38c","at":"+61,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
- ]
 diff --git a/src/index.css b/src/index.css
-index 14a4e82b1546fcc3387fc8adab89b688a3375919..92102eeaabc75064d148456c24ee47398cc21473 100644
+index 4f93a92d9618074773ba075fcf8e36b3f94deb23..fe26c5dcc32d27c30d7cc7419a230cbdf8dba9da 100644
 --- a/src/index.css
 +++ b/src/index.css
 @@ -144,7 +144,14 @@ code {
@@ -66,7 +67,7 @@ index 14a4e82b1546fcc3387fc8adab89b688a3375919..92102eeaabc75064d148456c24ee4739
  }
  
  /* A MATH BOX'S PLACEHOLDER ("Type your answer", an example) IS READABLE (AX17).
-@@ -354,7 +361,7 @@ body :is(
+@@ -350,7 +357,7 @@ body :is(
    background: var(--mm-input-bg) !important;
    color: var(--mm-input-text) !important;
    -webkit-text-fill-color: var(--mm-input-text) !important;
@@ -76,7 +77,7 @@ index 14a4e82b1546fcc3387fc8adab89b688a3375919..92102eeaabc75064d148456c24ee4739
  :root[data-theme='dark'] .mathmaster-question-stage :is(table, thead, tbody, tr, th, td) {
    background: var(--mm-surface) !important;
 diff --git a/src/theme/tokens.css b/src/theme/tokens.css
-index 8fe63116cccc9ed4951428173ecf87ad178ff1ce..755ec5b0319b996d3b3ab62767a0fded3b4c3ea4 100644
+index 589aa86f79e52792ea90690995bedfe5dc969d26..77e930ff51f4970cd0e0fd3ac0a80c6f8414dcee 100644
 --- a/src/theme/tokens.css
 +++ b/src/theme/tokens.css
 @@ -72,7 +72,7 @@

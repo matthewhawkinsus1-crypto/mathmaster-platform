@@ -278,10 +278,10 @@ index 0000000000000000000000000000000000000000..65a69d5991e7a98f55cd3c75a8034b0b
 +  },
 +];
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 471782aaeab2f654376b45f44d6056db643dfea9..0ebf19260152c9d7c7c733cada980bb1fa98ae4e 100644
+index 1755f314303b201a68a52044b0813c69550aa00f..4960e2bfc0d18dfb6eea7adba4f9077a63552dda 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
-@@ -1517,6 +1517,15 @@ const handlers = {
+@@ -1610,6 +1610,15 @@ const handlers = {
      harnessStore.update(`liveChallengeInvites/${studentId}`, { status: room.status === 'running' ? 'running' : 'joined' });
      return { roomId, joined: true, playerKey: invite.playerKey, rejoined };
    },
