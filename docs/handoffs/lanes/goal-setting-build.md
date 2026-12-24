@@ -41,6 +41,13 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 05:06 UTC: the preview has this lane's three landed patches; its preview forms are retired
+
+- **Preview `c8b6caff9e92`** holds main with #964: a teacher sees the given week, is not greeted as the student, and "Planned from today's evidence" is there. The two forms in `slice-patches/given-week/on-preview/` are not needed any more and no longer apply.
+- **437** applies on that preview as it is (tree `4b943b0840ec`).
+- **Main** is still `60a4f37aa616`.
+- **Row 417 on tree `3b41dbabdc31`:** 38 of 61 commands done, all exit 0; first load 0 bytes by content on all three.
+
 ## 2026-12-24 04:08 UTC: seen from a teacher's screen to a student's: a class's picks do not reach the week; row 26 checked in both views
 
 Main `60a4f37aa616` alone, on the emulators in the sealed rig, one made-up Algebra I student, a fresh week each time. No error on any page.
