@@ -116,9 +116,9 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 546: absolute value bars typed with spaces
 
-`ROW-546.patch` (`530dd48db109`, the third cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `ee574ea4a09a`; on #954's join (`6d49b3ce52b6`), `af8d2558a4d0`. **Audit ten: TAKE. It waits for the owner's yes.** No switch, no Functions deploy, no stored work marked again.
+`ROW-546.patch` (`530dd48db109`, the third cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `ee574ea4a09a`; on #954's join (`015254d46c12`), `bfe12b09bfda`. **Audit ten: TAKE. It waits for the owner's yes.** No switch, no Functions deploy, no stored work marked again.
 
-**Full run clean, the pair on #954's join** (tree `1ca38f591f7c`; today's `af8d2558a4d0` differs in two test files of #954's): 22,687 platform tests, 0 failed, 2 skipped; emulator 710 of 710; gates, lint and builds pass. First load, gzip: sign-in 133.9 KB and a student's Home 690.9 KB, both as without the pair; a teacher's Home 803.0 KB, from 802.9.
+**Full run clean, the pair on #954's join** (tree `1ca38f591f7c`; today's `bfe12b09bfda` differs in two test files of #954's): 22,687 platform tests, 0 failed, 2 skipped; emulator 710 of 710; gates, lint and builds pass. First load, gzip: sign-in 133.9 KB and a student's Home 690.9 KB, both as without the pair; a teacher's Home 803.0 KB, from 802.9.
 
 - **True on main:** `y = 2|x - 3| + 4`, `|T - 37| = 3` and `|x + 2| = 5`, typed with spaces, are marked wrong. The space after the x left the bars and the closing bar opened an empty pair.
 - **The fix is only in what the box holds.** The space still leaves the bars, because `|x +3` for |x| + 3 is right today. A closing bar now takes in what was typed since. In a set, a bar that starts an item opens an absolute value, which closes the one case audit ten found, `{1, |x+1|}`; the bar of `{x | x > 3}` is unchanged.
@@ -131,7 +131,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 549: a key that is an absolute value over a number
 
-`ROW-549.patch` (`03e062de413d`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `c3e54c6cda45`; after rows 533, 534 and 546, `92ffb1ca78c3`. **Needs a Functions deploy, with or before Hosting, or the page says right and the server wrong. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-549.patch` (`03e062de413d`), its own patch, on #954's join (tree `015254d46c12`): tree `652f63f565bb`; after rows 533, 534 and 546, `995f53a20649`. **Needs a Functions deploy, with or before Hosting, or the page says right and the server wrong. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main,** in the assignment grader, the server's grader and My Math Path's server function: for the key `|x-3|/2` the student who types exactly that is marked wrong, because the box makes it a fraction and the marking did not match it. Also `|x|/2`, `y=|x|/2`, `3/|x|`, `|x+1|/|x|`, `2|x|/3`. For the key `|x|*|y|`, `|x||y|` was refused; typed with its sign it was already right.
 - **No built-in key has either shape:** teacher-written questions only.
@@ -141,7 +141,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 554: a coefficient list that reads no fractions
 
-`ROW-554.patch` (`363033d4161d`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `f03a753f1765`; after rows 533, 534, 546 and 549, `ed495f933327`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-554.patch` (`363033d4161d`), its own patch, on #954's join (tree `015254d46c12`): tree `b99f1f0737cb`; after rows 533, 534, 546 and 549, `36bb7dabee3b`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main:** in the polynomial workshop's Division view, for (3x² + x + 1) ÷ (2x + 1), "3/2, -1/4" is marked wrong and "1.5, -0.25" right. The area model's "Expanded coefficients" box has the same reader.
 - **The fix is one line:** each number of the list is read as the workshop's one-number boxes read theirs.
@@ -151,7 +151,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 555: three typed lists that read no fractions
 
-`ROW-555.patch` (`954ac47963a4`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `f7ae9f9fd24c`; after rows 533, 534, 546, 549 and 554, `41dad2a76b0f`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-555.patch` (`954ac47963a4`), its own patch, on #954's join (tree `015254d46c12`): tree `2f8986ef808e`; after rows 533, 534, 546, 549 and 554, `d3f39d7d85d3`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main:** relation mapping's domain and range, function investigation's intercepts and function operations' excluded x-values mark "1/2" wrong and "0.5" right. For an exclusion of 1/3 no entry is right.
 - **The other half:** relation mapping and function operations skipped a fraction, so "1, 1/2" was right where only 1 is excluded. It is now wrong. "3/0" and "1 5/4" are not skipped either.
@@ -163,7 +163,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## The exponential and log bridge: a small value matched by 0
 
-`ROW-BRIDGE-SMALL-VALUES.patch` (`038f3d21efdc`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `9c37dcfb4876`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes, and must land before AUTHORING_CARDS goes on.** No switch, no stored work marked again.
+`ROW-BRIDGE-SMALL-VALUES.patch` (`038f3d21efdc`), its own patch, on #954's join (tree `015254d46c12`): tree `b28bca35aa3e`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes, and must land before AUTHORING_CARDS goes on.** No switch, no stored work marked again.
 
 - **True on main,** driven in the app: for 5^-3 (0.008) both "0" and "0.01" are marked right; "0" also for 10^-3 and 2^-7. A decimal was right within 0.01, however small the value.
 - **Now** a decimal is right within 0.01 or a twentieth of the value, whichever is less. Nothing changes from 0.2 up. An answer that is zero still takes 0. Fractions are read as before.
@@ -190,7 +190,7 @@ Nothing went from wrong to right.
 
 ## Row 556 (Q335): a tool's number box takes a fraction
 
-`ROW-556.patch` (`a499653ec383`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `22c265199085`; after rows 533, 534, 546, 549, 554 and 555, `69dce106560b`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
+`ROW-556.patch` (`a499653ec383`), its own patch, on #954's join (tree `015254d46c12`): tree `3ff7cdf64932`; after rows 533, 534, 546, 549, 554 and 555, `b3da69414fe0`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
 
 - **Before:** "2/3" in a tool's number box became 23, was saved as 23 and used a try. Now the box shows 2/3, 1 1/2 or -2/3 as typed.
 - **Tools changed:** Graphing Lines, point meaning, relationship model, axis set-up, interactive graph, function investigation, inverse and composition, inverse derivation, step algebra, inequality building, systems, transformations, constraint function builder.
@@ -219,7 +219,7 @@ Nothing went from wrong to right.
 
 ## The Sequence Explorer: a small term matched by 0
 
-`ROW-SEQUENCE-SMALL-VALUES.patch` (`1c3c5cbe3dd6`), its own patch, **on top of the bridge patch, whose two shared helpers it uses**: tree `69ad5228fa8e`. **Needs a Functions deploy, with or before Hosting. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
+`ROW-SEQUENCE-SMALL-VALUES.patch` (`1c3c5cbe3dd6`), its own patch, **on top of the bridge patch, whose two shared helpers it uses**: tree `dcc47029dcb5`. **Needs a Functions deploy, with or before Hosting. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
 
 - **True on main,** driven in the app: for 1, 1/2, 1/4 ... "0" and "0.01" are marked right for the 8th term, 1/128, under a table that shows the 7th as 0.0156. "0" is also right for a missing term of 0.00025.
 - **Now** a term, a sum and a difference are right within 0.01 or a twentieth of the value, whichever is less; a common change and a first term within 0.001 or a twentieth. Zero is still right where the answer is zero. Points on the graph are not changed.
