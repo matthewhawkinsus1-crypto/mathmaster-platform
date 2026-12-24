@@ -4,7 +4,7 @@ Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its 
 
 ## 2026-12-24, 11:26 UTC: main is now `45f9341d7e24`: cuts 6, 1 and 3 needed a new cut, for the ledger only
 
-`45f9341d7e242a6bf29a254cc9389d5b92122ceb` (#954). CI run 51573339698 was queued when the lanes lead wrote: **not known green**. None of my patches is on it.
+`45f9341d7e242a6bf29a254cc9389d5b92122ceb` (#954). **It is green:** CI run 51573339698, first attempt, 102 passed, 0 failed, 3 skipped, read by the lanes lead at 11:56 UTC. None of my patches is on it.
 
 | Patch | On `45f9341d7e24` | Tree |
 |---|---|---|
