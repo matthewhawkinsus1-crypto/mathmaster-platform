@@ -84,6 +84,26 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Forty-fifth gather, 09:07 UTC on 2026-12-24: 3 rows since the forty-fourth gather
+
+### lane-recovery-turn-in-build @ `599152807` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Home and a class page, when the teacher's connection drops for more than 75 seconds, or is slow just after opening | The last known answers age: students who are working turn into "not signed in" or "Disconnected", and nothing says the connection is gone. Seen in the assignment panel over the class page; for Home itself read in the code, not watched | yes | teacher, visitor | `src/app/teacher/useTeacherPresence.js` | nine made-up students on the emulators |
+
+### lane-demo-evidence-screens @ `a97f009a3` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A student → Assignments, against Case review, closed lessons | "In progress · 25/29" and "Not started" for lessons marked Closed. Case review calls them "Closed incomplete" and "Missing", and its grade once closed "70% so far" | no | teacher, visitor | `src/components/teacher/StudentAssignmentsList.jsx:25` | demo school's files on `main` `df50a21a8c9c` |
+
+### lane-secure-test-squeeze @ `10872062f` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Phone, a teacher previews a lesson and presses References, with the four sheet patches | The blue "Teacher review" button lies over the sheet's lower right corner; the formulas scroll clear of it | no | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:587` (its place on the screen) | harness lesson with made-up people |
+
 ## Forty-fourth gather, 08:20 UTC on 2026-12-24: no new rows since the forty-third gather
 
 Every lane page was read again; none has a new polish row.
