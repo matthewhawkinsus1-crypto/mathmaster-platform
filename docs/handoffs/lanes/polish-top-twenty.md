@@ -32,7 +32,7 @@ All fifteen patches of the stack, plus the held draft. The verdicts are audit th
 - **Row 159: as the pages say, with one small thing that is on neither.** When the crash counts cannot be read, the line "No failures have been reported." is no longer shown beside the reason. Today it is shown, though nothing was counted.
 - **Row 162: as the long list says, with one small thing that is on neither.** "Attempt Event Preview" is folded under "Technical details" too, with the program code.
 
-Whether these two need a new yes is for the lead to rule.
+**The lead's ruling, 24 December:** both details go to the owner. Until the owner answers, rows 159 and 162 are approved as on the page and **held for these two details**; they are not cut back out.
 
 **What ran, rows 159 and 162** (each inside the whole stack unless "alone" is said; exit 0 unless said otherwise):
 
@@ -46,7 +46,7 @@ Whether these two need a new yes is for the lead to rule.
 
 **Owed for both:** the rest of those 39 jobs; the full suite once on the newest main. **For row 162 also:** P18 on main, and main's own copies of `accessibilityTeacherScreens.mjs` and `workViewOpenerCover.mjs` on the patched code.
 
-**Eight of these patches are also inside the landing files of the polish fixes lane** (`slice-patches/landing/`, 01, 02, 04, 05 and 07). Seven are there at the hashes above. **File 04 holds the first cut of row 153, `987266f006db`, which CI's large-text check fails.** That lane's page says so, says "Do not land this cut", and means to write another fix. The corrected cut above is ready and has its TAKE. Each of the eight must land once only: from the landing file or from here.
+**Eight of these patches are also inside the landing files of the polish fixes lane** (`slice-patches/landing/`, 01, 02, 04, 05 and 07). Seven are there at the hashes above. **File 04 holds the first cut of row 153, `987266f006db`, which CI's large-text check fails.** That lane's page says so, says "Do not land this cut", and means to write another fix. The corrected cut above is ready and has its TAKE. Each of the eight must land once only: from the landing file or from here. **Which copy lands is the integrator's to say.** The lead recommends: seven from either side, and row 153 from the corrected cut `4c8cc7176ca5`, never `987266f006db`. The five with no yes stay held; the lead lists them for the owner.
 
 ## 2026-12-23, 23:35 UTC: the first browser group is done: 40 of 41 exit 0, the other is the rig's own known row
 
