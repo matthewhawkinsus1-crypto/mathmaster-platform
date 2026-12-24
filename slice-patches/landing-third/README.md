@@ -50,6 +50,12 @@ Each keeps the queue's line and adds the patch's:
 
 Three ledger records were written again for these joins. The CI lists and other ledger clashes keep both sides.
 
+## Audit
+
+Audit nine: **take**, once the full platform run and tool tests come back with 0 failures. Nothing owed in the file.
+
+**Open question, with the lead:** row 196 (fix 63) and the last-three-switches lane's "On Track" patch (`bb2ff3a55dd3`) give different words for the same Weekly Path column. Nothing changes here until the lead says which words win.
+
 ## Checks on this tree
 
 | Check | Result |
