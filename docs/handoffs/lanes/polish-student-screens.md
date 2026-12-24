@@ -56,6 +56,11 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 | LABEL-BESIDE-ITS-BOX `7cef6ad5f5bb`, not this lane's | **does not apply.** Two lists each gained a line where #925 added one: `student-teacher-journeys.yml` and `pass3BrowserDriversInCi.test.mjs`. Its code is untouched. For testing only, this lane kept both sides: tree `32f8985554d1`. Its own lane has to cut it again |
 | Set one, tree | `344495a4528bb6db884d7d000265f2d7d9367ef0` on `32f8985554d1`, ledger 0. `SET-ONE-STACKED.patch` `5e4c7c4c687090ff8485e4825acd52ad678a1b5d49a9755db388c1a3488c45ca` |
 
+**Results on set one, tree `344495a4528b`, main `498674247c56`, all PROVISIONAL until the label patch's own cut gives the same base:**
+
+- 02:01 UTC: `submit-and-finish` and `app-urls`, 2 of 2 PASS in CI's fonts, all 7 commands exit 0. They hold ROW-24's and ROW-23's own check (`submitAndFinishJourneys.mjs`: "Your answer" over the box and "Type your answer" in it, laptop and phone), ROW-168's (`findWorkJourneys.mjs`) and the label patch's (`labelBesideItsBoxJourneys.mjs`: beside its box on two laptops and a tablet, over it on a phone).
+- Under way: the plain checks and tools, then the platform suite, bytes, `build:firebase`, the 38 emulator suites, the other 17 browser jobs.
+
 **For the integrator: LABEL-BESIDE-ITS-BOX on `498674247c56`, both sides kept.** Tree `32f8985554d1`. These are its only two places that clashed, as they stand on this main; its other four files go on as they are in `7cef6ad5f5bb`. **Every result on `344495a4528b` is PROVISIONAL** until the integrator's own cut gives this tree. If it gives another, only what the difference reaches runs again.
 
 ```diff
