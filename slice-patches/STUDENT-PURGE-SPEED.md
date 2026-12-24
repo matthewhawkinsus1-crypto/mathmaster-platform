@@ -18,6 +18,14 @@ It deletes and rewrites the same records, several at a time. Why each change, an
 
 On the scratch copy of the real database, without this patch, the plan took 13 h 40 and the run 22 h 31. Those were a real database and these are not, so the two cannot be compared exactly. The calls to the sign-in service, a handful a student, had no time added.
 
+**The same result as `main`, record for record.** 15 made-up students (8,889 records), 75 ms added to each call, the merged code without the patch and then with it, alone on the machine. The plans, the runs and everything left in the database afterwards are identical.
+
+| 15 made-up students | Without the patch | With it |
+| --- | --- | --- |
+| The plan | 40 min 51 s, 33,875 calls | 2 min 29 s, 27,247 calls |
+| The run | 47 min 13 s, 36,775 calls | 2 min 54 s, 29,125 calls |
+| Memory at most, both together | 173 MB | 316 MB |
+
 What is new since the first cut (tree `41de47d0f2b9`): the base, tests, and words in the note. No server code.
 
 ## The same patch for `main` after #928, #954 and #988
