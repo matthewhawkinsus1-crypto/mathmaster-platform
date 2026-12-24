@@ -1963,7 +1963,7 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 | The two of row 510, held | `acbdb2db9fef` |
 | The draft of 226 | applies |
 
-**Main moved to `45f9341d7e24` (#954, 218 files; its CI was not finished when this was written, 11:30 UTC).** Each patch was tried with the ledger command, the ledger-order test and its own tests. All apply with the same sha256 **but the three TEKS patches,** row 377 of the four among them: #954 added one sentence and one ledger record to the same screen. They are cut again, **records only**: every line of code, test and note is the same as before, compared line by line. Audit three has not seen the new cuts yet.
+**Main moved to `45f9341d7e24` (#954, 218 files; its CI was not finished when this was written, 11:30 UTC).** Each patch was tried with the ledger command, the ledger-order test and its own tests. All apply with the same sha256 **but the three TEKS patches,** row 377 of the four among them: #954 added one sentence and one ledger record to the same screen. They are cut again, **records only**: every line of code, test and note is the same as before, compared line by line. **Audit three CONFIRMED all three and the four joins, 24 December, 11:50 UTC,** every tree the same.
 
 | Cut again | sha256 | Was | Tree on `45f9341d7e24` |
 |---|---|---|---|
