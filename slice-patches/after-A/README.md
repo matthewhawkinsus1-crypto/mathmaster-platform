@@ -59,3 +59,28 @@ The ledger is clean for each. The one source file the two new patches share with
 | `day1V5FinalAssignment` | "PR4 stands alone and DOL2 asks..." | Rewritten for the new DOL2 question |
 
 **14:20 UTC: LATE-ANSWERS-ON-RESULTS was cut again (`770f174d30e3`).** It shares no file with these sets, and both still apply unchanged. The three trees above become `dd508debc3b3df99d87e5b123bac2110128bf92c`, `e583a335b045875cc7761329a02ed67aa8c96029` and `8de8dd489162a5c65902466435307d649f88ca19`. #993, once in, adds one test file to each.
+
+# LIVE-TILE-MATH, cut on the firm base (rows 49 and 460)
+
+Put back on the list by the lead on 24 December 2026: the new Home's "Live room" button shows these tiles. The owner said yes to it in Q347. It replaces `slice-patches/LIVE-TILE-MATH.patch` (`5726c7b2cbe4`), which no longer applied. Apply with `git am`.
+
+| | |
+|---|---|
+| File | `LIVE-TILE-MATH.patch`, 1 commit |
+| sha256 | `c1b410f5f49ac6c86d65d7e491bfba96499f205fa087c989f1fa4521e3fc6879` |
+| Base | the firm base, tree `62ee00308b54f8d055a51159b085b55af858cb23` |
+| Tree after it | `76e4224d08e3103a82d163abf3122eaf5442aa90` |
+
+It and files 5 to 11 apply in either order, to one tree, `a98f417abd6e1e786110a8b26b3a2f078a2a6483`.
+
+**What a teacher sees.** "CLASSWORK Q1 · Isaiah says √20 = 10" in place of the formula's code, no "¶", and one number for a question. "Inspect answer" typesets the question.
+
+**Joined by hand, both sides kept:** `teacherPanelPrefetch.js` (with `LateAnswersPanel`), `LiveClassMonitor.jsx` (set A lets the line wrap, this patch gives its words), `StudentResponseInspector.jsx` (set A's result line, this patch's typeset question). **New since audit eight read it:** the browser check also opens the new view's Live room.
+
+| Check | Result |
+|---|---|
+| Ledger; lint; colors; build; first-load budget | Clean |
+| First load, as downloaded | Student Home 9 fewer, sign-in 1 fewer, **teacher Home 88 more** |
+| Test names removed | None |
+| `liveTileMathJourneys.mjs`, laptop and phone, both views | Pass; all 18 checks fail on the old code |
+| Full platform run | Running |

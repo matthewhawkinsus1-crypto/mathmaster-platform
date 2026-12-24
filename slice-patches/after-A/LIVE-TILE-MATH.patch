@@ -1,0 +1,549 @@
+From 3853ab7976738512a287caf1aafdfcb2b0c3b2f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 14:42:39 +0000
+Subject: [PATCH] Live tiles and the inspector show maths as maths
+
+A tile showed the code of a formula, and called one question both Q2 and Q1 (rows 49 and 460).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../switch-ledger/notes/live-tile-math.md     | 16 ++++
+ .../app/teacher/teacherPanelPrefetch.js.json  |  2 +
+ .../src/app/teacher/teacherPanels.js.json     |  1 +
+ .../teacher/LiveClassMonitor.jsx.json         |  5 +
+ .../components/teacher/PromptLine.jsx.json    |  3 +
+ .../teacher/StudentResponseInspector.jsx.json |  2 +
+ .../switch-ledger/src/livePresence.js.json    |  5 +-
+ .../src/platform/teacher/promptWords.js.json  |  3 +
+ src/app/teacher/teacherPanelPrefetch.js       |  4 +-
+ src/app/teacher/teacherPanels.js              |  2 +
+ src/components/teacher/LiveClassMonitor.jsx   | 12 +--
+ src/components/teacher/PromptLine.jsx         |  6 ++
+ .../teacher/StudentResponseInspector.jsx      |  3 +-
+ src/livePresence.js                           | 10 +-
+ src/platform/teacher/promptWords.js           | 47 +++++++++
+ .../teacherWorkflow/liveTileMathJourneys.mjs  | 96 +++++++++++++++++++
+ tests/platform/livePresence.test.mjs          |  2 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ tests/platform/promptWords.test.mjs           | 60 ++++++++++++
+ 20 files changed, 271 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/live-tile-math.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+ create mode 100644 src/components/teacher/PromptLine.jsx
+ create mode 100644 src/platform/teacher/promptWords.js
+ create mode 100644 tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+ create mode 100644 tests/platform/promptWords.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 68418b83f..6d8af3af4 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1162,6 +1162,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
++      - name: Maths on the live view reads as maths
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/live-tile-math.md b/docs/plans/switch-ledger/notes/live-tile-math.md
+new file mode 100644
+index 000000000..f520dbfd0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-tile-math.md
+@@ -0,0 +1,16 @@
++# The live view shows maths as maths (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner said yes (Q347).
++
++**What was wrong:** a student's tile on Home showed a formula as code, such as "Isaiah says $\sqrt{20} = 10$", sometimes cut in half, after an odd "¶". One corner of the tile called the question "Q2" and the next line called it "Q1". "Inspect answer" showed the same code.
++
++**What changes, for a teacher:**
++- The tile reads "Isaiah says √20 = 10". A formula that would be cut in half is left out and the line ends in "…". The walkthrough's "Teacher is on Classwork Q…" line reads the same way.
++- An amount of money stays: "each have $40 left".
++- The "¶" is gone.
++- The corner uses the same number as the line under it: the question's place in its section ("Working · Q1" over "CLASSWORK Q1").
++- "Inspect answer" typesets the question.
++
++**What does not:** when a student counts as stuck, behind or working, what a student's device sends, and every grade.
++
++Held by `tests/platform/promptWords.test.mjs`, `tests/platform/livePresence.test.mjs` and `tests/browser/teacherWorkflow/liveTileMathJourneys.mjs`. The "stuck" test's sample student now sends both numbers, as a real device does.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+index 3bc6d6e48..0354a81d7 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"4a82a79a7976aecb","at":"+28","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
++{"key":"87dd7a9d39eb3a86","at":"+35","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"9907f1140138b68b","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"f868239bf30fa682","at":"+35","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+index b94a187ce..647a30dd6 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"3c8c7c2ed780a01f","at":"+56,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"a7552a4f699ac326","at":"+71,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index ed6b7e7ce..1eaa4e593 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,9 +1,14 @@
+ [
++{"key":"072b30bb5d803316","at":"+89","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"1769257acc4ca7d4","at":"+1345","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
+ {"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
++{"key":"9980ba240fb326ed","at":"+264,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
+new file mode 100644
+index 000000000..ddf0f168d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b6d3ac272ca61a31","at":"+1,6 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+index 08c9246bb..297ccf30a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"15e7224c74ef702b","at":"+6","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"},
++{"key":"1a0bcc6dfca3dce1","at":"+46","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"445e5de967970fb3","at":"+45","box":"a","what":"The inspector names a teacher's result only when there is one, for the owner's yes (notes/inspector-says-who-graded.md)"},
++{"key":"5fd2d0eb0fa68388","at":"+6","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"aee7b6dfa7a12fdf","at":"+53,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+ {"key":"df2fa0ead85ed4ab","at":"+20","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+index 24ca70ee3..03abf36d1 100644
+--- a/docs/plans/switch-ledger/src/livePresence.js.json
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"82774f0ee92a44af","at":"+249,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++{"key":"228a9f236a73e611","at":"+325,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"82774f0ee92a44af","at":"+249,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"c4fbb43971508e2c","at":"+333,3","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"e9bee5b5aaf340b1","at":"+330","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+new file mode 100644
+index 000000000..c006ca4ea
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"df468da99c0a8f31","at":"+1,47 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
+index 8a20ac581..e0e28036f 100644
+--- a/src/app/teacher/teacherPanelPrefetch.js
++++ b/src/app/teacher/teacherPanelPrefetch.js
+@@ -25,14 +25,14 @@
+ import { createIdlePrefetch } from '../student/studentScreenPrefetch.js';
+ import { whenOnline } from './onDemandCode.js';
+ import {
+-  AssignmentHub, ClassPointsAwardDialog, ClassPointsHistoryPanel, ClassroomSyncReview, LateAnswersPanel, LiveAttendancePanel, QuestionSignalNotes, StudentPersistenceRecoveryPanel,
++  AssignmentHub, ClassPointsAwardDialog, ClassPointsHistoryPanel, ClassroomSyncReview, LateAnswersPanel, LiveAttendancePanel, PromptLine, QuestionSignalNotes, StudentPersistenceRecoveryPanel,
+   StudentProfileDrawer, StudentSpotlightView, SupportEvidenceReportView, TeacherQuickSearch, WorkedExamplesBySkill, WorthAConversationTile, assignmentsView,
+   gradebookView, promptMath,
+ } from './teacherPanels.js';
+ 
+ // In the order a teacher is likeliest to want them.
+ export const TEACHER_PANEL_PREFETCH = Object.freeze([
+-  LateAnswersPanel, AssignmentHub, StudentProfileDrawer, TeacherQuickSearch, promptMath, gradebookView, assignmentsView, SupportEvidenceReportView, ClassroomSyncReview, StudentSpotlightView,
++  PromptLine, LateAnswersPanel, AssignmentHub, StudentProfileDrawer, TeacherQuickSearch, promptMath, gradebookView, assignmentsView, SupportEvidenceReportView, ClassroomSyncReview, StudentSpotlightView,
+   StudentPersistenceRecoveryPanel, WorthAConversationTile, LiveAttendancePanel, ClassPointsAwardDialog, ClassPointsHistoryPanel, QuestionSignalNotes, WorkedExamplesBySkill,
+ ]);
+ 
+diff --git a/src/app/teacher/teacherPanels.js b/src/app/teacher/teacherPanels.js
+index 1baa8ad33..e659a738a 100644
+--- a/src/app/teacher/teacherPanels.js
++++ b/src/app/teacher/teacherPanels.js
+@@ -53,6 +53,8 @@ export const SupportEvidenceReportView = closedPanel(() => import('../../compone
+ export const promptMath = onDemandCode(() => import('../../components/common/MathText.jsx'));
+ // The Spotlight's projector view (components/teacher/LiveClassMonitor.jsx).
+ export const StudentSpotlightView = drawnPanel(() => import('../../components/teacher/StudentSpotlightView.jsx'), "This device is offline. The Spotlight shows when it is back online.");
++// A Live tile's line of the question's prompt, its formulas read as signs (components/teacher/LiveClassMonitor.jsx). A line that cannot load is left out: it is no reason to lose Home.
++export const PromptLine = drawnPanel(() => import('../../components/teacher/PromptLine.jsx').catch(() => ({ default: () => null })), "");
+ // "Worth a conversation" on a Live tile (components/teacher/LiveClassMonitor.jsx), drawn only for a student whose attempts raised a fact.
+ export const WorthAConversationTile = drawnPanel(() => import('../../components/teacher/WorthAConversation.jsx'), "This device is offline. Worth a conversation shows when it is back online.");
+ // A student's signals beside each question of an assignment's results (app/teacher/TeacherWorkspace.jsx, the gradebook's student view).
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 7cc41dcd8..212bfc530 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -12,7 +12,7 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ // prefetch (app/teacher/teacherPanels.js, teacher's first load).
+ // So are Class points' award dialog and its activity panel, and Today's Live
+ // Attendance, drawn only once the teacher opens one.
+-import { ClassPointsAwardDialog, ClassPointsHistoryPanel, LiveAttendancePanel as AttendancePanel, StudentSpotlightView, WorthAConversationTile } from '../../app/teacher/teacherPanels.js';
++import { ClassPointsAwardDialog, ClassPointsHistoryPanel, LiveAttendancePanel as AttendancePanel, PromptLine, StudentSpotlightView, WorthAConversationTile } from '../../app/teacher/teacherPanels.js';
+ import HelpAcknowledgeControls from './HelpAcknowledgeControls.jsx';
+ import { classPointsBalanceFor, watchClassPointAccounts } from '../../platform/classPointsClient.js';
+ import DOLCountdown from '../student/DOLCountdown.jsx';
+@@ -86,7 +86,7 @@ const FLAG_LABEL = {
+ 
+ const REPRESENTATION_GLYPH = {
+   graph: '📈', table: '▦', numberLine: '↔', mapping: '⇉',
+-  orderedPairs: '⁙', symbolic: '𝑥', interactive: '✥', text: '¶',
++  orderedPairs: '⁙', symbolic: '𝑥', interactive: '✥',
+ };
+ 
+ const STATE_COLOR = {
+@@ -198,7 +198,7 @@ function StudentTile({
+   // One line for assistive tech: the name, or "Name unavailable · ID 101410".
+   const tileLabel = formatStudentLabel({ studentId: row.id, displayName: row.nameMissing ? '' : row.name }, { lastFirst: false });
+   const live = row.live;
+-  const glyph = REPRESENTATION_GLYPH[live?.representation] || REPRESENTATION_GLYPH.text;
++  const glyph = REPRESENTATION_GLYPH[live?.representation] || '';
+ 
+   // The tile is a group, and its name row is the button that opens the student.
+   // The whole tile used to be role="button" around the buttons below it, which a
+@@ -262,8 +262,8 @@ function StudentTile({
+       {live?.assignmentId ? (
+         <>
+           <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
+-            <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>
+-            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel || live.assignmentTitle || 'Working'}
++            {glyph && <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>}
++            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel ? <PromptLine prompt={live.questionLabel} limit={80} fallback={live.assignmentTitle || 'Working'} /> : live.assignmentTitle || 'Working'}
+           </div>
+           <ProgressStrip questionStates={live.questionStates} questionIndex={live.questionIndex} conceal={roomMode} />
+           <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)', marginTop: 6 }}>
+@@ -1344,7 +1344,7 @@ export default function LiveClassMonitor({
+               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                 <div>
+                   <strong style={{ color: 'var(--mm-primary-text)' }}>Teacher is on Classwork Q{effectiveTeacherQuestionIndex + 1} of {selectedClasswork.questions.length}</strong>
+-                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{String(currentQuestion?.prompt || currentQuestion?.question || 'Current classwork question').slice(0, 220)}</div>
++                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}><PromptLine prompt={currentQuestion?.prompt || currentQuestion?.question} limit={220} fallback="Current classwork question" /></div>
+                 </div>
+                 {liveTeachingActiveForClass ? (
+                   <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-success-text)', background: 'var(--mm-success-bg)', padding: '5px 9px', borderRadius: 999 }}>Following the live teaching exemplar</span>
+diff --git a/src/components/teacher/PromptLine.jsx b/src/components/teacher/PromptLine.jsx
+new file mode 100644
+index 000000000..59a704b91
+--- /dev/null
++++ b/src/components/teacher/PromptLine.jsx
+@@ -0,0 +1,6 @@
++import { promptWords } from '../../platform/teacher/promptWords.js';
++
++// A question's prompt on one line of a Live tile, or `fallback` where it holds no words.
++export default function PromptLine({ prompt, limit, fallback }) {
++  return promptWords(prompt, { limit }) || fallback;
++}
+diff --git a/src/components/teacher/StudentResponseInspector.jsx b/src/components/teacher/StudentResponseInspector.jsx
+index 8d9507abc..a6a0b67db 100644
+--- a/src/components/teacher/StudentResponseInspector.jsx
++++ b/src/components/teacher/StudentResponseInspector.jsx
+@@ -4,6 +4,7 @@ import Dialog from '../../ui/Dialog.jsx';
+ import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
+ import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
+ import { savedTimeText } from '../../platform/teacher/savedTime.js';
++import { MathText } from '../common/MathText.jsx';
+ import ResponseInspectorReasons from './ResponseInspectorReasons.jsx';
+ import ResponseInspectorFieldView from './ResponseInspectorFieldView.jsx';
+ 
+@@ -42,7 +43,7 @@ export default function StudentResponseInspector({ studentId, assignmentId, ques
+       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}><h2 style={{ margin: 0, minWidth: 0 }}>Student Response Inspector &amp; Grade Override</h2><button type="button" className="tw-btn tw-btn--sm" onClick={onClose}>Close</button></div>
+       {error && <p role="alert" style={{ color: 'var(--mm-error-text)', fontWeight: 700 }}>{error}</p>}
+       {busy && !model ? <p role="status">Loading response evidence…</p> : model && <>
+-        <section aria-labelledby="inspector-summary"><h3 id="inspector-summary">Response Summary</h3><p><strong>{inspectedStudentName}</strong>{inspectedStudentName === STUDENT_NAME_UNAVAILABLE && inspectedStudentId ? <span style={{ color: 'var(--mm-text-muted)' }}> · {studentIdLabel(inspectedStudentId)}</span> : null} · {model.assignment.title} ({show(model.assignment.id)})</p><p>{model.section.title} · {model.section.role} · Question {show(model.question.id)} · Attempt {show(model.attemptNumber)}</p><p>{model.question.prompt}</p><p><strong>Automatic result:</strong> {model.automaticResult?.isCorrect ? 'Correct' : 'Incorrect'} / {model.automaticScore}%{model.override ? <> · <strong>Teacher-assigned result:</strong> {statusLabel(model.effectiveStatus.status)} / {model.assignedScore}% · Override active</> : null}</p></section>
++        <section aria-labelledby="inspector-summary"><h3 id="inspector-summary">Response Summary</h3><p><strong>{inspectedStudentName}</strong>{inspectedStudentName === STUDENT_NAME_UNAVAILABLE && inspectedStudentId ? <span style={{ color: 'var(--mm-text-muted)' }}> · {studentIdLabel(inspectedStudentId)}</span> : null} · {model.assignment.title} ({show(model.assignment.id)})</p><p>{model.section.title} · {model.section.role} · Question {show(model.question.id)} · Attempt {show(model.attemptNumber)}</p><p><MathText>{model.question.prompt}</MathText></p><p><strong>Automatic result:</strong> {model.automaticResult?.isCorrect ? 'Correct' : 'Incorrect'} / {model.automaticScore}%{model.override ? <> · <strong>Teacher-assigned result:</strong> {statusLabel(model.effectiveStatus.status)} / {model.assignedScore}% · Override active</> : null}</p></section>
+         <section aria-labelledby="inspector-fields"><h3 id="inspector-fields">Field Comparison</h3><p style={{ color: 'var(--mm-text-muted)' }}>Saved Workspace is the latest server-backed graded-session workspace. Submitted Snapshot is immutable when available. Legacy values are historical grader-recorded fields and are not claimed as exact snapshots.</p>
+           <ResponseInspectorFieldView model={model} />
+           <p><strong>Workspace timing:</strong> {model.states.workspace?.available ? `${model.states.workspace.relationToSubmission} relative to submission · variant ${model.states.workspace.variantIndex} · saved ${when(model.timestamps.workspaceSavedAt)}` : model.states.workspace?.reason || 'Unavailable'}</p>
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 322495c1d..98ff6206a 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -324,15 +324,17 @@ const formatMinutes = (milliseconds) => {
+ };
+ 
+ export const describeLiveStudent = ({ isOnline, idleMs, flags, counts, live, activityState }) => {
++  // Its place in its section, as the line below it on the tile says ("CLASSWORK Q1").
++  const question = clampInt(live?.sectionQuestionIndex ?? live?.questionIndex) + 1;
+   if (!isOnline || activityState === LIVE_ACTIVITY.DISCONNECTED) return 'Disconnected';
+   if (flags.includes(LIVE_FLAGS.HELP_REQUESTED)) return 'Asked for help';
+   if (activityState === LIVE_ACTIVITY.AWAY) return `Away ${formatMinutes(idleMs)}`;
+-  if (flags.includes(LIVE_FLAGS.STUCK)) return `Stuck on Q${clampInt(live?.questionIndex) + 1}`;
++  if (flags.includes(LIVE_FLAGS.STUCK)) return `Stuck on Q${question}`;
+   if (flags.includes(LIVE_FLAGS.BEHIND_PACE)) return `Behind — ${counts.answered} answered`;
+   if (flags.includes(LIVE_FLAGS.STRUGGLING)) return `${counts.accuracy}% correct`;
+-  if (activityState === LIVE_ACTIVITY.WORKING) return `Working · Q${clampInt(live?.questionIndex) + 1}`;
+-  if (activityState === LIVE_ACTIVITY.RECENT) return `Recently active · Q${clampInt(live?.questionIndex) + 1}`;
+-  return `Viewing · Q${clampInt(live?.questionIndex) + 1}`;
++  if (activityState === LIVE_ACTIVITY.WORKING) return `Working · Q${question}`;
++  if (activityState === LIVE_ACTIVITY.RECENT) return `Recently active · Q${question}`;
++  return `Viewing · Q${question}`;
+ };
+ 
+ /**
+diff --git a/src/platform/teacher/promptWords.js b/src/platform/teacher/promptWords.js
+new file mode 100644
+index 000000000..c9497672a
+--- /dev/null
++++ b/src/platform/teacher/promptWords.js
+@@ -0,0 +1,47 @@
++// A question's prompt on one line of plain characters, for a teacher's live tile.
++//
++// A tile shows the first 80 characters the student's device sent, so the code
++// for a formula stood there as code ("$\sqrt{20} = 10$"), often cut in half.
++// Plain characters, on one line, without the maths editor. This arrives after
++// Home has drawn (components/teacher/PromptLine.jsx, app/teacher/teacherPanels.js).
++import { isMathSegment, splitMathSegments, toPlainMath } from '../../components/common/mathSegments.js';
++
++const simple = (text) => /^\s*-?(?:\d+(?:\.\d+)?|[A-Za-z])\s*$/.test(text);
++const bracketed = (text) => (simple(text) ? text.trim() : `(${text.trim()})`);
++
++// An amount of money keeps its "$"; any other "$" left alone opens a formula cut before its end.
++const HALF_FORMULA = /(?<!\\)\$(?!\d[\d,]*(?:\.\d+)?(?![\w^\\])).*$/s;
++
++// Roots and powers first, so a fraction that holds one is still read as a fraction.
++// One fraction stays one: (x + 1)/2, never x + 1/2; and (1/2)x, never 1/2x.
++const oneLine = (formula) => {
++  let text = formula.replace(/\{\{[^{}]*\}\}/g, '____').replace(/\^\{(\w+)\}/g, '^$1');
++  for (let before = ''; before !== text;) {
++    before = text;
++    text = text
++      .replace(/\\sqrt\s*\{(\d+|[A-Za-z])\}/g, '√$1')
++      .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
++      .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}(\s*[A-Za-z0-9(])?/g, (match, over, under, next) => {
++        const fraction = `${bracketed(over)}/${bracketed(under)}`;
++        return next ? `(${fraction})${next.trim()}` : fraction;
++      });
++  }
++  // A formula one line cannot hold is left out, not shown as code.
++  return /\\(?:[dt]?frac|sqrt)/.test(text) ? '…' : text;
++};
++
++export const promptWords = (prompt, { limit = 0 } = {}) => {
++  let text = String(prompt ?? '');
++  const cut = limit > 0 && text.length >= limit;
++  if (cut) text = text.slice(0, limit);
++  const segments = splitMathSegments(text);
++  text = segments
++    .map((segment, index) => {
++      if (isMathSegment(segment)) return oneLine(segment);
++      const words = index === segments.length - 1 ? segment.replace(HALF_FORMULA, '') : segment;
++      return words.replace(/\{\{[^{}]*\}\}/g, '____');
++    })
++    .join('');
++  const words = toPlainMath(text).replace(/\\\$/g, '$').replace(/\s+/g, ' ').trim();
++  return cut && words ? `${words}…` : words;
++};
+diff --git a/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs b/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+new file mode 100644
+index 000000000..9d8319d7b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+@@ -0,0 +1,96 @@
++// A LIVE TILE AND THE INSPECTOR SHOW MATHS AS MATHS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A tile on Home showed the question's code ("$\sqrt{20} = 10$"), sometimes cut
++// in half, after an unexplained "¶", and called one question "Q2" in one corner
++// and "Q1" in the next line. The Response Inspector showed the same code. On a
++// laptop and a phone: no code, no "¶", one number, and the inspector typesets.
++// The new teacher view's Live room is read too.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { INSPECTOR_CLASSMATE_ID, INSPECTOR_STUDENT_ID } from './inspectorFixture.js';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const SHORT = 'Isaiah says $\\sqrt{20} = 10$. Is he right?';
++// The device sends the first 80 characters (src/App.jsx), here half a formula.
++const LONG = 'Two friends each bought the same notebooks and pens; together they paid $\\frac{3}{4}x + 12$ dollars.'.slice(0, 80);
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&inspector=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await page.evaluate(({ first, second, short, long }) => {
++    const store = window.__mmHarnessStore;
++    store.update(`presence/${first}`, { questionLabel: short, representation: 'text' });
++    store.update(`presence/${second}`, { questionLabel: long, representation: 'text' });
++    const { sections } = store.get('assignments/a-today');
++    sections[1].questions[0].prompt = short;
++    store.update('assignments/a-today', { sections });
++  }, { first: INSPECTOR_STUDENT_ID, second: INSPECTOR_CLASSMATE_ID, short: SHORT, long: LONG });
++  const tile = page.locator(`[data-live-tile="${INSPECTOR_STUDENT_ID}"]`);
++  const other = page.locator(`[data-live-tile="${INSPECTOR_CLASSMATE_ID}"]`);
++  await tile.getByText('Isaiah').waitFor({ timeout: 30000 });
++  await other.getByText('Two friends').waitFor({ timeout: 30000 });
++  const words = await tile.innerText();
++  check(/Isaiah says √20 = 10\. Is he right\?/.test(words), `${device.name}: the tile reads the maths as signs`, words);
++  const cut = await other.innerText();
++  check(/together they paid…/.test(cut) && !/[$\\]/.test(words + cut), `${device.name}: no code, and no half formula`, cut);
++  check(!/¶/.test(words + cut), `${device.name}: no "¶"`);
++  for (const [who, said] of [['first', words], ['second', cut]]) {
++    const numbers = [...new Set(said.match(/\bQ\d+/g) || [])];
++    check(numbers.length === 1, `${device.name}: the ${who} tile gives its question one number`, numbers.join(', '));
++  }
++  if (SHOTS) {
++    await tile.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++    await page.screenshot({ path: path.join(SHOTS, `tile-${device.name}.png`) });
++  }
++  await tile.locator('[data-live-inspect]').click();
++  const dialog = page.getByRole('dialog', { name: 'Student Response Inspector' });
++  await dialog.locator('[data-inspector-field-view]').waitFor({ timeout: 60000 });
++  const summary = dialog.locator('section[aria-labelledby="inspector-summary"]');
++  await page.waitForTimeout(800);
++  check(!/\$\\sqrt/.test(await summary.innerText()), `${device.name}: the inspector shows no code`, await summary.innerText());
++  check(await summary.locator('math-span, math-field, math-div').count() > 0, `${device.name}: the inspector typesets the question`);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `inspector-${device.name}.png`) });
++  // The new teacher view's Home opens the same tiles under "Live room".
++  await dialog.getByRole('button', { name: 'Close', exact: true }).first().click();
++  await dialog.waitFor({ state: 'detached' });
++  const newView = page.getByRole('button', { name: 'Try the new teacher view' });
++  await newView.scrollIntoViewIfNeeded();
++  await newView.click();
++  await page.getByRole('button', { name: 'Live room', exact: true }).click();
++  await tile.getByText('Isaiah').waitFor({ timeout: 60000 });
++  const inNew = await tile.innerText();
++  check(/Isaiah says √20 = 10\. Is he right\?/.test(inNew) && !/[$\\¶]/.test(inNew), `${device.name}: the new view's Live room reads the same`, inNew);
++  check(new Set(inNew.match(/\bQ\d+/g) || []).size === 1, `${device.name}: one number there too`, inNew);
++  if (SHOTS) {
++    await tile.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++    await page.screenshot({ path: path.join(SHOTS, `live-room-${device.name}.png`) });
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nMaths on the live view reads as maths.');
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index 494818b52..93e96bb9c 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -90,7 +90,7 @@ test('one quiet visible student remains viewing when the rest of the room is wor
+ 
+ test('repeated attempts on one question flag as stuck', () => {
+   const row = classifyLiveStudent(
+-    student('s1', live({ questionStates: 'cc........', currentAttempts: 3, questionIndex: 2 })),
++    student('s1', live({ questionStates: 'cc........', currentAttempts: 3, questionIndex: 5, sectionQuestionIndex: 2 })),
+     { nowValue: NOW },
+   );
+   assert.ok(row.flags.includes(LIVE_FLAGS.STUCK));
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 7d7da0128..63d4944a2 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -221,6 +221,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/aiNotSetUpJourneys']],
+   // The database's own sentence under "Could not close Classwork".
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/refusedControlsInWordsJourneys']],
++  // A live tile and the inspector show no code for maths.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveTileMathJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+diff --git a/tests/platform/promptWords.test.mjs b/tests/platform/promptWords.test.mjs
+new file mode 100644
+index 000000000..30b812ad5
+--- /dev/null
++++ b/tests/platform/promptWords.test.mjs
+@@ -0,0 +1,60 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { promptWords } from '../../src/platform/teacher/promptWords.js';
++import { LIVE_ACTIVITY, describeLiveStudent } from '../../src/livePresence.js';
++
++test('a prompt reads as words and signs, not as code', () => {
++  assert.equal(promptWords('Isaiah says $\\sqrt{20} = 10$. Is he right?'), 'Isaiah says √20 = 10. Is he right?');
++  assert.equal(promptWords('Solve $x + 3 \\le 7$.'), 'Solve x + 3 ≤ 7.');
++  assert.equal(promptWords('Cost is \\$5 each.').includes('5 each'), true);
++  assert.equal(promptWords(null), '');
++});
++
++test('a fraction keeps its meaning on one line', () => {
++  assert.equal(promptWords('$\\frac{x + 1}{2} = 4$'), '(x + 1)/2 = 4');
++  assert.equal(promptWords('$\\frac{1}{2}x = 4$'), '(1/2)x = 4');
++  assert.equal(promptWords('$\\frac{3}{4}$ of a mile'), '3/4 of a mile');
++  assert.equal(promptWords('$y = \\frac{1}{2x}$'), 'y = 1/(2x)');
++});
++
++test('a prompt cut in the middle of a formula drops the half formula', () => {
++  const sent = 'Isaiah says a very long thing about a very long day before he writes $\\sqrt{20} = 10$'.slice(0, 80);
++  assert.equal(promptWords(sent, { limit: 80 }), 'Isaiah says a very long thing about a very long day before he writes…');
++  assert.equal(promptWords('Short.', { limit: 80 }), 'Short.');
++});
++
++test('an amount of money is not half a formula', () => {
++  const each = 'Diego and Isabella each have $40 left. Diego still saves';
++  assert.equal(promptWords(each), each);
++  assert.equal(promptWords(`${each} for a week, and Isabella does too, every day.`.slice(0, 80), { limit: 80 }), `${each} for a week, and Isabella`.slice(0, 80).trim() + '…');
++  assert.equal(promptWords('A ticket is $1,200.50 today.'), 'A ticket is $1,200.50 today.');
++  assert.equal(promptWords('It costs $40. Solve $x + 1 = 3$ now.'), 'It costs $40. Solve x + 1 = 3 now.');
++  assert.equal(promptWords('It costs $40. Solve $3x + 1'), 'It costs $40. Solve');
++});
++
++test('a fraction that holds a root or a power is still a fraction', () => {
++  assert.equal(promptWords('$\\frac{\\sqrt{2x^2}}{3}$'), '(√(2x²))/3');
++  assert.equal(promptWords('Find $\\frac{x^{2}}{4}$.'), 'Find (x²)/4.');
++  assert.equal(promptWords('Find $\\sqrt[3]{8}$ now.'), 'Find … now.');
++});
++
++test('a tile names one question one way: by its place in its section', () => {
++  const live = { questionIndex: 3, sectionQuestionIndex: 0 };
++  const said = (flags, activityState) => describeLiveStudent({ isOnline: true, idleMs: 0, flags, counts: {}, live, activityState });
++  assert.equal(said([], LIVE_ACTIVITY.WORKING), 'Working · Q1');
++  assert.equal(said([], LIVE_ACTIVITY.RECENT), 'Recently active · Q1');
++  assert.equal(said([], LIVE_ACTIVITY.VIEWING), 'Viewing · Q1');
++  assert.equal(said(['stuck'], LIVE_ACTIVITY.WORKING), 'Stuck on Q1');
++  // An older device that sends no place in the section.
++  assert.equal(describeLiveStudent({ isOnline: true, idleMs: 0, flags: [], counts: {}, live: { questionIndex: 3 }, activityState: LIVE_ACTIVITY.WORKING }), 'Working · Q4');
++});
++
++test('the live view and the inspector draw no raw prompt', () => {
++  const read = (file) => readFileSync(new URL(`../../src/components/teacher/${file}`, import.meta.url), 'utf8');
++  const live = read('LiveClassMonitor.jsx');
++  assert.match(live, /<PromptLine prompt=\{live\.questionLabel\}/);
++  assert.match(live, /<PromptLine prompt=\{currentQuestion\?\.prompt/);
++  assert.doesNotMatch(live, /\{live\.questionLabel \|\||'¶'/);
++  assert.match(read('StudentResponseInspector.jsx'), /<MathText>\{model\.question\.prompt\}<\/MathText>/);
++});
