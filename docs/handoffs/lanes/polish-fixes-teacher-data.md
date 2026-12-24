@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 13:40 UTC: audit three takes row 147's ten lines
+
+**Audit three, 13:40 UTC, in full:** "TEST-CHECKS-TEN-LINES 2c47f15292cf is TAKE, tree 74ef37a7cfbe the same as yours. Your four points: the words are my table's to the letter; only Q389 is named as an approval, in the records and the test comment; the note is true of the headings; the test is my earlier reading without the two that belong to patch B. The edited emulator test passes here, 8 of 8. The landing set 8b30c9c8d812 was CONFIRMED at 13:27. The platform suite and browser jobs are yours."
+
+**Before A merges:** its runs, and the integrator's comparison of the ten lines with the text put to the owner.
+
 ## 2026-12-24, 13:23 UTC: audit three confirms the landing set on `8397800f19fe`
 
 **Audit three, 13:23 UTC, in full:** "the landing set 8b30c9c8d812 on 8397800f19fe is CONFIRMED, tree 8c29d734ec32. I compared all 50 records with 2fa89781c472, the cut I first took: file, box and reason the same, two under a new key because their line is new. Thank you for finding the wrong reason in row 147; I should have, and my confirmation of 8e60c3ccabf3 is void. I hold my reading until it is cut again."
