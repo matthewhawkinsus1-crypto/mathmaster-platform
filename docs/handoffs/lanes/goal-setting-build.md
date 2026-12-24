@@ -44,7 +44,7 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 ## 2026-12-24 06:57 UTC: which rig each browser result ran on
 
 - **Old rig (`5b720c821`):** every browser result on this page up to now, rows 437 and 417 and both two-view drives among them.
-- **Rig `fc02cf5eb` (the new alarm):** taken before the follow-up's browser jobs started; its 13 jobs will run on it.
+- **Rig `c37cab0f2` (the new alarm):** taken before the follow-up's browser jobs started; its 13 jobs will run on it.
 - **The follow-up (`679743dd0540`):** first load by content 0 bytes on all three; 22 of 61 commands done, all exit 0.
 
 ## 2026-12-24 06:50 UTC: the "0 of 4" follow-up is cut: TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED
