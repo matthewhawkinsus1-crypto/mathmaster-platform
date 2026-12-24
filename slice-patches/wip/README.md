@@ -19,6 +19,18 @@
 | B5 | the same file | `d32e631b1dd5f2c4e9b013e542020b0a55c05cdc` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
 | B6 | the same file | `ffe04059ddab041fb10802fc25f235475bd61270` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
+### What a teacher sees, by view
+
+The lanes lead's rule of 24 December, 01:16 UTC. No patch here edits a teacher screen or a stylesheet. The six files changed are three shared marking files, the answer box's hold (`answerShapeGuard.js`), the "practice like this" maker and one record. A teacher meets them where a question can be tried or its key is checked: the lesson preview's question panel, the Path simulator, Pre-Flight and the response inspector. **From reading the code on `498674247c56`, not from a screen:** each of these is one component, with no second copy in the new view's files; whether the new view's stylesheet changes how it looks is not known.
+
+| Patch | What a teacher would see when trying an answer | Classic view | New view |
+|---|---|---|---|
+| A2, A3, A4, B1, B3, B4, B5, B6 | right or wrong, as the student would see it with the patch | not checked in a browser | not checked in a browser |
+| A1 | the same, and its hold: "Write only one number, without brackets around it." | not checked in a browser | not checked in a browser |
+| B2 | the same, and its hold: "Solve it: get the letter alone on one side, with the number on the other." | not checked in a browser | not checked in a browser |
+
+Both views are owed on `498674247c56` before any of these is called ready.
+
 ### What A2 claims now, and what changed
 
 #941 marks the lesson box `a2r2-cw-8` ("100a² · 10a =", key `1000a^3`) by simplest radical form. That reader does not read a thousands comma, so A2 no longer repairs the box. By the lead's ruling A2's product code is unchanged and its claim is narrower. **This does not loosen any check that is on main.**
