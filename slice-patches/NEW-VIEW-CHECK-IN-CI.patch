@@ -16,10 +16,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  3 files changed, 24 insertions(+), 2 deletions(-)
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index fa08d480a2c5a93fab0786d832b961f6e8dd29fb..e122b6132d2b5ec8486bb586d8c4be456eec8503 100644
+index 68418b83ff1b947ce0dcbff3d26d1f06e6ff8f2c..13e9f1e1d39d0847d6b70a3e52d0753f38f6ae9c 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -693,7 +693,7 @@ jobs:
+@@ -700,7 +700,7 @@ jobs:
          run: node tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
  
    # Its own runner: the teacher job is near its time limit. One journey,
@@ -28,7 +28,7 @@ index fa08d480a2c5a93fab0786d832b961f6e8dd29fb..e122b6132d2b5ec8486bb586d8c4be45
    submit-and-finish:
      if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',submit-and-finish,') }}
      runs-on: ubuntu-24.04
-@@ -711,6 +711,22 @@ jobs:
+@@ -718,6 +718,22 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
@@ -52,20 +52,20 @@ index fa08d480a2c5a93fab0786d832b961f6e8dd29fb..e122b6132d2b5ec8486bb586d8c4be45
    # Its own runner: the teacher job is near its time limit, and these journeys
    # run every device size in both storage states (mirrored, retired).
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 6927b4cfe272a0c196b6df4c37b3a89da6eddbec..8b7166f6c7e264cad52444cddb36166891cb4fcc 100644
+index 1d1ff1c6c1bf3d92414044637292d0475932fa25..ee34b1d50cda6e36f8124c044504ca72c3f81ac6 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -485,6 +485,8 @@ export const CI_AREAS = {
-     'tests/browser/showTheStep*',
-     'tests/browser/readAloudTranslate*',
-     'tests/browser/reviewMyWork*',
+@@ -470,6 +470,8 @@ export const CI_AREAS = {
+     'tests/browser/familyPinContainment*',
+     'tests/browser/feedbackTeaches*',
+     'tests/browser/workedExamplePlayer*',
 +    // The moving examples and the note cards inside the new student view.
 +    'tests/browser/movingNotesInNewView*',
-     // The accommodation review's QA journey, run after its emulator test.
-     'tests/browser/accommodationReviewQa*',
-     // The Question Editor's own checks, and the assignments they build in node.
+     // Every question of every lesson renders (its own job): the driver and its
+     // page. Every lesson file it compiles is that job's own part (AREA_PARTS
+     // below): a lesson no other driver loads runs that job alone.
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index fe0a20b559ffc022fe3cf9093cb4be05e70a4fae..c4168392c529ed66e4387b76a3fb0d92d40d16c2 100644
+index 7d7da0128cc363011309f4049e8191e605be2b81..181ef19b64be99218fcacdca5674f709129bdfd6 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -32,6 +32,7 @@ const SERVERS = {
@@ -76,7 +76,7 @@ index fe0a20b559ffc022fe3cf9093cb4be05e70a4fae..c4168392c529ed66e4387b76a3fb0d92
    self: null,
    vite: null,
  };
-@@ -124,6 +125,9 @@ const DRIVERS = [
+@@ -255,6 +256,9 @@ const DRIVERS = [
    // #386 R12: the operand typed on a fresh Step Algebra stage outlives the
    // server's copy of the drafts arriving, in the real App.
    ['student-teacher-journeys.yml', 'step-algebra-operand', 'teacher', ['teacherWorkflow/stepAlgebraOperandDraftJourneys']],
@@ -86,7 +86,7 @@ index fe0a20b559ffc022fe3cf9093cb4be05e70a4fae..c4168392c529ed66e4387b76a3fb0d92
    // Every question of every lesson renders for a student (2026-11-28 audit):
    // the driver's self-test, then a stratified sample (its test is below).
    ['student-teacher-journeys.yml', 'every-question-renders', 'plain', ['everyQuestionRenders']],
-@@ -162,7 +166,7 @@ for (const [workflow, job, server, drivers] of DRIVERS) {
+@@ -293,7 +297,7 @@ for (const [workflow, job, server, drivers] of DRIVERS) {
        assert.ok(start, `${job} starts the ${server} server before ${driver}`);
        const port = start.match(pattern)[1];
        if (server === 'plain') assert.match(step, /AUDIT_ORIGIN: "http:\/\/127\.0\.0\.1:5199"/, `${driver} is pointed at 5199`);
