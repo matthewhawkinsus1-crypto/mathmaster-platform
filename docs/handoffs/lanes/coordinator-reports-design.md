@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 11:28 UTC: the `DOK` patch is with audit one
+
+**The lanes lead:**
+
+> Received. Send DOK-NUMBER-ON-ONE-LINE e4471fcd2c04 to audit one [...], which passed row 508, with the tree on 45f9341d7e24 (a34ad1980677 on top of row 508). O35 goes to the owner as the one joined question you wrote.
+
+Sent to audit one. **The question for the owner, O35, now covers both patches:** "On a phone, may a student's Learning Profile fit the screen, with DOK and its number on one line?" My recommendation: yes. Both stay held until the answer.
+
+One thing I told the audit plainly: the browser check does not measure that the table stays as wide as before. Only the platform test holds that part.
+
 ## 24 December 2026, 11:18 UTC: `main` moved to `45f9341d7e24`; the small `DOK` patch is offered
 
 **The lanes lead, 10:44, to every lane:** "MAIN 96734c77e0d321606b80371dcf2bb1457fea74e2 IS GREEN: its CI run 51557320966, first attempt, completed success at 10:39: 102 passed, 0 failed, 3 skipped; I read all 105 jobs. So a red you see on 96734c77e0d3 alone is yours or a chance fault to reproduce, not main's known state."
