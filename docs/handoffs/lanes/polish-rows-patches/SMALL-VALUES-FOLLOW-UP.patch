@@ -1,0 +1,163 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+index a0642ee63f9db93354ba6e4d3279d58a8bd51123..da81d3e8d85c599ce5b4771b264ba589e0e04c0b 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+@@ -3,6 +3,7 @@
+ {"key":"498a1fa456e2aafa","at":"+156,4","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"8671666e73f67b13","at":"+182,7","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"898ba2db1f82d68c","at":"+192","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"9699060521fe6ca0","at":"+184,2","box":"d","what":"a rounded candidate stands for the nearest exact one; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"a12aeeab9e2361c0","at":"+142,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"b4ab34d01db244c9","at":"+30,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/small-values-follow-up.md b/docs/plans/switch-ledger/notes/small-values-follow-up.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..742ae9a4a76b73b731e4c4f51fe34b8d48a57d8d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/small-values-follow-up.md
+@@ -0,0 +1,7 @@
++# Small values in seven tools: what audit ten asked for
++
++- **Parabola lab:** the worked solution said the lab shows P as (0, 1.28) when the screen shows (0.0032, 1.28). It now says what the screen shows.
++- **Inverse and composition lab:** the worked solution called the box f⁻¹(0.002) where the screen says f⁻¹(0.0016). They now agree.
++- **Sign and solution analyzer, radical solve:** a rounded candidate stands for the nearest exact one, not the first one near it. This matters only when two candidates are less than 0.01 apart.
++
++Nothing stored is marked again. The last line changes marking in the browser and on the server: this needs a Functions deploy, with or before Hosting.
+diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/inverseCompositionLabReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/inverseCompositionLabReview.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e04446adceb98a3dc9fc8097c5de8f2c250fca4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/reviews/inverseCompositionLabReview.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"85469f571bc892cf","at":"+425,5","box":"a","what":"the worked solution names the inverse box as the screen does; inverseCompositionLabSmallValues.test.mjs"},
++{"key":"ae95857db946de88","at":"+40","box":"a","what":"the worked solution names the inverse box as the screen does; inverseCompositionLabSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/parabolaGeometryLabReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/parabolaGeometryLabReview.js.json
+index e31806b517087bcc363b48f907904da6e9e42548..3da582b7897d191aae6e12e72abaa3f974825a6f 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/reviews/parabolaGeometryLabReview.js.json
++++ b/docs/plans/switch-ledger/src/tools/shared/reviews/parabolaGeometryLabReview.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"05692d4baca31c02","at":"+325","box":"d","what":"the worked solution keeps enough figures that the value it states is marked right; parabolaGeometryLabSmallValues.test.mjs"},
++{"key":"198a967224dab423","at":"+329,2","box":"a","what":"the worked solution says the point the screen shows; parabolaGeometryLabSmallValues.test.mjs"},
++{"key":"57fb6805972e4192","at":"+333","box":"a","what":"the worked solution says the point the screen shows; parabolaGeometryLabSmallValues.test.mjs"},
+ {"key":"6fddf493139c4c01","at":"+314","box":"d","what":"the worked solution keeps enough figures that the value it states is marked right; parabolaGeometryLabSmallValues.test.mjs"},
+ {"key":"99e544f472bfe2a7","at":"+46","box":"d","what":"the worked solution keeps enough figures that the value it states is marked right; parabolaGeometryLabSmallValues.test.mjs"},
+ {"key":"dddde7775c03f83a","at":"+321","box":"d","what":"the worked solution keeps enough figures that the value it states is marked right; parabolaGeometryLabSmallValues.test.mjs"},
+diff --git a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+index eaf0f526f65a7ad1a404c0cdfeba48bff8b48321..32c1b931bffef9e1907893b12e8c561037cf682c 100644
+--- a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
++++ b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+@@ -181,7 +181,8 @@ const radicalSolve = (question, work) => withKey(
+       const sides = radicalSolveSides(key.equation, value);
+       // A rounded candidate (0.667 for 2/3) moves a side off 0; the 0 the exact
+       // candidate gives is still right there.
+-      const exact = key.candidates.find((candidate) => sameRadicalValueSet([value], [candidate]));
++      const exact = key.candidates.filter((candidate) => sameRadicalValueSet([value], [candidate]))
++        .sort((a, b) => Math.abs(a - value) - Math.abs(b - value))[0];
+       const exactSides = exact === undefined ? sides : radicalSolveSides(key.equation, exact);
+       const sideMatches = (typed, side) => matchesNumericAnswer(entry(typed), sides[side], 0.01)
+         && [sides, exactSides].some((at) => at[side] !== null && matchesNumericAnswer(entry(typed), at[side], decimalTolerance(at[side])));
+diff --git a/src/tools/shared/reviews/inverseCompositionLabReview.js b/src/tools/shared/reviews/inverseCompositionLabReview.js
+index 38fcc7b1933778c153cba0a45d306df351550245..3ec3298651f8472c3b769cabe99b05f825c0d918 100644
+--- a/src/tools/shared/reviews/inverseCompositionLabReview.js
++++ b/src/tools/shared/reviews/inverseCompositionLabReview.js
+@@ -37,7 +37,7 @@
+  */
+ import inverseCompositionGrader from '../../../../functions/shared/serverGrading/tools/inverseCompositionLab.mjs';
+ import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
+-import { round } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
++import { decimalTolerance, round, roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
+ import {
+   composeValue,
+   evaluateSpecWithDomain,
+@@ -422,8 +422,11 @@ const inverseWork = (f, x, xNumber) => {
+   const branch = restriction === 'left' ? -1 : 1;
+   const undo = undoMoves(f, fxNumber, x, xNumber, branch);
+   if (!undo || !close(undo.value)) return null;
+-  // The lab labels the box with f(x) rounded to 3 places.
+-  const name = `f⁻¹(${signed(String(round(fxNumber, 3)))})`;
++  // The lab labels the box with f(x) at 3 places, or at four significant
++  // figures where 3 places would be marked wrong (0.0016, not 0.002).
++  const three = round(fxNumber, 3);
++  const onScreen = Math.abs(three - fxNumber) <= decimalTolerance(fxNumber) ? three : roundForScreen(fxNumber);
++  const name = `f⁻¹(${signed(String(onScreen))})`;
+   // f's output by name when it shows rounded: f⁻¹(6.162) is not 10 — only
+   // f⁻¹(f(10)) = f⁻¹(√10 + 3) is.
+   const output = fx.exact ? fx.text : `f(${x.text})`;
+diff --git a/src/tools/shared/reviews/parabolaGeometryLabReview.js b/src/tools/shared/reviews/parabolaGeometryLabReview.js
+index 09b811b3807f793d52966cb8beefeba87b85b388..ce179429c4d19d86b2f4a2dd72d9c97cd7e04bb7 100644
+--- a/src/tools/shared/reviews/parabolaGeometryLabReview.js
++++ b/src/tools/shared/reviews/parabolaGeometryLabReview.js
+@@ -326,10 +326,11 @@ const equidistanceReview = (question) => {
+   ];
+   const why = `A parabola is exactly the set of points the same distance from the focus as from the directrix, so comparing the two distances decides it. Check with the equation $${symbolicForm(vertical)}$, here $${standardForm(exact)}$: at P, ${check.text} — ${onCurve ? 'the same, so P is on the parabola.' : 'not the same, so P is not on the parabola.'}`;
+ 
+-  const shown = [round(P.floats[0], 2), round(P.floats[1], 2)];
++  const shown = P.floats.map((value) => Number(rounded(value)));
++  const places = shown.every((value, index) => value === round(P.floats[index], 2)) ? ' to two decimal places' : '';
+   const roundedOnScreen = !agrees(P.x, shown[0]) || !agrees(P.y, shown[1]);
+   const note = roundedOnScreen
+-    ? `The lab shows P rounded to two decimal places, as (${plain(String(shown[0]))}, ${plain(String(shown[1]))}); the work above uses the exact point (${plain(typed(P.x))}, ${plain(typed(P.y))}).`
++    ? `The lab shows P rounded${places}, as (${plain(String(shown[0]))}, ${plain(String(shown[1]))}); the work above uses the exact point (${plain(typed(P.x))}, ${plain(typed(P.y))}).`
+     : null;
+   return {
+     work: { focusDistance: focusTyped, directrixDistance: typed(toDirectrix), onCurve: onCurve ? 'yes' : 'no' },
+diff --git a/tests/tools/inverseCompositionLabSmallValues.test.mjs b/tests/tools/inverseCompositionLabSmallValues.test.mjs
+index d29ae58f149b9d68ae894246057c683a976ad71f..da14e4865a4c0c87ad946a4241eca264621d492b 100644
+--- a/tests/tools/inverseCompositionLabSmallValues.test.mjs
++++ b/tests/tools/inverseCompositionLabSmallValues.test.mjs
+@@ -71,3 +71,10 @@ test('the screen prints a small value so that a copy of it is marked right', asy
+     await server.close();
+   }
+ });
++
++test('the worked solution names the inverse box as the screen does', () => {
++  // 25^-2 is 0.0016, which three places make 0.002.
++  const label = (base) => buildInverseCompositionLabReview({ type: 'inverseCompositionLab', mode: 'inverse', f: { type: 'exponential', a: 1, h: 0, k: 0, base }, x: -2 }).items[0].label;
++  assert.equal(label(25), 'f⁻¹(0.0016)');
++  assert.equal(label(3), 'f⁻¹(0.111)');
++});
+diff --git a/tests/tools/parabolaGeometryLabSmallValues.test.mjs b/tests/tools/parabolaGeometryLabSmallValues.test.mjs
+index 1c8dbde99413a7fc96447ee528ed624985cbee66..16ebfcb1321318cc8daf1389f344421fe398ef3a 100644
+--- a/tests/tools/parabolaGeometryLabSmallValues.test.mjs
++++ b/tests/tools/parabolaGeometryLabSmallValues.test.mjs
+@@ -68,3 +68,10 @@ test('the screen prints a small value so that a copy of it is marked right', asy
+     await server.close();
+   }
+ });
++
++test('the worked solution says the point the screen shows', () => {
++  const note = (point) => buildParabolaGeometryLabReview({ type: 'parabolaGeometryLab', mode: 'equidistance', h: 0, k: 0, p: 2, point }).note;
++  assert.equal(note([0.0032, 1.28]), null, 'the screen shows this point exactly');
++  assert.match(note([1 / 64, 1]), /The lab shows P rounded, as \(0\.01563, 1\)/);
++  assert.match(note([1.234, 0.5]), /The lab shows P rounded to two decimal places, as \(1\.23, 0\.5\)/);
++});
+diff --git a/tests/tools/signSolutionAnalyzerSmallValues.test.mjs b/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
+index d0fefdecbdd80d3cce403107435fc836b3c35dc7..11e51320bc0ff604c9c5a41991139a143365410f 100644
+--- a/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
++++ b/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
+@@ -46,3 +46,22 @@ test('the equation prints a small number so that a copy of it is marked right',
+     assert.equal(marks(question, { isolated: printed }).isolate, true, printed);
+   }
+ });
++
++test('a side may be the one at the typed candidate, but never far from it', () => {
++  // √(x + 1/3) + 1 = 3x − 2 again: at 2/3 the right side is 0, at the typed 0.667 it is 0.001.
++  const question = { mode: 'radicalSolve', radicalEquation: { index: 2, coefficient: 1, radicand: { m: 1, b: 1 / 3 }, outside: 1, rhs: { m: 3, b: -2 }, variable: 'x' } };
++  const check = (x, right) => marks(question, { candidates: `${x}, 13/9`, rows: [{ left: '2', right, decision: 'extraneous' }, { left: '7/3', right: '7/3', decision: 'solution' }] }).check;
++  assert.equal(check('0.667', '0.001'), true, 'the side at the typed 0.667');
++  // At the typed 0.672 the side is 0.016, so 0 is further than the 0.01 it always had.
++  assert.equal(check('0.672', '0'), false);
++  assert.equal(check('0.672', '0.016'), true);
++});
++
++test('a rounded candidate stands for the nearest exact one', () => {
++  // √(0.1x − 0.09) = x − 0.9: x = 0.9 and x = 1. Closer: √(0.008x − 0.007936) = x − 0.992 has x = 0.992 and x = 1.
++  const question = { mode: 'radicalSolve', radicalEquation: { index: 2, coefficient: 1, radicand: { m: 0.008, b: -0.007936 }, outside: 0, rhs: { m: 1, b: -0.992 }, variable: 'x' } };
++  // 0.9999 is a rounding of 1, where both sides are 0.008; at 0.992 both are 0.
++  const row = (x, side) => marks(question, { candidates: `0.992, ${x}`, rows: [{ left: '0', right: '0', decision: 'solution' }, { left: side, right: side, decision: 'extraneous' }] }).check;
++  assert.equal(row('0.9999', '0.008'), true);
++  assert.equal(row('0.9999', '0'), false, '0 is what 0.992 gives');
++});

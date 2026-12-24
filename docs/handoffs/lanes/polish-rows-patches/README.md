@@ -320,7 +320,7 @@ The ledger exits 0 at each step. Rows 533, 534 and 546 share one record, so 546 
 
 ## Small values in eight more tools: one patch each
 
-Seven tools marked 0 right for 0.008, and the systems workspace marked it right for 0.04. All cut for main `8397800f1` (tree `e27e20318380`). **With audit ten. Each waits for the owner's yes, by number. None has a switch. Each needs a Functions deploy, with or before Hosting.** Nothing stored is marked again.
+Seven tools marked 0 right for 0.008, and the systems workspace marked it right for 0.04. All cut for main `8397800f1` (tree `e27e20318380`). **Audit ten: TAKE, all eight and the `AFTER-ROWS` cuts. Each waits for the owner's yes, by number. None has a switch. Each needs a Functions deploy, with or before Hosting.** Nothing stored is marked again.
 
 - **The seven** go on top of `ROW-BRIDGE-SMALL-VALUES.patch` (`72bd47f6b4a6`) and use its rule: right within the old allowance or a twentieth of the value, whichever is less. A value that is zero still takes 0. Nothing changes from 0.2 up (0.4 where the old allowance was 0.02).
 - **Systems workspace** stands on main alone. The 0.05 allowance stays; 0 is right only where the coordinate is 0, or under 0.00005, where the reduced matrix on screen prints 0. The owner can drop or change it without touching the others.
@@ -337,6 +337,15 @@ Seven tools marked 0 right for 0.008, and the systems workspace marked it right 
 | Systems workspace | SYSTEMS | `49b65a20290f` | `4bbde9af0499` | `f6cce6a3642c` | `c7c10c9d815f` | `9c8c9b7c1ca0` |
 
 **The `AFTER-ROWS` cuts** are for a main that already has rows 533 to 556 and 412's laptop patch (tree `e1e8ccc5a0c6`), applied in the table's order after `ROW-BRIDGE-SMALL-VALUES-AFTER-ROWS.patch` (`368ee1887eb7`, tree `12fba13db80b`) and `ROW-SEQUENCE-SMALL-VALUES-AFTER-ROWS.patch` (`e894ab0fae03`, tree `31bc889337b0`). Rows 554 and 556 touch the same lines: in code for the polynomial, investigation, inverse and transformations patches; for the bridge and sequence only in ledger files. Both sides are kept: 556's reading of fractions, with the new allowance.
+
+**The follow-up audit ten asked for**, two patches, cut on the integrator's firm base (`0ebb7031917e`, tree `62ee00308b54`) with bridge, sequence and the eight on it (tree `81b926a4468f`). They land after the eight:
+
+- `SMALL-VALUES-FOLLOW-UP.patch` (`5d7f6a0e4595`, tree `ecf465eb1458`). The parabola and inverse worked solutions now say the number the screen shows. In the sign analyzer a rounded candidate stands for the nearest exact one, not the first one near it. Two tests more hold the check rows.
+- `SYSTEMS-SMALL-VALUES-FOLLOW-UP.patch` (`057e96274093`, tree `f4f45a0c6865`): one test that holds the 0.00005. No program line. Drop it if systems is dropped.
+
+Both also apply after rows 533 to 556. Ledger 0, lint 0, 2,105 of 2,105 tool tests. Each of the five faults audit ten's points allow goes red. No full suite.
+
+**Landing (audit ten):** the eight pass the ledger as one pull request after bridge and sequence. They do not pass in one pull request together with bridge and sequence, or with rows 533 to 556, unless the records are recut.
 
 **Screens that change.** A student may copy what the screen prints, so a printed number must be marked right.
 
