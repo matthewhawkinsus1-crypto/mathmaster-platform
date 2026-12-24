@@ -1,6 +1,6 @@
-From 18843e8bc32b7c2d3e01a2fb461e909474a712dd Mon Sep 17 00:00:00 2001
+From 19f5da8a77b523363addfe208b5741bf054909e8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:17:22 +0000
+Date: Thu, 24 Dec 2026 13:13:24 +0000
 Subject: [PATCH] The look of six teacher screens: TEKS & Mastery, Students,
  Analytics, Grades, Action Center, Tests and contacts
 
@@ -33,7 +33,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  .../teacher/ParentContactCenter.jsx.json      |   8 +
  .../teacher/StudentsRoster.jsx.json           |   3 +
  .../teacher/TeacherActionCenter.jsx.json      |  11 +
- .../teacher/TestCycleControls.jsx.json        |   5 +
+ .../teacher/TestCycleControls.jsx.json        |   5 +-
  .../platform/mastery/teksScreenCourse.js.json |   3 +
  .../teacher/actionCenterReads.js.json         |   3 +
  .../teacher/disciplineActionItems.js.json     |   4 +
@@ -70,7 +70,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  tests/platform/teksScreenControls.test.mjs    |  62 +++++
  .../platform/teksScreenOpensOnCourse.test.mjs |  85 +++++++
  tests/platform/testChecksFold.test.mjs        |  53 +++++
- 61 files changed, 1474 insertions(+), 70 deletions(-)
+ 61 files changed, 1473 insertions(+), 71 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/action-center-empty-words.md
  create mode 100644 docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
  create mode 100644 docs/plans/switch-ledger/notes/action-center-still-checking.md
@@ -89,7 +89,6 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradesQuestionText.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/actionCenterReads.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
@@ -505,16 +504,20 @@ index 000000000..f9fe0b6d2
 +{"key":"e97e6ac804eccd1f","at":"+52,16","box":"a","what":"The Action Center says when rows may be missing, for the owner's yes (notes/action-center-still-checking.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-new file mode 100644
-index 000000000..d6a56950a
---- /dev/null
+index 728457202..05553144e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"3a5194baf63b91c8","at":"+537,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
-+{"key":"3b51e2335d8c9e63","at":"+541","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
-+{"key":"dfcc70f41ea191d7","at":"+550","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"}
-+]
+@@ -1,6 +1,9 @@
+ [
+ {"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+ {"key":"392ed59f2564ebe0","at":"+42","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"3a5194baf63b91c8","at":"+538,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"3b51e2335d8c9e63","at":"+542","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+ {"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+-{"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"}
++{"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"dfcc70f41ea191d7","at":"+551","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
 new file mode 100644
 index 000000000..e0d5c05cd
@@ -990,10 +993,10 @@ index c165d29e5..58562108b 100644
      </table></div>}
    </section>;
 diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
-index 26e49ff96..c2df548b5 100644
+index 6fb2529a0..fa1f3ac16 100644
 --- a/src/components/teacher/TestCycleControls.jsx
 +++ b/src/components/teacher/TestCycleControls.jsx
-@@ -534,9 +534,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -535,9 +535,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                cannot issue equivalent secure coverage must not reach a classroom. */}
            {preflight && (
              <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
@@ -1007,7 +1010,7 @@ index 26e49ff96..c2df548b5 100644
                {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
                <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
                  {(preflight.checks || []).map((check) => (
-@@ -545,6 +547,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -546,6 +548,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                    </li>
                  ))}
                </ul>

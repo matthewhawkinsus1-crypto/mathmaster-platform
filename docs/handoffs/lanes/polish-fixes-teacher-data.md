@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-24, 13:17 UTC: main moved to `8397800f19fe` (#988): both cuts made again, and a wrong ledger reason in row 147 put right
+
+Main `8397800f19fea62024cdef9401ab31f10c8258f4` (tree `e27e20318380`), its CI only started by the lead's word of 13:12 UTC.
+
+| | Landing set | Row 147 |
+| --- | --- | --- |
+| File | `slice-patches/landing-looks/01-SCREEN-LOOKS.patch` | `slice-patches/TEST-CHECKS-WORDS-BOTH-SCREENS.patch` |
+| sha256 | `8b30c9c8d8124904f117abf547e50ccab312274b03dfb13e0c89240dbc50f039` | `c59aa1e82dceddb94d5eaae5e6d587e57f22f7a7fdfe6cac31cfb0b3a7992c12` |
+| Tree on `8397800f19fe`, alone | `8c29d734ec32` | `8f07b9011550` |
+| Replaces | `d469bdde3d20` | `8e60c3ccabf3` |
+| Ledger; order test; own tests | 0; 14 of 14; 95 of 95 | 0; 14 of 14; 56 of 56 |
+| Every changed test file on main's code | red | red |
+| What is new | the record of `TestCycleControls.jsx` | the same record, and one reason in it put right |
+| Not before | `teacherNext.css:439-441` | the owner's yes to O28 |
+
+**A mistake of this lane in `8e60c3ccabf3`, found by this lane:** the ledger record of `TestCycleControls.jsx:829`, the sentence "Not available until this Test is ready to assign. See the list above.", said it has the owner's yes, Q389. **It has not:** it is one of the four sentences of O28. The cut `b89200a11094` had it right; the script that made the records anew gave every line of the file the first line's reason. The product code and the note were right all along, and nothing has landed. Now each line keeps its own reason by its own key, and the script compares all reasons, old against new, and stops where a reason is not its own. By that comparison the landing set's reasons are those of the first audited cut.
+
+**Same sha256, ledger 0, order test and own tests pass,** each alone on this main: STUDENT-ASSIGNMENTS-OPENS `d90a625f82ee`, FAILURE-NOTICES-NOT-READ `e38a626c181b`, RESPONSE-HISTORY-TIMES `969f70c50271`, NOT-ENOUGH-WORK-YET-WORDS `73b4a2390e6f`, CASE-REVIEW-WORDS `0dd8c094d18c`, GRADE-EXPORT-REASON-WORDS `c890b9a62e99`, GRADE-EXPORT-OPEN-GRADES-NAMES `138bd7cd6f5b`, GRADE-EXPORT-NEEDS-REVIEW-WORDS `ddc192aec424` (trees). After the landing set: 407 and 468 `555ada7602ca`, all five `79d2117d6cfb`.
+
+**Runs.** Both patches change `TestCycleControls.jsx`, which #988 changed, so the platform suite runs again on both exact cuts.
+- **On `45f9341d7e24`,** under way and stays: the landing set's 22 browser jobs, 2 passed so far.
+- **On `8397800f19fe`,** after them: builds, first load, plain checks and platform suite of both; three browser jobs of the landing set (`teacher`, `teacher-new-view`, `browser-accessibility-new-teacher-view`); row 147's 13 browser jobs and 38 emulator suites. Rig `ea9fbd901`.
+
 ## 2026-12-24, 12:39 UTC: row 147's platform suite passes on `45f9341d7e24`
 
 `8e60c3ccabf3`, tree `79fcb52577f4`: 24 of 24 parts, 23,006 passed, 0 failed, 2 skipped; its plain checks exit 0. The landing set's 22 browser jobs have begun, rig `ea9fbd901`; then row 147's 13, then its emulator suites.

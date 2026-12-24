@@ -2,7 +2,7 @@
 
 Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client only: no server function, rule, index or package changes.
 
-**Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** On this cut, 11:34 UTC: TAKE, the test edit included, after the same three lines.
+**Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** On `d469bdde3d20`, 11:34 UTC: TAKE, the test edit included, after the same three lines. This cut differs from that one only in the ledger record of `TestCycleControls.jsx`, and is with audit three.
 
 **Do not land it yet.** Two things are missing:
 
@@ -12,9 +12,9 @@ Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client
 | | |
 | --- | --- |
 | File | `01-SCREEN-LOOKS.patch` |
-| sha256 | `d469bdde3d206a253abbaf398bc4c2414078e6eab63d47c3c405bfb8071a9dd4` |
-| Base | main `45f9341d7e242a6bf29a254cc9389d5b92122ceb`, alone. Cut again on 24 December, after #928 and #954; the cut before was `2fa89781c472` on `498674247c56` |
-| Tree | `eee3f2f16a806f7f6c751d9a2c726fdd3c71921a` |
+| sha256 | `8b30c9c8d8124904f117abf547e50ccab312274b03dfb13e0c89240dbc50f039` |
+| Base | main `8397800f19fea62024cdef9401ab31f10c8258f4`, alone. Cut again on 24 December, after #928, #954 and #988; the cut before was `d469bdde3d20` on `45f9341d7e24` |
+| Tree | `8c29d734ec32a06f6d735fd8444b29dd9ab4a0e8` |
 | How | `git am` |
 
 ## What is in it
@@ -49,7 +49,7 @@ Every other added or removed line of code and test is a line of the audited patc
 | `TeacherAnalyticsDashboard.jsx` | #926 gave the same line a second title for the new view. It keeps that title and gets this set's `algebraOne` |
 | Ledger records | Made anew. Each line keeps its own patch's reason, and main's rows are all kept |
 
-**Joined again on `45f9341d7e24`.** The other changed lines are those of the cut before.
+**Joined again on `45f9341d7e24`,** and unchanged since. #988 changed `TestCycleControls.jsx` elsewhere and gave it its first ledger record, so that record is made anew.
 
 | Where | What |
 | --- | --- |
@@ -83,7 +83,9 @@ On this cut:
 | Switch ledger, and `switchLedger.test.mjs` | exit 0, 14 of 14 |
 | The set's own tests | 95 of 95; each of the 15 files has a red test on main's code |
 | Lint of the changed files | 0 errors |
-| Builds, first load, plain checks, platform suite, 22 browser jobs | under way; the lane's status page has them as they end |
+| Platform suite and plain checks on `d469bdde3d20` | 23,059 passed, 0 failed, 2 skipped; 22 of 22 |
+| Builds, first load, plain checks, platform suite, three browser jobs | on their way for this cut; the lane's status page has them as they end |
+| 22 browser jobs | under way on `d469bdde3d20` |
 | Emulator suites | 38 of 38 on the cut before. Not run on this one: the set changes no server file, rule or index |
 
 `teacherNextButtonsJourneys.mjs`, beside this page, was run on the cut before: main 4 of 8, the set 4 of 8 (all four faults in the new view), the set with the three lines 8 of 8.
@@ -97,4 +99,4 @@ On this cut:
 
 **Open pull requests.** #928 and #954 have merged and are in this cut's base. #960, five screen fixes, meets this set in `TestCycleControls.jsx` and its record, as merged in scratch on 24 December, 01:50 UTC. Whichever lands second is cut again.
 
-**Alone, after it, these apply:** `STUDENT-ASSIGNMENTS-OPENS` (row 407) and `FAILURE-NOTICES-NOT-READ` (row 468), together tree `730e7b0cea2f`, ledger 0; and `RESPONSE-HISTORY-TIMES` (`991bfbd534cf`, row 97 in part, yes in group 2, line 44), which is in no landing file today.
+**Alone, after it, these apply:** `STUDENT-ASSIGNMENTS-OPENS` (row 407) and `FAILURE-NOTICES-NOT-READ` (row 468), together tree `555ada7602ca`, ledger 0; and `RESPONSE-HISTORY-TIMES` (`991bfbd534cf`, row 97 in part, yes in group 2, line 44), which is in no landing file today.
