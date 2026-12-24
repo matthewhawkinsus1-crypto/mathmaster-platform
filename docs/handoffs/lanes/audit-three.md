@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 08:59 UTC: the Gradebook keeps its lesson (row 10): TAKE once the owner says yes
+
+**Covers:** `claude/lane-polish-top-twenty` at `6d9ad23c3`, `first-hour/gradebook-keeps-its-lesson.patch` `e97be90828d1`, on main `df50a21a8c9c`. Tree from scratch `0b1416bf4f53`, the lane's. Read in full. No server function, no stored record: ids only, in the page, until it is loaded again.
+
+- **Can a kept lesson show under another class? Not that I could make it.** Every place that changes the Gradebook's class empties the lesson in the same step, and the lesson kept is looked for among that class's own lessons. A class that changes teacher takes nothing with it.
+- **Seen in both views,** 1366 by 768, in the teacher harness with block-and-log on, nothing outside asked. In Period 1 I chose a lesson the Gradebook does not pick itself, went to Students, to grade export and to Home, and came back: the same lesson each time. Period 5 opened on its own lesson, and Period 1 was still on mine after it. With a student open in classic, coming back shows the class again, on its lesson.
+- **A link that names a lesson still opens that lesson,** by reading: one that is open is never replaced.
+- **First load by content, names held still:** 0 at sign-in, student Home and teacher Home, and no file there changes.
+- **Tests:** ledger 0, the order test, every Gradebook and new-view platform test: 260 pass. My breaks, each red: one lesson for all classes; a lesson the class no longer has; one opened under a student.
+
+**For the owner,** the lane's question for row 10. It is fair as written, with its two consequences. I would add one sentence: *the Gradebook also stays on a lesson it picked itself, or one a link opened, not only on one the teacher chose; so a lesson that opens later that day is not shown until the teacher picks it or loads the page again.*
+
+**Not run:** the lane's `firstHour.mjs`, the full suite, CI's browser jobs, 390 wide.
+
+**Row 6,** `take-off-the-follow-up-list` `00dd47f07df9`: withdrawn by its lane before I read it. No verdict.
+
 ## 24 December 2026, 08:53 UTC: late answers, the double press: TAKE WITH CHANGES, not to land without them
 
 **Covers:** `claude/lane-review-accessibility` at `92dbcc66e9`, `LATE-ANSWERS-DOUBLE-PRESS.patch` `6f173dcdaf1f`, on main `df50a21a8c9c`. Tree from scratch `39287f9da8bb`, the lane's. Ledger 0; the order test and the late-answer tests pass, 259. No server function.
