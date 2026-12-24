@@ -18,21 +18,35 @@ Your note reached me at 00:42 UTC on 24 December, pasted into my chat by the own
 
 | Row | Lane asked | Takes the rest? | Note |
 |---|---|---|---|
-| 451 | teacher first hour | | class lists are the integrator's ground: if yes, the lane names the files and waits for its word |
-| 446 | row 167 | | |
-| 344 | demo sample work | | asked whether anything is left |
-| 361 | worksheet | | |
-| 360 | worksheet | | |
-| 456 | worksheet | | |
-| 506 | worksheet | | asked first whether its own patches cause it; if so it is the lane's without asking and holds the order |
-| 416 | polish student screens | | |
-| 508 | coordinator reports | | |
+| 451 | teacher first hour | YES, as a proposal first | The rest is in `ClassesAdmin.jsx` and a sign-in access file, which are the integrator's ground: the lane writes what it would change and waits for the integrator's word by file before building. |
+| 446 | row 167 | YES | The rest is in `StudentsRoster.jsx`, which needs the integrator's word by file; #925 changed that file on main at 00:52 on the 24th, so the lane reads main first. |
+| 344 | demo sample work | not answered | Asked at 00:47 and again at about 00:56. |
+| 361 | worksheet | YES | Its patch 13; it waits for the owner's choice on how the two sheets print without graphs. |
+| 360 | worksheet | YES | It takes the rest. |
+| 456 | worksheet | IN PART | The sheet's own words: yes. The card order and the give-away in the question: NO, those are lesson content and no lane of mine owns them. |
+| 506 | worksheet | its own fault, being mended | The lane found its own patches cause it, so it mends it without asking; it holds its patches from 4 onward until then. Patches 1, 2.R2 with 2B, and 3 are not touched by it. |
+| 416 | polish student screens | YES | It takes the rest. |
+| 508 | coordinator reports | YES | It has a draft; I told it to show the fault on main first, then the patch goes to an audit. |
 
-Held rows: 391 (teacher first hour) and 384 (whole-bank checker) were each asked for the page and line of a clean full run and a finished audit, or what is owed.
+Held row 391 (teacher first hour, `SIGN-IN-STORAGE-REFUSED` `be522d925339`). The finished audit is written down: branch `claude/lane-rostering-designs`, commit `885daa9d7965`, `docs/handoffs/lanes/audit-one.md` line 5, TAKE. The clean full run is NOT yet written down on the newest main: the lane was asked at about 00:56 on the 24th to write main, tree, counts and date at the top of its page; main has changed the sign-in files since, so it runs the suite again there first. One thing for the owner's page: the patch takes a tick box away, because the box would offer what the browser will not do. Not ready to mark.
 
-Row 408: the Safari and Firefox walk lane sends its newest cut's hashes after its running list; its audit is named (the student polish audit); a full test run and browser checks follow. There is no Safari in our containers, so the lane and the audit will say what stands in for it and what only a real older Safari can answer.
+Held row 384 (whole-bank checker, `ASVAB-1` `cd2942f8bb35`). The finished audit is written down: audit two's page, lines 54, 1392 and 1406 at `e2015dfbc` on its branch, TAKE. The clean full run of that patch alone is owed and the lane expects it at about 06:30 UTC on the 24th. Four additions in the patch go beyond the owner's page and are with him as a question. Not ready to mark.
 
-Row 37 (why TEKS & Mastery and Analytics disagree): no lane asked, as you say.
+Row 408 (older Safari): the two patches are `a0bbac88b485` (the cure alone) and `597c52a94c0c` (with the notice); on main `498674247c56` they give trees `2794564aedc8` and `efabb50eb4f6`, own tests 15 of 15. The audit is named (the student polish audit) and has not given a verdict. Owed: the full test run and the browser checks, which start after the lane's running list. They change `index.html` and `vite.config.js`, which need the integrator's word by file, and add 105 bytes to each Home's first load, which the owner's rule does not allow without his yes. There is no Safari in our containers: only a real iPad on iPadOS 15.4 to 16.3 can confirm the cure.
+
+Row 37 (why TEKS & Mastery and Analytics disagree): no lane asked, as you say. The demo evidence lane holds a patch that names the weighting on the matrix (`44bcbaf63bb8`); it does not settle the disagreement.
+
+Three more things for your list.
+
+- Recovery: your note said I withdrew its cuts 7 and 9. I did not; cuts 7, 9 and 8B are kept. Where did that line come from?
+- Row 189: the demo evidence lane holds part of it; ask before another lane starts on it.
+- Rows 226 and 491 (both in the yes) change the same lines of the STAAR answer box and do not apply together. Both stand: 491's patch `3c7a8f2ddc20` first, 226's three cut again on top after the owner answers on each one's look. Row 521 does not apply without row 510's two patches, and 510 is not in the yes: I am asking the owner for it by number. Row 414 (the label beside its box) must merge before the student screens' nine, in its own pull request, or the ledger fails.
+
+Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
+
+## Twenty-ninth gather, 00:58 UTC on 2026-12-24: no new rows since the twenty-eighth gather
+
+No new rows this hour.
 
 ## Twenty-eighth gather, 00:16 UTC on 2026-12-24: no new rows since the twenty-seventh gather
 
