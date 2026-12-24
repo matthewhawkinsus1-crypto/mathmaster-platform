@@ -10,6 +10,11 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Sign-in off (Q475), server (teacher view lane, at `d0b11faa3`, `joining-date/sign-in-off/1-server.patch`) | `6a27bb1791a76cbe…` | base after set A with joining steps 1 and 2a, tree `094f3b060d20`; and with Home 1 to 8 and 2b, `7fe2294e8746` | `f4f6d6eb2742`; `836740ff2329` (both match) | **TAKE when the lane's full suite is clean.** Eight faults red. On the emulator, my run on the fixed version: account merge 16 of 16, deletion 78 of 78. The lane calls it not ready to merge until its own runs finish (eighty-eighth round) |
+| Sign-in off, screen (`2-screen.patch`) | `0363be7da5d42d8d…` | `836740ff2329` | `672e143011d4` (matches) | **TAKE when the lane's full suite is clean.** Four faults red; 0 / 0 / 0 bytes. Only after the server and rules parts are live |
+| Sign-in off, rules (`3-rules.patch`) | `db00024e29e2c387…` | base after set A with the past-classes rules line, `800d0ceabd19` | `3c40449d7268` (matches) | **TAKE when the lane's whole rules suite is clean.** Test 5 of 5 on the emulator; both faults red |
+| My Math Path (Q459) for the base after set A (`my-path-teacher-words-after-set-a.patch`) | `1ddc35a7e7009d0b70eebffb7f25fcb1ec61515d23f2e125321de01cc8770cb0` | Home patch 4 on the base after set A, `c35e72687a08` | `8b5bd235a17c` (matches) | **TAKE WITH ONE CHANGE:** tests for the new part. Three faults in the joined "practice is being prepared" lines stay green in 247 tests. The join itself is right: the student's screens are identical, 29 of 29 (eighty-eighth round) |
+| Teacher Home patches 1 to 8 for the base after set A (`teacher-home-truth/after-set-a/`) | 01 `0af60c18b209d77d…`; 02 to 08 as the lane's table | main after #990, #991, #955, #960, #962 and polish set A, tree `c8c7f3daa0b0`, rebuilt here | after 1 `3deafa253eed`; after 4 `c35e72687a08`; after 8 `115d11c809a5`; all eight match | **Trees confirmed.** 02 to 08: the lines I judged, 0 differing. **01 is a real join, and sound; its words are the owner's question**, put through the lead. TAKE when the lane's full suite on `115d11c809a5` is clean and the owner has answered |
 | Joining date step 2b, the screen leaves out lessons from before the student was in the class (teacher view lane, at `b0f1a7152`) | `0f5b79bf343be6d7936ecee2d9958218a8393b436f82ab6e4c6a763f2e516a8a` | main after #988 (`e27e20318380`), steps 1 and 2a, Home patches 1 to 8: tree `f3853d73bb58`, rebuilt here | `853861c9aa8b` (matches) | **TAKE when the lane's full suite on that tree is clean.** Eleven faults all red; 0 / 0 / 0 bytes. Only after the rules line is live. Three things for the owner to see (eighty-seventh round) |
 | Joining date steps 1 and 2a in one file, for a main with #988 (teacher view lane) | `after-988-steps-1-and-2a.patch` `9e8b34ec12fd19f688949665573ab71a9a2a1f154bd2e0c96037d352c38750c2` | main after #954 and #988's head `9e2fbd236634`, tree `e27e20318380` | `dfd38c80f9e3` (rebuilt here) | **TAKE**, on the lane's full suite there: 25,098 passed, 0 failed, 2 skipped; lint 0. Its run. Use this file or the two-file cut, never both |
 | My Math Path in a teacher's words (Q459), on Home patches 1 to 4 on today's main (teacher view lane) | `my-path-teacher-words-after-928-and-home-5.patch`, `e397e37edc44e545…` | Home patch 4 on main after #954, tree `b65b12182ff8` | `9c35b680a30c` (rebuilt here) | **TAKE**, on the lane's full run there: 25,077 passed, 0 failed, 2 skipped; lint and five journeys exit 0. Its run. The merge is the owner's question; a teacher no longer sees "Level 1", which is beyond the approved table |
@@ -5736,6 +5741,106 @@ a release, a rules deploy or a switch.
 
 No other row on this page gains a yes from these two. Rows that say "with the owner's yes" for bytes or for a
 merge still need theirs.
+
+## Eighty-eighth round, 24 December: the teacher view lane's cuts for the base after polish set A, and sign-in off
+
+Teacher view lane at `d0b11faa3`.
+
+### The base, rebuilt
+
+| Step | Tree | Stated by |
+| --- | --- | --- |
+| Main `8397800f1` | `e27e20318380` | the integrator |
+| Merge of #990's head `462e535f0` | `adf6ade0f360` | the integrator |
+| Merge of #991's head `8efe38d80` | `970b418ca9c1` | the integrator |
+| Join of #955 (`JOIN-PR955.diff`, `e1291ac919ab`) | `e430e057adf8` | the screens lane |
+| Join of #960 (`JOIN-PR960-after-988.diff`, `0a1983eb3919`) | `7227db2fee12` | the screens lane |
+| Join of #962 (`JOIN-PR962.diff`, `4e642e349a66`) | `fe80a054c4ce` | the screens and polish lanes |
+| Polish set A (`A-FILES-1-TO-4.patch`, `52e2d22c9925…`) | `c8c7f3daa0b0` | the polish and teacher view lanes |
+
+Every step gave the tree stated. The three join files are byte for byte the ones I confirmed in the
+seventy-eighth round. I did not judge #990, #991 or set A; other auditors did.
+
+### 1. Home patches 1 to 8
+
+All eight trees as the lane's table; ledger 0 on the one before, each; lint 0 after 8. Patches 2 to 8 carry,
+outside the ledger, the lines I judged: 0 differing, seven times.
+
+**Patch 1 is a real join.** Set A and patch 1 both rewrote the sentence in Home's alerts box. The file keeps
+set A's heading and sentence ("Needs your attention"; "No alerts right now. Students who are falling behind
+are not checked on Home: open Students to see them.") and puts patch 1's line about the week's learning path
+after it. Fifteen lines differ from the cut I judged, all of them that sentence, its heading, and the tests
+that hold the words. The rest of patch 1 is as judged. 342 of 342 platform tests that name the box or Home.
+**The words are the owner's question**; the lane has put it through the lead.
+
+### 2. My Math Path (Q459)
+
+Tree `8b5bd235a17c`, as stated; ledger 0, lint 0; the lane's two test files 12 of 12. Set A gave the
+student's week a "practice is being prepared" state; the join shows that sentence to a teacher under "What
+the student reads" and offers no Start.
+
+- **The student's screens are unchanged:** my own render of 28 student screens, and a 29th with two sessions
+  being prepared, is identical on the base and on the cut.
+- **But no test holds the new lines.** Three faults, 247 platform tests that name the panel or the state,
+  all green: the teacher not shown the sentence when there is no reason sentence; the student offered Start
+  while practice is being prepared; the sentence replaced by the reason.
+
+**TAKE WITH ONE CHANGE:** tests that turn red for those three.
+
+### 3. Joining date steps 1 and 2a
+
+`steps-1-and-2a.patch`, `2cbfc54dbff14091…`: `094f3b060d20` on the base and `17f2739f617c` on Home 8, as
+stated; ledger 0; the lines I judged, 0 differing. Step 2b on top: `7fe2294e8746`. The past-classes rules
+line on the base: `800d0ceabd19`. Verdicts carry over.
+
+### 4. Sign-in off (Q475): three patches
+
+All trees as the lane's page states. The lane says this is not ready to merge until its own emulator and
+full runs finish; I read it at its request.
+
+**Server.** Turning sign-in back on adds `{ from, to }` to `signInOff` on the student's row, the newest 20,
+and only when the row was off and held the time it went off. Read and written in one transaction with one
+clock time. Turning it off when it is off keeps the first time. A row deleted meanwhile is not made again;
+the caller is told the student is not there. Account sign-ins are changed before that transaction, as
+before. An account merge now records the retired account's list, and the last step of the way back restores
+it, since reactivation there would otherwise keep a time away that was only the merge's.
+
+**Screen.** A lesson due from the start of the school day sign-in went off to the end of the day it came
+back is left out. Unreadable entries are dropped, so those lessons count.
+
+**Rules.** `signInOff` held unchanged on browser updates and kept out of browser creates, in both files.
+
+| Fault put back | Tests |
+| --- | --- |
+| Off twice saves a new first day | red |
+| Nothing kept when turned back on | red, 6 |
+| The row read outside the transaction | red |
+| A deleted row is made again | red |
+| Kept when it was never off | red |
+| A day guessed when none was saved | red |
+| The list grows without end | red |
+| The merge does not record the list | red |
+| The screen ignores the times away | red, 2 |
+| The day it went off is counted | red |
+| The day it came back is counted | red |
+| An unreadable time away is used | red |
+| Rules: the update line made always true | red |
+| Rules: the create line without the field | red |
+
+- Platform, at the top (`672e143011d4`): 88 of 88 in the five files nearest.
+- **Emulator, my run, on the fixed version:** account merge and deactivation 16 of 16; student deletion 78 of
+  78; the rules test 5 of 5.
+- The edits to existing tests add checks; none is loosened.
+- First load, the screen patch on the server patch, names normalised: 0 / 0 / 0; budget within baseline.
+
+**For the owner to see:** times away that ended before the server part is live were never saved, so those
+lessons still count; a merge made before then has no list in its record.
+
+**TAKE for all three when the lane's full suite and rules suite are clean.** Server and rules first; the
+screen after both are live.
+
+**Not checked in this round:** anything in a browser; two presses at once beyond the lane's emulator test; a
+full suite; builds of the Home and My Math Path cuts on this base.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
