@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The teacher view lane's fifteen patches on the landing base after set A, `3641bbfb520f` (lane at `cd1886f96`); Home 06 cut again | Home 06 `81cfef75a4809d8a…`; the other fourteen as in rounds 88 and 89 | `3641bbfb520f`, rebuilt here | Home 08 `866efcc42d87`; My Math Path on Home 04 `9c16746563f5`; steps 1 and 2a `911f15c967f8` (alone), `020d346c92a2` (on Home 08); 2b `8e4a7a4fb309`; sign-in off server `a60cabb5d558`, screen `bd6f8a3d9c2b`; rules `a2f022f3f6c5` then `b13fa4bdd941`; all match | **All trees confirmed; verdicts stand.** Home 06's only change is one joined ledger record, nothing lost. Test names removed: 0 in each of the fifteen, my count. No full suite has run on this base yet (ninetieth round) |
 | My Math Path (Q459) for the base after set A, second cut (teacher view lane, at `716e78a48`) | `d7fc7f7e65fc0c482a02dcbf2c83cbd0cc21bf5e604ba684b69fdd7f1a3d586e` | Home patch 4 on the base after set A, `c35e72687a08`; and Home patch 8, `115d11c809a5` | `98887c113a00`; `4870a51ffca3` (both match) | **TAKE when the lane's full suite is clean.** The one change is made: one test added, 17 lines, no source line changed; my three faults are each red now. Replaces `1ddc35a7e700`. The merge is the owner's question |
 | Sign-in off (Q475), server (teacher view lane, at `d0b11faa3`, `joining-date/sign-in-off/1-server.patch`) | `6a27bb1791a76cbe…` | base after set A with joining steps 1 and 2a, tree `094f3b060d20`; and with Home 1 to 8 and 2b, `7fe2294e8746` | `f4f6d6eb2742`; `836740ff2329` (both match) | **TAKE when the lane's full suite is clean.** Eight faults red. On the emulator, my run on the fixed version: account merge 16 of 16, deletion 78 of 78. The lane calls it not ready to merge until its own runs finish (eighty-eighth round) |
 | Sign-in off, screen (`2-screen.patch`) | `0363be7da5d42d8d…` | `836740ff2329` | `672e143011d4` (matches) | **TAKE when the lane's full suite is clean.** Four faults red; 0 / 0 / 0 bytes. Only after the server and rules parts are live |
@@ -5910,6 +5911,36 @@ for anything stacked on them. Where a cut applies unchanged my verdict stands.
 
 For every patch read from here on I count the test names it removes (after #988 dropped two tests by
 accident), and write the count beside the verdict.
+
+## Ninetieth round, 24 December: Home patch 06 cut again; the whole stack on `3641bbfb520f`
+
+Teacher view lane at `cd1886f96`. New file for Home 06, sha256 `81cfef75a4809d8a…`: on Home 05
+(`4e496c4d78f9`) it gives `b247130773e6`, as stated; ledger 0. Outside the ledger its lines are the lines I
+judged, 0 differing. The joined record `src/App.jsx.json`: 26 rows and 26 give 27, none lost, none changed.
+
+Everything stacked on it, each as the lane's pages state:
+
+| Step | Tree | Ledger on the one before |
+| --- | --- | --- |
+| Home 07 | `b8e45cd27b1e` | 0 |
+| Home 08 | `866efcc42d87` | 0 |
+| Joining steps 1 and 2a on Home 08 | `020d346c92a2` | 0 |
+| Step 2b | `8e4a7a4fb309` | 0 |
+| Sign-in off, server | `a60cabb5d558` | 0 |
+| Sign-in off, screen | `bd6f8a3d9c2b` | 0 |
+
+Lint 0 at the top. The ledger over the four joining patches as one branch is 1, since the sign-in off screen
+part changes lines step 2b added; each is opened once the one before is on main. My Math Path's second cut
+also applies on Home 08 (`aa41c84e3e9a`) and on the top of everything (`ffebee553cc8`); the lane's page does
+not state those two and I give them only as what I got.
+
+**Test names removed, my own count over the fifteen patch files:** 0 removed in each. Names added: 100 in
+all.
+
+**Verdicts stand as written** in rounds 87 and 88 and the entries after them. What still waits: the lane's
+full suite on this base, and the owner's answer on Home 01's words.
+
+**Not checked:** builds or bytes on this base; a browser; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
