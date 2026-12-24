@@ -122,6 +122,8 @@ Only the ledger's words and one line of the note changed since the audited 62ff6
 
 ## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits
 
+**ON HOLD, do not open: pull request #961 already fixes this fault and changes the same lines.** Being checked against #961 now.
+
 sha256 `c64f4df2e7c8a147426d17c64f72708c41114da09f9b2fa69608ca44df9d4667`, on main df50a21a8, resulting tree `1b346cf3542d0022c0080212f6ce46aeec375275`.
 Over #978 and SECURE-ONE-SLIP-2 it applies too: `2957f3cbad0a583d37c5ba0854a70f52e5aa0e22`. **The owner's yes: Q449**, and both conditions are met: the full run is clean and audit eight says TAKE on these bytes.
 Shared file: `src/components/question/RichQuestionRuntime.jsx`, one new line with its comment, one changed line.
@@ -144,6 +146,8 @@ digit the same way (3 of 3 each, on main). It gets its own patch and needs its o
 
 ## `STEP-BOX-CURSOR-2.patch`: the same in My Math Path and Corrections (at audit eight)
 
+**ON HOLD, do not open: pull request #961 already fixes this fault and changes the same lines.** Being checked against #961 now.
+
 sha256 `c968b6b2d9c2c1649ee40dc1379c21c613548b8d8d0b7c3ec932206adfb1c132`, on main 96734c77e with SECURE-ONE-SLIP, SECURE-ONE-SLIP-2 and STEP-BOX-CURSOR on it (tree
 `d20ebea7cb344260733387c3e1ed5adb6ac5e2d8`), resulting tree `62590b02f07043d520a443e4bddc8ef795a20c31`. It must land after STEP-BOX-CURSOR.
 The owner's yes to building it: Q457. **Its merge needs his yes by number.**
@@ -164,3 +168,9 @@ On no switch, and students see it: **it needs the owner's yes.** Audit eight's f
 - On a phone, the button sat hard against the bottom of a fraction in the task, 0 px apart ("Write 6/8 in lowest terms.", the made-up school at 390 wide).
   The 8 was whole, not cut. Now there are 6 px, only when the task has mathematics in it. A laptop does not change.
 - One rule in `MathToolMobileLayout.css`, which is not in the first load. The new check in `readAloudTranslate.mjs` is red without it (0 px), green with it.
+
+## `JOIN-961-PathResponseFields.patch`: a ledger join for #961, not a fix
+
+sha256 `3da15be29404462a847781d474580decd6b89deda3b9d0778b5052c638838f2f`. On #961 (ec3dded0d): merge main 96734c77e, take theirs for
+`docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json`, apply this. Merge tree `25a9a45af7ffaab91240f020e5034355202ba1bd`, ledger 0.
+After #954 and then #988 the same join applies: merge tree `ca5020634f9dfc137cbb02a68cb9411bf23c5b37`.
