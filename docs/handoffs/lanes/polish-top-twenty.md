@@ -2,7 +2,7 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-24, 15:37 UTC: the firm-base cuts confirmed; a connection that returns; a contact lost without a word
+## 2026-12-24, 15:33 UTC: the firm-base cuts confirmed; a connection that returns; a contact lost without a word
 
 - **Audit two: the contact form's three firm-base cuts CONFIRMED.** Browser there, both views: the base alone 6 wrong, all five patches 0; double clicks 0. Bytes 0, 0, 0; all five 0, 0, -1.
 - **A connection that comes back:** the contact is stored once. If the page was closed, only when MathMaster is opened again in that browser.
