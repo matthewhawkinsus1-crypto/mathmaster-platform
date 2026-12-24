@@ -2,6 +2,33 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 10:37 UTC: both new views in Firefox; the six stops; the unsteady certification job
+
+**The new teacher view and the new student view, Firefox 155 against Chromium.** `main` `96734c77e0d3`, rig `ea9fbd901`, the repository's own made-up school on its dev server, 1366x768, 1024x768 and 390x844. The seal was proved in each browser first. It is Playwright's Firefox on Linux, not Firefox on a school's device.
+
+- **139 screens in each, and the words on every one are the same,** drop-down lists left out. Nothing stopped, no "could not be shown", no sideways scroll in one only. Every place and tab of the teacher's view; the student's places, the Assignments tabs, an assignment with its tabs, a lesson, and `3/4` typed as an answer.
+- **What moved is small and mostly the buttons' font:** on Students at 1024 the search box sits under the heading in Firefox and beside it in Chromium.
+- **Two console errors are in both browsers** (Weekly Path): the made-up school has no stand-in for those server functions. **One is mine:** a math font was refused to the page because my checkout's packages were a link. The rig's README names that trap. So the look of the math was not compared here.
+- **Opened, not worked in:** apart from the one typed answer nothing was saved, sent or graded. Dark colours, large text, secure Tests and Live Challenge play were not looked at in Firefox.
+- **One flaw, in both browsers:** see the last polish note.
+
+**The six steps that stop on `df50a21a8c9c` in both browsers: all six are the walk, none is the app.**
+
+| Step | Why it stops |
+|---|---|
+| preview as a student; the student's work; inspect an answer; print the worksheet; print the answer key | each looks for "Two-Step Equations on the Balance", a lesson only the demo school's own files hold. The student page opens and lists the lessons `main`'s made-up school has |
+| assign a lesson, to the end | `main`'s made-up Library lesson has no course or TEKS, so the app will not open its review. It says so in a red message, "Could not open assignment Preflight", with the reason, announced to a screen reader, for about 10 s. The walk waited for the review and took its picture later. Tried on `96734c77e0d3` |
+
+The balance part does not start for the same reason as the first row: its student has no such lesson.
+
+**`certify (android-landscape)`: not reproduced, cause not found.** It was red once, in CI, on `5083a3cd6aac`.
+
+- **Ten plain runs of the job on `df50a21a8c9c`, alone, rig `ea9fbd901`: 10 pass.**
+- **The one tool, Data Modeling Lab, with its state written down before and after the turn, 39 more runs: none changed.** 12 with the page's processor at full speed and slowed 4, 8, 12 and 16 times; 12 with the test's wait after a turn cut from 180 ms to 0, 20, 60 and 120; 15 beside 8, 16 and 32 busy programs on this 4-core machine. At 20 and 30 times slower the test stopped before the turn, so those say nothing.
+- **What happens each time:** upright, the tool shows one step at a time, so fields leave the screen and no new value comes. Turned back, every field is as it was.
+- **My guess was that the test looks too soon. That does not hold:** with no wait at all it still passes.
+- **What would settle it:** the test says only that the state changed, not which field. If it printed the fields, the next red would say why. I have not changed the test.
+
 ## 2026-12-24, 09:38 UTC: `main` is `96734c77e0d3`; both older-iPad patches apply
 
 Unchanged, same sha256 (#928, accessibility): trees `a0a793697ca2`, and with the notice `791d61002792`. The ledger check is clean and the 30 tests pass; they touch none of its 44 files. Nothing else was run on them there, and the first load was not measured again. My Firefox runs under way stay on `df50a21a8c9c`.
@@ -365,3 +392,4 @@ Log: `safari-firefox-walk/rig/proof-requests.jsonl`. Picture: `safari-firefox-wa
 | Math Tools Lab, Graphing, at 1024x768 | The tool is drawn over the list of tools, so the names under it cannot be pressed. Picture: `pictures/ipad-tool-over-list.png` | yes | teacher | not looked up | demo school |
 | A lesson on a phone, 360 wide (and 390 wide in Firefox 155 here): a question whose task text takes four lines | The second row of Language Tools is cut through the middle: only the top half of "Read a part" shows at the edge of the task band. The band does scroll, but nothing says so. Seen in Chromium at 360 and in Firefox at 360 and 390. Picture: `pictures/phone-read-a-part-cut.png` | yes | student | the band's limit of a quarter of the screen, `src/components/student/MathToolMobileLayout.css:276`, still so on `df50a21a8c9c`; the screen itself was seen on `5f52032`, whose demo school has that lesson | demo school, 3×3 Systems: Planes & Elimination, Classwork Q1 |
 | A lesson on a phone, 390 wide: a short task with a fraction in it | The bottom of the fraction touches the "Vocabulary" button under it. Seen in Chromium and Firefox 155, on `df50a21a8c9c`. Picture: `pictures/phone-fraction-touches-button.png` | no | student | not looked up | the lesson with "Write 6/8 in lowest terms", Classwork Q1 |
+| New student view, Assignments, open one, at 1024x768 | In the Sections table "Classwork" breaks in the middle of the word, "Classwo / rk", and "Warm-Up" takes two lines. Whole at 1366. Seen in Chromium and Firefox 155 on `96734c77e0d3`. Picture: `pictures/new-student-view-classwork-broken.png` | yes | student, visitor; not students today, the view is off | `src/components/student/next/studentNextScreens.css:80` lets a title break anywhere; read, not proved | Systems of Equations — Lesson 3, student Oakley Garza |
