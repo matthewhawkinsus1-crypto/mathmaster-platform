@@ -4,6 +4,10 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:09 UTC on 2026-12-24: LATE-ANSWERS-KEEP-PLACE: the owed job has run and passed; it now waits ONLY for the owner's O83
+
+`84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1` on main `2bd2bc82a449`, tree `b6ed93d768ea00f63801961de929abcc0412ff1d`: CI's job teacher-new-view whole, by the lane at 20:10: 1 asked, 1 ran, 1 passed (2 commands, both pass); nothing reached a real host; first load 0. Audit three: TAKE once the owner says yes. The rest is in my 20:01 entry, item 1; O83's wording is there.
+
 ## 20:01 UTC on 2026-12-24: the hour's digest, short: the late answers cure on main `2bd2bc82a449` is audited TAKE and waits for the owner's O83 and one job; main's CI run still shows 2 failed, no re-run
 
 **main is still `2bd2bc82a4496bc877672c108650da6ec64af565`; its CI run 51631960713 is still at attempt 1, failed (100 success, 2 failed, 3 skipped; "Student and Teacher Journeys / private-controls" and the CI gate; read 19:01, state read again 20:01).** Decisions page unchanged since `540ba78f7`; priority list unchanged since `86ec1c336`. No release seen by me. No new words from the owner in this chat since about 14:44.
