@@ -62,6 +62,15 @@ Each was checked against the server's own function in the emulator, and each has
 | `STORED-RECORDS-FIT.patch` | `621eb2d3bce7` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | applies as it is |
 | PATH-B, every cut | | | **DO NOT TAKE** |
 
+**The full run on `df50a21a8` is finished (24 December), tree `90ffcedafcf2`.** `main` itself is green there: its own CI run 51521541943 has 102 success, 0 failed, 3 skipped, as read by the lanes lead.
+
+- **In the tree:** the five ASVAB patches, the two SECURE-TEST patches, `WHOLE-BANK-CHECKER-AFTER-959`, EXAM-PRACTICE-COMES-LATER, REPORT-SAVED-PATH-SETTINGS and STORED-RECORDS-FIT.
+- **Not in the tree:** `ASVAB-WATER-LEVEL`, `WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL` and PATH-B. The first two have had only their near tests, no full run.
+- **Platform suite:** 22,966 pass, 2 skipped, 1 fail. The one red is the checker on `mm_asvab_mk_7_3A_balance_after_weekly_falls`, the reason that cut is not to land.
+- **Everything else on the server and build side:** tests/tools, every plain check, the ledger, the writing check, lint, build and the first-load check exit 0. All 38 emulator suites exit 0.
+- **Browser, rig `c37cab0f2`, in CI's fonts:** the 7 jobs for the screens this `main` moved, 7 pass, 0 fail. All 72 browser commands exit 0 with no request reaching outside. The other CI browser jobs were not run on this tree.
+- **First load by content, names held still, against `df50a21a8`:** 0 bytes on sign in, student home and teacher home. No first-load file changed.
+
 - **`ASVAB-WATER-LEVEL.patch`: audit two says TAKE. It waits for the owner's yes to the words (O41).** It mends the one fault #959 brought, `mm_asvab_mk_7_3A_balance_after_weekly_falls`. Alone on `df50a21a8`, tree `9ebb7a6fb715`, sha256 `44d725914052a24215f33db66af1bbb3c765b0c8b3611e451eef5c80f423a2a8`. It applies on ASVAB-1 too.
 
   | One version | Today | After |

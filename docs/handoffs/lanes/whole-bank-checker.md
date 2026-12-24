@@ -12,6 +12,8 @@
 
 ## Where it stands
 
+**The full run on `main` `df50a21a8` is finished (24 December), tree `90ffcedafcf2`.** The platform suite has 22,966 pass, 2 skipped and 1 fail. The one red is the checker cut that is not to land, on the question ASVAB-WATER-LEVEL mends. All 38 emulator suites exit 0, 7 of 7 browser jobs pass (rig `c37cab0f2`), and the first load is 0 bytes by content. ASVAB-WATER-LEVEL and the checker cut that goes on it were not in this tree, and have had no full run. [What was in it](../../../slice-patches/README.md).
+
 **PATH-A is withdrawn (24 December).** #957 holds another lane's approved fix for the same fault. PATH-B is cut again to go on #957, and ASVAB-1 has a second cut for after #959. Audit two confirms the ASVAB-1 cut. It found a real fault in PATH-B: the record it writes is over Firestore's size limit for indexes, so the write would be refused in production. The fix is one entry in `firestore.indexes.json`, which needs the integrator's go-ahead. PATH-B is HELD, DO NOT TAKE, in every cut. STORED-RECORDS-FIT is a new test that counts the entries: it passes on `main` and is red on both cuts of PATH-B. Audit two also confirms REPORT-SAVED-PATH-SETTINGS `0e2a3ef21070…`. [What to take, and what ran](../../../slice-patches/README.md).
 
 **`main` is now `df50a21a8` (24 December), with #959 and #957 in.** [What to take now](../../../slice-patches/README.md) is one table. Row 384's clean full run is done and clean. Four ASVAB patches and the checker have second forms, for audit.
