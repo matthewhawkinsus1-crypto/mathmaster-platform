@@ -5,6 +5,14 @@
 
 ## Latest, newest first
 
+### 2026-12-24 01:20 UTC: the full browser list has ended; first load on main `498674247c56`
+
+**The browser list, older cut, 1 + 2C, main `5083a3cd6aac`:** ended 01:15 UTC. The 13 repeats all passed. **75 of 79 jobs passed there; 4 red**, the `forced-colours` jobs, by the known row below. The other two of the 81 ran on `716113f5d045` only: `pass3-systems-rush-screens` passed, and `teams-family-emails` is red by its own known row (19:46 below).
+
+**First load by content, new cut, 1 + 2C against main `498674247c56`:** compressed bytes with hash names held still (uncompressed in brackets): sign-in **0 (0)**, student Home **-7 (-1)**, teacher Home **-7 (-1)**. One file differs, `App`. `npm run build` exit 0 and `check-first-load-budget.mjs` exit 0, on main and on the patched tree. 2C-MIN was not measured on this main.
+
+**Running now, on the same tree:** the emulator suites, then lint, tools, plain checks and the whole platform suite; then the 18 browser jobs.
+
 ### 2026-12-24 01:00 UTC: cut again on main `498674247c56`
 
 **Main moved to `498674247c569b94e9da6727ccc016f237c7aba6`** (#964, #925, #926; tree `74a92766b67d2017054c57452a3e8820ce5b85d5`). **Patch 1 no longer applied:** #925 put six rows into `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, among this patch's five. It also put two into the record of `assignmentWorkspaceView.jsx`. Nothing of the patches is on main.
