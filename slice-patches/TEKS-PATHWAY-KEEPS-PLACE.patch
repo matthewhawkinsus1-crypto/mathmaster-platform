@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/teks-pathway-keeps-place.md b/docs/plans/switch-ledger/notes/teks-pathway-keeps-place.md
 new file mode 100644
-index 000000000..442f16aeb
+index 0000000000..442f16aebd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teks-pathway-keeps-place.md
 @@ -0,0 +1,9 @@
@@ -14,17 +14,19 @@ index 000000000..442f16aeb
 +
 +Held by `tests/platform/teksPathwayKeepsPlace.test.mjs` (red without the change).
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-new file mode 100644
-index 000000000..aab73293c
---- /dev/null
+index e1112025b7..2448433b92 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
 +{"key":"30d448aa4d68aac2","at":"+133,3","box":"d","what":"TEKS Pathway keeps the keyboard's place after a card is chosen (accessibility review, F56); notes/teks-pathway-keeps-place.md"},
-+{"key":"7935b6de9143392a","at":"+111,10","box":"d","what":"TEKS Pathway keeps the keyboard's place after a card is chosen (accessibility review, F56); notes/teks-pathway-keeps-place.md"}
-+]
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"7935b6de9143392a","at":"+111,10","box":"d","what":"TEKS Pathway keeps the keyboard's place after a card is chosen (accessibility review, F56); notes/teks-pathway-keeps-place.md"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 8605e87bb..6e4381aca 100644
+index abb8bfe1a2..42bcbfe62a 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -108,6 +108,16 @@ const getCourseProfile = (profile, courseId) => {
@@ -57,7 +59,7 @@ index 8605e87bb..6e4381aca 100644
        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{label}</div>
 diff --git a/tests/platform/teksPathwayKeepsPlace.test.mjs b/tests/platform/teksPathwayKeepsPlace.test.mjs
 new file mode 100644
-index 000000000..0627a8a10
+index 0000000000..0627a8a10a
 --- /dev/null
 +++ b/tests/platform/teksPathwayKeepsPlace.test.mjs
 @@ -0,0 +1,74 @@

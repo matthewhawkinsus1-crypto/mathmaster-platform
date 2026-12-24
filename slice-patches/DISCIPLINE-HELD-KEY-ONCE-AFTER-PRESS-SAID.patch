@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/discipline-held-key-once.md b/docs/plans/switch-ledger/notes/discipline-held-key-once.md
 new file mode 100644
-index 000000000..ab1fb6154
+index 0000000000..ab1fb61549
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/discipline-held-key-once.md
 @@ -0,0 +1,13 @@
@@ -18,24 +18,25 @@ index 000000000..ab1fb6154
 +
 +Held by `tests/platform/disciplineHeldKeyOnce.test.mjs` (red without the change).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-index 274044093..3a3c90dd9 100644
+index 71717f5fd7..c071c14692 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-@@ -3,10 +3,12 @@
- {"key":"0d673c9453630674","at":"+126,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+@@ -4,11 +4,13 @@
  {"key":"28cd38fb90d21ff3","at":"+217","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"46fa03d149b8d475","at":"+393","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"556ac267fce7dfe8","at":"+212,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"6d9e761778afa053","at":"+82,6","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
  {"key":"712d3d79454740df","at":"+482,9","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
  {"key":"74f6007a5027f4c7","at":"+456,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
  {"key":"79b69b1fd125c1d3","at":"+225","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"9e250b2b9ffddc72","at":"+515","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"a49208c005287218","at":"+472","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
+ {"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"ba28d2b31db6da62","at":"+91,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
  {"key":"e5a2de8ab20c79b8","at":"+475","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
- ]
 diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
-index feaa38a17..864714d47 100644
+index 65678272bd..4e2f3d3032 100644
 --- a/src/components/teacher/DisciplineTracker.jsx
 +++ b/src/components/teacher/DisciplineTracker.jsx
 @@ -79,6 +79,12 @@ const SEND_METHODS = [
@@ -51,7 +52,7 @@ index feaa38a17..864714d47 100644
  const QUEUE_WORDS = {
    testModeSkipped: 'not a test student',
    noDistrictId: 'no district ID',
-@@ -463,7 +469,7 @@ export default function DisciplineTracker({
+@@ -466,7 +472,7 @@ export default function DisciplineTracker({
          const name = formatStudentName(student);
          const sis = authoritativeSisStudentId(student);
          return (
@@ -62,7 +63,7 @@ index feaa38a17..864714d47 100644
                <span className="tw-small tw-muted">
 diff --git a/tests/platform/disciplineHeldKeyOnce.test.mjs b/tests/platform/disciplineHeldKeyOnce.test.mjs
 new file mode 100644
-index 000000000..27ebf10e0
+index 0000000000..27ebf10e0d
 --- /dev/null
 +++ b/tests/platform/disciplineHeldKeyOnce.test.mjs
 @@ -0,0 +1,110 @@

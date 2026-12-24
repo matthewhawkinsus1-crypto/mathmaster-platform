@@ -1727,6 +1727,61 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 
 **Main moved to `0a3b8d6fd52d` (#964) while this was written: no clash.** It shares no file and no ledger record with any patch here. Every patch applies with the same sha256, ledger exit 0. Trees there: 469 `78522564c5ed`; N78 `9d406ed4d448`; 377 `774efb5dc63c`; the two of 510 `84f1cfb16552`; the five that land together `14ae62fbf883`; the STAAR set `34f5b8a618f9`; all fifteen with the two joins `1e2595b1b39c`. The bytes above were not measured again on it. The 40 browser jobs stay on `5083a3cd6aac`; what the merge truly reaches runs once more at the end.
 
+# Part 36: main moved to `498674247c56`; eight patches cut again; the STAAR answer box shared out (24 December, 01:15 UTC)
+
+#925 and #926 changed files these patches touch. The lead's word on rows 510 and 521: **not cut again, records not reworded, until the owner answers.** Those five apply as they are.
+
+**Apply unchanged on `498674247c56`, same sha256, ledger exit 0:**
+
+| Patch | sha256 | Tree |
+|---|---|---|
+| ATTENDANCE-FIRST-MARK-WORDS (469) | `22f7be631cf3` | `8447a9f41454` |
+| ADD-A-REWARD-NOT-IN-ERROR (N78) | `2aa3e0ded34d` | `befbe70dd6c6` |
+| **469 and N78 together, nothing else** | both | `5d7ffedf5660` |
+| REWARD-SUGGESTION, after ADD-A-REWARD | `f1b4933aff41` | `a5459c2d6eea` |
+| The two of row 510 | `6b7eff81b5ac`, `024987bce24c` | `0d03ee39d889` |
+| The five that land together | as in part 35 | `2d72c21740ec` |
+
+**Cut again from main's files. Each needs audit three once more:**
+
+| Patch | sha256 | Was | Tree | What moved |
+|---|---|---|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `d041a1a50094` | `d3225ff5109e` | `5add53b03492` | ledger record only |
+| TEKS-PATHWAY-KEEPS-PLACE | `79ef6395d0bf` | `25802e7d832a` | `99d2efa51ffb` | ledger record only |
+| TEKS-PATHWAY-WORDS (377) | `895788c09796` | `6fbb15718fa9` | `ef02adeb81b6` | ledger record only |
+| DISCIPLINE-PRESS-SAID | `696b12980532` | `69048cd17055` | `0792a9171f91` | ledger record only |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `838560a0e620` | `119397925e58` | `1a63438cdc53` | ledger record only |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID, with its join | `b59197a10948` | `42dd2d8aa7e7` | `474884073472` | ledger record only |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `8feb607943de` | `db2e908eb597` | `37baa9d0e8fe` | the record, and the lines around the change, which #926 reworded |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `958c4ae38679` | `49d48fb20a98` | `05c56da5cad4` | the record, and one line of this patch's own test |
+
+- **No product line this lane adds or takes out has changed**, compared line by line in all eight.
+- **The one test line:** #926 put a chooser in front of Attendance History (the new teacher view or this screen). The test opened the chooser and found no buttons. It now opens this screen through it; every assertion is as it was, and both tests are red with main's screen put back.
+- **The joins:** `TEKS-ALL-THREE` `cfca1ecb7d88`, `TEKS-COURSE+PLACE` `78b454e25124`, `TEKS-COURSE+WORDS` `951f3d2db468`, `TEKS-PLACE+WORDS` `9b8005a0f3d9`, `PRESS-SAID+UNDO` `10ca4d23c6c6`, `PRESS-SAID+HELD-KEY+UNDO` `b5a0f737243f`.
+- **All fifteen with the two joins:** tree `888521871cec`, ledger 0, lint 0, theme-colour audit passes, 834 of 834 related platform tests pass.
+- **Not cut again, on purpose:** `STAAR-REFERENCES-WINDOW-FITS-ALONE` and the three STAAR colour patches. They clash with main in the ledger record. Row 491's patch lands first and changes that record again, so they are cut once, after it.
+- **The browser jobs still running are for `5083a3cd6aac`.** #925 and #926 reach many of them; what must run again is worked out when the list ends.
+
+## The STAAR answer box: which patch owns which line (rows 491 and 226)
+
+Proposed to the question-screen lane; **not agreed until it is said so here.** Row 491's `STAAR-ANSWER-BOX-COLOURS` (`3c7a8f2ddc20`) goes first and is not changed. Row 226 is cut once on top of it, after the owner has answered on both looks.
+
+| In a colour choice | Owner | What 226 does when cut on top |
+|---|---|---|
+| Typed words and the box's ground (`--mm-input-text`, `--mm-input-bg`) | 491 | drops its own copies, in its first and third patches |
+| The example in an empty box (`--mm-input-placeholder`, 80% of the words colour) | 491 | drops its full-strength copies. This also answers part of the owner sheet's question 4 |
+| The caret (`--caret-color`) | 491 | nothing |
+| The ground of a box marked right or wrong, inside the box | 491 | nothing inside the box |
+| The same pale fills outside the box: messages, chips, cards | 226 | keeps `--mm-error-subtle` and `--mm-success-subtle` for what is around the box |
+| The focus ring (`--mm-focus`) | 226 | keeps it |
+| The box's edge on White on Red | 226 | keeps it |
+| The answer formats (tick boxes, tiles, drop-downs, tables), dialogs, menus, calculators | 226 | keeps them |
+| The Default look | 226 | keeps it, only if the owner says yes to it |
+
+**Row 492 is a second overlap.** `STAAR-EVERY-WORD-COLOURS` (`119ec289ae50`) sets most of the same colours as 226's second and third patches. It is on the "still to answer" list. If both get a yes, one of them has to give way there too.
+
+**Pictures.** `review-accessibility/owner-sheet.md` has before and after for Default in both themes and for each of the nine choices, taken on 22 December on the made-up school, on main `c874fbe1d87f`. The patches' stylesheet lines are the same today. They are taken again on the newest main, behind the rig, when the browser list has ended: one rig at a time on this machine.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

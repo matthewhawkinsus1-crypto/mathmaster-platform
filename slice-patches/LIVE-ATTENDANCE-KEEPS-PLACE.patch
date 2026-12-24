@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/live-attendance-keeps-place.md b/docs/plans/switch-ledger/notes/live-attendance-keeps-place.md
 new file mode 100644
-index 000000000..31f395be8
+index 0000000000..31f395be86
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-attendance-keeps-place.md
 @@ -0,0 +1,9 @@
@@ -14,21 +14,24 @@ index 000000000..31f395be8
 +
 +Held by `tests/platform/liveAttendanceKeepsPlace.test.mjs` and the scene `live-class/attendance` of `tests/browser/teacherScreensA11ySweep.mjs`, which CI runs (both red without the change).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
-new file mode 100644
-index 000000000..89c534657
---- /dev/null
+index 7c66a466a9..52fbe6a36f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,5 +1,8 @@
+ [
 +{"key":"39935b29249f6c28","at":"+51","box":"d","what":"Live Classroom's attendance keeps the keyboard's place after a mark (accessibility review, F60); notes/live-attendance-keeps-place.md"},
+ {"key":"5decad77b9bfe72b","at":"+18","box":"c","what":"The same button style, handed in"},
+ {"key":"620d374e55d7840c","at":"+58","box":"c","what":"The same button style, handed in"},
+-{"key":"90325189e5979494","at":"+8,0","box":"c","what":"The same button style, handed in"}
++{"key":"90325189e5979494","at":"+8,0","box":"c","what":"The same button style, handed in"},
 +{"key":"c5faa3d58e7e1ca8","at":"+19,4","box":"d","what":"Live Classroom's attendance keeps the keyboard's place after a mark (accessibility review, F60); notes/live-attendance-keeps-place.md"},
 +{"key":"c77335d58cabb5af","at":"+60,2","box":"d","what":"Live Classroom's attendance keeps the keyboard's place after a mark (accessibility review, F60); notes/live-attendance-keeps-place.md"}
-+]
+ ]
 diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
-index 63db22af7..f58020859 100644
+index ac23c9aa74..0de2e6aba0 100644
 --- a/src/components/teacher/LiveAttendancePanel.jsx
 +++ b/src/components/teacher/LiveAttendancePanel.jsx
-@@ -16,6 +16,10 @@ const ATTENDANCE_LABEL = {
+@@ -15,6 +15,10 @@ const ATTENDANCE_LABEL = {
    unexcused: 'Absent',
  };
  
@@ -36,10 +39,10 @@ index 63db22af7..f58020859 100644
 +// press counts.
 +const pressHeldKeyOnce = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
 +
- export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null }) {
+ export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null, buttonStyle = null }) {
    // Named students by name, then any with no name on file (by id). The id is
    // always the secondary line here, never the name.
-@@ -44,7 +48,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+@@ -43,7 +47,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
                  {id && <div style={{ marginTop: 1, fontSize: 'calc(10 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>ID {id}</div>}
                  <div style={{ fontSize: 'calc(10.5 * var(--mm-px))', color: attendanceIsAbsent(mark) ? 'var(--mm-error-text)' : mark === LIVE_ATTENDANCE_MARK.LATE ? 'var(--mm-warning-text)' : 'var(--mm-success-text)', fontWeight: 900 }}>{ATTENDANCE_LABEL[mark] || 'Present'}</div>
                </div>
@@ -48,7 +51,7 @@ index 63db22af7..f58020859 100644
                  {[
                    [LIVE_ATTENDANCE_MARK.PRESENT, 'Present'],
                    [LIVE_ATTENDANCE_MARK.LATE, 'Late'],
-@@ -53,8 +57,8 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+@@ -52,8 +56,8 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
                    <button
                      key={value}
                      type="button"
@@ -57,10 +60,10 @@ index 63db22af7..f58020859 100644
 +                    aria-disabled={busy || undefined}
 +                    onClick={() => { if (!busy) onMark(student, value); }}
                      aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
-                     style={{ ...smallButtonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
+                     style={{ ...buttonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
                    >
 diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
-index f5deddb6b..c14220e89 100644
+index f5deddb6b7..c14220e89f 100644
 --- a/tests/browser/teacherScreensA11ySweep.mjs
 +++ b/tests/browser/teacherScreensA11ySweep.mjs
 @@ -139,6 +139,36 @@ const caseTab = (key) => async (page) => {
@@ -110,7 +113,7 @@ index f5deddb6b..c14220e89 100644
      { id: 'student-signals-worked-examples', run: openStudentResults },
 diff --git a/tests/platform/liveAttendanceKeepsPlace.test.mjs b/tests/platform/liveAttendanceKeepsPlace.test.mjs
 new file mode 100644
-index 000000000..85d99a822
+index 0000000000..85d99a8223
 --- /dev/null
 +++ b/tests/platform/liveAttendanceKeepsPlace.test.mjs
 @@ -0,0 +1,58 @@

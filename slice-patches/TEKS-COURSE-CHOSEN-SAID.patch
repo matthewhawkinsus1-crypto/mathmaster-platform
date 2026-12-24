@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/teks-course-chosen-said.md b/docs/plans/switch-ledger/notes/teks-course-chosen-said.md
 new file mode 100644
-index 000000000..8e43cbfa3
+index 0000000000..8e43cbfa3b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teks-course-chosen-said.md
 @@ -0,0 +1,9 @@
@@ -14,17 +14,19 @@ index 000000000..8e43cbfa3
 +
 +Held by `tests/platform/teksCourseChosenSaid.test.mjs` (red without the change).
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-new file mode 100644
-index 000000000..6e14f06b4
---- /dev/null
+index e1112025b7..55423bb13e 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
 +{"key":"39989515052504c4","at":"+559","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
-+{"key":"b48d2df90f91d82c","at":"+81","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"}
-+]
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"b48d2df90f91d82c","at":"+81","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 8605e87bb..b3ec72da2 100644
+index abb8bfe1a2..1f94c9b0e1 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -78,6 +78,7 @@ const CourseTabs = ({ selectedCourseId, onSelect }) => (
@@ -45,7 +47,7 @@ index 8605e87bb..b3ec72da2 100644
                      <strong>{course.label}</strong>
 diff --git a/tests/platform/teksCourseChosenSaid.test.mjs b/tests/platform/teksCourseChosenSaid.test.mjs
 new file mode 100644
-index 000000000..1239a4054
+index 0000000000..1239a4054b
 --- /dev/null
 +++ b/tests/platform/teksCourseChosenSaid.test.mjs
 @@ -0,0 +1,53 @@

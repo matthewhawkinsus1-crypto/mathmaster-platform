@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/discipline-press-said.md b/docs/plans/switch-ledger/notes/discipline-press-said.md
 new file mode 100644
-index 000000000..145f183ee
+index 0000000000..145f183ee5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/discipline-press-said.md
 @@ -0,0 +1,26 @@
@@ -31,26 +31,29 @@ index 000000000..145f183ee
 +
 +Held by `tests/platform/disciplinePressSaid.test.mjs` and the `discipline` screen of `tests/browser/teacherScreensA11ySweep.mjs`, which CI runs (both red without the change).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-new file mode 100644
-index 000000000..274044093
---- /dev/null
+index c004158779..71717f5fd7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-@@ -0,0 +1,12 @@
-+[
+@@ -1,5 +1,15 @@
+ [
 +{"key":"02eca79653558616","at":"+478,3","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"0d673c9453630674","at":"+126,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"28cd38fb90d21ff3","at":"+217","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"46fa03d149b8d475","at":"+393","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 +{"key":"556ac267fce7dfe8","at":"+212,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"712d3d79454740df","at":"+482,9","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"74f6007a5027f4c7","at":"+456,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"79b69b1fd125c1d3","at":"+225","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+-{"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
 +{"key":"9e250b2b9ffddc72","at":"+515","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 +{"key":"ba28d2b31db6da62","at":"+91,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"e5a2de8ab20c79b8","at":"+475","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/disciplineTracker.css.json b/docs/plans/switch-ledger/src/components/teacher/disciplineTracker.css.json
 new file mode 100644
-index 000000000..2fc3e35c3
+index 0000000000..2fc3e35c3d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/disciplineTracker.css.json
 @@ -0,0 +1,3 @@
@@ -58,7 +61,7 @@ index 000000000..2fc3e35c3
 +{"key":"9d044b269a6dd33a","at":"+19,12","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
 +]
 diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
-index e44f472c4..feaa38a17 100644
+index 076d7acd62..65678272bd 100644
 --- a/src/components/teacher/DisciplineTracker.jsx
 +++ b/src/components/teacher/DisciplineTracker.jsx
 @@ -88,6 +88,8 @@ const QUEUE_WORDS = {
@@ -70,7 +73,7 @@ index e44f472c4..feaa38a17 100644
  const copyText = async (value) => {
    try {
      await navigator.clipboard.writeText(value);
-@@ -121,6 +123,10 @@ export default function DisciplineTracker({
+@@ -124,6 +126,10 @@ export default function DisciplineTracker({
    const [loaded, setLoaded] = useState(false);
    const [search, setSearch] = useState('');
    const [message, setMessage] = useState(null);
@@ -81,7 +84,7 @@ index e44f472c4..feaa38a17 100644
    const [busy, setBusy] = useState(false);
    const [settings, setSettings] = useState({ principalEmail: '', principalName: '', teacherName: '' });
    const [settingsDraft, setSettingsDraft] = useState(null);
-@@ -203,7 +209,12 @@ export default function DisciplineTracker({
+@@ -206,7 +212,12 @@ export default function DisciplineTracker({
      setIncidents((current) => [...current, placeholder]);
      try {
        const saved = await recordDisciplineIncident({ classId, studentId: student.id, type, tapId });
@@ -94,7 +97,7 @@ index e44f472c4..feaa38a17 100644
      } catch (error) {
        setIncidents((current) => current.filter((entry) => entry.id !== placeholder.id));
        setMessage({ tone: 'danger', text: `${violationType(type)?.label} for ${formatStudentName(student, { lastFirst: false })} was not saved: ${error.message}` });
-@@ -211,6 +222,7 @@ export default function DisciplineTracker({
+@@ -214,6 +225,7 @@ export default function DisciplineTracker({
    };
  
    const undo = async (incident) => {
@@ -102,7 +105,7 @@ index e44f472c4..feaa38a17 100644
      try {
        const result = await voidDisciplineIncident({ incidentId: incident.id });
        replace(incident.id, result);
-@@ -441,6 +453,8 @@ export default function DisciplineTracker({
+@@ -444,6 +456,8 @@ export default function DisciplineTracker({
      {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
          text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
      <div role="status" className={message || !loaded ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !loaded ? 'Loading…' : ''}</div>
@@ -111,7 +114,7 @@ index e44f472c4..feaa38a17 100644
  
      <div className="tw-stack" style={{ gap: 0 }} role="list" aria-label={`${classLabel} roster`}>
        {visibleRoster.map((student) => {
-@@ -458,14 +472,22 @@ export default function DisciplineTracker({
+@@ -461,14 +475,22 @@ export default function DisciplineTracker({
                </span>
              </div>
              {isToday && (
@@ -139,7 +142,7 @@ index e44f472c4..feaa38a17 100644
                  })}
                </div>
              )}
-@@ -490,7 +512,7 @@ export default function DisciplineTracker({
+@@ -493,7 +515,7 @@ export default function DisciplineTracker({
                          <button type="button" className="tw-link" onClick={() => resolve(incident, 'resubmit')}>Send again</button>
                          <button type="button" className="tw-link" onClick={() => resolve(incident, 'markSubmitted')}>It was recorded</button>
                        </>}
@@ -149,7 +152,7 @@ index e44f472c4..feaa38a17 100644
                    );
                  })}
 diff --git a/src/components/teacher/disciplineTracker.css b/src/components/teacher/disciplineTracker.css
-index 0fd545a21..76344f18d 100644
+index 0fd545a218..76344f18d7 100644
 --- a/src/components/teacher/disciplineTracker.css
 +++ b/src/components/teacher/disciplineTracker.css
 @@ -16,6 +16,18 @@
@@ -172,7 +175,7 @@ index 0fd545a21..76344f18d 100644
    grid-column: 1 / -1;
    display: grid;
 diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
-index f5deddb6b..d257e4943 100644
+index f5deddb6b7..d257e49435 100644
 --- a/tests/browser/teacherScreensA11ySweep.mjs
 +++ b/tests/browser/teacherScreensA11ySweep.mjs
 @@ -181,6 +181,36 @@ const disciplineCopyReport = {
@@ -222,7 +225,7 @@ index f5deddb6b..d257e4943 100644
      ...reused('teacher-library', [null]),
 diff --git a/tests/platform/disciplinePressSaid.test.mjs b/tests/platform/disciplinePressSaid.test.mjs
 new file mode 100644
-index 000000000..90f0b2bbb
+index 0000000000..90f0b2bbb3
 --- /dev/null
 +++ b/tests/platform/disciplinePressSaid.test.mjs
 @@ -0,0 +1,182 @@

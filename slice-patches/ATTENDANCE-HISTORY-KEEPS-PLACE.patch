@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/attendance-history-keeps-place.md b/docs/plans/switch-ledger/notes/attendance-history-keeps-place.md
 new file mode 100644
-index 000000000..a5355bf5b
+index 0000000000..a5355bf5b9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/attendance-history-keeps-place.md
 @@ -0,0 +1,9 @@
@@ -14,22 +14,26 @@ index 000000000..a5355bf5b
 +
 +Held by `tests/platform/attendanceHistoryKeepsPlace.test.mjs` and the scene `grade-export/attendance-history` of `tests/browser/teacherScreensA11ySweep.mjs`, which CI runs (both red without the change).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
-new file mode 100644
-index 000000000..d35e26bde
---- /dev/null
+index 5d27ff803a..8bfddae7b1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,7 +1,11 @@
+ [
 +{"key":"5ab8668285ddde8a","at":"+314","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"},
+ {"key":"75b7b6c9d652cbaa","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
 +{"key":"781293896db7903d","at":"+301","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"},
 +{"key":"996702494ec371ca","at":"+47,4","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"},
-+{"key":"dd5e5f9b59fb22a1","at":"+180","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"}
-+]
+ {"key":"a254ba3e31ff965c","at":"+333,44","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"c13f9bfa75e8860d","at":"+4,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"c1d630451726337f","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
++{"key":"dd5e5f9b59fb22a1","at":"+180","box":"d","what":"Attendance History keeps the keyboard's place after a mark (accessibility review, F60); notes/attendance-history-keeps-place.md"},
+ {"key":"f47283b6c73e83c4","at":"+15,4","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"}
+ ]
 diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
-index 1ee18ef0c..64de6de18 100644
+index 0b7ce17f3f..b35db731d6 100644
 --- a/src/components/teacher/AttendanceHistoryPanel.jsx
 +++ b/src/components/teacher/AttendanceHistoryPanel.jsx
-@@ -44,6 +44,10 @@ const rowStyle = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', just
+@@ -49,6 +49,10 @@ const rowStyle = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', just
  const controlStyle = { padding: '8px 10px', borderRadius: 8, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', fontSize: 'calc(13 * var(--mm-px))' };
  const smallButtonStyle = { padding: '5px 8px', borderRadius: 7, border: '1px solid var(--mm-border-strong)', background: 'var(--mm-surface)', fontWeight: 800, fontSize: 'calc(11.5 * var(--mm-px))', cursor: 'pointer' };
  
@@ -40,7 +44,7 @@ index 1ee18ef0c..64de6de18 100644
  const markLabel = (mark) => MARK_DISPLAY_LABEL[mark] || 'Not marked';
  
  function AuditTrail({ events }) {
-@@ -173,7 +177,7 @@ export default function AttendanceHistoryPanel({
+@@ -178,7 +182,7 @@ function ClassicAttendanceHistory({
    const submitCorrection = async (student, mark) => {
      if (!onRecordCorrection) return;
      const id = String(student?.id || student?.studentId || '');
@@ -49,7 +53,7 @@ index 1ee18ef0c..64de6de18 100644
      const current = effectiveByStudentId[id] || null;
      setBusyStudentId(id);
      try {
-@@ -294,7 +298,7 @@ export default function AttendanceHistoryPanel({
+@@ -299,7 +303,7 @@ function ClassicAttendanceHistory({
                    </div>
                    {expanded && <AuditTrail events={trail} />}
                  </div>
@@ -58,7 +62,7 @@ index 1ee18ef0c..64de6de18 100644
                    <input
                      type="text"
                      placeholder="Reason (optional)"
-@@ -307,7 +311,7 @@ export default function AttendanceHistoryPanel({
+@@ -312,7 +316,7 @@ function ClassicAttendanceHistory({
                      <button
                        key={option.value}
                        type="button"
@@ -68,7 +72,7 @@ index 1ee18ef0c..64de6de18 100644
                        aria-pressed={effective?.mark === option.value}
                        style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)' }}
 diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
-index f5deddb6b..5adb58fc0 100644
+index f5deddb6b7..5adb58fc02 100644
 --- a/tests/browser/teacherScreensA11ySweep.mjs
 +++ b/tests/browser/teacherScreensA11ySweep.mjs
 @@ -152,6 +152,34 @@ const openTeamsSync = async (page) => {
@@ -117,10 +121,10 @@ index f5deddb6b..5adb58fc0 100644
      { id: 'page', run: async (page) => { await goTo(page, 'Discipline Tracker'); await page.getByRole('heading', { name: /^Discipline Tracker$/ }).first().waitFor({ timeout: 30_000 }); await page.waitForTimeout(900); } },
 diff --git a/tests/platform/attendanceHistoryKeepsPlace.test.mjs b/tests/platform/attendanceHistoryKeepsPlace.test.mjs
 new file mode 100644
-index 000000000..f35a34c8a
+index 0000000000..51fc06e032
 --- /dev/null
 +++ b/tests/platform/attendanceHistoryKeepsPlace.test.mjs
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +// ATTENDANCE HISTORY KEEPS THE KEYBOARD'S PLACE (accessibility review, F60; WCAG 2.4.3).
 +//
 +// The buttons were switched off while a mark saved, so the one just pressed lost the keyboard after every student.
@@ -133,7 +137,8 @@ index 000000000..f35a34c8a
 +let mount;
 +before(async () => {
 +  loader = await startRerenderingLoader();
-+  Panel = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).default;
++  // The screen's file first picks between the new teacher view and this one: with no new view, it draws this one.
++  Panel = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).default({}).type;
 +  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
 +});
 +after(async () => { await loader?.close(); });
