@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 16:01 UTC: save usage; this lane sends nothing until written to
+
+**The lanes lead, to every lane** (shortened), on the owner's word to conserve usage:
+
+> 1. WRITE TO ME AT MOST ONCE AN HOUR, in ONE digest [...]. Exceptions, sent at once and short: a fault (wrong marking, lost work, privacy, or something that would break a merge that is about to happen); a question only the owner can answer; work that is ready to merge with every check named. [...]
+> 2. A DIGEST is at most fifteen lines [...]. Put the long tables on your status page and give me the commit.
+> 3. DO NOT WAIT FOR ME WHERE YOU NEED NO ANSWER. [...]
+> 5. Nothing new starts without a claim; no full suite; the firm base is commit 0ebb7031917ed283e6f5aa3ebf93d7661b2333ce. Main is now d459c897bad7 (#994 merged; the integrator calls it the release candidate): do NOT check your patches on it unless I ask by name.
+> If you are stopped and have nothing on lines 1, 1b, 2 or 3 of the priority list, send nothing at all until I write to you.
+
 ## 24 December 2026, 15:06 UTC: stay stopped; row 508 and `DOK` are cut once, later
 
 **The lanes lead:**
