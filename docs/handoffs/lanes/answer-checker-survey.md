@@ -101,6 +101,22 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 14:48 UTC: this lane is at rest, by the owner's direction of 24 December and the priority list.** Nothing is running, nothing is being built, and nothing new is claimed. Every patch is built, tested and audited; each waits for a yes or a merge. No new cut before the firm base (main after polish set A, tree `62ee00308b54`), unless the lead asks for a patch by name.
+  - **Which screens:** none of my patches is for a screen only the old view has. All work on parts both views use: the answer boxes, the question banks, the server's marking and draw.
+
+    | Patch | Priority line | State |
+    | --- | --- | --- |
+    | secure Test pair | 3, wrong marking: right answers refused | ready, Q152 and Q204 |
+    | typed words (polish walk row 335) | 3, wrong marking: 20 right answers refused; and 2, what is seen while typing | owner's yes |
+    | labels | 3: the phone keypad lacks two letters the answer needs | owner's yes |
+    | regression (do not take as cut) | 3, wrong marking | owner's yes, a new cut after the labels |
+    | Live Challenge | not named on the list | owner's yes, after the labels |
+    | similar-problem | none by itself; regression is built on it | owner's yes, with regression |
+
+  - **Two will need their record files joined** if these pull requests land first; the code fits beside both. Typed words with #970 (`MathInput.jsx.json`); similar-problem with #972 (`dataAndModels.js.json`). Neither does the same work as mine.
+  - The typed-words CI file changes `scripts/lib/ciAreas.mjs`, as #950, #962 and #989 do, and the student browser workflow, as #989 does. Not tried together.
+  - The two set rows in my polish notes are the walk's rows 533 and 534, and are #970's. I leave them.
+
 - **2026-12-24 14:46 UTC: the Live Challenge full run is clean, and main moved to `0949942742b6` (#990 to #993) with nothing to cut again.**
   - **The run:** cut `76329432…` on the labels `d62fd23b…` on main `8397800f19fe` (green on its own CI, run 51591620183), tree `8113bd02f4f7bd63201e6dc44d073a75d630fb68`. Platform suite 23,045 tests, 0 fail, 2 skipped; tools 2,051 pass; 16 plain checks and lint exit 0; all 38 emulator suites, 1,828 tests, 0 fail; browser 2 of 2 jobs asked for, 4 commands, rig `ea9fbd901`, no alarm. First load against that main: +7, +6 and +1 bytes, inside the build's own check.
   - **It stands for the cut to take, `9a361e8b…`** on the labels `cbe85810…`: only record reasons and notes differ. Audit two CONFIRMED `9a361e8b…`. It waits for the owner's yes by number, for the labels first, and for no round or dry run to be open at the deploy.
