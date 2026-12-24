@@ -344,7 +344,7 @@ Six files at `7c2f331ac` on `claude/lane-polish-fixes`, on base tree `70fba0babe
 
 sha256 `de7dbcb41773`, on main `5083a3cd6aac`, tree `1b4ad1e129ed`. It replaces the draft below. **Written opinion: it is no weaker for its real purpose, and for packages it is stronger. TAKE, with the owner's yes.**
 
-**Now cut on main `498674247` (`b225eccd240a`, tree `b5e6119c5e2d`): the same verdict, TAKE with the owner's yes, by number.** Every added and removed line is the same as in the patch I read. One test file changes. Its 8 tests pass, ledger 0, lint 0, workflow files parse. It also applies to today's main, `60a4f37aa`, and passes there. The lane's full run: 22,551 of 22,553 pass, 0 fail, 2 skipped. The written opinion asked for in Q331 stands: no weaker for its purpose.
+**Now cut on main `498674247` (`b225eccd240a`, tree `b5e6119c5e2d`): the same verdict, TAKE. The owner's yes is in (Q407).** Every added and removed line is the same as in the patch I read. One test file changes. Its 8 tests pass, ledger 0, lint 0, workflow files parse. It also applies to today's main, `60a4f37aa`, and passes there. The lane's full run: 22,551 of 22,553 pass, 0 fail, 2 skipped. The written opinion asked for in Q331 stands: no weaker for its purpose.
 
 - **Why it cannot be weaker.** Today's patterns are kept word for word, "amplitude" among them, and the list of maths files is empty. Every shipped file is held to exactly what it is held to today. The four package files are held to more.
 - I ran 56 traces, the 40 from before and 16 new. Today's test refuses 51, and this one refuses the same 51.
