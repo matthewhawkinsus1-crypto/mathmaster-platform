@@ -1,6 +1,6 @@
 # An unfinished answer uses no try: the design
 
-**Date:** 24 December 2026. **Status:** design only; no code. Audit eight: good to build once four things change. Three are changed here; the fourth is with the owner (Q380, below).
+**Date:** 24 December 2026. **Status:** design only; no code. Audit eight has read it and is owed nothing more before building. It waits for the blank-answer patch on today's main, and for the owner on the second button (Q380) and on what the close writes.
 **Asked for by:** the owner (Q364), as the lead passed it on: an unfinished answer uses no try, and the student is told what is missing.
 **What was found:** [the list](../handoffs/lanes/new-courses.md#unfinished-answers-which-tools-use-a-try-24-december-2026): 14 tools on main and 3 behind `NEW_COURSES`.
 
