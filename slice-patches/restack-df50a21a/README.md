@@ -4,7 +4,7 @@ Checked again 06:19 UTC. Main tree `1219022437d2`; its own CI (run 51521541943) 
 
 **Five new files: 1, 3B, and, for their ledger rows only, 1B, 5A and the alternative records.** The other nine are the same as in `restack-49867424/`, and so are both letter files. Hashes and trees: `ROWS.txt`. Thirteen `a045feacb157`; with the alternative records `ef45f68802a7`; letter pair on main `b3fb674c392e`, `74e3592c45f1`, on the thirteen `b8644c3e26cb`, `981850ff3a74`. Ledger exit 0 at every step, the alternative form against main too; `switchLedger.test.mjs` 14 of 14 on 1, 1B, 3B, 5A, 5F, the alternative form, and the letter pair on main and on the thirteen.
 
-**Audit three: 3B TAKE (06:12). 1 is not yet with it: the near tests on these trees were still running at this push.** The chain first pushed here at `1def4cb5d` was red from patch 1 up; do not use it.
+**Audit three: 3B TAKE (06:12). 1 went to it at 06:53,** after every `tests/platform` and `tests/tools` file that names a changed file: thirteen 5,924 tests in 486 files, letter pair 2,319 in 182, 0 fail, 0 skipped (06:52). The chain first pushed here at `1def4cb5d` was red from patch 1 up; do not use it.
 
 ## 1, `8228b719998c`: what changed, and why (found by audit three)
 
