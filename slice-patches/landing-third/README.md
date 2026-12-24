@@ -7,9 +7,9 @@
 | | |
 | --- | --- |
 | File | `13-EIGHTEEN-APPROVED-PATCHES.patch` |
-| sha256 | `3b22f0cb602a84aba67bc30d3f8dcb84dd91e1c8df1b672684e030e6699ff0f8` |
+| sha256 | `89cd3d6d4476ff753d6498283e5d5fc59793f19468e6ddb8ca65ba6acb1127e6` |
 | Base | tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177` (the end of the twelve files) |
-| Tree after it | `c3601852678ed60f67ac085cc6ca70cff42c4168` |
+| Tree after it | `10ab14bc3741b462ff2b0fc7a7254d11b11abbbb` |
 
 ## What it holds
 
@@ -50,9 +50,13 @@ Each keeps the queue's line and adds the patch's:
 
 Three ledger records were written again for these joins. The CI lists and other ledger clashes keep both sides.
 
+## Changed after the audit: one color
+
+The first cut (`3b22f0cb602a`, tree `c3601852678e`) failed one plain check, `npm run audit:theme-colors`: row 349 wrote the PDF title's dark ink as a new hard-coded color. The title now takes the dark ink its page already sets (`color: 'inherit'` in `assignmentWorksheetPdf.js`). No baseline is raised. The browser check still finds every printed page the same from both themes. The one line and its ledger record are all that changed.
+
 ## Audit
 
-Audit nine: **take**, once the full platform run and tool tests come back with 0 failures. Nothing owed in the file.
+Audit nine, on the first cut: **take**, once the full platform run and tool tests come back with 0 failures. Nothing owed in the file.
 
 **Open question, with the lead:** row 196 (fix 63) and the last-three-switches lane's "On Track" patch (`bb2ff3a55dd3`) give different words for the same Weekly Path column. Nothing changes here until the lead says which words win.
 
@@ -64,7 +68,7 @@ Audit nine: **take**, once the full platform run and tool tests come back with 0
 | The browser checks it adds or changes, in GitHub's fonts | All 19 pass. Three ran on this exact tree; the rest ran while it was being built (with the stamp fix in; before rows 527, 16 and 141 for 13 of them) |
 | Related platform tests | The files the joins touch: 147 of 147 pass on this tree |
 | Production build | Exit 0 |
-| Full platform run, on this exact tree | 22,782 run, 22,780 pass, 0 fail, 2 skipped |
+| Full platform run, on `c3601852678e`: this tree but for the color below | 22,782 run, 22,780 pass, 0 fail, 2 skipped |
 | Tool tests | 2,047 of 2,047 |
 | Emulator suites | Not run by this lane |
 
@@ -78,7 +82,7 @@ Audit nine: **take**, once the full platform run and tool tests come back with 0
 
 ## Held: fix 66, the CORRECT stamp (row 23)
 
-**Do not land** `HELD-14-NO-STAMP-OVER-ANSWER.patch` (sha256 `56c8ae60fe258718ad919ed030cc3434e6c2dcacc15639c8793813db7047d38f`, on top of file 13, tree `6bc762015d3a7d731bb32e9c09e2f6001141f4f5`) until the owner answers.
+**Do not land** `HELD-14-NO-STAMP-OVER-ANSWER.patch` (sha256 `c48ef14f598c847d9523400951e3b876add985612b771262feb40c9319f48189`, on top of file 13, tree `6121f459a9e9efbf4d8cf82b3826466e975b84b5`) until the owner answers.
 
 The row is approved, but it meets fix 42 (one Next button). When a student comes back later to a question they got right:
 

@@ -1,4 +1,4 @@
-From 2f9408b2af8eaec4a37aaf78b455f391ab7f14ed Mon Sep 17 00:00:00 2001
+From 774c9fe75e2648dbe4ede678e9f37ab464176f58 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 1/9] Polish group 1: TEKS & Mastery, Analytics, Students
@@ -950,7 +950,7 @@ index 000000000..86f7130e2
 +  assert.match(await row({ purpose: 'retention', targetReason: 'something_new' }), /something new/);
 +});
 
-From 2d5b2e997b316515e7684bb2ca54b7c9da5d0b42 Mon Sep 17 00:00:00 2001
+From ba69d90fc40cf9e4f96c69f6c6452c8dd4a7733d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 2/9] Polish group 2: Grades
@@ -1571,7 +1571,7 @@ index 000000000..e0cb9c354
 +  assert.match(region(source, 'model.auditHistory.map(', '</li>', 'the history\'s line'), /<li key=\{[^>]*\}>\{when\(event\.at\)\} · /);
 +});
 
-From 46215af844e451e70f39077c80e983835bd728fb Mon Sep 17 00:00:00 2001
+From 318e392b44cc153e8b476563d448115206c3daa8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 3/9] Polish group 3: Assignments, and the review before
@@ -3007,7 +3007,7 @@ index ebd34e165..3968b96c6 100644
  
  test('the teacher Preflight panel also counts a compiled 3×3 algebraic systemsWorkspace question (substitution or elimination) as visual', () => {
 
-From d3abd2872fcf6e6abd71128300eee23aa7b5640e Mon Sep 17 00:00:00 2001
+From 3c1f621af8ef0373fa5ff87846778330f9f23145 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 4/9] Polish group 4: Action Center, Parent Contacts, Secure
@@ -3775,7 +3775,7 @@ index 000000000..5a0ce8d95
 +  assert.match(css, /\.mm-skip-link:focus \{ top: 8px; \}/);
 +});
 
-From 84134f41cbc4a23fd5cc7bc950065e90c7602d2f Mon Sep 17 00:00:00 2001
+From 6db40a74d242b1f85d716f647ae3a1070193ba4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 5/9] Polish group 5: Administration, Demo Experience, the AI
@@ -4637,7 +4637,7 @@ index cc6c8ebbc..455779c50 100644
    ['src/TexasStandardsDashboard.jsx', 'Prerequisite support levels', "overflowX: 'auto'"],
    // Found when Accounts & sign-in had its audit log to show (fakeAdminScreens.js): on a phone the table overflows.
 
-From fc57533914665dcca4984ff3f81712212049e55c Mon Sep 17 00:00:00 2001
+From 5f39bb83f4ba7148332397c2b3655c9e1aeaeac2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 6/9] Polish group 7: question screens students use
@@ -5431,7 +5431,7 @@ index 6c420f412..ed739854e 100644
  if (wanted('sections')) {
    const { context, page } = await openLesson(CHROMEBOOK, {
 
-From 7a05216f59528d4c56f1b2e5257db7a5b704d91a Mon Sep 17 00:00:00 2001
+From 179293d6aa87130484514086f3db17cb09a97b6d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 7/9] Polish group 8: student grades, worksheets, the number
@@ -8339,7 +8339,7 @@ index 000000000..48c84145e
 +  assert.deepEqual(printableQuestionFromResolved(solve).givens, ['Inequality: $2x + 1 < 7$']);
 +});
 
-From d5c7cf06b1317b022ac52385a440a9aca681e0f2 Mon Sep 17 00:00:00 2001
+From 828ce076319cd7bc1124836f8a262f582e8b3c1d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 8/9] Polish group 9: two lesson files
@@ -8919,7 +8919,7 @@ index 000000000..579fa00fb
 +  assert.doesNotMatch('A high school sells tickets for its games.', NAMED);
 +});
 
-From 1dcb8cddf70818eee015cf78bb5c409a25b524d1 Mon Sep 17 00:00:00 2001
+From d6c6ba0a02983137a435d14c170aa21dfcb11b68 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:56:12 +0000
 Subject: [PATCH 9/9] Ledger: polish groups joined with the queue's lines, box

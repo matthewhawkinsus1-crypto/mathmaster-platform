@@ -3313,7 +3313,7 @@ index bc49d6078..6c420f412 100644
  }
  
 
-From 088f5e64fa83f70dae060eb9ab7471175ba21321 Mon Sep 17 00:00:00 2001
+From f069f9bc1f9cc5df9d1750cbd1bb269f372912a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:06:57 +0000
 Subject: [PATCH 24/29] A page printed from the dark theme prints dark words on
@@ -3386,12 +3386,12 @@ index 3f5eab0d8..3dd6fd4e3 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 new file mode 100644
-index 000000000..cdd57b0a6
+index 000000000..c70f4ab43
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1db59817e241210d","at":"+192","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
++{"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
 index 21e163e21..542f54fe0 100644
@@ -3454,7 +3454,7 @@ index d2e67f19d..15148a20c 100644
    min-height: 100vh;
    background: var(--mm-page-bg, #f0f2f5);
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index b5ec77a40..b2c06c9fe 100644
+index b5ec77a40..5fd2af1c1 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -189,7 +189,7 @@ const pageNode = ({ model, firstPage }) => {
@@ -3462,7 +3462,7 @@ index b5ec77a40..b2c06c9fe 100644
    if (firstPage) {
      content.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', letterSpacing: '.09em', textTransform: 'uppercase' }, `MathMaster ${model.documentLabel || 'Printable Assignment'}`));
 -    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15' }, model.title));
-+    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15', color: '#202124' }, model.title));
++    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15', color: 'inherit' }, model.title));
      const meta = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 18px', fontSize: '12.5px', color: '#3c4043', paddingBottom: '12px', marginBottom: '14px', borderBottom: '2px solid #1a73e8' });
      if (model.outputMode === PRINT_OUTPUT_MODES.STUDENT) {
        meta.appendChild(el('div', {}, `Student: ${model.studentName || '____________________________'}`));
@@ -3617,7 +3617,7 @@ index 96a38bbc6..d1675affe 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
 
-From ce6bdccfff9f1e22eb4380b52365070ea4e6f929 Mon Sep 17 00:00:00 2001
+From 1cc5e56751696f9eb65cc3330b8c88e9a4ba7acf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:07:10 +0000
 Subject: [PATCH 25/29] A weekly session with no published practice says so and
@@ -4056,7 +4056,7 @@ index a85d6f37b..64d64cd66 100644
    const last = describeWeeklySessionEnd({ goal, completions: [completion(1), completion(2)], finishedSession: pathSession(3) });
    assert.equal(last.goalComplete, true);
 
-From f1271de8d99740203a58983c806da6edcf35430b Mon Sep 17 00:00:00 2001
+From 65e6916d12dea06403386112d0bc31fed97233a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:32:49 +0000
 Subject: [PATCH 26/29] Start Challenge can be reached at large text
@@ -4291,7 +4291,7 @@ index fdab706a2..3977d2e2d 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
 
-From ae7d7395a07d7fb1ed3baf0084e8cf27070e9996 Mon Sep 17 00:00:00 2001
+From ee804413a3fc3b17fcfaf62d82b4f2db3d046ef3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:32:51 +0000
 Subject: [PATCH 27/29] Ledger: Start Challenge can be reached at large text,
@@ -4317,7 +4317,7 @@ index 000000000..36f9a5882
 +{"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"}
 +]
 
-From a5cc034a395efb14efe6be64abe5190fca897002 Mon Sep 17 00:00:00 2001
+From 594aa70813f7d7d17c469e75452344426dba81f3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:40:15 +0000
 Subject: [PATCH 28/29] The review before assigning shows each question with
@@ -4694,7 +4694,7 @@ index 3977d2e2d..2820d936f 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
 
-From e268b3a29deabd2b1b54f02b5d08c2a0330368e9 Mon Sep 17 00:00:00 2001
+From 9b3b00c45e9b029b93de4787ad3b23224d86ef0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:40:16 +0000
 Subject: [PATCH 29/29] A teacher whose email is not added yet is told so
