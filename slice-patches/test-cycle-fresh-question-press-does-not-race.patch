@@ -1,0 +1,109 @@
+diff --git a/tests/browser/support/pressUnlessGone.mjs b/tests/browser/support/pressUnlessGone.mjs
+new file mode 100644
+index 000000000..cba71ae6b
+--- /dev/null
++++ b/tests/browser/support/pressUnlessGone.mjs
+@@ -0,0 +1,23 @@
++/**
++ * Press a button the page may take away by itself.
++ *
++ * In Test corrections, "Try a fresh question" shows after a closed question.
++ * When that answer also finished the skill, or the corrections, the page moves
++ * on unasked a moment later and the button goes. A driver that saw it and then
++ * pressed it waited 30 s for a button that was no longer there, and failed
++ * (testCycleLifecycleQa.mjs, once on main, 24 December 2026).
++ *
++ * Returns 'not shown', 'pressed' or 'gone'. Never forgives a button that is
++ * still on the page and could not be pressed: that error is thrown as it is.
++ */
++export const pressUnlessGone = async (button, { timeout = 5000 } = {}) => {
++  const visible = () => button.isVisible().catch(() => false);
++  if (!(await visible())) return 'not shown';
++  try {
++    await button.click({ timeout });
++    return 'pressed';
++  } catch (error) {
++    if (await visible()) throw error;
++    return 'gone';
++  }
++};
+diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
+index 2fdc8d1a8..c362e0377 100644
+--- a/tests/browser/testCycleLifecycleQa.mjs
++++ b/tests/browser/testCycleLifecycleQa.mjs
+@@ -50,6 +50,7 @@ import http from 'node:http';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { pressUnlessGone } from './support/pressUnlessGone.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const require = createRequire(import.meta.url);
+@@ -570,9 +571,10 @@ try {
+     // eslint-disable-next-line no-await-in-loop
+     await wait(600);
+     // eslint-disable-next-line no-await-in-loop
+-    const next = student.getByRole('button', { name: 'Try a fresh question' });
++    // The page moves on by itself when the answer finished the skill or the corrections: the button may go between
++    // being seen and being pressed. Gone is fine; there and unpressable is a failure.
+     // eslint-disable-next-line no-await-in-loop
+-    if (await next.isVisible().catch(() => false)) await next.click();
++    await pressUnlessGone(student.getByRole('button', { name: 'Try a fresh question' }));
+     // eslint-disable-next-line no-await-in-loop
+     await wait(400);
+   }
+diff --git a/tests/platform/pressUnlessGone.test.mjs b/tests/platform/pressUnlessGone.test.mjs
+new file mode 100644
+index 000000000..8e45862a0
+--- /dev/null
++++ b/tests/platform/pressUnlessGone.test.mjs
+@@ -0,0 +1,49 @@
++// A browser driver presses a button the page may take away by itself, and
++// fails only when the button is there and cannot be pressed
++// (tests/browser/support/pressUnlessGone.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { pressUnlessGone } from '../browser/support/pressUnlessGone.mjs';
++
++// A button whose visibility is read from a list, one answer per look.
++const button = ({ looks, click }) => {
++  const seen = [...looks]; const calls = [];
++  return { calls, isVisible: async () => { const next = seen.shift(); if (next instanceof Error) throw next; return next; }, click: async (options) => { calls.push(options); return click?.(); } };
++};
++const timedOut = () => { throw new Error('locator.click: Timeout 5000ms exceeded.'); };
++
++test('not on the page: nothing is pressed', async () => {
++  const fresh = button({ looks: [false] });
++  assert.equal(await pressUnlessGone(fresh), 'not shown');
++  assert.deepEqual(fresh.calls, []);
++});
++
++test('on the page and pressed: once, with a short limit of its own', async () => {
++  const fresh = button({ looks: [true] });
++  assert.equal(await pressUnlessGone(fresh), 'pressed');
++  assert.deepEqual(fresh.calls, [{ timeout: 5000 }]);
++});
++
++test('seen, then taken away before the press: gone, not a failure', async () => {
++  assert.equal(await pressUnlessGone(button({ looks: [true, false], click: timedOut })), 'gone');
++});
++
++test('seen, could not be pressed, and still there: the press\'s own error is thrown', async () => {
++  await assert.rejects(pressUnlessGone(button({ looks: [true, true], click: timedOut })), /Timeout 5000ms exceeded/);
++});
++
++test('a page that has closed counts as not there, on either look', async () => {
++  assert.equal(await pressUnlessGone(button({ looks: [new Error('Target closed')] })), 'not shown');
++  assert.equal(await pressUnlessGone(button({ looks: [true, new Error('Target closed')], click: timedOut })), 'gone');
++});
++
++test('the Test lifecycle driver presses "Try a fresh question" this way, and still requires the retest to open', () => {
++  const driver = readFileSync(new URL('../browser/testCycleLifecycleQa.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /await pressUnlessGone\(student\.getByRole\('button', \{ name: 'Try a fresh question' \}\)\);/);
++  assert.doesNotMatch(driver, /Try a fresh question' \}\);\n[^\n]*\n\s+if \(await next\.isVisible\(\)/, 'the look-then-press that raced is gone');
++  assert.equal(driver.split("'Try a fresh question'").length - 1, 1);
++  // What the loop is for is still checked after it, with the same limit.
++  assert.match(driver, /await pressUnlessGone\([^\n]+\n[\s\S]{0,200}?\n {2}\}\n {2}await waitForStage\(student, 'retest', 30_000\);\n {2}check\(true, 'student: finishing corrections opens the retest'\);/);
++  assert.match(driver, /for \(let guard = 0; guard < 40; guard \+= 1\) \{/);
++});
