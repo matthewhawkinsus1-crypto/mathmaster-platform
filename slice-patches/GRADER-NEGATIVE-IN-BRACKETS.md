@@ -1,5 +1,7 @@
 # GRADER-NEGATIVE-IN-BRACKETS
 
+> **Do not take this cut.** Audit ten refused it on 24 December 2026: some right answers turned wrong. It is being recut under the same name.
+
 The grader dropped the brackets round a negative number wherever they stood. So a wrong answer was marked right:
 
 | Key | Marked right on main 60a4f37aa | Now |
