@@ -2,6 +2,53 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 07:15 UTC: two Case review drafts: answers waiting, TAKE WITH CHANGES; the support line, TAKE once the owner says yes
+
+**Covers:** `claude/lane-demo-evidence-screens`, each alone on main `df50a21a8c9c`, rebuilt from scratch. Both trees are the lane's. Both are held.
+
+| Draft | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `CASE-REVIEW-ANSWERS-WAITING` | `62cb16b991be` | `cd9fda62b508` | **TAKE WITH CHANGES,** then the owner's yes and the integrator's word |
+| `CASE-REVIEW-SUPPORT-LINE` | `1bb4302295d3` | `7f1dde155dd0` | **TAKE once the owner says yes** |
+
+### Answers waiting
+
+**What holds.** I drove the real app on the emulators (rig `c37cab0f2`, made-up school, 1366 by 768, no alarm), through Students, the student, Open case review, in both teacher views. The student had one lesson with only late answers, one partly answered in time, and one with nothing sent. The note stands above every tab I opened, the first lesson is no longer "Missing" on any of them, the third still is, and both views say the same words. (The support line's code was in the same build.)
+
+**Two changes.**
+
+**1. For a student with many answers, the review still says "Missing".** The server reads at most 500 receipts for each 30 lessons, in no useful order, and nobody is told when it stops. I gave one student 510 other receipts and one answer waiting. The teacher's list still held the answer; the review said "missing", and offered "MathMaster records no answers on 1 assigned activity" as a fact to copy. Every submission leaves a receipt, so 30 lessons can pass 500.
+
+- *Change,* `functions/gradingFunctions.js`, `loadStudentCaseEvidence` (from line 1943): beside the reads by lesson, one more read of `studentSubmissionReceipts` where `studentId` is the student and `disposition` is `held-for-teacher`, with the same limit; then keep each receipt once, by its id, before `buildCaseEvidenceResponse`. The projection already drops lessons nobody asked about.
+- *Tried:* the same student then reads "Answers waiting for a decision". The lane's emulator test and 172 platform tests pass. It asks for two equal fields only, as the teacher's own list does, so it should need no new index; the emulator does not prove that.
+- The patch then changes `gradingFunctions.js` too. The function to release is the same one.
+- It needs a test: more than 500 receipts, and one that waits.
+
+**2. "Questions & attempts" still says a waiting question was skipped.** In the partly answered lesson the student's late answer to question 1 reads "Skipped (a later question in the section was attempted)". That is said of the student, and it is not so. It goes into the questions CSV too, which has no note above it.
+
+- *Change,* `src/platform/caseReview/studentCaseReview.js`, after `completion` is worked out: while that lesson has answers waiting, a question whose outcome is in `UNANSWERED_OUTCOMES` is labelled "No answer counted". The server need not say which questions wait, and the label is true of every one of them.
+- *Tried:* only that lesson's labels change. All 165 case review tests pass.
+- The new label is a word for the owner, with the others.
+
+**One test to add.** No test has two lessons waiting at once: I made the count run on from one lesson to the next, and nothing went red.
+
+**The lane's other questions.** The new count can hold only a number: it is the size of a set, whatever a receipt holds. No answer or time is added to what the server sends.
+
+**Small, no change asked:** the rule under "Incomplete or missing assignments" still reads "Missing first, then closed incomplete", without the new kind between them. The Completion tab has no tile for the lessons that wait, so its tiles no longer add up; the note stands above them.
+
+**My breaks:** a partly answered lesson renamed too, the server silent on answers not counted, "no answers" left in Grades: each turned the lane's test red.
+
+### The support line
+
+- **It hides nothing a teacher needs that I could find.** It drops zeros, and counts the Supports tab itself calls "n/a". Of the records the app writes today that I read, every kind is one its support's own entry measures, so none is lost. A staff record is always shown.
+- **One thing the owner should know:** a support that was available and never used now reads "available on 1", without "0 recorded uses". The Supports tab and the printed table still show that zero.
+- **My breaks:** the "n/a" rule off, and one count shown under another's name: each turned its test red.
+- Ledger 0, the order test and the case review and support evidence tests pass, 222.
+
+**For the owner:** the lane's questions 1 and 2, as written on its page, with the new label and the sentence about unused supports added.
+
+**Not run:** the full suite, CI's browser jobs, first load, a phone's width, the print window. The lane ran first load and 390.
+
 ## 24 December 2026, 07:04 UTC: late answers, a double press on "Do not count" is stored: fault CONFIRMED on main; two student re-cuts CONFIRMED
 
 ### 1. The fault on main
