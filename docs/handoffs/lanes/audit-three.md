@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 17:30 UTC: the graphing calculator's two patches, cut again on the firm base: the crash fix TAKE; the line in sight TAKE WITH CHANGES, once the owner says yes
+
+**Covers:** `claude/lane-review-accessibility` at `58b57a97bd`, on `0ebb7031917e`, tree `62ee00308b54` (not main). My trees are the lane's.
+
+### 1. `GRAPHING-CALCULATOR-NO-ROOM`, sha256 `11b07af5167e`, tree `b3db4a03d279`: TAKE
+
+Replaces `684b6edb9c72`. The panel's code is the first cut with my change of 16:10, line for line; only comments differ. Ledger 0, reasons right; order test and own tests 20 of 20.
+
+- **My own drive again:** 0 of 89 looks wrong on phones, 0 of 15 at 1366 by 768.
+- **The lane's check now measures** the drawing's size, how steep y=x is and whether it is in sight, and drags the corner on a Chromebook size: 129 of 129. I broke it twice: JSXGraph's own watch put back, 43 findings; the last size never kept, 40.
+- **First load by content:** 0 bytes on sign-in, student Home and teacher Home; no file there changed.
+- The comment, the note and the records say what is now true.
+- **The lane's word, not run by me:** CI's jobs pass3-secure-screens (4 commands) and student-runtime-2 (8), 695 platform tests. **Not run by anyone:** Safari and Firefox.
+
+### 2. `GRAPHING-CALCULATOR-LINE-IN-SIGHT-AFTER-NO-ROOM`, sha256 `51378a6acf6a`, tree `df4f027df9d1` on top of 1: TAKE WITH CHANGES, once the owner says yes (O81)
+
+**I measured 1,024 sizes,** today's layout against the changed one: 16 widths from 320 to 1366, 16 heights from 192 to 1024, a Test and a lesson, normal and double text, with y=x typed and the keypad up. **Nothing gets worse at any:** no size shows less of the line or fewer whole keys. Where all of the line was in sight already, the graph moves by 1 or 2 px.
+
+- **The lane's questions.** (1) The formula holds at every size measured, within 2 px. (2) The new scrolling starts only where the keys did not fit before: at 1366 by 512 it has 48 px to scroll and shows 32 of 39 keys, where 21 showed. (3) A browser without `:has()` keeps today's layout, by reading.
+- **What the note has wrong.** It says a laptop does not change. In a Test it does when the window is short, because the calculator stacks there too: at 1366 by 640 none of the line shows today, and with the patch all of it does, with the graph at 88 px instead of 150. A Chromebook at 125% zoom is about that height. This is for the good, but the owner should be asked about what really changes.
+
+**The change:** in `docs/plans/switch-ledger/notes/graphing-calculator-line-in-sight.md`, the paragraph "What does not" becomes: "What does not: a window with room for the keypad, the graph and a line (about 700px high or more in a Test at normal text); the graph moves there by 2px at most. A short window on a laptop does change: at 1366 by 640 the graph is 88px, not 150, and the line is in sight." Words only, so not tried in code.
+
+**For the owner:** when the calculator's keypad is up in a Test and the screen is short (a small phone, or a laptop zoomed in), may the graph get smaller so the student can see the line they are typing? On the smallest phones the graph becomes a thin strip until the keypad is put away.
+
+**Not run:** CI's two calculator jobs with patch 2, as the lead said; Safari and Firefox.
+
 ## 24 December 2026, 16:10 UTC: the graphing calculator on a phone held sideways, on the firm base: TAKE WITH CHANGES
 
 **Covers:** `GRAPHING-CALCULATOR-NO-ROOM`, `claude/lane-review-accessibility` at `3cea952c32`, sha256 `684b6edb9c72`, on `0ebb7031917e`, tree `62ee00308b54` (not main). My tree is the lane's, `ab909673689c`. Ledger 0; order test and own tests 19 of 19.
