@@ -1,6 +1,29 @@
 # #954 joined with main
 
-## Now: on main `df50a21a8` (24 December, 06:00 UTC)
+## Next: on main after #928 (24 December, 07:10 UTC)
+
+#954's head `c523bda27902` (tree `7599a54dd616`, the join below, pushed) merged with main once #928 (`6dd58cbcab9e`) is on it: main's tree is then `445bad634391`. **Wait for #928 to merge first.** One conflict, a ledger record; all 14 entries are kept.
+
+1. On #954's head, `git merge --no-commit --no-ff <main>`.
+2. `git checkout --theirs docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json`, then `git add` it.
+3. `git apply --index JOIN-954-AFTER-928.patch` (`a02fdbaa62f3`).
+4. The tree must be `91a552ff0ea1`. Ledger 0 against that main, lint 0.
+
+Three source files are changed on both sides (`App.jsx`, `AdaptivePreview.jsx`, `LessonPreflightModal.jsx`). Git joined them, and each holds exactly both sides' changed lines.
+
+| My patches, in this order | Tree after it | Alone on the join |
+| --- | --- | --- |
+| ROW-533-534 | `50a18e5433fa` | – |
+| ROW-546 | `b4311a41ce45` | – |
+| ROW-549 | `9f7ce8b5dbf0` | `1ccd76396efc` |
+| ROW-554 | `95d41c4af805` | `f78207778edd` |
+| ROW-555 | `0138ecbd79cb` | `931ef8bc74b9` |
+| ROW-556 | `ff5e51244836` | `07d524d82f6c` |
+| ROW-412-LAPTOP | – | `29182cb386d0` |
+| ROW-BRIDGE-SMALL-VALUES | – | `0f971e8610be` |
+| ROW-SEQUENCE-SMALL-VALUES, on the bridge | – | `9873abc1d0eb` |
+
+## Before: on main `df50a21a8` (pushed) (24 December, 06:00 UTC)
 
 #954's head `1ab65ca80a5f` (tree `497e7dd4d869`, the join below, pushed) merged with main `df50a21a8c9c` (tree `1219022437d2`). One conflict, a ledger record; its three entries are all kept.
 
