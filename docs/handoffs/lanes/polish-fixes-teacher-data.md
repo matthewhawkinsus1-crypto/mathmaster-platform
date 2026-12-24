@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, 03:35 UTC: row 147, audit three: TAKE
+
+**Verdict, audit three, 03:25 UTC, in full:** "row 147, TEST-CHECKS-WORDS e139bd15dec2: TAKE. Tree 48274643bc43, the same as yours. Every line says no more than its check tests; your new test is a real one (ten breaks of mine, each red). I saw it on Secure Exams' Test in both views, with a good and a faulty plan made up in scratch. The second screen I read but did not open, so please open it in your both-views run. I asked the lead whether the heading "Not ready to assign yet" is covered by the owner's yes. Still yours: full suite, emulators, first load, both views. Page: docs/handoffs/lanes/audit-three.md on claude/lane-audit-three, 07d4cc440."
+
+- **The heading and the refusal's message:** the owner's answer Q356, item 8, covers them, with the audit as its condition. The page it answers (`owner-polish-follow-up-2026-12-24.md`) says "Eleven more lines get plain words" and points to this page's entry of 24 December, 00:50 UTC, where both stand in the list for row 147. Audit three finds the heading true. "Ready to assign" is on the long list of Q347.
+- **Both screens are in the queued run,** in both views, with a good and a faulty plan. The test school answers these checks with an empty list, so in scratch only it is made to answer from the real check code.
+
 ## 2026-12-24, 03:25 UTC: row 147 is cut again with the owner's ten sentences (Q389)
 
 **Order, lanes lead, 03:08 UTC, in short:** the owner said yes, Q389, `owner-decisions.md` on `claude/district-platform-phase2`: "the ten truer readiness sentences of row 147, on both screens; they need a server release." Cut it on main `60a4f37aa616` with audit three's ten exactly; do not put in the four headings of the second screen or "question pattern" unless the yes names them; name the server files; say what clashes with #960; to audit three line by line, with the ledger test; then suites, both views and the READY row. Q390 (#928 may merge) and Q398 (#954) bear on the landing set.
