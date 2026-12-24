@@ -14,19 +14,20 @@ index 0000000000..8e43cbfa3b
 +
 +Held by `tests/platform/teksCourseChosenSaid.test.mjs` (red without the change).
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index e1112025b7..55423bb13e 100644
+index 0b772f325f..882533b0a7 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,5 +1,7 @@
+@@ -1,6 +1,8 @@
  [
 +{"key":"39989515052504c4","at":"+559","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 +{"key":"b48d2df90f91d82c","at":"+81","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
  {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
  ]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index abb8bfe1a2..1f94c9b0e1 100644
+index f7fcefb598..54ceeb3591 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -78,6 +78,7 @@ const CourseTabs = ({ selectedCourseId, onSelect }) => (
@@ -37,7 +38,7 @@ index abb8bfe1a2..1f94c9b0e1 100644
          style={{
            border: selectedCourseId === course.id ? '2px solid #1a73e8' : '1px solid var(--mm-border)',
            background: selectedCourseId === course.id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
-@@ -555,6 +556,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -558,6 +559,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
                      type="button"
                      disabled={!getTexasStandardsForCourse(course.id).length}
                      onClick={() => handleCourseSelect(course.id)}

@@ -1963,6 +1963,32 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 | The two of row 510, held | `acbdb2db9fef` |
 | The draft of 226 | applies |
 
+**Main moved to `45f9341d7e24` (#954, 218 files; its CI was not finished when this was written, 11:30 UTC).** Each patch was tried with the ledger command, the ledger-order test and its own tests. All apply with the same sha256 **but the three TEKS patches,** row 377 of the four among them: #954 added one sentence and one ledger record to the same screen. They are cut again, **records only**: every line of code, test and note is the same as before, compared line by line. Audit three has not seen the new cuts yet.
+
+| Cut again | sha256 | Was | Tree on `45f9341d7e24` |
+|---|---|---|---|
+| **377, TEKS-PATHWAY-WORDS** (one of the four) | `df57ff899aef` | `cb6d758ed898` | `d67553d3a3bc` |
+| TEKS-COURSE-CHOSEN-SAID | `dc81531373bc` | `d041a1a50094` | `6d158240f1f2` |
+| TEKS-PATHWAY-KEEPS-PLACE | `3cc9a8fb5b41` | `79ef6395d0bf` | `35413cd7e60f` |
+| Joins: all three / course and place / course and words / place and words | `2541b27fc9a7` / `b51e92cf6ffd` / `dba34f14a042` / `6b338e34452d` | `cfca1ecb7d88` / `78b454e25124` / `951f3d2db468` / `9b8005a0f3d9` | `7268be7274aa` / `ebd37acae0c1` / `42d493c7e28a` / `f9c0467d479c` |
+
+| The same sha256 | Tree on `45f9341d7e24` |
+|---|---|
+| **LATE-ANSWERS-DOUBLE-PRESS** | `546d0e542c8b` |
+| 469 / N78, each alone; 469 and 521 with the join | `38c2d26f9f13` / `e419973c17d6`; `420aaa6fdc98` |
+| DISCIPLINE-PRESS-SAID, then HELD-KEY, or then UNDO with its join; all three | `1e28adc9e9b4`, `ef7c0eb1d3b4`, `157bd9827d91`; `7fc0a84a5f4c` |
+| REWARD-SUGGESTION, after N78 | `6cfb931cdef9` |
+| LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `281701190c56` / `3d14cf7d6e7e` |
+| The two of row 510, held | `71b82966449f` |
+| The draft of 226 | applies |
+
+**The four with 377's new cut: `5b84da956d71`; with the late answers draft on top: `39159ee41ac9`.** Ledger 0, order test green, their 16 own tests pass.
+
+**On `96734c77e0d3` before that, rig `ea9fbd901`, no alarm:**
+
+- **The four, tree `23368a2ec8a9`:** `private-controls` and `teacher-new-view` pass; both teacher views give the same results as on `498674247c56`; first load by content 0, 0 and 10 bytes less.
+- **The late answers draft, tree `ee1fb3e7ea63`:** `callable-boundaries` 132 of 132; the real app with the server's own decision as before; first load 0, 0, 0 bytes.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
