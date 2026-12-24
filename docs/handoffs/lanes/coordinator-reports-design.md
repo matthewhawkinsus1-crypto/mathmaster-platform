@@ -11,6 +11,13 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 > 3. When you report a browser result, say which rig it ran on: "old rig" or "rig fc02cf5eb".
 > 4. main is still df50a21a8c9c; its own CI run 51521541943 is still in progress. The main before the last eight merges, d8eef90ed5ac, has a green run (by a lane's reading, not yet mine).
 
+**Its correction, a minute later:**
+
+> The commit to take is c37cab0f2 on claude/lane-safari-firefox-walk, not fc02cf5eb (same rig; the README section "How a lane picks this up", in rig/README.md, came one push later). Three points from it:
+> 1. An alarm is a line in log.txt that begins "!!! REACHED", and anything but 0 in the last column of commands.tsv. The exit code is 9 only if it would have been 0; a driver that failed AND rang keeps its own code, so look at the column.
+> 2. If you copied the rig's folder, copy the WHOLE folder again: block.mjs and ci-node/node belong together.
+> 3. Take it at the START of a run, never in the middle; in every browser result say "old rig" or "rig c37cab0f2". (My last note was stamped 06:58; the machine clock read 06:56.)
+
 **Finished, old rig:**
 
 | Run | `main` | Result |
@@ -21,7 +28,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 **Builds on `df50a21a8c9c`:** first load with row 508, by content with names held still, 0 bytes on sign-in, Student Home and Teacher Home. Switched off, CR-1 and CR-1-VITE change no byte of the site.
 
-**Under way, old rig:** the accessibility jobs with a student who has counted work, on `df50a21a8c9c`; the first 5 pass. **After it, on rig `fc02cf5eb`:** any job of those that fails, and the earlier reds on `main` alone. The other emulator suites run between the two.
+**Under way, old rig:** the accessibility jobs with a student who has counted work, on `df50a21a8c9c`; the first 5 pass. **After it, on rig `c37cab0f2`:** any job of those that fails, and the earlier reds on `main` alone. The other emulator suites run between the two.
 
 ## 24 December 2026, 05:56 UTC: `main` moved to `df50a21a8c9c`, nine merges; what applies
 
