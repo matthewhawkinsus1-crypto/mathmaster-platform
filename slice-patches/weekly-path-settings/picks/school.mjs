@@ -1,0 +1,16 @@
+import fs from 'node:fs'; import { createRequire } from 'node:module';
+const { chromium } = await import(`${process.env.RIG}/engine.mjs`);
+const { PROJECT, tree, work } = await import(`${process.env.RIG}/where.mjs`);
+Object.assign(process.env, { GCLOUD_PROJECT: PROJECT, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8382' });
+const need = createRequire(`${tree}/functions/package.json`); const admin = need('firebase-admin'); admin.initializeApp({ projectId: PROJECT }); export const db = admin.firestore();
+export const school = JSON.parse(fs.readFileSync(`${work}/school.json`)); export const OUT = process.env.OUT; fs.mkdirSync(OUT, { recursive: true });
+export const browser = await chromium.launch({ args: ['--no-sandbox'] });
+export const body = async (p) => (await p.locator('body').innerText()).replace(/\s+/g, ' ');
+export const stored = async () => (await db.doc('settings/weeklyPathGoals').get()).data()?.byClass || null;
+export const goals = async () => (await db.collection('weeklyPathGoalSnapshots').get()).docs.map((d) => `${d.id} ${(d.data().sessions || d.data().goal?.sessions || []).length}`);
+const fresh = async () => { const c = await browser.newContext({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2, timezoneId: 'America/Chicago' }); const p = await c.newPage(); p.setDefaultTimeout(15000); p.problems = []; p.on('pageerror', (e) => p.problems.push(e.message.slice(0, 200))); p.on('response', async (r) => { if (/5301/.test(r.url()) && r.status() >= 400) p.problems.push(`${r.url().split('/').pop()} ${r.status()} ${(await r.text().catch(() => '')).slice(0, 220)}`); }); await p.goto('http://127.0.0.1:5410/'); await p.waitForFunction(() => /sign in/i.test(document.body.innerText)); return p; };
+const role = (p, name) => p.getByRole('tab', { name }).or(p.getByRole('button', { name })).or(p.getByRole('radio', { name })).first().click();
+const inside = (p) => p.waitForFunction(() => !document.querySelector('.mm-login__submit') && /Log Out/i.test(document.body.innerText), null, { timeout: 20000 });
+export const teacher = async () => { const p = await fresh(); await role(p, /teacher/i); if (!await p.locator('input[type=password]').isVisible().catch(() => false)) await p.getByRole('button', { name: /password|email/i }).first().click(); await p.locator('input[type=email]').fill(school.teacher); await p.locator('input[type=password]').fill(school.password); await p.locator('.mm-login__submit').click(); await inside(p); return p; };
+export const student = async (id, code) => { const p = await fresh(); await role(p, /student/i); const used = fs.existsSync(`${work}/used-${id}`); if (!used) await p.getByRole('button', { name: 'First time here?' }).click(); await p.locator('input[name=studentId]').fill(id); await p.locator('input[name=passcode]').fill('4826'); if (!used) { await p.locator('input[name=classCode]').fill(code.toLowerCase()); await p.locator('input[name=confirmPasscode]').fill('4826'); } await p.locator('.mm-login__submit').click(); await inside(p); fs.writeFileSync(`${work}/used-${id}`, ''); return p; };
+export const shot = (p, n) => p.screenshot({ path: `${OUT}/${n}.png`, fullPage: true });

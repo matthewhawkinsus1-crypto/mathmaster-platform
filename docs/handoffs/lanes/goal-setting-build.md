@@ -40,6 +40,12 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 03:12 UTC: rulings on row 417; what "Your picks first, then MathMaster" does today: nothing
+
+- **What it does today for a class that chooses it: nothing.** The choice is saved and shown again to the teacher. No code reads it: MathMaster picks that class's sessions as it does for every other class. And the picks themselves, made in Curriculum Pacing, do not reach a student's week either (last section). Read in the code; the drive below is to see it.
+- **The first half lands by itself,** `cc3e8a2cb0be`, after row 437. Its hash is with audit two. **The pointer is held** until row 501's cure is on main or the owner says otherwise.
+- **To be driven on the emulators,** main `60a4f37aa616` alone, after row 437's browser jobs and before the next suite: one made-up student's week with nothing chosen; with "Your picks first" chosen; with a skill recommended to the class in Curriculum Pacing; and, as the control, with the same skill recommended to that one student. Script: `slice-patches/weekly-path-settings/picks/from-teacher-to-student.mjs`.
+
 ## 2026-12-24 03:09 UTC: the owner's yes to row 417 (Q388); its first half is cut to follow row 437 and queued; its second half would not be true today, so it is not cut
 
 Q388, as recorded: "the empty Weekly Path choice is removed ("You cannot pick the sessions here yet. For now, MathMaster picks them for this class.") and "Your picks first, then MathMaster" points to Curriculum Pacing."
