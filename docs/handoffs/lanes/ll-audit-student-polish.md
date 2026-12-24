@@ -4,6 +4,34 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### What applies on main `45f9341d7e24`, 2026-12-24, 11:30 UTC
+
+Main moved by #954, 218 files; its CI is queued. **Six of the patches here stop applying, each in a ledger record only. The code, tests and notes of all six still go on.** Each needs one new cut, records only.
+
+| Needs a new cut | The record |
+| --- | --- |
+| ROW-23-ONE-CONTINUE | `App.css`, `QuestionEngine.jsx` |
+| ROW-55-DUE-TODAY-ONCE | `StudentDashboardView.jsx` |
+| Bell Schedule `8c5e8caa…` | `ClassScheduleSettings.jsx` |
+| 167 L `0c0d30b3…` | `QuestionEngine.jsx` |
+| FOCUS-ON-ONE-BOX | `QuestionEngine.jsx` |
+| GRADES-BOXES-APART | `StudentGradeCenter.jsx` |
+
+So set one's stacked file stops too, and with it the forms cut to go on set one, ROW-416 among them, until set one is cut again.
+
+| Applies with the same file | Tree |
+| --- | --- |
+| 167 A `2f34fc6f…`, B | `59b579567ab0`, `392375629f2c` |
+| 167 A then C | `68052b211abe` |
+| the label patch with its two lists joined | `94578a671e6b` |
+| the bar patch alone | `06dee2eeba47` |
+| the four sheets, the strip, TEST-TOOLS | `2369005195c0`, `ff2f3d52d09a`, `439d4d50d7ac` |
+| older Safari, its notice | `d45ea7ad0874`, `3dcb8328c62b` |
+
+Also unchanged: the seven other rows of set one, on the label patch, and the twelve others of set two, on main. For the patches in the table: ledger 0 against the step before, the order test and their own platform tests green. No browser run on this main.
+
+**Where #954 changed the same screen, a look is owed on the new cut:** Bell Schedule (Save now refuses times that need fixing, and says so under the table); the closed question in `QuestionEngine.jsx` (167 A, L and C, ROW-23, FOCUS); a student's Grades (GRADES-BOXES-APART: new words when there is a TEAMS grade).
+
 ### Student screens, set two: six joined files and fourteen plain ones, 2026-12-24, 10:15 UTC
 
 All fourteen wait for the owner. At `b80e8977e` on `claude/lane-polish-student-screens`; trees on main `96734c77e0d3`.
