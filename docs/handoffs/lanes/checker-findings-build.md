@@ -138,6 +138,19 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, 04:17 UTC: every check with no browser is green on `60a4f37aa616`
+
+The exact cut: `60a4f37aa616` with all ten patches and the join A1-TO-B6, tree `47751a763eb4`. `git ls-remote` still gives that main at 04:15.
+
+| Check | Result |
+| --- | --- |
+| Platform suite, four shards | 22,604 tests: 22,602 pass, 0 fail, 2 skipped; each shard exit 0 |
+| `tests/tools` | 2,031 of 2,031, exit 0 |
+| Emulator suites | 42 of 42 exit 0 |
+| Plain checks (both builds, first-load budget, lint, real-item audit, interactive capabilities and the rest) | 22 of 22 exit 0 |
+
+**Not run yet on this main:** the two teacher views (started 04:15), the nine browser jobs, first load by content. The budget check's exit 0 does not stand in for the last. The tree without A4 was not run through the suites; only its ledger check was.
+
 ### 24 December, 02:56 UTC: the ledger records are in key order on every tree
 
 `tests/platform/switchLedger.test.mjs` on `60a4f37aa616`, run alone after each step: main, then each of the ten patches as it goes on, then both joins, with A4 and without. **Fifteen trees, exit 0 and 14 of 14 on each.** Two neighbouring lines swapped in one record turn it red (test 3, "in key order"), so it does see the fault the lead describes. No file was cut again.
