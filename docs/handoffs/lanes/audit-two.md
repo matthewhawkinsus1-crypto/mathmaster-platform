@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SUPPORT-CARDS-ONE-PRESS `f280d896f381…`, on MARK-CONTACTED-ONCE, `96734c77e0d3` | **TAKE**, once the lane's platform suite and CI's browser jobs are in. In a pull request of its own, after MARK-CONTACTED-ONCE has merged |
+| SAVE-CONTACT-ONCE `76b731996c83…`, on `96734c77e0d3` | **TAKE WITH CHANGES**, one, tried. As cut, a contact for **another** family, saved while the first is still on its way, is lost without a word |
 | REVIEW-ASKS-FIRST `a156648b6d44…` and APPROVED-TEN-TOGETHER `8580a06b29d2…`, cut again on `96734c77e0d3` | **CONFIRMED: TAKE**, each, once the lane's platform suite and CI's browser jobs are in. They replace `213087a69938` and `f0f5f3fb4e6b` |
 | Everything standing, tried on the newest main `96734c77e0d3` (#928) | All apply with the same hash, but **three need a new cut**: REVIEW-ASKS-FIRST, APPROVED-TEN-TOGETHER (one clash, the same) and row 10 (records only) |
 | MARK-CONTACTED-ONCE `3ca14b47114b…`, on `df50a21a8c9c`: a fault on main | **TAKE**, once the lane's platform suite and CI's browser jobs are in. No word or look changes |
@@ -135,6 +137,51 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Two double clicks on main: the support cards, and "Save contact" (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `11b6d4d66`, base main `96734c77e0d3`.
+
+1. `first-hour/support-cards-one-press.patch`, sha256 `f280d896f38185b9cd26dbc2bd39b7a3d13daf79c395f7d2752d4922bce3cad9`, on top of MARK-CONTACTED-ONCE `3ca14b47114b`. My tree is the lane's, `2c4e72a989a2`.
+2. `first-hour/save-contact-once.patch`, sha256 `76b731996c833f5a2e9138e5ade74de2fe76c5e2e6eff94a7a7a703ac643263b`. My tree is the lane's, `10b9b3772c53`.
+
+**Verdicts. 1: TAKE. 2: TAKE WITH CHANGES**, one. Both also wait for the lane's platform suite and CI's browser jobs. Neither brings a new word.
+
+### 1. The support cards
+
+- **The faults are real.** On main, with the lane's driver, a double click on Dismiss, Close review or Dismiss / legitimate acts on two students. Three other buttons save the same thing twice. With the patch each saves one record, for one student: all seven buttons on classic Home, five in the new view, where the made-up school lists nobody under Watch Practice.
+- **Does the note form save what main saves?** Yes. The shorter code hands over the note untrimmed, and the store trims it before it cuts it to length, as before. The checks it drops are ones the button already makes: it cannot be pressed with no student or an empty note.
+- **Does "Save group"?** Yes: the same record for each student.
+- **Can the guard stop a click that should count?** Only the second of two quick clicks in one place, as with Mark contacted. Nothing is saved then, and the row stays in sight. Enter and Space count no clicks. Opening a fold, choosing from a list and marking words in the note box are the browser's own doing, and the guard does not touch them.
+- **Broken on purpose:** five faults, each red. **First load:** 0 bytes on all three pages.
+- **Ledger:** clean on MARK-CONTACTED-ONCE, red against main with both at once. Two pull requests, one after the other.
+
+### 2. "Save contact"
+
+**Can the form stay locked?** Yes, for as long as the first save is on its way. With no connection the database keeps the contact on the device and answers only when it is back online. I drew the real form, with an answer that does not come:
+
+| | Main | As cut | With my change |
+| --- | --- | --- | --- |
+| Save pressed three times for one family | three contacts | one | one |
+| Then another family chosen, other words, Save | saved | **not saved, nothing said** | saved |
+| When the first answer comes | the box is emptied | the box is emptied: **the second family's words are gone** | the box is emptied; both are saved |
+
+Main saves too much. This saves too little, and a lost record of a call to a family is the worse of the two.
+
+**The change,** in `src/components/teacher/ParentContactCenter.jsx`: refuse only the *same* contact while it is on its way.
+
+- `useState({ saving: false })` becomes `useState({ saving: null })`.
+- `if (press.saving) return; press.saving = true;` becomes `const same = JSON.stringify(payload); if (press.saving === same) return; press.saving = same;`
+- `finally { press.saving = false; }` becomes `finally { if (press.saving === same) press.saving = null; }`
+- One test more: with the first unanswered, another student and other words are saved.
+
+I tried it: the lane's three tests pass, the case above comes out right, and the lane's driver finds one contact after a double click.
+
+**Main's own, and left:** when an answer comes late, the box is emptied even if the teacher has begun the next contact.
+
+**Broken on purpose:** the guard taken out, and the lock never let go; both red. 290 platform tests near the two patches pass. All browser runs: 1366 by 768, my sealed rig, no real host tried.
+
+**Not run by me:** the whole platform suite, CI's browser jobs, and "Save contact" in a browser with the connection cut.
 
 ## REVIEW-ASKS-FIRST and the approved ten, cut again after #928 (24 December)
 
