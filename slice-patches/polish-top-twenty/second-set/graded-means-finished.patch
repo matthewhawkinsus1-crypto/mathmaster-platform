@@ -1,6 +1,6 @@
-From d3611b65e559523204d35943231df795a674863c Mon Sep 17 00:00:00 2001
+From 132ca13111ad48f55a7dca9a85bbc5f25b78467a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:04:21 +0000
+Date: Thu, 24 Dec 2026 11:22:43 +0000
 Subject: [PATCH] Work in progress is not called graded
 
 "2 graded" counted a lesson still in progress.
@@ -9,12 +9,11 @@ From the coordinator's first hour, rank 17. Waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
  ...polish-top-twenty-graded-means-finished.md | 13 +++++++++++++
- .../student/StudentGradeCenter.jsx.json       |  3 +++
+ .../student/StudentGradeCenter.jsx.json       |  1 +
  src/components/student/StudentGradeCenter.jsx |  4 +++-
  tests/platform/gradedMeansFinished.test.mjs   | 19 +++++++++++++++++++
- 4 files changed, 38 insertions(+), 1 deletion(-)
+ 4 files changed, 36 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-graded-means-finished.md
- create mode 100644 docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
  create mode 100644 tests/platform/gradedMeansFinished.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-graded-means-finished.md b/docs/plans/switch-ledger/notes/polish-top-twenty-graded-means-finished.md
@@ -37,19 +36,21 @@ index 000000000..301458615
 +
 +**What does not change:** The percent: unfinished work still counts in it, which is the owner's rule to keep or change.
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-new file mode 100644
-index 000000000..059a1ed48
---- /dev/null
+index 43605c44b..f0fc6f2d1 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"a71fdac2b3db78b4","at":"+135,3","box":"a","what":"NEEDS THE OWNER'S YES: Work in progress is not called graded (the coordinator's first hour, rank 17)"}
-+]
+@@ -3,5 +3,6 @@
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"a71fdac2b3db78b4","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES: Work in progress is not called graded (the coordinator's first hour, rank 17)"},
+ {"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
+ ]
 diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
-index 994c99256..121f97abd 100644
+index 019bd1c3b..a0e37894b 100644
 --- a/src/components/student/StudentGradeCenter.jsx
 +++ b/src/components/student/StudentGradeCenter.jsx
-@@ -132,7 +132,9 @@ function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidd
+@@ -135,7 +135,9 @@ function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidd
            flexWrap: 'wrap', gap: 8, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)',
          }}
        >

@@ -7,8 +7,8 @@ What is delivered, and what ran, is in `docs/handoffs/lanes/polish-top-twenty.md
 | `demo-plain-words.patch` | 143 | `f189fbb909dcec73d4f4071c4d95d706ec5bb4eaa35f996d20ed472e7dda3317` | `d503f762bce38092db9dc669c2fe654e4bc43c6c` |
 | `path-coverage-words.patch` | 152, 160 | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `f23103209803d98bcb74ca5b793b044a19d6693d` |
 | `this-week-for-a-teacher.patch` | 321 | `b8caddb4652215ee2db6c5b175c03752352f47bc17d30b64c7a52b6417e743cb` | `34bba226a7420f84c35ca7111955fccfa121dce6` |
-| `classes-before-repairs.patch` | 159 | `55db92441fe7bcf7bce106abf88bcc8fed6b693942d420e35fe7f0bdc5d9460a` | `9cb28c578d518fcafb98ae4cc70f099ae1edd384` |
-| `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
+| `classes-before-repairs.patch` | 159 | `6d8cbf8fd7adef5dce68a01cd44f92b9f965d34f7fe65f361a688a69efc457f3`, cut for main `45f9341d7e24`, the ledger record only | `d0311654cd4a25449517851906c6c9bb821009bd` |
+| `graded-means-finished.patch` | coordinator's first hour, rank 17 | `24e3a52fd64f9f26a2b0c356d32d7c0ed045bdd734cf499a2329e842e6f8fded`, cut for main `45f9341d7e24`, the ledger record only | `8e83b42ee83c7e7a3e321d0f6cbeaf7dc5ef06ad` |
 
 **Words.** Today's words stand beside the proposed ones in each patch's own note (`docs/plans/switch-ledger/notes/polish-top-twenty-*.md`, inside the patch).
 

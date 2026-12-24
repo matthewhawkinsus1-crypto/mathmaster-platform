@@ -2,6 +2,16 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 11:23 UTC: main is now `45f9341d7e24` (#954): two patches cut again, for the ledger record only
+
+Tree `91a552ff0ea1`; its own CI had not finished. Each patch: `git apply`, ledger, `switchLedger.test.mjs`, own tests. No browser and no build on this main yet.
+
+- **Unchanged, all green:** the first-hour six (row 6 and `support-cards-one-press` on top of `mark-contacted-once`); rows 34 to 36, alone and together (`8dc5b95765e3`); rows 162, 203, 423, 471, 473; and four older copies (339, 320, 143, 321).
+- **Cut again, app code and tests the same lines:** row 159, `classes-before-repairs`, now `6d8cbf8fd7ad`, tree `d0311654cd4a`; row 374, `graded-means-finished`, now `24e3a52fd64f`, tree `8e83b42ee83c`.
+- **Not cut again:** rows 153 and 152/160 (`no-skip-link-on-paper`, `path-coverage-words`) no longer apply, for their ledger records. They are the older copies; the polish fixes lane's `15-OLDER-GROUPS` stands for them.
+- **App files here that #954 changed:** `ClassesAdmin.jsx` (159), `StudentGradeCenter.jsx` (374), `SignInAccess.jsx` (471), `PathCoverageAudit.jsx` and `index.css` (the two older copies). Also the browser check `accessibilityTeacherScreens.mjs`, which row 162 edits.
+- **Audit two confirmed `save-contact-once`'s second cut,** `e0ddd0c62c34`, bytes and double click included.
+
 ## 2026-12-24, 11:11 UTC: audit two on the double clicks; `save-contact-once` cut again
 
 - `support-cards-one-press` `f280d896f381`: **TAKE.**

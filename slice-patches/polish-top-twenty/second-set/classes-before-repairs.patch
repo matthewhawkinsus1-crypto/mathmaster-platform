@@ -1,3 +1,27 @@
+From a45cfb10ac6d0effeeff43c988b386a9d5820f10 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:22:49 +0000
+Subject: [PATCH] Administration opens on classes
+
+The first screen was one-off repairs; "Create a class" was far below. Row 159.
+Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...olish-top-twenty-classes-before-repairs.md |  16 +
+ .../app/teacher/administrationView.jsx.json   |   3 +
+ .../components/admin/ClassesAdmin.jsx.json    |   4 +-
+ .../components/admin/PlatformHealth.jsx.json  |  10 +
+ src/app/teacher/administrationView.jsx        |   2 +-
+ src/components/admin/ClassesAdmin.jsx         | 323 +++++++++---------
+ src/components/admin/PlatformHealth.jsx       |  38 ++-
+ .../adminClassesBeforeRepairs.test.mjs        |  47 +++
+ 8 files changed, 263 insertions(+), 180 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
+ create mode 100644 tests/platform/adminClassesBeforeRepairs.test.mjs
+
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md b/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
 new file mode 100644
 index 000000000..3f8c5ad78
@@ -30,15 +54,20 @@ index 000000000..38865fc0d
 +{"key":"85e70d95ff9d4165","at":"+105","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-new file mode 100644
-index 000000000..636953a72
---- /dev/null
+index 97bba49bc..f7931e73e 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"342a0cc4d3bb9d64","at":"+136,162","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"ccf1498d57dd11ce","at":"+504,0","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"}
-+]
+@@ -1,7 +1,9 @@
+ [
+ {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"342a0cc4d3bb9d64","at":"+147,162","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
+ {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+-{"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"}
++{"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
++{"key":"ccf1498d57dd11ce","at":"+513,0","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
 new file mode 100644
 index 000000000..8597491b8
@@ -69,10 +98,10 @@ index a238a16da..e7480c2b2 100644
              {adminTab === 'coverage' && <PathCoverageAudit />}
              {adminTab === 'ai' && <AssignmentAiHealth />}
 diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
-index 8f1cc49d8..f540d0c9f 100644
+index 70fcb099e..3781f353e 100644
 --- a/src/components/admin/ClassesAdmin.jsx
 +++ b/src/components/admin/ClassesAdmin.jsx
-@@ -133,6 +133,168 @@ export default function ClassesAdmin() {
+@@ -144,6 +144,168 @@ export default function ClassesAdmin() {
        {error && <div role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
        {status && <div role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
  
@@ -241,7 +270,7 @@ index 8f1cc49d8..f540d0c9f 100644
        {/* The migration is the deployment gate for the scoped security rule, so
            it reports rather than just runs, and it can be re-run safely. */}
        <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
-@@ -340,167 +502,6 @@ export default function ClassesAdmin() {
+@@ -349,167 +511,6 @@ export default function ClassesAdmin() {
            backfill to retiring and stripping the shared copy, with restore
            (docs/architecture/student-assignment-overrides.md §11). */}
        <StudentControlsMigrationCard />
@@ -555,3 +584,6 @@ index 000000000..3259b0454
 +  assert.match(health, /onToggle=\{\(event\) => \{ if \(event\.target === event\.currentTarget\) setChanging\(event\.currentTarget\.open\); \}\}/);
 +  assert.match(health, /\{changing \? <details[^]*?Exactly what is sent/);
 +});
+-- 
+2.43.0
+
