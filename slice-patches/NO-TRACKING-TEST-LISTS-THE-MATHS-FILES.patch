@@ -1,4 +1,4 @@
-From ccd4be2878a297e445cdad8366c1e21625f41303 Mon Sep 17 00:00:00 2001
+From b1ee70d9ff7dd3da6343c698109d977c9c6bd09b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:57:45 +0000
 Subject: [PATCH] The no-tracking test may be told of a maths file that says
@@ -179,7 +179,7 @@ index 4b4047da0..88265b589 100644
    for (const manifest of ['package.json', 'functions/package.json']) {
      const { dependencies = {}, devDependencies = {} } = JSON.parse(fs.readFileSync(path.join(ROOT, manifest), 'utf8'));
 
-base-commit: 5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c
+base-commit: 498674247c569b94e9da6727ccc016f237c7aba6
 -- 
 2.43.0
 

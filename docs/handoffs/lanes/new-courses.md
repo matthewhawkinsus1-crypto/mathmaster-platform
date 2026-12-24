@@ -42,8 +42,9 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
 - **For the owner to decide: should an unfinished answer use a try?** The one list, below. My advice: say what is missing and use no try. Not changed.
-- **Draft, with audit eight:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, on main 5083a3cd6. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
-- **Built, not delivered:** PRECALCULUS-F4-WAVES, sine and cosine graphs. Its full run failed one test: `siteClaimsNoTracking.test.mjs` bans the word "amplitude", which is also an analytics company's name. The change to that test (Q331) waits for a person's approval in this lane's session; the lead reports the owner's yes.
+- **Draft, audit eight: TAKE:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, now cut on main `498674247`; full run clean. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
+- **Built, in its full run:** PRECALCULUS-F4-WAVES, sine and cosine graphs, on F5B with the privacy test's patch under it.
+- **Built, its full run queued:** GRADER-POWER-BASE-IS-ONE-NUMBER (polish row 573): `(.5)^t`, `(50/100)^t` and `(1/2)^t` were refused for the key `(0.5)^t`. It goes on row 40's third cut. No right answer turns wrong on 130,000 earlier pairs or 60,000 new ones.
 - **For the waves before they are delivered:** numbers of 1,000 or more on the y-axis would be cut off, and a dot on the left axis touches its number. Both are put right in the piecewise tool.
 - **Next:** the rest of piece F: piecewise and step graphs, then reading a drawn wave (the rest of P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
@@ -57,6 +58,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 ## Polish notes (raised only, nothing changed)
 
+- **A wrong answer marked right, on main (24 December):** `-2^n` for the key `(-2)^n`, and `-0.5^n` for `(-0.5)^n`. They differ whenever n is even. Also refused although right: `1.5^t*80` for `80(1.5)^t`.
 - **Before the courses are turned on (audit eight):** no workflow runs `diagramLooks.mjs`, `planeFigures.mjs` or `proofBuilder.mjs` (nor `exactAnswers.mjs` or `newCourseWorksheet.mjs`). They should be in CI by then: NEW-COURSES-BROWSER-CHECKS does it.
 - An exact answer ending "where n is an integer." with a full stop, in brackets or with a capital was "not read" (audit ten). Made in PRECALCULUS-E3-ENDINGS. "n is a whole number" stays unread on purpose: whole numbers start at 0.
 - **Before the switches are turned on (audit eight):** `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js` must start the browser checks in CI (28 of main's last 300 changes would then run them). Done in COURSES-FIRST-LOAD.
