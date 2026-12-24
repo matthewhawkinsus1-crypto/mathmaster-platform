@@ -4542,6 +4542,24 @@ added.
 **Not checked on these trees:** a full suite (none has finished on this main), the browser walks, first-load
 bytes, Your school's switched-off build (the lane says byte for byte; I showed that on the earlier base).
 
+### Added to the sixty-eighth round: the Live Challenge files' bytes and switched-off builds, by my own builds
+
+The lane sent its figures; I built the three trees and main myself, fixed stamps. First load, hash names
+normalised, sign-in / student Home / teacher Home:
+
+| Tree | Bytes | Against main |
+| --- | --- | --- |
+| main `df50a21a8c9c` | 135,428 / 696,331 / 807,337 | |
+| file 4, `4080f298f321` | 135,428 / 696,347 / 807,353 | **0 / +16 / +16** |
+| file 2, `57bc91d9834a` | the same | 0 / 0 / 0 more |
+| file 3, `632704307531` | the same | 0 / 0 / 0 more |
+
+The lane's differences are the same as mine (its totals are counted another way). The +16 and +16 are file 4's,
+as on the earlier base, and need the owner's yes by number. Budget within baseline on the end tree.
+
+**Switched-off builds:** file 2's build against file 4's, and file 3's against file 2's: 793 files each, none
+differs. This is the website build, not the server functions. The lane corrected its commit count to 29.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
