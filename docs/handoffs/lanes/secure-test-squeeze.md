@@ -19,7 +19,7 @@ Read at 00:50 UTC: [the eight groups](https://github.com/matthewhawkinsus1-crypt
 | 495 | `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` `865cb9ee3399` | **yes**, named | student-polish: TAKE |
 | with them | `ASSIGNMENT-SHEET-FORMULAS-FIT` `9722ae5fed55` | **yes** (below) | student-polish: TAKE |
 | all four, as they land | `ASSIGNMENT-SHEET-FOUR-JOINED` `3294c5909dba` | **yes** | the same lines, confirmed |
-| 413 | `TEST-SCRATCHPAD-KEEPS-DRAWING` `3b2dc93ef8b0` | **yes**, named | audit two: TAKE |
+| 413 | `TEST-SCRATCHPAD-KEEPS-DRAWING` `2d9bd0073882`, cut again 24 December (was `3b2dc93ef8b0`) | **yes**, named | audit two: TAKE on the old cut; asked to confirm the new one |
 | none | the strip `8543a60dc9f3`, landing as `c4eeaecd69c3` | **NO, still waits.** On neither page | student-polish: TAKE, once he says yes |
 | 353 | `TEST-TOOLS-ROOM-REMEASURED` `b5e6b8a6ec24` | **NO, still waits.** On neither page | audit three: TAKE |
 | 353 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` `ba0cc3d8e232` | **NO, still waits.** On neither page | TAKE, once he says yes |
@@ -39,7 +39,19 @@ The first contradicts the page's words on small phones. The other three are left
 
 **The lead's ruling, 01:00 UTC:** the first needs a new yes and is put to the owner now, together with the strip; the other three go in the same message. **Until he answers, the four sheet patches are held together.** The scratchpad patch is not held by this.
 
-**What lands is not what was tested so far.** Every run since 16:42 UTC on 23 December has the strip in it. The approved set is the landing order, the four and the scratchpad patch, without the strip. On main `5083a3cd6aac` that is tree `f02804896642`. The scratchpad patch goes on as first audited. Ledger 0 on its step and against main.
+**On the newest main, `498674247c56`** (01:05 UTC). The landing order is gone: the student lane withdrew its 26-in-one file, so these are tested straight on main.
+
+| Step | sha256 | Tree after | Ledger on its step, against main |
+| --- | --- | --- | --- |
+| `ASSIGNMENT-SHEET-FOUR-JOINED` | `3294c5909dba`, the same | `ce67e72bdb69` | 0, 0 |
+| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `2d9bd0073882`, **new** | `70b6eae2eb73` | 0, 0 |
+| the scratchpad patch alone, if the four still wait | the same file | `f046e0001557` | 0 |
+
+**Why a new cut:** pull request 925 made a ledger record for `RichQuestionRuntime.jsx`, and the old patch made the same file. The new one keeps both entries. Every line outside the ledger is the same as in the audited cut. Either order gives the same tree. Its two platform test files pass, 15 of 15.
+
+**The browser run in progress** (51 jobs) is on `f02804896642`, main `5083a3cd6aac`, with the withdrawn file under it. By the lead's word it stands. Everything after it runs once on `498674247c56`.
+
+**What lands is not what was tested so far.** Every run since 16:42 UTC on 23 December has the strip in it. The approved set is the landing order, the four and the scratchpad patch, without the strip. On main `5083a3cd6aac` that is tree `f02804896642`. The scratchpad patch there is the first cut. Ledger 0 on its step and against main.
 
 | Ran | Main, tree | Result |
 | --- | --- | --- |

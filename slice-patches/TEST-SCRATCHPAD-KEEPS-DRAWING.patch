@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/secure-test-scratchpad.md b/docs/plans/switch-ledger/notes/secure-test-scratchpad.md
 new file mode 100644
-index 000000000..a68d00648
+index 0000000000..a68d006483
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/secure-test-scratchpad.md
 @@ -0,0 +1,15 @@
@@ -20,7 +20,7 @@ index 000000000..a68d00648
 +
 +Tests: `tests/platform/testScratchpads.test.mjs` and the hand-run `tests/browser/secureExamScratchpad.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70..15794c516 100644
+index d3d9adc70d..15794c516e 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 @@ -1,5 +1,7 @@
@@ -32,19 +32,20 @@ index d3d9adc70..15794c516 100644
  {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
-new file mode 100644
-index 000000000..29ef679c2
---- /dev/null
+index 5eecaf55ab..a8c8ac2788 100644
+--- a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,3 +1,6 @@
+ [
+-{"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"}
 +{"key":"0b64285c72367b32","at":"+718,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
++{"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 +{"key":"4852187906420f1d","at":"+669,6","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
 +{"key":"5e93d001d25fa537","at":"+30","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json b/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json
 new file mode 100644
-index 000000000..057e99e26
+index 0000000000..057e99e26d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json
 @@ -0,0 +1,3 @@
@@ -52,7 +53,7 @@ index 000000000..057e99e26
 +{"key":"72af51fc0b74fb87","at":"+1,33 (added)","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
 +]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c70938..e251fd855 100644
+index b29c709383..e251fd855d 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -15,6 +15,7 @@ import { resolveSecureExamTools } from '../../platform/assessment/secureExamTool
@@ -73,7 +74,7 @@ index b29c70938..e251fd855 100644
    // Leaving the page mid-exam is recoverable (answers are saved), but it is
    // rarely meant. The browser's own confirmation is the least intrusive guard.
 diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
-index 5c0d21f1c..a43576641 100644
+index c11b7961fc..26969cfb5e 100644
 --- a/src/components/question/RichQuestionRuntime.jsx
 +++ b/src/components/question/RichQuestionRuntime.jsx
 @@ -27,6 +27,7 @@ import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolic
@@ -108,7 +109,7 @@ index 5c0d21f1c..a43576641 100644
            executionScope={executionScope}
 diff --git a/src/platform/assessment/testScratchpads.js b/src/platform/assessment/testScratchpads.js
 new file mode 100644
-index 000000000..a552d9897
+index 0000000000..a552d9897e
 --- /dev/null
 +++ b/src/platform/assessment/testScratchpads.js
 @@ -0,0 +1,33 @@
@@ -146,7 +147,7 @@ index 000000000..a552d9897
 +/** How many questions have pages kept, for the checks that hold this empty. */
 +export const keptTestScratchpads = () => kept.size;
 diff --git a/tests/browser/secureExamNavigationMain.jsx b/tests/browser/secureExamNavigationMain.jsx
-index 86c1fa588..e0eade5d6 100644
+index 86c1fa5886..e0eade5d69 100644
 --- a/tests/browser/secureExamNavigationMain.jsx
 +++ b/tests/browser/secureExamNavigationMain.jsx
 @@ -23,6 +23,10 @@
@@ -181,7 +182,7 @@ index 86c1fa588..e0eade5d6 100644
      const { session } = await createSecureExamSession({
 diff --git a/tests/browser/secureExamScratchpad.mjs b/tests/browser/secureExamScratchpad.mjs
 new file mode 100644
-index 000000000..a44f87b86
+index 0000000000..a44f87b862
 --- /dev/null
 +++ b/tests/browser/secureExamScratchpad.mjs
 @@ -0,0 +1,73 @@
@@ -260,7 +261,7 @@ index 000000000..a44f87b86
 +process.exit(misses ? 1 : 0);
 diff --git a/tests/platform/testScratchpads.test.mjs b/tests/platform/testScratchpads.test.mjs
 new file mode 100644
-index 000000000..c17ea853c
+index 0000000000..c17ea853c2
 --- /dev/null
 +++ b/tests/platform/testScratchpads.test.mjs
 @@ -0,0 +1,58 @@
