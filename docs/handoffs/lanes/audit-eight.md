@@ -227,6 +227,21 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### Grades 6 to 8, patch 8: 60 money questions (drafts, all inactive)
+
+`GRADES-6-8-8-money`, second cut `13e573d591da`, tree `1aefcc2a4b06`, on patch 7's second cut. Drafts and one test, no app or server code. **TAKE WITH CHANGES: three questions need their words fixed.** The answer keys are audit ten's, and the facts are for the person the owner named (Q363).
+
+- **Owed 1, two fair answers:** `8.12E good-and-bad`, the version about paying by check. "You owe nothing later. But you need enough money in the account now." is keyed for the debit card, and is just as true of a check. The hint "Each statement is true of one way to pay" is then not so. Name something only a debit card does, such as the money leaving right away.
+- **Owed 2, a hint that points the wrong way:** `6.14A feature-match`. Its table has the banks across the top and the features down the side. Both hints tell the student to find the *column* about what the student does. It is a row. "New card" also needs a word in the note: it is the fee for a new card.
+- **Owed 3, "often" is not "every month":** `6.14A fee-waived` says the balance "often gets that low", and the answer charges all 12 months. Say that it gets that low every month.
+- **The three standards the lane asked about:** I read all 11 statements in 6.14B, all 11 in 6.14G and all 10 in 8.12E's sorting question. Each has one fair answer. The two grant statements say the money comes from the government for need, which is enough to rule out a scholarship.
+- **Wording:** a grade 6 student can follow almost all of it. Hardest: "How many years of the new job until the extra pay covers the training?" (6.14H). Try "How many years of extra pay will cover the cost of the training?" In 7.13B, "on some months" should be "in some months".
+- **Tables:** I drew 180 questions at 1366, 390, 360 and 320 wide with 100%, 150% and 200% text. At normal text every table fits at 390 and 360. With larger text, or at 320, the wide ones scroll inside their own box and the page never scrolls sideways.
+- **Raised, not owed:** grades 6 and 7 have no calculator. `7.13D` asks for sums such as a year of costs divided by 2,080 hours, by hand; someone who teaches grade 7 should say if that is fair. Some tables write 27,000 and others 1400.
+- Ledger 0, lint 0, workflow files parse, 393 of 393 tests in the picture, display and money files. Not run: the full suite.
+
+**Patch 7, second cut (`f3cdb07d4a9c`, tree `33fc093d46cb`):** the server now sends each kind of picture only its own parts, which is stricter than before. What a student sees is unchanged. It came before my three points reached the lane, so they are still owed: my two faults in the screen reader's table are still green, and lettered points may still stand half a mark apart.
+
 ### A tap of Escape stays in a secure Test (`EXAM-ESCAPE-KEY-PROTOTYPE`, a prototype, not for merge)
 
 `e51148274bc2` from the accessibility lane, on main `498674247`, tree `ac2dd3cac6cb`. The question it answers: can a tap of Escape close the calculator without leaving full screen, with no new way to leave a Test uncounted? **Yes, in Chromium on Linux. TAKE as a prototype to try on a Chromebook, with two changes to its check page first.** A merge would need the owner's yes.
@@ -240,6 +255,8 @@ What I ran:
 - **The longer secure Test check** (`secureExamNavigation.mjs`): three runs on the prototype, one with a failure (636 of 637: the points kept beside a slope answer were not the ones expected), then two clean runs of 637. One run on main, clean. It is about dragging points, which this patch does not touch, but I have not found its cause.
 - **Owed on the check page, 1:** if the Chromebook keeps Escape for itself, the page never hears the key and stays in full screen. It then waits at "Now tap Esc once, quickly." for ever, and the README's table has no row for it. After about ten seconds it should say that no key arrived, and what that means. This is the case a Chromebook is most likely to add.
 - **Owed on the check page, 2:** a short press that leaves full screen at the hold step is reported as "Both worked: a tap stays, and holding leaves.", beside "left full screen after 0.0 seconds". It should ask for a hold of a second or more before it says so.
+- **Both fixed in the lane's next cut of the page** (`963001aa1227`). I drove it with real key presses: with the key kept from the page it says so after ten seconds and offers Finish, and a short press that leaves is reported as a short press. The normal run, no lock, a refused lock and a permission question still end as they should.
+- **The longer check again:** a second clean run on main, so two of two there and two of three on the prototype.
 - **Not tested by anyone yet:** a Chromebook, a managed one, or kiosk mode.
 
 ### Grades 6 to 8, patches 6 and 7: questions that now have their picture (off, or drafts)
@@ -265,6 +282,12 @@ On main `d542afea7b2f` with patches 1, 2, 3 and 5. Both sha256s (`b9c68b8ad7f2`,
 2. **The graders' "complete" is used elsewhere.** When an assignment closes, `responseCheckpointFinalizer.mjs` marks saved work only if the grader says it is complete. If "complete" changes to match the new rule, a student whose saved work is all right, with that box empty, is marked at the close today and would not be then. Keep the new rule as its own function and leave the graders' "complete" alone until the owner chooses, or say plainly that the close changes too. Test 2 ("the two always agree") cannot hold for those two graders without this change.
 3. **Partial credit: I advise B, not A.** A student who cannot do one part of five would never use a try, so would never see the worked solution or move on as someone who tried. A only helps at the close, and today the close does not mark unfinished work on purpose ("a deadline never invents an attempt from work the student had not finished"). B lets the student decide: "Submit it unfinished — uses a try". It keeps the owner's rule, because no try is used without the student saying so. It is the owner's choice.
 4. **Test 3 needs a harder case.** Use two keys that differ in how many things there are: excluded values or none, three corners or four, two arrows or five. Compare the whole reply each time: the words, the tries, and whether it was accepted.
+
+**The next version (`756148481`): the first, second and fourth points are answered, and the owner chose A (Q374), marking unfinished work at the close.** My B stays as a question for the owner. The new section "When the assignment closes" is right that nothing is marked twice, a blank stays blank and a submitted try stands. It needs three more lines before it is built:
+
+- **What else a mark at the close does.** Today unfinished work leaves no trace. Marked, it also becomes evidence for the student's mastery and for common mistakes, and it counts toward finishing the classwork. One box filled out of five would then read as a wrong answer to a skill the student hardly tried. Say whether only the grade gets it, or all of these.
+- **"Assignments that are already closed do not change" needs a date.** A saved draft the job has not reached yet is still waiting when the switch goes on, though its assignment closed earlier. Compare the closing time with the time the switch went on, and test it.
+- **Finished work after a try.** Today the close also marks finished work saved after a first try. "If one was, its result stands" must be about unfinished work only, or those students lose that second mark.
 
 Two smaller points. The button's words tell a student what to do, but they still press it, so a screen reader must not hear it as switched off. And the names read aloud ("a₁") need words. The blank-answer patch must be on main first, with its own yes.
 
