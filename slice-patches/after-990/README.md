@@ -60,7 +60,7 @@ Every patch changes the same lines as its cut in `after-988/`, outside the ledge
 
 **Row 459 and Test tiles with the late-answer row on Home:** only the ledger's records clash. At the top of the stack the walks pass: row 459 44, Test tiles 72, standards page 20, and the new view's parity driver 27 of 27 at 1366 in light, with its three late-answer journeys. 2,114 related platform tests pass. Lint 0; ledger 0 at each step. No walk shows a late-answer row, a lesson from the day before and a Test's tiles on one screen.
 
-Row 480's suite is clean on the main without the late-answer patches and #990 (`4774667f81e5`: 23,070 tests, 23,068 pass, 0 fail, 2 skipped). It needs a new run on `5cec382a1e7a4f44a7bcdf045301fc61776fa020`.
+**Row 480's full suite is clean on the final order** (`421576eee47c`: 23,082 tests, 23,080 pass, 0 fail, 2 skipped, 24 December, 11:23 to 12:20 UTC). It counts for the standards' wording, rows 236 and 233 and row 480 together; the tree also holds row 405. If row 405 waits for its functions deploy and the others do not, they need a new cut and a new run. The Question bench's suite is running on `53f2ca690c80`.
 
 ## First load, in bytes as downloaded
 
