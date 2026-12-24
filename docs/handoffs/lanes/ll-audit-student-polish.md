@@ -4,6 +4,29 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Where this page stands, 2026-12-24, 15:00 UTC: stopped, waiting for the firm base
+
+By the owner's priority list, no re-reading, new cut or long run is started here unless the lanes lead asks for it by name. **Cheap check on main `0949942742b6`** (its CI had not finished): every current patch applies with the same file; ledger 0, the order test and own platform tests green at every step.
+
+| | Tree |
+| --- | --- |
+| row 167's three | `cf03248f743a` |
+| set one on the joined label patch `47b4dea1de74`; row 167 on top | `b544057decb3`; `98c1c7548126` |
+| ROW-416 on set one | `e9534b0875c3` |
+| the four sheets, the strip, TEST-TOOLS | `76a3440805e8`, `e5e114fd69aa`, `a334aa9d9c13` |
+| older Safari, its notice | `9f55bcb7ffdf`, `a92b365da942` |
+| the bar patch; 167 L; C | `ecfdb881cb5f`; `4c76fa06ea2f`; `63b41dcf87d6` |
+
+**Old view or new,** read in the code of `claude/preview-new-student-view`, not seen on a screen:
+
+- **Old student view only,** because the new one has a Home, a list and Grades of its own: ROW-168, ROW-55, HINT-LINES, GRADES-BOXES-APART.
+- **Both,** because the new view draws the same question inside its own frame: ROW-23, ROW-24, ROW-246, INTERVAL, FOCUS, BLANK-POWER, PHONE-TASK-FRACTION, F57, row 167 A, B, L, C, the bar patch, the sheets, the strip. How each looks in the new frame is not checked.
+- **Both, older Safari and its notice:** the whole app.
+- **One screen for both, no new one built yet:** My Math Path (ROW-235, ROW-368, ROW-416, PATH-MENU, most of ROW-212, WORDS, HISTORY), rewards (REWARDS), Live Challenge (ROW-109, ROW-180, ROW-210), secure Tests (TEST-TOOLS). ROW-266's file is read by the new Grades too.
+- **Teacher views, both:** Bell Schedule.
+
+**Open pull requests:** I found none of the 42 that fixes the same fault as a patch here. I compared file lists, and read the shared app files of #994, #986, #962, #960 and #950; the others that share a file I did not read. #994, #986, #962, #960, #950 and #947 touch files these patches also touch, so new cuts may be needed after they land.
+
 ### Every re-cut's ledger reasons compared, 2026-12-24, 13:40 UTC: none is wrong
 
 **A gap in how I read re-cuts, now closed.** Until now I compared the code, tests and notes line by line, and ran the ledger and its order test, but I did not compare what each record SAYS. "Records only" was therefore more than I had checked. I have now compared all 28 re-cuts and joined files, old against new, by file, key, box and reason.
