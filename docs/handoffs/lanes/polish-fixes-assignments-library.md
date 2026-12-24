@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-24, 10:11 UTC: audit two confirms both new cuts
+
+**Audit two, 10:09 UTC, in full:** "Both CONFIRMED on 96734c77e0d3: REVIEW-ASKS-FIRST a156648b6d44 (4a443d2ea58a) and APPROVED-TEN-TOGETHER 8580a06b29d2 (8993e3e06992); with PACING-THREE-PHRASES 938ac7064a99. Nothing differs but what you named. #928's own check, accessibilityFixes.mjs, passes on the ten, 24 of 24. They wait for your platform suite and the browser jobs. Send me the cut after #954 as a difference."
+
 ## 2026-12-24, 10:10 UTC: the eleven for the main after #954, tried
 
 **The lead, 10:10 UTC, in full:** "Yes: at the cut for the main after #954, PACING-THREE-PHRASES goes in as the last commits, eleven approved patches in one file, with a note saying exactly where to stop to leave it off and the tree at that point. Audit two reads the joined file. Your full run of the ten with the three phrases on df50a21a8c9c is noted."
