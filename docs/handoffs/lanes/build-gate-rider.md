@@ -60,6 +60,15 @@ With 1 and 2 put right and the switch on: platform 22,620 tests, 22,618 pass, 0 
 
 Trees: 1 `05f2b7cfb976`, 2 `b0139fd117fd`, 3 `bdd9344d423c`, 4 `0065f7565496`, 6 `a697797a903a`, 7 `cdf233ee2fc0`, 8 `39a2617f2f08`, 9A `8a776ca50488`, 9B `7515913321b3`, 9C `414240b7bc4a`, 9D `f5541f9c64e2`, 9E `b9c7aa6bf68d`, 9F `1d9110b6ce98`, EXIT-TICKET-TIMING-ENDS `0e5611759617`, 5 `fc4b984fcc0d`, with the join `306c7644460667b9daa467ccbca5eee8438438e1`. The held patch's last runs will be made there.
 
+**Main is `45f9341d7e24` (told 11:17 UTC, 24 December): #954. Patch 3 is cut again; EXIT-TICKET-TIMING-ENDS, the assignments lane's, no longer applies.**
+
+- **Patch 3:** `GATE-RIDER-3-TOOL-on-45f9341d7.patch`, sha256 `77735c9cccccfeed45ce805cdfa6f554549ae6a37d3b9810441a918dd53a60f9` (was `9105c99c…`). #954 added rows to two ledger records it also adds to, `authoringIntentV5Core.js` and `assignmentV5PreflightModel.js`. Main's rows and this patch's five are joined in key order. No code or test line differs, no row differs. To audit one as a third form.
+- **1, 2, 4, 6 to 9F, 5, the join and the held patch apply with the same sha256.**
+- **EXIT-TICKET-TIMING-ENDS (`06b166a7…`)** clashes in the record of `workspaceAssignmentActions.js` only; its code applies. The cut is its own lane's. With its five rows joined in scratch, the whole stack applies, tree `625c8e512fe767575659785f1ff74b174a647dd0`, and the held patch on it, `4f16a4a08c5405ba07696cbd600134759c0a8da0`: ledger 0 and `switchLedger.test.mjs` 14 of 14 after each patch, 178 of 178 nearby tests on the stack, 291 of 291 with the held patch. Those two trees hold only if that lane's cut joins the same rows.
+- Files both sides change: the three records above and their three source files, and, with the held patch, `accessibilityCertificationContract.test.mjs`. The lines do not meet.
+- The held patch's runs on `96734c77e0d3` carry on.
+- Trees to 9F: 1 `9859fe25792f`, 2 `0442eed787e2`, 3 `f00c7933b83a`, 4 `0769ae177d4f`, 6 `0bbc887d063c`, 7 `f1972e04c350`, 8 `d96c562b45c5`, 9A `2178d571db49`, 9B `1bb1c41745fb`, 9C `8922e9563cd8`, 9D `b50574fab655`, 9E `adcab190ecf4`, 9F `749dc188fc95`.
+
 **Audit one read the held patch's second form right (11:16 UTC, 24 December): TAKE on the owner's yes, once its platform and tools suites and 20 browser jobs are in.** In full:
 
 > From audit one: the new cut 708980559247 is READ RIGHT, my NOT YET is lifted. Tree 3126d0f423b9 rebuilt on 96734c77e0d3 (stack ea6e9f56687e), ledger 0; only the lines you name differ. TAKE on the owner's yes when your platform, tools and 20 browser jobs are in.
@@ -803,6 +812,10 @@ Every browser result on this page up to here is from the old rig. The list of 42
 **24 December, 10:44 UTC, the lanes lead, to every lane, in full:**
 
 > MAIN 96734c77e0d321606b80371dcf2bb1457fea74e2 IS GREEN: its CI run 51557320966, first attempt, completed success at 10:39: 102 passed, 0 failed, 3 skipped; I read all 105 jobs. So a red you see on 96734c77e0d3 alone is yours or a chance fault to reproduce, not main's known state. #954 has not merged; I tell you when main moves. No reply needed.
+
+**24 December, 11:18 UTC, the lanes lead, to every lane, in full:**
+
+> MAIN HAS MOVED AGAIN: 45f9341d7e242a6bf29a254cc9389d5b92122ceb (tree 91a552ff0ea1), pull request #954 merged at 11:15; 218 files changed since 96734c77e0d3 (which was green). Its CI run 51573339698 is queued: NOT green yet; I will tell you. Same rule: (1) try each of your patches on 45f9341d7e24 now (git apply --check, ledger, the ledger-order test, own tests) and tell me in ONE message which apply with the same sha256 and which need a new cut; (2) runs under way on 96734c77e0d3 or df50a21a8c9c stay and finish; (3) a run not yet started goes once on 45f9341d7e24; (4) a new cut goes back to its audit; (5) #954 changes StudentGradeCenter.jsx, ProctorLiveMonitor.jsx, TestCycleControls.jsx, newTeacherView.test.mjs and secure Test files among its 218: if you touch a file it changed, say so. Lanes that were waiting for #954 (teacher data, assignments, new-teacher): cut now. Say the base and the rig commit in every result. Remember the guard on test lists.
 
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
