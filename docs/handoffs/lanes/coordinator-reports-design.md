@@ -20,7 +20,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | EV-1C | **Does not apply:** it sits on EV-1 | none | not run |
 | CR-1 | Applies, same sha256 | `e151292111b9` | exit 0 |
 | CR-1, then CR-1-VITE | Applies, same sha256 | `529d8c6e32cc` | exit 0 |
-| Row 508, draft | Cut again here: only the ledger file changed. sha256 `963886f3068323a969d2edeec9211f1cef1430a4991e671b8488efe41b3b4789` | `ffb2fe1d8cb5` | exit 0 |
+| Row 508, draft | Cut again here: only the ledger file changed. sha256 `130679eb91d72cd47facf987c341c3e05302edcb7cd7c83e25714b460eb5b79e` | `68f382936f85` | exit 0 |
 
 - **None of my patches is on `main`.**
 - **EV-1 waits.** The ruling of 23 December, 20:16 UTC, is one more cut, after the owner has chosen the words. That cut takes in this move.
@@ -30,6 +30,18 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **Dropped, because not started:** the same 75 browser jobs with the switches off, and the nightly jobs. With the switches off the built site was `main`'s, byte for byte.
 - **Queued on `498674247c56`, for CR-1, CR-1-VITE and row 508:** both patches' own browser checks, the full suite on each exact cut, plain checks, rules, emulator suites, first load, and CI's teacher accessibility, large text, focus, readability, `teacher`, `teacher-new-view` and `pass3-student-journeys` jobs.
 - **The risk:** a browser job I did not pick could be red with these patches on. CI on the pull request is the last word.
+
+### Which teacher view each patch was checked in
+
+**The lanes lead, 01:16 UTC, to every lane** (shortened):
+
+> #926 put a NEW TEACHER VIEW on main, with screens of its own [...]. A patch that mends a classic teacher screen may leave the same fault in the new view, be hidden there, or look different there. [...] for every patch that changes anything a TEACHER sees: write on your page, in the patch's row, which view you checked: classic, new, or both, and what a teacher sees in each. If you checked only one, say so, and check the other on 498674247c56 before you call the patch ready (your own browser check in both views, non-local requests blocked and logged as always). Do not edit any file of the new view: those are the integrator's; tell me what you find and I put it on my board. [...] Send me only differences between the two views.
+
+| Patch | Checked so far | On `498674247c56` |
+|---|---|---|
+| CR-1 | Both, on `dc8f618d28a3`: the sample District page fits in each. The new view was checked at Chromebook size only, light and dark; the phone sizes in the classic view only | Queued |
+| Row 508, draft | Neither: nothing has run in a browser | Queued in both views, on phones and at Chromebook size, in the two places a profile is drawn: the full record's tab, and the panel a student's name opens (a page in the new view) |
+| EV-1 | Classic only | Waits for its one re-cut; its check must then cover both |
 
 ## 24 December 2026: row 508, today's screen (a draft, not ready)
 
