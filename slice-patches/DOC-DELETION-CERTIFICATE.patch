@@ -1,0 +1,87 @@
+diff --git a/docs/commercial/deletion-certificate-DRAFT.md b/docs/commercial/deletion-certificate-DRAFT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e8f9a99bd56d2c22c25f9ad669416b01247830f
+--- /dev/null
++++ b/docs/commercial/deletion-certificate-DRAFT.md
+@@ -0,0 +1,81 @@
++# Deletion certificate for a district: DRAFT form
++
++**Status:** DRAFT for the owner and counsel, written 2026-12-24 from the code on `main` at `df50a21a8c9c`. It is not legal advice, and nobody who wrote it is a lawyer. Do not send it to anyone until the owner and a lawyer have approved it. It has never been used, and the tools behind it have never been run on the live system (`docs/commercial/data-export-and-deletion.md:4`).
++
++**What it is:** the page a district would receive after its data is deleted. Each line in sections A and B says only what a named automated test shows the tools do. Those tests run on made-up districts, in stand-in databases and in Google's local test database.
++
++**How to fill it in**
++
++1. Fill every blank from the two files the tools write, `deletion-certificate.json` and `account-deletion-certificate.json`. The table at the end says which value goes where.
++2. If either file says `"complete": false`, use the "not complete" page below and send nothing else.
++3. If the step for sign-in accounts and files was not run, cross out section B and write "not done".
++4. The list for line B4 can hold student ID numbers. Give it only to the district's named contact.
++
++---
++
++## The certificate
++
++### A. Database records
++
++- **A1.** This certificate is for the district ________ (id ________), in the MathMaster database ________.
++- **A2.** The district was recorded in MathMaster as ended on ________. The waiting period was ________ days, so deletion was allowed from ________.
++- **A3.** Before deleting anything, the tool checked a complete copy of the district's records, finished on ________, holding ________ records, with the checksum ________. It found no record of the district's in the database that was missing from the copy or different from it.
++- **A4.** The run that finished the deletion started at ________ and finished at ________. It was carried out by ________.
++- **A5.** ________ of the records in that copy are no longer in the database. The attached list gives the number for each kind of record.
++- **A6.** After deleting, the tool read the database again. It found no record of the district's left, except the two in line A7.
++- **A7.** Two records were kept on purpose: the district's account record and its policy settings.
++- **A8.** Records were matched to the district by: ________ (the district label on each record, or as the only district in the database). A record labelled as another district's is not part of this certificate.
++- **A9.** The tool deletes only records that the copy lists. It refuses a copy that lists a record of another district or of the platform's shared collections.
++
++### B. Sign-in accounts and stored files
++
++- **B1.** The run that finished this step started at ________ and finished at ________. It was carried out by ________.
++- **B2.** ________ student sign-in accounts, ________ teacher sign-in accounts and ________ stored files were deleted. Each one was matched to the district through a record in the same copy.
++- **B3.** Afterwards the tool listed the accounts and files again. None that it could match to the district was left.
++- **B4.** ________ accounts and files looked like the district's but could not be matched for certain. They were left where they are, and the attached list gives each one and the reason.
++- **B5.** The platform administrator's account is never deleted by this step.
++
++### C. What this certificate does not cover
++
++- **C1.** Deleting the database records does not reach sign-in accounts or stored files (section B is about those), database backups, data already in the district's own systems, or server logs.
++- **C2.** Section B covers files in one place only, the folder for lesson notes made for Google Classroom. A file stored anywhere else is left.
++- **C3.** This certificate does not say that the district received its copy, when backups expire, or how the storage company overwrites its disks. No test of the software can show those.
++
++Signed: ________   Date: ________
++
++---
++
++## The page to send if a deletion is not complete
++
++- **X1.** **NOT COMPLETE.** ________ records, ________ sign-in accounts and ________ stored files of the district ________ are still there.
++- **X2.** ________ of the records in the copy were changed after the copy was made. They were not deleted.
++- **X3.** This page is not a certificate that the deletion is finished.
++
++---
++
++## What supports each line
++
++Files and lines are on `main` at `df50a21a8c9c`; the first number is the test, and a number in brackets is the check inside it.
++
++| Line | The test that shows it | Where the blank is filled from |
++| --- | --- | --- |
++| A1 | `tests/platform/districtPurge.test.mjs:177` (the certificate's district and project, `:197`) | `district`, `project` |
++| A2 | `tests/platform/districtPurge.test.mjs:236` (refused one millisecond early, `:259`) and `:204`; the day recorded: `tests/integration/districtEndMark/districtEndMark.test.mjs:109` | `record.endedAt`, `record.purgeAfterEndDays`, `record.purgeAllowedFrom` |
++| A3 | `tests/platform/districtPurge.test.mjs:268`, `:305`, `:386` (`:415-421`), `:206` | `export.completedAt`, `export.documents`, `export.manifestSha256` |
++| A4 | `tests/platform/districtPurge.test.mjs:177` (`:197`, `:208`, `:213`) | `startedAt`, `completedAt`, `operator` |
++| A5 | `tests/platform/districtPurge.test.mjs:177` (`:187-190`, `:198-200`); `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` (`:172`, `:181`), `:198` | `deleted.documents`; the list is `deleted.collections` |
++| A6 | `tests/platform/districtPurge.test.mjs:177` (`:203`, `:216`), `:431`; `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` (`:179-183`) | `complete` must be `true` and `remaining` empty |
++| A7 | `tests/platform/districtPurge.test.mjs:177` (`:187`, `:202`); `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` (`:180-183`) | `kept` |
++| A8 | `tests/platform/districtPurge.test.mjs:206`, `:456`, `:322`; `tests/platform/districtExport.test.mjs:232` | `export.ownership`: `stamped` is the label; `assumed-single-district` is the only district |
++| A9 | `tests/platform/districtPurge.test.mjs:177` (`:190`), `:330` | No blank |
++| B1 | `tests/platform/districtAccountPurge.test.mjs:397` (`:403`) | `startedAt`, `completedAt`, `operator` of `account-deletion-certificate.json` |
++| B2 | `tests/platform/districtAccountPurge.test.mjs:367`, `:246`, `:283`, `:348`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:195-201`) | `deleted.studentAccounts`, `deleted.teacherAccounts`, `deleted.files` |
++| B3 | `tests/platform/districtAccountPurge.test.mjs:427`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:201`) | `complete` must be `true` and `remaining` empty |
++| B4 | `tests/platform/districtAccountPurge.test.mjs:397` (`:408-411`, `:419`), `:313`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:202`) | The number of entries in `notDeleted.unproven` |
++| B5 | `tests/platform/districtAccountPurge.test.mjs:246` | No blank |
++| C1 | `tests/platform/districtPurge.test.mjs:177` (`:207`, `:215`); the list is `scripts/lib/districtExport.mjs:107-113` | No blank |
++| C2 | `tests/platform/districtAccountPurge.test.mjs:348` (`:361`), `:367` | No blank |
++| C3 | This line limits the others; it claims nothing done. | No blank |
++| X1 | `tests/platform/districtPurge.test.mjs:431` (`:449-453`); `tests/platform/districtAccountPurge.test.mjs:427` | Records: the sum of `remaining` in the first file; accounts and files: `remaining` in the second |
++| X2 | `tests/integration/districtExportPurge/districtExportPurge.test.mjs:241` (`:283`, `:291`, `:296`) | `notDeletedChangedSinceExport` |
++| X3 | `tests/platform/districtPurge.test.mjs:431` (`:450`) | No blank |
