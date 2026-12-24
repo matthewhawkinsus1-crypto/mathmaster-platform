@@ -246,6 +246,8 @@ What I ran:
 
 `GRADES-6-8-8-money`, second cut `13e573d591da`, tree `1aefcc2a4b06`, on patch 7's second cut. Drafts and one test, no app or server code.
 
+**The fifth cut (`733cf3021dbf`, tree `2e7858f10164`): TAKE,** on the same two conditions. A fact check by the legal research lane made some statements more careful. I read every changed question again: each has one fair answer, and no key or number moved in a question that was kept. Taking Scholarship out of the two questions about need is better than what I had passed. The hardest sentence is now "By law, which one must be off most credit reports by now?"; a grade 6 teacher may want a look at it. Ledger 0, lint 0, 187 of 187 tests in its own file. I read the words only and did not draw this cut on a screen; its tables are the ones I drew before.
+
 **The fourth cut (`5acdfd42939f`, tree `9b2522e9be0d`): TAKE,** once the lane's full suite is clean and a person has checked the facts. All three points below are fixed. I read the six questions that changed. The debit statement now says the money leaves right away, which is not so of a check. Three questions in 7.13D were rebuilt to use the hours in a month, 120 or 160, so they can be done by hand; each is plain and has one answer. Ledger 0, lint 0, 370 of 370 tests in the money, picture and display files.
 
 What follows is about the second cut: **TAKE WITH CHANGES: three questions need their words fixed.** The answer keys are audit ten's, and the facts are for the person the owner named (Q363).
@@ -281,6 +283,8 @@ What follows is about the second cut: **TAKE WITH CHANGES: three questions need 
 ### Grades 6 to 8, patches 6 and 7: questions that now have their picture (off, or drafts)
 
 On main `d542afea7b2f` with patches 1, 2, 3 and 5. Both sha256s (`b9c68b8ad7f2`, `1e732d3dc485`) and trees (`af7808b964df`, `abe3b92dc572`) match. Ledger 0 and lint 0 on each, workflow files parse. Off build: 783 of 783 files the same as patch 5's. All 180 tests in the picture and display files pass. The answer keys are audit ten's.
+
+The lane's full run on patch 6: 22,207 of 22,209 pass, 0 fail, 2 skipped. Patch 7's is running.
 
 **Both are now TAKE, together with patch 7's third cut (`0a67ab4b7f89`, tree `f502911ad4b8`), once the lane's full suite is clean.** All three things below are fixed there. Patch 6 is unchanged (`b9c68b8ad7f2`) and may land first: nothing shows until the switch is on, and the switch waits for all of them.
 
