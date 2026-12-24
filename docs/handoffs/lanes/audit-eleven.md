@@ -5859,6 +5859,14 @@ three faults of the eighty-eighth round, put back again: (a), (b) and (c) each t
 7. **TAKE when the lane's full suite is clean** (its combined run is to be on `ddd3909d7de5`, which I have not
 rebuilt).
 
+## Joining date step 2b: TAKE recorded, 24 December
+
+The teacher view lane reports its full suite on `853861c9aa8b` (step 2b on main after #988 with steps 1 and
+2a and Home 1 to 8): 25,163 passed, 0 failed, 2 skipped. Its run, not mine. **Step 2b
+(`0f5b79bf343be6d7…`) is TAKE**, on after the rules line is live. That run was on the earlier base; on the
+landing base after set A the same file gives `7fe2294e8746`, which the lane's combined run still to come
+covers.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
