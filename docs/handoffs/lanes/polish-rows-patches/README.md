@@ -260,12 +260,13 @@ Nothing went from wrong to right.
 
 ## The rest of row 412: an answer box left under the button bar
 
-`ROW-412-LAPTOP.patch` (`1699bf8535c9`), on #954's join for main after #928 (`91a552ff0ea1`): tree `29182cb386d0`. **Built. All 24 of its browser jobs pass (large text, focus, contrast, the keyboard sweep, Work View, student runtime): 14 on this tree, 10 on the same patch over the join before it. Full run clean: 23,004 platform tests, 23,002 passed, 0 failed, 2 skipped; tool tests 2,051; emulator 710 of 710; gates, lint, builds and first load pass. (One platform part was run twice: the first time it found a log file the browser jobs had left in the checkout.) It waits for audit, then the owner's yes.** No switch, no Functions deploy, no words, no marking.
+`ROW-412-LAPTOP.patch` (`1699bf8535c9`), on #954's join for main after #928 (`91a552ff0ea1`): tree `29182cb386d0`. **Built. All 24 of its browser jobs pass (large text, focus, contrast, the keyboard sweep, Work View, student runtime): 14 on this tree, 10 on the same patch over the join before it. Full run clean: 23,004 platform tests, 23,002 passed, 0 failed, 2 skipped; tool tests 2,051; emulator 710 of 710; gates, lint, builds and first load pass. (One platform part was run twice: the first time it found a log file the browser jobs had left in the checkout.) Audit ten: TAKE. It waits for the owner's yes.** No switch, no Functions deploy, no words, no marking.
 
 - **Reproduced with the browser's own text size setting:** at 1366 by 768 and 200%, 65 of the box's 98 pixels were under the bar while typing. Also at 1280 by 600: 24 pixels at normal size, 52 at 150%.
 - **Cause:** the page and each answer box both kept the pinned bars clear, so the space was counted twice and came to more than the screen.
-- **After:** nothing covered at 100, 125, 150 and 200% on 1366 by 768, or at 100, 125 and 150% on 1280 by 600.
+- **After, with no Warm-Up banner pinned:** nothing covered at 100, 125, 150 and 200% on 1366 by 768, or at 100, 125 and 150% on 1280 by 600.
 - **Not mended:** 200% on 1280 by 600. Only 71 pixels are left between the pinned bars, less than the box is tall.
+- **Not mended, with the Warm-Up banner pinned** (measured by audit ten): 200% on 1366 by 768, where 8 of 10 tries are still covered (9 on main), 49 pixels free for a box of 99; and 150% on 769 by 700, where about 14 pixels stay under the bar although the box would fit in the 126 free, because the page keeps 56 more for the label.
 - **Held by:** `answerBoxClearOfTheBar.test.mjs` (2), which reads the style sheet, not the screen.
 
 ## The same small-value fault in seven more tools (nothing built)
