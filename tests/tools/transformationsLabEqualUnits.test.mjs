@@ -7,11 +7,13 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { resolveTransformationsQuestion } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
+import { ACTION_BAR_HEIGHT_VAR, STICKY_TASK_HEIGHT_VAR } from '../../src/platform/layout/stickyHeightRef.js';
 import { equalUnitBox, planeFrameStyle } from '../../src/tools/transformations/labPlaneShape.js';
 
 const EIGHT = { xMin: -8, xMax: 8, yMin: -8, yMax: 8 };
@@ -80,4 +82,12 @@ test('the graph fits between the bars, with room for the boxes where there is an
   assert.equal(tallest(633, box), 340);
   assert.equal(tallest(390, box), 240, 'a phone held sideways');
   assert.equal(tallest(1080, box), 700, 'a large screen');
+});
+
+// A misspelt name reads its fallback for ever, and nothing else here would notice.
+test('the bars it reads are the ones the app publishes', () => {
+  const read = [...planeFrameStyle({ width: 343, height: 380 }).maxWidth.matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]);
+  const TASK_TOP = '--mm-sticky-task-top';
+  assert.match(readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8'), new RegExp(`^\\s*${TASK_TOP}: `, 'm'), 'App.css sets where the pinned task starts');
+  assert.deepEqual([...new Set(read)].sort(), [TASK_TOP, STICKY_TASK_HEIGHT_VAR, ACTION_BAR_HEIGHT_VAR].sort());
 });
