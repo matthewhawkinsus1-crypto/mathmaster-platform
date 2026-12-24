@@ -11,6 +11,19 @@ Base: tree `c8c7f3daa0b0b8f90c34019446260c81ce04a128`, rebuilt here from main `8
 | `5-GRADER-NEGATIVE-IN-BRACKETS.patch` | `9e5a4c143b857a6a513b0046e54478a8f47421a4a7f5379a1c3096b0babb32dc` | `65603fd420c99c1dd3917372af6440f34f78e247` |
 | `6-GRADER-FUNCTION-POWERS-IN-FRACTIONS.patch` | `65c6189401e8e5233afd18e7a21ef177cb5cfe0229e073191e80d9eab8a878d0` | `bcf1943f9e75491476c2902789c28f884c53e8cb` |
 
+**On the newer base (24 December, 14:00 UTC).** #992 and LATE-ANSWERS-ON-RESULTS now go in before the screens lane's three, so main after set A is tree `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7` (rebuilt here, the same). All six files apply there unchanged with a plain `git am`; ledger 0 on each. No test name is removed; 39 are added.
+
+| After | Tree on `3641bbfb520f` |
+|---|---|
+| 1 | `8c3243395bb920f5a6fac5be4022310f65dc0286` |
+| 2 | `d33a6438ea0ac792ed4d2ba2abce6ca225414883` |
+| 3 | `1388cfb8c367c868cb578d0ca73131679bb0d910` |
+| 4 | `00c993d3e18cf0a82ebcbd68359b7f4d6aa9f880` |
+| 5 | `e594b8eb0800236f2c4de440c164ffab3967a224` |
+| 6 | `042e06a9839d0f158d9bca4b1fb2a66941185158` |
+
+The checks and sizes below are on the base before, `c8c7f3daa0b0`.
+
 **What differs from the cuts audit ten took.** The program and test lines are the same, line for line. Only the ledger record `answerEquivalence.mjs.json` is joined, in 4 and 5: every row of both sides is kept.
 
 6 is new. Audit ten: take, and take for 1 to 5 once the full run on 5 is clean. Its suggested test is now in 6. Its own page is `../GRADER-FUNCTION-POWERS-IN-FRACTIONS.md`; its program lines are the same there and here.
