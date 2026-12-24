@@ -1,0 +1,839 @@
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 02cb76f8e32ab86049ea054c97f3057cd161e54f..d0e8b9868c1098d3aef56eb35d9ee8005c457692 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"189596288eafda2d","at":"+2991","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b51c90f01285ca9d","at":"+16","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"cd4126d9b542bfed","at":"+2980,5","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"ec11bcf1536c59d3","at":"+2973","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 61a34fdb6922a65fd402abbcbd9d4d4471b91d3b..ba61cf9f2e5c77b867e93ffda72a22046e869523 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -2,14 +2,17 @@
+ {"key":"00d341117e962be1","at":"+3212,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"011da6d65d3d9c5b","at":"+2020,2","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"0a755cc483af6882","at":"+3900,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"0bd58155ac9de584","at":"+1306,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"1738fb21342a4cd7","at":"+3263,0","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"175e70edb7b8c2dc","at":"+2061,4","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"1eb6d45e1b569a9a","at":"+2281","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"1eb6d45e1b569a9a","at":"+585","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"1eb6d45e1b569a9a#2","at":"+4423","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"22314daffe816f4d","at":"+3887","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"23ec9f4192d15b26","at":"+34,2","box":"a","what":"imports for the changes below (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"273ad7b3bdf19f2a","at":"+3499","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"2889c5af1a295548","at":"+5863","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
+ {"key":"305eee82d7303f3d","at":"+1319,8","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+@@ -17,6 +20,7 @@
+ {"key":"363877bdcd5302d9","at":"+5419,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"363877bdcd5302d9#2","at":"+5507,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"3c836f75da5eefc4","at":"+5130,6","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"432e0688979f15b0","at":"+3921,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"47aa151356952011","at":"+5418","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"47aa151356952011#2","at":"+5506","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"4d31989a96a3d930","at":"+1312,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+@@ -32,13 +36,18 @@
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"6e2fa5687ecd6567","at":"+1990,0","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6fe1b0c016f4f540","at":"+5171","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"7f55db682fd16cd1","at":"+3913,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"837985f58cfa4eca","at":"+1983,7","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"8d5734a78cbec7d2","at":"+3715,3","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"8f0240db41624829","at":"+4469,8","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"923229a2cea55378","at":"+1408","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"92ba9fc39b6abd5e","at":"+5789","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"97a9bffdb3aa57cf","at":"+3516,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"97f5746df45d1dfb","at":"+1296,0","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"99106b61ffc82342","at":"+1332,3","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"9a601d4d97e24a81","at":"+3527,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"9cdb9517a107e421","at":"+4920","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"a0a5af45d84c30c2","at":"+3753","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"ae5b0b7504f0e889","at":"+2043,17","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+@@ -46,6 +55,7 @@
+ {"key":"aefef8a72f2878a3","at":"+5877,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b3c3a639ac132f07","at":"+3304,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"b5bd7251ff98344a","at":"+5641","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"b779564ba59c53f7","at":"+577,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"bc05ab9ec6a3ca36","at":"+4019,0","box":"a","what":"a student's correction and Retest plans are read by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"bd9f1de8e2b0f4ed","at":"+3254","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"c61cb0b48356cfa2","at":"+5712","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+@@ -53,7 +63,9 @@
+ {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
+ {"key":"d438e54e4009f304","at":"+5738,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"d5e0c580c780b212","at":"+1291","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"d7fe87d477c50dfe","at":"+589,13","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"d85e58657436e316","at":"+1472","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"dd381c5a45c71769","at":"+3772","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"de9a6ea0e0e600f5","at":"+4901,19","box":"a","what":"class-wide operations: counts of everyone; a student on the Test who has another teacher now is not named (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e4cd19ee9b1584aa","at":"+1303","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+@@ -61,6 +73,7 @@
+ {"key":"e903ce1a06c775b7","at":"+2031,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"ed3b5b73146b7ea4","at":"+4940","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"ee2cdec7e381ed8a","at":"+4018","box":"a","what":"a student's correction and Retest plans are read by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"ee55a84a9403a7cc","at":"+3847,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"f0eaade8a923cb34","at":"+1300","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f11640842b4430c4","at":"+1329,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..728457202d03fe3809895c0a7593fadd824c5e56
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"392ed59f2564ebe0","at":"+42","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/stillTestingList.js.json b/docs/plans/switch-ledger/src/components/teacher/stillTestingList.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..28fd3451c69b773b6227200ee686b81e6f5169e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/stillTestingList.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1403444c543e63c4","at":"+1,12 (added)","box":"a","what":"the words of that confirm (tests/platform/secureResultsWiring.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReportWatch.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReportWatch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4663103ffdbee0d9465100229e23e8f3d35cd4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReportWatch.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"492a7797433aad8c","at":"+40,59","box":"a","what":"the console asks the server for the report until it is written (tests/platform/liveChallengeReport.test.mjs)"},
++{"key":"e8d99f601bca9c18","at":"+15,3","box":"a","what":"the console asks the server for the report until it is written (tests/platform/liveChallengeReport.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeService.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb06861c6c196c22301a0d7b5e6785580017a10d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeService.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0b6466e541e14d18","at":"+246,2","box":"a","what":"the console asks the server for the report, not the database (tests/platform/liveChallengeReport.test.mjs)"},
++{"key":"2bf68fce994c5d70","at":"+238","box":"a","what":"the console asks the server for the report, not the database (tests/platform/liveChallengeReport.test.mjs)"},
++{"key":"490724bebc174e55","at":"+233,3","box":"a","what":"the console asks the server for the report, not the database (tests/platform/liveChallengeReport.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/testCycleService.js.json b/docs/plans/switch-ledger/src/services/testCycleService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9c256d1014ff9c3f50b4a1ea9933efc5eefc614
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/testCycleService.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9e9c209e0e549c07","at":"+164,3","box":"a","what":"sends back the number the confirm gave, only when there is one (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"b48f02e05c3d55bf","at":"+168","box":"a","what":"sends back the number the confirm gave, only when there is one (tests/platform/secureResultsWiring.test.mjs)"}
++]
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 951b918ab2a1c17eb9e7e2f4e73698bf28964c94..f67e536fc48f72d1c0176edaf31240c1c0bf387f 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -2967,6 +2967,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
+   return { serverAt };
+ }));
+ 
++async function gameReportForTeacher(db, { roomId, teacherEmail }) {
++  const snapshot = await db.collection(LIVE_CHALLENGE_REPORTS).doc(roomId).get();
++  if (!snapshot.exists) return null;
++  const stored = snapshot.data() || {};
++  const millis = (value) => (typeof value?.toMillis === "function" ? value.toMillis() : value ?? null);
++  const report = { ...stored, finishedAt: millis(stored.finishedAt), createdAt: millis(stored.createdAt) };
++  if (authLib.isRootAdminEmail(teacherEmail)) return report;
++  const rules = await liveChallengeReportRules();
++  const taught = await studentsTaughtNow(db, teacherEmail, rules.reportStudentIds(report));
++  return { ...report, ...rules.reportRowsWithout(report, (studentId) => !taught.has(studentId)) };
++}
++
+ /*
+  * THE TEACHER'S ROSTER FOR A ROOM: player key -> student name.
+  *
+@@ -2982,12 +2994,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
+  * and a refresh lost the names for good. The durable match result (server-only,
+  * written in the finishing transaction) still knows who played under which
+  * key, so the roster is read from it then.
++ *
++ * With `report: true` it answers the finished game's report instead (null until
++ * it is written). One stored report names the whole class, so the rows of a
++ * student who has another teacher now are taken out here. The class's totals
++ * stay, and the stored report is not changed.
+  */
+ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallengeHostRoster", async (request) => {
+   const roomId = String(request.data?.roomId || "").trim();
+   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
+   const db = getFirestore();
+   const { teacherEmail } = await requireOwnedChallenge(db, request, roomId);
++  if (request.data?.report === true) return { roomId, report: await gameReportForTeacher(db, { roomId, teacherEmail }) };
+   let players = await loadPrivateChallengePlayers(db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId));
+   if (!players.length) {
+     const result = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId).get();
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index 385256b87054092d00792ffc3963c3dd369166a5..ea2bce669d2d37fafa478c31b4e82f9c5656f3fb 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -579,16 +579,31 @@ async function courseAnswersHeld(db, shared, assignmentId, stage, known = {}) {
+  * since the page loaded), nothing is released: the teacher refreshes and
+  * confirms the new list, rather than opening the answers to a student nobody
+  * was told about.
++ *
++ * A student with another teacher now is not named to this one, so the confirm
++ * gives their number (`stillTestingMoved`) and sends it back (`confirmedMoved`).
++ * They never stop a class's release, and never go unmentioned.
+  */
+ exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("releaseTestCycleAnswers", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+   const { assignmentId, assignment, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+   const stage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
+   const confirmed = new Set((Array.isArray(request.data?.confirmed) ? request.data.confirmed : []).slice(0, 5000).map(String));
+-  const { stillTestingKeys } = await courseAnswersRelease(db, shared, assignmentId, stage, { assignment });
+-  const unnamed = stillTestingKeys.filter((key) => !confirmed.has(key));
++  const { stillTesting, stillTestingKeys } = await courseAnswersRelease(db, shared, assignmentId, stage, { assignment });
++  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: stillTesting });
++  const moved = stillTesting.filter((studentId) => !theirs.has(studentId)).length;
++  const unnamed = stillTestingKeys.filter((key, index) => theirs.has(stillTesting[index]) && !confirmed.has(key));
++  // Those with another teacher now were confirmed as a number: more of them than that were not.
++  const movedConfirmed = Math.max(0, Math.floor(Number(request.data?.confirmedMoved)) || 0);
++  if (!unnamed.length && moved > movedConfirmed) {
++    throw new HttpsError(
++      "failed-precondition",
++      `${moved === 1 ? "1 student who has another teacher now is" : `${moved} students who have another teacher now are`} still testing. Refresh, check the list and release again.`,
++      { reason: "still_testing_changed", unnamed: moved - movedConfirmed },
++    );
++  }
+   if (unnamed.length) {
+     throw new HttpsError(
+       "failed-precondition",
+@@ -3532,7 +3547,7 @@ function testCycleRosterFieldMask(identity, assignmentId) {
+ }
+ 
+ /** Every active student this Test Cycle is for: its classes, and anyone added on their own. */
+-async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStudent, identity }) {
++async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStudent, identity, teacherEmail }) {
+   const fieldMask = testCycleRosterFieldMask(identity, assignmentId);
+   const gradeDataByStudent = new Map();
+   const classSizes = new Map();
+@@ -3549,7 +3564,8 @@ async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStud
+     classSizes.set(classId, size);
+   }
+   // Record holders outside the current classes (moved class, or added on
+-  // their own) keep their row: their evidence still exists.
++  // their own) are read too: the Test's counts are everyone's. `movedOn` are
++  // those who are not this teacher's now (testStudentsFor): they are never named.
+   const missing = [...recordsByStudent.keys()].filter((studentId) => studentId && !gradeDataByStudent.has(studentId));
+   for (let index = 0; index < missing.length; index += 100) {
+     // eslint-disable-next-line no-await-in-loop
+@@ -3559,7 +3575,8 @@ async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStud
+     );
+     snapshots.forEach((gradeSnapshot) => gradeDataByStudent.set(gradeSnapshot.id, gradeSnapshot.exists ? gradeSnapshot.data() || {} : {}));
+   }
+-  return { gradeDataByStudent, classSizes };
++  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: missing });
++  return { gradeDataByStudent, classSizes, movedOn: new Set(missing.filter((studentId) => !theirs.has(studentId))) };
+ }
+ 
+ /**
+@@ -3746,7 +3763,9 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+ 
+   // The audience: every active student in the assignment's classes, plus
+   // anyone added on their own (a record holder outside those classes).
+-  const { gradeDataByStudent, classSizes } = await loadTestCycleRoster(db, { assignment, assignmentId, recordsByStudent, identity });
++  const { gradeDataByStudent, classSizes, movedOn } = await loadTestCycleRoster(db, {
++    assignment, assignmentId, recordsByStudent, identity, teacherEmail: callerEmail(request),
++  });
+   // One bell-schedule read for the whole table, and each class's period once.
+   const now = Date.now();
+   const hasWindows = !policy.externalAssessment;
+@@ -3782,7 +3801,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+ 
+   const stages = shared.stages.TEST_CYCLE_STAGE;
+   const testQuestionCount = shared.blueprint.normalizeTestBlueprint(blueprint).totalQuestions;
+-  const rows = [];
++  const everyRow = [];
+   for (const [studentId, gradeData] of gradeDataByStudent.entries()) {
+     const record = shared.record.normalizeTestCycleRecord(recordsByStudent.get(studentId) || { assignmentId, studentId });
+     const grade = shared.record.recordGradeState(record, policy);
+@@ -3801,7 +3820,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+       : null;
+     const state = shared.stages.resolveTestCycleStage({ policy, record, reviewProgress, schedule });
+     const attention = testCycleRowAttention(record, lockedSessions);
+-    rows.push({
++    everyRow.push({
+       studentId,
+       studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)) || null,
+       classId: record.classId || gradeData?.classId || null,
+@@ -3876,6 +3895,10 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+     });
+   }
+ 
++  // A student who has another teacher now is that teacher's to see. Only the
++  // class's sittings and what a class-wide release reaches still count them.
++  const rows = everyRow.filter((row) => !movedOn.has(row.studentId));
++
+   const summary = Object.fromEntries(Object.values(TEACHER_ROW_BUCKET).map((bucket) => [bucket, 0]));
+   rows.forEach((row) => { summary[row.bucket] = (summary[row.bucket] || 0) + 1; });
+   const describedPolicy = shared.grade.describeTestCycleGradePolicy(policy);
+@@ -3912,7 +3935,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+     availability: shared.availability.resolveAssessmentAvailability({ assignment, now: Date.now() }),
+     // When the Test and the home window are open for each class, in exact
+     // school-zone times. Null for an external-original cycle.
+-    testSchedule: await teacherTestCycleSchedule(db, shared, { assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf(shared, rows) }),
++    testSchedule: await teacherTestCycleSchedule(db, shared, { assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf(shared, everyRow) }),
+     // Who this Test is for: its classes, anyone added on their own, and the
+     // record of every addition.
+     audience: {
+@@ -3925,8 +3948,8 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+     // is here to be finished, and a finished one keeps its per-student account.
+     operations: await recentTestCycleOperations(db, shared, { assignmentId, teacherEmail: callerEmail(request) }),
+     readyToRelease: {
+-      test: rows.filter((row) => row.test.state === "submitted").length,
+-      retest: rows.filter((row) => row.retest.state === "submitted").length,
++      test: everyRow.filter((row) => row.test.state === "submitted").length,
++      retest: everyRow.filter((row) => row.retest.state === "submitted").length,
+     },
+     // Whether the answers and worked solutions are open to students yet, and
+     // who can still sit each stage (courseAnswersRelease): the list a release
+@@ -3938,12 +3961,18 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+       const release = await courseAnswersRelease(db, shared, assignmentId, stage, {
+         assignment, records: snapshot.size < 400 ? recordsByStudent : null, rosterIds: [...gradeDataByStudent.keys()],
+       });
++      // Past the 400 records, a holder may be one the table has not read.
++      const unread = release.stillTesting.filter((studentId) => !gradeDataByStudent.has(studentId));
++      const unreadTheirs = await testStudentsFor(db, { teacherEmail: callerEmail(request), assignmentId, studentIds: unread });
++      const hasMovedOn = (studentId) => movedOn.has(studentId) || (!gradeDataByStudent.has(studentId) && !unreadTheirs.has(studentId));
+       return [stage, {
+         released: release.released,
+         explicit: release.explicit,
+         stillTesting: release.stillTesting.length,
+-        stillTestingIds: release.stillTesting,
+-        confirmKeys: release.stillTestingKeys,
++        stillTestingIds: release.stillTesting.filter((studentId) => !hasMovedOn(studentId)),
++        confirmKeys: release.stillTestingKeys.filter((_key, index) => !hasMovedOn(release.stillTesting[index])),
++        // Counted, never named: they have another teacher now.
++        stillTestingMoved: release.stillTesting.filter(hasMovedOn).length,
+         heldFor: release.heldFor.length,
+       }];
+     }))),
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 26e49ff962446aa160cca3446386cdf7a2194c50..6fb2529a09170b1a5b15501953d5559385b841c8 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -39,6 +39,7 @@ import {
+   TestCycleStudentWindowForm,
+   TestCycleWindowsPanel,
+ } from './TestCycleManagement.jsx';
++import { stillTestingList } from './stillTestingList.js';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName, studentIdOf } from '../../platform/studentName.js';
+ 
+ // The secure Test item analysis (the recommendations switch): its own chunk,
+@@ -655,8 +656,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+             {!external && ['test', 'retest'].map((stage) => {
+               const held = listing?.answersRelease?.[stage];
+               if (!held || held.released || !rows.some((row) => row[stage]?.state === 'released')) return null;
+-              const stillTestingIds = Array.isArray(held.stillTestingIds) ? held.stillTestingIds : [];
+-              const stillTesting = stillTestingIds.map((studentId) => (
++              const waitingFor = stillTestingList(held, (studentId) => (
+                 rosterStudentLabel(studentId, students, rows.find((row) => row.studentId === studentId)?.studentName)
+               ));
+               const stageNoun = stage === 'retest' ? 'retest' : noun;
+@@ -669,9 +669,9 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                   style={{ ...button(null, !busy), minHeight: 44 }}
+                   onClick={() => setPendingConfirm({
+                     title: `Release ${stageNoun} answers and worked solutions now?`,
+-                    body: `${stage === 'retest' ? 'Can still take the retest' : 'Still testing'} (${stillTesting.length}): ${stillTesting.join(', ')}. Every student whose result is released will see the correct answers and worked solutions now, before these students finish. If a student joins later, or you reset a student's attempt, they close again until that student finishes.`,
++                    body: `${stage === 'retest' ? 'Can still take the retest' : 'Still testing'} (${waitingFor.count}): ${waitingFor.words}. Every student whose result is released will see the correct answers and worked solutions now, before these students finish. If a student joins later, or you reset a student's attempt, they close again until that student finishes.`,
+                     confirmLabel: 'Release answers and worked solutions',
+-                    work: () => releaseTestCycleAnswers({ assignmentId, stage, confirmed: Array.isArray(held.confirmKeys) ? held.confirmKeys : [] }),
++                    work: () => releaseTestCycleAnswers({ assignmentId, stage, confirmed: Array.isArray(held.confirmKeys) ? held.confirmKeys : [], confirmedMoved: waitingFor.moved }),
+                     done: () => `Released the ${stageNoun} answers and worked solutions.`,
+                     context: { action: `Releasing ${stageNoun} answers`, callable: 'releaseTestCycleAnswers' },
+                   })}
+diff --git a/src/components/teacher/stillTestingList.js b/src/components/teacher/stillTestingList.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..61a5b0aae43bf6be31e87caac65f52b50b831862
+--- /dev/null
++++ b/src/components/teacher/stillTestingList.js
+@@ -0,0 +1,12 @@
++/**
++ * Who a Test's answers still wait for, as the release confirm says it: each
++ * student by name, then those with another teacher now as a number, since they
++ * are not this teacher's to name. `held` is the server's answersRelease entry.
++ */
++export const stillTestingList = (held, labelOf) => {
++  const ids = Array.isArray(held?.stillTestingIds) ? held.stillTestingIds : [];
++  const moved = Number(held?.stillTestingMoved) || 0;
++  const words = ids.map(labelOf);
++  if (moved) words.push(moved === 1 ? '1 student who has another teacher now' : `${moved} students who have another teacher now`);
++  return { count: ids.length + moved, words: words.join(', '), moved };
++};
+diff --git a/src/platform/liveChallenge/challengeReportWatch.js b/src/platform/liveChallenge/challengeReportWatch.js
+index f20ac7b16cc65057aac860dd96275eb7080930ce..e00402d6b1ccd9cbafb267f86cd7701be42a9c3a 100644
+--- a/src/platform/liveChallenge/challengeReportWatch.js
++++ b/src/platform/liveChallenge/challengeReportWatch.js
+@@ -12,10 +12,9 @@
+  * Leaving the room first (New Challenge, Play Again, closing the console)
+  * closes the watch through the function this returns.
+  *
+- * `listen(next, fail)` is the database's own subscription to the report's
+- * document (Firestore's onSnapshot in the app, liveChallengeService.js): it
+- * calls `next` with the report, or null while none is written, and returns
+- * its unsubscribe function.
++ * `listen(next, fail)` follows the report (askUntilWritten in the app,
++ * liveChallengeService.js): it calls `next` with the report, or null while none
++ * is written, and returns the function that stops it.
+  */
+ export const watchReportUntilWritten = ({ listen, onValue, onError }) => {
+   let open = true;
+@@ -38,3 +37,62 @@ export const watchReportUntilWritten = ({ listen, onValue, onError }) => {
+   else listening?.();
+   return close;
+ };
++
++// The report is normally written within a second or two. One the first run
++// failed to write comes from the sweep's retry, minutes later.
++const WAITS_MS = [1000, 1000, 2000, 3000, 5000, 10000, 20000];
++const LAST_WAIT_MS = 30000;
++const GIVE_UP_AFTER_MS = 15 * 60 * 1000;
++const REFUSED = /(^|\/)(permission-denied|unauthenticated|not-found|invalid-argument)$/;
++
++/**
++ * Ask the server for the report until it is written: soon at first, then less
++ * often, for a quarter of an hour. One question at a time. A refusal is told and
++ * ends it; any other failure (a dropped connection) is told once and asked again.
++ * Returns the function that stops it.
++ */
++export const askUntilWritten = ({ ask, next, fail, wait = setTimeout, cancel = clearTimeout }) => {
++  let stopped = false;
++  let timer = null;
++  let waited = 0;
++  let turn = 0;
++  let toldOfFailure = false;
++  const again = () => {
++    const pause = WAITS_MS[turn] ?? LAST_WAIT_MS;
++    turn += 1;
++    if (stopped || waited + pause > GIVE_UP_AFTER_MS) return;
++    waited += pause;
++    timer = wait(step, pause);
++  };
++  async function step() {
++    try {
++      const report = await ask();
++      if (stopped) return;
++      next(report);
++      if (report) return;
++    } catch (error) {
++      if (stopped) return;
++      const refused = REFUSED.test(String(error?.code || ''));
++      if (refused || !toldOfFailure) fail?.(error);
++      toldOfFailure = true;
++      if (refused) return;
++    }
++    again();
++  }
++  step();
++  return () => {
++    stopped = true;
++    if (timer !== null) cancel(timer);
++  };
++};
++
++/** A room's report, asked of the server (getLiveChallengeHostRoster) until it is written. Returns the function that stops it. */
++export const watchGameReport = (roomId, onValue, onError, askServer) => watchReportUntilWritten({
++  onValue,
++  onError,
++  listen: (next, fail) => askUntilWritten({
++    ask: async () => (await askServer({ roomId, report: true })).report || null,
++    next,
++    fail,
++  }),
++});
+diff --git a/src/platform/liveChallenge/liveChallengeService.js b/src/platform/liveChallenge/liveChallengeService.js
+index 8413552b24dba13b988c9fd9be825b16efcceacf..9d8c43592d82a9b268f7885fc87d8f6074f2d41f 100644
+--- a/src/platform/liveChallenge/liveChallengeService.js
++++ b/src/platform/liveChallenge/liveChallengeService.js
+@@ -230,11 +230,12 @@ export const watchLiveChallengeDiagnostics = (roomId, onValue, onError = console
+  * is written a moment after it, so a single read when the room finished found
+  * nothing until a refresh (challengeReportWatch.js). The listener closes at
+  * the written report (it is written once), and the returned function closes
+- * it if the room is left first. A report not written yet reads as nothing to
+- * a teacher (firestore.rules). The module loads with the first watch, off the
++ * it if the room is left first. The server is asked for it, not the database:
++ * one report names the whole class, and the server leaves out a student who
++ * has another teacher now. The module loads with the first watch, off the
+  * student first load (see readClassGameMemory).
+  */
+-export const watchChallengeReport = (roomId, onValue, onError = console.warn) => {
++export const watchChallengeReport = (roomId, onValue, onError = console.warn, askServer = getLiveChallengeHostRoster) => {
+   const id = String(roomId || '').trim();
+   if (!id) {
+     onValue?.(null);
+@@ -242,20 +243,8 @@ export const watchChallengeReport = (roomId, onValue, onError = console.warn) =>
+   }
+   let stop = null;
+   let cancelled = false;
+-  import('./challengeReportWatch.js').then(({ watchReportUntilWritten }) => {
+-    if (cancelled) return;
+-    stop = watchReportUntilWritten({
+-      onValue,
+-      onError,
+-      // watchReportUntilWritten returns this unsubscribe; the cleanup below calls it.
+-      listen: (next, fail) => {
+-        return onSnapshot(
+-          doc(db, 'liveChallengeReports', id),
+-          (snapshot) => next(snapshot.exists() ? snapshot.data() : null),
+-          fail,
+-        );
+-      },
+-    });
++  import('./challengeReportWatch.js').then(({ watchGameReport }) => {
++    if (!cancelled) stop = watchGameReport(id, onValue, onError, askServer);
+   }).catch(onError);
+   return () => {
+     cancelled = true;
+diff --git a/src/services/testCycleService.js b/src/services/testCycleService.js
+index ca112539bdfefa2dd415a5f0b4f20f9ae73a3ddb..f5f358c372d9895e076c5c226222fa205b69d34b 100644
+--- a/src/services/testCycleService.js
++++ b/src/services/testCycleService.js
+@@ -161,9 +161,11 @@ export const releaseTestCycleResults = async ({ assignmentId, stage = 'test', st
+ // `confirmed`: the coverage keys (student and attempts) of the students the
+ // confirm named as still testing. The release covers exactly them, and is
+ // refused if anyone else is still testing, or an attempt changed since.
+-export const releaseTestCycleAnswers = async ({ assignmentId, stage = 'test', confirmed = [] }) => {
++// `confirmedMoved`: how many the confirm counted without naming, as they have
++// another teacher now; sent only when there are any.
++export const releaseTestCycleAnswers = async ({ assignmentId, stage = 'test', confirmed = [], confirmedMoved = 0 }) => {
+   if (isSandbox()) return sandboxRefusal('Releasing answers')();
+-  return call('releaseTestCycleAnswers', { assignmentId, stage, confirmed });
++  return call('releaseTestCycleAnswers', { assignmentId, stage, confirmed, ...(confirmedMoved ? { confirmedMoved } : {}) });
+ };
+ 
+ export const updateTestCyclePolicy = async ({ assignmentId, policy }) => {
+diff --git a/tests/browser/emulator/liveChallengeBridgeService.js b/tests/browser/emulator/liveChallengeBridgeService.js
+index f859fde0cedb8101b5b975959a521a7773517f96..75b14e9fd0b0e2531ebd6e66258deeb8cc031ecc 100644
+--- a/tests/browser/emulator/liveChallengeBridgeService.js
++++ b/tests/browser/emulator/liveChallengeBridgeService.js
+@@ -87,7 +87,10 @@ export const watchLiveChallengeStandings = counted('standings', loggedStandings)
+ export const watchLiveChallengePlayer = counted('self', loggedSelf);
+ export const watchLiveChallengeDiagnostics = counted('diagnostics', service.watchLiveChallengeDiagnostics);
+ export const watchClassGameMemory = counted('classMemory', service.watchClassGameMemory);
+-export const watchChallengeReport = counted('report', service.watchChallengeReport);
++// The real watch, asking the real handler through the bridge.
++export const watchChallengeReport = counted('report', (roomId, onValue, onError) => (
++  service.watchChallengeReport(roomId, onValue, onError, call('getLiveChallengeHostRoster'))
++));
+ export const watchTeacherActiveChallenge = counted('teacherActive', service.watchTeacherActiveChallenge);
+ export const watchLiveChallengeRound = counted('round', service.watchLiveChallengeRound);
+ // The student's own place (playerSummaries/{studentId}): changes only at a
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index de659cff2aac097277a528428087849ac94a18f5..1ba4d0504aa9d10485c1c5ccae4324dbc6c6ba75 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -359,6 +359,11 @@ const handlers = {
+   // only a teacher the harness is told has connected Google Classroom has one
+   // (fakeAdminScreens.js, GOOGLE CLASSROOM, CONNECTED).
+   listClassroomCourseMappings: () => ({ mappings: classroomCourseMappings() }),
++  // A finished game's report, as the server hands it over. The console's names are still not simulated.
++  getLiveChallengeHostRoster: ({ roomId, report } = {}) => {
++    if (report !== true) throw unimplementedCallableError('getLiveChallengeHostRoster');
++    return { roomId, report: harnessStore.get(`liveChallengeReports/${roomId}`) || null };
++  },
+   advanceSectionRecovery: ({ assignmentId, section, action = 'status', payload = {} } = {}) => {
+     const studentId = requireStudent();
+     const context = harnessRecoveryContext({ studentId, assignmentId, section, action });
+diff --git a/tests/integration/secureExamNavigation.test.mjs b/tests/integration/secureExamNavigation.test.mjs
+index 484541d007a1bdc0c0f3a50bbbe55bd107b31755..e3320712db33251d7496e97f07c826195ffebdeb 100644
+--- a/tests/integration/secureExamNavigation.test.mjs
++++ b/tests/integration/secureExamNavigation.test.mjs
+@@ -914,7 +914,7 @@ test('a draft sent after time is up is refused, and the test is graded on the la
+   assert.equal(stored.responses[questionInstanceId].grading.isCorrect, true, 'the draft saved in time is the one graded');
+ });
+ 
+-test('a record holder past the 400 the teacher\'s table reads is still on the list a release confirms', async () => {
++test('a record holder past the 400 the teacher\'s table reads is still counted in what a release confirms, unnamed once they have moved', async () => {
+   // Assigned to the roster P1 class; 400 records of students who finished,
+   // and one more, out of the roster (they moved class), still testing.
+   await db.collection('assignments').doc(CAP_ASSIGNMENT_ID).set({ ...navAssignment({ classIds: [ROSTER_P1] }), id: CAP_ASSIGNMENT_ID });
+@@ -928,9 +928,10 @@ test('a record holder past the 400 the teacher\'s table reads is still on the li
+   await batch.commit();
+   const listing = await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }));
+   assert.equal(listing.rows.some((row) => row.studentId === CAP_HOLDER), false, 'the table itself stops at 400 records');
+-  assert.ok(listing.answersRelease.test.stillTestingIds.includes(CAP_HOLDER), 'but the student still testing is on the list');
++  assert.equal(listing.answersRelease.test.stillTestingMoved, 1, 'but the student still testing is counted');
++  assert.doesNotMatch(JSON.stringify(listing), new RegExp(CAP_HOLDER), 'and, with another teacher now, not named');
+   // So the release the teacher confirms goes through, rather than refusing forever.
+-  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys }));
++  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys, confirmedMoved: 1 }));
+   assert.equal((await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }))).answersRelease.test.released, true);
+ });
+ 
+diff --git a/tests/integration/studentMovedTest.test.mjs b/tests/integration/studentMovedTest.test.mjs
+index 4ad9474288a5e368b16a613b276ac1583bb2def0..a793811176dadcd6f1e47790d505ee114e56020a 100644
+--- a/tests/integration/studentMovedTest.test.mjs
++++ b/tests/integration/studentMovedTest.test.mjs
+@@ -169,6 +169,40 @@ test('an unreleased Test of a student who moved is listed for their teacher now
+   }
+ });
+ 
++test('the Test\'s table shows the students the teacher has now, and still counts everyone a release reaches', async () => {
++  const table = await fns.listTeacherTestCycleRecords.run(asA());
++  assert.deepEqual(table.rows.map((row) => row.studentId), [STAYS]);
++  assert.equal(table.audience.studentCount, 1);
++  assert.equal(table.readyToRelease.test, 2, 'releasing to the class reaches both');
++  assert.doesNotMatch(JSON.stringify(table), new RegExp(MOVED));
++  assert.deepEqual((await fns.listTeacherTestCycleRecords.run(asAdmin())).rows.map((row) => row.studentId).sort(), [MOVED, STAYS].sort());
++  // Added by the administrator from another teacher's class: on this Test by a decision made now.
++  await db.doc(recordPath(MOVED)).update({ openedInClassId: CLASS_B, classId: CLASS_B, audience: { individual: true, withClassId: CLASS_A, addedBy: ROOT_ADMIN_EMAIL } });
++  assert.deepEqual((await fns.listTeacherTestCycleRecords.run(asA())).rows.map((row) => row.studentId).sort(), [MOVED, STAYS].sort());
++});
++
++test('a student who moved and is still testing is a number to the class\'s teacher, who can still release the answers', async () => {
++  const testing = { examSessionId: sessionId(MOVED), state: 'inProgress', attempt: 1, answeredQuestions: 0, totalQuestions: 1 };
++  await db.doc(recordPath(MOVED)).update({ test: testing });
++  await db.doc(recordPath(STAYS)).update({ test: { ...testing, examSessionId: sessionId(STAYS) } });
++  const held = async (request) => (await fns.listTeacherTestCycleRecords.run(request)).answersRelease.test;
++  const mine = await held(asA());
++  assert.deepEqual([mine.stillTestingIds, mine.stillTestingMoved, mine.stillTesting, mine.confirmKeys.length], [[STAYS], 1, 2, 1]);
++  assert.doesNotMatch(JSON.stringify(mine), new RegExp(MOVED));
++  const all = await held(asAdmin());
++  assert.deepEqual([all.stillTestingIds.length, all.stillTestingMoved, all.confirmKeys.length], [2, 0, 2]);
++
++  const release = (data) => fns.releaseTestCycleAnswers.run(asA({ stage: 'test', confirmed: mine.confirmKeys, ...data }));
++  const untold = await refusal(release({}));
++  assert.equal(untold?.code, 'failed-precondition');
++  assert.match(untold.message, /^1 student who has another teacher now is still testing\./);
++  const unnamed = await refusal(release({ confirmed: [], confirmedMoved: 5 }));
++  assert.match(unnamed?.message || '', /1 student who is still testing was not on the list/, 'a number never stands in for a student who is theirs');
++  assert.equal((await release({ confirmedMoved: 1 })).covered, 2);
++  assert.equal((await held(asA())).released, true);
++  await db.doc(`testCycleAnswerReleases/${TEST}`).delete();
++});
++
+ test('a class-wide action leaves a student who moved as they are, and its account does not name them', async () => {
+   await db.doc(recordPath(MOVED)).update({ audience: { individual: true, withClassId: CLASS_A, addedBy: TEACHER_EMAIL } });
+   const everyone = await fns.runTestCycleBulkAction.run(asA({ action: 'waiveReview', operationId: 'movedtest-everyone', scope: { kind: 'all' } }));
+@@ -219,3 +253,29 @@ test('a Live Challenge\'s host is given real names only of students they teach n
+   assert.deepEqual(a[`key-${MOVED}`], ['', 'Hawk 2']);
+   assert.match((await names(asAdmin({ roomId: ROOM })))[`key-${MOVED}`][0], /Made/);
+ });
++
++test('a finished Live Challenge\'s report leaves out a student who moved; the class totals and the stored report stay', async () => {
++  await db.doc(`liveChallengeRooms/${ROOM}`).set({ teacherEmail: TEACHER_EMAIL, classId: CLASS_A, status: 'finished' });
++  const where = db.doc(`liveChallengeReports/${ROOM}`);
++  const ask = async (request) => (await fns.getLiveChallengeHostRoster.run(request)).report;
++  const asking = (as) => as({ roomId: ROOM, report: true });
++  try {
++    assert.equal(await ask(asking(asA)), null, 'not written yet');
++    const row = (studentId) => ({ studentId, alias: `Game name of ${studentId}`, joined: true, score: 1 });
++    const stored = {
++      roomId: ROOM, teacherEmail: TEACHER_EMAIL, classId: CLASS_A, status: 'finished', finishedAt: new Date(1000), createdAt: new Date(1000),
++      studentIds: [STAYS, MOVED], playedCount: 2, eligibleCount: 2, classAccuracyPercent: 50,
++      players: [row(STAYS), row(MOVED)], neverJoined: [row(MOVED)], lineGraph: { accuracyPercent: 50, players: [row(MOVED), row(STAYS)] },
++    };
++    await where.set(stored);
++    const mine = await ask(asking(asA));
++    assert.doesNotMatch(JSON.stringify(mine), new RegExp(MOVED));
++    assert.deepEqual([mine.players, mine.neverJoined, mine.lineGraph.players].map((rows) => rows.map((entry) => entry.studentId)), [[STAYS], [], [STAYS]]);
++    assert.deepEqual([mine.playedCount, mine.classAccuracyPercent, mine.finishedAt], [2, 50, 1000]);
++    assert.equal((await ask(asking(asAdmin))).players.length, 2);
++    assert.equal((await where.get()).data().players.length, 2);
++    assert.equal((await refusal(fns.getLiveChallengeHostRoster.run(asking(asB))))?.code, 'permission-denied');
++  } finally {
++    await where.delete();
++  }
++});
+diff --git a/tests/platform/listenerLifecycleGuard.test.mjs b/tests/platform/listenerLifecycleGuard.test.mjs
+index d51675e31f06ab9cb9391283accaa98ea7aa1949..2c9a89af4e0a1f1041e19e6db152c33d64209be7 100644
+--- a/tests/platform/listenerLifecycleGuard.test.mjs
++++ b/tests/platform/listenerLifecycleGuard.test.mjs
+@@ -38,7 +38,6 @@ walk('src');
+ // (…) => onSnapshot(…) })`). The owner keeps what the callback returns and
+ // releases it; the last test below checks each one does.
+ const DOCUMENTED_OWNERS = Object.freeze({
+-  'watchReportUntilWritten.listen': 'closes the report listener at the first report, or when the room is left (src/platform/liveChallenge/challengeReportWatch.js)',
+   'watchClassMemory.listen': 'returns the class memory listener to watchClassGameMemory, whose cleanup calls it (functions/shared/liveChallengeClassMemory.mjs)',
+ });
+ 
+@@ -177,8 +176,8 @@ test('a listener returned from a callback is owned only by a documented owner',
+       return () => { stop?.(); };
+     };
+   `;
+-  const documented = verdictOf(service('watchReportUntilWritten'), 'onSnapshot');
+-  assert.equal(documented.documentedOwner, 'watchReportUntilWritten.listen');
++  const documented = verdictOf(service('watchClassMemory'), 'onSnapshot');
++  assert.equal(documented.documentedOwner, 'watchClassMemory.listen');
+   assert.match(verdictOf(service('watchSomethingElse'), 'onSnapshot').why, /returned from listen\(\), where nothing releases it/);
+ });
+ 
+@@ -197,7 +196,7 @@ test('each documented owner releases the listener its callback returns', () => {
+   assert.equal(open.size, 1, 'the class memory watch opens its listener');
+   stopMemory();
+   assert.equal(open.size, 0, 'and hands back the function that closes it');
+-  assert.deepEqual(Object.keys(DOCUMENTED_OWNERS).sort(), ['watchClassMemory.listen', 'watchReportUntilWritten.listen'], 'a new documented owner gets its check here');
++  assert.deepEqual(Object.keys(DOCUMENTED_OWNERS).sort(), ['watchClassMemory.listen'], 'a new documented owner gets its check here');
+ });
+ 
+ test('a page-lifetime listener passes only where it is listed; any other unowned listener is still flagged', () => {
+diff --git a/tests/platform/liveChallengeReport.test.mjs b/tests/platform/liveChallengeReport.test.mjs
+index 5ae65e8607d441f6851fd4242a4fa1e25be7d67c..389025e62ef4c3aaed18402a336b3781841114eb 100644
+--- a/tests/platform/liveChallengeReport.test.mjs
++++ b/tests/platform/liveChallengeReport.test.mjs
+@@ -8,7 +8,7 @@ import {
+   summarizeRounds,
+   summarizeStandards,
+ } from '../../functions/shared/liveChallengeReport.mjs';
+-import { watchReportUntilWritten } from '../../src/platform/liveChallenge/challengeReportWatch.js';
++import { askUntilWritten, watchGameReport, watchReportUntilWritten } from '../../src/platform/liveChallenge/challengeReportWatch.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import { functionsBackendSource, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
+ 
+@@ -296,10 +296,68 @@ test('the console follows a finished room\'s report from its own effect, and no
+   assert.match(effect, /setReport\(null\);\s*if \(room\?\.status !== 'finished' \|\| !finishedRoomId\) return undefined;\s*return watchChallengeReport\(\s*finishedRoomId,\s*setReport,/, 'followed from the moment the room finishes, closed by the effect when the room is left');
+   assert.doesNotMatch(teacher, /readChallengeReport/);
+   const service = executableSource(readFileSync('src/platform/liveChallenge/liveChallengeService.js', 'utf8'));
+-  const watch = region(service, 'export const watchChallengeReport = (roomId, onValue, onError = console.warn) => {', '\n};', 'the service watch');
++  const watch = region(service, 'export const watchChallengeReport = (roomId, onValue, onError = console.warn, askServer = getLiveChallengeHostRoster) => {', '\n};', 'the service watch');
+   assert.match(watch, /import\('\.\/challengeReportWatch\.js'\)/, 'loaded with the first watch, off the student first load');
+-  assert.match(watch, /stop = watchReportUntilWritten\(\{/);
+-  assert.match(watch, /return onSnapshot\(\s*doc\(db, 'liveChallengeReports', id\),\s*\(snapshot\) => next\(snapshot\.exists\(\) \? snapshot\.data\(\) : null\),\s*fail,\s*\);/, 'the report\'s own document, nothing while it is not written');
++  assert.match(watch, /if \(!cancelled\) stop = watchGameReport\(id, onValue, onError, askServer\);/);
++  assert.doesNotMatch(service, /'liveChallengeReports'/, 'no browser reads the stored report itself');
+   assert.match(watch, /return \(\) => \{\s*cancelled = true;\s*stop\?\.\(\);\s*\};/, 'closed whether the room is left before or after the module loads');
+   assert.doesNotMatch(service, /readChallengeReport/);
+ });
++
++test('the server is asked until the report is written, less and less often, and not after the room is left', async () => {
++  // A clock the test turns: each wait is kept, and run when the test says so.
++  const clock = () => {
++    const waits = [];
++    return {
++      waits, wait: (run, ms) => { const entry = { run, ms }; waits.push(entry); return entry; },
++      cancel: (entry) => { entry.cancelled = true; },
++      turn: async () => { const entry = waits.at(-1); if (!entry.cancelled) await entry.run(); },
++    };
++  };
++  const report = buildChallengeReport(base);
++  const answers = [null, new Error('offline'), new Error('offline'), report];
++  let time = clock();
++  const shown = [];
++  const errors = [];
++  let asked = 0;
++  const ask = async () => { const answer = answers[asked]; asked += 1; if (answer instanceof Error) throw answer; return answer; };
++  askUntilWritten({ ask, next: (value) => shown.push(value), fail: (error) => errors.push(error.message), ...time });
++  await Promise.resolve(); await Promise.resolve();
++  await time.turn(); await time.turn(); await time.turn();
++  assert.deepEqual(shown, [null, report]);
++  assert.deepEqual(errors, ['offline'], 'a dropped connection is said once, and asked again');
++  assert.deepEqual([asked, time.waits.length], [4, 3], 'and nothing is asked once it is written');
++
++  time = clock();
++  let left = 0;
++  const leave = askUntilWritten({ ask: async () => { left += 1; return null; }, next() {}, ...time });
++  await Promise.resolve(); await Promise.resolve();
++  leave();
++  await time.turn();
++  assert.equal(left, 1, 'leaving the room stops it');
++
++  time = clock();
++  const refused = [];
++  askUntilWritten({ ask: async () => { throw Object.assign(new Error('no'), { code: 'functions/permission-denied' }); }, next() {}, fail: (error) => refused.push(error.message), ...time });
++  await Promise.resolve(); await Promise.resolve();
++  assert.deepEqual([refused, time.waits.length], [['no'], 0], 'a refusal is final');
++
++  time = clock();
++  let count = 0;
++  askUntilWritten({ ask: async () => { count += 1; return null; }, next() {}, ...time });
++  await Promise.resolve(); await Promise.resolve();
++  for (let turn = 0; turn < 100; turn += 1) { const before = time.waits.length; await time.turn(); if (time.waits.length === before) break; }
++  assert.ok(count > 10 && count < 50, `it ends by itself (asked ${count} times)`);
++  assert.ok(time.waits.reduce((sum, entry) => sum + entry.ms, 0) <= 15 * 60 * 1000);
++});
++
++test('a room\'s report is asked of the server by its room, and shown once', async () => {
++  const report = buildChallengeReport(base);
++  const asked = [];
++  const shown = [];
++  const stop = watchGameReport('room-1', (value) => shown.push(value), assert.fail, async (payload) => { asked.push(payload); return { roomId: 'room-1', report }; });
++  await new Promise((resolve) => { setImmediate(resolve); });
++  stop();
++  assert.deepEqual(asked, [{ roomId: 'room-1', report: true }]);
++  assert.deepEqual(shown, [report]);
++});
+diff --git a/tests/platform/secureResultsWiring.test.mjs b/tests/platform/secureResultsWiring.test.mjs
+index df9c223079f6ca76640c0c472a323f37bff6834c..591dfdfc1c4d70e73c43d1b3a3afa9e6285249fd 100644
+--- a/tests/platform/secureResultsWiring.test.mjs
++++ b/tests/platform/secureResultsWiring.test.mjs
+@@ -11,6 +11,7 @@ import {
+ } from '../../src/platform/student/testCycleDiscovery.js';
+ import { TEST_CYCLE_STAGE as S } from '../../src/platform/assessment/testCycle.js';
+ import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
++import { stillTestingList } from '../../src/components/teacher/stillTestingList.js';
+ 
+ /*
+  * RESULTS THAT TEACH, ON THE SCREENS THAT SHOW THEM.
+@@ -426,18 +427,22 @@ test('a held review says when the answers will come, and the teacher can release
+   const button = region(controls, "{!external && ['test', 'retest'].map((stage) => {", '})}', 'answers button');
+   assert.match(button, /if \(!held \|\| held\.released \|\| !rows\.some\(\(row\) => row\[stage\]\?\.state === 'released'\)\) return null;/);
+   // The names are the server's roster-based list, and exactly those ids go back with the release.
+-  assert.match(button, /const stillTestingIds = Array\.isArray\(held\.stillTestingIds\) \? held\.stillTestingIds : \[\];/);
+-  assert.match(button, /const stillTesting = stillTestingIds\.map\(\(studentId\) => \(/);
++  assert.match(button, /const waitingFor = stillTestingList\(held, \(studentId\) => \(/);
++  const labelOf = (id) => `Student ${id}`;
++  assert.deepEqual(stillTestingList({ stillTestingIds: ['a', 'b'] }, labelOf), { count: 2, words: 'Student a, Student b', moved: 0 });
++  assert.deepEqual(stillTestingList({ stillTestingIds: ['a'], stillTestingMoved: 1 }, labelOf), { count: 2, words: 'Student a, 1 student who has another teacher now', moved: 1 });
++  assert.deepEqual(stillTestingList({ stillTestingIds: [], stillTestingMoved: 3 }, labelOf), { count: 3, words: '3 students who have another teacher now', moved: 3 });
++  assert.deepEqual(stillTestingList(null, labelOf), { count: 0, words: '', moved: 0 });
+   assert.doesNotMatch(button, /\['assigned', 'inProgress'\]/, 'not only the students whose sessions are open');
+-  assert.match(button, /\(\$\{stillTesting\.length\}\): \$\{stillTesting\.join\(', '\)\}\./);
+-  assert.match(button, /work: \(\) => releaseTestCycleAnswers\(\{ assignmentId, stage, confirmed: Array\.isArray\(held\.confirmKeys\) \? held\.confirmKeys : \[\] \}\)/);
++  assert.match(button, /\(\$\{waitingFor\.count\}\): \$\{waitingFor\.words\}\./);
++  assert.match(button, /work: \(\) => releaseTestCycleAnswers\(\{ assignmentId, stage, confirmed: Array\.isArray\(held\.confirmKeys\) \? held\.confirmKeys : \[\], confirmedMoved: waitingFor\.moved \}\)/);
+   // The release dialogs say exactly what a score release shows, and when the answers follow.
+   assert.match(controls, /their own answer and whether it was right\. The correct answers and worked solutions stay closed until every student this \$\{noun\} is assigned to, in every class, has submitted it/);
+   assert.match(controls, /The correct answers and worked solutions stay closed while any student can still take this retest, counting students in Corrections or yet to take the \$\{noun\}/);
+   assert.doesNotMatch(executableSource(controls), /open once every student has finished the Test|open once every student retesting has finished/);
+   assert.doesNotMatch(executableSource(controls), /Students will see their score and question review\./);
+   const service = componentSource('src/services/testCycleService.js');
+-  assert.match(region(service, 'export const releaseTestCycleAnswers = async (', '\n};', 'service'), /return call\('releaseTestCycleAnswers', \{ assignmentId, stage, confirmed \}\);/);
++  assert.match(region(service, 'export const releaseTestCycleAnswers = async (', '\n};', 'service'), /return call\('releaseTestCycleAnswers', \{ assignmentId, stage, confirmed, \.\.\.\(confirmedMoved \? \{ confirmedMoved \} : \{\}\) \}\);/);
+ });
+ 
+ test('every open review asks the server again, and a refusal closes it (coordinator re-check, PR #461)', () => {
+diff --git a/tests/platform/testCycleSecureWorkflowWiring.test.mjs b/tests/platform/testCycleSecureWorkflowWiring.test.mjs
+index d1cdea61a770d8c68a1b7dfeae0a5f0e7f4cf975..a4cb22a7adbfa9a62e699df2675e4faa109471cf 100644
+--- a/tests/platform/testCycleSecureWorkflowWiring.test.mjs
++++ b/tests/platform/testCycleSecureWorkflowWiring.test.mjs
+@@ -131,7 +131,7 @@ test('the panel loader has the memory a class needs and reads only the fields it
+   assert.match(mask, /new FieldPath\("gradesByAssignment", assignmentId\)/, 'this assignment\'s tracker, not every assignment\'s');
+   // The handler uses that loader, and nothing in it reads the roster unmasked.
+   const list = topLevelDeclaration(functionsIndex, 'exports.listTeacherTestCycleRecords');
+-  assert.match(list, /await loadTestCycleRoster\(db, \{ assignment, assignmentId, recordsByStudent, identity \}\)/);
++  assert.match(list, /await loadTestCycleRoster\(db, \{\s*assignment, assignmentId, recordsByStudent, identity, teacherEmail: callerEmail\(request\),\s*\}\)/);
+   assert.doesNotMatch(executableSource(list), /collection\("grades"\)\.where\(/);
+   // The delete check reads only this assignment's evidence entries.
+   const evidence = region(functionsIndex, 'async function assignmentEvidenceSummary(', 'exports.getAssignmentEvidenceSummary', 'evidence');
+@@ -459,7 +459,7 @@ test('the windows panel is told each class\'s sittings, so a stranded class is f
+   const schedule = region(server, 'async function teacherTestCycleSchedule(', 'const lateDue = shared.schedule.defaultFollowUpClose(assignment, timeZone);', 'teacherTestCycleSchedule');
+   assert.match(schedule, /needsNewDay: shared\.schedule\.classNeedsNewTestDay\(test, classSittings\.get\(classId\)\),/);
+   assert.match(schedule, /describeTestWindow\(test, \{ timeZone, audience: "teacher", classSittings: classSittings\.get\(classId\) \|\| null, sitting \}\)/);
+-  assert.match(server, /testSchedule: await teacherTestCycleSchedule\(db, shared, \{ assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf\(shared, rows\) \}\),/);
++  assert.match(server, /testSchedule: await teacherTestCycleSchedule\(db, shared, \{ assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf\(shared, everyRow\) \}\),/);
+   const counts = region(server, 'function classSittingsOf(shared, rows) {', '\n}\n', 'classSittingsOf');
+   assert.match(counts, /const classId = row\.sitsWithClassId \|\| row\.classId;/);
+   assert.match(counts, /if \(!notStarted\.includes\(row\.test\?\.state \|\| shared\.record\.SESSION_STATE\.NONE\)\) entry\.started \+= 1;/);

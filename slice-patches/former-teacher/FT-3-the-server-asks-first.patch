@@ -2,21 +2,30 @@ diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-
 index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..02bd67d19bb6b318d1c40c84028ca0b5db931663 100644
 --- a/docs/plans/2026-12-11-touched-before-refusing.md
 +++ b/docs/plans/2026-12-11-touched-before-refusing.md
-@@ -207,3 +207,3 @@ None.
+@@ -205,7 +205,7 @@ None.
+ | releaseTestCycleResults | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+ | reportLiveChallengeProgress | district B's student | 4/0/0 | get liveChallengeInvites/{caller}, get liveChallengePrivate/{id}, get liveChallengePrivate/{id}/players/{caller}, get liveChallengeRooms/{id} |
  | resetStudentPasscode | district B's teacher | 2/0/0 | get classes/{id}, get grades/{id} |
 -| resolveClassRewardRequest | district B's teacher | 3/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
 +| resolveClassRewardRequest | district B's teacher | 5/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
  | resolveDisciplineFormState | district B's teacher | 2/0/0 | get classes/{id}, get disciplineIncidents/{id} |
-@@ -461,3 +461,3 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | resolveFamilyMessage | district B's teacher | 1/0/0 | get familyMessages/{id} |
+ | resolveFamilyMessage | the administrator (district B) | 1/0/0 | get familyMessages/{id} |
+@@ -459,7 +459,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | getLatePassClassSummary | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | getStudentRewards | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
  | redeemPracticePass | student | 0/0/0* | 0/0/0* | 11/0/0 | 0/0/0* | 0/0/0* |  |
 -| resolveClassRewardRequest | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
 +| resolveClassRewardRequest | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
  | reverseClassPointAward | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | revokeRewardGrant | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | saveClassRewardCatalog | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 index fd325c238d5522fd447045057b81d0f2d2c1fcdf..b53ee01510cadec118d8955fdacddcfb3315c4e8 100644
 --- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
-@@ -2,4 +2,9 @@
+@@ -1,6 +1,11 @@
+ [
  {"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
 +{"key":"430a17082b7c2a10","at":"+811,9","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"4cdc702c2aa52d6a","at":"+3559,10","box":"a","what":"a grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
@@ -26,6 +35,7 @@ index fd325c238d5522fd447045057b81d0f2d2c1fcdf..b53ee01510cadec118d8955fdacddcfb
 +{"key":"aba03c292087989c","at":"+821,2","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"d10f9fd522028876","at":"+645,0","box":"a","what":"the mapping's document id moved to lib/classroomGradeAudience.js, unchanged"},
  {"key":"fcd50f2fa9e574df","at":"+3049","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..38bddc677b7addb6c81eda51c8f143f6448a8c28
@@ -52,12 +62,14 @@ index 0000000000000000000000000000000000000000..8b67efff7109431063f0527a80149c4e
 +{"key":"fa61845d9ab15d4f","at":"+341,5","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 908c37b0490215f33d7417020c18bcb2ba9de2f5..a261cbadb1fbaa2369ffe72f0326d3e389576ae1 100644
+index 2433417acbc3ba3c3d5e226cbce14e57334a8a25..82acd25ee3bf356c4dd721ad07fb6ee81ea1256f 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -1,4 +1,12 @@
+@@ -1,6 +1,14 @@
  [
+ {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
@@ -73,17 +85,19 @@ diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/d
 index 6be235fc7f72e2e27400bdbb8e449120c05f0bd3..2c03426eafcbe0d082901be345f14a04ae355f64 100644
 --- a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
-@@ -1,3 +1,5 @@
+@@ -1,8 +1,12 @@
  [
 +{"key":"067acf000ff92f14","at":"+294","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"1a035c0a56e4908f","at":"+382","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
 +{"key":"272159d9d94115b1","at":"+330","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"44d7734c085be8bd","at":"+362,6","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
-@@ -5,2 +7,4 @@
+ {"key":"4f8b656e8eee1c4d","at":"+365","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A refund is read by the teacher the student has when it is paid. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
  {"key":"5b81320bd8fd6042","at":"+370","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
 +{"key":"7041320b3d96b2c3","at":"+104,20","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"754399285fb77fb1","at":"+32","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"8ca77fee19ef3d6a","at":"+373,0","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+ {"key":"92126b505ea2bda7","at":"+331,4","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A refund is read by the teacher the student has when it is paid. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/lib/classroomGradeAudience.js.json b/docs/plans/switch-ledger/functions/lib/classroomGradeAudience.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..e3a0b488b3818dd316ee5a1bb5f6fec2dd5b7a8a
@@ -113,7 +127,9 @@ diff --git a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json 
 index b593a34183924b051e27ef5d25348a6ac3839155..f07025b639812f672d0bd272690257f7e271e9a1 100644
 --- a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
-@@ -3,5 +3,18 @@
+@@ -1,7 +1,20 @@
+ [
+ {"key":"01d09449db67c829","at":"+417","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
  {"key":"01d09449db67c829#2","at":"+467","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
 +{"key":"09115a612ec37fad","at":"+558,4","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"286d1b99f56ea825","at":"+522","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
@@ -146,7 +162,9 @@ diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/
 index 116687f78bb1a702484f57fb483d0efe8147435a..02e9ac9ac4c983db7b84e57727912e8ca010f5c5 100644
 --- a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
-@@ -3,6 +3,15 @@
+@@ -1,8 +1,17 @@
+ [
+ {"key":"0d9de4cc2f95750a","at":"+38","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
  {"key":"2c70a07792b8faa9","at":"+366,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
 +{"key":"33ae7b0fb6bc48a7","at":"+373,6","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"33cf489b1cf4e3af","at":"+362,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
@@ -167,18 +185,24 @@ diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs
 index ae3b32360a7cdb49a0571536603a82c8d475693b..ef8fe995f211b597d5de90544065cefcfa1725a4 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -1,2 +1,3 @@
+@@ -1,4 +1,5 @@
  [
 +{"key":"48af91e110e758ff","at":"+1867,9","box":"a","what":"weekly Path grades use the course mapping of the class's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"5cb75f027bcd4ebc","at":"+3700,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
 diff --git a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
 index 8b452c86670e51e2d340f579ea4817a887c9c551..1ce274cef3d89db5ebd486be0a65b7f7723e3fd7 100644
 --- a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
-@@ -4,2 +4,3 @@
+@@ -2,6 +2,7 @@
+ {"key":"0cb47fb6377dd39f","at":"+51,26","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"208f2f6b88b75f2d","at":"+18,5","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
  {"key":"25518a84af0dcb87","at":"+33,4","box":"a","what":"The owner's rule (23 December 2026): the shared answer to who teaches a student now asks rosterMembership.mjs. The field list beside it is marked pure, so the browser build drops it: the first load is 102 bytes smaller than main's (two exact builds)."},
 +{"key":"2c47f53a2dd2bf16","at":"+44,3","box":"a","what":"the fields that answer who teaches a student, named once; the browser build drops it"},
  {"key":"815c39e3d9599885","at":"+106,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"96aa780c5509f963","at":"+125,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"b13d1f627f4a4bfd","at":"+173","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
 diff --git a/docs/plans/switch-ledger/src/components/rewards/ClassRewardRequestsPanel.jsx.json b/docs/plans/switch-ledger/src/components/rewards/ClassRewardRequestsPanel.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..0a9d27cf801cf88b2e0161f57b1785c5e339c924
@@ -237,7 +261,9 @@ diff --git a/firestore.indexes.json b/firestore.indexes.json
 index 92c03f64a26f7de17ec14342ce522d730b5c0519..02934d180cb6c0cee8f86893c8a1916a46012932 100644
 --- a/firestore.indexes.json
 +++ b/firestore.indexes.json
-@@ -308,2 +308,16 @@
+@@ -306,6 +306,20 @@
+         }
+       ]
      },
 +    {
 +      "collectionGroup": "classRewardRequests",
@@ -254,16 +280,24 @@ index 92c03f64a26f7de17ec14342ce522d730b5c0519..02934d180cb6c0cee8f86893c8a1916a
 +      ]
 +    },
      {
+       "collectionGroup": "classRewardRequests",
+       "queryScope": "COLLECTION",
 diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
 index a5ca5fced1c091ec5a2c67b1b9412feaf20ea3b5..bf4aa051a89e55190e0ac434d378e7b53f04de98 100644
 --- a/functions/classroomFunctions.js
 +++ b/functions/classroomFunctions.js
-@@ -70,2 +70,4 @@ const authLib = require("./lib/auth");
+@@ -68,6 +68,8 @@ const {
+ } = require("./lib/publication");
+ const authLib = require("./lib/auth");
  const { ownedMappings } = require("./lib/classroomMappingOwnership");
 +const { classroomMappingDocumentId, publicationsForStudent } = require("./lib/classroomGradeAudience");
 +const { studentsTaughtNow } = require("./lib/currentTeacher");
  const {
-@@ -648,10 +650,2 @@ exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, withCall
+   assignmentUsesTeacherReleasePolicy,
+   assignmentFeedbackWasReleased,
+@@ -646,14 +648,6 @@ exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, withCall
+   return { students: await classroomLib().listStudents(classroom, String(courseId)) };
+ }));
  
 -function classroomMappingDocumentId(teacherUid, courseId) {
 -  return crypto
@@ -274,7 +308,11 @@ index a5ca5fced1c091ec5a2c67b1b9412feaf20ea3b5..bf4aa051a89e55190e0ac434d378e7b5
 -}
 -
  function classroomMaterialDocumentId(teacherUid, courseId, materialKey) {
-@@ -822,6 +816,14 @@ exports.listClassroomRosterLinks = onCall(withCallerDistrict("listClassroomRoste
+   return crypto
+     .createHash("sha256")
+@@ -820,10 +814,18 @@ exports.listClassroomRosterLinks = onCall(withCallerDistrict("listClassroomRoste
+     .limit(1000)
+     .get();
  
 +  const inCourse = snapshot.docs
 +    .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
@@ -292,7 +330,11 @@ index a5ca5fced1c091ec5a2c67b1b9412feaf20ea3b5..bf4aa051a89e55190e0ac434d378e7b5
 +    links: inCourse
 +      .filter((entry) => !taught || !entry.studentId || taught.has(String(entry.studentId)))
        .map((entry) => ({
-@@ -3572,6 +3574,12 @@ exports.syncGradeToClassroom = onDocumentWritten(
+         rosterLinkId: entry.rosterLinkId || entry.id,
+         courseId,
+@@ -3570,10 +3572,16 @@ exports.syncGradeToClassroom = onDocumentWritten(
+       const reconcileScope = signalOnlyAssignmentIds.has(assignmentId)
+         ? classroomReconcileRuns.reconcileScopeOfSignal(releaseSignal)
          : null;
 -      const publications = publicationsSnap.docs.filter(
 -        (doc) => doc.data().status === "published" && doc.data().courseworkId
@@ -309,15 +351,23 @@ index a5ca5fced1c091ec5a2c67b1b9412feaf20ea3b5..bf4aa051a89e55190e0ac434d378e7b5
 +        ),
 +      });
        if (publications.length === 0) continue;
+ 
+       // A HELD Practice-based Recovery: MathMaster could not grade enough of
 diff --git a/functions/classroomSectionEntry.js b/functions/classroomSectionEntry.js
 index 3ff4d2e77c92f80a78ac673e1b7eb8fd49a22163..267c603b2a2e8fc6365c68a9361ff1134ebef625 100644
 --- a/functions/classroomSectionEntry.js
 +++ b/functions/classroomSectionEntry.js
-@@ -56,2 +56,3 @@ const { trackerChangedBeyondTimeOnTask } = require("./lib/classroomTrackerChange
+@@ -54,6 +54,7 @@ const {
+ const { noWorkIsMissingNotZero, noWorkRetryRow, noWorkRetryRowIsDue } = require("./lib/classroomMissingWork");
+ const { trackerChangedBeyondTimeOnTask } = require("./lib/classroomTrackerChange");
  const { assignmentFeedbackIsHeld } = require("./lib/activityFeedback");
 +const { publicationsForStudent } = require("./lib/classroomGradeAudience");
  const sectionRecoveryGrades = require("./lib/sectionRecoveryGrades");
-@@ -844,9 +845,15 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+ const { CLASSROOM_GRADE_TRIGGER_CAPACITY } = require("./lib/classroomGradeTriggerCapacity");
+ const {
+@@ -842,13 +843,19 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+         .where("assignmentId", "==", assignmentId)
+         .select(...SECTION_PASSBACK_LINK_FIELDS)
          .get();
 -      const publications = publicationSnapshot.docs.filter((doc) => {
 -        const publication = doc.data() || {};
@@ -340,15 +390,23 @@ index 3ff4d2e77c92f80a78ac673e1b7eb8fd49a22163..267c603b2a2e8fc6365c68a9361ff113
 +            && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, publication);
 +        }),
        });
+       // eslint-disable-next-line no-await-in-loop
+       if (!publications.length) { await reportRun(); continue; }
 diff --git a/functions/disciplineFunctions.js b/functions/disciplineFunctions.js
 index a54ca3ef5b3c94815c250f4e154bf29c90a21e7a..a8a64c0af70505947ebf1805ccc8ae77cb9ef2e9 100644
 --- a/functions/disciplineFunctions.js
 +++ b/functions/disciplineFunctions.js
-@@ -39,2 +39,3 @@ const { districtStampFor } = require("./lib/districtStamp");
+@@ -37,6 +37,7 @@ const authLib = require("./lib/auth");
+ const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState } = require("./lib/disciplineFormBatch");
+ const { districtStampFor } = require("./lib/districtStamp");
  const familyOutbox = require("./lib/familyMessageOutbox");
 +const { studentsTaughtNow } = require("./lib/currentTeacher");
  const {
-@@ -102,2 +103,8 @@ async function disciplineIncidentAuthority(db, request, incidentId) {
+   CLASS_COLLECTION,
+   callerEmail,
+@@ -100,6 +101,12 @@ async function disciplineIncidentAuthority(db, request, incidentId) {
+   const snapshot = await ref.get();
+   if (!snapshot.exists) throw new HttpsError("not-found", "That violation was not found.");
    const authority = await disciplineClassAuthority(db, request, snapshot.data()?.classId);
 +  // The class may be the caller's while the student has left it: only a
 +  // student's teacher now, or the administrator, acts on their record.
@@ -357,7 +415,11 @@ index a54ca3ef5b3c94815c250f4e154bf29c90a21e7a..a8a64c0af70505947ebf1805ccc8ae77
 +    throw new HttpsError("permission-denied", "Only this student's teacher can change this violation.");
 +  }
    return { ref, data: snapshot.data() || {}, authority };
-@@ -236,5 +243,9 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
+ }
+ 
+@@ -234,9 +241,13 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
+     .where("dateKey", "<=", toDateKey)
+     .limit(5000)
      .get();
 -  const incidents = snapshot.docs
 +  const inScope = snapshot.docs
@@ -368,12 +430,20 @@ index a54ca3ef5b3c94815c250f4e154bf29c90a21e7a..a8a64c0af70505947ebf1805ccc8ae77
 +  const taught = isRootAdmin ? null : await studentsTaughtNow(db, teacher, inScope.map((incident) => incident.studentId));
 +  const incidents = taught ? inScope.filter((incident) => taught.has(incident.studentId)) : inScope;
    // The last check of the district's live form. A district with no form has none to check.
-@@ -249,3 +260,3 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
+   const districtForm = await districtDisciplineForm();
+   const hasDistrictForm = Boolean(districtForm);
+@@ -247,7 +258,7 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
+     familyOutbox.messagingSettingsForCaller({
+       db,
        teacherEmail: callerEmail(request),
 -      isRootAdmin: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request)),
 +      isRootAdmin,
      }),
-@@ -332,3 +343,7 @@ exports.getDisciplineSettings = onCall(withCallerDistrict("getDisciplineSettings
+   ]);
+   return {
+@@ -330,13 +341,22 @@ exports.getDisciplineSettings = onCall(withCallerDistrict("getDisciplineSettings
+   await requireTeacher(request);
+   await requireDistrictFeature("disciplineTracker", request.auth);
    const email = callerEmail(request);
 -  const data = (await getFirestore().collection("disciplineSettings").doc(email).get()).data() || {};
 +  const db = getFirestore();
@@ -382,7 +452,8 @@ index a54ca3ef5b3c94815c250f4e154bf29c90a21e7a..a8a64c0af70505947ebf1805ccc8ae77
 +  const listed = (report) => (Array.isArray(report?.studentIds) ? report.studentIds : []);
 +  const taught = await studentsTaughtNow(db, email, reports.flatMap(listed));
    return {
-@@ -337,4 +352,9 @@ exports.getDisciplineSettings = onCall(withCallerDistrict("getDisciplineSettings
+     principalEmail: data.principalEmail || "",
+     principalName: data.principalName || "",
      teacherName: data.teacherName || "",
 -    // The principal reports the teacher marked sent (recordPrincipalReportSent).
 -    principalReports: Array.isArray(data.principalReports) ? data.principalReports.slice(-PRINCIPAL_REPORTS_KEPT) : [],
@@ -394,15 +465,23 @@ index a54ca3ef5b3c94815c250f4e154bf29c90a21e7a..a8a64c0af70505947ebf1805ccc8ae77
 +      ...(Array.isArray(report.students) ? { students: report.students.filter((entry) => taught.has(entry?.studentId)) } : {}),
 +    })).filter((report) => report.studentIds.length),
    };
+ }));
+ 
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 94b5894912e6c3896d6208515733f4771482ee89..b9b5cddd28e173c23a7da8f08d0b521e3b4de942 100644
+index 71405ea9b9aaceaf382b54038041515c48e37a47..b18107b3cf201433972235e9fbc2256d296b8286 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -18,2 +18,3 @@ const { weightedQuestionTotals } = require("./lib/questionWeights");
+@@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
+ const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
+ const { weightedQuestionTotals } = require("./lib/questionWeights");
  const authLib = require("./lib/auth");
 +const { studentsTaughtNow } = require("./lib/currentTeacher");
  const mathPath = require("./lib/mathPath");
-@@ -3880,2 +3881,14 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+ /* =========================================================================
+  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
+@@ -3879,20 +3880,32 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+     Promise.all(classIds.map((classId) => db.collection("classPointRewardRedemptions").where("classId", "==", classId).get())),
+   ]);
  
 +  const redemptions = redemptionGroups.flatMap((group) => group.docs.map((entry) => entry.data() || {}));
 +  const rowsOf = (data) => (Array.isArray(data?.rows) ? data.rows : []);
@@ -417,11 +496,14 @@ index 94b5894912e6c3896d6208515733f4771482ee89..b9b5cddd28e173c23a7da8f08d0b521e
 +  const shown = (studentId) => !taught || taught.has(String(studentId || ""));
 +
    const snapshots = snapshotGroups.flatMap((group) => group.docs.map((entry) => {
-@@ -3885,2 +3898,3 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+     const data = entry.data() || {};
+     return {
+       id: entry.id,
        ...data,
 +      ...(Array.isArray(data.rows) ? { rows: data.rows.filter((row) => shown(row?.studentId)) } : {}),
        createdAt: serializableGradeTransferDate(data.createdAt),
-@@ -3889,7 +3903,6 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+       uploadConfirmedAt: serializableGradeTransferDate(data.uploadConfirmedAt),
+     };
    }));
 -  const practicePassKeys = [...new Set(redemptionGroups.flatMap((group) => group.docs
 -    .map((entry) => entry.data() || {})
@@ -432,7 +514,11 @@ index 94b5894912e6c3896d6208515733f4771482ee89..b9b5cddd28e173c23a7da8f08d0b521e
 -    .filter((value) => !value.startsWith("__"))))];
 +    .filter((value) => !value.startsWith("__")))];
  
-@@ -4342,2 +4355,9 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+   return { snapshots, practicePassKeys };
+ }));
+@@ -4341,6 +4354,13 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+       teamsGradebookCopyDoc(classRef, authority.classId, entry.sectionRef),
+     ]))
      : [];
 +  const parsed = sections.map((entry, index) => ({
 +    mirror: snapshots[index * 2]?.exists ? module.parseTeamsMirror(snapshots[index * 2].data()?.mirror) : null,
@@ -442,25 +528,40 @@ index 94b5894912e6c3896d6208515733f4771482ee89..b9b5cddd28e173c23a7da8f08d0b521e
 +    teacherEmail: authority.email, classId: authority.classId, sections: parsed,
 +  });
    return {
-@@ -4364,3 +4384,3 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+     classId: authority.classId,
+     selection: module.teamsSelectionState(classState.selection),
+@@ -4363,14 +4383,14 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+         readAt: stored?.readAt || null,
+         preview: stored?.preview === true,
          tooLarge: stored?.tooLarge === true,
 -        mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
 +        mirror: forCaller[index].mirror,
          // The whole TEAMS gradebook, as last read (it may be newer than the
-@@ -4371,3 +4391,3 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+         // mirror: a copy needs only its own section read).
+         copy: copy ? {
+           readAt: copy.readAt || null,
+           preview: copy.preview === true,
            tooLarge: copy.tooLarge === true,
 -          gradebook: module.parseTeamsGradebookCopy(copy.copy),
 +          gradebook: forCaller[index].copy,
          } : null,
+       };
+     }),
 diff --git a/functions/lib/classRewardStore.js b/functions/lib/classRewardStore.js
 index 210dd98ab764f42031e6fa89d3c3f26d033f8f85..37caf2aec0729bd9d101e934bc9dc3bfa7d91156 100644
 --- a/functions/lib/classRewardStore.js
 +++ b/functions/lib/classRewardStore.js
-@@ -32,2 +32,3 @@ const { createHash } = require("node:crypto");
+@@ -30,6 +30,7 @@
+ 
+ const { createHash } = require("node:crypto");
  const { districtStampFor } = require("./districtStamp");
 +const { currentTeacherListsInTransaction } = require("./currentTeacher");
  const { HttpsError } = require("firebase-functions/v2/https");
-@@ -103,2 +104,22 @@ function authorizeClassTeacher({ classRecord, teacher, allowArchived = false })
+ 
+ let modulesPromise = null;
+@@ -101,6 +102,26 @@ function authorizeClassTeacher({ classRecord, teacher, allowArchived = false })
+   }
+ }
  
 +/*
 + * Who may close one student's request. It was paid from the account of the
@@ -483,16 +584,26 @@ index 210dd98ab764f42031e6fa89d3c3f26d033f8f85..37caf2aec0729bd9d101e934bc9dc3bf
 +}
 +
  /** Replace a class's reward list. `baseRevision` refuses a save from a stale tab. */
-@@ -275,3 +296,3 @@ async function redeemClassReward(db, {
+ async function saveClassRewardCatalog(db, {
+   classId, items, baseRevision = null, teacher = {}, nowMs = Date.now(),
+@@ -273,7 +294,7 @@ async function redeemClassReward(db, {
+  * pending row can never re-create an erased student's wallet.
+  *
   * A request on an ARCHIVED class may still be declined (with its refund) by
 - * the class's teacher of record, never fulfilled.
 + * the student's teacher, never fulfilled.
   */
-@@ -312,3 +333,3 @@ async function resolveClassRewardRequest(db, {
+ async function resolveClassRewardRequest(db, {
+   requestDocId, resolution, reason = null, teacher = {}, nowMs = Date.now(),
+@@ -310,7 +331,7 @@ async function resolveClassRewardRequest(db, {
+     // Authorization before ANY answer, the replay included.
+     const classRecord = classSnap.exists ? { classId: classSnap.id, ...classSnap.data() } : null;
      // A decline (which refunds) is allowed on an archived class; a fulfilment is not.
 -    authorizeClassTeacher({ classRecord, teacher, allowArchived: declining });
 +    await authorizeRequestTeacher({ transaction, db, classRecord, studentSnap, teacher, declining });
  
+     const at = new Date(nowMs).toISOString();
+     const plan = rules.planRequestResolution(request, {
 diff --git a/functions/lib/classroomGradeAudience.js b/functions/lib/classroomGradeAudience.js
 new file mode 100644
 index 0000000000000000000000000000000000000000..2892e4ccdfa8c308f137e90485da5b8d062d9fa8
@@ -567,7 +678,7 @@ diff --git a/functions/lib/currentTeacher.js b/functions/lib/currentTeacher.js
 index e3c843b9da3320436d55616ef1ad461ea87fc00d..e265541ecaa2ddecb00939a851ac87d0e04be745 100644
 --- a/functions/lib/currentTeacher.js
 +++ b/functions/lib/currentTeacher.js
-@@ -1,6 +1,7 @@
+@@ -1,13 +1,14 @@
  /*
 - * WHO TEACHES EACH OF THESE STUDENTS NOW, read inside a transaction.
 + * WHO TEACHES EACH OF THESE STUDENTS NOW.
@@ -577,12 +688,17 @@ index e3c843b9da3320436d55616ef1ad461ea87fc00d..e265541ecaa2ddecb00939a851ac87d0
 + * queued message to a family), and for a server answer that names students a
 + * teacher may no longer teach: the student may have changed class since. The
   * answer is shared/authorizationContext.mjs currentTeacherList, from the
-@@ -9,3 +10,3 @@
+  * student's roster row and the class it names.
+  *
   * READS: one roster row a student, and one class for each class they are in.
 - * A transaction must read before it writes, so call this first.
 + * In a transaction, which must read before it writes, call it first.
   */
-@@ -22,10 +23,9 @@ const validId = (value) => {
+ let sharedModule = null;
+ const access = async () => {
+@@ -20,14 +21,13 @@ const validId = (value) => {
+   return id && !id.includes("/") ? id : "";
+ };
  
 -/** Map of student id to the list a new record about them carries: one address, or none. */
 -async function currentTeacherListsInTransaction(db, transaction, studentIds) {
@@ -597,7 +713,11 @@ index e3c843b9da3320436d55616ef1ad461ea87fc00d..e265541ecaa2ddecb00939a851ac87d0
 -  const classes = await Promise.all(classIds.map((id) => transaction.get(db.collection("classes").doc(id))));
 +  const classes = await readAll(classIds.map((id) => db.collection("classes").doc(id)), CURRENT_TEACHER_FIELDS.classRecord);
    const classById = new Map(classes.map((entry, index) => [
-@@ -38,2 +38,25 @@ async function currentTeacherListsInTransaction(db, transaction, studentIds) {
+     classIds[index], entry.exists ? { ...entry.data(), classId: classIds[index] } : null,
+   ]));
+@@ -36,4 +36,27 @@ async function currentTeacherListsInTransaction(db, transaction, studentIds) {
+   ]));
+ }
  
 -module.exports = { currentTeacherListsInTransaction };
 +/** Map of student id to the list a new record about them carries: one address, or none. */
@@ -628,18 +748,28 @@ diff --git a/functions/lib/familyMessageOutbox.js b/functions/lib/familyMessageO
 index a9e9eef71a932f9df2bd99f487d7fb508a026dde..c0aa6794e296764f4026fa162a0380864ab81688 100644
 --- a/functions/lib/familyMessageOutbox.js
 +++ b/functions/lib/familyMessageOutbox.js
-@@ -36,3 +36,3 @@ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sh
+@@ -34,7 +34,7 @@
+ const crypto = require("node:crypto");
+ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
  const { districtStampFor } = require("./districtStamp");
 -const { currentTeacherListsInTransaction } = require("./currentTeacher");
 +const { currentTeacherListsInTransaction, studentsTaughtNow } = require("./currentTeacher");
  
-@@ -152,3 +152,4 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {},
+ let sharedModules = null;
+ const loadShared = async () => {
+@@ -150,7 +150,8 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {},
+   for (const [studentId, incidents] of byStudent) {
+     const student = students.get(studentId) || null;
      if (!student || student.classId !== classId) {
 -      results.push({ studentId, status: "notOnRoster" });
 +      // Answered only to a teacher who asked for this student by id.
 +      if (wanted) results.push({ studentId, status: "notOnRoster" });
        continue;
-@@ -369,4 +370,9 @@ async function claimNextFamilyMessage({ db, teacherEmail, runnerId, nowMs, newAt
+     }
+     const sisStudentId = messages.districtIdOf(studentId, student);
+@@ -367,8 +368,13 @@ async function claimNextFamilyMessage({ db, teacherEmail, runnerId, nowMs, newAt
+   return { mode: settings.mode, message: null, held };
+ }
  
 -/** Load one message for the teacher who holds it, inside a transaction. */
 -async function ownMessage(db, transaction, teacher, messageId) {
@@ -651,30 +781,50 @@ index a9e9eef71a932f9df2bd99f487d7fb508a026dde..c0aa6794e296764f4026fa162a038086
 + */
 +async function ownMessage(db, transaction, teacher, messageId, { stillTaught = false } = {}) {
    const { messages } = await loadShared();
-@@ -379,2 +385,6 @@ async function ownMessage(db, transaction, teacher, messageId) {
+   const id = text(messageId);
+   if (!/^[0-9a-f]{32}_\d{1,3}$/.test(id)) throw new messages.FamilyMessageError("That message was not found.", "not-found");
+@@ -377,6 +383,10 @@ async function ownMessage(db, transaction, teacher, messageId) {
+   if (!snapshot.exists) throw new messages.FamilyMessageError("That message was not found.", "not-found");
+   const stored = { id, ...snapshot.data() };
    if (lower(stored.teacherOfRecord) !== teacher) throw new messages.FamilyMessageError("Only the teacher who queued a message can send or change it.", "permission-denied");
 +  const studentId = text(stored.studentId);
 +  if (stillTaught && !(await studentsTaughtNow(db, teacher, [studentId])).has(studentId)) {
 +    throw new messages.FamilyMessageError("This student has a different teacher now. Do not send this message.", "permission-denied");
 +  }
    return { ref, stored };
-@@ -386,3 +396,3 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
+ }
+ 
+@@ -384,7 +394,7 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
+   const { messages } = await loadShared();
+   const teacher = lower(teacherEmail);
    return db.runTransaction(async (transaction) => {
 -    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
 +    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId, { stillTaught: true });
      const settingsSnap = await txGetSharedSetting(db, transaction, "familyMessaging");
-@@ -457,3 +467,3 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
+     // The switch is read again: it may have been turned off since the claim.
+     const gate = messages.messagingGate(settingsSnap.exists ? settingsSnap.data() : {}, stored.sisStudentId);
+@@ -455,7 +465,7 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
+      */
+     const guard = db.collection(OUTREACH_GUARDS).doc(teacher);
      if (action === "requeue") await transaction.get(guard);
 -    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
 +    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId, { stillTaught: true });
      const outreachRequeue = action === "requeue" && messages.familyMessageKind(stored) === messages.FAMILY_MESSAGE_KINDS.OUTREACH;
-@@ -484,3 +494,4 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
+     const others = outreachRequeue
+       ? (await transaction.get(lookbackQuery(db, messages, teacher, today))).docs.map((entry) => ({ id: entry.id, ...entry.data() }))
+@@ -482,7 +492,8 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
+  * The teacher's messages for a date range, as the screen shows them. `kind`:
+  * the Discipline Tracker's own by default, so a message framed in "Message a
   * family" never shows up there as that day's discipline message; "outreach"
 - * for those; "all" for the extension's counts.
 + * for those; "all" for the extension's counts. A student who has another
 + * teacher now is left out.
   */
-@@ -494,5 +505,7 @@ async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, cl
+ async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, classId = "", nowMs, kind = "discipline" }) {
+   const { messages } = await loadShared();
+@@ -492,9 +503,11 @@ async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, cl
+     .where("dateKey", "<=", toDateKey)
+     .limit(2000)
      .get();
 -  return snapshot.docs
 +  const list = snapshot.docs
@@ -683,24 +833,40 @@ index a9e9eef71a932f9df2bd99f487d7fb508a026dde..c0aa6794e296764f4026fa162a038086
 +  const taught = await studentsTaughtNow(db, teacherEmail, list.map((message) => message.studentId));
 +  return list.filter((message) => taught.has(message.studentId));
  }
-@@ -514,3 +527,3 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
+ 
+ /*
+@@ -512,7 +525,7 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
+   if (!teacher) return [];
+   const { messages } = await loadShared();
    const [assigned, owned] = await Promise.all([
 -    db.collection("grades").where("assignedTeacherEmail", "==", teacher).select("sisStudentId").get(),
 +    db.collection("grades").where("assignedTeacherEmail", "==", teacher).select("sisStudentId", "classId").get(),
      db.collection("classes").where("teacherOfRecord", "==", teacher).select().get(),
-@@ -524,3 +537,4 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
+   ]);
+   const classIds = owned.docs.map((entry) => entry.id);
+@@ -522,7 +535,8 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
+     const snapshot = await db.collection("grades").where("classId", "in", classIds.slice(index, index + 30)).select("sisStudentId").get();
+     classMembers.push(...snapshot.docs);
    }
 -  const onRoster = new Set([...assigned.docs, ...classMembers]
 +  // The assigned teacher answers only for a student who has no class.
 +  const onRoster = new Set([...assigned.docs.filter((entry) => !text(entry.data()?.classId)), ...classMembers]
      .map((entry) => messages.districtIdOf(entry.id, entry.data() || {}))
-@@ -540,3 +554,4 @@ async function messagingSettingsForCaller({ db, teacherEmail, isRootAdmin = fals
+     .filter(Boolean));
+   return ids.filter((id) => onRoster.has(id));
+@@ -538,7 +552,8 @@ async function messagingSettingsForCaller({ db, teacherEmail, isRootAdmin = fals
+ /**
+  * The teacher's own messages by id, as the screen shows them: what "Message a
   * family" looks at again while a text is on its way (one read per message,
 - * never the whole list). An id that is not theirs is left out.
 + * never the whole list). An id that is not theirs is left out, and so is a
 + * student who has another teacher now.
   */
-@@ -548,4 +563,6 @@ async function familyMessagesById({ db, teacherEmail, messageIds = [], nowMs })
+ async function familyMessagesById({ db, teacherEmail, messageIds = [], nowMs }) {
+   const { messages } = await loadShared();
+@@ -546,8 +561,10 @@ async function familyMessagesById({ db, teacherEmail, messageIds = [], nowMs })
+   const ids = [...new Set((Array.isArray(messageIds) ? messageIds : []).map(text).filter((id) => /^[0-9a-f]{32}_\d{1,3}$/.test(id)))].slice(0, 60);
+   if (!ids.length) return [];
    const snapshots = await db.getAll(...ids.map((id) => db.collection(MESSAGES).doc(id)));
 -  return snapshots
 -    .filter((entry) => entry.exists && lower(entry.data()?.teacherOfRecord) === teacher)
@@ -709,6 +875,8 @@ index a9e9eef71a932f9df2bd99f487d7fb508a026dde..c0aa6794e296764f4026fa162a038086
 +  return own
 +    .filter((entry) => taught.has(text(entry.data().studentId)))
      .map((entry) => messages.familyMessageView({ id: entry.id, ...entry.data() }, nowMs));
+ }
+ 
 diff --git a/functions/lib/teamsMirrorAudience.js b/functions/lib/teamsMirrorAudience.js
 new file mode 100644
 index 0000000000000000000000000000000000000000..40eba00709ed3a4a1035b2cc8fdd63868c3191bf
@@ -795,12 +963,18 @@ diff --git a/functions/lib/teamsNoticeOutbox.js b/functions/lib/teamsNoticeOutbo
 index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f593b877d57 100644
 --- a/functions/lib/teamsNoticeOutbox.js
 +++ b/functions/lib/teamsNoticeOutbox.js
-@@ -38,3 +38,3 @@ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sh
+@@ -36,7 +36,7 @@
+ const crypto = require("node:crypto");
+ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
  const { districtStampFor } = require("./districtStamp");
 -const { currentTeacherListsInTransaction } = require("./currentTeacher");
 +const { currentTeacherListsInTransaction, studentsTaughtNow } = require("./currentTeacher");
  
-@@ -146,2 +146,27 @@ async function classCopies(db, classId) {
+ let sharedModules = null;
+ const loadShared = async () => {
+@@ -144,6 +144,31 @@ async function classCopies(db, classId) {
+   };
+ }
  
 +/**
 + * One email names several students. A teacher is shown those they teach now;
@@ -828,12 +1002,20 @@ index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f59
 +}
 +
  /** The class's jobs from the last two weeks (a single-field query: no index needed). */
-@@ -206,3 +231,3 @@ async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTe
+ async function recentClassJobs(db, classId, nowMs) {
+   const { notices } = await loadShared();
+@@ -204,7 +229,7 @@ async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTe
+     mode: notices.teamsNoticeMode(switchData),
+     // Only the root administrator may turn the switch (setTeamsNoticeSwitch).
      canSetSwitch: canSetSwitch === true,
 -    jobs: jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs)),
 +    jobs: await viewsForTeacher(db, teacher, jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs))),
    };
-@@ -351,2 +376,8 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
+ }
+ 
+@@ -349,6 +374,12 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
+   const teacher = lower(teacherEmail);
+   return db.runTransaction(async (transaction) => {
      const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
 +    // Read outside the transaction, as claimChecks is and why.
 +    const students = (stored.students || []).map((student) => student.studentId);
@@ -842,7 +1024,11 @@ index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f59
 +      throw new notices.TeamsNoticeError("Do not send: a student in this email has a different teacher now.");
 +    }
      const switchSnap = await txGetSharedSetting(db, transaction, "teamsNotices");
-@@ -416,2 +447,9 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
+     // The switch is read again: it may have been turned off since the claim.
+     const settings = switchSnap.exists ? switchSnap.data() : {};
+@@ -414,6 +445,13 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
+   const teacher = lower(teacherEmail);
+   return db.runTransaction(async (transaction) => {
      const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
 +    const taught = await studentsTaughtNow(db, teacher, (stored.students || []).map((student) => student.studentId));
 +    // Settling the email is still the sender's while they teach one of its students.
@@ -852,7 +1038,11 @@ index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f59
 +      throw new notices.TeamsNoticeError("A student in this email has a different teacher now. Start a new email for the class.");
 +    }
      let classJobs = [];
-@@ -433,6 +471,6 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
+     if (action === "requeue") {
+       // The switch is read inside the transaction, as start reads it.
+@@ -431,10 +469,10 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
+     const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher, acknowledged: acknowledged === true, classJobs });
+     if (logContacts) {
        const parentContactIds = await writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
 -      return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
 +      return { ...viewed(update), parentContactIds };
@@ -861,7 +1051,11 @@ index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f59
 -    return notices.teamsNoticeView({ ...stored, ...update }, nowMs);
 +    return viewed(update);
    });
-@@ -445,5 +483,6 @@ async function listTeamsNotices({ db, teacherEmail, classId = "", nowMs }) {
+ }
+ 
+@@ -443,9 +481,10 @@ async function listTeamsNotices({ db, teacherEmail, classId = "", nowMs }) {
+   const { notices } = await loadShared();
+   const since = nowMs - notices.TEAMS_NOTICE_LIMITS.listDays * DAY_MS;
    const snapshot = await db.collection(JOBS).where("teacherOfRecord", "==", lower(teacherEmail)).where("queuedAtMs", ">=", since).limit(500).get();
 -  return snapshot.docs
 +  const views = snapshot.docs
@@ -870,11 +1064,15 @@ index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f59
 +    .filter((job) => !classId || job.classId === classId);
 +  return (await viewsForTeacher(db, teacherEmail, views))
      .sort((left, right) => right.queuedAtMs - left.queuedAtMs);
+ }
+ 
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
 index 448e9cd1745a341f2ca76c18e92976417a85cd68..e9a4ca8944817d5f5a063ccae27172af8d932f3c 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
-@@ -1878,4 +1878,11 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
+@@ -1876,8 +1876,15 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
+   const enabled = config?.enabled === true;
+   const maxPoints = Number(config?.maxPoints) || WEEKLY_PATH_DEFAULT_MAX_POINTS;
  
 -  const mappings = await db.collection("classroomCourseMappings").where("classId", "==", classId).limit(1).get();
 -  const mapping = mappings.empty ? null : mappings.docs[0].data();
@@ -888,46 +1086,69 @@ index 448e9cd1745a341f2ca76c18e92976417a85cd68..e9a4ca8944817d5f5a063ccae27172af
 +  const mapping = mappings.docs.map((entry) => entry.data())
 +    .find((entry) => mappingStillOwned(entry, classRecord, { isRootAdminEmail: authLib.isRootAdminEmail })) || null;
    const courseId = String(mapping?.courseId || "").trim();
+   const teacherUid = String(mapping?.teacherUid || "").trim();
+   if (!courseId || !teacherUid) {
 diff --git a/functions/shared/authorizationContext.mjs b/functions/shared/authorizationContext.mjs
 index 0251e3407659433c7af28f260113f8993b0e972c..b9ce8be36eb833c66d2997ce893a7808ebdcbb28 100644
 --- a/functions/shared/authorizationContext.mjs
 +++ b/functions/shared/authorizationContext.mjs
-@@ -43,2 +43,5 @@ export const AUTHORIZATION_FIELDS = /* @__PURE__ */ Object.freeze([
+@@ -41,6 +41,9 @@ export const AUTHORIZATION_FIELDS = /* @__PURE__ */ Object.freeze([
+   'originTeacherEmail',
+ ]);
  
 +/** What of a student's row and of a class `currentTeacherList` reads, for a query that asks for no more. */
 +export const CURRENT_TEACHER_FIELDS = /* @__PURE__ */ Object.freeze({ student: ['classId', 'assignedTeacherEmail'], classRecord: ['teacherOfRecord'] });
 +
  const email = (value) => {
+   const text = String(value ?? '').trim().toLowerCase();
+   return text || null;
 diff --git a/src/components/rewards/ClassRewardRequestsPanel.jsx b/src/components/rewards/ClassRewardRequestsPanel.jsx
 index 4ceac732de8810deafedc9f7626b9a15dd1856bb..5e00ace9233541052e9112d1b6a439a3b933d485 100644
 --- a/src/components/rewards/ClassRewardRequestsPanel.jsx
 +++ b/src/components/rewards/ClassRewardRequestsPanel.jsx
-@@ -4,2 +4,4 @@ import {
+@@ -2,12 +2,14 @@ import React, { useRef, useState } from 'react';
+ import { MAX_DECLINE_REASON_LENGTH } from '../../../functions/shared/classRewardCatalog.mjs';
+ import {
    pendingSummary,
 +  requestClassNote,
 +  requestsForClass,
    sortPendingRequests,
-@@ -9,3 +11,3 @@ import {
+   teacherRequestStudentName,
+   teacherRewardActionError,
+ } from '../../platform/rewards/classRewardsModel.js';
  import { formatRewardDate } from '../../platform/rewards/rewardWallet.js';
 -import { usePendingClassRewardRequests } from '../../platform/rewards/useClassRewards.js';
 +import { useClassNames, usePendingClassRewardRequests } from '../../platform/rewards/useClassRewards.js';
  import './rewards.css';
-@@ -27,2 +29,5 @@ import './rewards.css';
+ 
+ /*
+@@ -25,11 +27,14 @@ import './rewards.css';
+  * double click or a second tab can never act on it twice — and the server
+  * answers a repeat as already done.
   *
 + * A student who changed class keeps a request made in the earlier one. It is
 + * shown here, with the class it came from, and closed here.
 + *
   * Props: classId, teacherEmail (as the signed-in token carries it), and
-@@ -31,3 +36,3 @@ import './rewards.css';
+  * optionally studentNames ({ [studentId]: 'Ava Martinez' }) for full names;
+  * without it the panel shows the name-safe label stored on the request.
   */
 -function RequestRow({ request, studentName, onResolve, nowMs }) {
 +function RequestRow({ request, studentName, classNote, onResolve, nowMs }) {
    const [declining, setDeclining] = useState(false);
-@@ -64,2 +69,3 @@ function RequestRow({ request, studentName, onResolve, nowMs }) {
+   const [reason, setReason] = useState('');
+   const [busy, setBusy] = useState(false);
+@@ -62,6 +67,7 @@ function RequestRow({ request, studentName, onResolve, nowMs }) {
+         <span className="rw-row__title">{studentName}</span>
+         <span style={{ display: 'block' }}>{request.itemLabel} · {request.cost} points</span>
          <span className="rw-muted" style={{ display: 'block' }}>Asked {formatRewardDate(request.requestedAt, nowMs)}</span>
 +        {classNote && <span className="rw-muted" style={{ display: 'block' }}>{classNote}</span>}
        </span>
-@@ -105,6 +111,7 @@ export default function ClassRewardRequestsPanel({ classId, teacherEmail, studen
+       {!declining ? (
+         <span className="rw-actions" style={{ marginTop: 0 }}>
+@@ -103,10 +109,11 @@ function RequestRow({ request, studentName, onResolve, nowMs }) {
+ 
+ export default function ClassRewardRequestsPanel({ classId, teacherEmail, studentNames = {}, nowMs = Date.now() }) {
    const { requests, loaded, unavailable, resolve } = usePendingClassRewardRequests({
 -    classId, teacherEmail, enabled: Boolean(classId && teacherEmail),
 +    teacherEmail, enabled: Boolean(classId && teacherEmail),
@@ -937,20 +1158,31 @@ index 4ceac732de8810deafedc9f7626b9a15dd1856bb..5e00ace9233541052e9112d1b6a439a3
 +  const pending = sortPendingRequests(requestsForClass(requests, { classId, studentNames }));
 +  const classNames = useClassNames(pending.map((request) => request.classId).filter((id) => id !== classId));
  
-@@ -137,2 +144,3 @@ export default function ClassRewardRequestsPanel({ classId, teacherEmail, studen
+   const headingRef = useRef(null);
+   const onResolve = async ({ request, resolution, reason, studentName }) => {
+@@ -135,6 +142,7 @@ export default function ClassRewardRequestsPanel({ classId, teacherEmail, studen
+               key={request.requestDocId}
+               request={request}
                studentName={teacherRequestStudentName(request, studentNames)}
 +              classNote={requestClassNote(request, { classId, classNames })}
                onResolve={onResolve}
+               nowMs={nowMs}
+             />
 diff --git a/src/platform/rewards/classRewardsClient.js b/src/platform/rewards/classRewardsClient.js
 index 04c5e48f8bdd08aba979c1483c836fb22cfe7986..2b649cdf7548cee34ee15234f1cd2c767af16cdd 100644
 --- a/src/platform/rewards/classRewardsClient.js
 +++ b/src/platform/rewards/classRewardsClient.js
-@@ -2,3 +2,3 @@ import { httpsCallable } from 'firebase/functions';
+@@ -1,6 +1,6 @@
+ import { httpsCallable } from 'firebase/functions';
  import {
 -  collection, doc, onSnapshot, query, where,
 +  collection, doc, getDoc, onSnapshot, query, where,
  } from 'firebase/firestore';
-@@ -19,4 +19,5 @@ import {
+ import { functions } from '../../firebase.js';
+ import {
+@@ -17,8 +17,9 @@ import {
+  *
+  *   catalog            one document, the student's or teacher's class
   *   student requests   this student, this class (theirs only)
 - *   teacher pending    this class's PENDING requests, through the same
 - *                      authorizedTeacherEmails field the ledger uses
@@ -958,7 +1190,11 @@ index 04c5e48f8bdd08aba979c1483c836fb22cfe7986..2b649cdf7548cee34ee15234f1cd2c76
 + *                      through the same authorizedTeacherEmails field the
 + *                      ledger uses
   *
-@@ -59,10 +60,10 @@ export const subscribeToStudentClassRewardRequests = ({ db, studentId, classId,
+  * Every write is a callable (functions/lib/classRewardStore.js). The rules
+  * forbid any client write to either collection, so a hidden button is never
+@@ -57,14 +58,14 @@ export const subscribeToStudentClassRewardRequests = ({ db, studentId, classId,
+ };
+ 
  /**
 - * The class's pending requests, for its teacher. Equality filters only (no
 - * orderBy), so it needs no composite index; the panel sorts them.
@@ -974,11 +1210,19 @@ index 04c5e48f8bdd08aba979c1483c836fb22cfe7986..2b649cdf7548cee34ee15234f1cd2c76
 -  if (!db || !cls || !email) {
 +  if (!db || !email) {
      onRequests?.([]);
-@@ -74,3 +75,2 @@ export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmai
+     return () => {};
+   }
+@@ -72,7 +73,6 @@ export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmai
+     query(
+       collection(db, CLASS_REWARD_REQUESTS_COLLECTION),
        where('authorizedTeacherEmails', 'array-contains', email),
 -      where('classId', '==', cls),
        where('status', '==', 'pending'),
-@@ -82,2 +82,10 @@ export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmai
+     ),
+     (snapshot) => onRequests(snapshot.docs.map(withId)),
+@@ -80,6 +80,14 @@ export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmai
+   );
+ };
  
 +/** A class's name, for a request that came from another class. '' when it has none. */
 +export const classNameOf = async ({ db, classId }) => {
@@ -989,11 +1233,15 @@ index 04c5e48f8bdd08aba979c1483c836fb22cfe7986..2b649cdf7548cee34ee15234f1cd2c76
 +};
 +
  const call = (name) => {
+   const callable = httpsCallable(functions, name);
+   return async (payload) => (await callable(payload)).data || {};
 diff --git a/src/platform/rewards/classRewardsModel.js b/src/platform/rewards/classRewardsModel.js
 index 4607a6ef1cbcc51df65a155dd89d1ffbb66136eb..0f0fb11d9fc42c38132bf85a4650b75b718438d9 100644
 --- a/src/platform/rewards/classRewardsModel.js
 +++ b/src/platform/rewards/classRewardsModel.js
-@@ -207,2 +207,15 @@ export const sortPendingRequests = (requests = []) => [...(Array.isArray(request
+@@ -205,6 +205,19 @@ export const sortPendingRequests = (requests = []) => [...(Array.isArray(request
+   .filter((request) => request?.status === CLASS_REWARD_REQUEST_STATUS.PENDING)
+   .sort((a, b) => (toMillis(a.requestedAt) ?? 0) - (toMillis(b.requestedAt) ?? 0));
  
 +/**
 + * One class's panel: the requests of the students in it, whichever class each
@@ -1009,15 +1257,23 @@ index 4607a6ef1cbcc51df65a155dd89d1ffbb66136eb..0f0fb11d9fc42c38132bf85a4650b75b
 +};
 +
  export const pendingSummary = (requests = []) => {
+   const count = sortPendingRequests(requests).length;
+   return count ? `${plural(count, 'request')} waiting` : 'No requests waiting';
 diff --git a/src/platform/rewards/useClassRewards.js b/src/platform/rewards/useClassRewards.js
 index 2845e4bb2856fbaaaa270eed9e22d0f5f1f58379..744c8428529dcfb144e115d86c0e9e8e5c571762 100644
 --- a/src/platform/rewards/useClassRewards.js
 +++ b/src/platform/rewards/useClassRewards.js
-@@ -4,2 +4,3 @@ import {
+@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
+ import { db } from '../../firebase.js';
+ import {
    redeemClassReward,
 +  classNameOf,
    resolveClassRewardRequest,
-@@ -63,7 +64,7 @@ export function useClassRewardCatalog({ classId, enabled = true }) {
+   saveClassRewardCatalog,
+   subscribeToClassRewardCatalog,
+@@ -61,18 +62,17 @@ export function useClassRewardCatalog({ classId, enabled = true }) {
+   return { ...state, save: saveClassRewardCatalog };
+ }
  
 -/** The class's pending requests, and the resolve action. */
 -export function usePendingClassRewardRequests({ classId, teacherEmail, enabled = true }) {
@@ -1028,11 +1284,18 @@ index 2845e4bb2856fbaaaa270eed9e22d0f5f1f58379..744c8428529dcfb144e115d86c0e9e8e
 -    if (!enabled || !classId || !teacherEmail) {
 +    if (!enabled || !teacherEmail) {
        setState({ requests: [], loaded: false, unavailable: false });
-@@ -74,3 +75,2 @@ export function usePendingClassRewardRequests({ classId, teacherEmail, enabled =
+       return undefined;
+     }
+     setState({ requests: [], loaded: false, unavailable: false });
+     return subscribeToPendingClassRewardRequests({
        db,
 -      classId,
        teacherEmail,
-@@ -82,4 +82,20 @@ export function usePendingClassRewardRequests({ classId, teacherEmail, enabled =
+       onRequests: (requests) => setState({ requests, loaded: true, unavailable: false }),
+       onError: (error) => {
+@@ -80,6 +80,22 @@ export function usePendingClassRewardRequests({ classId, teacherEmail, enabled =
+         setState((current) => ({ ...current, loaded: true, unavailable: true }));
+       },
      });
 -  }, [enabled, classId, teacherEmail]);
 +  }, [enabled, teacherEmail]);
@@ -1058,16 +1321,22 @@ diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.
 index f567b40c1ba70ff319033834168ffbb9ece0eb67..b159849efc715b455766106c7e3bb59b3843f80f 100644
 --- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
 +++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
-@@ -4585,3 +4585,3 @@
+@@ -4583,7 +4583,7 @@
+         "teacher": {
+           "outcome": "refused: permission-denied",
            "kind": "relationship",
 -          "reads": 3,
 +          "reads": 5,
            "writes": 0,
+           "auth": 0,
+           "touched": [
 diff --git a/tests/integration/classRewards.test.mjs b/tests/integration/classRewards.test.mjs
 index 20bc7eb938d5d0e859363cac553e94d0cd8c669d..acce165e65226be8898539dce53aa8a9a3559022 100644
 --- a/tests/integration/classRewards.test.mjs
 +++ b/tests/integration/classRewards.test.mjs
-@@ -221,3 +221,6 @@ test('a student who moved classes is still refunded to the class they paid from'
+@@ -219,7 +219,10 @@ test('a student who moved classes is still refunded to the class they paid from'
+   const studentId = await seedStudent({ balance: 100 });
+   const made = await redeem(studentId, { itemId: 'seat', requestId: 'moved' });
    await db.collection('grades').doc(studentId).update({ classId: OTHER_CLASS, assignedTeacherEmail: OTHER_TEACHER });
 -  await resolve({ requestDocId: made.requestDocId, resolution: 'declined', reason: 'You moved to another class' });
 +  const decline = { requestDocId: made.requestDocId, resolution: 'declined', reason: 'You moved to another class' };
@@ -1075,27 +1344,36 @@ index 20bc7eb938d5d0e859363cac553e94d0cd8c669d..acce165e65226be8898539dce53aa8a9
 +  assert.equal((await accountOf(studentId, CLASS_ID)).balance, 50, 'nothing refunded by the refused call');
 +  await resolve(decline, OTHER_TEACHER);
    assert.equal((await accountOf(studentId, CLASS_ID)).balance, 100);
+   assert.equal((await accountOf(studentId, OTHER_CLASS)).balance, 0);
+ });
 diff --git a/tests/integration/classRewardsLifecycle.test.mjs b/tests/integration/classRewardsLifecycle.test.mjs
 index bccbee05b34bce4494f03fcbe9962db4d048c9ed..02b6e6eb0f00a4754119f0c114adc722c9c649d4 100644
 --- a/tests/integration/classRewardsLifecycle.test.mjs
 +++ b/tests/integration/classRewardsLifecycle.test.mjs
-@@ -172,3 +172,5 @@ test('a decline after the student has left: the refund is paid, and is read by t
+@@ -170,7 +170,9 @@ test('a decline after the student has left: the refund is paid, and is read by t
+   const studentId = await seedStudent({ classId, teacher: teacherA });
+   const made = await redeem(studentId, { itemId: 'seat', requestId: 'left' });
    await db.collection('grades').doc(studentId).update({ classId: newClassId, assignedTeacherEmail: teacherB });
 -  assert.equal((await resolve({ requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' }, teacherA)).outcome, 'declined');
 +  const decline = { requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' };
 +  await assert.rejects(resolve(decline, teacherA), (error) => error.code === 'permission-denied');
 +  assert.equal((await resolve(decline, teacherB)).outcome, 'declined');
    const wallet = (await accountRef(studentId, classId).get()).data();
+   assert.equal(wallet.balance, 100, 'every point back');
+   assert.equal(wallet.originTeacherEmail, teacherA);
 diff --git a/tests/integration/districtJobs/offPathShapes.mjs b/tests/integration/districtJobs/offPathShapes.mjs
 index 2409a54c2e34b0c8a54b44ae1f5afbfd43e1b24d..fd920764766c2cd54f679d99b85999eb79d8fe8c 100644
 --- a/tests/integration/districtJobs/offPathShapes.mjs
 +++ b/tests/integration/districtJobs/offPathShapes.mjs
-@@ -399,2 +399,4 @@ export const OFF_PATH = Object.freeze({
+@@ -397,12 +397,16 @@ export const OFF_PATH = Object.freeze({
+   // Decision 65 (F1): each pass also reads each class's goal for the week it publishes, as it stood when the
+   // week opened (the class record, the shared weekly goal settings, weeklyPathClassWeekGoals by class id and
    // period); re-pinned on purpose. No write changed.
 +  // A class's saved course is used only while its teacher still teaches the class, so each pass also reads the
 +  // class record for that, and looks past a course an earlier teacher saved; re-pinned on purpose. No write changed.
    publishWeeklyPathGrades: [
-@@ -403,4 +405,6 @@ export const OFF_PATH = Object.freeze({
+     {
+       pass: "B",
        queries: [
 -        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
 -        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
@@ -1104,7 +1382,11 @@ index 2409a54c2e34b0c8a54b44ae1f5afbfd43e1b24d..fd920764766c2cd54f679d99b85999eb
 +        "getAll classes x1",
 +        "getAll classes x1",
          "getAll classes x1",
-@@ -444,4 +448,6 @@ export const OFF_PATH = Object.freeze({
+         "getAll classes x1",
+         "getAll classes x1",
+@@ -442,8 +446,10 @@ export const OFF_PATH = Object.freeze({
+     {
+       pass: "A",
        queries: [
 -        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
 -        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
@@ -1112,6 +1394,8 @@ index 2409a54c2e34b0c8a54b44ae1f5afbfd43e1b24d..fd920764766c2cd54f679d99b85999eb
 +        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
 +        "getAll classes x1",
 +        "getAll classes x1",
+         "getAll classes x1",
+         "getAll classes x1",
          "getAll classes x1",
 diff --git a/tests/integration/studentsTaughtNow.test.mjs b/tests/integration/studentsTaughtNow.test.mjs
 new file mode 100644
@@ -1446,23 +1730,30 @@ diff --git a/tests/platform/classRewardScreens.test.mjs b/tests/platform/classRe
 index 095686c83848d2809fdbbb841243117c567e21d1..19aefaf6fdad61be174ba7967e454d5adfcf54e1 100644
 --- a/tests/platform/classRewardScreens.test.mjs
 +++ b/tests/platform/classRewardScreens.test.mjs
-@@ -4,2 +4,3 @@ import { readFileSync } from 'node:fs';
+@@ -2,6 +2,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
  import { assertCapability, componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 +import { requestClassNote, requestsForClass } from '../../src/platform/rewards/classRewardsModel.js';
  
-@@ -121,3 +122,3 @@ test('the requests panel: a decline needs a reason before it is sent; actions ar
+ // The class reward screens are wired to their logic. Node cannot render .jsx,
+ // so these read the components as source (docs/handoffs/
+@@ -119,14 +120,28 @@ test('the requests panel: a decline needs a reason before it is sent; actions ar
+   assertCapability(panel, [/Decline and return \$\{request\.cost\} points/], 'the decline button says the points go back');
+ });
  
 -test('the client queries match the rules: own requests by student+class; teacher by authorized email+class+pending', () => {
 +test('the client queries match the rules: own requests by student+class; teacher by authorized email+pending, whatever class it was made in', () => {
    const own = region(client, 'export const subscribeToStudentClassRewardRequests', '\n};', 'student query');
-@@ -126,3 +127,5 @@ test('the client queries match the rules: own requests by student+class; teacher
+   assert.match(own, /where\('studentId', '==', student\), where\('classId', '==', cls\)/);
+   const teacher = region(client, 'export const subscribeToPendingClassRewardRequests', '\n};', 'teacher query');
    assert.match(teacher, /where\('authorizedTeacherEmails', 'array-contains', email\)/);
 -  assert.match(teacher, /where\('classId', '==', cls\)/);
 +  // A student who changed class keeps a request made in the earlier one, and
 +  // their teacher now must see it.
 +  assert.doesNotMatch(teacher, /where\('classId'/);
    assert.match(teacher, /where\('status', '==', 'pending'\)/);
-@@ -130,3 +133,15 @@ test('the client queries match the rules: own requests by student+class; teacher
+   // A missing identity opens nothing at all, never a broad query.
    assert.match(own, /if \(!db \|\| !student \|\| !cls\)/);
 -  assert.match(teacher, /if \(!db \|\| !cls \|\| !email\)/);
 +  assert.match(teacher, /if \(!db \|\| !email\)/);
@@ -1483,27 +1774,36 @@ diff --git a/tests/platform/disciplineActionItems.test.mjs b/tests/platform/disc
 index b350ecbb61a8192208be99aea15dba395fc19787..7923e365a7ef11595a4a032437d43c6108a051ab 100644
 --- a/tests/platform/disciplineActionItems.test.mjs
 +++ b/tests/platform/disciplineActionItems.test.mjs
-@@ -249,3 +249,4 @@ test('the teacher marks the principal report sent; the record is theirs, and sav
+@@ -247,6 +247,7 @@ test('the teacher marks the principal report sent; the record is theirs, and sav
+   assert.match(record, /const students = normalizePrincipalReportStudents\(request\.data\?\.students, sentAtMs\);/, 'checked on the server, against its own clock');
+   assert.match(record, /const report = \{ sentAtMs, studentIds: students\.map\(\(entry\) => entry\.studentId\), students \};/);
    assert.match(record, /\]\.slice\(-PRINCIPAL_REPORTS_KEPT\);/, 'only the newest are kept');
 -  assert.match(executableSource(functionsDeclaration('getDisciplineSettings')), /principalReports: Array\.isArray\(data\.principalReports\) \? data\.principalReports\.slice\(-PRINCIPAL_REPORTS_KEPT\) : \[\],/);
 +  // Which students each report still names: tests/integration/studentsTaughtNow.test.mjs.
 +  assert.match(executableSource(functionsDeclaration('getDisciplineSettings')), /const reports = Array\.isArray\(data\.principalReports\) \? data\.principalReports\.slice\(-PRINCIPAL_REPORTS_KEPT\) : \[\];/);
    assert.match(readFileSync('functions/disciplineFunctions.js', 'utf8'), /const PRINCIPAL_REPORTS_KEPT = 20;/);
+ });
 diff --git a/tests/platform/disciplineCallables.test.mjs b/tests/platform/disciplineCallables.test.mjs
 index 310388bc3089d79d0f602a4c6cd0229d0180da88..81db418f32b8c6eff0149ac4b19c49efb58d31ba 100644
 --- a/tests/platform/disciplineCallables.test.mjs
 +++ b/tests/platform/disciplineCallables.test.mjs
-@@ -143,3 +143,4 @@ test('the Discipline Tracker and the extension are sent the messaging settings a
+@@ -141,7 +141,8 @@ test('the discipline collections are server-only in the rules', () => {
+ 
+ test('the Discipline Tracker and the extension are sent the messaging settings as their caller may see them', () => {
    const list = body('listDisciplineIncidents');
 -  assert.match(list, /familyOutbox\.messagingSettingsForCaller\(\{\s*db,\s*teacherEmail: callerEmail\(request\),\s*isRootAdmin: request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(callerEmail\(request\)\),/);
 +  assert.match(list, /const isRootAdmin = request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(callerEmail\(request\)\);/);
 +  assert.match(list, /familyOutbox\.messagingSettingsForCaller\(\{\s*db,\s*teacherEmail: callerEmail\(request\),\s*isRootAdmin,/);
    assert.doesNotMatch(list, /readMessagingSettings/, 'the unfiltered settings are not returned');
+   const outboxCall = body('familyMessageOutbox');
+   assert.match(outboxCall, /const isRootAdmin = request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(email\);\s*return familyOutbox\.familyMessageStatus\(\{ db, teacherEmail: email, nowMs, isRootAdmin \}\);/);
 diff --git a/tests/platform/familyMessageOutbox.test.mjs b/tests/platform/familyMessageOutbox.test.mjs
 index 80114585cfefff57a639de0ca73b460ba8241acf..a661e68360dfe33bfd55799fdedf9abafc8e66da 100644
 --- a/tests/platform/familyMessageOutbox.test.mjs
 +++ b/tests/platform/familyMessageOutbox.test.mjs
-@@ -232,4 +232,7 @@ test('test mode shows a teacher only the test district IDs of students on their
+@@ -230,8 +230,11 @@ test('test mode shows a teacher only the test district IDs of students on their
+   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: OTHER, nowMs: at('09:00') })).testDistrictIds, ['1600999']);
+   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: 'nobody@desotoisd.org', nowMs: at('09:00') })).testDistrictIds, []);
    assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: TEACHER, nowMs: at('09:00'), isRootAdmin: true })).testDistrictIds, ['1500101', '1600999']);
 -  // A student assigned to the teacher directly is on their roster too.
 +  // A student in another teacher's class is that teacher's, whoever their row still names.
@@ -1512,31 +1812,46 @@ index 80114585cfefff57a639de0ca73b460ba8241acf..a661e68360dfe33bfd55799fdedf9aba
 +  // A student with no class, assigned to the teacher directly, is on their roster too.
 +  db.store.set('grades/u-dee', { assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
    assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101', '1600999']);
+   // Outside test mode no test IDs are shown at all.
+   db.store.set('disciplineStatus/familyMessaging', { mode: 'on', testDistrictIds: ['1500101'] });
 diff --git a/tests/platform/familyOutreachServer.test.mjs b/tests/platform/familyOutreachServer.test.mjs
 index c0dbb52cf7848d295197bdf16896c16b5913272d..6a7a04cb26c48c8294333bc9af681dbbc4126264 100644
 --- a/tests/platform/familyOutreachServer.test.mjs
 +++ b/tests/platform/familyOutreachServer.test.mjs
-@@ -297,3 +297,3 @@ test('F7: while a text is on its way the screen asks only for those messages, an
+@@ -295,14 +295,16 @@ test('F7: while a text is on its way the screen asks only for those messages, an
+   db.store.set(`familyMessages/${'f'.repeat(32)}_1`, { ...db.store.get(`familyMessages/${adaId}`), teacherOfRecord: 'someone.else@example.org' });
+   const reads = [];
    const getAll = db.getAll;
 -  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path)); return getAll(...refs); };
 +  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path).filter(Boolean)); return getAll(...refs); };
    const listed = [];
-@@ -304,3 +304,5 @@ test('F7: while a text is on its way the screen asks only for those messages, an
+   const collection = db.collection;
+   db.collection = (name) => ({ ...collection(name), where: (...args) => { listed.push(name); return collection(name).where(...args); } });
+   const answer = await lib.outreachMessageStates({ db, teacherEmail: TEACHER, messageIds: [adaId, `${'f'.repeat(32)}_1`, 'not-an-id', adaId], nowMs: at('09:02') });
+   assert.equal(answer.textMode, 'test');
    assert.deepEqual(answer.messages.map((entry) => [entry.id, entry.state]), [[adaId, 'queued']]);
 -  assert.deepEqual(reads, [`familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`], 'one read per message asked for');
 +  assert.deepEqual(reads, [
 +    `familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`, 'grades/u-ada', 'classes/alg1-p1',
 +  ], 'one read per message asked for, and who teaches that student now');
    assert.deepEqual(listed, [], 'the teacher\'s whole list is not read');
+   assert.ok(benId && !JSON.stringify(answer).includes(benId));
+   assert.deepEqual((await lib.outreachMessageStates({ db, teacherEmail: TEACHER, messageIds: [], nowMs: at('09:02') })).messages, []);
 diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
 index d525cec29d18d87ac0cba5263909d7478b780569..0e128dc0b5a1b1f6d6f267ab01073b8da26d4372 100644
 --- a/tests/platform/gradesIndexExemptions.test.mjs
 +++ b/tests/platform/gradesIndexExemptions.test.mjs
-@@ -127,2 +127,3 @@ const SHARED_FILTER_CALL_SITES = [
+@@ -125,6 +125,7 @@ const clauseText = (text, index) => {
+ const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
+ const SHARED_FILTER_CALL_SITES = [
    { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
 +  { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
  ];
-@@ -207,42 +208,18 @@ for (const [name, source] of Object.entries(MUST_FAIL)) {
+ 
+ const checkGradeQueries = (queries, sharedFilter, exempted) => {
+@@ -205,44 +206,20 @@ for (const [name, source] of Object.entries(MUST_FAIL)) {
+   });
+ }
  
 -test('a grades query that must fail: the listed clause a second time in the listed file', async () => {
 -  const sharedFilter = await loadSharedFilter();
@@ -1599,10 +1914,14 @@ diff --git a/tests/platform/teamsSyncCallables.test.mjs b/tests/platform/teamsSy
 index ed7f49bdd4bfc520f8a063b5fc02a6e36efa8038..a6455c6557aabed1b3e7cea950025f0476b11ab3 100644
 --- a/tests/platform/teamsSyncCallables.test.mjs
 +++ b/tests/platform/teamsSyncCallables.test.mjs
-@@ -60,3 +60,5 @@ test('the gradebook mirror and copy are written in the step\'s transaction, per
+@@ -58,7 +58,9 @@ test('the gradebook mirror and copy are written in the step\'s transaction, per
+   assert.match(readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8'), /const teamsGradebookCopyDoc = \(classRef, classId, sectionRef\) => classRef\.collection\("gradebook"\)\.doc\(teamsSyncDocId\(classId, sectionRef\)\);/);
+   const read = body('getTeamsSyncMirror');
    assert.match(read, /db\.getAll\(\.\.\.sections\.flatMap\(\(entry\) => \[\s*teamsSyncMirrorDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*teamsGradebookCopyDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*\]\)\)/);
 -  assert.match(read, /gradebook: module\.parseTeamsGradebookCopy\(copy\.copy\)/);
 +  assert.match(read, /copy: snapshots\[index \* 2 \+ 1\]\?\.exists \? module\.parseTeamsGradebookCopy\(snapshots\[index \* 2 \+ 1\]\.data\(\)\?\.copy\) : null/);
 +  // Which students are left in it: tests/integration/studentsTaughtNow.test.mjs.
 +  assert.match(read, /gradebook: forCaller\[index\]\.copy/);
    // A section unlinked from the class loses its mirror and its copy.
+   const unlink = body('setTeamsSyncSections');
+   assert.match(unlink, /transaction\.delete\(teamsSyncMirrorDoc\(ref, authority\.classId, entry\.sectionRef\)\);/);

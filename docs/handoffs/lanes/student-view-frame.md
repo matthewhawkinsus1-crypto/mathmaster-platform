@@ -10,7 +10,7 @@ today's students see, and the owner said yes to it.
 ## Also in this lane, 23 December
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
-- **A former teacher keeps access to some of a student's records:** the first three patches are in `slice-patches/former-teacher/`, for the audit. Nothing is merged or released.
+- **A former teacher keeps access to some of a student's records:** all eight patches, cut on `main` 498674247, are in `slice-patches/former-teacher/`, for the audit. Their full run is not done yet. Nothing is merged or released.
 - **The browser uses the server's answer for Administration: audited, to be cut again** on `main` once #964, #925 and #926 are in; the added tests and the join are ready. File 1 in `slice-patches/administrator-address/`.
 - **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
 

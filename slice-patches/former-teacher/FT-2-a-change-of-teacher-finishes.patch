@@ -1477,7 +1477,7 @@ index 24fd6c7ce23c3ea593bf5b9d65f3dbb4fbddbb30..b4c1626ec49971069dc0146718c879d4
      getAssignmentByLaunchId getAssignmentEvidenceSummary getClassTeamsOutlook
      getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
 diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
-index aec86174a6b913a222b7c1023d02ea347775b0e4..900036afab800c50a570ea80fb39fb65ac6fbb14 100644
+index 04a3214b6754a3d8beb1ef6244a95cfabe5bda2f..7d9f90d968721656e02b8bd345085b4eabbc2f7c 100644
 --- a/tests/rules/districtIsolationMatrix.enforced.expected.json
 +++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
 @@ -7,6 +7,49 @@
@@ -1531,7 +1531,7 @@ index aec86174a6b913a222b7c1023d02ea347775b0e4..900036afab800c50a570ea80fb39fb65
        "scope": "district",
        "get": {
 diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
-index a1b7cfeef0286848522cb5bcb3d4bf4ec7f21219..ed4ddad94ec9ff3499bbeecc31fd5492a7fa29f9 100644
+index e2dc8c243c4e6c31882e4f24f4e28d1bbe479553..07b0bdf25a32e59a5454e783acfd7a6f52141040 100644
 --- a/tests/rules/districtIsolationMatrix.expected.json
 +++ b/tests/rules/districtIsolationMatrix.expected.json
 @@ -7,6 +7,49 @@

@@ -1,74 +1,6 @@
-From 743758ba2fc73175b3e7dfc5c44ed1c53968614d Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:57:38 +0000
-Subject: [PATCH] A former teacher keeps access to some of a student's records:
- one answer to who teaches a student now
-
-One shared function says who a student's current teacher is, and the server
-code that writes a record's list of readers now asks it. Behaviour for an
-archived class is unchanged, and the place is marked.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
----
- .../functions/lib/classRewardStore.js.json    |  4 +
- .../functions/lib/currentTeacher.js.json      |  3 +
- .../functions/lib/familyMessageOutbox.js.json |  7 ++
- .../lib/studentSessionSummary.js.json         |  3 +
- .../functions/lib/teamsNoticeOutbox.js.json   |  8 ++
- .../functions/mathPathFunctions.js.json       |  7 +-
- .../shared/assignmentPrivacy.mjs.json         |  3 +
- .../shared/authorizationContext.mjs.json      | 10 ++
- .../functions/shared/ccmrPlan.mjs.json        |  3 +
- .../functions/shared/classPoints.mjs.json     |  7 ++
- .../functions/shared/masteryHistory.mjs.json  |  5 +-
- .../studentAssignmentOverrides.mjs.json       |  6 ++
- functions/lib/classRewardStore.js             |  7 +-
- functions/lib/currentTeacher.js               | 39 ++++++++
- functions/lib/familyMessageOutbox.js          | 16 ++-
- functions/lib/studentSessionSummary.js        | 10 +-
- functions/lib/teamsNoticeOutbox.js            | 13 ++-
- functions/mathPathFunctions.js                | 28 +++---
- functions/shared/assignmentPrivacy.mjs        |  3 +-
- functions/shared/authorizationContext.mjs     | 61 ++++++++----
- functions/shared/ccmrPlan.mjs                 |  4 +-
- functions/shared/classPoints.mjs              | 21 ++--
- functions/shared/masteryHistory.mjs           | 33 ++++---
- .../shared/studentAssignmentOverrides.mjs     |  9 +-
- scripts/lib/latePassGrant.mjs                 |  5 +-
- .../assignmentPrivacyMigration.test.mjs       |  4 +-
- .../classRewardsLifecycle.test.mjs            | 18 +++-
- tests/integration/masteryTeacherList.test.mjs | 16 ++-
- .../integration/pathChoiceIdEndToEnd.test.mjs | 35 +++++++
- .../combineStudentAccounts.test.mjs           |  4 +-
- .../studentAssignmentOverrides.test.mjs       |  2 +-
- tests/platform/assignmentPrivacy.test.mjs     |  3 +-
- tests/platform/authorizationContext.test.mjs  | 20 ++--
- tests/platform/ccmrPlan.test.mjs              |  6 +-
- tests/platform/classPoints.test.mjs           | 12 +--
- tests/platform/currentTeacherOnly.test.mjs    | 98 +++++++++++++++++++
- tests/platform/familyMessageOutbox.test.mjs   | 14 +++
- tests/platform/masteryHistory.test.mjs        | 30 ++++--
- tests/platform/singleClassGuard.test.mjs      |  1 -
- tests/platform/studentSessionSummary.test.mjs |  7 +-
- tests/platform/teamsNoticeOutbox.test.mjs     | 15 +++
- tests/rules/securityRules.test.mjs            | 14 ++-
- 42 files changed, 471 insertions(+), 143 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
- create mode 100644 docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
- create mode 100644 docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
- create mode 100644 docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json
- create mode 100644 docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
- create mode 100644 functions/lib/currentTeacher.js
- create mode 100644 tests/platform/currentTeacherOnly.test.mjs
-
 diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
 new file mode 100644
-index 000000000..b4f6eb79f
+index 0000000000000000000000000000000000000000..b4f6eb79f3a9ae5cbfb5c09bda8932c282a5e1d0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
 @@ -0,0 +1,4 @@
@@ -78,7 +10,7 @@ index 000000000..b4f6eb79f
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
 new file mode 100644
-index 000000000..6b676c009
+index 0000000000000000000000000000000000000000..6b676c009ec23513fbf3ef42cfc9963864df8123
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
 @@ -0,0 +1,3 @@
@@ -87,7 +19,7 @@ index 000000000..6b676c009
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
 new file mode 100644
-index 000000000..b593a3418
+index 0000000000000000000000000000000000000000..b593a34183924b051e27ef5d25348a6ac3839155
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
 @@ -0,0 +1,7 @@
@@ -100,7 +32,7 @@ index 000000000..b593a3418
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json b/docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json
 new file mode 100644
-index 000000000..c46c54476
+index 0000000000000000000000000000000000000000..c46c54476d5602dec2e11512da9d540924b70e0a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json
 @@ -0,0 +1,3 @@
@@ -109,7 +41,7 @@ index 000000000..c46c54476
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
 new file mode 100644
-index 000000000..116687f78
+index 0000000000000000000000000000000000000000..116687f78bb1a702484f57fb483d0efe8147435a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
 @@ -0,0 +1,8 @@
@@ -122,7 +54,7 @@ index 000000000..116687f78
 +{"key":"68b3cd7b3de3f8fa","at":"+360","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index fce4718c9..ae3b32360 100644
+index fce4718c9b5387441117191a189b512f64368add..ae3b32360a7cdb49a0571536603a82c8d475693b 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 @@ -1,11 +1,16 @@
@@ -145,7 +77,7 @@ index fce4718c9..ae3b32360 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
 new file mode 100644
-index 000000000..bb4d46569
+index 0000000000000000000000000000000000000000..bb4d4656960806e7784e7ab85ae8ee295530a113
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
 @@ -0,0 +1,3 @@
@@ -154,7 +86,7 @@ index 000000000..bb4d46569
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
 new file mode 100644
-index 000000000..8b452c866
+index 0000000000000000000000000000000000000000..8b452c86670e51e2d340f579ea4817a887c9c551
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
 @@ -0,0 +1,10 @@
@@ -170,7 +102,7 @@ index 000000000..8b452c866
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json b/docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json
 new file mode 100644
-index 000000000..298a922fb
+index 0000000000000000000000000000000000000000..298a922fb23e187ac41ee66c53084f0f987fb9c1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json
 @@ -0,0 +1,3 @@
@@ -179,7 +111,7 @@ index 000000000..298a922fb
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
 new file mode 100644
-index 000000000..a70735b43
+index 0000000000000000000000000000000000000000..a70735b4368a799eecf1b1ab98741075b9643358
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
 @@ -0,0 +1,7 @@
@@ -191,7 +123,7 @@ index 000000000..a70735b43
 +{"key":"dc206743e7944b3a","at":"+407","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json
-index a61ca4151..5ef8817b3 100644
+index a61ca4151c33073a822a708c1b25c743055ebc39..5ef8817b3844d2ef65e9d561de935f65634630ed 100644
 --- a/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json
 @@ -1,3 +1,6 @@
@@ -204,7 +136,7 @@ index a61ca4151..5ef8817b3 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
 new file mode 100644
-index 000000000..1d71022cf
+index 0000000000000000000000000000000000000000..1d71022cf0e252a8197b3aae3cf25054ab8b51d6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
 @@ -0,0 +1,6 @@
@@ -215,7 +147,7 @@ index 000000000..1d71022cf
 +{"key":"e78ceecc5503b307","at":"+667","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
 +]
 diff --git a/functions/lib/classRewardStore.js b/functions/lib/classRewardStore.js
-index 262758099..40df901c0 100644
+index 262758099e2f7ffcf759df2a9e91113023bee841..40df901c07ba1ea8890373e6d2bbe1edcbd434bf 100644
 --- a/functions/lib/classRewardStore.js
 +++ b/functions/lib/classRewardStore.js
 @@ -332,7 +332,10 @@ async function resolveClassRewardRequest(db, {
@@ -241,7 +173,7 @@ index 262758099..40df901c0 100644
   * points stay locked. Called from reauthorizeStudentRecords in functions/index.js.
 diff --git a/functions/lib/currentTeacher.js b/functions/lib/currentTeacher.js
 new file mode 100644
-index 000000000..e3c843b9d
+index 0000000000000000000000000000000000000000..e3c843b9da3320436d55616ef1ad461ea87fc00d
 --- /dev/null
 +++ b/functions/lib/currentTeacher.js
 @@ -0,0 +1,39 @@
@@ -285,7 +217,7 @@ index 000000000..e3c843b9d
 +
 +module.exports = { currentTeacherListsInTransaction };
 diff --git a/functions/lib/familyMessageOutbox.js b/functions/lib/familyMessageOutbox.js
-index c40bb9359..a9e9eef71 100644
+index c40bb935960d4607f257a29d1e01030d56d73464..a9e9eef71a932f9df2bd99f487d7fb508a026dde 100644
 --- a/functions/lib/familyMessageOutbox.js
 +++ b/functions/lib/familyMessageOutbox.js
 @@ -34,6 +34,7 @@
@@ -334,7 +266,7 @@ index c40bb9359..a9e9eef71 100644
      }
      transaction.update(ref, update);
 diff --git a/functions/lib/studentSessionSummary.js b/functions/lib/studentSessionSummary.js
-index 8d4e4cb66..825a1aa02 100644
+index 8d4e4cb66d3a5d15b0068a8e0f693fda8745af41..825a1aa0253959f9dfa771ee88d69f8afa1f3bae 100644
 --- a/functions/lib/studentSessionSummary.js
 +++ b/functions/lib/studentSessionSummary.js
 @@ -93,13 +93,9 @@ function buildMergedSessionSummary({
@@ -355,7 +287,7 @@ index 8d4e4cb66..825a1aa02 100644
    const answered = Math.max(finite(previous.answered), observedAnswered);
    const correct = Math.max(finite(previous.correct), observedCorrect);
 diff --git a/functions/lib/teamsNoticeOutbox.js b/functions/lib/teamsNoticeOutbox.js
-index f80e35dfd..4721ddc53 100644
+index f80e35dfde1c1bff8211e485621428910d0b7aa4..4721ddc53b494b234a22d35e73f42f7745b168dd 100644
 --- a/functions/lib/teamsNoticeOutbox.js
 +++ b/functions/lib/teamsNoticeOutbox.js
 @@ -36,6 +36,7 @@
@@ -402,7 +334,7 @@ index f80e35dfd..4721ddc53 100644
      }
      transaction.update(ref, update);
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index c7de513e4..448e9cd17 100644
+index c7de513e4cd1f9eb5bf05369d6327d99f300aef2..448e9cd1745a341f2ca76c18e92976417a85cd68 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
 @@ -3086,16 +3086,6 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
@@ -464,7 +396,7 @@ index c7de513e4..448e9cd17 100644
        // Whole, not merged: a merge would keep question rows dropped from the
        // bounded lists. `stored` was read in this transaction, so nothing else
 diff --git a/functions/shared/assignmentPrivacy.mjs b/functions/shared/assignmentPrivacy.mjs
-index 927afa8a1..16b2bcda1 100644
+index 927afa8a19637b60b554fd2f5036365448dcec56..16b2bcda1cf824d7ba68f0937259a7ef426160cf 100644
 --- a/functions/shared/assignmentPrivacy.mjs
 +++ b/functions/shared/assignmentPrivacy.mjs
 @@ -134,7 +134,8 @@ export const buildExtensionGrantRecord = ({
@@ -478,7 +410,7 @@ index 927afa8a1..16b2bcda1 100644
  };
  
 diff --git a/functions/shared/authorizationContext.mjs b/functions/shared/authorizationContext.mjs
-index 73817bced..0251e3407 100644
+index 73817bcedea6db0ee4f157a5f421f5d184587b53..0251e3407659433c7af28f260113f8993b0e972c 100644
 --- a/functions/shared/authorizationContext.mjs
 +++ b/functions/shared/authorizationContext.mjs
 @@ -15,11 +15,11 @@
@@ -597,7 +529,7 @@ index 73817bced..0251e3407 100644
        },
      });
 diff --git a/functions/shared/ccmrPlan.mjs b/functions/shared/ccmrPlan.mjs
-index f01c5bfc1..14679096f 100644
+index f01c5bfc17a7bbc4a95908de6da5b3b316e2dc94..14679096f91abe04a86de07c5d956e46eb1a4886 100644
 --- a/functions/shared/ccmrPlan.mjs
 +++ b/functions/shared/ccmrPlan.mjs
 @@ -226,8 +226,8 @@ const sameEmails = (left, right) => {
@@ -612,7 +544,7 @@ index f01c5bfc1..14679096f 100644
   * `since` on each goal is when the student first chose it, kept across saves,
   * so "preparing for the ACT since September" stays true after a date change.
 diff --git a/functions/shared/classPoints.mjs b/functions/shared/classPoints.mjs
-index 95b826c21..771143f69 100644
+index 95b826c21bf23e970c36e6478a70435dbcc7c1d6..771143f690b32f994691ce20d6fc30cd2bf04f61 100644
 --- a/functions/shared/classPoints.mjs
 +++ b/functions/shared/classPoints.mjs
 @@ -1,5 +1,6 @@
@@ -660,7 +592,7 @@ index 95b826c21..771143f69 100644
   */
  export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null } = {}) => {
 diff --git a/functions/shared/masteryHistory.mjs b/functions/shared/masteryHistory.mjs
-index 586201919..e68afd62e 100644
+index 586201919207e532e250c713ab75e95ca44a381a..e68afd62ec2d95e8b52196ee548baeda02743e2b 100644
 --- a/functions/shared/masteryHistory.mjs
 +++ b/functions/shared/masteryHistory.mjs
 @@ -199,24 +199,27 @@ export const derivedMasteryAuthorization = (evidence = {}) => ({
@@ -707,7 +639,7 @@ index 586201919..e68afd62e 100644
  /**
   * The whole studentMasteryHistory document after one mastery update.
 diff --git a/functions/shared/studentAssignmentOverrides.mjs b/functions/shared/studentAssignmentOverrides.mjs
-index ef67cd1c2..09296e640 100644
+index ef67cd1c217a2e3c13df6f2a2564f0016ff43284..09296e6405ad83ff2097965e55ef539708acdfb2 100644
 --- a/functions/shared/studentAssignmentOverrides.mjs
 +++ b/functions/shared/studentAssignmentOverrides.mjs
 @@ -63,6 +63,7 @@
@@ -744,7 +676,7 @@ index ef67cd1c2..09296e640 100644
  };
  
 diff --git a/scripts/lib/latePassGrant.mjs b/scripts/lib/latePassGrant.mjs
-index 988f3a1cc..5875eb6f8 100644
+index 988f3a1cc29ff53b64d8f082ba329e21bd661152..5875eb6f82a9d4e9ab37d97c694758d91c5deae4 100644
 --- a/scripts/lib/latePassGrant.mjs
 +++ b/scripts/lib/latePassGrant.mjs
 @@ -114,9 +114,8 @@ export const skipReason = ({ student = {}, classRecord = undefined } = {}) => {
@@ -760,7 +692,7 @@ index 988f3a1cc..5875eb6f8 100644
  
  /** A new pass for one slot. */
 diff --git a/tests/integration/assignmentPrivacyMigration.test.mjs b/tests/integration/assignmentPrivacyMigration.test.mjs
-index c4da5f4c8..1ba059cc0 100644
+index c4da5f4c8ddbc390879ae791034045619dd20cc1..1ba059cc0a4ed9f0a4fc5ed5ea99cca9c30d97fd 100644
 --- a/tests/integration/assignmentPrivacyMigration.test.mjs
 +++ b/tests/integration/assignmentPrivacyMigration.test.mjs
 @@ -142,10 +142,10 @@ test('a run moves the details off the shared document, verbatim, and keeps the d
@@ -777,7 +709,7 @@ index c4da5f4c8..1ba059cc0 100644
  
    const audits = await db.collection(ADMIN_AUDIT_COLLECTION).where('action', '==', 'assignment_privacy_migrated').get();
 diff --git a/tests/integration/classRewardsLifecycle.test.mjs b/tests/integration/classRewardsLifecycle.test.mjs
-index b786c1dc5..05ea37287 100644
+index b786c1dc58c5772ecee4d3f055ffa2e6b5e4c25b..05ea37287b76f3124c89e02b9eecc095858b8b2a 100644
 --- a/tests/integration/classRewardsLifecycle.test.mjs
 +++ b/tests/integration/classRewardsLifecycle.test.mjs
 @@ -137,7 +137,7 @@ test('a class handed from A to B: B sees the request and declines it with a refu
@@ -813,7 +745,7 @@ index b786c1dc5..05ea37287 100644
    const teacher = 'crl-archived@example.com';
    const classId = await seedClass(teacher);
 diff --git a/tests/integration/masteryTeacherList.test.mjs b/tests/integration/masteryTeacherList.test.mjs
-index 4faa61cdf..36b5646ca 100644
+index 4faa61cdf6b7f0a4d89483f421fcc77124c01ac3..36b5646ca7b4a8b40c25264bf8ef174c61653140 100644
 --- a/tests/integration/masteryTeacherList.test.mjs
 +++ b/tests/integration/masteryTeacherList.test.mjs
 @@ -148,13 +148,19 @@ test('a record already emptied names the teacher again at the student\'s next an
@@ -842,7 +774,7 @@ index 4faa61cdf..36b5646ca 100644
  
  test('nobody is guessed: no class and no teacher, or no roster row, names no one', async () => {
 diff --git a/tests/integration/pathChoiceIdEndToEnd.test.mjs b/tests/integration/pathChoiceIdEndToEnd.test.mjs
-index 8b5812828..f1e252d62 100644
+index 8b581282803d4806492526717fd3ffac23386122..f1e252d622eea01e125cbbd52378b42954814874 100644
 --- a/tests/integration/pathChoiceIdEndToEnd.test.mjs
 +++ b/tests/integration/pathChoiceIdEndToEnd.test.mjs
 @@ -180,3 +180,38 @@ test('the right option of a field-level multiple-choice item, as served, is grad
@@ -885,7 +817,7 @@ index 8b5812828..f1e252d62 100644
 +  events.docs.forEach((event) => assert.deepEqual(event.data().authorizedTeacherEmails, [newTeacher]));
 +});
 diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
-index 24d732329..f82a90d45 100644
+index 24d732329886eca9ce2e45ea429101ca5f5760fb..f82a90d45769dcae03187f7f247a7aad9d85b30c 100644
 --- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
 +++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
 @@ -297,7 +297,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
@@ -907,7 +839,7 @@ index 24d732329..f82a90d45 100644
    assert.equal((await db.collection('studentAliases').doc(RETIRE).get()).exists, true, 'identity stays with RETIRE');
    assert.equal((await auth.getUser(GOOGLE_UID)).disabled, true, 'its Google sign-in user is disabled');
 diff --git a/tests/integration/studentAssignmentOverrides.test.mjs b/tests/integration/studentAssignmentOverrides.test.mjs
-index 37b607720..d1371763f 100644
+index 37b6077201d0a46c19745e5960f5956f653dd83d..d1371763f1c8db4a5a1a0e3d3fcc77c9991bc296 100644
 --- a/tests/integration/studentAssignmentOverrides.test.mjs
 +++ b/tests/integration/studentAssignmentOverrides.test.mjs
 @@ -1309,7 +1309,7 @@ test('a class move re-authorizes the record for the new teacher and keeps the or
@@ -920,7 +852,7 @@ index 37b607720..d1371763f 100644
  });
  
 diff --git a/tests/platform/assignmentPrivacy.test.mjs b/tests/platform/assignmentPrivacy.test.mjs
-index 9979d2bfb..8be49d0d5 100644
+index 9979d2bfbe65755ad7d3e81a4dd85f06280059b1..8be49d0d5494896d839f37a897bdeba8d8585582 100644
 --- a/tests/platform/assignmentPrivacy.test.mjs
 +++ b/tests/platform/assignmentPrivacy.test.mjs
 @@ -129,7 +129,8 @@ test('migration: every key that leaves the shared document lands in the private
@@ -934,7 +866,7 @@ index 9979d2bfb..8be49d0d5 100644
  
  test('migration is idempotent: an already-stubbed document plans nothing; an existing record is never rewritten', () => {
 diff --git a/tests/platform/authorizationContext.test.mjs b/tests/platform/authorizationContext.test.mjs
-index e6593af1a..d3d9d1051 100644
+index e6593af1a015d12cbee9bd99d824d5bd20bdc93c..d3d9d1051a4c4b3693e916d94bc92d5f848facd9 100644
 --- a/tests/platform/authorizationContext.test.mjs
 +++ b/tests/platform/authorizationContext.test.mjs
 @@ -43,7 +43,7 @@ test('reassignment rewrites who may read, never what happened', () => {
@@ -999,7 +931,7 @@ index e6593af1a..d3d9d1051 100644
 +  assert.deepEqual(updates[0].fields.authorizedTeacherEmails, ['teacher.b@d.org']);
  });
 diff --git a/tests/platform/ccmrPlan.test.mjs b/tests/platform/ccmrPlan.test.mjs
-index c0278c4b9..77d2b8bc4 100644
+index c0278c4b9abca84a69d338d249d307c290321814..77d2b8bc4be45827d9978eac5c6a413c8fdd8034 100644
 --- a/tests/platform/ccmrPlan.test.mjs
 +++ b/tests/platform/ccmrPlan.test.mjs
 @@ -184,7 +184,7 @@ test('a later save keeps when each goal was chosen and when the plan began', ()
@@ -1030,7 +962,7 @@ index c0278c4b9..77d2b8bc4 100644
  
  test('a stored plan is read defensively and handed out without its access list', () => {
 diff --git a/tests/platform/classPoints.test.mjs b/tests/platform/classPoints.test.mjs
-index c306157a6..d7bb28c71 100644
+index c306157a6614aa55bfcafaea7d731212865a9846..d7bb28c71150061f90d4556c1594b009822c67c5 100644
 --- a/tests/platform/classPoints.test.mjs
 +++ b/tests/platform/classPoints.test.mjs
 @@ -411,22 +411,22 @@ test('a brand new record is originated at whoever currently teaches the class',
@@ -1064,7 +996,7 @@ index c306157a6..d7bb28c71 100644
    assert.equal('classId' in change, false);
 diff --git a/tests/platform/currentTeacherOnly.test.mjs b/tests/platform/currentTeacherOnly.test.mjs
 new file mode 100644
-index 000000000..6ccbe70b4
+index 0000000000000000000000000000000000000000..6ccbe70b4c688a4c2fe0bba0c2d6769e7dd6f1c0
 --- /dev/null
 +++ b/tests/platform/currentTeacherOnly.test.mjs
 @@ -0,0 +1,98 @@
@@ -1167,7 +1099,7 @@ index 000000000..6ccbe70b4
 +  assert.equal(reads.length, 5);
 +});
 diff --git a/tests/platform/familyMessageOutbox.test.mjs b/tests/platform/familyMessageOutbox.test.mjs
-index a74dff54a..80114585c 100644
+index a74dff54a3ea3c4dc82c23342b650eec368fa6e4..80114585cfefff57a639de0ca73b460ba8241acf 100644
 --- a/tests/platform/familyMessageOutbox.test.mjs
 +++ b/tests/platform/familyMessageOutbox.test.mjs
 @@ -72,6 +72,20 @@ test('claim → start → sent: one message, one Parent Contacts record, never h
@@ -1192,7 +1124,7 @@ index a74dff54a..80114585c 100644
    const db = world();
    await queue(db);
 diff --git a/tests/platform/masteryHistory.test.mjs b/tests/platform/masteryHistory.test.mjs
-index 611c5baf1..83395c9ff 100644
+index 611c5baf1fc94a317ada89750164dfcf52879d4c..83395c9ff5e1a0265931b76f0e6287c7b22fa827 100644
 --- a/tests/platform/masteryHistory.test.mjs
 +++ b/tests/platform/masteryHistory.test.mjs
 @@ -126,17 +126,27 @@ test('the history carries exactly the authorization the profile gets from the sa
@@ -1234,7 +1166,7 @@ index 611c5baf1..83395c9ff 100644
  
  test('bounded: at most 60 weeks, oldest dropped first; a byte budget keeps the newest weeks', () => {
 diff --git a/tests/platform/singleClassGuard.test.mjs b/tests/platform/singleClassGuard.test.mjs
-index db9257e60..000e8de0e 100644
+index 062a3a66e62f83df320cf80ad24622a4c81886e2..9fa35788161e780dc9e01f7c4d6de8535b9b73c6 100644
 --- a/tests/platform/singleClassGuard.test.mjs
 +++ b/tests/platform/singleClassGuard.test.mjs
 @@ -92,7 +92,6 @@ const PINNED_FILES = Object.freeze([
@@ -1246,7 +1178,7 @@ index db9257e60..000e8de0e 100644
    'functions/shared/studentIdentity.mjs',
    'functions/shared/supportEvidenceModel.mjs',
 diff --git a/tests/platform/studentSessionSummary.test.mjs b/tests/platform/studentSessionSummary.test.mjs
-index 814f7b883..4ab5c6185 100644
+index 814f7b8837b02c4104cebcf69fe831ac93da7133..4ab5c618593361aeebd8f9a4d77d879788138e15 100644
 --- a/tests/platform/studentSessionSummary.test.mjs
 +++ b/tests/platform/studentSessionSummary.test.mjs
 @@ -152,7 +152,7 @@ test('repeat lifecycle deletions merge monotonically instead of becoming false e
@@ -1271,7 +1203,7 @@ index 814f7b883..4ab5c6185 100644
  
  test('invalid incomplete presence snapshots are not archived', () => {
 diff --git a/tests/platform/teamsNoticeOutbox.test.mjs b/tests/platform/teamsNoticeOutbox.test.mjs
-index 7deb89f0b..aeef7b59a 100644
+index 7deb89f0ba7d4b9f9c5ed16c85054f674bd9600a..aeef7b59a3bec1a0bc12227837fbf1df8b06e3c2 100644
 --- a/tests/platform/teamsNoticeOutbox.test.mjs
 +++ b/tests/platform/teamsNoticeOutbox.test.mjs
 @@ -168,6 +168,21 @@ test('claim → start → sent: one record per student TEAMS sent to, in the sam
@@ -1297,7 +1229,7 @@ index 7deb89f0b..aeef7b59a 100644
    const db = world();
    await queue(db);
 diff --git a/tests/rules/securityRules.test.mjs b/tests/rules/securityRules.test.mjs
-index 3e96ecce9..8cd5ed2f8 100644
+index 3e96ecce90ab0a6adf292c2298aaad3f17761667..8cd5ed2f840f31b9bb1ed465cab958915b6fc3a1 100644
 --- a/tests/rules/securityRules.test.mjs
 +++ b/tests/rules/securityRules.test.mjs
 @@ -338,13 +338,17 @@ test('a record with no access list is readable by the student\'s current teacher
@@ -1323,6 +1255,3 @@ index 3e96ecce9..8cd5ed2f8 100644
    }
    // And the record still says where the work actually happened.
    const record = await getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-1'));
--- 
-2.43.0
-

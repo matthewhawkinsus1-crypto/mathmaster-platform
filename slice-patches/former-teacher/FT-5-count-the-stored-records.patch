@@ -1,0 +1,459 @@
+diff --git a/scripts/lib/recordReaders.mjs b/scripts/lib/recordReaders.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..498d361d6778724d849d98cbec2765ce0ceab15d
+--- /dev/null
++++ b/scripts/lib/recordReaders.mjs
+@@ -0,0 +1,154 @@
++/*
++ * WHICH STORED RECORDS NAME SOMEONE OTHER THAN THE STUDENT'S CURRENT TEACHER
++ * (scripts/report-record-readers.mjs). READ ONLY, COUNTS ONLY.
++ *
++ * Who may read many of a student's records is a list on the record itself.
++ * The right list is the student's current teacher and nobody else
++ * (functions/shared/authorizationContext.mjs currentTeacherList), or nobody
++ * when the student has none or their account was combined into another. The
++ * server writes it so from the release that carries that rule; records stored
++ * before it keep the list they had until they are rewritten. This counts them.
++ *
++ * It compares every record with the roster as it is now, whatever made a list
++ * wrong, so it also finds what an earlier change of teacher left half done. It
++ * does not use the server's rewrite: it is a check on it.
++ *
++ * What it gives back is numbers under collection names. No student, teacher,
++ * class or record is named. It calls only reads.
++ */
++import { CURRENT_TEACHER_FIELDS, currentTeacherList } from '../../functions/shared/authorizationContext.mjs';
++
++export const DEFAULT_PAGE_SIZE = 500;
++const LIST = 'authorizedTeacherEmails';
++
++/**
++ * Every collection whose records carry the list, the most sensitive first.
++ * `student`: how a record names its student. tests/platform/recordReaders.test.mjs
++ * holds this equal to the collections firestore.rules opens by the list.
++ */
++export const RECORDS_WITH_READERS = Object.freeze([
++  ...['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants',
++    'evidenceEvents', 'scratchpads', 'assignmentOverrideEvents'].map((name) => ({ name, student: 'under the roster row' })),
++  ...['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides',
++    'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'].map((name) => ({ name, student: 'in a field' })),
++  ...['studentMasteryProfiles', 'studentMasteryHistory', 'studentRetentionSchedules', 'studentCcmrPlans'].map((name) => ({ name, student: 'in its id' })),
++].map(Object.freeze));
++
++/** What one record can be. Every record read is exactly one of these. */
++export const STATES = Object.freeze({
++  right: 'already right',
++  toChange: 'to change to the current teacher',
++  toEmpty: 'to change to nobody',
++  noList: 'no list yet',
++  noRosterRow: 'names a teacher, and the student is not on the roster',
++  unreadable: 'does not say whose it is',
++});
++
++const clean = (value) => String(value ?? '').trim();
++
++/** `stored` is the record's list; `right` is what it should be, or undefined when the student has no roster row. */
++export const stateOf = ({ studentId, stored, right }) => {
++  if (!studentId) return 'unreadable';
++  if (!Array.isArray(stored)) return 'noList';
++  if (!right) return stored.length ? 'noRosterRow' : 'right';
++  if (stored.length === right.length && right.every((email) => stored.includes(email))) return 'right';
++  return right.length ? 'toChange' : 'toEmpty';
++};
++
++const studentOf = {
++  'under the roster row': (entry) => { const parent = entry.ref.parent.parent; return parent?.parent.id === 'grades' && !parent.parent.parent ? parent.id : ''; },
++  'in a field': (entry) => clean(entry.get('studentId')),
++  'in its id': (entry) => entry.id,
++};
++const queryOf = (db, { name, student }) => (student === 'under the roster row' ? db.collectionGroup(name) : db.collection(name));
++
++const pagesOf = async function* (query, fields, pageSize) {
++  let last = null;
++  for (;;) {
++    const page = query.orderBy('__name__').select(...fields).limit(pageSize);
++    // eslint-disable-next-line no-await-in-loop
++    const { docs } = await (last ? page.startAfter(last) : page).get();
++    if (docs.length) yield docs;
++    if (docs.length < pageSize) return;
++    last = docs.at(-1);
++  }
++};
++
++/** How many records the count would read, from the database's own counting. Reads none of them. */
++export const sizesOf = async (db) => {
++  const sizes = {};
++  for (const [name, query] of [['grades', db.collection('grades')], ['classes', db.collection('classes')], ...RECORDS_WITH_READERS.map((spec) => [spec.name, queryOf(db, spec)])]) {
++    // eslint-disable-next-line no-await-in-loop
++    sizes[name] = (await query.count().get()).data().count;
++  }
++  return sizes;
++};
++
++/** Each student on the roster and the list their records should carry. */
++const rightLists = async (db, pageSize) => {
++  const classes = new Map();
++  for await (const docs of pagesOf(db.collection('classes'), CURRENT_TEACHER_FIELDS.classRecord, pageSize)) {
++    docs.forEach((entry) => classes.set(entry.id, { ...entry.data(), classId: entry.id }));
++  }
++  const lists = new Map();
++  for await (const docs of pagesOf(db.collection('grades'), [...CURRENT_TEACHER_FIELDS.student, 'mergedInto'], pageSize)) {
++    docs.forEach((entry) => {
++      const student = entry.data();
++      // A combined account's work lives on in the kept one; nobody teaches it.
++      lists.set(entry.id, student.mergedInto ? [] : currentTeacherList({ student, classRecord: classes.get(clean(student.classId)) || null }));
++    });
++  }
++  return lists;
++};
++
++/**
++ * {
++ *   students,            on the roster
++ *   readByAnother,       of them, with a record that names someone who does not teach them now
++ *   toRewrite,           of them, with any record whose list is not right
++ *   collections: { [name]: { scanned, right, toChange, toEmpty, noList, noRosterRow, unreadable } }
++ * }
++ */
++export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE } = {}) => {
++  const lists = await rightLists(db, pageSize);
++  const readByAnother = new Set();
++  const toRewrite = new Set();
++  const collections = {};
++  for (const spec of RECORDS_WITH_READERS) {
++    const counts = { scanned: 0, ...Object.fromEntries(Object.keys(STATES).map((state) => [state, 0])) };
++    // eslint-disable-next-line no-await-in-loop
++    for await (const docs of pagesOf(queryOf(db, spec), spec.student === 'in a field' ? ['studentId', LIST] : [LIST], pageSize)) {
++      docs.forEach((entry) => {
++        const studentId = studentOf[spec.student](entry);
++        const stored = entry.get(LIST);
++        const right = lists.get(studentId);
++        const state = stateOf({ studentId, stored, right });
++        counts.scanned += 1;
++        counts[state] += 1;
++        if (!right || state === 'right') return;
++        toRewrite.add(studentId);
++        if (Array.isArray(stored) && stored.some((email) => !right.includes(email))) readByAnother.add(studentId);
++      });
++    }
++    collections[spec.name] = counts;
++  }
++  return { students: lists.size, readByAnother: readByAnother.size, toRewrite: toRewrite.size, collections };
++};
++
++/** What the screen shows. */
++export const reportLines = (report) => {
++  const total = (state) => Object.values(report.collections).reduce((sum, counts) => sum + counts[state], 0);
++  const columns = ['scanned', ...Object.keys(STATES)];
++  const row = (name, counts) => `${name.padEnd(28)}${columns.map((column) => String(counts[column]).padStart(13)).join('')}`;
++  return [
++    `Students on the roster: ${report.students}.`,
++    `Students with a record that names someone who does not teach them now: ${report.readByAnother}.`,
++    `Students with any record to rewrite: ${report.toRewrite}.`,
++    '',
++    `${'collection'.padEnd(28)}${columns.map((column) => column.padStart(13)).join('')}`,
++    ...Object.entries(report.collections).map(([name, counts]) => row(name, counts)),
++    row('ALL', Object.fromEntries(columns.map((column) => [column, total(column)]))),
++    '',
++    ...Object.entries(STATES).map(([state, meaning]) => `  ${state}: ${meaning}`),
++  ];
++};
+diff --git a/scripts/report-record-readers.mjs b/scripts/report-record-readers.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5cab891b5bfe0615109461a4a56b791b08ba5bf
+--- /dev/null
++++ b/scripts/report-record-readers.mjs
+@@ -0,0 +1,60 @@
++#!/usr/bin/env node
++/*
++ * COUNT THE STUDENT RECORDS WHOSE LIST OF READERS IS NOT THE STUDENT'S CURRENT
++ * TEACHER. READ ONLY. (scripts/lib/recordReaders.mjs)
++ *
++ *   node scripts/report-record-readers.mjs --project <project-id> --confirm-project <project-id> --sizes
++ *       # First: how many records the count would read, collection by
++ *       # collection. Reads none of them.
++ *
++ *   node scripts/report-record-readers.mjs --project <project-id> --confirm-project <project-id>
++ *       # The count. Reads every such record once (its list and whose it is,
++ *       # not what it says). Prints NUMBERS ONLY: no student, teacher, class
++ *       # or record is named.
++ *
++ *   [--page-size <n>]   records read at a time (default 500, at most 1000)
++ *
++ * It writes nothing, in any form of the command: there is no --execute.
++ * Rewriting the lists is a separate step, after the owner has seen the counts.
++ *
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++import { openAccountsAndDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, countRecordReaders, reportLines, sizesOf } from './lib/recordReaders.mjs';
++
++const HELP = 'See the top of scripts/report-record-readers.mjs for the two forms of this command. It only reads.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { flags: ['--sizes'], values: ['--project', '--confirm-project', '--page-size'] });
++const sizesOnly = args.flags.has('--sizes');
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++const pageSize = Number(args.values['--page-size'] ?? DEFAULT_PAGE_SIZE);
++if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 1000) problems.push('--page-size must be a whole number from 1 to 1000.');
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { db } = openAccountsAndDatabase(project);
++  console.log(`READ ONLY. Project "${project}". Nothing is written.\n`);
++  if (sizesOnly) {
++    const sizes = await sizesOf(db);
++    Object.entries(sizes).forEach(([name, count]) => console.log(`${name.padEnd(28)}${String(count).padStart(13)}`));
++    console.log(`${'ALL, read once each'.padEnd(28)}${String(Object.values(sizes).reduce((sum, count) => sum + count, 0)).padStart(13)}`);
++  } else {
++    reportLines(await countRecordReaders(db, { pageSize })).forEach((line) => console.log(line));
++  }
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was written. Counts above, if any, are not complete.');
++  process.exit(1);
++}
+diff --git a/tests/integration/accessMoves.test.mjs b/tests/integration/accessMoves.test.mjs
+index 9cb658157a930580675ec0865a16f1574a7d593e..82158a2bdb940e76cb1669dbda0d5e45be44e144 100644
+--- a/tests/integration/accessMoves.test.mjs
++++ b/tests/integration/accessMoves.test.mjs
+@@ -17,6 +17,7 @@ const admin = require('../../functions/node_modules/firebase-admin');
+ const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
+ const moves = require('../../functions/lib/accessMoves.js');
+ const { STUDENT_DIRECT_COLLECTIONS } = require('../../functions/lib/admin.js');
++const { RECORDS_WITH_READERS, countRecordReaders, sizesOf } = await import('../../scripts/lib/recordReaders.mjs');
+ 
+ const db = admin.firestore();
+ const RUN = `am${randomUUID().slice(0, 8)}`;
+@@ -229,3 +230,34 @@ after(async () => {
+     await Promise.all([...Object.keys(recordsOf(id)).map((path) => db.doc(path).delete()), jobRef(id).delete(), db.recursiveDelete(db.collection('grades').doc(id))]);
+   }
+ });
++
++test('the operator\'s count (scripts/report-record-readers.mjs) finds a student whose records were left behind, and nothing once the job has run', async () => {
++  const studentId = await seedStudent('left-behind');
++  const row = db.collection('grades').doc(studentId);
++  // As stored before this rule: the roster names teacher B's class, the records still name A, and no job is waiting.
++  await row.set({ classId: CLASS_B, assignedTeacherEmail: B }, { merge: true });
++  // The count reads whole collections, and other tests write to them meanwhile: it runs on a copy of this student alone.
++  const apart = admin.initializeApp({ projectId: `${process.env.GCLOUD_PROJECT}-count` }, RUN);
++  const copy = apart.firestore();
++  const counted = async () => {
++    const records = { [row.path]: (await row.get()).data(), [`classes/${CLASS_B}`]: classFields(CLASS_B, B), ...await readersOf(studentId) };
++    for (const [path, data] of Object.entries(records)) await copy.doc(path).set(data);
++    const report = await countRecordReaders(copy, { pageSize: 1 });
++    for (const [path, data] of Object.entries(records)) assert.deepEqual((await copy.doc(path).get()).data(), data, `counting changed ${path}`);
++    return report;
++  };
++  const each = (counts) => Object.fromEntries(RECORDS_WITH_READERS.map(({ name }) => [
++    name, { scanned: 1, right: 0, toChange: 0, toEmpty: 0, noList: 0, noRosterRow: 0, unreadable: 0, ...counts },
++  ]));
++  try {
++    assert.deepEqual(await counted(), { students: 1, readByAnother: 1, toRewrite: 1, collections: each({ toChange: 1 }) });
++    const sizes = await sizesOf(copy);
++    assert.deepEqual(sizes, Object.fromEntries(['grades', 'classes', ...RECORDS_WITH_READERS.map(({ name }) => name)].map((name) => [name, 1])));
++
++    await jobRef(studentId).set({ studentId, moveId: `${RUN}-by-hand`, requestedAtMs: Date.now(), nextAtMs: Date.now() - 1, attempts: 0 });
++    await sweep();
++    assert.deepEqual(await counted(), { students: 1, readByAnother: 0, toRewrite: 0, collections: each({ right: 1 }) });
++  } finally {
++    await apart.delete();
++  }
++});
+diff --git a/tests/platform/classRewardNoAcademicReach.test.mjs b/tests/platform/classRewardNoAcademicReach.test.mjs
+index 379127cdcd3a5af400394618cdf6b5a7409d069e..6681746bad99b4465e7d2e4ada7eea958e8bf65e 100644
+--- a/tests/platform/classRewardNoAcademicReach.test.mjs
++++ b/tests/platform/classRewardNoAcademicReach.test.mjs
+@@ -73,6 +73,8 @@ const WIRING_LINES = {
+   // The district data map's notes describe the two collections (their keys and
+   // the files they were read from); the notes decide nothing.
+   'scripts/lib/districtDataMapNotes.mjs': /^ {2}classReward(?:Catalogs|Requests): \{$|^ {4}readFrom: '(?:functions\/lib\/classRewardStore\.js|functions\/shared\/classRewardCatalog\.mjs), firestore\.rules',$/,
++  // The operator's count of who may read stored records names the collection of requests among the others; it reads only whose each is and its list of readers.
++  'scripts/lib/recordReaders.mjs': /^\s*'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'\]\.map\(\(name\) => \(\{ name, student: 'in a field' \}\)\),$/,
+   // Access rules for the two collections and the helpers they use.
+   'firestore.rules': /^\s*match \/classReward(?:Catalogs|Requests)\/\{\w+\} \{$|function classRewardClass(?:Teacher|Student)\(|classRewardClass(?:Teacher|Student)\(/,
+ };
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 89f79a4bfa08d6039683442f01e1a1aac496e2d1..7fd5597ee5c16db3622a4fa2606bfc4cd9ea3c7a 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -67,6 +67,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-ordered-pair-text-keys.mjs': 'refuses',
+   'scripts/report-path-choice-id-regrade.mjs': 'refuses',
+   'scripts/report-practice-pass-teams-changes.mjs': 'refuses',
++  'scripts/report-record-readers.mjs': 'refuses',
+   'scripts/report-roster-file.mjs': 'refuses',
+   'scripts/report-sat-factor-regrade.mjs': 'refuses',
+   'scripts/report-step-key-credit-changes.mjs': 'refuses',
+diff --git a/tests/platform/recordReaders.test.mjs b/tests/platform/recordReaders.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec3b9857a1b5e5c2898567ffa05b872087cf98e5
+--- /dev/null
++++ b/tests/platform/recordReaders.test.mjs
+@@ -0,0 +1,155 @@
++// THE COUNT OF RECORDS THAT NAME SOMEONE OTHER THAN THE STUDENT'S CURRENT
++// TEACHER (scripts/report-record-readers.mjs, scripts/lib/recordReaders.mjs).
++//
++// On a made-up database that throws on anything but the reads the count
++// makes. The same count against a real Firestore, before and after the
++// server's own rewrite: tests/integration/accessMoves.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { RECORDS_WITH_READERS, STATES, countRecordReaders, reportLines, sizesOf, stateOf } from '../../scripts/lib/recordReaders.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const OLD = 'old.teacher@example.test';
++const NEW = 'new.teacher@example.test';
++
++/** A database of `path -> data` that can only be read, a page at a time. */
++const readOnlyDb = (documents) => {
++  const asked = [];
++  const only = (name, members) => new Proxy(members, {
++    get(target, member) {
++      if (typeof member === 'symbol' || member === 'then') return undefined;
++      if (Object.hasOwn(target, member)) return target[member];
++      throw new Error(`The count reached for ${name}.${String(member)}: it may only read.`);
++    },
++    set() { throw new Error(`The count assigned to ${name}.`); },
++  });
++  const refOf = (where) => {
++    const parts = where.split('/');
++    const collection = parts.slice(0, -1);
++    return only('reference', { parent: only('collection', { id: collection.at(-1), parent: collection.length > 1 ? refOf(collection.slice(0, -1).join('/')) : null }), id: parts.at(-1), path: where });
++  };
++  const query = (label, matches, state = {}) => only(label, {
++    orderBy: (field) => { assert.equal(field, '__name__'); return query(label, matches, { ...state, ordered: true }); },
++    select: (...fields) => query(label, matches, { ...state, fields }),
++    limit: (limit) => query(label, matches, { ...state, limit }),
++    startAfter: (entry) => query(label, matches, { ...state, after: entry.ref.path }),
++    count: () => only('count', { get: async () => ({ data: () => ({ count: Object.keys(documents).filter(matches).length }) }) }),
++    get: async () => {
++      assert.ok(state.ordered && state.limit && state.fields, `${label} is read in order, a page at a time, and only the fields it needs`);
++      const found = Object.keys(documents).filter(matches).sort().filter((where) => !state.after || where > state.after).slice(0, state.limit);
++      asked.push({ label, fields: state.fields, count: found.length });
++      return { docs: found.map((where) => {
++        const data = Object.fromEntries(state.fields.filter((field) => field in documents[where]).map((field) => [field, documents[where][field]]));
++        return only('snapshot', { id: where.split('/').at(-1), ref: refOf(where), data: () => data, get: (field) => { assert.ok(state.fields.includes(field), field); return data[field]; } });
++      }) };
++    },
++  });
++  return {
++    asked,
++    db: only('db', {
++      collection: (name) => query(name, (where) => where.split('/').length === 2 && where.startsWith(`${name}/`)),
++      collectionGroup: (name) => query(name, (where) => where.split('/').at(-2) === name),
++    }),
++  };
++};
++
++const WORLD = {
++  'classes/c-new': { teacherOfRecord: NEW, name: 'Period 1' },
++  'grades/s-moved': { classId: 'c-new', assignedTeacherEmail: OLD, firstName: 'Ada' },
++  'grades/s-settled': { classId: 'c-new' },
++  'grades/s-no-class': { assignedTeacherEmail: NEW },
++  'grades/s-nobody': {},
++  'grades/s-combined': { classId: 'c-new', mergedInto: 's-moved' },
++  // Under the roster row.
++  'grades/s-moved/evidenceEvents/e1': { authorizedTeacherEmails: [OLD], answer: 'x' },
++  'grades/s-moved/evidenceEvents/e2': { authorizedTeacherEmails: [OLD, NEW] },
++  'grades/s-moved/evidenceEvents/e3': { authorizedTeacherEmails: [NEW] },
++  'grades/s-settled/evidenceEvents/e1': { authorizedTeacherEmails: [NEW] },
++  'grades/s-combined/evidenceEvents/e1': { authorizedTeacherEmails: [NEW] },
++  'grades/s-gone/evidenceEvents/e1': { authorizedTeacherEmails: [OLD] },
++  'elsewhere/s-moved/evidenceEvents/e9': { authorizedTeacherEmails: [OLD] },
++  // By a field.
++  'latePassUses/u1': { studentId: 's-no-class', authorizedTeacherEmails: [NEW] },
++  'latePassUses/u2': { studentId: 's-nobody', authorizedTeacherEmails: [OLD] },
++  'latePassUses/u3': { studentId: 's-nobody', authorizedTeacherEmails: [] },
++  'latePassUses/u4': { studentId: 's-settled' },
++  'latePassUses/u5': { authorizedTeacherEmails: [OLD] },
++  // One a student.
++  'studentCcmrPlans/s-moved': { authorizedTeacherEmails: [NEW] },
++  'studentCcmrPlans/s-settled': { authorizedTeacherEmails: [] },
++};
++
++test('every record is counted once, by what its list should be from the roster now', async () => {
++  for (const pageSize of [1, 2, 500]) {
++    const { db } = readOnlyDb(WORLD);
++    // eslint-disable-next-line no-await-in-loop
++    const report = await countRecordReaders(db, { pageSize });
++    assert.deepEqual(report.collections.evidenceEvents, { scanned: 7, right: 2, toChange: 2, toEmpty: 1, noList: 0, noRosterRow: 1, unreadable: 1 }, `pages of ${pageSize}`);
++    assert.deepEqual(report.collections.latePassUses, { scanned: 5, right: 2, toChange: 0, toEmpty: 1, noList: 1, noRosterRow: 0, unreadable: 1 });
++    assert.deepEqual(report.collections.studentCcmrPlans, { scanned: 2, right: 1, toChange: 1, toEmpty: 0, noList: 0, noRosterRow: 0, unreadable: 0 });
++    Object.values(report.collections).forEach((counts) => assert.equal(Object.keys(STATES).reduce((sum, state) => sum + counts[state], 0), counts.scanned));
++    assert.equal(report.students, 5);
++    // Moved, nobody's, and the combined account (its list names its old class's teacher). The settled one's lists are short or missing, not another's.
++    assert.equal(report.readByAnother, 3);
++    assert.equal(report.toRewrite, 4);
++  }
++});
++
++test('one address out of place is enough: a wider list, another order, a different letter case', () => {
++  const state = (stored, right = [NEW]) => stateOf({ studentId: 's', stored, right });
++  assert.equal(state([NEW]), 'right');
++  assert.equal(state([NEW, OLD]), 'toChange');
++  // The rules compare exactly, so an address in capitals lets nobody read.
++  assert.equal(state([NEW.toUpperCase()]), 'toChange');
++  assert.equal(state([OLD], []), 'toEmpty');
++  assert.equal(state([], []), 'right');
++  assert.equal(state(undefined), 'noList');
++  assert.equal(stateOf({ studentId: 's', stored: [OLD], right: undefined }), 'noRosterRow');
++  assert.equal(stateOf({ studentId: '', stored: [OLD], right: [NEW] }), 'unreadable');
++});
++
++test('it reads only whose a record is and its list, and prints numbers: no student, teacher, class or record', async () => {
++  const { db, asked } = readOnlyDb(WORLD);
++  const text = reportLines(await countRecordReaders(db)).join('\n');
++  assert.deepEqual([...new Set(asked.flatMap((read) => read.fields))].sort(), ['assignedTeacherEmail', 'authorizedTeacherEmails', 'classId', 'mergedInto', 'studentId', 'teacherOfRecord']);
++  assert.doesNotMatch(text, /@|s-moved|s-gone|c-new|Ada|Period/);
++  assert.match(text, /Students with a record that names someone who does not teach them now: 3\./);
++  const sizes = await sizesOf(readOnlyDb(WORLD).db);
++  assert.equal(sizes.evidenceEvents, 7);
++  assert.equal(sizes.grades, 5);
++});
++
++test('it looks at every collection the database rules open by the list, and no other', () => {
++  for (const file of ['firestore.rules', 'firestore.rules.district-draft']) {
++    const opened = new Set();
++    let block = null;
++    readFileSync(path.join(repoRoot, file), 'utf8').split('\n').forEach((line) => {
++      const code = line.replace(/\/\/.*$/, '');
++      const match = code.match(/match \/(\w+)\/\{/);
++      if (match) block = match[1];
++      if (/authorizedTeacher\(\)/.test(code) && !/function authorizedTeacher/.test(code)) opened.add(block);
++    });
++    assert.deepEqual([...opened].sort(), RECORDS_WITH_READERS.map((spec) => spec.name).sort(), file);
++  }
++});
++
++const run = (args) => spawnSync(process.execPath, ['scripts/report-record-readers.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: process.env.HOME } });
++
++test('the command: the project typed twice, no --execute, and nothing opened for a demo project without an emulator', () => {
++  const typed = ['--project', 'demo-readers', '--confirm-project', 'demo-readers'];
++  const refused = [[], ['--project', 'demo-readers'], ['--project', 'demo-readers', '--confirm-project', 'demo-other'], [...typed, '--execute'], [...typed, '--page-size', '0'], [...typed, '--page-size', '5000']];
++  refused.forEach((args) => {
++    const result = run(args);
++    assert.equal(result.status, 2, args.join(' '));
++    assert.match(result.stderr, /Nothing was read or written/);
++  });
++  assert.match(run(['--help']).stdout, /It only reads\./);
++  const closed = run(typed);
++  assert.notEqual(closed.status, 0);
++  assert.match(`${closed.stdout}${closed.stderr}`, /nothing was opened/i);
++});

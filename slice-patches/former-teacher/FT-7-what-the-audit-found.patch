@@ -1,0 +1,1150 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 2eed78745946f348a49d88a400382412182043e8..e4855080eeed6b8a74cba4794d92f705de015750 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"004646cd631e5c6a","at":"+211,4","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+ {"key":"1520e08c51a6db07","at":"+1318,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
+ {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
+@@ -9,10 +10,12 @@
+ {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
+ {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"384409decf9664f1","at":"+130","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"38c850b39e722da3","at":"+125,2","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
+ {"key":"3ef7db79a9ddf4a6","at":"+123,3","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
++{"key":"463a054f5423661d","at":"+133","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"5a8b98cc9f24756e","at":"+241","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+@@ -23,6 +26,7 @@
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+ {"key":"8dcd8f82da281c30","at":"+1328,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
++{"key":"912ce951a79fec4d","at":"+128","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"9922c52a9222d4d1","at":"+267,22","box":"a","what":"the scheduled job finishAccessMoves and the shared passes it and the callables use (tests/integration/accessMoves.test.mjs)"},
+ {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+ {"key":"9d2f5016d8d8d1cb","at":"+3975","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
+@@ -40,6 +44,7 @@
+ {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
+ {"key":"ce017298e3440bc3","at":"+240","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
++{"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e5e39cdcd7d75485","at":"+2034","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
+diff --git a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+index 8b67efff7109431063f0527a80149c4e6cfc35c5..7d56046611ea45880916edb919655f4feef158f3 100644
+--- a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+@@ -1,7 +1,9 @@
+ [
++{"key":"16aec40054fdfabf","at":"+414","box":"a","what":"a teacher's Send now covers the students they teach now; an administrator's and the schedule are as before (districtWrappedDiscipline.test.mjs)"},
+ {"key":"84ea944d70f52444","at":"+350,7","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"917827a26139db24","at":"+102,6","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"98f3f073aae6ff45","at":"+244,4","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"ae9863792cb80017","at":"+417,2","box":"a","what":"a teacher's Send now covers the students they teach now; an administrator's and the schedule are as before (districtWrappedDiscipline.test.mjs)"},
+ {"key":"b82a52457bc82bc0","at":"+38","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"ea6750161aa270cd","at":"+258","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"ed99e4009c5e1f88","at":"+241","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 82acd25ee3bf356c4dd721ad07fb6ee81ea1256f..5290f5a6c37ef070353fe0689d0eb45c33fb11a3 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -2,12 +2,15 @@
+ {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"56651d05c29be048","at":"+2230","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"}
+diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+index 2c03426eafcbe0d082901be345f14a04ae355f64..8436d02c095fae66724694d25cd24e35fa514e74 100644
+--- a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"067acf000ff92f14","at":"+294","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"1a035c0a56e4908f","at":"+382","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
++{"key":"1dff446c671b311d","at":"+249","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"272159d9d94115b1","at":"+330","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"44d7734c085be8bd","at":"+362,6","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+ {"key":"4f8b656e8eee1c4d","at":"+365","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A refund is read by the teacher the student has when it is paid. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+diff --git a/docs/plans/switch-ledger/functions/lib/disciplineFormBatch.js.json b/docs/plans/switch-ledger/functions/lib/disciplineFormBatch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9cfdd96c3289b834ab05909da52b50cf255ec14
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/disciplineFormBatch.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"212cd8aacb0981b7","at":"+169,2","box":"a","what":"a teacher's Send now covers the students they teach now; the rest wait for the scheduled run (disciplineFormBatch.test.mjs)"},
++{"key":"26eb42369f8ced2c","at":"+137,2","box":"a","what":"a teacher's Send now covers the students they teach now; the rest wait for the scheduled run (disciplineFormBatch.test.mjs)"},
++{"key":"c03b29a5f0e59c09","at":"+163","box":"a","what":"a teacher's Send now covers the students they teach now; the rest wait for the scheduled run (disciplineFormBatch.test.mjs)"},
++{"key":"f25176ae7647220d","at":"+3","box":"a","what":"a teacher's Send now covers the students they teach now; the rest wait for the scheduled run (disciplineFormBatch.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/growthRewards.js.json b/docs/plans/switch-ledger/functions/lib/growthRewards.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1befa33a08601fa4c08796a5ed925b3271f42c9a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/growthRewards.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"b7f359485804de48","at":"+190","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"d8baca0f4ac5a843","at":"+131","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..658540e9819538b4ad1df5683151cafe51ebe948
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"24b357f4923e4fe6","at":"+135","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"8b71e52310eb501f","at":"+289","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/askTeacherLifecycle.mjs.json b/docs/plans/switch-ledger/functions/shared/askTeacherLifecycle.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4122ae5b9fdbcf2543d8e2d243d39c628e03bc18
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/askTeacherLifecycle.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"430553b03a4c366b","at":"+27,5","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (askTeacherLifecycle.test.mjs)"},
++{"key":"f298ec5cbfebf299","at":"+9,4","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (askTeacherLifecycle.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+index 1ce274cef3d89db5ebd486be0a65b7f7723e3fd7..0b142a1d38c21a81f91875cc2b97645975b60003 100644
+--- a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+@@ -4,8 +4,10 @@
+ {"key":"25518a84af0dcb87","at":"+33,4","box":"a","what":"The owner's rule (23 December 2026): the shared answer to who teaches a student now asks rosterMembership.mjs. The field list beside it is marked pure, so the browser build drops it: the first load is 102 bytes smaller than main's (two exact builds)."},
+ {"key":"2c47f53a2dd2bf16","at":"+44,3","box":"a","what":"the fields that answer who teaches a student, named once; the browser build drops it"},
+ {"key":"815c39e3d9599885","at":"+106,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"8587162a285f4cfa","at":"+73","box":"a","what":"a student in no class is not answered for by a class's teacher (currentTeacherOnly.test.mjs)"},
+ {"key":"96aa780c5509f963","at":"+125,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"b13d1f627f4a4bfd","at":"+173","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"b3ce66aef9f27b98","at":"+86","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"d590ff7de8effbb3","at":"+61","box":"a","what":"a student in no class is not answered for by a class's teacher (currentTeacherOnly.test.mjs)"},
+ {"key":"e2832c822db61ff0","at":"+131,0","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
+index 8b471ee042349cd9dab0f080f8bbbdb6c0793f62..18d19585e822afe31e2d54a8f911f870dd43bdcd 100644
+--- a/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"3cfb8da3dad71296","at":"+404","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"42e227c83b5752be","at":"+416,4","box":"a","what":"a wallet or points entry from another class names the student's teacher now; its class and balance are never changed (tests/platform/classPoints.test.mjs)"},
++{"key":"463f3188510cd34a","at":"+430,2","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"540bc8a5df85183b","at":"+422,5","box":"a","what":"a wallet or points entry from another class names the student's teacher now; its class and balance are never changed (tests/platform/classPoints.test.mjs)"},
+ {"key":"792e594877a02236","at":"+419","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"86c0d8db92dd44e9","at":"+3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"d9b874ea5574a276","at":"+397,6","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"dc206743e7944b3a","at":"+407","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++{"key":"dc206743e7944b3a","at":"+407","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"f780ccc52e8f3281","at":"+401,3","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"fe3903c76dcede9e","at":"+406","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/integrityOverridePrivacy.mjs.json b/docs/plans/switch-ledger/functions/shared/integrityOverridePrivacy.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f57d2f8bc9a83ccb9e16993320e4d322742dc67e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/integrityOverridePrivacy.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"913d06a725e7294d","at":"+228","box":"a","what":"a record the one-off note migration creates names the student's teacher now; no server function runs the plan (integrityOverridePrivacy.test.mjs)"},
++{"key":"9471bbbb34be999f","at":"+309","box":"a","what":"a record the one-off note migration creates names the student's teacher now; no server function runs the plan (integrityOverridePrivacy.test.mjs)"},
++{"key":"c8c89720f9dd808c","at":"+214,2","box":"a","what":"a record the one-off note migration creates names the student's teacher now; no server function runs the plan (integrityOverridePrivacy.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
+index e4bc10f4eadc2314dce30bad3db3dbc8cc3d15c8..43cb13dfe773389aefab78f4a39f4c78bb58808d 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"10920b691e14eeed","at":"+213","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus takes an optional `district` (default null); left out, every line below runs as before"},
+ {"key":"253aaf02dee5168b","at":"+236,3","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a run that names a district skips a student whose class is not that district's; with no district named the line decides nothing"},
++{"key":"2f3c8bffecf27cb6","at":"+241","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"3fabf338895bc1aa","at":"+205,6","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): comment lines on payLatePassBonus saying what `district` does"},
+ {"key":"558a91898b36e833","at":"+216","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus asks districtOfRun for the district it was handed: null when none was named, and then nothing is checked; the stamp line below it is main's own, untouched"},
+ {"key":"695285ce9617081e","at":"+53","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a second import from districtTenancy.mjs (accountDistrictId, districtProfileOf, requestDistrict) for the lines below; loading the names changes nothing, and the stamp's own import line stays as it was"},
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..19ad65204e2be5b9500b88274145515fd0336740
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"29a1c712406e7978","at":"+574","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..494c49f1a47056977936f962c3ea231d48804ff6
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0345f806f4acac90","at":"+400","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"27d6932fc6debc3d","at":"+345","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json b/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1f91b5cc9601cab64a6f9e1871731484c523cce
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"43207a09da625c56","at":"+669","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"4ee1c07b15cf9934","at":"+448","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"690084f3e224eafe","at":"+556","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"89cd73d9e135529e","at":"+584","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
++]
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 37c6a1ba01bae14fef48100026ff11372d8d692f..1cce78a3a8b6c1c49f6abb69aa21a3c54b384f27 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -126,13 +126,12 @@ const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
+  * leaves alone what the new teacher has made since. `keepRecommendation`: nobody
+  * moved, so their My Path recommendation stays.
+  */
+-async function handOverOpenTeacherQuestions(db, studentId, classRecord, apply) {
++async function handOverTeacherQuestions(db, studentId, classRecord, apply) {
+   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
+-  const waiting = await db.collection(lifecycle.ASK_TEACHER_COLLECTION)
++  const asked = await db.collection(lifecycle.ASK_TEACHER_COLLECTION)
+     .where("studentId", "==", studentId)
+-    .where("status", "==", "open")
+     .get();
+-  return apply(waiting.docs, (entry) => lifecycle.openQuestionHandover(entry.data() || {}, classRecord));
++  return apply(asked.docs, (entry) => lifecycle.questionHandover(entry.data() || {}, classRecord));
+ }
+ 
+ async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null, keepRecommendation = false } = {}) {
+@@ -210,9 +209,10 @@ async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs
+     });
+   }
+ 
+-  // "Ask my teacher": a question still waiting goes to the new teacher of
+-  // record, so it reaches a list someone reads (TT26).
+-  counts.askTeacherQuestions = await handOverOpenTeacherQuestions(db, studentId, classRecord, apply);
++  // "Ask my teacher": a question goes to the new teacher of record, so a
++  // waiting one reaches a list someone reads (TT26) and the teacher before
++  // reads neither.
++  counts.askTeacherQuestions = await handOverTeacherQuestions(db, studentId, classRecord, apply);
+   // Class Points accounts and transactions are scoped to studentId + classId
+   // and must never migrate between classes: a wallet the student earned in a
+   // class they have since left keeps its class and its balance. Who may read
+diff --git a/functions/disciplineFunctions.js b/functions/disciplineFunctions.js
+index a8a64c0af70505947ebf1805ccc8ae77cb9ef2e9..b7a6d4fae93f2069912d74682d6285c47df69bfb 100644
+--- a/functions/disciplineFunctions.js
++++ b/functions/disciplineFunctions.js
+@@ -416,9 +416,11 @@ exports.submitDisciplineFormsNow = onCall({ timeoutSeconds: 300 }, withCallerDis
+   const dateKey = disciplineText(request.data?.dateKey, 10);
+   if (dateKey && !DATE_KEY.test(dateKey)) throw new HttpsError("invalid-argument", "Choose a date.");
+   const teacherEmail = authority ? authority.teacherOfRecord : callerEmail(request);
++  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request));
+   const summary = await submitDisciplineForms({
+     db, logger, force: true,
+-    scope: { teacherEmail, ...(authority ? { classIds: [authority.classId] } : {}), ...(dateKey ? { dateKey } : {}) },
++    // A student who has left the class is not a teacher's to send for: theirs go with the scheduled run.
++    scope: { teacherEmail, ...(isRootAdmin ? {} : { taughtBy: callerEmail(request) }), ...(authority ? { classIds: [authority.classId] } : {}), ...(dateKey ? { dateKey } : {}) },
+   });
+   logger.info("Discipline forms sent now", { by: callerEmail(request), submitted: summary.submitted.length, unknown: summary.unknown.length, failed: summary.failed.length });
+   return summary;
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index b18107b3cf201433972235e9fbc2256d296b8286..411c3fe250079264f081df8d0ff42bd2cb7db4b0 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -2236,6 +2236,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
+   const nowIso = new Date().toISOString();
+   const identity = await studentIdentity();
+   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
++  const { currentTeacherList } = await import("./shared/authorizationContext.mjs");
+   const stamp = await districtStampFor(request.auth);
+ 
+   let answerHistoryOverride = null;
+@@ -2249,6 +2250,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
+     if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
+       throw new HttpsError("permission-denied", "Only this student's teacher of record may change this assignment grade.");
+     }
++    const currentTeachers = currentTeacherList({ student: gradeData, classRecord: classSnap?.exists ? { ...classSnap.data(), classId: classSnap.id } : null });
+     const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
+     if (!authLib.isRootAdminEmail(teacherEmail) && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null })) {
+       throw new HttpsError("permission-denied", "This assignment is not assigned to the student's current class.");
+@@ -2309,7 +2311,8 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
+         studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)),
+         classId: gradeData.classId || null, assignmentId, assignmentTitle: assignment.title || null,
+         originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
+-        createdByEmail: teacherEmail, authorizedTeacherEmails: [teacherEmail], createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
++        // An administrator may give the zero: who reads it is the student's teacher.
++        createdByEmail: teacherEmail, authorizedTeacherEmails: currentTeachers, createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
+         source: "teacher", confidence: "confirmed", relatedEventId: incidentRef.id };
+       transaction.set(incidentRef, stamp(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
+         signalKey: `academicIntegrityIncident:${incidentRef.id}`, summary: ASSIGNMENT_ZERO_REASONS[reasonCode], note: incidentDetails.note,
+diff --git a/functions/lib/classRewardStore.js b/functions/lib/classRewardStore.js
+index 37caf2aec0729bd9d101e934bc9dc3bfa7d91156..612e543de5edcc63c1ba7888c923de715b4ea211 100644
+--- a/functions/lib/classRewardStore.js
++++ b/functions/lib/classRewardStore.js
+@@ -249,7 +249,7 @@ async function redeemClassReward(db, {
+     }
+ 
+     const at = new Date(nowMs).toISOString();
+-    const authorization = classPoints.classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
++    const authorization = classPoints.classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord: gradeData });
+     const debitId = debitIdFor(requestDocId);
+     const request = rules.buildClassRewardRequest({
+       requestDocId,
+diff --git a/functions/lib/disciplineFormBatch.js b/functions/lib/disciplineFormBatch.js
+index 6244df951001a9da93f316d249f6fcd56cdada54..4186437b95a8c4c5906d8dcf0941668b6d4a2164 100644
+--- a/functions/lib/disciplineFormBatch.js
++++ b/functions/lib/disciplineFormBatch.js
+@@ -1,6 +1,7 @@
+ "use strict";
+ const { districtStampFor } = require("./districtStamp");
+ const { getSharedSetting, setSharedSetting } = require("./sharedSettings");
++const { studentsTaughtNow } = require("./currentTeacher");
+ 
+ /**
+  * THE DISTRICT FORM, FILLED IN BY THE BACKEND.
+@@ -134,7 +135,8 @@ async function transition(db, incidentIds, { from, update }) {
+ }
+ 
+ /**
+- * One batch. `scope` narrows it ({ teacherEmail, classIds, dateKey }); `force`
++ * One batch. `scope` narrows it ({ teacherEmail, classIds, dateKey }; `taughtBy`, a
++ * teacher: only students they teach now, the rest wait for the scheduled run); `force`
+  * sends every pending group in scope now (Send now) instead of only due ones.
+  * `districtForm` is the district's form; left out, its profile's. With no
+  * form (null) nothing is read, written or posted.
+@@ -159,12 +161,14 @@ async function submitDisciplineForms({
+     await transition(db, stale, { from: ["sending"], update: () => ({ state: "unknown", reason: "The send was interrupted. It may or may not have been recorded." }) });
+   }
+ 
+-  const pending = (await incidents.where("form.state", "==", "pending").get()).docs
++  const inScope = (await incidents.where("form.state", "==", "pending").get()).docs
+     .map((entry) => ({ id: entry.id, ...entry.data() }))
+     .filter((incident) => !shared.isVoidedIncident(incident))
+     .filter((incident) => !scope.teacherEmail || incident.teacherOfRecord === scope.teacherEmail)
+     .filter((incident) => !scope.classIds || scope.classIds.includes(incident.classId))
+     .filter((incident) => !scope.dateKey || incident.dateKey === scope.dateKey);
++  const taught = scope.taughtBy ? await studentsTaughtNow(db, scope.taughtBy, inScope.map((incident) => incident.studentId)) : null;
++  const pending = taught ? inScope.filter((incident) => taught.has(incident.studentId)) : inScope;
+   if (!pending.length) return summary;
+ 
+   const [studentsById, classesById, scheduleSnapshot] = await Promise.all([
+diff --git a/functions/lib/growthRewards.js b/functions/lib/growthRewards.js
+index 0d1cd663668bcb7a304a1a0c40ef3f209969fa11..1f97d3d8cfa6c40d60b521d3e08ff0b997496ef2 100644
+--- a/functions/lib/growthRewards.js
++++ b/functions/lib/growthRewards.js
+@@ -130,7 +130,7 @@ async function deliverGrowthPoints(db, modules, award, nowMs) {
+     const accountSnap = await transaction.get(accountRef);
+     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
+     const baseAccount = existingAccount || classPoints.emptyAccount({ studentId, classId });
+-    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount });
++    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount, studentRecord: roster.gradeData });
+ 
+     const transactionData = {
+       schemaVersion: classPoints.CLASS_POINTS_SCHEMA_VERSION,
+@@ -190,7 +190,7 @@ async function deliverGrowthBadge(db, modules, award, nowMs) {
+     const roster = await readRosterInTransaction(transaction, db, modules, { classId, studentId });
+     if (!roster.valid) return { outcome: "skipped", reason: roster.reason };
+ 
+-    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null });
++    const authContext = classPoints.classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null, studentRecord: roster.gradeData });
+     transaction.set(grantRef, stamp(grantRef, {
+       ...rewardGrants.buildRewardGrant({
+         grantId: award.id,
+diff --git a/functions/rewardsFunctions.js b/functions/rewardsFunctions.js
+index 5f3613e734350c8dff66776ffff9ca1a7792d2da..65dabb1b605fff991f70df5566f3d26d793a35d3 100644
+--- a/functions/rewardsFunctions.js
++++ b/functions/rewardsFunctions.js
+@@ -135,7 +135,7 @@ exports.awardClassPoints = onCall(withCallerDistrict("awardClassPoints", async (
+ 
+     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
+     const authorization = points.classPointsAuthorizationContext({
+-      classRecord, existingRecord: existingAccount,
++      classRecord, existingRecord: existingAccount, studentRecord,
+     });
+ 
+     const transactionRef = db.collection(CLASS_POINT_TRANSACTIONS_COLLECTION).doc();
+@@ -290,7 +290,7 @@ exports.reverseClassPointAward = onCall(withCallerDistrict("reverseClassPointAwa
+     }
+ 
+     const authorization = points.classPointsAuthorizationContext({
+-      classRecord, existingRecord: accountSnap.data(),
++      classRecord, existingRecord: accountSnap.data(), studentRecord,
+     });
+     const reversalData = points.buildReversalTransaction({
+       original: originalData,
+diff --git a/functions/shared/askTeacherLifecycle.mjs b/functions/shared/askTeacherLifecycle.mjs
+index 1fce2a2eb577835ac3f64b5b829722adbb93fb8d..93e3549cc43d13ce0602607b261d1f003a6ba80d 100644
+--- a/functions/shared/askTeacherLifecycle.mjs
++++ b/functions/shared/askTeacherLifecycle.mjs
+@@ -6,9 +6,10 @@
+  * teacher's list reads only the questions addressed to them. A question still
+  * waiting when the class (or the student) moved to another teacher stayed on
+  * the old teacher's list, and a rewording went there too; the new teacher could
+- * answer it but no screen showed it. So reauthorizeStudentRecords moves a
+- * waiting question to the new teacher of record. An answered one stays with
+- * the teacher who answered it.
++ * answer it but no screen showed it. So reauthorizeStudentRecords moves it to
++ * the new teacher of record. An answered one moves too: whoever it is addressed
++ * to can read it, and only the student's teacher now may. `answeredBy` keeps
++ * who answered. With no teacher it is addressed to nobody, until there is one.
+  *
+  * HOW LONG. Student-written text about a minor's work was kept until the
+  * account was deleted. A question, and its answer, is now kept one school
+@@ -23,12 +24,11 @@ export const ASK_TEACHER_RETENTION_MS = ASK_TEACHER_RETENTION_DAYS * 24 * 60 * 6
+ const clean = (value) => String(value ?? '').trim();
+ const email = (value) => clean(value).toLowerCase();
+ 
+-/** The change that moves a waiting question to the student's new teacher of record, or null. */
+-export const openQuestionHandover = (question = {}, classRecord = null) => {
+-  const teacher = email(classRecord?.teacherOfRecord);
+-  if (!teacher || clean(question?.status) !== 'open') return null;
+-  const classId = classRecord?.classId ?? question?.classId ?? null;
+-  if (email(question?.teacherEmail) === teacher && (question?.classId ?? null) === classId) return null;
++/** The change that addresses a question, waiting or answered, to the student's teacher now (null for nobody), or null when it is right. */
++export const questionHandover = (question = {}, classRecord = null) => {
++  const teacher = email(classRecord?.teacherOfRecord) || null;
++  const classId = classRecord?.classId ?? null;
++  if ((question?.teacherEmail || null) === teacher && (question?.classId ?? null) === classId) return null;
+   return { teacherEmail: teacher, classId };
+ };
+ 
+diff --git a/functions/shared/authorizationContext.mjs b/functions/shared/authorizationContext.mjs
+index b9ce8be36eb833c66d2997ce893a7808ebdcbb28..3a5ee2ae89a0cd30264f774d205f410177e00542 100644
+--- a/functions/shared/authorizationContext.mjs
++++ b/functions/shared/authorizationContext.mjs
+@@ -58,6 +58,7 @@ const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))]
+  * believed only when it IS that class: a record about an old class (a wallet, a
+  * reward request) must not name the old class's teacher. Otherwise the roster
+  * row's own copy of its class's teacher answers. Empty when there is nobody.
++ * A row that names no class is in none: no class's teacher answers for it.
+  * This list is what a record's `authorizedTeacherEmails` holds.
+  *
+  * `student` may be left out only where `classRecord` is known to be the
+@@ -69,7 +70,7 @@ const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))]
+ export const currentTeacherList = ({ student = null, classRecord = null } = {}) => {
+   const classIds = classIdsOfStudent(student);
+   const recordClassId = String(classRecord?.classId ?? '').trim();
+-  const isTheirClass = !classIds.length || !recordClassId || classIds.includes(recordClassId);
++  const isTheirClass = !student || (classIds.length > 0 && (!recordClassId || classIds.includes(recordClassId)));
+   const ofClass = isTheirClass ? teachersOfClass(classRecord).map((teacher) => teacher.email) : [];
+   return uniqueEmails(ofClass.length ? ofClass : [student?.assignedTeacherEmail]);
+ };
+diff --git a/functions/shared/classPoints.mjs b/functions/shared/classPoints.mjs
+index 1bd1f94f8dd945ce9dfa903b8f09e9a82a6795cf..948aba70123b01c55bcc58876235917043f6e4d2 100644
+--- a/functions/shared/classPoints.mjs
++++ b/functions/shared/classPoints.mjs
+@@ -398,10 +398,12 @@ export const applyTransaction = (account, transaction) => {
+  * access: the list is the student's current teacher only
+  * (functions/shared/authorizationContext.mjs).
+  *
+- * `studentRecord` is the student's roster row. Pass it wherever the student may
+- * have left `classRecord`'s class; without it the class is taken to be theirs.
++ * `studentRecord` is the student's roster row, and it is required: the student
++ * may have left `classRecord`'s class, and an administrator may still undo
++ * something there.
+  */
+ export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null, studentRecord = null } = {}) => {
++  if (!studentRecord) throw new TypeError("classPointsAuthorizationContext needs the student's roster row (studentRecord).");
+   const currentTeacher = cleanEmail(classRecord?.teacherOfRecord);
+   const originTeacherEmail = cleanEmail(existingRecord?.originTeacherEmail) || currentTeacher;
+   const authorizedTeacherEmails = currentTeacherList({ student: studentRecord, classRecord });
+@@ -425,7 +427,8 @@ export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null }
+       ? null : { authorizedTeacherEmails };
+   }
+ 
+-  const context = classPointsAuthorizationContext({ classRecord, existingRecord: record });
++  // The class IS the one they are in now, so that is all of the roster row this needs.
++  const context = classPointsAuthorizationContext({ classRecord, existingRecord: record, studentRecord: { classId: classRecord.classId } });
+   const unchanged = cleanEmail(record.originTeacherEmail) === context.originTeacherEmail
+     && sameEmailList(record.authorizedTeacherEmails, context.authorizedTeacherEmails);
+   if (unchanged) return null;
+diff --git a/functions/shared/integrityOverridePrivacy.mjs b/functions/shared/integrityOverridePrivacy.mjs
+index e094884b11926dba84bf4c9b72b4ea36f1b761c5..e6f1ad859427361f31eb6ceed231b28268468d73 100644
+--- a/functions/shared/integrityOverridePrivacy.mjs
++++ b/functions/shared/integrityOverridePrivacy.mjs
+@@ -211,8 +211,8 @@ export const migratedIncidentId = ({ studentId, assignmentId, groupKey }) => (
+  *           grade copy that DIFFERS from it is kept under
+  *           integrityOverrideMigration.gradeCopies so nothing is lost.
+  *   create  no incident exists to hold the details: a teacher-confirmed
+- *           incident is written, authorized for the teacher who acted (or
+- *           the student's assigned teacher).
++ *           incident is written. It says who acted; who may read it is
++ *           `currentTeachers`, the student's teacher now (none: nobody).
+  *
+  * Only integrity entries are migrated (isIntegrityOverrideEntry). Any other
+  * entry that holds a note, actor or participant role is left exactly as it is
+@@ -225,6 +225,7 @@ export const planIntegrityOverrideNoteMigration = ({
+   studentId,
+   gradeData = {},
+   incidentsById = {},
++  currentTeachers = [],
+   nowIso = new Date().toISOString(),
+ } = {}) => {
+   const byAssignment = isObject(gradeData?.teacherGradeOverridesByAssignment)
+@@ -305,7 +306,7 @@ export const planIntegrityOverrideNoteMigration = ({
+         assignmentTitle: null,
+         originTeacherEmail: email,
+         createdByEmail: email,
+-        authorizedTeacherEmails: [email],
++        authorizedTeacherEmails: [...currentTeachers],
+         createdAt: text(entry?.at) || nowIso,
+         source: 'teacher',
+         confidence: 'confirmed',
+diff --git a/functions/shared/latePassBonus.mjs b/functions/shared/latePassBonus.mjs
+index b7648c45221fa9c23b45794045530d3ec4b07df8..95980d76b1747753a58d5f3e327910a8ca1a7f39 100644
+--- a/functions/shared/latePassBonus.mjs
++++ b/functions/shared/latePassBonus.mjs
+@@ -240,7 +240,7 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
+     const accountRef = db.collection(ACCOUNTS).doc(accountId(payment.studentId, payment.classId));
+     const accountSnap = await transaction.get(accountRef);
+     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
+-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount });
++    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount, studentRecord: gradeData });
+     const at = new Date(nowMs).toISOString();
+     const entry = {
+       schemaVersion: CLASS_POINTS_SCHEMA_VERSION,
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index fb48924d57889d8b1235153a542b621cf701489c..2d4259eeca10bca8fdda8edab614478e48882fb7 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -573,7 +573,7 @@ export async function spendLatePass(db, {
+       nowMs,
+       storageMode: resolveOverrideStorageMode(storageSnap.exists ? storageSnap.data() : null),
+     });
+-    const teachers = classPointsAuthorizationContext({ classRecord, existingRecord: existing });
++    const teachers = classPointsAuthorizationContext({ classRecord, existingRecord: existing, studentRecord: gradeData });
+     const reopenedIndices = decision.reopens.flatMap((role) => indicesByRole[role] || []);
+     const use = {
+       schemaVersion: LATE_PASS_USE_SCHEMA_VERSION,
+@@ -729,7 +729,7 @@ export async function undoLatePassUse(db, {
+     const cycle = Array.isArray(use.previousUses) ? use.previousUses.length : 0;
+     const spent = spentSnap?.exists ? spentSnap.data() : null;
+     const restoredId = restoredLatePassGrantId(id, cycle);
+-    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: use });
++    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: use, studentRecord: gradeSnap.data() });
+     const restored = buildRewardGrant({
+       grantId: restoredId,
+       rewardCode: LATE_PASS_REWARD_CODE,
+diff --git a/functions/shared/liveChallengeClassPoints.mjs b/functions/shared/liveChallengeClassPoints.mjs
+index 2ffbf6846589e2c79d9f6a923b2a67e4c213dc3f..4eeabf22aa27b6126fbfaed8862b604c3ed02bcd 100644
+--- a/functions/shared/liveChallengeClassPoints.mjs
++++ b/functions/shared/liveChallengeClassPoints.mjs
+@@ -345,7 +345,7 @@ async function deliverClassPointsAward(db, award) {
+     const accountSnap = await transaction.get(accountRef);
+     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
+     const baseAccount = existingAccount || emptyAccount({ studentId, classId });
+-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount });
++    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount, studentRecord: roster.gradeData });
+ 
+     const transactionData = {
+       schemaVersion: CLASS_POINTS_SCHEMA_VERSION,
+@@ -401,7 +401,7 @@ async function deliverGrantAward(db, award, { nowMs = Date.now() } = {}) {
+     const roster = await readRosterInTransaction(transaction, db, { classId, studentId });
+     if (!roster.valid) return { outcome: AWARD_OUTCOME.SKIPPED, skipReason: roster.reason };
+ 
+-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null });
++    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null, studentRecord: roster.gradeData });
+     const awardedAt = new Date(nowMs).toISOString();
+     const days = Number(award.expiresInDays);
+     const expiresAt = Number.isInteger(days) && days > 0 ? new Date(nowMs + days * 86400000).toISOString() : null;
+diff --git a/functions/shared/rewardActionStore.mjs b/functions/shared/rewardActionStore.mjs
+index a53d329072cf6a0357169123b36c553994a70161..1c6e0079462ef7f879f53ddda51a9d19b1349306 100644
+--- a/functions/shared/rewardActionStore.mjs
++++ b/functions/shared/rewardActionStore.mjs
+@@ -447,7 +447,7 @@ export async function redeemPracticePass(db, {
+       };
+     }
+ 
+-    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
++    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord: gradeData });
+     const transactionRef = db.collection(COLLECTIONS.TRANSACTIONS).doc();
+     const ledgerTransaction = buildPracticePassLedgerTransaction({
+       studentId: student,
+@@ -556,7 +556,7 @@ export async function undoPracticePassRedemption(db, {
+         ? new Date(Number.isFinite(originalExpiry) ? Math.max(originalExpiry, floor) : floor).toISOString()
+         : null;
+       if (!restoredSnap.exists) {
+-        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: original });
++        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: original, studentRecord });
+         transaction.set(db.collection(COLLECTIONS.GRANTS).doc(restoredId), stamp(db.collection(COLLECTIONS.GRANTS).doc(restoredId), {
+           ...buildRewardGrant({
+             grantId: restoredId,
+@@ -584,7 +584,7 @@ export async function undoPracticePassRedemption(db, {
+       const [refundSnap, accountSnap] = await Promise.all([transaction.get(refundRef), transaction.get(accountRef)]);
+       if (!refundSnap.exists) {
+         const account = accountSnap.exists ? accountSnap.data() : emptyAccount({ studentId, classId });
+-        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
++        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord });
+         const refundTransaction = buildPracticePassRefundTransaction({
+           redemption: { ...redemption, redemptionId: id },
+           reason: cleanReason,
+@@ -670,7 +670,7 @@ export async function awardRewardGrant(db, {
+       return { outcome: 'alreadyApplied', replay: true, grantId, grant: prior };
+     }
+ 
+-    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: null });
++    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: null, studentRecord });
+     const at = new Date(nowMs).toISOString();
+     const grant = {
+       ...buildRewardGrant({
+diff --git a/scripts/lib/recordReaders.mjs b/scripts/lib/recordReaders.mjs
+index 872a783ea10bad8160c01edabb76bf6b6ce497f0..4e5639f6f2f46f4f183712ecb5d4b2c24a6c3c44 100644
+--- a/scripts/lib/recordReaders.mjs
++++ b/scripts/lib/recordReaders.mjs
+@@ -24,7 +24,7 @@ const LIST = 'authorizedTeacherEmails';
+ /**
+  * Every collection whose records carry the list, the most sensitive first.
+  * `student`: how a record names its student. tests/platform/recordReaders.test.mjs
+- * holds this equal to the collections firestore.rules opens by the list.
++ * holds this equal to the collections firestore.rules opens by the list, or by one address (`reader`).
+  */
+ export const RECORDS_WITH_READERS = Object.freeze([
+   ...['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants',
+@@ -32,6 +32,8 @@ export const RECORDS_WITH_READERS = Object.freeze([
+   ...['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides',
+     'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'].map((name) => ({ name, student: 'in a field' })),
+   ...['studentMasteryProfiles', 'studentMasteryHistory', 'studentRetentionSchedules', 'studentCcmrPlans'].map((name) => ({ name, student: 'in its id' })),
++  // A question names one reader, the teacher it is addressed to.
++  { name: 'askTeacherQuestions', student: 'in a field', reader: 'teacherEmail' },
+ ].map(Object.freeze));
+ 
+ /** What one record can be. Every record read is exactly one of these. */
+@@ -60,6 +62,7 @@ const studentOf = {
+   'in a field': (entry) => clean(entry.get('studentId')),
+   'in its id': (entry) => entry.id,
+ };
++const listOf = (entry, { reader }) => (reader ? [entry.get(reader)].filter(Boolean) : entry.get(LIST));
+ const queryOf = (db, { name, student }) => (student === 'under the roster row' ? db.collectionGroup(name) : db.collection(name));
+ 
+ const pagesOf = async function* (query, fields, pageSize) {
+@@ -119,10 +122,10 @@ export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE, fou
+   for (const spec of RECORDS_WITH_READERS) {
+     const counts = { scanned: 0, ...Object.fromEntries(Object.keys(STATES).map((state) => [state, 0])) };
+     // eslint-disable-next-line no-await-in-loop
+-    for await (const docs of pagesOf(queryOf(db, spec), spec.student === 'in a field' ? ['studentId', LIST] : [LIST], pageSize)) {
++    for await (const docs of pagesOf(queryOf(db, spec), [...(spec.student === 'in a field' ? ['studentId'] : []), spec.reader || LIST], pageSize)) {
+       docs.forEach((entry) => {
+         const studentId = studentOf[spec.student](entry);
+-        const stored = entry.get(LIST);
++        const stored = listOf(entry, spec);
+         const right = lists.get(studentId);
+         const state = stateOf({ studentId, stored, right });
+         counts.scanned += 1;
+diff --git a/scripts/lib/recordReadersRewrite.mjs b/scripts/lib/recordReadersRewrite.mjs
+index f026c35f379b32c721fc158cf3b388325443103f..75bb7a2d4c9f15147ac1432fe7bf6506ab5b9baf 100644
+--- a/scripts/lib/recordReadersRewrite.mjs
++++ b/scripts/lib/recordReadersRewrite.mjs
+@@ -24,6 +24,9 @@ const { ACCESS_MOVES_COLLECTION, accessMoveJob } = createRequire(import.meta.url
+ const AT_ONCE = 20;
+ const PER_TRANSACTION = 100;
+ const LIST = 'authorizedTeacherEmails';
++/** What nobody looks like on a record: an empty list, or no address on a question. */
++const nobodyOn = (entry) => (entry.ref.parent.id === 'askTeacherQuestions' ? { teacherEmail: null } : { [LIST]: [] });
++const namesSomeone = (entry) => (entry.ref.parent.id === 'askTeacherQuestions' ? Boolean(entry.get('teacherEmail')) : entry.get(LIST)?.length > 0);
+ 
+ /** The counts, what would be written, and the code that names exactly that, in this project. */
+ export const planRewrite = async (db, { project, pageSize }) => {
+@@ -51,14 +54,14 @@ const queueOne = (db, studentId) => db.runTransaction(async (transaction) => {
+ });
+ 
+ const emptyLists = (db, paths) => db.runTransaction(async (transaction) => {
+-  const entries = (await transaction.getAll(...paths.map((path) => db.doc(path)))).filter((entry) => entry.exists && entry.get(LIST)?.length);
++  const entries = (await transaction.getAll(...paths.map((path) => db.doc(path)))).filter((entry) => entry.exists && namesSomeone(entry));
+   if (!entries.length) return 0;
+   const studentOf = (entry) => (entry.ref.path.startsWith('grades/') ? entry.ref.path.split('/')[1] : String(entry.get('studentId') ?? '').trim() || entry.id);
+   const students = [...new Set(entries.map(studentOf))];
+   const rows = await transaction.getAll(...students.map((studentId) => db.collection('grades').doc(studentId)));
+   const back = new Set(students.filter((_, index) => rows[index].exists));
+   const left = entries.filter((entry) => !back.has(studentOf(entry)));
+-  left.forEach((entry) => transaction.update(entry.ref, { [LIST]: [] }));
++  left.forEach((entry) => transaction.update(entry.ref, nobodyOn(entry)));
+   return left.length;
+ });
+ 
+diff --git a/scripts/migrate-integrity-override-notes.mjs b/scripts/migrate-integrity-override-notes.mjs
+index 225201825d8e41ea38e82a7433a9bd132f671951..2ea841b3e22c6ea92129d1bfa4f5f234da44130a 100644
+--- a/scripts/migrate-integrity-override-notes.mjs
++++ b/scripts/migrate-integrity-override-notes.mjs
+@@ -36,6 +36,7 @@ import { writeFileSync } from 'node:fs';
+ import { createRequire } from 'node:module';
+ import readline from 'node:readline/promises';
+ import { fileURLToPath } from 'node:url';
++import { currentTeacherList } from '../functions/shared/authorizationContext.mjs';
+ import {
+   INTEGRITY_INCIDENT_COLLECTION,
+   INTEGRITY_OVERRIDE_TEACHER_ONLY_FIELDS,
+@@ -47,7 +48,7 @@ const functionsRequire = createRequire(new URL('../functions/package.json', impo
+ 
+ export const GRADES_COLLECTION = 'grades';
+ export const MIGRATION_AUDIT_ACTION = 'integrity_override_notes_migration';
+-const READ_FIELDS = Object.freeze(['teacherGradeOverridesByAssignment', 'assignedTeacherEmail', 'classId']);
++const READ_FIELDS = Object.freeze(['teacherGradeOverridesByAssignment', 'assignedTeacherEmail', 'classId', 'mergedInto']);
+ 
+ const USAGE = `Move integrity-zero notes, actors and participant roles off student-readable grade docs.
+ 
+@@ -144,6 +145,14 @@ const readIncidents = async (read, db, ids) => {
+   return found;
+ };
+ 
++/** Who may read an incident created here: the student's teacher now, whoever gave the zero. A combined account has none. */
++const readersOf = async (read, db, gradeData) => {
++  if (gradeData.mergedInto) return [];
++  const classId = String(gradeData.classId ?? '').trim();
++  const [entry] = classId ? await read([db.collection('classes').doc(classId)]) : [];
++  return currentTeacherList({ student: gradeData, classRecord: entry?.exists ? { ...entry.data(), classId } : null });
++};
++
+ /*
+  * Plan one student from what `read` returns. The plan may name incidents to
+  * CREATE under a deterministic id; those are read too, and if one exists
+@@ -151,12 +160,13 @@ const readIncidents = async (read, db, ids) => {
+  */
+ const planStudent = async ({ db, read, studentId, gradeData, nowIso }) => {
+   const incidentsById = await readIncidents(read, db, linkedIncidentIds(gradeData));
+-  let plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById, nowIso });
++  const currentTeachers = await readersOf(read, db, gradeData);
++  let plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById, currentTeachers, nowIso });
+   const createIds = plan.incidentWrites.filter((write) => write.op === 'create' && !(write.incidentId in incidentsById))
+     .map((write) => write.incidentId);
+   const existing = await readIncidents(read, db, createIds);
+   if (Object.keys(existing).length) {
+-    plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById: { ...incidentsById, ...existing }, nowIso });
++    plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById: { ...incidentsById, ...existing }, currentTeachers, nowIso });
+   }
+   return plan;
+ };
+diff --git a/tests/integration/accessMoves.test.mjs b/tests/integration/accessMoves.test.mjs
+index f0a4e65910cafbeaec2da1d2a95b715ee75e71e8..18f2b0ff5b9386579fcb06053a0c52fb91687f1e 100644
+--- a/tests/integration/accessMoves.test.mjs
++++ b/tests/integration/accessMoves.test.mjs
+@@ -45,6 +45,8 @@ const recordsOf = (studentId) => {
+     ...child.map((name) => [`grades/${studentId}/${name}/r1`, context]),
+     ...byField.map((name) => [`${name}/${studentId}-r1`, { ...context, balance: 7, status: 'pending' }]),
+     ...direct.map((name) => [`${name}/${studentId}`, context]),
++    // Answered: a waiting one is moved the same way.
++    [`askTeacherQuestions/${studentId}-r1`, { studentId, classId: CLASS_A, teacherEmail: A, status: 'answered', answeredBy: A }],
+   ]);
+ };
+ // Whose class a record names is part of what it says: a wallet, a grant and a note stay the old class's.
+@@ -65,6 +67,10 @@ const readersOf = async (studentId) => {
+ };
+ const assertAllNamed = async (studentId, list, classId) => {
+   for (const [path, data] of Object.entries(await readersOf(studentId))) {
++    if (path.startsWith('askTeacherQuestions/')) {
++      assert.deepEqual([data.teacherEmail, data.classId, data.answeredBy], [list[0] ?? null, classId, A], path);
++      continue;
++    }
+     assert.deepEqual(data.authorizedTeacherEmails, list, path);
+     assert.equal(data.originTeacherEmail, A, `${path} keeps where it came from`);
+     assert.equal(data.classId, KEEPS_CLASS.test(path) ? CLASS_A : classId, `${path} class`);
+@@ -110,6 +116,20 @@ test('moved to another class: every record is the new teacher\'s alone, at once,
+   assert.equal((await jobRef(studentId).get()).exists, false, 'nothing left');
+ });
+ 
++test('a pass that finds nothing to change within ten minutes of the move keeps the job, so a record written late is still put right', async () => {
++  const studentId = await seedStudent('quiet');
++  await fns.setStudentClass.run(root({ studentId, classId: CLASS_B }));
++  await age(studentId, 5);
++  await sweep();
++  assert.equal((await jobRef(studentId).get()).exists, true, 'nothing left to change, and it waits all the same');
++  // Already on its way when the student moved, and only now written.
++  const late = db.doc(`latePassUses/${studentId}-late`);
++  await late.set({ studentId, classId: CLASS_A, originTeacherEmail: A, authorizedTeacherEmails: [A] });
++  await age(studentId, 11);
++  await sweep();
++  assert.deepEqual((await late.get()).data().authorizedTeacherEmails, [B]);
++});
++
+ test('one student\'s move that stops part-way: the call succeeds, says so, and the job finishes it', async () => {
+   const studentId = await seedStudent('stopped');
+   const go = stopAt(`grades/${studentId}/evidenceEvents`);
+@@ -228,6 +248,47 @@ test('the scheduled job takes due jobs only, and only its own district\'s when t
+   await Promise.all(['due', 'later', 'elsewhere'].map((name) => jobRef(`${RUN}-${name}`).delete()));
+ });
+ 
++test('an administrator puts right something in the class a student has left: it is their teacher now who reads it', async () => {
++  const studentId = await seedStudent('undo');
++  const asA = (data) => ({ auth: { uid: `${RUN}-ta`, token: { role: 'teacher', email: A, email_verified: true } }, data, rawRequest: { headers: {} } });
++  await db.doc(`classPointAccounts/${studentId}-r1`).delete();
++  const award = await fns.awardClassPoints.run(asA({ studentId, classId: CLASS_A, amount: 2, reasonCode: 'participation', requestId: `${RUN}-award` }));
++  await db.doc(`rewardGrants/${studentId}-spent`).set({ studentId, classId: CLASS_A, rewardCode: 'practicePass', status: 'redeemed', originTeacherEmail: A, authorizedTeacherEmails: [A], source: { type: 'teacher' } });
++  await db.doc(`classPointRewardRedemptions/${studentId}-pass`).set({ studentId, classId: CLASS_A, assignmentId: 'a1', status: 'redeemed', paidWith: 'pass', grantId: `${studentId}-spent` });
++  await db.doc(`classPointRewardRedemptions/${studentId}-points`).set({ studentId, classId: CLASS_A, assignmentId: 'a2', status: 'redeemed', paidWith: 'classPoints', amount: 5 });
++  await db.doc(`latePassUses/${studentId}-use`).set({ studentId, classId: CLASS_A, assignmentId: 'a1', status: 'redeemed', grantId: `${studentId}-spent`, originTeacherEmail: A, authorizedTeacherEmails: [A] });
++  await fns.setStudentClass.run(root({ studentId, classId: CLASS_B }));
++
++  const reversed = await fns.reverseClassPointAward.run(root({ transactionId: award.transactionId, reason: 'By mistake.', requestId: `${RUN}-reverse` }));
++  assert.deepEqual(reversed.account.authorizedTeacherEmails, [B]);
++  assert.deepEqual(reversed.transaction.authorizedTeacherEmails, [B]);
++  await fns.undoPracticePassRedemption.run(root({ redemptionId: `${studentId}-pass`, reason: 'By mistake.' }));
++  await fns.undoPracticePassRedemption.run(root({ redemptionId: `${studentId}-points`, reason: 'By mistake.' }));
++  await fns.undoLatePassUse.run(root({ useId: `${studentId}-use`, reason: 'By mistake.' }));
++  let seen = 0;
++  for (const name of ['classPointAccounts', 'classPointTransactions', 'rewardGrants', 'latePassUses']) {
++    for (const entry of (await db.collection(name).where('studentId', '==', studentId).get()).docs) {
++      seen += 1;
++      assert.deepEqual(entry.data().authorizedTeacherEmails, [B], entry.ref.path);
++    }
++  }
++  assert.ok(seen >= 9, `the undos wrote their records (${seen})`);
++});
++
++test('a zero an administrator gives is on record for the student\'s teacher', async () => {
++  const studentId = await seedStudent('zero', { classId: CLASS_B, teacher: B });
++  const assignmentId = `${RUN}-zero-work`;
++  await db.collection('assignments').doc(assignmentId).set({ title: 'Work', questions: [{ prompt: '1' }] });
++  const zero = { studentId, assignmentId, action: 'issueZero', reasonCode: 'cellPhoneUse', academicIntegrityConsequence: { scope: 'assignment', incidentReason: 'cellPhoneUse', participantRole: 'individual', teacherConfirmed: true } };
++  await fns.overrideStudentAssignmentGrade.run(root(zero));
++  const events = (await db.collection('studentSupportEvents').where('studentId', '==', studentId).get()).docs.map((entry) => entry.data()).filter((entry) => entry.assignmentId === assignmentId);
++  assert.deepEqual(events.map((entry) => entry.kind).sort(), ['academicIntegrityIncident', 'parentFollowUp']);
++  events.forEach((entry) => {
++    assert.deepEqual(entry.authorizedTeacherEmails, [B]);
++    assert.equal(entry.createdByEmail, ROOT_ADMIN_EMAIL, 'who gave it');
++  });
++});
++
+ after(async () => {
+   const students = (await db.collection('grades').where(admin.firestore.FieldPath.documentId(), '>=', RUN).where(admin.firestore.FieldPath.documentId(), '<', `${RUN}~`).get()).docs;
+   for (const { id } of students) {
+@@ -310,8 +371,8 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
+ 
+     const dry = run();
+     const plan = planOf(dry);
+-    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 21\./);
+-    assert.match(dry.stdout, /Would queue the move job for 2 students and set 21 records/);
++    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 22\./);
++    assert.match(dry.stdout, /Would queue the move job for 2 students and set 22 records/);
+     assert.doesNotMatch(dry.stdout, /left-behind|settled|gone|@|class-/, 'numbers only');
+ 
+     // Not without the whole yes, not with another plan, not once something has changed.
+@@ -331,9 +392,9 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
+     const after = await everything(store);
+     const { 'accessMoves/left-behind': job, ...rest } = after;
+     const gone = new Set(Object.keys(recordsOf('gone')));
+-    assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, authorizedTeacherEmails: [] } : data])), 'one job, and the lists of the student off the roster; nothing else');
++    assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, ...(where.startsWith('askTeacherQuestions/') ? { teacherEmail: null } : { authorizedTeacherEmails: [] }) } : data])), 'one job, and the lists of the student off the roster; nothing else');
+     assert.equal(job.keepRecommendation, true);
+-    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 21 records to nobody\./);
++    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 22 records to nobody\./);
+     const receiptText = fs.readFileSync(path.join(work, 'done', 'record-readers-receipt.json'), 'utf8');
+     const receipt = JSON.parse(receiptText);
+     assert.equal(receipt.status, 'done');
+diff --git a/tests/platform/askTeacherFollowUp.test.mjs b/tests/platform/askTeacherFollowUp.test.mjs
+index d66b5452ed3b76ee0645935943c6ec7dbbe30d99..1336f0cfd3a166d7194ddc34b0cf56a5347c6921 100644
+--- a/tests/platform/askTeacherFollowUp.test.mjs
++++ b/tests/platform/askTeacherFollowUp.test.mjs
+@@ -48,7 +48,7 @@ import {
+   followRosterTeacher,
+   hasFollowUp,
+ } from '../../src/platform/supports/askTeacher.js';
+-import { askTeacherQuestionExpired, openQuestionHandover } from '../../functions/shared/askTeacherLifecycle.mjs';
++import { askTeacherQuestionExpired, questionHandover } from '../../functions/shared/askTeacherLifecycle.mjs';
+ import { followRosterClass } from '../../src/platform/student/rosterMembership.js';
+ 
+ const ROOT = new URL('../../', import.meta.url);
+@@ -206,8 +206,8 @@ test('the follow-up reopens the same question once, and the first exchange stays
+ test('a waiting follow-up is a waiting question to the handover and the retention job (TT26)', () => {
+   // The class changed hands while the follow-up waited: it moves to the new teacher of record, with its first exchange.
+   const handover = { teacherOfRecord: 'new@school.org', classId: 'C2' };
+-  assert.deepEqual(openQuestionHandover(reopened, handover), { teacherEmail: 'new@school.org', classId: 'C2' });
+-  assert.equal(openQuestionHandover(closed, handover), null, 'answered, it stays with the teacher who answered');
++  assert.deepEqual(questionHandover(reopened, handover), { teacherEmail: 'new@school.org', classId: 'C2' });
++  assert.equal(questionHandover(closed, handover).teacherEmail, 'new@school.org', 'answered, it moves too: only the teacher they have now reads it');
+   // A year is counted from the last change, and the follow-up is one.
+   const now = Date.UTC(2027, 5, 1);
+   const daysAgo = (days) => now - days * 24 * 60 * 60 * 1000;
+diff --git a/tests/platform/askTeacherLifecycle.test.mjs b/tests/platform/askTeacherLifecycle.test.mjs
+index f00222702bd02e4f5b073213f0a73a2847e527dc..123426d6a318890298b69bd0c9d9e527351e256d 100644
+--- a/tests/platform/askTeacherLifecycle.test.mjs
++++ b/tests/platform/askTeacherLifecycle.test.mjs
+@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
+ import {
+   ASK_TEACHER_RETENTION_DAYS,
+   askTeacherQuestionExpired,
+-  openQuestionHandover,
++  questionHandover,
+ } from '../../functions/shared/askTeacherLifecycle.mjs';
+ import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+ import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+@@ -17,22 +17,26 @@ const rawIndex = functionsBackendSource();
+ const index = executableSource(rawIndex);
+ const DAY = 24 * 60 * 60 * 1000;
+ 
+-test('a waiting question follows the student to the new teacher of record; an answered one stays', () => {
+-  const waiting = { status: 'open', teacherEmail: 'old@school.org', classId: 'c1' };
+-  assert.deepEqual(openQuestionHandover(waiting, { teacherOfRecord: 'New@School.org', classId: 'c1' }), { teacherEmail: 'new@school.org', classId: 'c1' });
+-  assert.deepEqual(openQuestionHandover(waiting, { teacherOfRecord: 'new@school.org', classId: 'c2' }), { teacherEmail: 'new@school.org', classId: 'c2' });
+-  assert.equal(openQuestionHandover({ ...waiting, status: 'answered' }, { teacherOfRecord: 'new@school.org', classId: 'c2' }), null);
+-  assert.equal(openQuestionHandover(waiting, { teacherOfRecord: 'old@school.org', classId: 'c1' }), null, 'nothing moved');
+-  assert.equal(openQuestionHandover(waiting, null), null, 'a student taken off a class keeps it where it was');
+-  assert.equal(openQuestionHandover(waiting, { teacherOfRecord: '', classId: 'c1' }), null);
++test('a question follows the student to the new teacher of record, waiting or answered, and to nobody when there is none', () => {
++  const asked = { teacherEmail: 'old@school.org', classId: 'c1' };
++  for (const status of ['open', 'answered']) {
++    const question = { ...asked, status, answeredBy: 'old@school.org' };
++    assert.deepEqual(questionHandover(question, { teacherOfRecord: 'New@School.org', classId: 'c1' }), { teacherEmail: 'new@school.org', classId: 'c1' });
++    assert.deepEqual(questionHandover(question, { teacherOfRecord: 'new@school.org', classId: 'c2' }), { teacherEmail: 'new@school.org', classId: 'c2' });
++    assert.equal(questionHandover(question, { teacherOfRecord: 'old@school.org', classId: 'c1' }), null, 'nothing moved');
++    assert.deepEqual(questionHandover(question, null), { teacherEmail: null, classId: null }, 'taken off every class');
++    assert.deepEqual(questionHandover(question, { teacherOfRecord: '', classId: 'c1' }), { teacherEmail: null, classId: 'c1' });
++  }
++  assert.equal(questionHandover({ teacherEmail: null, classId: null }, null), null, 'nobody already');
+ });
+ 
+ test('the handover runs wherever a student\'s teacher of record changes', () => {
+   const reauthorize = executableSource(region(rawIndex, 'async function reauthorizeStudentRecords(', '// Class Points accounts and transactions', 'reauthorizeStudentRecords'));
+-  assert.match(reauthorize, /counts\.askTeacherQuestions = await handOverOpenTeacherQuestions\(db, studentId, classRecord, apply\);/);
+-  const handover = region(index, 'async function handOverOpenTeacherQuestions(', '\n}\n', 'the handover');
+-  assert.match(handover, /\.where\("studentId", "==", studentId\)\s*\.where\("status", "==", "open"\)/);
+-  assert.match(handover, /lifecycle\.openQuestionHandover\(entry\.data\(\) \|\| \{\}, classRecord\)/);
++  assert.match(reauthorize, /counts\.askTeacherQuestions = await handOverTeacherQuestions\(db, studentId, classRecord, apply\);/);
++  const handover = region(index, 'async function handOverTeacherQuestions(', '\n}\n', 'the handover');
++  assert.match(handover, /\.where\("studentId", "==", studentId\)/);
++  assert.doesNotMatch(handover, /"status"/, 'answered ones too');
++  assert.match(handover, /lifecycle\.questionHandover\(entry\.data\(\) \|\| \{\}, classRecord\)/);
+   // The older one-student path runs the same rewrite: tests/integration/accessMoves.test.mjs.
+ });
+ 
+diff --git a/tests/platform/classPoints.test.mjs b/tests/platform/classPoints.test.mjs
+index 47615a16b16a5a4e190418e5efafcf364b403d6f..e23d5f0de1fcf2ddad735c60e84f96e1bf691be0 100644
+--- a/tests/platform/classPoints.test.mjs
++++ b/tests/platform/classPoints.test.mjs
+@@ -407,13 +407,13 @@ test('a different amount, reason, label, or announce flag changes the fingerprin
+ // --- classPointsAuthorizationContext & reauthorizeClassPointsRecord --------
+ 
+ test('a brand new record is originated at whoever currently teaches the class', () => {
+-  const context = classPointsAuthorizationContext({ classRecord: classA(), existingRecord: null });
++  const context = classPointsAuthorizationContext({ classRecord: classA(), existingRecord: null, studentRecord: { classId: classA().classId } });
+   assert.deepEqual(context, { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] });
+ });
+ 
+ test('an existing record keeps its origin as history and is read by the new teacher of record alone', () => {
+   const existing = { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] };
+-  const context = classPointsAuthorizationContext({ classRecord: classA({ teacherOfRecord: TEACHER_B }), existingRecord: existing });
++  const context = classPointsAuthorizationContext({ classRecord: classA({ teacherOfRecord: TEACHER_B }), existingRecord: existing, studentRecord: { classId: classA().classId } });
+   assert.equal(context.originTeacherEmail, TEACHER_A, 'who first issued it is history');
+   assert.deepEqual(context.authorizedTeacherEmails, [TEACHER_B]);
+ });
+diff --git a/tests/platform/currentTeacherOnly.test.mjs b/tests/platform/currentTeacherOnly.test.mjs
+index 6ccbe70b4c688a4c2fe0bba0c2d6769e7dd6f1c0..790d4a3292007323bac9e203d391e057e0585a3b 100644
+--- a/tests/platform/currentTeacherOnly.test.mjs
++++ b/tests/platform/currentTeacherOnly.test.mjs
+@@ -48,13 +48,22 @@ test('an archived class still answers with its teacher, as today: when that ends
+   assert.deepEqual(currentTeacherList({ student: STUDENT, classRecord: { ...CLASS, status: 'archived' } }), [NOW]);
+ });
+ 
++test('a student in no class: the class a record came from does not answer for them', () => {
++  assert.deepEqual(currentTeacherList({ student: { classId: null }, classRecord: OLD_CLASS }), []);
++  assert.deepEqual(currentTeacherList({ student: { assignedTeacherEmail: NOW }, classRecord: OLD_CLASS }), [NOW]);
++});
++
++test('Class Points cannot be written without saying where the student is now', () => {
++  assert.throws(() => classPointsAuthorizationContext({ classRecord: OLD_CLASS, existingRecord: STALE }), /roster row/);
++});
++
+ const LISTS = {
+   'a new record': () => buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS, student: STUDENT }),
+   'a class move': () => reauthorizeContext(STALE, { classRecord: CLASS }),
+   'the backfill of a record with no list': () => planAuthorizationBackfill({
+     records: [{ id: 'e', originTeacherEmail: FORMER }], studentId: 'S1', classRecord: CLASS, student: STUDENT,
+   }).updates[0].fields,
+-  'class points, the class handed over': () => classPointsAuthorizationContext({ classRecord: CLASS, existingRecord: STALE }),
++  'class points, the class handed over': () => classPointsAuthorizationContext({ classRecord: CLASS, existingRecord: STALE, studentRecord: STUDENT }),
+   'class points of a class the student has left': () => classPointsAuthorizationContext({ classRecord: OLD_CLASS, existingRecord: STALE, studentRecord: STUDENT }),
+   'a class points record on a handover': () => reauthorizeClassPointsRecord(STALE, { classRecord: CLASS }),
+   'assignment controls': () => overrideAuthorizationContext({ existing: STALE, studentId: 'S1', classRecord: CLASS, student: STUDENT }),
+diff --git a/tests/platform/disciplineFormBatch.test.mjs b/tests/platform/disciplineFormBatch.test.mjs
+index 232582563a3ef26f756e6fab8065ae059dbaa2d6..2ad8cbd917fb2bd9e9a1c74550758373ae95bb3e 100644
+--- a/tests/platform/disciplineFormBatch.test.mjs
++++ b/tests/platform/disciplineFormBatch.test.mjs
+@@ -182,6 +182,22 @@ test('a form that answers 503 is tried again on later runs, then reported', asyn
+   assert.equal(stateOf(offline, 't1').state, 'pending');
+ });
+ 
++test('a teacher\'s Send now leaves out a student they no longer teach, whose tap waits for the scheduled run', async () => {
++  const db = world({ t1: incident('t1'), t2: incident('t2', { studentId: 'u-ben' }) });
++  db.store.get('grades/u-ben').classId = 'geo-p2';
++  db.store.set('classes/geo-p2', { period: 'Period 2', teacherOfRecord: 'another.teacher@example.test' });
++  const forms = fakeForms();
++  const teacher = incident('t1').teacherOfRecord;
++  const scope = { teacherEmail: teacher, taughtBy: teacher };
++  const summary = await run(db, forms, at('08:20'), { force: true, scope });
++  assert.deepEqual(forms.posts.map((post) => /entry\.53561676=(\d+)/.exec(post.body)[1]), ['1500101']);
++  assert.doesNotMatch(JSON.stringify(summary), /u-ben|Ortiz|1500102/, 'nor does the answer name them');
++  assert.equal(stateOf(db, 't2').state, 'pending');
++  // The administrator's send, and the scheduled one, are for the class as it was.
++  await run(db, forms, at('09:41'));
++  assert.equal(stateOf(db, 't2').state, 'submitted');
++});
++
+ test('a refusal, or a redirect to a sign-in, is reported and not retried', async () => {
+   const refused = world({ t1: incident('t1') });
+   await run(refused, fakeForms({ reply: () => ({ status: 400 }) }), at('09:41'));
+diff --git a/tests/platform/districtWrappedDiscipline.test.mjs b/tests/platform/districtWrappedDiscipline.test.mjs
+index fc018cc4b10e7decb95bc10c67139c5d9aeca561..f8921d5041b35b7e9f74b7cce2ad48730cb19904 100644
+--- a/tests/platform/districtWrappedDiscipline.test.mjs
++++ b/tests/platform/districtWrappedDiscipline.test.mjs
+@@ -89,6 +89,24 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
+   }
+ });
+ 
++test('Send now: a teacher sends for the students they teach now, an administrator for the class; the schedule for everyone', async () => {
++  const asked = [];
++  const spec = { ...DISCIPLINE, modules: undefined, load: { standIns: { './lib/disciplineFormBatch': (real) => ({ ...real, submitDisciplineForms: async ({ scope, force }) => { asked.push({ scope, force }); return { submitted: [], unknown: [], failed: [] }; } }) } } };
++  const press = async (caller, data) => {
++    asked.length = 0;
++    const ran = await stateAfter(spec, 'submitDisciplineFormsNow', { data, auth: CALLERS[caller] }, Object.fromEntries(disciplineDb().dump()));
++    assert.ok(ran.outcome.answered, JSON.stringify(ran.outcome.failed));
++    return asked[0];
++  };
++  assert.deepEqual(await press('teacher', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER, classIds: ['c1'] } });
++  assert.deepEqual(await press('teacher', {}), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER } });
++  assert.deepEqual(await press('root administrator', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, classIds: ['c1'] } });
++  assert.equal('taughtBy' in (await press('root administrator', {})).scope, false);
++  asked.length = 0;
++  await stateAfter(spec, 'submitDisciplineFormsOnSchedule', { scheduleTime: '2026-12-04T15:00:00.000Z' }, {});
++  assert.deepEqual(asked, [{ scope: undefined, force: undefined }]);
++});
++
+ test('disciplineFunctions: the scheduled form submission, wrapped, behaves exactly as before', async () => {
+   const name = 'submitDisciplineFormsOnSchedule';
+   const outcomes = [];
+diff --git a/tests/platform/integrityOverridePrivacy.test.mjs b/tests/platform/integrityOverridePrivacy.test.mjs
+index 885ad78f641fee1c5440ff2fd9aa68f4076ae837..fabf9da891c31cc69475b52e36e356c844b92f3d 100644
+--- a/tests/platform/integrityOverridePrivacy.test.mjs
++++ b/tests/platform/integrityOverridePrivacy.test.mjs
+@@ -196,13 +196,14 @@ test('an override whose incident is missing gets a teacher-only incident created
+     teacherGradeOverridesByAssignment: { A1: { __assignment: legacyAssignmentZero({ incidentId: undefined }) } },
+   };
+   delete gradeData.teacherGradeOverridesByAssignment.A1.__assignment.incidentId;
+-  const plan = planIntegrityOverrideNoteMigration({ studentId: 'S1', gradeData, incidentsById: {}, nowIso: NOW });
++  const plan = planIntegrityOverrideNoteMigration({ studentId: 'S1', gradeData, incidentsById: {}, currentTeachers: ['now@example.test'], nowIso: NOW });
+   const id = migratedIncidentId({ studentId: 'S1', assignmentId: 'A1', groupKey: 'assignment' });
+   assert.equal(plan.incidentWrites.length, 1);
+   const created = plan.incidentWrites[0];
+   assert.equal(created.op, 'create');
+   assert.equal(created.incidentId, id);
+-  assert.deepEqual(created.data.authorizedTeacherEmails, ['teacher@example.test'], 'only the teacher who acted may read it');
++  assert.deepEqual(created.data.authorizedTeacherEmails, ['now@example.test'], 'the student\'s teacher now reads it, not whoever gave the zero');
++  assert.equal(created.data.createdByEmail, 'teacher@example.test', 'who gave it stays on record');
+   assert.equal(created.data.studentId, 'S1');
+   assert.equal(created.data.note, NOTE);
+   assert.equal(created.data.evidence.participantRole, 'received');
+@@ -381,6 +382,21 @@ test('a dry run writes nothing; --execute strips the grade doc and fills the inc
+   assert.equal(live.writes.length, writesBefore, 'nothing is written the second time');
+ });
+ 
++test('an incident the migration creates is read by the student\'s teacher now: a moved student, one in no class, a combined account', async () => {
++  const zero = legacyAssignmentZero();
++  delete zero.incidentId;
++  const overrides = () => ({ teacherGradeOverridesByAssignment: { A1: { __assignment: structuredClone(zero) } } });
++  const live = fakeDb({
++    'classes/c-now': { teacherOfRecord: 'now@example.test' },
++    'grades/moved': { classId: 'c-now', assignedTeacherEmail: 'teacher@example.test', ...overrides() },
++    'grades/none': overrides(),
++    'grades/combined': { classId: 'c-now', mergedInto: 'moved', ...overrides() },
++  });
++  await runIntegrityOverrideNoteMigration({ db: live, FieldPath: FakeFieldPath, mode: 'execute', actor: 'ops@example.test', now: () => NOW });
++  const readers = (studentId) => live.store[`studentSupportEvents/${migratedIncidentId({ studentId, assignmentId: 'A1', groupKey: 'assignment' })}`].authorizedTeacherEmails;
++  assert.deepEqual([readers('moved'), readers('none'), readers('combined')], [['now@example.test'], [], []]);
++});
++
+ test('one malformed grade doc is reported and skipped; every other student is still migrated', async () => {
+   // Verify lane, integrity: a numeric incidentId made the grade guard throw
+   // and stopped the whole run.
+diff --git a/tests/platform/liveChallengeRewards.test.mjs b/tests/platform/liveChallengeRewards.test.mjs
+index ac2317fc9caf2dc830905d5c39780bfd359d560d..eb71e5e7119b8721c41a27c1ee1cb457944f07b8 100644
+--- a/tests/platform/liveChallengeRewards.test.mjs
++++ b/tests/platform/liveChallengeRewards.test.mjs
+@@ -324,7 +324,7 @@ test('an award reaches only a student still on the class roster of record', asyn
+   assert.equal((await validateRosterAuthorization(fakeDb(active, null, { gradeExists: false }), 'c1', 's1')).reason, 'grade_not_found');
+   assert.equal(rosterAuthorizationFromRecords({ classId: 'c1', classRecord: { status: 'active' }, gradeData: enrolled }).reason, 'missing_teacher_of_record');
+   assert.equal(rosterAuthorizationFromRecords({ classId: '' }).reason, 'missing_ids');
+-  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null });
++  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null, studentRecord: enrolled });
+   assert.equal(context.originTeacherEmail, 'teacher@school.org');
+   assert.ok(context.authorizedTeacherEmails.includes('teacher@school.org'));
+ });
+diff --git a/tests/platform/recordReaders.test.mjs b/tests/platform/recordReaders.test.mjs
+index ec3b9857a1b5e5c2898567ffa05b872087cf98e5..45722252b2230396864537eb51a8842e915f21a2 100644
+--- a/tests/platform/recordReaders.test.mjs
++++ b/tests/platform/recordReaders.test.mjs
+@@ -79,6 +79,11 @@ const WORLD = {
+   'latePassUses/u3': { studentId: 's-nobody', authorizedTeacherEmails: [] },
+   'latePassUses/u4': { studentId: 's-settled' },
+   'latePassUses/u5': { authorizedTeacherEmails: [OLD] },
++  // Addressed to one teacher.
++  'askTeacherQuestions/q1': { studentId: 's-moved', teacherEmail: OLD, status: 'answered', text: 'x' },
++  'askTeacherQuestions/q2': { studentId: 's-settled', teacherEmail: NEW },
++  'askTeacherQuestions/q3': { studentId: 's-nobody', teacherEmail: null },
++  'askTeacherQuestions/q4': { studentId: 's-gone', teacherEmail: OLD },
+   // One a student.
+   'studentCcmrPlans/s-moved': { authorizedTeacherEmails: [NEW] },
+   'studentCcmrPlans/s-settled': { authorizedTeacherEmails: [] },
+@@ -92,6 +97,7 @@ test('every record is counted once, by what its list should be from the roster n
+     assert.deepEqual(report.collections.evidenceEvents, { scanned: 7, right: 2, toChange: 2, toEmpty: 1, noList: 0, noRosterRow: 1, unreadable: 1 }, `pages of ${pageSize}`);
+     assert.deepEqual(report.collections.latePassUses, { scanned: 5, right: 2, toChange: 0, toEmpty: 1, noList: 1, noRosterRow: 0, unreadable: 1 });
+     assert.deepEqual(report.collections.studentCcmrPlans, { scanned: 2, right: 1, toChange: 1, toEmpty: 0, noList: 0, noRosterRow: 0, unreadable: 0 });
++    assert.deepEqual(report.collections.askTeacherQuestions, { scanned: 4, right: 2, toChange: 1, toEmpty: 0, noList: 0, noRosterRow: 1, unreadable: 0 });
+     Object.values(report.collections).forEach((counts) => assert.equal(Object.keys(STATES).reduce((sum, state) => sum + counts[state], 0), counts.scanned));
+     assert.equal(report.students, 5);
+     // Moved, nobody's, and the combined account (its list names its old class's teacher). The settled one's lists are short or missing, not another's.
+@@ -116,7 +122,14 @@ test('one address out of place is enough: a wider list, another order, a differe
+ test('it reads only whose a record is and its list, and prints numbers: no student, teacher, class or record', async () => {
+   const { db, asked } = readOnlyDb(WORLD);
+   const text = reportLines(await countRecordReaders(db)).join('\n');
+-  assert.deepEqual([...new Set(asked.flatMap((read) => read.fields))].sort(), ['assignedTeacherEmail', 'authorizedTeacherEmails', 'classId', 'mergedInto', 'studentId', 'teacherOfRecord']);
++  assert.deepEqual([...new Set(asked.flatMap((read) => read.fields))].sort(), ['assignedTeacherEmail', 'authorizedTeacherEmails', 'classId', 'mergedInto', 'studentId', 'teacherEmail', 'teacherOfRecord']);
++  // Of each kind of record, only that: never a balance, a reward's name or a word of a note.
++  RECORDS_WITH_READERS.forEach((spec) => {
++    const wanted = [...(spec.student === 'in a field' ? ['studentId'] : []), spec.reader || 'authorizedTeacherEmails'].sort();
++    const reads = asked.filter((read) => read.label === spec.name);
++    assert.ok(reads.length, spec.name);
++    reads.forEach((read) => assert.deepEqual([...read.fields].sort(), wanted, spec.name));
++  });
+   assert.doesNotMatch(text, /@|s-moved|s-gone|c-new|Ada|Period/);
+   assert.match(text, /Students with a record that names someone who does not teach them now: 3\./);
+   const sizes = await sizesOf(readOnlyDb(WORLD).db);
+@@ -124,7 +137,7 @@ test('it reads only whose a record is and its list, and prints numbers: no stude
+   assert.equal(sizes.grades, 5);
+ });
+ 
+-test('it looks at every collection the database rules open by the list, and no other', () => {
++test('it looks at every collection the database rules open by the list, and no other, and the one they open by an address', () => {
+   for (const file of ['firestore.rules', 'firestore.rules.district-draft']) {
+     const opened = new Set();
+     let block = null;
+@@ -134,7 +147,14 @@ test('it looks at every collection the database rules open by the list, and no o
+       if (match) block = match[1];
+       if (/authorizedTeacher\(\)/.test(code) && !/function authorizedTeacher/.test(code)) opened.add(block);
+     });
+-    assert.deepEqual([...opened].sort(), RECORDS_WITH_READERS.map((spec) => spec.name).sort(), file);
++    assert.deepEqual([...opened].sort(), RECORDS_WITH_READERS.filter((spec) => !spec.reader).map((spec) => spec.name).sort(), file);
++    // teacherQuestionTeacher(): the teacher a question is addressed to.
++    const rules = readFileSync(path.join(repoRoot, file), 'utf8');
++    RECORDS_WITH_READERS.filter((spec) => spec.reader).forEach((spec) => {
++      const block = rules.slice(rules.indexOf(`match /${spec.name}/{`));
++      assert.match(block.slice(0, block.indexOf('allow create')), /allow read:[^;]*teacherQuestionTeacher\(\)/, file);
++      assert.match(rules, new RegExp(`function teacherQuestionTeacher\\(\\) \\{\\s*return \\(+teacher\\(\\)[^;]*resource\\.data\\.${spec.reader} == verifiedEmail\\(\\)`), file);
++    });
+   }
+ });
+ 

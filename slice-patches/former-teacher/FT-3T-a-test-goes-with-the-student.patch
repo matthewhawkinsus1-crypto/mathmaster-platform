@@ -1,0 +1,1326 @@
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index 02bd67d19bb6b318d1c40c84028ca0b5db931663..67d6262ab13b3af7e5e53540f82a147d0b1a8d10 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -106,7 +106,7 @@ None.
+ 
+ | callable | refused to | reads/writes/Auth | touched |
+ |---|---|---|---|
+-| adjustTestCycleGrade | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
++| adjustTestCycleGrade | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
+ | advanceLiveChallenge | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
+ | advanceSectionRecovery | district B's student | 9/0/0 | get assignments/{id}, get classes/{id}, get grades/{caller}, get settings/classSchedule, get studentAssignmentOverrides/{id}, query grades/{caller}/evidenceEvents where source.assignmentId EQUAL {value}, query grades/{caller}/misconceptionEvidence where source.assignmentId EQUAL {value} |
+ | allowLatePassAfterSolutions | district B's teacher | 4/0/0 | get classes/{id}, get grades/{id}, get grades/{id}/latePassSolutionUnlocks/{id}, get grades/{id}/reviewMyWorkOpens/{id} |
+@@ -150,7 +150,7 @@ None.
+ | getStudentSecureExamReview | district B's student | 1/0/0 | get examSessions/{id} |
+ | getStudentTeamsGrades | district B's teacher | 1/0/0 | get classes/{id} |
+ | getStudentTestCycle | district B's student | 3/0/0 | get assignments/{id}, get grades/{caller}, get testCycleRecords/{id} |
+-| getTeacherTestCyclePlans | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
++| getTeacherTestCyclePlans | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
+ | getTeacherWeeklyPathCompletions | district B's teacher | 1/0/0 | get classes/{id} |
+ | getTeamsSyncMirror | district B's teacher | 1/0/0 | get classes/{id} |
+ | getTeamsSyncState | district B's teacher | 1/0/0 | get classes/{id} |
+@@ -186,7 +186,7 @@ None.
+ | previewRecoveryContentUpgrade | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+ | previewTeacherQuestionRepair | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+ | previewTestCycleSecureItems | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+-| proctorExamAction | district B's teacher | 3/0/0 | get examSessions/{id}, get grades/{id}, query classes where teacherOfRecord EQUAL {caller} |
++| proctorExamAction | district B's teacher | 3/0/0 | get classes/{id}, get examSessions/{id}, get grades/{id} |
+ | publishAssignmentToClassroom | district B's teacher | 2/0/0 | get assignments/{id}, get classroomCourseMappings/{id} |
+ | publishAssignmentToClassroom | the administrator (district B) | 2/0/0 | get assignments/{id}, get classroomCourseMappings/{id} |
+ | publishLiveChallengeStandings | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
+@@ -238,7 +238,7 @@ None.
+ | setTeamsSyncRoute | district B's teacher | 1/0/0 | get classes/{id} |
+ | setTeamsSyncSections | district B's teacher | 1/0/0 | get classes/{id} |
+ | setTeamsSyncSelection | district B's teacher | 1/0/0 | get classes/{id} |
+-| setTestCycleReducedItems | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
++| setTestCycleReducedItems | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
+ | setWeeklyPathClassroomSync | district B's teacher | 1/0/0 | get classes/{id} |
+ | startLiveChallenge | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
+ | startSecureExamSession | district B's student | 1/0/0 | get examSessions/{id} |
+@@ -251,7 +251,7 @@ None.
+ | submitTestCycleCorrectionResponse | district B's student | 2/0/0 | get assignments/{id}, get testCycleCorrectionPlans/{id} |
+ | swapChallengeDryRunRound | district B's teacher | 1/0/0 | get liveChallengeDryRuns/{id} |
+ | sweepStudentResponseCheckpoints | district B's teacher | 1/0/0 | get classes/{id} |
+-| teacherTestCycleAction | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
++| teacherTestCycleAction | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
+ | teamsNoticeOutbox | district B's teacher | 1/0/0 | get teamsNoticeJobs/{id} |
+ | teamsNoticeOutbox | the administrator (district B) | 1/0/0 | get teamsNoticeJobs/{id} |
+ | teamsSyncStep | district B's teacher | 1/0/0 | get classes/{id} |
+@@ -472,14 +472,14 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ 
+ | callable | for | signed out | district B's teacher | district B's student | the administrator (district B) | district A's teacher | district A's student |
+ |---|---|---|---|---|---|---|---|
+-| adjustTestCycleGrade | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
++| adjustTestCycleGrade | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | assignTestCycleSessions | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | attachTestCycleContract | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | createSecureExamSession | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | finalizeSecureExam | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
+ | getStudentSecureExamReview | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
+ | getStudentTestCycle | student | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |  |
+-| getTeacherTestCyclePlans | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
++| getTeacherTestCyclePlans | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | getTestCycleOperation | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | gradeTestCyclePreviewItem | teacher | 0/0/0* | 2/0/0 | 0/0/0* | 2/0/0 |  | 0/0/0* |
+ | issueSecureExamQuestion | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
+@@ -493,11 +493,11 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | releaseTestCycleResults | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | runTestCycleBulkAction | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | saveSecureExamDraft | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
+-| setTestCycleReducedItems | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
++| setTestCycleReducedItems | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | startSecureExamSession | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
+ | submitSecureExamResponse | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
+ | submitTestCycleCorrectionResponse | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
+-| teacherTestCycleAction | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
++| teacherTestCycleAction | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | updateTestCycleAudience | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | updateTestCycleAvailability | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | updateTestCyclePolicy | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+diff --git a/docs/plans/switch-ledger/functions/lib/testCycleStudents.js.json b/docs/plans/switch-ledger/functions/lib/testCycleStudents.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae5527fa94b3f33d1f2bee1ba09dd3480f897d95
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/testCycleStudents.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"03972e06452d0979","at":"+1,52 (added)","box":"a","what":"which students of a Test are this teacher's: those they teach now, and one the administrator added from another teacher's class (tests/integration/studentMovedTest.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..02cb76f8e32ab86049ea054c97f3057cd161e54f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"b51c90f01285ca9d","at":"+16","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"ec11bcf1536c59d3","at":"+2973","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 051697091a2a31f9fde91e2461d2600bab2bf6f0..61a34fdb6922a65fd402abbcbd9d4d4471b91d3b 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -1,18 +1,73 @@
+ [
+ {"key":"00d341117e962be1","at":"+3212,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"011da6d65d3d9c5b","at":"+2020,2","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"0bd58155ac9de584","at":"+1306,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"1738fb21342a4cd7","at":"+3263,0","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"175e70edb7b8c2dc","at":"+2061,4","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"1eb6d45e1b569a9a","at":"+2281","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"1eb6d45e1b569a9a#2","at":"+4423","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"23ec9f4192d15b26","at":"+34,2","box":"a","what":"imports for the changes below (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"2889c5af1a295548","at":"+5863","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
++{"key":"305eee82d7303f3d","at":"+1319,8","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"329e1112aed59468","at":"+5655,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"363877bdcd5302d9","at":"+5419,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"363877bdcd5302d9#2","at":"+5507,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"3c836f75da5eefc4","at":"+5130,6","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"47aa151356952011","at":"+5418","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"47aa151356952011#2","at":"+5506","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"4d31989a96a3d930","at":"+1312,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"4dc05c0e85697811","at":"+2629,12","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"4e6ebd9e12ce0d2a","at":"+1713","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"53893b2f3b84b6d5","at":"+2354","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"556f65189d921d7a","at":"+4435,13","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"56ad0d7c4b475f2c","at":"+2347,4","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"5d5b88b37d4c8a5b","at":"+5825","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"6010d88d1c8c96ee","at":"+1979,3","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"63ffe9ea1acc8526","at":"+1974,2","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"6e2fa5687ecd6567","at":"+1990,0","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"6fe1b0c016f4f540","at":"+5171","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"837985f58cfa4eca","at":"+1983,7","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"8f0240db41624829","at":"+4469,8","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"923229a2cea55378","at":"+1408","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"92ba9fc39b6abd5e","at":"+5789","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"97f5746df45d1dfb","at":"+1296,0","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"99106b61ffc82342","at":"+1332,3","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"9cdb9517a107e421","at":"+4920","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"ae5b0b7504f0e889","at":"+2043,17","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"aedca23239934c78","at":"+2039,3","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"aefef8a72f2878a3","at":"+5877,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b3c3a639ac132f07","at":"+3304,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"b5bd7251ff98344a","at":"+5641","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"bc05ab9ec6a3ca36","at":"+4019,0","box":"a","what":"a student's correction and Retest plans are read by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"bd9f1de8e2b0f4ed","at":"+3254","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"c61cb0b48356cfa2","at":"+5712","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
++{"key":"d438e54e4009f304","at":"+5738,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"d5e0c580c780b212","at":"+1291","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"d85e58657436e316","at":"+1472","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"de9a6ea0e0e600f5","at":"+4901,19","box":"a","what":"class-wide operations: counts of everyone; a student on the Test who has another teacher now is not named (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"e4cd19ee9b1584aa","at":"+1303","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"e8db0b72b33e71ef","at":"+1298","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"e903ce1a06c775b7","at":"+2031,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"ed3b5b73146b7ea4","at":"+4940","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"ee2cdec7e381ed8a","at":"+4018","box":"a","what":"a student's correction and Retest plans are read by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"f0eaade8a923cb34","at":"+1300","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"f11640842b4430c4","at":"+1329,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"f5d0cc7e45db990c","at":"+5139,0","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"f8a1c3ffe0c591bc","at":"+1337,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"fa7ab0f8f338787d","at":"+5363,4","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+-{"key":"fcd6407caeaf9c50","at":"+5112,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"}
++{"key":"fcae7edc0b1c09e3","at":"+5883","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"fcd6407caeaf9c50","at":"+5112,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"fe19db6ffe2ce365","at":"+3875","box":"a","what":"the class-wide operations on the Test panel name only this teacher's students (tests/integration/studentMovedTest.test.mjs)"}
+ ]
+diff --git a/functions/lib/testCycleStudents.js b/functions/lib/testCycleStudents.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e7d759d7f9df0e08a2d307c6c01337f93310bc6
+--- /dev/null
++++ b/functions/lib/testCycleStudents.js
+@@ -0,0 +1,52 @@
++/*
++ * WHICH STUDENTS OF A TEST THIS TEACHER MAY SEE AND ACT ON.
++ *
++ * Managing a Test (assertTeacherMayManageAssignment) is about its classes. A
++ * student may have changed class since they began it, and then their work on it
++ * is their teacher's now, not the Test's: the owner's rule of 23 December,
++ * "No former teacher access to student records."
++ *
++ * So, for a teacher who manages the Test, a student is theirs when they teach
++ * the student now; or when the administrator added that student to this Test
++ * from a class the teacher does not teach. That is the administrator's present
++ * decision, not a class the student has left. (A teacher can only add a
++ * student they teach, so one they added themselves needs no exception.)
++ */
++const authLib = require("./auth");
++const { studentsTaughtNow } = require("./currentTeacher");
++
++const RECORDS = "testCycleRecords";
++const text = (value) => String(value || "").trim();
++const lower = (value) => text(value).toLowerCase();
++
++/** A Set of those of `studentIds` who are this teacher's on this Test. The administrator's are all of them. */
++async function testStudentsFor(db, { teacherEmail, assignmentId, studentIds }) {
++  const ids = [...new Set((studentIds || []).map(text).filter((id) => id && !id.includes("/")))];
++  if (authLib.isRootAdminEmail(lower(teacherEmail))) return new Set(ids);
++  const theirs = await studentsTaughtNow(db, teacherEmail, ids);
++  const others = ids.filter((id) => !theirs.has(id));
++  const added = [];
++  for (let index = 0; index < others.length; index += 300) {
++    // eslint-disable-next-line no-await-in-loop
++    const records = await db.getAll(
++      ...others.slice(index, index + 300).map((id) => db.collection(RECORDS).doc(`${assignmentId}__${id}`)),
++      { fieldMask: ["audience", "openedInClassId", "classId"] },
++    );
++    records.forEach((record, at) => {
++      const data = record.data() || {};
++      if (data.audience?.individual === true && authLib.isRootAdminEmail(lower(data.audience.addedBy))) {
++        added.push({ id: others[index + at], classId: text(data.openedInClassId) || text(data.classId) });
++      }
++    });
++  }
++  const classIds = [...new Set(added.map((entry) => entry.classId).filter((id) => id && !id.includes("/")))];
++  const classes = classIds.length
++    ? await db.getAll(...classIds.map((id) => db.collection("classes").doc(id)), { fieldMask: ["teacherOfRecord"] })
++    : [];
++  const teacherOf = new Map(classes.map((entry, index) => [classIds[index], lower(entry.data()?.teacherOfRecord)]));
++  added.filter(({ classId }) => teacherOf.get(classId) && teacherOf.get(classId) !== lower(teacherEmail))
++    .forEach(({ id }) => theirs.add(id));
++  return theirs;
++}
++
++module.exports = { testStudentsFor };
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 1f4b0a74875fb07f811dc9d3421c797eb10e3153..951b918ab2a1c17eb9e7e2f4e73698bf28964c94 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -15,6 +15,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
+ const logger = require("firebase-functions/logger");
+ const challengeSampling = require("./lib/challengeSampling");
+ const authLib = require("./lib/auth");
++const { studentsTaughtNow } = require("./lib/currentTeacher");
+ const mathPath = require("./lib/mathPath");
+ const {
+   LIVE_CHALLENGE_INVITES,
+@@ -2986,7 +2987,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
+   const roomId = String(request.data?.roomId || "").trim();
+   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
+   const db = getFirestore();
+-  await requireOwnedChallenge(db, request, roomId);
++  const { teacherEmail } = await requireOwnedChallenge(db, request, roomId);
+   let players = await loadPrivateChallengePlayers(db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId));
+   if (!players.length) {
+     const result = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId).get();
+@@ -3001,6 +3002,11 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
+   // after a keyless record with the next student's.
+   players = players.filter((player) => player.playerKey && player.studentId);
+   if (!players.length) return { roomId, players: [] };
++  // A student who has another teacher now stays on the console by their game
++  // name (the screen shows it when there is no other), so its counts are right.
++  const taught = authLib.isRootAdminEmail(teacherEmail)
++    ? null
++    : await studentsTaughtNow(db, teacherEmail, players.map((player) => player.studentId));
+   const { experience } = await liveChallengeEngine();
+   const identity = await studentIdentity();
+   // Names only: the field mask keeps every player's attempt history out of
+@@ -3014,7 +3020,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
+     players: players
+       .map((player, index) => ({
+         playerKey: String(player.playerKey),
+-        name: experience.displayAliasForStudent({
++        name: taught && !taught.has(String(player.studentId).trim()) ? "" : experience.displayAliasForStudent({
+           // With its id, so a name field holding the student's own id is never
+           // shown as the student's name.
+           student: { ...(grades[index]?.exists ? grades[index].data() || {} : {}), studentId: String(player.studentId || "") },
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index 51e3097cd63255f05b773395e12e8c9dd6244d7d..385256b87054092d00792ffc3963c3dd369166a5 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -32,6 +32,8 @@ const testCycleLib = require("./lib/testCycle");
+ // where the 30-second re-check (courseAnswersHeld, below) asks it about one
+ // student at a time.
+ const testCycleAnswersHold = require("./lib/testCycleAnswersHold");
++const { studentsTaughtNow } = require("./lib/currentTeacher");
++const { testStudentsFor } = require("./lib/testCycleStudents");
+ const {
+   CLASS_COLLECTION,
+   TEST_CYCLE_ANSWER_RELEASES,
+@@ -1302,72 +1304,54 @@ exports.finalizeAbandonedSecureExams = onSchedule({
+ 
+ /** Teacher-only live monitor summaries. No answer payloads are returned. */
+ exports.listProctorExamSessions = onCall(withCallerDistrict("listProctorExamSessions", async (request) => {
+-  const teacherUid = await requireTeacher(request);
++  await requireTeacher(request);
+   const examType = String(request.data?.examType || "").trim();
+   const db = getFirestore();
+   let query = db.collection("examSessions");
+   if (examType && secureExam.supportsExamType(examType)) query = query.where("examType", "==", examType);
+   const snapshot = await query.limit(200).get();
+-  // Course-test sessions are scoped to the teacher of record for the student's
+-  // class; practice tests to the student's own teachers (below).
+   const ownedClassIds = await teacherOwnedClassIds(db, request);
+-  const byId = new Map();
+-  snapshot.docs
+-    .map((docSnapshot) => docSnapshot.data())
+-    .filter((session) => !secureExam.isCourseTestSession(session)
+-      || ownedClassIds === null
+-      || ownedClassIds.has(String(session.classId || "")))
+-    .forEach((session) => byId.set(String(session.examSessionId || ""), session));
++  const byId = new Map(snapshot.docs.map((docSnapshot) => [docSnapshot.id, docSnapshot.data()]));
+   /*
+-   * A TEACHER'S OWN COURSE TESTS ARE FETCHED BY THEIR OWN CLASSES.
++   * A TEACHER'S OWN COURSE TESTS ARE FETCHED BY THEIR OWN CLASSES AND STUDENTS.
+    *
+    * The 200-document limit above is applied to the WHOLE collection before the
+-   * class filter, so in a school with more than 200 sessions a teacher could
++   * filter below, so in a school with more than 200 sessions a teacher could
+    * open the monitor and find their own students' Tests simply absent. Their
+    * classes' course-test sessions are therefore queried directly.
++   *
++   * A session names the class its student was in when it was made. A student
++   * who has joined since, with a Test unfinished or not released, is found by
++   * their own id: this is where their teacher now goes on with it.
+    */
+   if (ownedClassIds !== null && (!examType || examType === secureExam.COURSE_TEST_EXAM_TYPE)) {
++    const courseTests = (field, values) => db.collection("examSessions")
++      .where(field, "in", values)
++      .where("examType", "==", secureExam.COURSE_TEST_EXAM_TYPE);
++    const add = (found) => found.docs.forEach((docSnapshot) => byId.set(docSnapshot.id, docSnapshot.data()));
+     const owned = [...ownedClassIds];
+     for (let index = 0; index < owned.length; index += 30) {
+       // eslint-disable-next-line no-await-in-loop
+-      const classSnapshot = await db.collection("examSessions")
+-        .where("classId", "in", owned.slice(index, index + 30))
+-        .where("examType", "==", secureExam.COURSE_TEST_EXAM_TYPE)
+-        .limit(300)
+-        .get();
+-      classSnapshot.docs.forEach((docSnapshot) => byId.set(docSnapshot.id, docSnapshot.data()));
++      add(await courseTests("classId", owned.slice(index, index + 30)).limit(300).get());
++    }
++    const { studentsOfClassFilter } = await import("./shared/rosterMembership.mjs");
++    const rosters = await Promise.all(owned.map((classId) => db.collection("grades").where(...studentsOfClassFilter(classId)).select().get()));
++    const studentIds = [...new Set(rosters.flatMap((roster) => roster.docs.map((docSnapshot) => docSnapshot.id)))];
++    for (let index = 0; index < studentIds.length; index += 30) {
++      // eslint-disable-next-line no-await-in-loop
++      add(await courseTests("studentId", studentIds.slice(index, index + 30)).where("feedbackReleased", "==", false).limit(300).get());
+     }
+   }
++  // Whatever class a session names, and whoever set it, it is listed for the
++  // teacher the student has now. The root administrator (null) sees all.
+   const sessions = [...byId.values()];
+-  /*
+-   * A PRACTICE TEST GOES TO THE STUDENT'S OWN TEACHERS, AND SO DOES THEIR
+-   * EXTENDED TIME.
+-   *
+-   * A practice-test session names a student, not a class, so its class is the
+-   * student's: a teacher sees those for students in their own classes, and the
+-   * ones they created. Extended time (the multiplier and the base limit it
+-   * multiplied) is accommodation data and goes only to a teacher of the
+-   * student's class. The root administrator (ownedClassIds null) sees all.
+-   */
+-  const practiceStudentIds = [...new Set(sessions
+-    .filter((session) => !secureExam.isCourseTestSession(session))
+-    .map((session) => String(session.studentId || ""))
+-    .filter(Boolean))];
+-  const studentClassIds = new Map();
+-  if (ownedClassIds !== null && practiceStudentIds.length) {
+-    const snapshots = await db.getAll(...practiceStudentIds.map((id) => db.collection("grades").doc(id)));
+-    snapshots.forEach((snapshot) => studentClassIds.set(snapshot.id, String(snapshot.data()?.classId || "")));
+-  }
+-  const teachesStudent = (session) => ownedClassIds === null || ownedClassIds.has(secureExam.isCourseTestSession(session)
+-    ? String(session.classId || "")
+-    : (studentClassIds.get(String(session.studentId || "")) || ""));
++  const taught = ownedClassIds === null
++    ? null
++    : await studentsTaughtNow(db, callerEmail(request), sessions.map((session) => session.studentId));
+   return {
+     sessions: sessions
+-      .filter((session) => teachesStudent(session) || String(session.createdBy || "") === String(teacherUid))
+-      .map((session) => {
+-        const row = secureExam.publicSession(session, { teacher: true });
+-        return teachesStudent(session) ? row : withoutExtendedTime(row);
+-      }),
++      .filter((session) => taught === null || taught.has(String(session.studentId || "").trim()))
++      .map((session) => secureExam.publicSession(session, { teacher: true })),
+   };
+ }));
+ 
+@@ -1437,7 +1421,7 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
+   const proctorSnapshot = await ref.get();
+   if (!proctorSnapshot.exists) throw new HttpsError("not-found", "Exam session not found.");
+   const proctorSession = proctorSnapshot.data() || {};
+-  const scope = await secureExamProctorScope(db, request, proctorSession, teacherUid);
++  await assertTeacherMayProctor(db, request, proctorSession);
+   if (
+     action === "releaseFeedback"
+     && secureExam.isCourseTestSession(proctorSession)
+@@ -1502,8 +1486,7 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
+   else await syncTestCycleSessionState(db, next);
+   // A practice test a proctor submitted is released like one the student did.
+   const settled = action === "forceSubmit" ? (await autoReleaseSecureSession(db, next)) || next : next;
+-  const row = secureExam.publicSession(settled, { teacher: true });
+-  return { success: true, session: scope.teachesStudent ? row : withoutExtendedTime(row) };
++  return { success: true, session: secureExam.publicSession(settled, { teacher: true }) };
+ }));
+ const TEST_CYCLE_MAX_BATCH_STUDENTS = 200;
+ 
+@@ -2016,42 +1999,23 @@ async function teacherOwnedClassIds(db, request) {
+ }
+ 
+ /**
+- * May this teacher proctor this session, and do they teach its student?
++ * May this teacher proctor this session? Only the student's teacher now, and
++ * the root administrator.
+  *
+  * `proctorExamAction` used to accept any authenticated teacher. Releasing a
+  * COURSE test writes a student's recorded assessment grade and pushes it to
+- * Google Classroom, so it needs the teacher of record for that student's
+- * class. A practice test is the student's own teachers' and its creator's.
++ * Google Classroom. The class a session names is the one the student was in
++ * when it was made, and a practice test names whoever set it: neither says who
++ * teaches the student today, so neither is asked.
+  */
+-async function secureExamProctorScope(db, request, session, teacherUid) {
+-  const ownedClassIds = await teacherOwnedClassIds(db, request);
+-  if (ownedClassIds === null) return { teachesStudent: true };
+-  if (secureExam.isCourseTestSession(session)) {
+-    const classId = String(session.classId || "");
+-    if (!classId || !ownedClassIds.has(classId)) {
+-      throw new HttpsError("permission-denied", "Only the teacher of record for this student's class can proctor their course test.");
+-    }
+-    return { teachesStudent: true };
+-  }
+-  /*
+-   * A PRACTICE TEST: the teacher who set it, or a teacher of the student's
+-   * class — the same teachers the live monitor lists it for. Another teacher
+-   * holding its id could otherwise unlock, extend or submit it. A creator who
+-   * does not teach the student proctors it without their extended time.
+-   */
+-  const studentId = String(session.studentId || "");
+-  const studentClassId = studentId ? String((await db.collection("grades").doc(studentId).get()).data()?.classId || "") : "";
+-  const teachesStudent = Boolean(studentClassId) && ownedClassIds.has(studentClassId);
+-  if (!teachesStudent && String(session.createdBy || "") !== String(teacherUid)) {
+-    throw new HttpsError("permission-denied", "Only the teacher who set this practice test, or a teacher of this student's class, can proctor it.");
++async function assertTeacherMayProctor(db, request, session) {
++  const email = callerEmail(request);
++  if (!email) throw new HttpsError("permission-denied", "A verified teacher email is required.");
++  if (authLib.isRootAdminEmail(email)) return;
++  const studentId = String(session.studentId || "").trim();
++  if (!(await studentsTaughtNow(db, email, [studentId])).has(studentId)) {
++    throw new HttpsError("permission-denied", "Only this student's teacher now can proctor their test.");
+   }
+-  return { teachesStudent };
+-}
+-
+-/** Extended time is accommodation data: a session row without it, for a teacher who does not teach the student. */
+-function withoutExtendedTime(row) {
+-  const { extendedTimeMultiplier: _multiplier, baseTimeLimitSeconds: _baseLimit, ...rest } = row;
+-  return rest;
+ }
+ 
+ /**
+@@ -2081,28 +2045,51 @@ function recordStageSessionIsCurrent(shared, record, session) {
+   return Boolean(currentSessionId) && String(currentSessionId) === String(session?.examSessionId || "");
+ }
+ 
++const STUDENT_HAS_ANOTHER_TEACHER = "This student has another teacher now. Only that teacher, or an administrator, can open or change their Test.";
++
+ /**
+- * Is `studentId` someone this assignment is actually for?
++ * ONE STUDENT'S TEST: who may open or change it, and is the student on it?
++ *
++ * The student has to be one this assignment is FOR. A record already existing
++ * is proof enough (named-student assignment); so is the student's rostered
++ * class being in the assignment's audience. A bare id a teacher typed is
++ * neither, and a teacher action must not mint a record — which is itself what
++ * grants access — for a student the assignment was never given.
+  *
+- * A record already existing is proof enough (named-student assignment); so is
+- * the student's rostered class being in the assignment's audience. A bare id a
+- * teacher typed is neither, and a teacher action must not mint a record — which
+- * is itself what grants access — for a student the assignment was never given.
++ * Two teachers may be let in, and never a former one:
++ *   - the student's teacher now, when the student has a record on this Test,
++ *     whoever's Test it is. A student who moves with a Test unfinished needs
++ *     their new teacher to be able to finish it. This opens that student only:
++ *     nothing of the Test's classes, rules or other students.
++ *   - a teacher who manages the Test, for a student who is theirs on it
++ *     (lib/testCycleStudents.js).
+  */
+-async function assertStudentInTestCycleAudience(db, { assignment, assignmentId, studentId }) {
++async function teacherForStudentTest(db, request, { assignmentSnapshot, studentId }) {
++  const teacherUid = await requireTeacher(request);
++  const teacherEmail = callerEmail(request);
+   const id = String(studentId || "").trim();
+-  if (!id || id.length > 180) throw new HttpsError("invalid-argument", "A valid studentId is required.");
+-  const [recordSnapshot, gradeSnapshot] = await Promise.all([
+-    db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(assignmentId, id)).get(),
+-    db.collection("grades").doc(id).get(),
+-  ]);
+-  if (recordSnapshot.exists) return { studentId: id, gradeData: gradeSnapshot.data() || {} };
+-  if (gradeSnapshot.exists && studentMatchesAssignmentAudience({
+-    assignment, classId: gradeSnapshot.data()?.classId || null, gradeData: gradeSnapshot.data(), assignmentId,
+-  })) {
+-    return { studentId: id, gradeData: gradeSnapshot.data() || {} };
++  const usable = id.length <= 180 && validDocumentId(id);
++  const [recordSnapshot, gradeSnapshot, taught] = usable
++    ? await Promise.all([
++      db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(assignmentSnapshot.id, id)).get(),
++      db.collection("grades").doc(id).get(),
++      studentsTaughtNow(db, teacherEmail, [id]),
++    ])
++    : [null, null, new Set()];
++  const found = { teacherUid, teacherEmail, studentId: id, gradeData: gradeSnapshot?.data() || {} };
++  if (recordSnapshot?.exists && taught.has(id)) return found;
++
++  await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  if (!usable) throw new HttpsError("invalid-argument", "A valid studentId is required.");
++  if (!recordSnapshot.exists && !(gradeSnapshot.exists && studentMatchesAssignmentAudience({
++    assignment: assignmentSnapshot.data() || {}, classId: found.gradeData.classId || null, gradeData: found.gradeData, assignmentId: assignmentSnapshot.id,
++  }))) {
++    throw new HttpsError("permission-denied", "That student is not assigned this Test Cycle.");
+   }
+-  throw new HttpsError("permission-denied", "That student is not assigned this Test Cycle.");
++  if (!(await testStudentsFor(db, { teacherEmail, assignmentId: assignmentSnapshot.id, studentIds: [id] })).has(id)) {
++    throw new HttpsError("permission-denied", STUDENT_HAS_ANOTHER_TEACHER);
++  }
++  return found;
+ }
+ 
+ /**
+@@ -2322,7 +2309,7 @@ async function ensureMissedTestRetestIfDue(db, {
+ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("assignTestCycleSessions", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+   const { assignmentId, assignment, policy, blueprint, secureReferenceResolved, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+ 
+   // Sessions can be opened ahead of a scheduled release (the release time still
+@@ -2388,9 +2375,14 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+       snapshot.docs.forEach((doc) => studentDocs.set(doc.id, doc.data() || {}));
+     }
+   }
++  // A class's students are its teacher's. One named on their own may have moved since.
++  const theirs = requestedStudentIds.length
++    ? await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: [...studentDocs.keys()] })
++    : null;
+   const eligible = [...studentDocs.entries()]
+     .filter(([studentId, data]) => studentId !== "test_connection"
+       && data?.status !== "inactive"
++      && (theirs === null || theirs.has(studentId))
+       // Named students are checked here rather than trusted: a grade document
+       // id is not proof that this assignment was ever assigned to them. Their
+       // class being assigned is proof, and so is having been added on their own.
+@@ -3307,7 +3299,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
+ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("teacherTestCycleAction", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const { teacherUid, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
+   const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
+   const action = String(request.data?.action || "").trim();
+   if (policy.externalAssessment && (["requireCorrections", "waiveCorrections"].includes(action)
+@@ -3317,11 +3309,6 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+   if (!shared.policy.TEACHER_CONTROL_ACTIONS.includes(action)) {
+     throw new HttpsError("invalid-argument", "Choose a supported Test Cycle teacher action.");
+   }
+-  // The student has to be one this assignment is FOR. A record is what grants
+-  // access, so an action must not create one for a typed-in id.
+-  const { studentId, gradeData } = await assertStudentInTestCycleAudience(db, {
+-    assignment, assignmentId, studentId: request.data?.studentId,
+-  });
+   const resetStage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
+   // A new Test or Retest for a student is the Test given again.
+   if (["resetSecureSession", "unlockRetest"].includes(action)) await assertTestIsNotOnHold(db, blueprint);
+@@ -3936,7 +3923,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+     },
+     // Class-wide operations on this cycle, newest first: an interrupted one
+     // is here to be finished, and a finished one keeps its per-student account.
+-    operations: await recentTestCycleOperations(db, shared, assignmentId),
++    operations: await recentTestCycleOperations(db, shared, { assignmentId, teacherEmail: callerEmail(request) }),
+     readyToRelease: {
+       test: rows.filter((row) => row.test.state === "submitted").length,
+       retest: rows.filter((row) => row.retest.state === "submitted").length,
+@@ -4079,10 +4066,8 @@ async function retestMistakesFor(db, { studentId, assignmentId, policy, blueprin
+ exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getTeacherTestCyclePlans", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const { studentId } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
+   const { assignmentId, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
+-  const studentId = String(request.data?.studentId || "").trim();
+-  if (!studentId) throw new HttpsError("invalid-argument", "A studentId is required.");
+   const recordId = testCycleRecordKey(assignmentId, studentId);
+ 
+   const [correctionSnapshot, retestSnapshot, recordSnapshot] = await Promise.all([
+@@ -4488,7 +4473,7 @@ async function buildCourseTestExamItem(db, { session, runtimeMode = "secureTest"
+ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("releaseTestCycleResults", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+   const { assignmentId, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+   const stage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
+   const onlyStudentIds = new Set((Array.isArray(request.data?.studentIds) ? request.data.studentIds : [])
+@@ -4500,6 +4485,19 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+     .filter((record) => !onlyStudentIds.size || onlyStudentIds.has(record.studentId))
+     .filter((record) => record[stage].state === shared.record.SESSION_STATE.SUBMITTED && record[stage].examSessionId);
+ 
++  /*
++   * Releasing to the class reaches everyone who sat the Test with it, a
++   * student who has moved since included: their results wait on nobody else.
++   * But the answer names only students who are this teacher's, and one who is
++   * not cannot be named in the request.
++   */
++  const theirs = await testStudentsFor(db, {
++    teacherEmail, assignmentId, studentIds: [...onlyStudentIds, ...candidates.map((record) => record.studentId)],
++  });
++  if ([...onlyStudentIds].some((studentId) => !theirs.has(studentId))) {
++    throw new HttpsError("permission-denied", STUDENT_HAS_ANOTHER_TEACHER);
++  }
++
+   const released = [];
+   const skipped = [];
+   const districtStamp = await districtStampFor(request.auth);
+@@ -4522,7 +4520,14 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+       skipped.push({ studentId: record.studentId, reason: error?.message || String(error) });
+     }
+   }
+-  return { success: true, assignmentId, stage, released: released.length, releasedStudentIds: released, skipped };
++  return {
++    success: true,
++    assignmentId,
++    stage,
++    released: released.length,
++    releasedStudentIds: released.filter((studentId) => theirs.has(studentId)),
++    skipped: skipped.filter((entry) => theirs.has(entry.studentId)),
++  };
+ }));
+ 
+ /*
+@@ -4947,14 +4952,33 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+ // many students at once, and set a grade by hand. Each is a server decision
+ // made for the teacher of record, and each leaves a record of who did it.
+ 
++/**
++ * Class-wide operations as this teacher sees them. The counts are everyone's; a
++ * student with a record on this Test who is not theirs now is not named. An id
++ * the teacher picked that was never on the Test stays, with why it did nothing.
++ */
++async function bulkOperationViews(db, shared, { assignmentId, teacherEmail, operations }) {
++  const views = operations.map((operation) => shared.bulk.bulkOperationView(operation));
++  const studentIds = [...new Set(views.flatMap((view) => view.results.map((entry) => entry.studentId)))];
++  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds });
++  const records = studentIds.filter((id) => !theirs.has(id) && validDocumentId(id))
++    .map((id) => db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(assignmentId, id)));
++  const found = records.length ? await db.getAll(...records, { fieldMask: ["studentId"] }) : [];
++  const moved = new Set(found.filter((entry) => entry.exists).map((entry) => entry.id));
++  const named = (list) => list.filter((entry) => !moved.has(testCycleRecordKey(assignmentId, entry.studentId)));
++  return views.map((view) => ({
++    ...view, results: named(view.results), failures: named(view.failures), notEligible: named(view.notEligible),
++  }));
++}
++
+ /** The newest class-wide operations on a cycle; an unfinished one is always among them. */
+-async function recentTestCycleOperations(db, shared, assignmentId) {
++async function recentTestCycleOperations(db, shared, { assignmentId, teacherEmail }) {
+   const snapshot = await db.collection(TEST_CYCLE_OPERATIONS).where("assignmentId", "==", assignmentId).limit(60).get();
+   const operations = snapshot.docs.map((doc) => doc.data() || {})
+     .sort((left, right) => Number(right.createdAt || 0) - Number(left.createdAt || 0));
+   const running = operations.filter((operation) => shared.bulk.bulkStatus(operation) === shared.bulk.BULK_STATUS.RUNNING);
+   const chosen = [...new Set([...running, ...operations.slice(0, 3)])].slice(0, 5);
+-  return chosen.map((operation) => shared.bulk.bulkOperationView(operation));
++  return bulkOperationViews(db, shared, { assignmentId, teacherEmail, operations: chosen });
+ }
+ 
+ const cleanIdList = (value, limit) => [...new Set((Array.isArray(value) ? value : [])
+@@ -5168,12 +5192,16 @@ const OPENS_THE_TEST = ["setClassTestDay", "setTestDayForClasses", "reopenClassW
+ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAvailability", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const action = String(request.data?.action || "").trim();
++  // One student's own window is their teacher's; every other change is the Test's teacher's.
++  const oneStudent = ["reopenStudentTest", "setStudentFollowUpClose"].includes(action);
++  const { teacherUid, teacherEmail, studentId } = oneStudent
++    ? await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId })
++    : await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+   const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+   if (policy.externalAssessment) {
+     throw new HttpsError("failed-precondition", "An external-original assessment has no class-time Test window: its one secure session is the retest.");
+   }
+-  const action = String(request.data?.action || "").trim();
+   const actor = teacherEmail || teacherUid;
+   const now = Date.now();
+   const timeZone = shared.timeZone;
+@@ -5208,8 +5236,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+   };
+ 
+   // --- one student ---------------------------------------------------------
+-  if (action === "reopenStudentTest" || action === "setStudentFollowUpClose") {
+-    const { studentId } = await assertStudentInTestCycleAudience(db, { assignment, assignmentId, studentId: request.data?.studentId });
++  if (oneStudent) {
+     const reason = String(request.data?.reason || "").trim().slice(0, 200);
+     const window = action === "reopenStudentTest" ? windowOf() : null;
+     const closesAt = action === "setStudentFollowUpClose" && request.data?.closesAt !== null && request.data?.closesAt !== undefined
+@@ -5460,11 +5487,8 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("adjustTestCycleGrade", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const { teacherUid, teacherEmail, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
+   const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
+-  const { studentId, gradeData } = await assertStudentInTestCycleAudience(db, {
+-    assignment, assignmentId, studentId: request.data?.studentId,
+-  });
+   const actor = teacherEmail || teacherUid;
+   const now = Date.now();
+   const SOURCE = shared.record.GRADE_ADJUSTMENT_SOURCE;
+@@ -5551,11 +5575,8 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistr
+ exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("setTestCycleReducedItems", async (request) => {
+   const db = getFirestore();
+   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
+-  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
++  const { teacherUid, teacherEmail, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
+   const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
+-  const { studentId, gradeData } = await assertStudentInTestCycleAudience(db, {
+-    assignment, assignmentId, studentId: request.data?.studentId,
+-  });
+   const rules = shared.reducedItems;
+   if (!Array.isArray(request.data?.excusedSlotIds)) {
+     throw new HttpsError("invalid-argument", "Choose the questions this student does not answer, or none to give back the whole Test.");
+@@ -5689,7 +5710,7 @@ exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerD
+  * reason — one student's error never stops, or hides, the rest.
+  */
+ async function runTestCycleBulkStep(db, context, action, studentId) {
+-  const { assignmentId, assignment, policy, blueprint, shared, teacherUid } = context;
++  const { assignmentId, assignment, policy, blueprint, shared, teacherUid, teacherEmail } = context;
+   const { BULK_ACTION, BULK_OUTCOME } = shared.bulk;
+   try {
+     if (!validDocumentId(studentId)) return { outcome: BULK_OUTCOME.FAILED, detail: "That is not a valid student ID." };
+@@ -5708,6 +5729,9 @@ async function runTestCycleBulkStep(db, context, action, studentId) {
+     if (!recordSnapshot.exists && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null, gradeData, assignmentId })) {
+       return { outcome: BULK_OUTCOME.NOT_ELIGIBLE, detail: "This student is not assigned this Test Cycle." };
+     }
++    if (!(await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: [studentId] })).has(studentId)) {
++      return { outcome: BULK_OUTCOME.NOT_ELIGIBLE, detail: "This student has another teacher now." };
++    }
+     if (gradeData.status === "inactive") return { outcome: BULK_OUTCOME.NOT_ELIGIBLE, detail: "This student is inactive." };
+     const record = shared.record.normalizeTestCycleRecord(recordSnapshot.exists ? recordSnapshot.data() : { assignmentId, studentId });
+ 
+@@ -5757,7 +5781,7 @@ async function runTestCycleBulkStep(db, context, action, studentId) {
+ }
+ 
+ /** Who a class-wide operation applies to, resolved once, on the server. */
+-async function resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, scope }) {
++async function resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, teacherEmail, scope }) {
+   const kind = String(scope?.kind || "").trim();
+   const audienceClassIds = assignmentAudience(assignment).classIds;
+   let ids;
+@@ -5783,6 +5807,9 @@ async function resolveTestCycleBulkTargets(db, shared, { assignment, assignmentI
+   } else {
+     throw new HttpsError("invalid-argument", "Choose everyone, a class, or selected students.");
+   }
++  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: ids });
++  // "Everyone" is everyone who is theirs. A student picked by name who has moved is left as they are (runTestCycleBulkStep).
++  if (kind === "all") ids = ids.filter((id) => theirs.has(id));
+   if (ids.length > shared.bulk.BULK_MAX_TARGETS) {
+     throw new HttpsError("failed-precondition", `That is ${ids.length} students. Run it for one class at a time (at most ${shared.bulk.BULK_MAX_TARGETS} per operation).`);
+   }
+@@ -5831,7 +5858,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+   const existing = await operationRef.get();
+   const targets = existing.exists
+     ? null
+-    : await resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, scope: request.data?.scope });
++    : await resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, teacherEmail, scope: request.data?.scope });
+   const districtStamp = await districtStampFor(request.auth);
+ 
+   // Create the operation, or take over an unfinished one, under a lease.
+@@ -5862,12 +5889,13 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+     transaction.update(operationRef, { lease: { id: leaseId, until: now + BULK_LEASE_MS }, updatedAt: now });
+     return { operation: { ...stored, lease: { id: leaseId, until: now + BULK_LEASE_MS } }, mine: true };
+   });
+-  if (!claim.mine) return { success: true, busy: claim.busy === true, ...bulk.bulkOperationView(claim.operation) };
++  const viewOf = async (operation) => (await bulkOperationViews(db, shared, { assignmentId, teacherEmail, operations: [operation] }))[0];
++  if (!claim.mine) return { success: true, busy: claim.busy === true, ...await viewOf(claim.operation) };
+ 
+   let operation = claim.operation;
+   const release = () => operationRef.update({ lease: FieldValue.delete() }).catch(() => null);
+   try {
+-    const context = { assignmentId, assignment, policy, blueprint, shared, teacherUid, families: [] };
++    const context = { assignmentId, assignment, policy, blueprint, shared, teacherUid, teacherEmail, families: [] };
+     if (action === bulk.BULK_ACTION.OPEN_TEST_SESSIONS) {
+       // Once per call, never once per student: a Test Cycle that cannot issue
+       // equivalent secure coverage is refused before any session exists.
+@@ -5905,7 +5933,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+   } finally {
+     await release();
+   }
+-  return { success: true, busy: false, ...bulk.bulkOperationView(operation) };
++  return { success: true, busy: false, ...await viewOf(operation) };
+ }));
+ 
+ /** A class-wide operation's progress and per-student account, for its teacher. */
+@@ -5919,10 +5947,13 @@ exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+   const snapshot = await db.collection(TEST_CYCLE_OPERATIONS).doc(`${assignmentSnapshot.id}__${operationId}`).get();
+   if (!snapshot.exists) throw new HttpsError("not-found", "That operation was not found.");
+   const operation = snapshot.data() || {};
++  const [view] = await bulkOperationViews(db, shared, {
++    assignmentId: assignmentSnapshot.id, teacherEmail: callerEmail(request), operations: [operation],
++  });
+   return {
+     success: true,
+     busy: Number(operation.lease?.until) > Date.now(),
+-    ...shared.bulk.bulkOperationView(operation),
++    ...view,
+   };
+ }));
+ 
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index b159849efc715b455766106c7e3bb59b3843f80f..23da991a0082b8f6b82e3a625d21e2266e2b4543 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -16,12 +16,14 @@
+         "teacher": {
+           "outcome": "refused: permission-denied",
+           "kind": "relationship",
+-          "reads": 2,
++          "reads": 6,
+           "writes": 0,
+           "auth": 0,
+           "touched": [
+             "get assignments/{id}",
+-            "get classes/{id}"
++            "get classes/{id}",
++            "get grades/{id}",
++            "get testCycleRecords/{id}"
+           ]
+         },
+         "student": {
+@@ -2026,12 +2028,14 @@
+         "teacher": {
+           "outcome": "refused: permission-denied",
+           "kind": "relationship",
+-          "reads": 2,
++          "reads": 6,
+           "writes": 0,
+           "auth": 0,
+           "touched": [
+             "get assignments/{id}",
+-            "get classes/{id}"
++            "get classes/{id}",
++            "get grades/{id}",
++            "get testCycleRecords/{id}"
+           ]
+         },
+         "student": {
+@@ -3704,9 +3708,9 @@
+           "writes": 0,
+           "auth": 0,
+           "touched": [
++            "get classes/{id}",
+             "get examSessions/{id}",
+-            "get grades/{id}",
+-            "query classes where teacherOfRecord EQUAL {caller}"
++            "get grades/{id}"
+           ]
+         },
+         "student": {
+@@ -6153,12 +6157,14 @@
+         "teacher": {
+           "outcome": "refused: permission-denied",
+           "kind": "relationship",
+-          "reads": 2,
++          "reads": 6,
+           "writes": 0,
+           "auth": 0,
+           "touched": [
+             "get assignments/{id}",
+-            "get classes/{id}"
++            "get classes/{id}",
++            "get grades/{id}",
++            "get testCycleRecords/{id}"
+           ]
+         },
+         "student": {
+@@ -6753,12 +6759,14 @@
+         "teacher": {
+           "outcome": "refused: permission-denied",
+           "kind": "relationship",
+-          "reads": 2,
++          "reads": 6,
+           "writes": 0,
+           "auth": 0,
+           "touched": [
+             "get assignments/{id}",
+-            "get classes/{id}"
++            "get classes/{id}",
++            "get grades/{id}",
++            "get testCycleRecords/{id}"
+           ]
+         },
+         "student": {
+diff --git a/tests/integration/secureExamNavigation.test.mjs b/tests/integration/secureExamNavigation.test.mjs
+index ad73ab28a1311fe9ec640271cdc020a22bbea8d9..484541d007a1bdc0c0f3a50bbbe55bd107b31755 100644
+--- a/tests/integration/secureExamNavigation.test.mjs
++++ b/tests/integration/secureExamNavigation.test.mjs
+@@ -215,8 +215,7 @@ test("a practice test is set only by the student's own teachers, and their exten
+   // A teacher who does not teach the student cannot set them a practice test.
+   const notTheirs = await refusal(fns.createSecureExamSession.run(teacherRequest({ studentId: EXTRA_TIME_STUDENT, examType: 'act', questionCount: 2 }, OTHER_TEACHER_EMAIL)));
+   assert.equal(notTheirs?.code, 'permission-denied', 'only the student\'s own teacher sets them a practice test');
+-  // One set before that rule (made here by the student's teacher, then recorded as OTHER_TEACHER's) is still
+-  // proctored by the teacher who set it, without the student's accommodation.
++  // One recorded as OTHER_TEACHER's (set while they taught the student) is not theirs now that they do not.
+   const byOther = await createSimulation(EXTRA_TIME_STUDENT, 'act', 2);
+   await db.collection('examSessions').doc(byOther.examSessionId).update({ createdBy: `uid-${OTHER_TEACHER_EMAIL}` });
+   await fns.startSecureExamSession.run(student(EXTRA_TIME_STUDENT, { examSessionId: byOther.examSessionId }));
+@@ -226,24 +225,19 @@ test("a practice test is set only by the student's own teachers, and their exten
+ 
+   const other = await fns.listProctorExamSessions.run(teacherRequest({}, OTHER_TEACHER_EMAIL));
+   assert.equal(other.sessions.some((row) => row.examSessionId === theirs.examSessionId), false, "another teacher does not see this student's practice test");
+-  const createdRow = other.sessions.find((row) => row.examSessionId === byOther.examSessionId);
+-  assert.ok(createdRow, 'a teacher still sees a practice test they created');
+-  assert.equal('extendedTimeMultiplier' in createdRow, false, "but not the student's accommodation");
+-  assert.equal('baseTimeLimitSeconds' in createdRow, false);
++  assert.equal(other.sessions.some((row) => row.examSessionId === byOther.examSessionId), false, 'nor one recorded as set by them');
+ 
+-  // Proctoring follows the same line. OTHER_TEACHER neither set `theirs` nor teaches its student.
+-  for (const action of ['lock', 'extendTime', 'forceSubmit']) {
++  // Proctoring follows the same line, for both.
++  for (const { examSessionId } of [theirs, byOther]) {
++    for (const action of ['lock', 'extendTime', 'forceSubmit']) {
++      // eslint-disable-next-line no-await-in-loop
++      const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
++      assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
++    }
+     // eslint-disable-next-line no-await-in-loop
+-    const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId: theirs.examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
+-    assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
++    assert.equal((await readSession(examSessionId)).status, 'in_progress', 'nothing changed');
+   }
+-  assert.equal((await readSession(theirs.examSessionId)).status, 'in_progress', 'nothing changed');
+-  // The teacher who set `byOther` proctors it, and gets back the time a proctor needs, not the accommodation.
+-  const locked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }, OTHER_TEACHER_EMAIL));
+-  assert.equal(locked.session.status, 'locked_proctor');
+-  assert.equal('extendedTimeMultiplier' in locked.session, false, "the creator's proctor response carries no accommodation");
+-  assert.equal('baseTimeLimitSeconds' in locked.session, false);
+-  assert.ok(Number(locked.session.timeLimitSeconds) > 0 && Number(locked.session.expiresAt) > 0, 'the time limit and deadline stay');
++  await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }));
+   const unlocked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'unlock' }));
+   assert.equal(unlocked.session.extendedTimeMultiplier, 1.5, "the student's own teacher gets it");
+ });
+diff --git a/tests/integration/studentMovedTest.test.mjs b/tests/integration/studentMovedTest.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4ad9474288a5e368b16a613b276ac1583bb2def0
+--- /dev/null
++++ b/tests/integration/studentMovedTest.test.mjs
+@@ -0,0 +1,221 @@
++/*
++ * A STUDENT WHO CHANGES TEACHER WITH A TEST UNFINISHED OR NOT RELEASED.
++ *
++ * Their teacher now may open and change that student's Test, and only that
++ * student's. The teacher they had no longer sees it, names them or changes it,
++ * and can still release the Test to the whole class. The proctor monitor and a
++ * Live Challenge's names follow the same rule. Real callables; made-up people.
++ */
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import { certAssignment, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
++import {
++  db, fns, refusal, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
++} from './testCycleCertificationHarness.mjs';
++
++const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
++const CLASS_A = 'movedtest-class-a';
++const CLASS_B = 'movedtest-class-b';
++const CLASSES = { [CLASS_A]: TEACHER_EMAIL, [CLASS_B]: OTHER_TEACHER_EMAIL };
++const STAYS = 'MOVEDTEST_STAYS';
++const MOVED = 'MOVEDTEST_MOVED';
++const OF_B = 'MOVEDTEST_OF_B';
++const STUDENTS = [STAYS, MOVED, OF_B];
++const TEST = 'movedtest-test';
++const ROOM = 'movedtest-room';
++// This suite's own copy of the made-up question families: the suites share one emulator.
++const PREFIX = 'movedtest_';
++const recordPath = (id) => `testCycleRecords/${TEST}__${id}`;
++const sessionId = (id) => `movedtest-session-${id}`;
++const practiceId = (id) => `movedtest-practice-${id}`;
++const asA = (data) => teacherRequest({ assignmentId: TEST, ...data });
++const asB = (data) => teacherRequest({ assignmentId: TEST, ...data }, OTHER_TEACHER_EMAIL);
++const asAdmin = (data) => {
++  const request = teacherRequest({ assignmentId: TEST, ...data }, ROOT_ADMIN_EMAIL);
++  request.auth.token.rootAdmin = true;
++  return request;
++};
++const refused = async (call, pattern = /another teacher now/) => {
++  const error = await refusal(call);
++  assert.equal(error?.code, 'permission-denied', error?.message || 'it was allowed');
++  assert.match(error.message, pattern);
++};
++const read = async (id) => (await db.doc(recordPath(id)).get()).data();
++const roster = (id, classId) => db.doc(`grades/${id}`).set({
++  firstName: 'Made', lastName: `Up ${id}`, classId, classPeriod: 'Period 1', assignedTeacherEmail: CLASSES[classId], status: 'active', gradesByAssignment: {},
++});
++const record = (id, classId, extra = {}) => db.doc(recordPath(id)).set({
++  assignmentId: TEST, studentId: id, classId, openedInClassId: classId,
++  test: { examSessionId: sessionId(id), state: 'submitted', attempt: 1, answeredQuestions: 1, totalQuestions: 1, submittedAt: Date.now() }, ...extra,
++});
++const session = (id, extra = {}) => db.doc(`examSessions/${sessionId(id)}`).set({
++  examSessionId: sessionId(id), studentId: id, classId: CLASS_A, classPeriod: 'Period 1', examType: 'courseTest', title: 'Made-up Test',
++  status: 'submitted', requiredQuestions: 1, timeLimitSeconds: null, addedTimeSeconds: 0, feedbackReleased: false, violationCount: 0,
++  summary: { completedQuestions: 1, correctQuestions: 0 }, responses: {}, usedQuestionIds: [], createdBy: `uid-${TEACHER_EMAIL}`, submittedAt: Date.now(),
++  courseTest: { assignmentId: TEST, cycleStage: 'test', attempt: 1, recordId: `${TEST}__${id}` }, issuancePlan: { entries: [] }, ...extra,
++});
++const practice = (id) => db.doc(`examSessions/${practiceId(id)}`).set({
++  examSessionId: practiceId(id), studentId: id, classPeriod: 'Period 1', examType: 'act', title: 'Made-up practice', status: 'in_progress', startedAt: Date.now(),
++  requiredQuestions: 2, timeLimitSeconds: 3600, addedTimeSeconds: 0, feedbackReleased: false, violationCount: 0, summary: {}, responses: {},
++  usedQuestionIds: [], createdBy: `uid-${TEACHER_EMAIL}`,
++});
++const listed = async (request) => new Set((await fns.listProctorExamSessions.run(request)).sessions.map((row) => row.examSessionId));
++
++before(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc(`pathQuestionBank/${family.id}`).set(family))));
++after(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc(`pathQuestionBank/${family.id}`).delete())));
++beforeEach(async () => {
++  for (const [id, teacherOfRecord] of Object.entries(CLASSES)) {
++    await db.doc(`classes/${id}`).set({ name: id, period: 'Period 1', course: 'algebra1', teacherOfRecord, status: 'active' });
++  }
++  await db.doc(`assignments/${TEST}`).set(certAssignment({ classIds: [CLASS_A], prefix: PREFIX, assignmentId: TEST }));
++  await roster(STAYS, CLASS_A);
++  await roster(MOVED, CLASS_B);
++  await roster(OF_B, CLASS_B);
++  for (const id of [STAYS, MOVED]) { await record(id, CLASS_A); await session(id); }
++});
++afterEach(async () => {
++  const operations = await db.collection('testCycleOperations').where('assignmentId', '==', TEST).get();
++  const sessions = await db.collection('examSessions').where('studentId', 'in', STUDENTS).get();
++  await Promise.all([
++    ...sessions.docs.map((doc) => doc.ref.path),
++    ...Object.keys(CLASSES).map((id) => `classes/${id}`), `assignments/${TEST}`, `liveChallengeRooms/${ROOM}`,
++    ...STUDENTS.flatMap((id) => [`grades/${id}`, recordPath(id), `examSessions/${sessionId(id)}`, `examSessions/${practiceId(id)}`, `liveChallengePrivate/${ROOM}/players/${id}`]),
++    ...operations.docs.map((doc) => doc.ref.path),
++  ].map((where) => db.recursiveDelete(db.doc(where))));
++});
++
++const ONE_STUDENT = {
++  getTeacherTestCyclePlans: {},
++  teacherTestCycleAction: { action: 'waiveReview' },
++  adjustTestCycleGrade: { clear: true },
++  setTestCycleReducedItems: { excusedSlotIds: [] },
++  updateTestCycleAvailability: { action: 'setStudentFollowUpClose', closesAt: null },
++};
++
++test('one student\'s Test: their teacher now, never the one they had', async () => {
++  for (const [name, data] of Object.entries(ONE_STUDENT)) {
++    const before = JSON.stringify(await read(MOVED));
++    await refused(fns[name].run(asA({ studentId: MOVED, ...data })));
++    assert.equal(JSON.stringify(await read(MOVED)), before, `${name} changed something for the former teacher`);
++    const answers = [await refusal(fns[name].run(asB({ studentId: MOVED, ...data }))), await refusal(fns[name].run(asA({ studentId: STAYS, ...data }))), await refusal(fns[name].run(asAdmin({ studentId: MOVED, ...data })))];
++    answers.forEach((error) => assert.notEqual(error?.code, 'permission-denied', `${name}: ${error?.message}`));
++  }
++  assert.equal((await read(MOVED)).teacherControls.reviewWaived, true, 'the action really ran for the teacher they have now');
++});
++
++test('that opens one student to the new teacher, and nothing else of the Test', async () => {
++  const theirs = /teacher of record|do not teach/;
++  for (const [name, data] of Object.entries(ONE_STUDENT)) await refused(fns[name].run(asB({ studentId: STAYS, ...data })), theirs);
++  // Their own student with no record on this Test is not on it.
++  await refused(fns.teacherTestCycleAction.run(asB({ studentId: OF_B, action: 'waiveReview' })), theirs);
++  assert.equal(await read(OF_B), undefined);
++  await refused(fns.updateTestCycleAvailability.run(asB({ studentId: MOVED, action: 'setTestPolicy', policy: 'anytime' })), theirs);
++  await refused(fns.releaseTestCycleResults.run(asB({ studentIds: [MOVED] })), theirs);
++  await refused(fns.listTeacherTestCycleRecords.run(asB()), theirs);
++  await refused(fns.releaseTestCycleAnswers.run(asB({ stage: 'test' })), theirs);
++});
++
++test('releasing to the class reaches the student who moved and does not name them', async () => {
++  await refused(fns.releaseTestCycleResults.run(asA({ studentIds: [MOVED] })));
++  assert.equal((await db.doc(`examSessions/${sessionId(MOVED)}`).get()).data().feedbackReleased, false);
++  const answer = await fns.releaseTestCycleResults.run(asA({}));
++  assert.equal(answer.released, 2, JSON.stringify(answer));
++  assert.deepEqual(answer.releasedStudentIds, [STAYS]);
++  assert.doesNotMatch(JSON.stringify(answer), new RegExp(MOVED));
++  assert.equal((await read(MOVED)).test.state, 'released');
++});
++
++test('nor is a student who moved named when their release does not go through', async () => {
++  await db.doc(`examSessions/${sessionId(MOVED)}`).delete();
++  const answer = await fns.releaseTestCycleResults.run(asA({}));
++  assert.deepEqual(answer.releasedStudentIds, [STAYS]);
++  assert.deepEqual(answer.skipped, []);
++});
++
++test('the proctor monitor lists and acts for the teacher a student has now, whatever class the Test names and whoever set it', async () => {
++  await session(MOVED, { status: 'in_progress', startedAt: Date.now(), timeLimitSeconds: 3600 });
++  await practice(MOVED);
++  await practice(STAYS);
++  const [a, b, admin] = [await listed(asA()), await listed(asB()), await listed(asAdmin())];
++  for (const id of [sessionId(MOVED), practiceId(MOVED)]) {
++    assert.equal(a.has(id), false, `the former teacher still sees ${id}`);
++    assert.equal(b.has(id), true, `the teacher now does not see ${id}`);
++    assert.equal(admin.has(id), true);
++    await refused(fns.proctorExamAction.run(asA({ examSessionId: id, action: 'lock' })), /teacher now/);
++    const answer = await fns.proctorExamAction.run(asB({ examSessionId: id, action: 'extendTime', minutes: 5 }));
++    assert.equal(answer.session.addedTimeSeconds ?? 300, 300);
++    assert.equal((await db.doc(`examSessions/${id}`).get()).data().addedTimeSeconds, 300);
++  }
++  assert.equal(a.has(sessionId(STAYS)) && a.has(practiceId(STAYS)), true);
++  assert.equal(b.has(sessionId(STAYS)) || b.has(practiceId(STAYS)), false);
++});
++
++test('an unreleased Test of a student who moved is listed for their teacher now beyond the monitor\'s first 200', async () => {
++  const batch = db.batch();
++  const ids = Array.from({ length: 205 }, (_, index) => `AA-movedtest-fill-${String(index).padStart(3, '0')}`);
++  ids.forEach((id) => batch.set(db.doc(`examSessions/${id}`), { examSessionId: id, studentId: 'nobody', examType: 'courseTest', classId: 'none' }));
++  await batch.commit();
++  try {
++    assert.equal((await listed(asB({ examType: 'courseTest' }))).has(sessionId(MOVED)), true);
++    await db.doc(`examSessions/${sessionId(MOVED)}`).update({ feedbackReleased: true });
++    assert.equal((await listed(asA({ examType: 'courseTest' }))).has(sessionId(MOVED)), false, 'found by the class, still not the former teacher\'s');
++  } finally {
++    const clear = db.batch();
++    ids.forEach((id) => clear.delete(db.doc(`examSessions/${id}`)));
++    await clear.commit();
++  }
++});
++
++test('a class-wide action leaves a student who moved as they are, and its account does not name them', async () => {
++  await db.doc(recordPath(MOVED)).update({ audience: { individual: true, withClassId: CLASS_A, addedBy: TEACHER_EMAIL } });
++  const everyone = await fns.runTestCycleBulkAction.run(asA({ action: 'waiveReview', operationId: 'movedtest-everyone', scope: { kind: 'all' } }));
++  assert.deepEqual(everyone.results.map((entry) => entry.studentId), [STAYS]);
++  assert.equal(everyone.counts.total, 1);
++  const picked = await fns.runTestCycleBulkAction.run(asA({ action: 'waiveReview', operationId: 'movedtest-picked', scope: { kind: 'students', studentIds: [MOVED, STAYS, 'MOVEDTEST_NOBODY'] } }));
++  assert.equal(picked.counts.notEligible, 2);
++  assert.deepEqual(picked.notEligible.map((entry) => entry.studentId), ['MOVEDTEST_NOBODY'], 'an id that was never on the Test is still accounted for');
++  assert.notEqual((await read(MOVED)).teacherControls?.reviewWaived, true);
++  const stored = await fns.getTestCycleOperation.run(asA({ operationId: 'movedtest-picked' }));
++  const [listedOperation] = (await fns.listTeacherTestCycleRecords.run(asA())).operations;
++  for (const view of [picked, stored, listedOperation]) assert.doesNotMatch(JSON.stringify(view), new RegExp(MOVED));
++  assert.match(JSON.stringify(await fns.getTestCycleOperation.run(asAdmin({ operationId: 'movedtest-picked' }))), new RegExp(MOVED));
++});
++
++test('a teacher who added a student to their Test does not keep them when they move; the administrator\'s choice stands', async () => {
++  const added = (addedBy, classId) => record(MOVED, classId, { audience: { individual: true, withClassId: CLASS_A, addedBy } });
++  const act = () => fns.teacherTestCycleAction.run(asA({ studentId: MOVED, action: 'waiveReview' }));
++  await added(TEACHER_EMAIL, CLASS_A);
++  await refused(act());
++  await added(TEACHER_EMAIL, CLASS_B);
++  await refused(act());
++  await added(ROOT_ADMIN_EMAIL, CLASS_A);
++  await refused(act());
++  await added(ROOT_ADMIN_EMAIL, CLASS_B);
++  assert.equal((await act()).success, true);
++});
++
++test('opening Test sessions for named students leaves out one who moved', async () => {
++  await db.doc(recordPath(MOVED)).set({ assignmentId: TEST, studentId: MOVED, classId: CLASS_A, audience: { individual: true, addedBy: TEACHER_EMAIL } });
++  await db.doc(`grades/${MOVED}`).update({ [`testCycleGrades.${TEST}`]: { individuallyAssigned: true } });
++  await db.doc(recordPath(STAYS)).delete();
++  assert.equal((await fns.assignTestCycleSessions.run(asA({ studentIds: [STAYS, MOVED] }))).createdSessions, 1);
++  assert.equal((await read(MOVED)).test?.examSessionId, undefined);
++  const error = await refusal(fns.assignTestCycleSessions.run(asA({ studentIds: [MOVED] })));
++  assert.equal(error?.code, 'failed-precondition');
++  assert.match(error.message, /No eligible students/);
++});
++
++test('a Live Challenge\'s host is given real names only of students they teach now', async () => {
++  await db.doc(`liveChallengeRooms/${ROOM}`).set({ teacherEmail: TEACHER_EMAIL, classId: CLASS_A, status: 'running' });
++  for (const id of [STAYS, MOVED]) {
++    await db.doc(`liveChallengePrivate/${ROOM}/players/${id}`).set({ studentId: id, playerKey: `key-${id}`, alias: `Hawk ${id === STAYS ? 1 : 2}`, joined: true });
++  }
++  const names = async (request) => Object.fromEntries((await fns.getLiveChallengeHostRoster.run(request)).players.map((player) => [player.playerKey, [player.name, player.alias]]));
++  const a = await names(asA({ roomId: ROOM }));
++  assert.match(a[`key-${STAYS}`][0], /Made/);
++  assert.deepEqual(a[`key-${MOVED}`], ['', 'Hawk 2']);
++  assert.match((await names(asAdmin({ roomId: ROOM })))[`key-${MOVED}`][0], /Made/);
++});
+diff --git a/tests/integration/testCycleOtherTeacher.test.mjs b/tests/integration/testCycleOtherTeacher.test.mjs
+index 80e3ffb97071e35484b5f578b1dcca358ad118c9..8ad19850cceaebc3ed0b4094035c98f2091b4c99 100644
+--- a/tests/integration/testCycleOtherTeacher.test.mjs
++++ b/tests/integration/testCycleOtherTeacher.test.mjs
+@@ -161,7 +161,7 @@ test('and saving such an old record after the move does not name the student\'s
+   await student(STUDENT_A2, CLASS_A);
+   await record(STUDENT_A2, CLASS_A);
+   await student(STUDENT, CLASS_B);
+-  await fns.teacherTestCycleAction.run(asA({ studentId: STUDENT, action: 'waiveReview' }));
++  await fns.teacherTestCycleAction.run(asB({ studentId: STUDENT, action: 'waiveReview' }));
+   const saved = (await db.doc(recordOf(STUDENT)).get()).data();
+   assert.ok(saved.stage, 'the action did save the record');
+   assert.equal(saved.openedInClassId, undefined);
+@@ -172,7 +172,7 @@ test('and saving such an old record after the move does not name the student\'s
+ 
+ test('a record that already names its class keeps that one through a save after the move', async () => {
+   await student(STUDENT, CLASS_B);
+-  await fns.teacherTestCycleAction.run(asA({ studentId: STUDENT, action: 'waiveReview' }));
++  await fns.teacherTestCycleAction.run(asB({ studentId: STUDENT, action: 'waiveReview' }));
+   assert.equal((await db.doc(recordOf(STUDENT)).get()).data().openedInClassId, CLASS_A);
+ });
+ 
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index 0e128dc0b5a1b1f6d6f267ab01073b8da26d4372..d66e08fc48cd464c79d69ec4c8055971ccd6fe38 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -126,6 +126,7 @@ const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/r
+ const SHARED_FILTER_CALL_SITES = [
+   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
++  { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+ ];
+ 
+ const checkGradeQueries = (queries, sharedFilter, exempted) => {
+diff --git a/tests/platform/testCycleAccessControl.test.mjs b/tests/platform/testCycleAccessControl.test.mjs
+index 0519512db0d3db34c6b6fb7478f0aab89fb46512..06254efe672797fd3f463092f3e7c0fd716a1b7e 100644
+--- a/tests/platform/testCycleAccessControl.test.mjs
++++ b/tests/platform/testCycleAccessControl.test.mjs
+@@ -93,26 +93,18 @@ test('the Tests & Exams list hands a course test to its assignment card', () =>
+   assert.match(app, /onOpenCourseTest=\{\(assignmentId\) => startAssignment\(assignmentId, 0, \{ origin: NAV_LEVEL\.SECURE_EXAMS \}\)\}/);
+ });
+ 
+-test('releasing a course test requires the teacher of record for that class; a practice test, its creator or a teacher of the student', () => {
+-  const guard = topLevelDeclaration(functionsIndex, 'function secureExamProctorScope');
+-  assert.match(guard, /if \(secureExam\.isCourseTestSession\(session\)\) \{/);
+-  assert.match(guard, /if \(!classId \|\| !ownedClassIds\.has\(classId\)\) \{/);
+-  assert.match(guard, /if \(!teachesStudent && String\(session\.createdBy \|\| ""\) !== String\(teacherUid\)\) \{/);
+-  assert.equal((guard.match(/permission-denied/g) || []).length, 2);
+-
++test('proctoring any test, a release included, is asked of who teaches the student now, before anything runs', () => {
++  // What it allows and refuses is run on the emulator: tests/integration/studentMovedTest.test.mjs.
+   const proctor = topLevelDeclaration(functionsIndex, 'exports.proctorExamAction');
+-  // Checked before the transaction, so an unauthorized release never runs.
+   const beforeTransaction = proctor.slice(0, proctor.indexOf('db.runTransaction'));
+-  assert.match(beforeTransaction, /const scope = await secureExamProctorScope\(db, request, proctorSession, teacherUid\);/);
+-  // A teacher who does not teach the student gets no extended-time data back.
+-  assert.match(proctor, /return \{ success: true, session: scope\.teachesStudent \? row : withoutExtendedTime\(row\) \};/);
++  assert.match(beforeTransaction, /await assertTeacherMayProctor\(db, request, proctorSession\);/);
+ });
+ 
+ test('the root administrator is not filtered, and every other teacher is', () => {
+   const owned = region(
+     functionsIndex,
+     'async function teacherOwnedClassIds(',
+-    'async function secureExamProctorScope(',
++    'async function assertTeacherMayProctor(',
+     'owned classes',
+   );
+   assert.match(owned, /if \(authLib\.isRootAdminEmail\(email\)\) return null;/);
+@@ -120,17 +112,6 @@ test('the root administrator is not filtered, and every other teacher is', () =>
+   assert.match(owned, /A verified teacher email is required/);
+ });
+ 
+-test('the proctor monitor does not show another class their course tests', () => {
+-  const list = region(
+-    functionsIndex,
+-    'exports.listProctorExamSessions = onCall(',
+-    'function releasedExamEvidence(',
+-    'listProctorExamSessions',
+-  );
+-  assert.match(list, /!secureExam\.isCourseTestSession\(session\)/);
+-  assert.match(list, /ownedClassIds\.has\(String\(session\.classId \|\| ""\)\)/);
+-});
+-
+ test('a superseded session cannot be released over the replacement attempt', () => {
+   const proctor = topLevelDeclaration(functionsIndex, 'exports.proctorExamAction');
+   assert.match(proctor, /courseTestSessionIsCurrent\(db, proctorSession\)/);
+diff --git a/tests/platform/testCycleReducedItems.test.mjs b/tests/platform/testCycleReducedItems.test.mjs
+index a70f31aa96c84e117a45115748d783e213868c3a..fb532c7cc5128597b3b17490ad44b417be63bd1a 100644
+--- a/tests/platform/testCycleReducedItems.test.mjs
++++ b/tests/platform/testCycleReducedItems.test.mjs
+@@ -343,8 +343,7 @@ test('the callable is the teacher of record\'s, for a student in the audience wh
+   const lookup = code.indexOf('await assignmentForTeacherCall(request, db)');
+   assert.ok(lookup > 0, 'the assignment is looked up through assignmentForTeacherCall');
+   assert.doesNotMatch(code.slice(0, lookup), /\.doc\(|\.get\(\)/, 'nothing is read before the caller is known');
+-  assert.ok(code.indexOf('await assertTeacherMayManageAssignment(request, assignmentSnapshot)') > lookup, 'only the teacher who may manage the assignment');
+-  assert.match(code, /await assertStudentInTestCycleAudience\(db, \{\s*assignment, assignmentId, studentId: request\.data\?\.studentId,\s*\}\)/);
++  assert.ok(code.indexOf('await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId })') > lookup, 'only the student\'s teacher, for a student on this Test');
+   assert.match(code, /if \(!choice\.ok\) throw new HttpsError\("invalid-argument", choice\.errors\.join\(" "\)\);/);
+   assert.match(code, /if \(choice\.excusedSlotIds\.length && !rules\.planFewerItems\(\{ profile: gradeData\?\.profile \|\| null, assignment, nowValue: now \}\)\.listed\) \{\s*throw new HttpsError\("failed-precondition"/);
+ });
+diff --git a/tests/platform/testCycleReflectionServer.test.mjs b/tests/platform/testCycleReflectionServer.test.mjs
+index 39aa26a637de9dbc3ab6c23afff7976efd82ffff..d63b9fdee1f54ef8ab3d570070f811377990bfea 100644
+--- a/tests/platform/testCycleReflectionServer.test.mjs
++++ b/tests/platform/testCycleReflectionServer.test.mjs
+@@ -143,9 +143,10 @@ test('the correction response carries it to the server, which keeps it beside th
+   assert.doesNotMatch(submit, /plan:[^,]*reflection|nextPlan\.[a-z]*[Rr]eflection/);
+ });
+ 
+-test('only the teacher of record is handed it, per skill; no student payload carries it', () => {
++test('only the student\'s teacher is handed it, per skill; no student payload carries it', () => {
+   const plans = topLevelDeclaration(server, 'exports.getTeacherTestCyclePlans');
+-  assert.match(plans, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/);
++  // Who that lets in is run for real in tests/integration/studentMovedTest.test.mjs.
++  assert.match(plans, /await teacherForStudentTest\(db, request, \{ assignmentSnapshot, studentId: request\.data\?\.studentId \}\);/);
+   assert.match(plans, /reflection: correctionSnapshot\.data\(\)\?\.reflections\?\.\[target\.correctionId\] \|\| null,/);
+   for (const [start, end, label] of [
+     ['function studentVisibleCorrectionPlan(', '\n}\n', 'studentVisibleCorrectionPlan'],
+diff --git a/tests/platform/testCycleRetestMistakes.test.mjs b/tests/platform/testCycleRetestMistakes.test.mjs
+index bed7226ada54d3f0d99f538a6eefaaa8ec319ce7..6d3f26ed39bc189638483a12a412f3c02330c6d3 100644
+--- a/tests/platform/testCycleRetestMistakes.test.mjs
++++ b/tests/platform/testCycleRetestMistakes.test.mjs
+@@ -166,7 +166,7 @@ test('a Retest that stood in for a missed Test is told apart from a Test that wa
+ 
+ const server = executableSource(functionsBackendSource());
+ 
+-test('the server reads a Retest\'s mistakes only for the teacher of record, only once it is turned in, and never fails the panel', () => {
++test('the server reads a Retest\'s mistakes only for the student\'s teacher, only once it is turned in, and never fails the panel', () => {
+   const helper = region(server, 'async function retestMistakesFor(', '\n}\n', 'retestMistakesFor');
+   // The session must be this student's, for this assignment, and finished.
+   assert.match(helper, /String\(session\.studentId \|\| ""\) !== studentId/);
+@@ -180,7 +180,8 @@ test('the server reads a Retest\'s mistakes only for the teacher of record, only
+   // A failure is logged and the plans beside it still open.
+   assert.match(helper, /\} catch \(error\) \{[\s\S]*return null;\s*\}/);
+   const plans = topLevelDeclaration(server, 'exports.getTeacherTestCyclePlans');
+-  assert.match(plans, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/, 'the teacher of record');
++  // Who that lets in is run for real in tests/integration/studentMovedTest.test.mjs.
++  assert.match(plans, /await teacherForStudentTest\(db, request, \{ assignmentSnapshot, studentId: request\.data\?\.studentId \}\);/, 'the student\'s teacher');
+   assert.match(plans, /retestMistakes: await retestMistakesFor\(db, \{ studentId, assignmentId, policy, blueprint, record, retestPlan \}\),/);
+ });
+ 

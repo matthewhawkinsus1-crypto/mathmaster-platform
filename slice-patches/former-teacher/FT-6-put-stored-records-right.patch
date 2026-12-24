@@ -1,0 +1,551 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 9f567cc57c7967fd74e4476589783b139d4e78f0..2eed78745946f348a49d88a400382412182043e8 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -2,16 +2,19 @@
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+ {"key":"1520e08c51a6db07","at":"+1318,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
+ {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
++{"key":"18572d9e72b7f663","at":"+137","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
+ {"key":"1d342a65f2b7e39e","at":"+249","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"1fb9af3a68a8787c","at":"+1220","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
+ {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"38c850b39e722da3","at":"+125,2","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
+ {"key":"3ef7db79a9ddf4a6","at":"+123,3","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"5a8b98cc9f24756e","at":"+241","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"69f64d670fa39d2d","at":"+1217","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"6e2d7e56d796f066","at":"+108,8","box":"a","what":"the further records whose list of readers follows the student's teacher (tests/integration/accessMoves.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
+index 04337dfc5466bd84e6ab28408f4239fd17f81af3..0132e6315fed16e71aba1b1950948aa236054a75 100644
+--- a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
++++ b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"bbe745317aa126f2","at":"+1,145 (added)","box":"a","what":"the student's records name their teacher now when the teacher changes; the job written with the roster change, and the passes that finish it (tests/integration/accessMoves.test.mjs)"}
++{"key":"26ca0d7e0dc4cb39","at":"+36,10","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"41336c2487c44e03","at":"+91","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"771a02b92b4b4107","at":"+77","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"88dfeb5c6dc8322f","at":"+155","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"bbe745317aa126f2","at":"+1,145 (added)","box":"a","what":"the student's records name their teacher now when the teacher changes; the job written with the roster change, and the passes that finish it (tests/integration/accessMoves.test.mjs)"},
++{"key":"e775ebef56af8a4e","at":"+50","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"e8a1496f430c043a","at":"+20","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"}
+ ]
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index d07ead5b7d7442f7b691655b90cb28cf991ace59..37c6a1ba01bae14fef48100026ff11372d8d692f 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -123,7 +123,8 @@ const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
+  * never do.
+  *
+  * `movedAtMs` is when the teacher changed. A pass that runs later (lib/accessMoves.js)
+- * leaves alone what the new teacher has made since.
++ * leaves alone what the new teacher has made since. `keepRecommendation`: nobody
++ * moved, so their My Path recommendation stays.
+  */
+ async function handOverOpenTeacherQuestions(db, studentId, classRecord, apply) {
+   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
+@@ -134,7 +135,7 @@ async function handOverOpenTeacherQuestions(db, studentId, classRecord, apply) {
+   return apply(waiting.docs, (entry) => lifecycle.openQuestionHandover(entry.data() || {}, classRecord));
+ }
+ 
+-async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null } = {}) {
++async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null, keepRecommendation = false } = {}) {
+   const auth = await authorizationContext();
+   const points = await classPoints();
+   const counts = {};
+@@ -238,7 +239,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs
+   // carrying the old teacher's live intervention into a new class.
+   const personalPathRef = db.collection("studentPathInterventions").doc(studentId);
+   const personalPathSnapshot = await personalPathRef.get();
+-  if (personalPathSnapshot.exists && (movedAtMs === null || !(Number(personalPathSnapshot.data()?.createdAt) > movedAtMs))) {
++  if (personalPathSnapshot.exists && !keepRecommendation && (movedAtMs === null || !(Number(personalPathSnapshot.data()?.createdAt) > movedAtMs))) {
+     await personalPathRef.delete();
+     counts.studentPathInterventions = 1;
+   } else {
+diff --git a/functions/lib/accessMoves.js b/functions/lib/accessMoves.js
+index 1ed820469d93b62a4fbbbadc3ed018b528443b34..e97270362c29884f5c22a9a48a94d53fc5a958e6 100644
+--- a/functions/lib/accessMoves.js
++++ b/functions/lib/accessMoves.js
+@@ -17,7 +17,7 @@
+  * A failed pass is tried again, later each time, and is never given up.
+  *
+  * Collection (server-only; no rule opens it):
+- *   accessMoves/{studentId}  { studentId, moveId, requestedAtMs, nextAtMs, attempts }
++ *   accessMoves/{studentId}  { studentId, moveId, requestedAtMs, nextAtMs, attempts, keepRecommendation? }
+  */
+ const crypto = require("node:crypto");
+ const { districtStampFor } = require("./districtStamp");
+@@ -34,11 +34,21 @@ const loadAccess = async () => {
+   return accessModule;
+ };
+ 
++/**
++ * One student's job. `keepRecommendation`: the student's teacher has not just
++ * changed; only the lists stored on old records are being put right
++ * (scripts/rewrite-record-readers.mjs), so the My Path recommendation they
++ * have now stays. A real move has no such field and clears it as always.
++ */
++const accessMoveJob = (studentId, { nowMs = Date.now(), keepRecommendation = false } = {}) => ({
++  studentId, moveId: crypto.randomUUID(), requestedAtMs: nowMs, nextAtMs: nowMs + MINUTE_MS, attempts: 0, ...(keepRecommendation ? { keepRecommendation: true } : {}),
++});
++
+ /** Add each student's job to `writer`, a batch or a transaction that also changes their roster row. */
+ function queueAccessMoves(writer, db, studentIds, { stamp, nowMs = Date.now() }) {
+   studentIds.forEach((studentId) => {
+     const ref = db.collection(ACCESS_MOVES_COLLECTION).doc(studentId);
+-    writer.set(ref, stamp(ref, { studentId, moveId: crypto.randomUUID(), requestedAtMs: nowMs, nextAtMs: nowMs + MINUTE_MS, attempts: 0 }));
++    writer.set(ref, stamp(ref, accessMoveJob(studentId, { nowMs })));
+   });
+ }
+ 
+@@ -65,7 +75,7 @@ const sameTarget = (left, right) => left.exists === right.exists
+   && (left.classRecord?.teacherOfRecord ?? null) === (right.classRecord?.teacherOfRecord ?? null);
+ 
+ /**
+- * One pass over one student. `rewrite(db, studentId, classRecord, { movedAtMs })`
++ * One pass over one student. `rewrite(db, studentId, classRecord, { movedAtMs, keepRecommendation })`
+  * changes the records and returns how many, by collection. Never throws for a
+  * record it could not write: the job stays, and says when it is next due.
+  */
+@@ -79,7 +89,7 @@ async function runAccessMove(db, studentId, { rewrite, clock = Date.now }) {
+   let failure = null;
+   try {
+     target = await accessTarget(db, studentId, (ref) => ref.get());
+-    if (target.exists) counts = await rewrite(db, studentId, target.classRecord, { movedAtMs: job.requestedAtMs });
++    if (target.exists) counts = await rewrite(db, studentId, target.classRecord, { movedAtMs: job.requestedAtMs, keepRecommendation: job.keepRecommendation === true });
+   } catch (error) {
+     failure = error;
+   }
+@@ -144,4 +154,4 @@ async function commitRosterMove(db, studentRef, fields, { auth = null, storedRow
+   await batch.commit();
+ }
+ 
+-module.exports = { ACCESS_MOVES_COLLECTION, SECOND_PASS_MS, commitRosterMove, dueAccessMoves, queueAccessMoves, runAccessMove, runAccessMoves };
++module.exports = { ACCESS_MOVES_COLLECTION, SECOND_PASS_MS, accessMoveJob, commitRosterMove, dueAccessMoves, queueAccessMoves, runAccessMove, runAccessMoves };
+diff --git a/scripts/lib/recordReaders.mjs b/scripts/lib/recordReaders.mjs
+index 498d361d6778724d849d98cbec2765ce0ceab15d..872a783ea10bad8160c01edabb76bf6b6ce497f0 100644
+--- a/scripts/lib/recordReaders.mjs
++++ b/scripts/lib/recordReaders.mjs
+@@ -108,8 +108,10 @@ const rightLists = async (db, pageSize) => {
+  *   toRewrite,           of them, with any record whose list is not right
+  *   collections: { [name]: { scanned, right, toChange, toEmpty, noList, noRosterRow, unreadable } }
+  * }
++ * `found`, for the rewrite only: { students: Set, offRoster: [] } is filled with whose records and which
++ * records off the roster are not right. Never printed.
+  */
+-export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE } = {}) => {
++export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE, found = null } = {}) => {
+   const lists = await rightLists(db, pageSize);
+   const readByAnother = new Set();
+   const toRewrite = new Set();
+@@ -125,8 +127,10 @@ export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE } =
+         const state = stateOf({ studentId, stored, right });
+         counts.scanned += 1;
+         counts[state] += 1;
++        if (state === 'noRosterRow') found?.offRoster.push(entry.ref.path);
+         if (!right || state === 'right') return;
+         toRewrite.add(studentId);
++        found?.students.add(studentId);
+         if (Array.isArray(stored) && stored.some((email) => !right.includes(email))) readByAnother.add(studentId);
+       });
+     }
+@@ -144,6 +148,7 @@ export const reportLines = (report) => {
+     `Students on the roster: ${report.students}.`,
+     `Students with a record that names someone who does not teach them now: ${report.readByAnother}.`,
+     `Students with any record to rewrite: ${report.toRewrite}.`,
++    `Records of students no longer on the roster that still name a teacher: ${total('noRosterRow')}.`,
+     '',
+     `${'collection'.padEnd(28)}${columns.map((column) => column.padStart(13)).join('')}`,
+     ...Object.entries(report.collections).map(([name, counts]) => row(name, counts)),
+diff --git a/scripts/lib/recordReadersRewrite.mjs b/scripts/lib/recordReadersRewrite.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f026c35f379b32c721fc158cf3b388325443103f
+--- /dev/null
++++ b/scripts/lib/recordReadersRewrite.mjs
+@@ -0,0 +1,78 @@
++/*
++ * PUTTING STORED LISTS OF READERS RIGHT (scripts/rewrite-record-readers.mjs).
++ *
++ * A student on the roster: this only QUEUES the server's own move job
++ * (functions/lib/accessMoves.js), so the code that rewrites their records is
++ * the code that does it at every change of teacher. The job keeps the My Path
++ * recommendation the student has now.
++ *
++ * A student no longer on the roster has no job to run: their records' list is
++ * set to nobody here, one page at a time, each re-read first. Administrators
++ * read those records as before; the list never decided that.
++ *
++ * SAFE TO RUN TWICE: a student whose job is waiting is left to it, and what is
++ * already right is not found again.
++ */
++import { createHash } from 'node:crypto';
++import { createRequire } from 'node:module';
++
++import { districtStamper, storedDistrictOf } from '../../functions/shared/districtTenancy.mjs';
++import { countRecordReaders } from './recordReaders.mjs';
++
++const { ACCESS_MOVES_COLLECTION, accessMoveJob } = createRequire(import.meta.url)('../../functions/lib/accessMoves.js');
++
++const AT_ONCE = 20;
++const PER_TRANSACTION = 100;
++const LIST = 'authorizedTeacherEmails';
++
++/** The counts, what would be written, and the code that names exactly that, in this project. */
++export const planRewrite = async (db, { project, pageSize }) => {
++  const found = { students: new Set(), offRoster: [] };
++  const report = await countRecordReaders(db, { pageSize, found });
++  const students = [...found.students].sort();
++  const offRoster = [...found.offRoster].sort();
++  const code = createHash('sha256').update(JSON.stringify([project, students, offRoster])).digest('hex').slice(0, 16);
++  return { report, students, offRoster, code };
++};
++
++/** Jobs not finished yet, whoever queued them. */
++export const jobsWaiting = async (db) => (await db.collection(ACCESS_MOVES_COLLECTION).count().get()).data().count;
++
++const queueOne = (db, studentId) => db.runTransaction(async (transaction) => {
++  const ref = db.collection(ACCESS_MOVES_COLLECTION).doc(studentId);
++  const [job, row] = await transaction.getAll(ref, db.collection('grades').doc(studentId));
++  if (job.exists) return 'alreadyWaiting';
++  if (!row.exists) return 'leftSince';
++  // The job is the student's district's, as their roster row is.
++  const district = storedDistrictOf(row.data());
++  const record = accessMoveJob(studentId, { keepRecommendation: true });
++  transaction.create(ref, district === undefined ? districtStamper(null)(ref, record) : { ...record, district });
++  return 'queued';
++});
++
++const emptyLists = (db, paths) => db.runTransaction(async (transaction) => {
++  const entries = (await transaction.getAll(...paths.map((path) => db.doc(path)))).filter((entry) => entry.exists && entry.get(LIST)?.length);
++  if (!entries.length) return 0;
++  const studentOf = (entry) => (entry.ref.path.startsWith('grades/') ? entry.ref.path.split('/')[1] : String(entry.get('studentId') ?? '').trim() || entry.id);
++  const students = [...new Set(entries.map(studentOf))];
++  const rows = await transaction.getAll(...students.map((studentId) => db.collection('grades').doc(studentId)));
++  const back = new Set(students.filter((_, index) => rows[index].exists));
++  const left = entries.filter((entry) => !back.has(studentOf(entry)));
++  left.forEach((entry) => transaction.update(entry.ref, { [LIST]: [] }));
++  return left.length;
++});
++
++/** Writes exactly what `plan` found, less what has changed since. Returns numbers only. */
++export const applyRewrite = async (db, plan) => {
++  const written = { queued: 0, alreadyWaiting: 0, leftSince: 0, emptied: 0 };
++  for (let index = 0; index < plan.students.length; index += AT_ONCE) {
++    // eslint-disable-next-line no-await-in-loop
++    (await Promise.all(plan.students.slice(index, index + AT_ONCE).map((studentId) => queueOne(db, studentId))))
++      .forEach((outcome) => { written[outcome] += 1; });
++  }
++  for (let index = 0; index < plan.offRoster.length; index += PER_TRANSACTION) {
++    // eslint-disable-next-line no-await-in-loop
++    written.emptied += await emptyLists(db, plan.offRoster.slice(index, index + PER_TRANSACTION));
++  }
++  return written;
++};
+diff --git a/scripts/rewrite-record-readers.mjs b/scripts/rewrite-record-readers.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..88d54928b5f49e50abd52d4f337faab943d96640
+--- /dev/null
++++ b/scripts/rewrite-record-readers.mjs
+@@ -0,0 +1,126 @@
++#!/usr/bin/env node
++/*
++ * PUT RIGHT THE STUDENT RECORDS WHOSE LIST OF READERS IS NOT THE STUDENT'S
++ * CURRENT TEACHER. (scripts/lib/recordReadersRewrite.mjs)
++ *
++ * RUN ONLY AFTER the release that carries this rule is live, and only with the
++ * owner's yes to the numbers the dry run printed. Against a live project
++ * --execute is refused unless the deployed functions are exactly this checkout
++ * (scripts/lib/deploymentVouches.mjs): it queues jobs that only they can run.
++ *
++ *   node scripts/rewrite-record-readers.mjs --project <project-id>
++ *       # DRY RUN: the counts, what would be written, and a plan code.
++ *       # Numbers only. Writes nothing.
++ *
++ *   node scripts/rewrite-record-readers.mjs --project <project-id> --confirm-project <project-id> \
++ *        --execute --plan <code> --operator "<your full name>" --out <new-directory> --i-understand-this-rewrites-readers
++ *       # Counts again. If what would be written is not exactly what the plan
++ *       # code names, in the project it was made on, it stops: make a new plan.
++ *       # Otherwise it queues the server's own move job for each student, sets
++ *       # the list to nobody on records of students no longer on the roster,
++ *       # and prints the counts before and after. The receipt (numbers only)
++ *       # is <new-directory>/record-readers-receipt.json.
++ *
++ *   [--page-size <n>]   records read at a time (default 500, at most 1000)
++ *
++ * THE SERVER THEN DOES THE REWRITING, in its own scheduled job, so the counts
++ * printed at the end still show the queued students' records as they were.
++ * When no job is waiting, scripts/report-record-readers.mjs shows the result.
++ * There is no undo: an earlier list is not kept. Run twice, it writes nothing
++ * new.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
++import { DEFAULT_PAGE_SIZE, countRecordReaders, reportLines } from './lib/recordReaders.mjs';
++import { applyRewrite, jobsWaiting, planRewrite } from './lib/recordReadersRewrite.mjs';
++
++const UNDERSTOOD = '--i-understand-this-rewrites-readers';
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--execute', UNDERSTOOD],
++  values: ['--project', '--confirm-project', '--plan', '--operator', '--out', '--page-size'],
++});
++const execute = args.flags.has('--execute');
++const project = args.values['--project'] ?? '';
++const outDir = args.values['--out'] ?? '';
++const problems = [...args.problems];
++keepOutputPrivate();
++if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++const pageSize = Number(args.values['--page-size'] ?? DEFAULT_PAGE_SIZE);
++if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 1000) problems.push('--page-size must be a whole number from 1 to 1000.');
++if (execute) {
++  if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
++  if (!args.values['--plan']) problems.push('--execute needs --plan <code>, from the dry run whose numbers were approved.');
++  if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
++  if (!outDir) problems.push('--execute needs --out <new-directory> for the receipt.');
++  else if (fs.existsSync(outDir)) problems.push(`--out ${outDir} already exists: give a new directory, so no receipt is overwritten.`);
++  if (!args.flags.has(UNDERSTOOD)) problems.push(`--execute needs ${UNDERSTOOD}, typed out.`);
++} else {
++  const meaningless = ['--confirm-project', '--plan', '--operator', '--out'].filter((flag) => Object.hasOwn(args.values, flag));
++  if (args.flags.has(UNDERSTOOD)) meaningless.push(UNDERSTOOD);
++  if (meaningless.length) problems.push(`Without --execute, leave out ${meaningless.join(', ')}.`);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/rewrite-record-readers.mjs for the two forms of this command.');
++  process.exit(2);
++}
++const refuse = (problem) => {
++  console.error('REFUSED. Nothing was written.');
++  console.error(`  - ${problem}`);
++  process.exit(1);
++};
++if (execute && decideBackend({ project, services: ['firestore'] }).backend === 'live') {
++  const vouched = await deploymentVouches({ project, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
++  if (!vouched.vouches) refuse(vouched.problem);
++}
++
++const receiptFile = outDir ? path.join(outDir, 'record-readers-receipt.json') : '';
++const writeReceipt = (receipt, flag) => fs.writeFileSync(receiptFile, `${JSON.stringify(receipt, null, 2)}\n`, { flag, mode: 0o600 });
++let receipt = null;
++try {
++  const { db } = openDatabase(project);
++  const plan = await planRewrite(db, { project, pageSize });
++  console.log(`Project "${project}", as stored now:\n`);
++  reportLines(plan.report).forEach((line) => console.log(line));
++  if (!execute) {
++    console.log(`\nDRY RUN. Would queue the move job for ${plan.students.length} students and set ${plan.offRoster.length} records of students no longer on the roster to nobody.`);
++    console.log(`Jobs already waiting: ${await jobsWaiting(db)}. Plan code: ${plan.code}. Nothing was written.`);
++    process.exit(0);
++  }
++  if (args.values['--plan'] !== plan.code) refuse('What would be written now is not what that plan code names: another project, or records or the roster have changed since. Make a new plan.');
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  receipt = {
++    kind: 'mathmaster-record-readers-receipt', status: 'pending', project, plan: plan.code, operator: args.values['--operator'],
++    machineUser: machineUser(), tool: toolVersion('rewrite-record-readers'), startedAt: new Date().toISOString(), finishedAt: null, before: plan.report, written: null, after: null,
++  };
++  writeReceipt(receipt, 'wx');
++  const written = await applyRewrite(db, plan);
++  receipt = { ...receipt, written };
++  const after = await countRecordReaders(db, { pageSize });
++  const waiting = await jobsWaiting(db);
++  receipt = { ...receipt, status: 'done', finishedAt: new Date().toISOString(), after, jobsWaiting: waiting };
++  writeReceipt(receipt, 'w');
++  console.log(`\nQueued ${written.queued} students' jobs (${written.alreadyWaiting} were already waiting, ${written.leftSince} left the roster since). Set ${written.emptied} records to nobody.\n\nAfter:\n`);
++  reportLines(after).forEach((line) => console.log(line));
++  console.log(`\nJobs waiting: ${waiting}. The server does the queued ones in its scheduled job; when none is waiting, run scripts/report-record-readers.mjs.`);
++  console.log(`Receipt: ${receiptFile}`);
++  process.exit(0);
++} catch (error) {
++  if (receipt) {
++    try {
++      writeReceipt({ ...receipt, status: 'failed', finishedAt: new Date().toISOString(), failure: error.message }, 'w');
++    } catch {
++      console.error(`The receipt ${receiptFile} could not be completed: it still says "pending".`);
++    }
++    console.error(`Stopped: ${error.message}\nSome jobs may already be queued. Make a new plan to see what is left; running again is safe.`);
++  } else {
++    console.error(`Stopped: ${error.message}\nNothing was written.`);
++  }
++  process.exit(1);
++}
+diff --git a/tests/integration/accessMoves.test.mjs b/tests/integration/accessMoves.test.mjs
+index 82158a2bdb940e76cb1669dbda0d5e45be44e144..f0a4e65910cafbeaec2da1d2a95b715ee75e71e8 100644
+--- a/tests/integration/accessMoves.test.mjs
++++ b/tests/integration/accessMoves.test.mjs
+@@ -9,6 +9,10 @@ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
+ 
+ const require = createRequire(import.meta.url);
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
+@@ -18,6 +22,7 @@ const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.
+ const moves = require('../../functions/lib/accessMoves.js');
+ const { STUDENT_DIRECT_COLLECTIONS } = require('../../functions/lib/admin.js');
+ const { RECORDS_WITH_READERS, countRecordReaders, sizesOf } = await import('../../scripts/lib/recordReaders.mjs');
++const { applyRewrite, planRewrite } = await import('../../scripts/lib/recordReadersRewrite.mjs');
+ 
+ const db = admin.firestore();
+ const RUN = `am${randomUUID().slice(0, 8)}`;
+@@ -261,3 +266,109 @@ test('the operator\'s count (scripts/report-record-readers.mjs) finds a student
+     await apart.delete();
+   }
+ });
++
++/** Every document of a database, by its path. */
++const everything = async (database) => {
++  const found = {};
++  const walk = async (collection) => {
++    for (const ref of await collection.listDocuments()) {
++      const entry = await ref.get();
++      if (entry.exists) found[ref.path] = entry.data();
++      for (const child of await ref.listCollections()) await walk(child);
++    }
++  };
++  for (const collection of await database.listCollections()) await walk(collection);
++  return found;
++};
++
++test('the rewrite of stored lists, as an operator types it: a plan, a named yes, the server\'s own job for each student, and nobody for those off the roster', async () => {
++  const project = `demo-${RUN}`;
++  const apart = admin.initializeApp({ projectId: project }, project);
++  const store = apart.firestore();
++  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'record-readers-'));
++  const run = (...args) => spawnSync(process.execPath, ['scripts/rewrite-record-readers.mjs', '--project', project, ...args], {
++    cwd: path.resolve(import.meta.dirname, '../..'), encoding: 'utf8', env: { PATH: process.env.PATH, HOME: process.env.HOME, FIRESTORE_EMULATOR_HOST: process.env.FIRESTORE_EMULATOR_HOST },
++  });
++  const execute = (plan, out, ...more) => run('--confirm-project', project, '--execute', '--plan', plan, '--operator', 'A Made-up Operator', '--out', path.join(work, out), '--i-understand-this-rewrites-readers', ...more);
++  const planOf = (result) => { assert.equal(result.status, 0, result.stderr); return result.stdout.match(/Plan code: ([0-9a-f]{16})\./)[1]; };
++  const seed = async (studentId, row) => {
++    const records = { ...recordsOf(studentId), ...(row ? { [`grades/${studentId}`]: row } : {}) };
++    for (const [where, data] of Object.entries(records)) await store.doc(where).set(data);
++  };
++  try {
++    await store.doc(`classes/${CLASS_A}`).set(classFields(CLASS_A, A));
++    await store.doc(`classes/${CLASS_B}`).set(classFields(CLASS_B, B));
++    await seed('left-behind', { classId: CLASS_B, assignedTeacherEmail: B });
++    await seed('waiting', { classId: CLASS_B, assignedTeacherEmail: B });
++    await seed('settled', { classId: CLASS_A, assignedTeacherEmail: A });
++    await seed('gone', null);
++    // A teacher change made since the release has its own job, which this must not replace.
++    const ownJob = { studentId: 'waiting', moveId: 'their-own', requestedAtMs: 1, nextAtMs: 2, attempts: 0 };
++    await store.doc('accessMoves/waiting').set(ownJob);
++    await store.doc('studentPathInterventions/left-behind').set({ studentId: 'left-behind', createdAt: 5 });
++    const before = await everything(store);
++
++    const dry = run();
++    const plan = planOf(dry);
++    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 21\./);
++    assert.match(dry.stdout, /Would queue the move job for 2 students and set 21 records/);
++    assert.doesNotMatch(dry.stdout, /left-behind|settled|gone|@|class-/, 'numbers only');
++
++    // Not without the whole yes, not with another plan, not once something has changed.
++    assert.equal(run('--execute', '--plan', plan).status, 2);
++    const other = execute('0123456789abcdef', 'other');
++    assert.equal(other.status, 1);
++    assert.match(other.stderr, /is not what that plan code names/);
++    assert.deepEqual(await everything(store), before);
++    await store.doc('grades/settled').update({ classId: CLASS_B });
++    assert.equal(execute(plan, 'changed').status, 1, 'a student moved since the plan');
++    await store.doc('grades/settled').update({ classId: CLASS_A });
++    assert.deepEqual(await everything(store), before, 'nothing was written by any of them');
++    assert.deepEqual(fs.readdirSync(work), []);
++
++    const done = execute(plan, 'done');
++    assert.equal(done.status, 0, done.stderr);
++    const after = await everything(store);
++    const { 'accessMoves/left-behind': job, ...rest } = after;
++    const gone = new Set(Object.keys(recordsOf('gone')));
++    assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, authorizedTeacherEmails: [] } : data])), 'one job, and the lists of the student off the roster; nothing else');
++    assert.equal(job.keepRecommendation, true);
++    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 21 records to nobody\./);
++    const receiptText = fs.readFileSync(path.join(work, 'done', 'record-readers-receipt.json'), 'utf8');
++    const receipt = JSON.parse(receiptText);
++    assert.equal(receipt.status, 'done');
++    assert.equal(receipt.before.collections.latePassUses.noRosterRow, 1);
++    assert.equal(receipt.after.collections.latePassUses.noRosterRow, 0);
++    assert.equal(receipt.jobsWaiting, 2);
++    assert.doesNotMatch(receiptText, /left-behind|settled|gone|@|class-/);
++
++    // Twice: the same jobs, and nothing new.
++    const again = execute(planOf(run()), 'again');
++    assert.match(again.stdout, /Queued 0 students' jobs \(2 were already waiting/);
++    assert.deepEqual(await everything(store), after);
++
++    // A plan is one project's, and what changed after it was made is left alone.
++    assert.notEqual((await planRewrite(store, { project: 'demo-another' })).code, (await planRewrite(store, { project })).code);
++    const late = await applyRewrite(store, { students: ['gone'], offRoster: [`grades/settled/evidenceEvents/r1`, 'latePassUses/settled-r1', 'studentCcmrPlans/settled', 'latePassUses/deleted-since'] });
++    assert.deepEqual(late, { queued: 0, alreadyWaiting: 0, leftSince: 1, emptied: 0 }, 'a student back on the roster keeps their teacher');
++    assert.deepEqual(await everything(store), after);
++
++    // THE JOB IT QUEUED, run by the server: every record is the current teacher's, and the recommendation stays.
++    const studentId = await seedStudent('repaired');
++    await db.collection('grades').doc(studentId).set({ classId: CLASS_B, assignedTeacherEmail: B }, { merge: true });
++    const recommendation = db.doc(`studentPathInterventions/${studentId}`);
++    await recommendation.set({ studentId, classId: CLASS_B, createdAt: Date.now() - 1000 });
++    await jobRef(studentId).set({ ...job, studentId });
++    await age(studentId, 0);
++    await sweep();
++    await assertAllNamed(studentId, [B], CLASS_B);
++    assert.equal((await recommendation.get()).exists, true, 'nobody moved: it stays');
++    // A real move while that job waits is a real move.
++    await fns.setStudentClass.run(root({ studentId, classId: CLASS_A }));
++    assert.equal((await jobRef(studentId).get()).data().keepRecommendation, undefined);
++    assert.equal((await recommendation.get()).exists, false);
++  } finally {
++    await apart.delete();
++    fs.rmSync(work, { recursive: true, force: true });
++  }
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index 4d1e8cc1bb113d517afb505eaf06c40834b01fd2..4032377f477561112f8c798264ecf4da603190f8 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -23,6 +23,7 @@ const WRITES = {
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
++  'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
+ };
+ 
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 7fd5597ee5c16db3622a4fa2606bfc4cd9ea3c7a..5697928dde816e9536367e47ad72212020b6b46d 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -73,6 +73,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-step-key-credit-changes.mjs': 'refuses',
+   'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
+   'scripts/report-unverified-teacher-sign-ins.mjs': 'refuses',
++  'scripts/rewrite-record-readers.mjs': 'refuses',
+   'scripts/scrub-live-challenge-public-ranks.mjs': 'refuses',
+   'scripts/seal-teacher-tokens.mjs': 'refuses',
+   'scripts/set-district-rules-flag.mjs': 'refuses',
+diff --git a/tests/platform/operatorToolPrivacy.test.mjs b/tests/platform/operatorToolPrivacy.test.mjs
+index 42f3535f07edfc2fa86e50c695df65ab1d4e1d1b..1b185627d361796a940df06b35c5bf6f15cd1ad7 100644
+--- a/tests/platform/operatorToolPrivacy.test.mjs
++++ b/tests/platform/operatorToolPrivacy.test.mjs
+@@ -34,6 +34,7 @@ const WRITERS = {
+   'purge-district-accounts.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--bucket', 'demo-x.appspot.com', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'O'],
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O'],
+   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
++  'rewrite-record-readers.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-rewrites-readers'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
+   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
+ };
