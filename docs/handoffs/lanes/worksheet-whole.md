@@ -8,7 +8,8 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **Browser:** the 16 CI jobs that open the lesson pre-flight, on the tree after 3, `99ca72544c30` on `498674247c56`, the new teacher view's among them: 16 pass.
 - **Emulators:** all 39 node-side commands on the tree after 3 exit 0, none skipped.
 - **Platform suite on the tree after 2B,** `96f558b2f433` on `498674247c56`: 22,562 tests, 0 fail, 2 skipped; `tests/tools` 2,031 pass; plain checks and ledger exit 0. **1, 2 and 2B have had every check they are owed here.**
-- **Still running:** the suite after 3 on `498674247c56`, and on the whole order after 4C on `60a4f37aa616`.
+- **And on the tree after 3,** `99ca72544c30`: 22,567 tests, 0 fail, 2 skipped; the rest the same. **3 waits only for the owner's answer on the two sheets.**
+- **Still running:** the suite and the emulator commands on the whole order after 4C, `1a0b6e6661d2` on `60a4f37aa616`.
 
 ## 2026-12-24 (UTC): `main` is `60a4f37aa616`; runs stay on `498674247c56`
 
