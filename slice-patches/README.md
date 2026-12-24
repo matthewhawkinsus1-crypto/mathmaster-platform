@@ -16,7 +16,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | after #936 | `LC-PACE-RACE-BANNER.patch` | none: a fix students see | main `c9734b4b6` with #936 | `1d31f58841b9` | `2e55898a5472` | `41f5ae800a2d…` | recut for the integrator; audit eleven: TAKE; full suite clean |
 | after the banner | `LC-PACE-RACE-CLOCK-NAME.patch` | none: a fix a screen reader hears | the banner patch | `9cfd51d0e1fb` | `f0426c2524c9` | `5423084d34e6…` | full suite clean; audit eleven: TAKE |
 | alone, or in order | `LC-DEMO-01-UNTOUCHED-PAYS-NOTHING.patch` | none: a fix | main `0d0883f23` | `a0797030601f` | `89fc1da8e8f5` | `b8d556ac158c…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE; **the owner said yes (Q347)**; full suite clean on main `5083a3cd6` |
-| in order | `LC-DEMO-02-QUESTION-MATERIAL.patch` | none: a fix | main `0d0883f23` | `2240bf849026` | `01118578784a` | `ff1a9e8970cf…` | `LC-DEMO.md`; third cut, after a font-size test failed; for audit eleven; with the owner (Q386) |
+| in order | `LC-DEMO-02-QUESTION-MATERIAL.patch` | none: a fix | main `0d0883f23` | `2240bf849026` | `01118578784a` | `ff1a9e8970cf…` | `LC-DEMO.md`; third cut, after a font-size test failed; audit eleven: TAKE; land it by landing 4 |
 | alone, or in order | `LC-DEMO-03-NEW-LEADER.patch` | none: a fix | main `0d0883f23` | `2018f6838fc8` | `9178aa6c63f0` | `5ae6a026be2a…` | `LC-DEMO.md`; full suite clean, one test added since; audit eleven: TAKE |
 | alone, or in order | `LC-DEMO-04-PROJECTOR-DIALOG.patch` | none: a fix | main `0d0883f23` | `657fb98b48be` | `8144904c554a` | `3e85090f5252…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE |
 | alone, or in order | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | none: a fix | main `0d0883f23` | `edb5d481e4c3` | `364b3f138566` | `4f570254b5ab…` | `LC-DEMO.md`; full suite clean; audit eleven: TAKE |
@@ -30,7 +30,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | **landing 1** | `LC-LANDING-1-PACE-RACE.patch` | none: two fixes | main `c31cb695c453` | `e1221451f7fd` | `a482d4964fd6` | `ea3980440015…` | `LC-LANDING.md`; open as #956; audit eleven: TAKE |
 | **landing 2** | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 1 | `68fff93590ff` | `fa9712d07063` | `9d0bbd091a28…` | `LC-LANDING.md`; table refreshed after #941; full suite clean; audit eleven: TAKE; one more table refresh due after #959 and PR-8 |
 | **landing 3** | `LC-LANDING-3-TABLE-UPKEEP.patch` | none: a build tool | landing 2 | `5a4254fa40c6` | `b337f9f0cd08` | `7630ed2a8db4…` | `LC-LANDING.md`; full suite clean; audit eleven: TAKE |
-| **landing 4**, after #967 | `LC-LANDING-4-DEMO-2-TO-9.patch` | none: eight fixes | #967 `bbf6e5a73bca` | `e65247f18ab9` | `76a173d393dd` | `633208420369…` | `LC-DEMO.md`; the owner said yes (Q386) once clean and read; full suite running; with audit eleven |
+| **landing 4**, after #967 | `LC-LANDING-4-DEMO-2-TO-9.patch` | none: eight fixes | #967 `bbf6e5a73bca` | `e65247f18ab9` | `76a173d393dd` | `633208420369…` | `LC-DEMO.md`; the owner said yes (Q386); full suite clean; audit eleven: TAKE; ready |
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
 
 Full hashes are in the notes.
