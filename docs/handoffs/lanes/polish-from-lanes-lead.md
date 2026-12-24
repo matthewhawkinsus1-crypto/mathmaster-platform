@@ -84,6 +84,15 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Thirty-ninth gather, 06:34 UTC on 2026-12-24: 2 rows since the thirty-eighth gather
+
+### by message, on no lane page (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher, the list of late answers (classic Home; Grading, To review in the new view), on main since #958 | A double press on "Do not count" makes the final decision: Enter twice or held, in both views; a double click on classic Home at 1366, where "Yes, do not count" appears under the pointer. The page offers no way back. Seen by the accessibility lane. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx | the made-up school, sealed rig; the decision itself was a stand-in |
+| Teacher, publishing a DOL or Quiz with a question MathMaster cannot mark, on main since #945 | The sentence tells the teacher to "move this question to Classwork or Practice"; no control in the question editor or the Repair Center does that. Seen by the assignments lane, by script. | yes | teacher | not known | a made-up Quiz |
+
 ## Thirty-eighth gather, 06:10 UTC on 2026-12-24: no new rows since the thirty-seventh gather
 
 Every lane page was read again; none has a new polish row.
