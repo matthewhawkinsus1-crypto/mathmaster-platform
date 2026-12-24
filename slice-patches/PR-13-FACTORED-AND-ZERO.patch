@@ -50,7 +50,7 @@ index d7c788065..b5c735200 100644
  {"key":"ebca586d61cd5a6f","at":"+7629","box":"d","what":"mm_A2_3E_v2_region-description-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ebe18d7b0c03e87a","at":"+2623","box":"d","what":"mm_A2_2C_v2_left-quadratic-branch: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
-index 34d19f8c5..f1d4ed34d 100644
+index 34d19f8c5..6b6eac542 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
 @@ -49,6 +49,8 @@
@@ -58,44 +58,41 @@ index 34d19f8c5..f1d4ed34d 100644
  {"key":"27e6cfe114c126b5#2","at":"+14223","box":"d","what":"mm_gen_6_6_12D_relative-frequency: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"2958ee2eae28b44c","at":"+14514","box":"d","what":"mm_gen_6_6_13A_dotplot-mode: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
 +{"key":"356e7c0af3eb6a12","at":"+9085","box":"b","what":"PATH-VERSIONS-OFF: four question families: two keys corrected, three generators that no longer draw 0; familyVersion raised"},
-+{"key":"356e7c0af3eb6a12#2","at":"+9292","box":"b","what":"PATH-VERSIONS-OFF: four question families: two keys corrected, three generators that no longer draw 0; familyVersion raised"},
++{"key":"356e7c0af3eb6a12#2","at":"+9293","box":"b","what":"PATH-VERSIONS-OFF: four question families: two keys corrected, three generators that no longer draw 0; familyVersion raised"},
  {"key":"3a0a89a31f9d0260","at":"+864","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"3a0a89a31f9d0260#2","at":"+1296","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"3a0a89a31f9d0260#3","at":"+5594","box":"d","what":"a fix from the content review. No grader changes."},
-@@ -67,6 +69,7 @@
- {"key":"5e6275a0e7c5d74d","at":"+9307","box":"d","what":"mm_gen_6_6_7D_factor-gcf: the key no longer prints 1x, and the product is right in either order."},
- {"key":"6232f6c3f93a5738","at":"+4433,5","box":"d","what":"mm_gen_6_6_4C_ratio-from-total: a ratio written a:b or a to b is right too."},
- {"key":"68203aa38114cc70","at":"+6614","box":"d","what":"mm_gen_6_6_5B_discount: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-+{"key":"708c2895c8fb50fd","at":"+9107","box":"b","what":"PATH-VERSIONS-OFF: four question families: two keys corrected, three generators that no longer draw 0; familyVersion raised"},
- {"key":"70b53607e654de73","at":"+9305","box":"d","what":"mm_gen_6_6_7D_factor-gcf: the key no longer prints 1x, and the product is right in either order."},
- {"key":"7cd02f199732d501","at":"+4144,5","box":"d","what":"mm_gen_6_6_4C_part-to-part-ratio: a ratio written a:b or a to b is right too."},
- {"key":"82a04f05bf2fec31","at":"+3232,5","box":"d","what":"mm_gen_6_6_3E_decimal-product: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -87,6 +90,7 @@
+@@ -82,6 +84,7 @@
+ {"key":"b1ddc15768e40ca9#2","at":"+3037,4","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"b1ddc15768e40ca9#3","at":"+3045,4","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"bba5d1bab1490e48","at":"+16069","box":"d","what":"mm_gen_6_6_9A_which-operation-undoes-it: a fix from the content review: tags match the standard asked. No grader changes."},
++{"key":"bd6696098b7d524b","at":"+9315,3","box":"b","what":"PATH-VERSIONS-OFF: four question families: two keys corrected, three generators that no longer draw 0; familyVersion raised"},
+ {"key":"bdaabfa53032409b","at":"+8676,4","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"be1e617e4d129032","at":"+9523","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
  {"key":"c20721d7dab4fa60","at":"+1321","box":"d","what":"mm_gen_6_6_2D_middle-value: a fix from the content review: explanations that match the question. No grader changes."},
- {"key":"c3d4edc69a652f16","at":"+8631","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
- {"key":"c4e523e884b34ca8","at":"+15768","box":"d","what":"mm_gen_6_6_5B_find-the-whole: a fix from the content review: explanations that match the question. No grader changes."},
-+{"key":"c7c46f43a18b3388","at":"+9314","box":"b","what":"PATH-VERSIONS-OFF: four question families: two keys corrected, three generators that no longer draw 0; familyVersion raised"},
- {"key":"c83762488f3c7af7","at":"+5356","box":"d","what":"mm_gen_6_6_4F_seventy-five-percent: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
- {"key":"c8d07853f635fe98","at":"+2341","box":"d","what":"mm_gen_6_6_3B_compare-multipliers: the prompt names one question, and its options answer that question."},
- {"key":"c91ca650ba6a9a07","at":"+8627","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+@@ -94,6 +97,7 @@
+ {"key":"d3a83caf2255b6ee","at":"+9496","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
+ {"key":"d7761999f1939999","at":"+1252","box":"d","what":"mm_gen_6_6_2D_order-decimals: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"d778d74b434c5b0f","at":"+6655,2","box":"d","what":"mm_gen_6_6_5B_discount: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
++{"key":"da2ef6dcc9596197","at":"+9107,3","box":"b","what":"PATH-VERSIONS-OFF: four question families: two keys corrected, three generators that no longer draw 0; familyVersion raised"},
+ {"key":"dd06597a41edb019","at":"+5288","box":"d","what":"mm_gen_6_6_4F_fifty-percent: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"de960b3ad1c236a4","at":"+8651","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e2730ccf1ac99765","at":"+15021","box":"d","what":"mm_gen_6_6_13B_deterministic-vs-data: two activities could give data with no variability; the prompt now asks which would."},
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-index afc00e2f4..f5a81a67f 100644
+index afc00e2f4..b6504af18 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-@@ -1,4 +1,5 @@
+@@ -1,8 +1,10 @@
  [
-+{"key":"09b4622e0e68f860","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"0c1540562013d782","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"4b5f30dabb743e37","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-@@ -8,6 +9,7 @@
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"7cbee9b8de848694","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"80b551822f08e9a0","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"82409b0ac407da5d","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"a61fc6e0a91b9f7b","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"abc09f042c15aec9","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-+{"key":"b00cf3dc61b7a403","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"be0516f99f594548","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
 diff --git a/drafts/algebra1.json b/drafts/algebra1.json
 index dc1c3cacc..2a9c12338 100644
 --- a/drafts/algebra1.json
@@ -221,7 +218,7 @@ index 72c7940fd..47677bb2a 100644
          }
        ]
 diff --git a/drafts/grade6.json b/drafts/grade6.json
-index 8b33b9222..3a2fa257c 100644
+index 8b33b9222..3612763e2 100644
 --- a/drafts/grade6.json
 +++ b/drafts/grade6.json
 @@ -9078,7 +9078,7 @@
@@ -233,17 +230,20 @@ index 8b33b9222..3a2fa257c 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 3,
-@@ -9100,8 +9100,7 @@
+@@ -9100,9 +9100,9 @@
            "expected": "{{a}}(x+{{b}})",
            "accepted": [
              "(x+{{b}}){{a}}",
 -            "(x+{{b}})*{{a}}",
 -            "{{a}}({{b}}+x)"
+-          ]
 +            "(x+{{b}})*{{a}}"
-           ]
++          ],
++          "equivalence": "factoredForm"
          }
        ],
-@@ -9286,7 +9285,7 @@
+       "solutionReview": {
+@@ -9286,7 +9286,7 @@
        ],
        "courseId": "grade6",
        "familyId": "mathmaster:6.7D:gen-factor-gcf",
@@ -252,18 +252,21 @@ index 8b33b9222..3a2fa257c 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 2,
-@@ -9308,8 +9307,7 @@
+@@ -9308,9 +9308,9 @@
            "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
            "accepted": [
              "({{xcoef|coef}}x+{{b}}){{a}}",
 -            "({{xcoef|coef}}x+{{b}})*{{a}}",
 -            "{{a}}({{b}}+{{xcoef|coef}}x)"
+-          ]
 +            "({{xcoef|coef}}x+{{b}})*{{a}}"
-           ]
++          ],
++          "equivalence": "factoredForm"
          }
        ],
+       "solutionReview": {
 diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
-index ac887d5c4..95a18ede3 100644
+index ac887d5c4..a05c58657 100644
 --- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
 +++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
 @@ -2,8 +2,8 @@
@@ -272,8 +275,8 @@ index ac887d5c4..95a18ede3 100644
    "releaseLine": "course",
 -  "releaseId": "course-path-v2-5309f0f9be56da24",
 -  "contentHash": "5309f0f9be56da2401e674ee82f413ae7f5490d61bdd18e403c9a3dd451a7215",
-+  "releaseId": "course-path-v2-be9b8564fc20aa69",
-+  "contentHash": "be9b8564fc20aa6972cff51efa429820de37daa39aa92a89f7ecf8fe877d4127",
++  "releaseId": "course-path-v2-b68b2fd4070b5cea",
++  "contentHash": "b68b2fd4070b5cea25c3954457d16fbe3b11746a1a49e94e21e4fd9dc77e4ada",
    "questionCount": 1161,
    "courses": [
      "grade6",
@@ -283,8 +286,8 @@ index ac887d5c4..95a18ede3 100644
        "file": "grade6_pathQuestionBank_seed.json",
 -      "sha256": "39bbf14dbc4b0a1b88e886beb854eae85a3402f9111dbdb54c96ddd54879cf5c",
 -      "bytes": 471456
-+      "sha256": "a1c176b9842b580deb7a3220721c436c71da23b853a47ef45421313dfc4eb941",
-+      "bytes": 471382
++      "sha256": "6c47873217834c7d14b492b0fd9835a822b4ec937f947534f7fa575c1d1b24f5",
++      "bytes": 471464
      },
      {
        "courseId": "grade7",
@@ -330,7 +333,7 @@ index ac887d5c4..95a18ede3 100644
        "familyId": "mathmaster:6.7C:gen-reverse-factor",
        "courseId": "grade6",
 -      "contentHash": "5142773350d5d55404084221d9092dd5f009e1d36f62d4d47221a0513c9c1089",
-+      "contentHash": "c8ececc1de816d770a9ef1604569c7827d589de1d6f3168ba9bdc44b4d23ee63",
++      "contentHash": "f7be1185e62b9a6b8831a14bc84e45281f3981e89018cf165a78eeae45bdfafc",
        "samples": 12
      },
      {
@@ -339,7 +342,7 @@ index ac887d5c4..95a18ede3 100644
        "familyId": "mathmaster:6.7D:gen-factor-gcf",
        "courseId": "grade6",
 -      "contentHash": "fa8e2e25d8bd618362c48bf769911b6fbd133a32778d6986a49e776b0b30c695",
-+      "contentHash": "187997f81ec035bc238c677ae7a58ce4a215ee821698ace67f4e2dd3205a9e56",
++      "contentHash": "2ca6473ed754493df23fd37099f03930dd18169bb637adf2204721139057f7b5",
        "samples": 12
      },
      {
@@ -348,13 +351,13 @@ index ac887d5c4..95a18ede3 100644
    ],
    "build": {
 -    "builtAt": "2026-12-24T02:52:31.689Z",
-+    "builtAt": "2026-12-24T03:07:17.987Z",
++    "builtAt": "2026-12-24T03:17:35.028Z",
      "builtBy": "scripts/build-course-path-release-v2.mjs",
 -    "gitCommit": "0f4bcdbf204ac034defc55423f8dc9a6f8180a1a",
-+    "gitCommit": "e33513dfe56fad286520a8e59f66c185558dbb2b",
++    "gitCommit": "65804bfdfd3479b6d61073e78e3b416f4e3aca19",
      "nodeVersion": "v22.24.0",
 -    "certificationMs": 1539
-+    "certificationMs": 2311
++    "certificationMs": 3557
    }
  }
 diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
@@ -420,7 +423,7 @@ index a4c987847..19e5a827d 100644
          }
        ]
 diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
-index 57ee18406..bf35e9001 100644
+index 57ee18406..f92e01940 100644
 --- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
 @@ -9082,7 +9082,7 @@
@@ -432,17 +435,20 @@ index 57ee18406..bf35e9001 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 3,
-@@ -9104,8 +9104,7 @@
+@@ -9104,9 +9104,9 @@
            "expected": "{{a}}(x+{{b}})",
            "accepted": [
              "(x+{{b}}){{a}}",
 -            "(x+{{b}})*{{a}}",
 -            "{{a}}({{b}}+x)"
+-          ]
 +            "(x+{{b}})*{{a}}"
-           ]
++          ],
++          "equivalence": "factoredForm"
          }
        ],
-@@ -9290,7 +9289,7 @@
+       "solutionReview": {
+@@ -9290,7 +9290,7 @@
        ],
        "courseId": "grade6",
        "familyId": "mathmaster:6.7D:gen-factor-gcf",
@@ -451,16 +457,19 @@ index 57ee18406..bf35e9001 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 2,
-@@ -9312,8 +9311,7 @@
+@@ -9312,9 +9312,9 @@
            "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
            "accepted": [
              "({{xcoef|coef}}x+{{b}}){{a}}",
 -            "({{xcoef|coef}}x+{{b}})*{{a}}",
 -            "{{a}}({{b}}+{{xcoef|coef}}x)"
+-          ]
 +            "({{xcoef|coef}}x+{{b}})*{{a}}"
-           ]
++          ],
++          "equivalence": "factoredForm"
          }
        ],
+       "solutionReview": {
 diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 index bf15bbfc0..f3ad6e05a 100644
 --- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
@@ -524,7 +533,7 @@ index a4c987847..19e5a827d 100644
          }
        ]
 diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
-index 57ee18406..bf35e9001 100644
+index 57ee18406..f92e01940 100644
 --- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
 @@ -9082,7 +9082,7 @@
@@ -536,17 +545,20 @@ index 57ee18406..bf35e9001 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 3,
-@@ -9104,8 +9104,7 @@
+@@ -9104,9 +9104,9 @@
            "expected": "{{a}}(x+{{b}})",
            "accepted": [
              "(x+{{b}}){{a}}",
 -            "(x+{{b}})*{{a}}",
 -            "{{a}}({{b}}+x)"
+-          ]
 +            "(x+{{b}})*{{a}}"
-           ]
++          ],
++          "equivalence": "factoredForm"
          }
        ],
-@@ -9290,7 +9289,7 @@
+       "solutionReview": {
+@@ -9290,7 +9290,7 @@
        ],
        "courseId": "grade6",
        "familyId": "mathmaster:6.7D:gen-factor-gcf",
@@ -555,18 +567,21 @@ index 57ee18406..bf35e9001 100644
        "questionType": "response",
        "activityRole": "practice",
        "difficultyBand": 2,
-@@ -9312,8 +9311,7 @@
+@@ -9312,9 +9312,9 @@
            "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
            "accepted": [
              "({{xcoef|coef}}x+{{b}}){{a}}",
 -            "({{xcoef|coef}}x+{{b}})*{{a}}",
 -            "{{a}}({{b}}+{{xcoef|coef}}x)"
+-          ]
 +            "({{xcoef|coef}}x+{{b}})*{{a}}"
-           ]
++          ],
++          "equivalence": "factoredForm"
          }
        ],
+       "solutionReview": {
 diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
-index cd0c844ff..ded766136 100644
+index cd0c844ff..a42c28f8d 100644
 --- a/src/platform/path/pathReleaseManifest.generated.js
 +++ b/src/platform/path/pathReleaseManifest.generated.js
 @@ -10,14 +10,14 @@
@@ -575,43 +590,44 @@ index cd0c844ff..ded766136 100644
  export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
 -  releaseId: "course-path-v2-5309f0f9be56da24",
 -  contentHash: "5309f0f9be56da2401e674ee82f413ae7f5490d61bdd18e403c9a3dd451a7215",
-+  releaseId: "course-path-v2-be9b8564fc20aa69",
-+  contentHash: "be9b8564fc20aa6972cff51efa429820de37daa39aa92a89f7ecf8fe877d4127",
++  releaseId: "course-path-v2-b68b2fd4070b5cea",
++  contentHash: "b68b2fd4070b5cea25c3954457d16fbe3b11746a1a49e94e21e4fd9dc77e4ada",
    schemaVersion: 1,
    compilerSchemaVersion: 2,
    questionCount: 1161,
    courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
    courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
 -  builtAt: "2026-12-24T02:52:31.689Z",
-+  builtAt: "2026-12-24T03:07:17.987Z",
++  builtAt: "2026-12-24T03:17:35.028Z",
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;
 diff --git a/tests/platform/contentFixesPathMarking.test.mjs b/tests/platform/contentFixesPathMarking.test.mjs
-index 673e9ca05..8957c1499 100644
+index 673e9ca05..200b93759 100644
 --- a/tests/platform/contentFixesPathMarking.test.mjs
 +++ b/tests/platform/contentFixesPathMarking.test.mjs
-@@ -39,10 +39,17 @@ const numbers = (text) => (String(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Num
+@@ -39,10 +39,18 @@ const numbers = (text) => (String(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Num
  const tight = (text) => String(text).replace(/\s+/g, '');
  const swap = (key) => { const [a, b] = tight(key).match(/\([^()]*\)/g); return [a, b]; };
  
 +// 4(3x+5) with its bracket the other way round, 4(5+3x): still factored.
 +const factored = (key) => { const [, a, m, b] = tight(key).match(/^(\d+)\((\d*)x\+(\d+)\)$/); return [Number(a), Number(m || 1), Number(b)]; };
 +const term = (m) => `${m === 1 ? '' : m}x`;
-+const turned = (key) => { const [a, m, b] = factored(key); return `${a}(${b}+${term(m)})`; };
++const turned = (key) => { const [a, m, b] = factored(key); return [`${a}(${b}+${term(m)})`, `(${b}+${term(m)})${a}`, `(${b}+${term(m)})*${a}`, `${a}(${b}+x*${m})`]; };
 +// The question typed back, 12x+20, is not factored. It was marked right before.
-+const multipliedOut = (key) => { const [a, m, b] = factored(key); return [`${term(a * m)}+${a * b}`, `${a * b}+${term(a * m)}`]; };
++// Nor is half of it, nor a bracket with 1 in front, nor half the common factor.
++const multipliedOut = (key) => { const [a, m, b] = factored(key); return [`${term(a * m)}+${a * b}`, `${a * b}+${term(a * m)}`, `${a}*${term(m)}+${a}*${b}`, `1(${term(a * m)}+${a * b})`, `1/2*${a}(${term(2 * m)}+${2 * b})`]; };
 +
  // [bank, id, variant, box, right answers, wrong answers]
  const ROWS = [
 -  ['grade6', 'mm_gen_6_6_7D_factor-gcf', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`]; }, (k) => ['1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
 -  ['grade6', 'mm_gen_6_6_7C_reverse-factor', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`]; }, (k) => ['1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
-+  ['grade6', 'mm_gen_6_6_7D_factor-gcf', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
-+  ['grade6', 'mm_gen_6_6_7C_reverse-factor', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
++  ['grade6', 'mm_gen_6_6_7D_factor-gcf', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, ...turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
++  ['grade6', 'mm_gen_6_6_7C_reverse-factor', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, ...turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
    ['grade6', 'mm_gen_6_6_4C_ratio-from-total', 0, 'answer', (k) => [k.replace('/', ':'), k.replace('/', ' to ')], (k) => [k.split('/').reverse().join(':'), k.split('/').reverse().join('/'), '1']],
    ['grade7', 'mm_gen_7_7_6G_part-to-part', 0, 'answer', (k) => [k.replace('/', ':'), k.replace('/', ' to ')], (k) => [k.split('/').reverse().join(':'), k.split('/').reverse().join('/'), '1']],
    ['grade8', 'mm_gen_8_8_10C_reverse-rule', 0, 'answer', () => ['-1'], () => ['1', '0', '-2']],
-@@ -249,3 +256,17 @@ test('an estimate read off a graph is right within 0.2, and wrong from 0.21 on',
+@@ -249,3 +257,17 @@ test('an estimate read off a graph is right within 0.2, and wrong from 0.21 on',
      }
    }
  });

@@ -9,11 +9,15 @@
 | `mm_A2_4F_v2_multistep-square-root` (both versions) | about 1 draw in 10 and 1 in 5 read "0 + √(5x − 6) = 3", with nothing to subtract | never 0 |
 | `mm_A_5B_v2_error-negative-division` (the challenge version) | about 1 draw in 30 asked for the "Inequality after subtracting 0" | never 0 |
 
-**Why the first two happened.** The key listed `8(2+x)` as another right form. With a key that starts its bracket with a number, the marker also takes the multiplied-out form. The entry was not needed: `8(2+x)`, `(x+2)8` and `(x+2)*8` are all still right without it.
+**Why the first two happened.** The key listed `8(2+x)` as another right form. With a key that starts its bracket with a number, the marker also takes the multiplied-out form.
+
+**The fix.** That entry is gone, and each box now uses the marker's own `factoredForm` setting. Every factored form tried is right: the bracket either way round, the number in front or behind, with or without a product sign. A bigger or smaller common factor is wrong, because the question names the factor.
+
+The first cut only removed the entry. Audit ten found that it lost a right answer, `(10+x)8`. The setting keeps it, and also `8(1*x+10)`, which main refuses.
 
 **Proof**
 
-- Marked by the server's own code, before and after, with the key, three other factored forms and five wrong answers. The new tests are red on the old bank.
+- Marked by the server's own code, before and after, with the key, six other factored forms and eight wrong answers. The new tests are red on the old bank.
 - Of 722 families in the three banks, only these four change.
 - Found by a sweep of every live Path question: each piece of math in the question was typed back into each expression and equation box (3,506 tries). The other hits are right answers that the question itself shows, or the marker rules below.
 
