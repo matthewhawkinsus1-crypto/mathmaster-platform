@@ -1,0 +1,1630 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 2f52d2a73600c6e27dbdf21c864f4572dd2bcae9..cd7c51d7d86121410bc9d276a766f9ad3c3fbcad 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,40 +1,61 @@
+ [
++{"key":"06f91abf40180218","at":"+2755","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
++{"key":"1511b5091d07274c","at":"+2982,8","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"1578a600a66ddd2d","at":"+3099,13","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
++{"key":"17d42ca3d4431e00","at":"+3007","box":"d","what":"The audit entry says its counts in the order of their names, now that several records are changed at a time."},
+ {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
+ {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"26481f03758abcf4","at":"+2788,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
++{"key":"29c884113d9e55e5","at":"+2295","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+ {"key":"314d257fed51faf7","at":"+3117","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
+ {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"398c0d72780156ee","at":"+2628,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"3ccdecf25a30ea91","at":"+2782","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"48120cedc979f134","at":"+2655,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"4bc749c79039a2bb","at":"+2762,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"754bcccf15629f35","at":"+2779,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
++{"key":"7c8e03509b7cd266","at":"+2285,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
++{"key":"9107c73c78b3fe4a","at":"+2318,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+ {"key":"9baa4c9b44f199f8","at":"+3092","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"a2e51dca3e188d2a","at":"+2991,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"a794427ec248b476","at":"+3127","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"a7f0fa68d38e5ce3","at":"+2886","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"b9cb85ea355ad9df","at":"+2794,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"c8d0458faee9999f","at":"+2785","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
++{"key":"caf25f1d88cf7950","at":"+3042","box":"d","what":"The answer says its counts in the order of their names, as the audit entry does."},
+ {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+ {"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
++{"key":"e80c525f8beb212a","at":"+2978,2","box":"d","what":"Puts a deletion's counts in the order of their names."},
+ {"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
++{"key":"ec1db452faad14c4","at":"+28,7","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
+ {"key":"ed8d6fda7edf8432","at":"+3112","box":"d","what":"Reads the standings rule the deletion is handed."},
+ {"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+-{"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."}
++{"key":"f1729d2e0067b096","at":"+2635,8","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"f5ee032365c84137","at":"+2646,0","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"fe656aa7d61c7f89","at":"+2644,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/dryRunWrites.js.json b/docs/plans/switch-ledger/functions/lib/dryRunWrites.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cbd07910ce10b2765589eb15d1d6df7ff4c5b3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/dryRunWrites.js.json
+@@ -0,0 +1,13 @@
++[
++{"key":"16b77c1fa0af63ad","at":"+57,9","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"1ffd0afc65fcbd20","at":"+185,5","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"2a12ad033722755f","at":"+182","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"40bf7e28b8ebcb2d","at":"+19","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"5153aa86e966c6b2","at":"+207,16","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"6b658867b0bab6d1","at":"+262","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"75b4b38b5a827cb1","at":"+175,6","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"7886d3ea15119b18","at":"+51","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"aaa6472f137628cf","at":"+166","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"c319e143a67a8098","at":"+48,2","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."},
++{"key":"d86c3f33889efb97","at":"+168","box":"d","what":"Speed only: a dry run counts several documents at a time, and a batch's dry runs read what the students share once."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/severalAtOnce.js.json b/docs/plans/switch-ledger/functions/lib/severalAtOnce.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e37df0cdff9e02a90ade30b650d804131a986a60
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/severalAtOnce.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8c788c420f389fbb","at":"+1,51 (added)","box":"d","what":"New: runs work for many items a few at a time, and a gate that bounds single calls."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
+index 3f647932c5f2641ad6c3009fad8edf679e181805..aeb6cfb4131adae0a0351c8c648a113bfc498e38 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
+@@ -7,9 +7,11 @@
+ {"key":"6ab5b49155c54582","at":"+252,6","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
+ {"key":"77c67b867b48fb1a","at":"+69,6","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
+ {"key":"8644bcba35eb8b63","at":"+247","box":"d","what":"The batch's answer says how many log entries still hold an id in a text."},
++{"key":"8eb5f323964333f3","at":"+237,2","box":"d","what":"Speed only: a batch's dry runs share what they read; nothing is written between them."},
+ {"key":"99badd3d288f7002","at":"+50","box":"d","what":"The batch's answer says how many log entries still hold an id in a text."},
+ {"key":"b2a5c5bbf026c329","at":"+62,4","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
+ {"key":"b6edda3a56658d15","at":"+287,6","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
+ {"key":"e6c9e5b99d240617","at":"+238","box":"d","what":"The dry run's byCollection judges what the planned students share for all of them together, so it equals the run's; a real run says how many outside the plan held a place in each shared record it deleted."},
++{"key":"f6371b9938df5719","at":"+242","box":"d","what":"Speed only: a batch's dry runs share what they read; nothing is written between them."},
+ {"key":"fb9979b408ce6459","at":"+53,3","box":"d","what":"The batch's answer says how many log entries still hold an id in a text."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionShared.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionShared.js.json
+index 5038250cc339a350ca75fe223de80623a87df26f..d8e43f6a89740bf22750013f3ff550dcb9177d01 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentDeletionShared.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentDeletionShared.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"62cbd6d6931aefd2","at":"+1,98 (added)","box":"d","what":"The batch says who is planned with a student, so that none of them counts as staying."}
++{"key":"6035be3106bffc16","at":"+87,3","box":"d","what":"The receipt's list of shared records is in the records' own order, now that several are changed at a time."},
++{"key":"62cbd6d6931aefd2","at":"+1,98 (added)","box":"d","what":"The batch says who is planned with a student, so that none of them counts as staying."},
++{"key":"949bab5bb6b4d9ee","at":"+92","box":"d","what":"The receipt's list of shared records is in the records' own order, now that several are changed at a time."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+index ab5b7e698172e428a8387331762326e053212e1f..55b74fed5b5db3a181655199959cd9bbf6334a0b 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+@@ -1,13 +1,21 @@
+ [
+ {"key":"12ce4e15c641e35b","at":"+19,12","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"14250f534bcb2324","at":"+361,13","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"304c9cf92e965c7e","at":"+310,9","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+ {"key":"3a8d5d3facc9357f","at":"+30,3","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"418e5682947fe4ac","at":"+135","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
++{"key":"43c27922d833dc11","at":"+34,3","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
++{"key":"5c276cfd0809b61a","at":"+396,2","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
++{"key":"65e9a72c61d6f531","at":"+401","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
++{"key":"82fd01602bc56284","at":"+248,7","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
++{"key":"9682f22f0374c945","at":"+306,3","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+ {"key":"9a7af8447ea07912","at":"+326","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"9e62e7896a28cfc3","at":"+386","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"b32b26839712fe5c","at":"+70","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"b910c8e1001e631a","at":"+74,289","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"c22984d9c0e94ed5","at":"+381,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"d2b182bd54cd54a5","at":"+59,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"e0147ff0e30a953a","at":"+303,2","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+ {"key":"e0410884f408ddb4","at":"+8,4","box":"d","what":"Header: which records a deletion keeps, and how."},
+ {"key":"e59f6a26f8b6bb3d","at":"+44","box":"d","what":"Fix: every audit entry that names a deleted student is kept without them; others in it, a longer id on the roster included, and who did it, stay."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentLiveChallengeErasure.js.json b/docs/plans/switch-ledger/functions/lib/studentLiveChallengeErasure.js.json
+index 0997fb096ae4a733f709984562e64003019afdf2..0448a498c0b45ab51a8f8441b230703cf82fc619 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentLiveChallengeErasure.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentLiveChallengeErasure.js.json
+@@ -1,3 +1,22 @@
+ [
+-{"key":"07848e3538aa86e6","at":"+1,284 (added)","box":"d","what":"New: takes a deleted student out of every Live Challenge they were in, by the records that tie a player key to them; a row nothing ties to anybody is left and counted."}
++{"key":"0374c2e54be8e9eb","at":"+128","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"03b40cebb318b5d2","at":"+110,2","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"07848e3538aa86e6","at":"+1,284 (added)","box":"d","what":"New: takes a deleted student out of every Live Challenge they were in, by the records that tie a player key to them; a row nothing ties to anybody is left and counted."},
++{"key":"0fc29d15239856f0","at":"+191","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"289b055fa7f946f7","at":"+218,4","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"3a23ba499a1023d1","at":"+28,3","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"3ca1b33cea7d2466","at":"+260,4","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"4506ce7f4ed6ea80","at":"+165","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"4506ce7f4ed6ea80#2","at":"+223","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"4ef275a3007dc93a","at":"+160,4","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"5fd4145a0ca613cc","at":"+194,23","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"69b3c20292f6b0e2","at":"+95,5","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"74e11f63870046a3","at":"+113,2","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"8c971a72e27f81b7","at":"+155,4","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"9e8d8877212bce6e","at":"+130,24","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"b8cfddcb8a6f7534","at":"+107","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"c205c147b7592668","at":"+88","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"cbb3e3dc0ff398aa","at":"+167","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"dff64b9db4e74dcb","at":"+228,4","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."},
++{"key":"fff7da45593cf9d8","at":"+278","box":"d","what":"Speed only: several games at a time, each table rewritten once for every student in it; the order inside a game is as before."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentOwnWorkErasure.js.json b/docs/plans/switch-ledger/functions/lib/studentOwnWorkErasure.js.json
+index 4795914d50a6ba6ab39aec05fa6dd1851f737b16..53d4bef6c541e16a3e0feaf2811ca938037acff0 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentOwnWorkErasure.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentOwnWorkErasure.js.json
+@@ -3,11 +3,18 @@
+ {"key":"1e40cb7705b3807a","at":"+111,2","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
+ {"key":"1eda917d5a745eb8","at":"+193","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
+ {"key":"27deb90009f3eb81","at":"+21","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
++{"key":"28ffc52056981c1d","at":"+43,2","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
++{"key":"35aef3c3ba0fc940","at":"+215","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
+ {"key":"36e864f56e4e80da","at":"+101,2","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
++{"key":"44f43f0035ed525d","at":"+66,2","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
+ {"key":"4648e7b4d834c645","at":"+38,2","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
+ {"key":"6011a677d1ab5879","at":"+163","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
+ {"key":"64aadf9e246c89ef","at":"+184","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
+ {"key":"8cf15733b072a84b","at":"+117","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
++{"key":"8e960bee96533336","at":"+98,20","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
++{"key":"a9eddd448ea536a3","at":"+60","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
++{"key":"b32fc55bbf40388f","at":"+69","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
+ {"key":"ec29bc9e8132e334","at":"+95,0","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
+-{"key":"f462ffb39ac3c006","at":"+186","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."}
++{"key":"f462ffb39ac3c006","at":"+186","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
++{"key":"f95784e41876e5a7","at":"+38,2","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+index d1a54843df61c8179e1ed65cdafb3d5b55df6e4c..0b1d58714accb8a080a0c337c6833016bad181fc 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+@@ -8,10 +8,12 @@
+ {"key":"28c98a824e022c6f","at":"+29,3","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
+ {"key":"2f8bc3631b3c2a22","at":"+403","box":"d","what":"Fix: the one game the invite names is no longer the only one cleaned."},
+ {"key":"311dcda6f0172ed6","at":"+125,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"31e3ced40682128f","at":"+87,0","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
+ {"key":"32c7a7b85057e5db","at":"+409,2","box":"d","what":"Fix: the reconcile counts and combined accounts no longer lead to a deleted student."},
+ {"key":"342f39cffe98f6d5","at":"+375,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"38a777f78906b652","at":"+303,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"393c5c7cf23706c2","at":"+49,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"3e8b34d8da5894c6","at":"+227","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
+ {"key":"427249e1c379c87a","at":"+385,3","box":"d","what":"Header: what the caller hands in and is told."},
+ {"key":"429e33150b48985f","at":"+228","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"4302f77026291aba","at":"+44,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+@@ -19,6 +21,7 @@
+ {"key":"500b2ddccf2943b6","at":"+396","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"5deccdc7725dad57","at":"+139","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"5eeb43125f2c8878","at":"+172","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"62f27e9bd2c461d7","at":"+337","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
+ {"key":"664d7bfcb232661b","at":"+121,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"71f37ea37ac1161d","at":"+422,3","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"77e1185d5a7ec4e0","at":"+68,5","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+@@ -45,6 +48,7 @@
+ {"key":"e5c3ce59a7f2a76e","at":"+267,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"f55c5bbedab9fa12","at":"+379","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+ {"key":"f66475d0b1e3c312","at":"+46,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"f6d081a141f64725","at":"+44,2","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
+ {"key":"f94bb62c1ef3ce00","at":"+211","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
+ {"key":"ff7122381b10ee9e","at":"+143","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentTraces.js.json b/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
+index c9f0b6a5e437ad1faf0406c982b35969425db12a..b24601123e0b879b4d4519f809f5cf4dc0d632b2 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
+@@ -1,10 +1,17 @@
+ [
++{"key":"0b12e48298128acc","at":"+188,4","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
++{"key":"19d821f26a952ee5","at":"+183,4","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
+ {"key":"21d82c11d38b1a79","at":"+8","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
+ {"key":"45c59788a6128b5b","at":"+148,2","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
+ {"key":"5eb686c739d45812","at":"+134,13","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
++{"key":"6a11901830e600a1","at":"+196,3","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
++{"key":"7806b362ca6143fd","at":"+25","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
++{"key":"7ff325732bf844f0","at":"+28,4","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
+ {"key":"86c27849456a037d","at":"+17","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
++{"key":"a3eeacb0c32b7ed7","at":"+159,22","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
+ {"key":"c68d1a413f396c7c","at":"+25","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
+ {"key":"c7b433c52747c925","at":"+185","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
++{"key":"d2ecf11c8d763c2a","at":"+193","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
+ {"key":"dcb8c2453838e1c8","at":"+27,5","box":"d","what":"Fix: the search for students still named covers the audit log too, whose entries now name none."},
+ {"key":"dd23d80b7f67fed4","at":"+87,2","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
+ {"key":"e7df8506215bd68c","at":"+160,15","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
+diff --git a/docs/plans/switch-ledger/functions/lib/studentWho.js.json b/docs/plans/switch-ledger/functions/lib/studentWho.js.json
+index e5abb74f095c51f099dbd7edf7aa6cc4bff5a909..ee62e8bf66e8cf00ab6d11c46b27511c04d7f457 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentWho.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentWho.js.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"59067bbee74fe9dc","at":"+47","box":"d","what":"Speed only: the roster is read once per batch of dry runs."},
++{"key":"7088e4adba5753d5","at":"+45","box":"d","what":"Speed only: the roster is read once per batch of dry runs."},
++{"key":"88858fe6383c1400","at":"+20,2","box":"d","what":"Speed only: the roster is read once per batch of dry runs."},
+ {"key":"c213392a50b7b677","at":"+1,109 (added)","box":"d","what":"New: whose a row is when two students hold one district number; what a student who stays has is never taken."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
+index 89a906f225e8bd2e689f85ff3dd36a42c1e1804f..1dff88b5df067e55856800282c604e967e1c8318 100644
+--- a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"19d57321176b841a","at":"+561,3","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
+ {"key":"33938ade6b5e240d","at":"+610,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
++{"key":"4f80e8f55b84ee79","at":"+605","box":"d","what":"Speed only: a student's rewards jobs are cleaned several at a time, each in its own transaction."},
++{"key":"83f7de4a42a4ce14","at":"+616,2","box":"d","what":"Speed only: a student's rewards jobs are cleaned several at a time, each in its own transaction."},
+ {"key":"8d3091d3d2079a40","at":"+590,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
+ {"key":"a63806e21e55a6b5","at":"+615,6","box":"d","what":"A rewards job loses the student whether its awards or only its list names them, one transaction a job; nobody else's award is touched."},
++{"key":"b88e07de237bfbd5","at":"+619,6","box":"d","what":"Speed only: a student's rewards jobs are cleaned several at a time, each in its own transaction."},
+ {"key":"d082a010dd03eb19","at":"+565,42","box":"d","what":"A rewards job loses the student whether its awards or only its list names them, one transaction a job; nobody else's award is touched."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/student-purge-speed.md b/docs/plans/switch-ledger/notes/student-purge-speed.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a06fc56fd6e92b3d4c80be0711d2bd2ca9ff021
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-purge-speed.md
+@@ -0,0 +1,28 @@
++# The student purge in less time: why each box
++
++On top of `student-deletion-leftovers`. Every hunk is (d): no switch is involved, and only a permanent deletion and the check after a purge run this code.
++
++The cause: one student after another, one document after another, each waiting for the database. The scratch rehearsal's plan took over 13 hours and its run over 22.
++
++- **`functions/lib/severalAtOnce.js` (new)**: `severalAtOnce` runs work for many items, a few at a time; a failure starts nothing new, waits for what has started, and is thrown. `newGate` bounds single calls however deep they lie.
++- **`functions/lib/dryRunWrites.js`**: a batch's dry runs write nothing between them, so what the students share is read once for all of them (`readOnce`). A real run never uses it: it reads the database as it is. A read that failed is not remembered.
++- **`functions/lib/studentLiveChallengeErasure.js`**: several games at a time. Inside a game the order is as before: what the class saw, then the match's own records, then what ties a key to a student, so a stopped run is still finished by running it again. A document several students are in is rewritten once, in one transaction, for them all.
++- **The other files**: documents of one kind, each on its own, several at a time. Where one kind must go before another, it still does.
++
++What does not change: which documents are deleted and rewritten, what each says afterwards, and every count. Counts and lists are now said in a fixed order, because the order things finish in is no longer fixed.
++
++Held by:
++
++- `tests/integration/studentPurge` 46d: an id in a field that holds ids is still a FAIL of the check, in a list and in the owner's own row.
++- `tests/integration/studentDeletion`, "a status list that keeps district numbers as numbers …": read in groups, a list of numbers is still kept as numbers.
++- `tests/platform/studentDeletionAtOnce.test.mjs`: the limits, what a failure does, and what a dry run remembers.
++- Five platform test files read the deletion's source text, and follow its new wording: `liveChallengeStudentDeletion`, `preproductionReset`, `studentAssignmentOverrides`, `adminAuthority`, `deletedStudentResidue`. The order each one holds is the same (shared entries before the student's own records; award keys, then transactions, then accounts; the roster row last). Two now also hold that each step is waited for before the next.
++
++## Measured
++
++Made-up students in the emulator. Names of what lies under a record are answered from the seeded set, because the emulator reads all it holds for each such question; every record is read and deleted in the database.
++
++- **Same result.** 40 students, 24,939 records, with and without this change: what was deleted, what was rewritten, every count, and each of the 2,406 records left are byte for byte the same. In both, the plan's counts are the run's.
++- **Calls to the database, 40 students.** Plan: 140,565 before, 108,623 after. Run: 130,401 before, 101,207 after. Fewer calls is the smaller part; the larger is that they no longer wait for one another.
++- **The rewards jobs, one transaction each** (`student-deletion-leftovers.md` says why): 40 students, 280 jobs, about 2 seconds of the run. In the plan for 200 students, 3,000 calls and 67 of 4,366 seconds, under 2 parts in 100.
++- **200 students:** see the pull request.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 0907f42ad8c462d874d1b23d09c2273a9ec91f73..d8e5b9fa82385d5bebbd531ddaa2a6f7a6a43cff 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -26,6 +26,13 @@ const studentSharedRecordScrub = () => require("./lib/studentSharedRecordScrub")
+ const studentDeletionStages = () => require("./lib/studentDeletionStages");
+ // A dry run of the deletion: every finder, not one write.
+ const dryRunWrites = () => require("./lib/dryRunWrites");
++const severalAtOnce = (...args) => require("./lib/severalAtOnce").severalAtOnce(...args);
++/** How many of a deleted student's documents are deleted at a time, in all (the database is kept well under what it takes). */
++const DELETIONS_AT_ONCE = 60;
++let deleting = null;
++const oneDeletion = (work) => { deleting ??= require("./lib/severalAtOnce").newGate(DELETIONS_AT_ONCE); return deleting(work); };
++/** How many of the collections that hold only their own records are cleared at a time. */
++const COLLECTIONS_AT_ONCE = 8;
+ const adminPolicy = require("./lib/admin");
+ const { deployProvenance } = require("./lib/deployProvenance");
+ const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
+@@ -2300,8 +2307,8 @@ async function recursiveDeleteDocument(db, ref, deleted, label) {
+  */
+ async function removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted) {
+   const { planStudentRemovalFromAssignment } = await import("./shared/assignmentPrivacy.mjs");
+-  const snapshot = await db.collection("assignments")
+-    .select("studentOverrides", "dol", "excusedStudentIds", "reopenedStudentIds").get();
++  const snapshot = await dryRunWrites().readOnce("assignments", () => db.collection("assignments")
++    .select("studentOverrides", "dol", "excusedStudentIds", "reopenedStudentIds").get());
+   let updated = 0;
+   for (const assignmentDoc of snapshot.docs) {
+     const plan = planStudentRemovalFromAssignment({ assignment: assignmentDoc.data() || {}, studentId, receipt });
+@@ -2310,7 +2317,7 @@ async function removeStudentFromAssignmentDocuments(db, studentId, receipt, dele
+     plan.deletePaths.forEach((segments) => fieldsAndValues.push(new FieldPath(...segments), FieldValue.delete()));
+     plan.arrayRemovals.forEach((field) => fieldsAndValues.push(new FieldPath(field), FieldValue.arrayRemove(studentId)));
+     if (plan.recoveryAudit) fieldsAndValues.push(new FieldPath("dol", "recoveryAudit"), plan.recoveryAudit);
+-    // Sequential for the same reason as recursiveDeleteQuery below.
++    // One at a time: a student is on few assignments.
+     // eslint-disable-next-line no-await-in-loop
+     await assignmentDoc.ref.update(...fieldsAndValues);
+     updated += 1;
+@@ -2334,12 +2341,9 @@ async function removeStudentFromAssignmentDocuments(db, studentId, receipt, dele
+ 
+ async function recursiveDeleteQuery(db, query, deleted, label) {
+   const snapshot = await query.get();
+-  for (const documentSnapshot of snapshot.docs) {
+-    // Sequential recursive deletion avoids turning one large student history
+-    // into an unbounded burst of writes. Student deletion is rare and explicit.
+-    // eslint-disable-next-line no-await-in-loop
+-    await db.recursiveDelete(documentSnapshot.ref);
+-  }
++  // Several at a time, never all: one large student history must not become an
++  // unbounded burst of writes, nor wait on the database once per document.
++  await severalAtOnce(snapshot.docs, DELETIONS_AT_ONCE, (documentSnapshot) => oneDeletion(() => db.recursiveDelete(documentSnapshot.ref)));
+   if (snapshot.size) deleted[label] = Number(deleted[label] || 0) + snapshot.size;
+   return snapshot.docs;
+ }
+@@ -2648,38 +2652,25 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
+     for (const idChunk of points.chunkList(transactionIds, points.FIRESTORE_IN_QUERY_LIMIT)) {
+       // eslint-disable-next-line no-await-in-loop
+       const matches = await announcementsRef.where("awardTransactionId", "in", idChunk).get();
+-      for (const match of matches.docs) {
+-        // eslint-disable-next-line no-await-in-loop
+-        await match.ref.delete();
+-        announcementsDeleted += 1;
+-      }
++      // eslint-disable-next-line no-await-in-loop
++      await severalAtOnce(matches.docs, DELETIONS_AT_ONCE, (match) => match.ref.delete());
++      announcementsDeleted += matches.size;
+     }
+   }
+   if (announcementsDeleted) deleted.classPointAnnouncements = announcementsDeleted;
+ 
+-  let idempotencyDeleted = 0;
+-  for (const key of plan.idempotencyKeys) {
++  // In this order, so a run that stops is finished by running it again: the
++  // transactions name the announcements and the keys, and go after them.
++  for (const [ids, collectionName, label] of [
++    [plan.idempotencyKeys, CLASS_POINT_IDEMPOTENCY_COLLECTION, "classPointIdempotencyKeys"],
++    [plan.transactionIds, CLASS_POINT_TRANSACTIONS_COLLECTION, "classPointTransactions"],
++    [plan.accountIds, CLASS_POINT_ACCOUNTS_COLLECTION, "classPointAccounts"],
++  ]) {
++    const named = [...ids];
+     // eslint-disable-next-line no-await-in-loop
+-    await db.collection(CLASS_POINT_IDEMPOTENCY_COLLECTION).doc(key).delete();
+-    idempotencyDeleted += 1;
++    await severalAtOnce(named, DELETIONS_AT_ONCE, (id) => db.collection(collectionName).doc(id).delete());
++    if (named.length) deleted[label] = named.length;
+   }
+-  if (idempotencyDeleted) deleted.classPointIdempotencyKeys = idempotencyDeleted;
+-
+-  let transactionsDeleted = 0;
+-  for (const id of plan.transactionIds) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await db.collection(CLASS_POINT_TRANSACTIONS_COLLECTION).doc(id).delete();
+-    transactionsDeleted += 1;
+-  }
+-  if (transactionsDeleted) deleted.classPointTransactions = transactionsDeleted;
+-
+-  let accountsDeleted = 0;
+-  for (const id of plan.accountIds) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await db.collection(CLASS_POINT_ACCOUNTS_COLLECTION).doc(id).delete();
+-    accountsDeleted += 1;
+-  }
+-  if (accountsDeleted) deleted.classPointAccounts = accountsDeleted;
+ 
+   // Reward redemptions (Practice Pass and any future reward) are queryable
+   // directly by studentId -- they need no transaction-derived id list the way
+@@ -2688,13 +2679,8 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
+     .collection(CLASS_POINT_REWARD_REDEMPTIONS_COLLECTION)
+     .where("studentId", "==", studentId)
+     .get();
+-  let redemptionsDeleted = 0;
+-  for (const redemptionDoc of redemptionsSnapshot.docs) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await redemptionDoc.ref.delete();
+-    redemptionsDeleted += 1;
+-  }
+-  if (redemptionsDeleted) deleted.classPointRewardRedemptions = redemptionsDeleted;
++  await severalAtOnce(redemptionsSnapshot.docs, DELETIONS_AT_ONCE, (redemptionDoc) => redemptionDoc.ref.delete());
++  if (redemptionsSnapshot.size) deleted.classPointRewardRedemptions = redemptionsSnapshot.size;
+ }
+ 
+ /*
+@@ -2793,23 +2779,16 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
+   }
+ 
+   const grantsSnapshot = await db.collection("rewardGrants").where("studentId", "==", studentId).get();
+-  for (const grantDoc of grantsSnapshot.docs) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await grantDoc.ref.delete();
+-  }
++  await severalAtOnce(grantsSnapshot.docs, DELETIONS_AT_ONCE, (grantDoc) => grantDoc.ref.delete());
+   if (grantsSnapshot.size) deleted.rewardGrants = grantsSnapshot.size;
+ 
+   // Their own place in each match they played (liveChallengeRooms/{room}/
+   // playerSummaries/{studentId}, keyed by their id): found through the match
+   // results that list them, before the scrub below takes them off the list.
+   const playedSnapshot = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).where("studentIds", "array-contains", studentId).get();
+-  let summariesDeleted = 0;
+-  for (const resultDoc of playedSnapshot.docs) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await db.collection(LIVE_CHALLENGE_ROOMS).doc(resultDoc.id).collection("playerSummaries").doc(studentId).delete();
+-    summariesDeleted += 1;
+-  }
+-  if (summariesDeleted) deleted.liveChallengePlayerSummaries = summariesDeleted;
++  await severalAtOnce(playedSnapshot.docs, DELETIONS_AT_ONCE, (resultDoc) => (
++    db.collection(LIVE_CHALLENGE_ROOMS).doc(resultDoc.id).collection("playerSummaries").doc(studentId).delete()));
++  if (playedSnapshot.size) deleted.liveChallengePlayerSummaries = playedSnapshot.size;
+ 
+   // Their rows in the private round results (liveChallengePrivate/{room}/
+   // rounds/{n}: named standings, SI13). A finished match's private state is
+@@ -2825,27 +2804,24 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
+   playedSnapshot.docs.forEach((resultDoc) => (resultDoc.data()?.standings || []).forEach(keyOf));
+   let roundsScrubbed = 0;
+   const stamp = await districtStampFor();
+-  for (const roomId of roomIds) {
+-    // eslint-disable-next-line no-await-in-loop
++  // Several rooms at a time, and the rounds of a room together (a match has few).
++  await severalAtOnce(roomIds, COLLECTIONS_AT_ONCE, async (roomId) => {
+     const rounds = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection("rounds").get();
+-    for (const roundDoc of rounds.docs) {
++    await severalAtOnce(rounds.docs, COLLECTIONS_AT_ONCE, async (roundDoc) => {
+       const standings = Array.isArray(roundDoc.data()?.standings) ? roundDoc.data().standings : [];
+       standings.forEach(keyOf);
+-      if (!standings.some((row) => row?.studentId === studentId)) continue;
+-      // eslint-disable-next-line no-await-in-loop
++      if (!standings.some((row) => row?.studentId === studentId)) return;
+       await roundDoc.ref.set(stamp(roundDoc.ref, { standings: standings.filter((row) => row?.studentId !== studentId) }, { stored: roundDoc }), { merge: true });
+       roundsScrubbed += 1;
+-    }
+-  }
++    });
++  });
+   if (roundsScrubbed) deleted.liveChallengePrivateRoundsScrubbed = roundsScrubbed;
+ 
+   const scrub = async (collectionName, patchOf) => {
+     const snapshot = await db.collection(collectionName).where("studentIds", "array-contains", studentId).get();
+     const stamp = await districtStampFor();
+-    for (const recordDoc of snapshot.docs) {
+-      // eslint-disable-next-line no-await-in-loop
+-      await recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {}), { stored: recordDoc }), { merge: true });
+-    }
++    await severalAtOnce(snapshot.docs, DELETIONS_AT_ONCE, (recordDoc) => (
++      recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {}), { stored: recordDoc }), { merge: true })));
+     return snapshot.size;
+   };
+   const resultsScrubbed = await scrub(LIVE_CHALLENGE_MATCH_RESULTS, (data) => ({
+@@ -3028,22 +3004,21 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found,
+ /** One student's steps after the shared records: their own records, kept records, audit entry, identity records. */
+ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+   const { studentId, studentKey, rosterRef, receipt, deleted, deletedAuthUsers } = state;
++  // Several records are changed at a time, so the counts are said in the order of their names, not of the clock.
++  const inOrder = (counts) => Object.fromEntries(Object.entries(counts).sort(([left], [right]) => (left < right ? -1 : 1)));
+   const stage = studentDeletionStages().deletionStage;
+   stage("perStudentDocuments");
+-  for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), deleted, collectionName);
+-  }
++  // Each collection is its own, so several are cleared at a time; the counts are written down in the lists' order.
++  const clear = async (collectionNames, one) => {
++    const counts = collectionNames.map(() => ({}));
++    await severalAtOnce(collectionNames, COLLECTIONS_AT_ONCE, (collectionName, index) => one(collectionName, counts[index]));
++    counts.forEach((counted) => Object.entries(counted).forEach(([label, number]) => { deleted[label] = Number(deleted[label] || 0) + number; }));
++  };
++  await clear(adminPolicy.STUDENT_DIRECT_COLLECTIONS, (collectionName, counted) => (
++    recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), counted, collectionName)));
+   stage("perStudentQueries");
+-  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await recursiveDeleteQuery(
+-      db,
+-      db.collection(collectionName).where("studentId", "==", studentId),
+-      deleted,
+-      collectionName,
+-    );
+-  }
++  await clear(adminPolicy.STUDENT_QUERY_COLLECTIONS, (collectionName, counted) => (
++    recursiveDeleteQuery(db, db.collection(collectionName).where("studentId", "==", studentId), counted, collectionName)));
+ 
+   // What is kept, and why, is said in the result and the audit entry, so the receipt never reads as "everything".
+   stage("keptRecords");
+@@ -3058,7 +3033,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+   if (audited.empty) {
+     await writeAdminAudit(db, actor, "student_permanently_deleted", `deleted-student:${receipt}`, {
+       deletedAuthUsers,
+-      deletedRecords: deleted,
++      deletedRecords: inOrder(deleted),
+       keptRecords,
+       auditTexts: state.auditTexts,
+     });
+@@ -3093,7 +3068,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+     success: true,
+     studentId,
+     deletedAuthUsers,
+-    deletedRecords: deleted,
++    deletedRecords: inOrder(deleted),
+     keptRecords,
+     // The administrators' entries about somebody else that still hold the id in what somebody wrote.
+     auditTexts: state.auditTexts,
+diff --git a/functions/lib/dryRunWrites.js b/functions/lib/dryRunWrites.js
+index 6d0eeefcce8c1e15baac3c5b1b728ca7d6dde3b9..e5204abc2ce79e1c1c25815d278fc2104398ea36 100644
+--- a/functions/lib/dryRunWrites.js
++++ b/functions/lib/dryRunWrites.js
+@@ -16,6 +16,7 @@
+  */
+ 
+ const { AsyncLocalStorage } = require("node:async_hooks");
++const { severalAtOnce, newGate } = require("./severalAtOnce");
+ 
+ const storage = new AsyncLocalStorage();
+ let installed = false;
+@@ -44,22 +45,24 @@ const pendingOf = (holder) => {
+ };
+ /** The library's own work under a wrapped method, outside the count. */
+ const uncounted = (original, self, args) => storage.exit(() => original.apply(self, args));
++/** The reads made here to count, at most this many at a time however many documents are being looked under. */
++const reading = newGate(60);
+ /** Whether each delete's document is there now (other writes are always counted). */
+-const thereNow = (entries) => Promise.all(entries.map((entry) => (entry.kind === "delete" ? entry.ref.get().then((snapshot) => snapshot.exists) : true)));
++const thereNow = (entries) => Promise.all(entries.map((entry) => (entry.kind === "delete" ? reading(() => entry.ref.get()).then((snapshot) => snapshot.exists) : true)));
+ const countMade = (run, entries, there) => entries.forEach((entry, index) => {
+   if (there[index]) run.writes.push({ kind: entry.kind, path: entry.path });
+ });
+ 
+ /** Every document under a document reference, the document itself first when it exists. */
+-async function documentsUnder(ref) {
+-  const paths = [];
+-  const snapshot = await ref.get();
+-  if (snapshot.exists) paths.push(ref.path);
+-  for (const collection of await ref.listCollections()) {
+-    // eslint-disable-next-line no-await-in-loop
+-    for (const child of (await collection.get()).docs) paths.push(...(await documentsUnder(child.ref)));
+-  }
+-  return paths;
++async function documentsUnder(ref, known = false) {
++  const [there, collections] = await Promise.all([
++    known || reading(() => ref.get()).then((snapshot) => snapshot.exists), reading(() => ref.listCollections()),
++  ]);
++  const below = await Promise.all(collections.map(async (collection) => {
++    const { docs } = await reading(() => collection.get());
++    return (await Promise.all(docs.map((child) => documentsUnder(child.ref, true)))).flat();
++  }));
++  return [...(there ? [ref.path] : []), ...below.flat()];
+ }
+ const pathsUnder = async (ref) => (typeof ref?.listCollections === "function" ? documentsUnder(ref) : (await ref.get()).docs.map((entry) => entry.ref.path));
+ 
+@@ -160,28 +163,30 @@ function install() {
+       (await pathsUnder(ref)).forEach((path) => run.writes.push({ kind: "delete", path }));
+     },
+     async count(run, original, ref, ...rest) {
+-      const under = await pathsUnder(ref);
++      const paths = await pathsUnder(ref);
+       const made = await uncounted(original, this, [ref, ...rest]);
+-      under.forEach((path) => run.writes.push({ kind: "delete", path }));
++      paths.forEach((path) => run.writes.push({ kind: "delete", path }));
+       return made;
+     },
+   });
+   installed = true;
+ }
+ 
+-/** Runs `fn` with every write recorded instead of made. Gives `{ result, writes }`. */
+-async function recordInsteadOfWriting(fn) {
++/**
++ * Runs `fn` with every write recorded instead of made. Gives `{ result, writes }`. `reads` (a Map, optional): what
++ * readOnce remembers, given again to each dry run of one batch. Nothing is written between them, so what was read
++ * for the first student is still so for the last.
++ */
++async function recordInsteadOfWriting(fn, { reads = null } = {}) {
+   install();
+-  const run = { mode: "dry", writes: [], settling: [] };
++  const run = { mode: "dry", writes: [], settling: [], reads };
+   const result = await storage.run(run, fn);
+   // A delete of a document that is not there deletes nothing: it is not counted.
+-  const writes = [];
+-  for (const write of run.writes) {
+-    // eslint-disable-next-line no-await-in-loop
+-    if (write.kind === "delete" && write.ref && !(await write.ref.get()).exists) continue;
+-    writes.push({ kind: write.kind, path: write.path });
+-  }
+-  return { result, writes };
++  const there = run.writes.map(() => true);
++  await severalAtOnce(run.writes, 60, async (write, index) => {
++    if (write.kind === "delete" && write.ref) there[index] = (await write.ref.get()).exists;
++  });
++  return { result, writes: run.writes.filter((write, index) => there[index]).map(({ kind, path }) => ({ kind, path })) };
+ }
+ 
+ /**
+@@ -199,6 +204,22 @@ async function recordWhileWriting(fn) {
+ /** Runs `fn` outside any dry run or count (a caller's own work, such as a batch's onStudentDone). */
+ const outsideTheRecord = (fn) => storage.exit(fn);
+ 
++/**
++ * What `read` gives, read once for all the students of a dry run's batch (`reads` above). Anywhere else, and in every
++ * real run, it is read now: a record may have changed since. For what every student's preview reads whole.
++ */
++function readOnce(key, read) {
++  const reads = storage.getStore()?.mode === "dry" ? storage.getStore().reads : null;
++  if (!reads) return read();
++  if (!reads.has(key)) {
++    const reading = Promise.resolve().then(read);
++    reads.set(key, reading);
++    // A read that failed is not remembered: the next student's preview asks again.
++    reading.catch(() => { if (reads.get(key) === reading) reads.delete(key); });
++  }
++  return reads.get(key);
++}
++
+ /** Whether a dry run is running in this request. */
+ const isDryRun = () => storage.getStore()?.mode === "dry";
+ 
+@@ -238,4 +259,4 @@ function byCollection(writes) {
+   return { deleted: wouldDelete, rewritten: wouldRewrite };
+ }
+ 
+-module.exports = { recordInsteadOfWriting, recordWhileWriting, outsideTheRecord, isDryRun, countWrites, byCollection, collectionOf };
++module.exports = { recordInsteadOfWriting, recordWhileWriting, outsideTheRecord, readOnce, isDryRun, countWrites, byCollection, collectionOf };
+diff --git a/functions/lib/severalAtOnce.js b/functions/lib/severalAtOnce.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..84c7145104bca8334486ac2f5b2700d081584579
+--- /dev/null
++++ b/functions/lib/severalAtOnce.js
+@@ -0,0 +1,51 @@
++"use strict";
++
++/*
++ * SEVERAL AT ONCE, NEVER ALL AT ONCE.
++ *
++ * A student deletion reads and deletes thousands of documents, and a purge does it for a whole school. Each call
++ * waits on the database, so one after another a purge of 200 students took most of a day (the scratch rehearsal of
++ * 2026-12-23). Work whose order does not matter (documents of one kind, each on its own) runs through here.
++ */
++
++/** Runs `work` for every item, at most `limit` at a time. Waits for what has started even when one fails, then throws the first failure in the items' order. */
++async function severalAtOnce(items, limit, work) {
++  const list = [...items];
++  const failures = [];
++  let next = 0;
++  const worker = async () => {
++    while (next < list.length && !failures.length) {
++      const index = next;
++      next += 1;
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        await work(list[index], index);
++      } catch (error) {
++        failures.push({ index, error });
++      }
++    }
++  };
++  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, worker));
++  if (failures.length) throw failures.sort((left, right) => left.index - right.index)[0].error;
++}
++
++/** A gate: `gate(fn)` runs `fn` once fewer than `limit` others are running. For one call each, so work inside work never waits on itself. */
++function newGate(limit) {
++  let running = 0;
++  const waiting = [];
++  const release = () => {
++    running -= 1;
++    waiting.shift()?.();
++  };
++  return async (fn) => {
++    while (running >= limit) await new Promise((resolve) => { waiting.push(resolve); }); // eslint-disable-line no-await-in-loop
++    running += 1;
++    try {
++      return await fn();
++    } finally {
++      release();
++    }
++  };
++}
++
++module.exports = { severalAtOnce, newGate };
+diff --git a/functions/lib/studentDeletionBatch.js b/functions/lib/studentDeletionBatch.js
+index 1d68c49662889761d06541f058c6f0071dc166df..aa8e1da5fc6445aeb4abee6496451e11184a60ff 100644
+--- a/functions/lib/studentDeletionBatch.js
++++ b/functions/lib/studentDeletionBatch.js
+@@ -234,10 +234,12 @@ async function permanentlyDeleteStudents({
+     const results = [];
+     const totals = { wouldDelete: {}, wouldRewrite: {}, kept: {} };
+     const everyWrite = [];
++    // The collections every student's preview reads whole, read once for all of them.
++    const reads = new Map();
+     for (const student of students) {
+       // One student at a time, so each one's counts are their own.
+       // eslint-disable-next-line no-await-in-loop
+-      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept, shared }));
++      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept, shared }), { reads });
+       if (result.notFound.length) results.push({ studentId: student.studentId, status: "notFound" });
+       else if (result.failed.length) results.push({ studentId: student.studentId, status: "failed", error: errorOf(result.failed[0].error) });
+       else {
+diff --git a/functions/lib/studentDeletionShared.js b/functions/lib/studentDeletionShared.js
+index 1c63332d6738ca37d257f1fd76c3b5975ff5048a..ab3c6e8e480a686e1c525ed6f2c0f91f7b52e5fe 100644
+--- a/functions/lib/studentDeletionShared.js
++++ b/functions/lib/studentDeletionShared.js
+@@ -84,10 +84,12 @@ function newSharedRecords(planned = []) {
+      */
+     deletedRecords(planned) {
+       const rows = [];
+-      for (const { holders, deleted } of jobs.values()) {
++      // In the records' own order: several are changed at a time, so the order they went in says nothing.
++      const inOrder = (records) => [...records].sort(([left], [right]) => (left < right ? -1 : 1));
++      for (const [, { holders, deleted }] of inOrder(jobs)) {
+         if (deleted) rows.push({ collection: JOB, holders: holders.size, holdersOutsideThePlan: [...holders].filter((id) => !planned.has(id)).length });
+       }
+-      for (const [path, { deleted, rows: seen }] of copies) {
++      for (const [path, { deleted, rows: seen }] of inOrder(copies)) {
+         if (deleted) rows.push({ collection: path.split("/").filter((part, index) => index % 2 === 0).join("/"), holders: seen?.before ?? null, holdersOutsideThePlan: seen?.left ?? null });
+       }
+       return rows;
+diff --git a/functions/lib/studentKeptRecords.js b/functions/lib/studentKeptRecords.js
+index c8725bcb85e9750ed057c3ecbbbb9cbd7229b061..3d4f404143284992d27bafa6af8fe3288bb294d2 100644
+--- a/functions/lib/studentKeptRecords.js
++++ b/functions/lib/studentKeptRecords.js
+@@ -31,7 +31,9 @@
+  */
+ 
+ const { STUDENT_DIRECT_COLLECTIONS } = require("./admin");
+-const { eachDocument, rewrite } = require("./studentOwnWorkErasure");
++const { readOnce } = require("./dryRunWrites");
++const { severalAtOnce } = require("./severalAtOnce");
++const { eachDocument, rewriteForEach, AT_ONCE } = require("./studentOwnWorkErasure");
+ 
+ const KEPT = Object.freeze({
+   parentContactLogs: "parentContactLogs",
+@@ -130,7 +132,7 @@ function holdsWhole(text, trace, { notAnAddress = false, others = [], numbers =
+ 
+ /** The roster's ids (lower case) that hold any of `ids`, beside `ids` themselves: Map of id to those. The roster is read once. */
+ async function idsThatHold(db, ids) {
+-  const roster = (await db.collection("grades").select().get()).docs.map((student) => student.id.toLowerCase());
++  const roster = (await readOnce("grades ids", () => db.collection("grades").select().get())).docs.map((student) => student.id.toLowerCase());
+   return new Map(ids.map((id) => {
+     const mine = String(id).toLowerCase();
+     return [String(id), roster.filter((other) => other !== mine && other.includes(mine))];
+@@ -243,6 +245,13 @@ function withoutTheirPerson(value, personal, placeholder, field = "") {
+   return Object.keys(value).some((key) => next[key] !== value[key]) ? next : value;
+ }
+ 
++/** An entry as text (lower case), made once: a dry run looks at the same entries for every student. */
++const texts = new WeakMap();
++const textOf = (document, data) => {
++  if (!texts.has(document)) texts.set(document, JSON.stringify(data).toLowerCase());
++  return texts.get(document);
++};
++
+ /** Who did it, what, and when: never the student, though an administrator's address may hold the same word as an id. */
+ const WHO_DID_WHAT = Object.freeze(["actorUid", "actorEmail", "action", "createdAt"]);
+ 
+@@ -291,18 +300,22 @@ async function auditMentions({ db, students, deleteKept }) {
+     const patchFor = (data, { studentId, receipt, personal = [], others = [], who = null }) => (deleteKept && isEmptied(data, String(studentId), others)
+       ? null : entryWithout(data, { id: String(studentId), placeholder: `deleted-student:${receipt}`, others, personal, sharesSignIn: Boolean(who?.sharesSignIn) }));
+     const data = document.data() || {};
+-    const text = data.action === OWN_ENTRY ? "" : JSON.stringify(data);
++    const text = textOf(document, data);
++    const named = [];
+     for (const student of students) {
+-      const patch = patchFor(data, student);
++      // An entry without the id in it is not looked at further: most of the log, for each of a school's students.
++      const here = text.includes(String(student.studentId).toLowerCase());
++      const patch = here ? patchFor(data, student) : null;
+       const theirs = patch !== null;
+-      if (!(deleteKept && isEmptied(data, String(student.studentId), student.others)) && idInText({ ...data, ...patch }, String(student.studentId), student.others)) student.auditTexts += 1;
+-      if (!deleteKept && (theirs || text.includes(`deleted-student:${student.receipt}`))) student.auditMentions += 1;
+-      if (!theirs) continue;
+-      // eslint-disable-next-line no-await-in-loop
+-      if (await rewrite(db, document.ref, (latest) => patchFor(latest, student))) {
+-        const label = `${KEPT.adminAuditLog}MentionsRemoved`;
+-        student.deleted[label] = (student.deleted[label] || 0) + 1;
+-      }
++      if (here && !(deleteKept && isEmptied(data, String(student.studentId), student.others)) && idInText({ ...data, ...patch }, String(student.studentId), student.others)) student.auditTexts += 1;
++      if (!deleteKept && (theirs || (data.action !== OWN_ENTRY && text.includes(`deleted-student:${student.receipt}`)))) student.auditMentions += 1;
++      if (theirs) named.push(student);
++    }
++    if (!named.length) return;
++    // One write for all of them.
++    for (const student of await rewriteForEach(db, document.ref, named, patchFor)) {
++      const label = `${KEPT.adminAuditLog}MentionsRemoved`;
++      student.deleted[label] = (student.deleted[label] || 0) + 1;
+     }
+   });
+ }
+@@ -380,17 +393,12 @@ async function deleteKeptRecords({ db, studentId, receipt, deleted = {}, others
+   }
+   if (shared.length) deleted[`kept.${KEPT.studentAccountMerges}.redacted`] = shared.length;
+   for (const name of [KEPT.parentContactLogs, KEPT.familyMessages, KEPT.disciplineIncidents, KEPT.studentAccountMerges]) {
+-    for (const document of found[name]) {
+-      // eslint-disable-next-line no-await-in-loop
+-      await db.recursiveDelete(document.ref);
+-    }
++    // eslint-disable-next-line no-await-in-loop
++    await severalAtOnce(found[name], AT_ONCE, (document) => db.recursiveDelete(document.ref));
+     if (found[name].length) deleted[`kept.${name}`] = found[name].length;
+   }
+   const emptied = found[KEPT.adminAuditLog].filter((document) => isEmptied(document.data(), String(studentId), others));
+-  for (const document of emptied) {
+-    // eslint-disable-next-line no-await-in-loop
+-    await document.ref.update({ target: `deleted-student:${receipt}`, details: { redactedForDeletion: receipt } });
+-  }
++  await severalAtOnce(emptied, AT_ONCE, (document) => document.ref.update({ target: `deleted-student:${receipt}`, details: { redactedForDeletion: receipt } }));
+   if (emptied.length) deleted[`kept.${KEPT.adminAuditLog}.redacted`] = emptied.length;
+   return deleted;
+ }
+diff --git a/functions/lib/studentLiveChallengeErasure.js b/functions/lib/studentLiveChallengeErasure.js
+index c02463e820bb663763327ca5d8c43b8ad0630ba1..cdb535ea61519bef024ce6603a613386da2e1b7e 100644
+--- a/functions/lib/studentLiveChallengeErasure.js
++++ b/functions/lib/studentLiveChallengeErasure.js
+@@ -25,7 +25,9 @@
+  * counts such rows (rowsTiedToNobody), in its plan and in --verify.
+  */
+ 
+-const { eachDocument, rewrite } = require("./studentOwnWorkErasure");
++const { readOnce } = require("./dryRunWrites");
++const { severalAtOnce } = require("./severalAtOnce");
++const { eachDocument, rewriteForEach, AT_ONCE } = require("./studentOwnWorkErasure");
+ 
+ const ROOMS = "liveChallengeRooms";
+ const PRIVATE = "liveChallengePrivate";
+@@ -83,13 +85,18 @@ const tableWithout = (data, ours, placeholderId) => {
+ };
+ 
+ /** Everything one game holds that can tie a row to a student (reads only). */
+-async function readRoom(db, roomId, result, wanted) {
++const readRoom = (db, roomId) => readOnce(`Live Challenge room ${roomId}`, async () => {
+   const room = db.collection(ROOMS).doc(roomId);
+   const hidden = db.collection(PRIVATE).doc(roomId);
+   const [roomDoc, seats, privateRounds, summaries, players] = await Promise.all([
+     room.get(), hidden.collection("players").select("playerKey").get(), hidden.collection("rounds").get(),
+     room.collection("playerSummaries").select("playerKey").get(), room.collection("players").select().get(),
+   ]);
++  return { roomId, room, roomDoc, seats, privateRounds, summaries, players };
++});
++
++/** Which student each player key of one game is: from its result, its records, and the invites (`wanted`). */
++function ownersIn({ seats, privateRounds, summaries }, result, wanted) {
+   const ownerOf = new Map();
+   const tie = (key, studentId) => { if (text(key) && text(studentId)) ownerOf.set(text(key), text(studentId)); };
+   list(result?.standings).forEach((row) => tie(row?.playerKey, row?.studentId));
+@@ -97,12 +104,14 @@ async function readRoom(db, roomId, result, wanted) {
+   summaries.docs.forEach((summary) => tie(summary.data()?.playerKey, summary.id));
+   seats.docs.forEach((seat) => tie(seat.data()?.playerKey, seat.id));
+   wanted.forEach((student) => student.keys.forEach((key) => ownerOf.set(key, student.id)));
+-  return { roomId, room, roomDoc, seats, privateRounds, summaries, players, ownerOf };
++  return ownerOf;
+ }
+ 
++const readTables = (room) => readOnce(`${room.path} tables`, () => Promise.all(PUBLIC_TABLES.map((name) => room.collection(name).get())));
++
+ /** Takes the students found in one game out of it. */
+-async function eraseFromRoom({ db, found, students, projectionDigest }) {
+-  const { roomId, room, roomDoc, seats, privateRounds, summaries, players, ownerOf } = found;
++async function eraseFromRoom({ db, found, ownerOf, students, projectionDigest }) {
++  const { roomId, room, roomDoc, seats, privateRounds, summaries, players } = found;
+   const roomData = roomDoc.data() || {};
+   const here = new Map();
+   const at = (student) => {
+@@ -116,50 +125,46 @@ async function eraseFromRoom({ db, found, students, projectionDigest }) {
+   students.filter((student) => student.roomIds.has(roomId)).forEach(at);
+ 
+   if (!here.size) return;
+-  const tables = await Promise.all(PUBLIC_TABLES.map((name) => room.collection(name).get()));
++  const tables = await readTables(room);
+ 
+-  // 1. What the class saw. Each document is rewritten once per student in it, each in its own transaction.
++  // 1. What the class saw. Each document is rewritten once, without everybody being deleted who is in it.
++  const everybody = [...here].map(([student, { keys }]) => ({
++    student, keys, ours: (row) => row && typeof row === "object" && (keys.has(text(row.playerKey)) || text(row.studentId) === student.id),
++  }));
++  const records = PUBLIC_TABLES.flatMap((name, index) => tables[index].docs.map((record) => ({ name, record })));
++  await severalAtOnce(records, AT_ONCE, async ({ name, record }) => {
++    const named = everybody.filter(({ ours }) => ROW_LISTS.some((rows) => list(record.data()?.[rows]).some(ours)));
++    if (!named.length) return;
++    const changed = await rewriteForEach(db, record.ref, named, (data, { ours, student }) => {
++      const patch = tableWithout(data, ours, student.placeholderId);
++      // The class's snapshot carries a digest of its rows, so a paced republish sees the change.
++      if (patch && name === "standings" && typeof data.digest === "string" && projectionDigest) patch.digest = projectionDigest({ ...data, ...patch });
++      return patch;
++    });
++    changed.forEach(({ student }) => count(student.deleted, `liveChallenge${name[0].toUpperCase()}${name.slice(1)}Anonymised`));
++  });
++  const recognised = everybody.filter(({ keys }) => recognitionsWithout(roomData.recognitions, keys, ""));
++  if (recognised.length) {
++    const changed = await rewriteForEach(db, room, recognised, (data, { keys, student }) => {
++      const recognitions = recognitionsWithout(data.recognitions, keys, student.placeholderId);
++      return recognitions && { recognitions };
++    });
++    changed.forEach(({ student }) => count(student.deleted, "liveChallengeRoomsAnonymised"));
++  }
+   const seated = new Set(players.docs.map((player) => player.id));
+-  for (const [student, { keys }] of here) {
+-    const ours = (row) => row && typeof row === "object" && (keys.has(text(row.playerKey)) || text(row.studentId) === student.id);
+-    for (const [index, name] of PUBLIC_TABLES.entries()) {
+-      for (const record of tables[index].docs) {
+-        if (!ROW_LISTS.some((rows) => list(record.data()?.[rows]).some(ours))) continue;
+-        // eslint-disable-next-line no-await-in-loop
+-        const changed = await rewrite(db, record.ref, (data) => {
+-          const patch = tableWithout(data, ours, student.placeholderId);
+-          // The class's snapshot carries a digest of its rows, so a paced republish sees the change.
+-          if (patch && name === "standings" && typeof data.digest === "string" && projectionDigest) patch.digest = projectionDigest({ ...data, ...patch });
+-          return patch;
+-        });
+-        if (changed) count(student.deleted, `liveChallenge${name[0].toUpperCase()}${name.slice(1)}Anonymised`);
+-      }
++  await severalAtOnce(everybody.flatMap(({ student, keys }) => [...keys].map((key) => ({ student, key }))), AT_ONCE, async ({ student, key }) => {
++    if (seated.has(key)) {
++      await room.collection("players").doc(key).delete();
++      count(student.deleted, "liveChallengePublicPlayers");
+     }
+-    if (recognitionsWithout(roomData.recognitions, keys, student.placeholderId)) {
+-      // eslint-disable-next-line no-await-in-loop
+-      const changed = await rewrite(db, room, (data) => {
+-        const recognitions = recognitionsWithout(data.recognitions, keys, student.placeholderId);
+-        return recognitions && { recognitions };
+-      });
+-      if (changed) count(student.deleted, "liveChallengeRoomsAnonymised");
+-    }
+-    for (const key of keys) {
+-      if (seated.has(key)) {
+-        // eslint-disable-next-line no-await-in-loop
+-        await room.collection("players").doc(key).delete();
+-        count(student.deleted, "liveChallengePublicPlayers");
+-      }
+-      const device = room.collection("diagnostics").doc(key);
+-      // eslint-disable-next-line no-await-in-loop
+-      if ((await device.get()).exists) {
+-        // eslint-disable-next-line no-await-in-loop
+-        await device.delete();
+-        count(student.deleted, "liveChallengeDiagnostics");
+-      }
++    const device = room.collection("diagnostics").doc(key);
++    if ((await device.get()).exists) {
++      await device.delete();
++      count(student.deleted, "liveChallengeDiagnostics");
+     }
+-  }
++  });
+ 
+-  return { here, seats, summaries, privateRounds };
++  return { here };
+ }
+ 
+ /** The result with one student out of it; null when it does not hold them. */
+@@ -183,55 +188,47 @@ async function eraseStudentsFromLiveChallenges({ db, students: given, reportRule
+   }));
+   const results = new Map();
+   await eachDocument(db, RESULTS, (document) => { results.set(document.id, document); });
+-  const [rooms, hidden] = await Promise.all([db.collection(ROOMS).listDocuments(), db.collection(PRIVATE).listDocuments()]);
++  const [rooms, hidden] = await readOnce("Live Challenge rooms", () => Promise.all([db.collection(ROOMS).listDocuments(), db.collection(PRIVATE).listDocuments()]));
+   const roomIds = [...new Set([...rooms, ...hidden].map((ref) => ref.id).concat([...results.keys()]))].sort();
+ 
+-  for (let start = 0; start < roomIds.length; start += ROOMS_AT_ONCE) {
+-    // Read together, changed one after another.
+-    // eslint-disable-next-line no-await-in-loop
+-    const group = await Promise.all(roomIds.slice(start, start + ROOMS_AT_ONCE).map((roomId) => {
+-      const wanted = students.filter((student) => student.roomIds.has(roomId));
+-      return readRoom(db, roomId, results.get(roomId)?.data(), wanted);
+-    }));
+-    for (const found of group) {
++  // Several games at a time; inside a game, in the order above.
++  await severalAtOnce(roomIds, ROOMS_AT_ONCE, async (roomId) => {
++    const result = results.get(roomId);
++    const found = await readRoom(db, roomId);
++    const ownerOf = ownersIn(found, result?.data(), students.filter((student) => student.roomIds.has(roomId)));
++    const left = await eraseFromRoom({ db, found, ownerOf, students, projectionDigest });
++    // 2. The match's own records: the result, and the private rounds it has not removed yet.
++    const keysOf = (student) => left?.here.get(student)?.keys || new Set();
++    const inResult = result ? students.filter((student) => resultWithout(result.data() || {}, student, keysOf(student))) : [];
++    if (inResult.length) {
++      const changed = await rewriteForEach(db, result.ref, inResult, (data, student) => resultWithout(data, student, keysOf(student)));
++      changed.forEach((student) => count(student.deleted, "liveChallengeMatchResultsScrubbed"));
++    }
++    const rowsWithout = (data, { id }) => (list(data?.standings).some((row) => text(row?.studentId) === id) ? { standings: data.standings.filter((row) => text(row?.studentId) !== id) } : null);
++    await severalAtOnce(found.privateRounds.docs, AT_ONCE, async (round) => {
++      const inRound = students.filter((student) => rowsWithout(round.data(), student));
++      if (!inRound.length) return;
++      const changed = await rewriteForEach(db, round.ref, inRound, rowsWithout);
++      changed.forEach((student) => count(student.deleted, "liveChallengePrivateRoundsScrubbed"));
++    });
++    // 3. Last, what ties their player key to them.
++    for (const [records, label] of [[found.summaries, "liveChallengePlayerSummaries"], [found.seats, "liveChallengePrivatePlayers"]]) {
++      const theirs = students.flatMap((student) => records.docs.filter((record) => record.id === student.id).map((record) => ({ student, record })));
+       // eslint-disable-next-line no-await-in-loop
+-      const left = await eraseFromRoom({ db, found, students, projectionDigest });
+-      const result = results.get(found.roomId);
+-      // 2. The match's own records: the result, and the private rounds it has not removed yet.
+-      for (const student of students) {
+-        const keys = left?.here.get(student)?.keys || new Set();
+-        if (result && resultWithout(result.data() || {}, student, keys)) {
+-          // eslint-disable-next-line no-await-in-loop
+-          if (await rewrite(db, result.ref, (data) => resultWithout(data, student, keys))) count(student.deleted, "liveChallengeMatchResultsScrubbed");
+-        }
+-        for (const round of found.privateRounds.docs) {
+-          const theirs = (row) => text(row?.studentId) === student.id;
+-          if (!list(round.data()?.standings).some(theirs)) continue;
+-          // eslint-disable-next-line no-await-in-loop
+-          const changed = await rewrite(db, round.ref, (data) => (list(data.standings).some(theirs) ? { standings: data.standings.filter((row) => !theirs(row)) } : null));
+-          if (changed) count(student.deleted, "liveChallengePrivateRoundsScrubbed");
+-        }
+-      }
+-      // 3. Last, what ties their player key to them.
+-      for (const student of students) {
+-        for (const [records, label] of [[found.summaries, "liveChallengePlayerSummaries"], [found.seats, "liveChallengePrivatePlayers"]]) {
+-          const theirs = records.docs.find((record) => record.id === student.id);
+-          if (!theirs) continue;
+-          // eslint-disable-next-line no-await-in-loop
+-          await theirs.ref.delete();
+-          count(student.deleted, label);
+-        }
+-      }
++      await severalAtOnce(theirs, AT_ONCE, async ({ student, record }) => {
++        await record.ref.delete();
++        count(student.deleted, label);
++      });
+     }
+-  }
++  });
+ 
+   // Every row a report names them in, a question-set mode's own player rows included; the class's totals stay.
+   await eachDocument(db, REPORTS, async (report) => {
+     const named = new Set(reportRules.reportStudentIds(report.data() || {}));
+-    for (const student of students.filter(({ id }) => named.has(id))) {
+-      // eslint-disable-next-line no-await-in-loop
+-      if (await rewrite(db, report.ref, (data) => reportRules.reportRowsWithout(data, (id) => id === student.id))) count(student.deleted, "liveChallengeReportsScrubbed");
+-    }
++    const inReport = students.filter(({ id }) => named.has(id));
++    if (!inReport.length) return;
++    const changed = await rewriteForEach(db, report.ref, inReport, (data, student) => reportRules.reportRowsWithout(data, (id) => id === student.id));
++    changed.forEach((student) => count(student.deleted, "liveChallengeReportsScrubbed"));
+   });
+   // A rewards job that lists its students was found by that list, in each student's own step.
+   await eachDocument(db, JOBS, async (job) => {
+@@ -260,8 +257,10 @@ async function rowsTiedToNobody({ db }) {
+   const counted = { rows: 0, games: 0 };
+   const countIn = async (roomId) => {
+     const result = results.get(roomId)?.data();
+-    const { room, roomDoc, players, ownerOf } = await readRoom(db, roomId, result, []);
+-    const tables = await Promise.all(PUBLIC_TABLES.map((name) => room.collection(name).get()));
++    const found = await readRoom(db, roomId);
++    const { room, roomDoc, players } = found;
++    const ownerOf = ownersIn(found, result, []);
++    const tables = await readTables(room);
+     const known = new Set([...ownerOf.keys(), ...invited.filter((invite) => invite.room === roomId).map((invite) => invite.key)]);
+     const nobodys = new Set();
+     const look = (key, alias) => {
+@@ -276,8 +275,7 @@ async function rowsTiedToNobody({ db }) {
+     counted.rows += nobodys.size;
+     if (nobodys.size) counted.games += 1;
+   };
+-  // eslint-disable-next-line no-await-in-loop
+-  for (let start = 0; start < roomIds.length; start += ROOMS_AT_ONCE) await Promise.all(roomIds.slice(start, start + ROOMS_AT_ONCE).map(countIn));
++  await severalAtOnce(roomIds, ROOMS_AT_ONCE, countIn);
+   return counted;
+ }
+ 
+diff --git a/functions/lib/studentOwnWorkErasure.js b/functions/lib/studentOwnWorkErasure.js
+index 6eae878bd80369632296ee77a73f0805f2c9af50..109cdd3aabd6e74e1aea46b87a72d00aa7fc79b1 100644
+--- a/functions/lib/studentOwnWorkErasure.js
++++ b/functions/lib/studentOwnWorkErasure.js
+@@ -35,9 +35,13 @@
+  * both collections are read in pages, every document checked.
+  */
+ 
++const { readOnce } = require("./dryRunWrites");
++const { severalAtOnce } = require("./severalAtOnce");
+ const { isTheirNumber, namesStudent, whoIs } = require("./studentWho");
+ 
+ const PAGE = 300;
++/** Documents looked at, and rewritten, at a time: each in its own transaction, so their order does not matter. */
++const AT_ONCE = 25;
+ 
+ const CHECKPOINT_COLLECTIONS = Object.freeze(["classroomGradeCheckpointState", "classroomSectionGradeCheckpointState"]);
+ const CHECKPOINT_FIELDS = Object.freeze(["pendingStudentDueAt", "pendingStudentFinalAt"]);
+@@ -53,18 +57,16 @@ const count = (deleted, label, by = 1) => {
+   if (by > 0) deleted[label] = (deleted[label] || 0) + by;
+ };
+ 
+-/** Every document of a collection, in pages. */
++/** Every document of a collection, in pages; a page's documents several at a time. */
+ async function eachDocument(db, collectionName, visit) {
+   let last = null;
+   for (;;) {
+     let query = db.collection(collectionName).orderBy("__name__").limit(PAGE);
+     if (last) query = query.startAfter(last);
++    // eslint-disable-next-line no-await-in-loop, no-loop-func
++    const page = await readOnce(`${collectionName} after ${last?.id ?? ""}`, () => query.get());
+     // eslint-disable-next-line no-await-in-loop
+-    const page = await query.get();
+-    for (const document of page.docs) {
+-      // eslint-disable-next-line no-await-in-loop
+-      await visit(document);
+-    }
++    await severalAtOnce(page.docs, AT_ONCE, visit);
+     if (page.size < PAGE) return;
+     last = page.docs[page.docs.length - 1];
+   }
+@@ -93,6 +95,26 @@ async function rewrite(db, ref, change) {
+   });
+ }
+ 
++/** One transaction that takes several students out of one document, each from what the last left. Gives those it named. */
++async function rewriteForEach(db, ref, students, change) {
++  return db.runTransaction(async (transaction) => {
++    const snapshot = await transaction.get(ref);
++    if (!snapshot.exists) return [];
++    let data = snapshot.data() || {};
++    const patch = {};
++    const changed = [];
++    for (const student of students) {
++      const part = change(data, student);
++      if (!part) continue;
++      Object.assign(patch, part);
++      data = { ...data, ...part };
++      changed.push(student);
++    }
++    if (changed.length) transaction.update(ref, patch);
++    return changed;
++  });
++}
++
+ /**
+  * Erase what the student left in records that are not theirs alone. `studentId` is
+  * the MathMaster id; `districtNumber` the roster's sisStudentId (may be empty).
+@@ -190,4 +212,4 @@ async function eraseStudentsOwnWork({ db, students, FieldPath, FieldValue }) {
+   });
+ }
+ 
+-module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite };
++module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite, rewriteForEach, AT_ONCE };
+diff --git a/functions/lib/studentSharedRecordScrub.js b/functions/lib/studentSharedRecordScrub.js
+index 324d3824020e9575aa86981652fbcb78db039b4b..9692f752fd1d206c16cc53bab7d5848b5e414e40 100644
+--- a/functions/lib/studentSharedRecordScrub.js
++++ b/functions/lib/studentSharedRecordScrub.js
+@@ -41,7 +41,8 @@
+  */
+ 
+ const crypto = require("crypto");
+-const { eachDocument } = require("./studentOwnWorkErasure");
++const { readOnce } = require("./dryRunWrites");
++const { eachDocument, rewriteForEach } = require("./studentOwnWorkErasure");
+ const { holdsWhole } = require("./studentKeptRecords");
+ const { canonicalNumber, isTheirId, isTheirNumber, namesStudent, whoIs } = require("./studentWho");
+ const { eraseStudentsFromLiveChallenges, anonymousLiveChallengeRow, DELETED_STUDENT_LABEL } = require("./studentLiveChallengeErasure");
+@@ -97,30 +98,6 @@ function wordsFor(student, id, who) {
+   };
+ }
+ 
+-/**
+- * One transaction that applies each listed student's change to a document in turn
+- * (each change replaces whole top-level fields, so they compose) and gives the
+- * students it changed: one write for the document, whoever is in it.
+- */
+-async function rewriteForEach(db, ref, students, change) {
+-  return db.runTransaction(async (transaction) => {
+-    const snapshot = await transaction.get(ref);
+-    if (!snapshot.exists) return [];
+-    let data = snapshot.data() || {};
+-    const patch = {};
+-    const changed = [];
+-    for (const student of students) {
+-      const part = change(data, student);
+-      if (!part) continue;
+-      Object.assign(patch, part);
+-      data = { ...data, ...part };
+-      changed.push(student);
+-    }
+-    if (changed.length) transaction.update(ref, patch);
+-    return changed;
+-  });
+-}
+-
+ /** Reads a whole collection once and rewrites each document for the students named in it. */
+ async function scrubCollection(db, collectionName, students, { names, change, label }) {
+   await eachDocument(db, collectionName, async (document) => {
+@@ -265,7 +242,7 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue,
+ 
+     for (const [copyName, field] of Object.entries(TEAMS_COPIES)) {
+       // eslint-disable-next-line no-await-in-loop
+-      const copies = await document.ref.collection(copyName).get();
++      const copies = await readOnce(`${document.ref.path}/${copyName}`, () => document.ref.collection(copyName).get());
+       for (const copy of copies.docs) {
+         const text = copy.data()?.[field];
+         if (typeof text !== "string") continue;
+@@ -378,7 +355,7 @@ async function unlinkFromReconcileRuns({ db, students }) {
+ async function unlinkFromCombinedAccounts({ db, students }) {
+   const byId = new Map(students.map((student) => [student.id, student]));
+   // Read whole, once: grades is queried only by the fields that must stay indexed (tests/platform/gradesIndexExemptions.test.mjs).
+-  for (const account of (await db.collection("grades").select("mergedInto").get()).docs) {
++  for (const account of (await readOnce("grades mergedInto", () => db.collection("grades").select("mergedInto").get())).docs) {
+     const student = byId.get(String(account.data()?.mergedInto ?? "").trim());
+     if (!student) continue;
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/functions/lib/studentTraces.js b/functions/lib/studentTraces.js
+index 208d6e51ce043372bbe9273caf9c9677215f3b20..ff604cd30305494c4310bf4f2e1b70f033bf3644 100644
+--- a/functions/lib/studentTraces.js
++++ b/functions/lib/studentTraces.js
+@@ -22,8 +22,13 @@
+  * that no longer exists included. On the whole database that is one read per document stored. It writes nothing.
+  */
+ const { collectionOf } = require("./dryRunWrites");
++const { severalAtOnce, newGate } = require("./severalAtOnce");
+ const { KEPT_RECORD_COLLECTIONS, WHO_DID_WHAT, idsThatHold, holdsWhole, idIsKeptIn, pathReadsBothWays } = require("./studentKeptRecords");
+ 
++/** The most calls waiting on the database at a time, documents asked for in one call, and collections walked at a time. */
++const READS_AT_ONCE = 60;
++const GROUP = 100;
++const COLLECTIONS_AT_ONCE = 6;
+ /**
+  * The records a deletion keeps, still naming the student, unless the district asks for them too, by top-level
+  * collection: the deletion's own list, but for the audit log, whose entries are always kept without the student.
+@@ -151,37 +156,46 @@ async function findStudentTraces({ db, traces, names: wholeNames = [], includeKe
+   const byName = {};
+   const namePlaces = [];
+   let read = 0;
++  // Several documents at a time, and no more than that however deep they lie.
++  const gate = newGate(READS_AT_ONCE);
++  const look = (snapshot) => {
++    read += 1;
++    if (!snapshot.exists) return;
++    const { ref } = snapshot;
++    const name = collectionOf(ref.path);
++    const data = searched(ref, snapshot.data());
++    const theirs = accounts.size > 0 && isTheirs(ref.path, data, accounts);
++    if (documentNames(ref.path, data, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) {
++      const rest = Object.keys(numbersOfOthers).length ? withoutNumbersOfOthers(ref.path, data, numbersOfOthers) : data;
++      if (rest !== data && !documentNames(ref.path, rest, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) numberPlaces.push(ref.path);
++      else if (onlyInText(ref, data, snapshot.data())) textPlaces.push(ref.path);
++      else {
++        byCollection[name] = (byCollection[name] || 0) + 1;
++        places.push(ref.path);
++      }
++    } else if (!theirs && lookForNames.length && documentNames(ref.path, data, lookForNames, { numbers: zeros })) {
++      byName[name] = (byName[name] || 0) + 1;
++      namePlaces.push(ref.path);
++    } else if (inTheLog(ref) && ids.some((id) => pathReadsBothWays(data, String(id), others))) textPlaces.push(ref.path);
++  };
+   const walk = async (collection) => {
+     // listDocuments also gives a document that does not exist but has subcollections under it.
+-    for (const ref of await collection.listDocuments()) {
++    const refs = await gate(() => collection.listDocuments());
++    // A group is read, looked at and let go before the next, so a large collection is never held whole.
++    for (let start = 0; start < refs.length; start += GROUP) {
++      const group = refs.slice(start, start + GROUP);
+       // eslint-disable-next-line no-await-in-loop
+-      const snapshot = await ref.get();
+-      read += 1;
+-      const name = collectionOf(ref.path);
+-      const data = snapshot.exists ? searched(ref, snapshot.data()) : null;
+-      const theirs = data !== null && accounts.size > 0 && isTheirs(ref.path, data, accounts);
+-      if (data && documentNames(ref.path, data, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) {
+-        const rest = Object.keys(numbersOfOthers).length ? withoutNumbersOfOthers(ref.path, data, numbersOfOthers) : data;
+-        if (rest !== data && !documentNames(ref.path, rest, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) numberPlaces.push(ref.path);
+-        else if (onlyInText(ref, data, snapshot.data())) textPlaces.push(ref.path);
+-        else {
+-          byCollection[name] = (byCollection[name] || 0) + 1;
+-          places.push(ref.path);
+-        }
+-      } else if (data && !theirs && lookForNames.length && documentNames(ref.path, data, lookForNames, { numbers: zeros })) {
+-        byName[name] = (byName[name] || 0) + 1;
+-        namePlaces.push(ref.path);
+-      } else if (data && inTheLog(ref) && ids.some((id) => pathReadsBothWays(data, String(id), others))) textPlaces.push(ref.path);
++      const [, below] = await Promise.all([
++        gate(() => db.getAll(...group)).then((snapshots) => snapshots.forEach(look)),
++        Promise.all(group.map((ref) => gate(() => ref.listCollections()))),
++      ]);
+       // eslint-disable-next-line no-await-in-loop
+-      for (const sub of await ref.listCollections()) await walk(sub);
++      await Promise.all(below.flat().map(walk));
+     }
+   };
+-  const tops = collections === null ? await db.listCollections() : collections.map((name) => db.collection(name));
+-  for (const top of tops) {
+-    if (!includeKept && KEPT_COLLECTIONS.includes(top.id)) continue;
+-    // eslint-disable-next-line no-await-in-loop
+-    await walk(top);
+-  }
++  const tops = (collections === null ? await db.listCollections() : collections.map((name) => db.collection(name)))
++    .filter((top) => includeKept || !KEPT_COLLECTIONS.includes(top.id));
++  await severalAtOnce(tops, COLLECTIONS_AT_ONCE, walk);
+   return { byCollection, places: places.sort(), read, byName, namePlaces: namePlaces.sort(), textPlaces: textPlaces.sort(), numberPlaces: numberPlaces.sort() };
+ }
+ 
+diff --git a/functions/lib/studentWho.js b/functions/lib/studentWho.js
+index 3bab4af92740993304604e05796d6475f4ed66ca..353e77450eba5aae073e0e526a2112d978672b9f 100644
+--- a/functions/lib/studentWho.js
++++ b/functions/lib/studentWho.js
+@@ -17,6 +17,8 @@
+  * canonicalDistrictStudentId (../shared/studentDistrictId.mjs; a test holds the two to one answer). Our ids are exact.
+  */
+ 
++const { readOnce } = require("./dryRunWrites");
++
+ const ROSTER_FIELDS = Object.freeze(["sisStudentId", "mergedInto", "district", "firstName", "lastName", "displayName", "name", "googleName", "studentName", "linkedEmail", "googleEmail"]);
+ const text = (value) => String(value ?? "").trim();
+ const DELETED = "deleted-student:";
+@@ -40,9 +42,9 @@ const rosterRow = (id, data = {}) => {
+   const names = [data.firstName, data.lastName, data.displayName, data.googleName, data.studentName, ...(data.name && typeof data.name === "object" ? [data.name.first, data.name.last] : [data.name])];
+   return { id: String(id), number: text(data.sisStudentId), into: text(data.mergedInto), district: data.district ?? null, names: names.map((name) => text(name).toLowerCase()).filter(Boolean), emails: [data.linkedEmail, data.googleEmail].map((email) => text(email).toLowerCase()).filter(Boolean) };
+ };
+-/** The roster. One read. */
++/** The roster. One read, one for a whole plan. */
+ async function readRoster(db) {
+-  return (await db.collection("grades").select(...ROSTER_FIELDS).get()).docs.map((row) => rosterRow(row.id, row.data() || {}));
++  return (await readOnce("grades whose rows", () => db.collection("grades").select(...ROSTER_FIELDS).get())).docs.map((row) => rosterRow(row.id, row.data() || {}));
+ }
+ 
+ /** The rows of the roster that stay when `planned` go. */
+diff --git a/functions/shared/liveChallengeClassPoints.mjs b/functions/shared/liveChallengeClassPoints.mjs
+index a5d620211b0f830d401dadf004285785a2560688..a0bae1d6a0da3edcce56dc9134ae0acdcc012283 100644
+--- a/functions/shared/liveChallengeClassPoints.mjs
++++ b/functions/shared/liveChallengeClassPoints.mjs
+@@ -607,6 +607,7 @@ export async function removeStudentFromAchievementJob(db, ref, studentId, { onJo
+   return { deleted: changed.deleted };
+ }
+ 
++const JOBS_AT_ONCE = 10;
+ /** Permanent student deletion lifecycle hook: the student out of every job that lists them. */
+ export async function cleanupStudentLiveChallengeAchievements(db, studentId, { onJob = null } = {}) {
+   if (!db || !studentId) return { jobsUpdated: 0, jobsDeleted: 0 };
+@@ -617,12 +618,15 @@ export async function cleanupStudentLiveChallengeAchievements(db, studentId, { o
+   let jobsUpdated = 0;
+   let jobsDeleted = 0;
+ 
+-  for (const { ref } of jobsSnap.docs) {
++  // Several jobs at a time, each in its own transaction.
++  for (let start = 0; start < jobsSnap.docs.length; start += JOBS_AT_ONCE) {
+     // eslint-disable-next-line no-await-in-loop
+-    const changed = await removeStudentFromAchievementJob(db, ref, studentId, { onJob });
+-    if (!changed) continue;
+-    if (changed.deleted) jobsDeleted += 1;
+-    else jobsUpdated += 1;
++    const done = await Promise.allSettled(jobsSnap.docs.slice(start, start + JOBS_AT_ONCE)
++      .map(({ ref }) => removeStudentFromAchievementJob(db, ref, studentId, { onJob })));
++    const failed = done.find(({ status }) => status === 'rejected');
++    if (failed) throw failed.reason;
++    jobsDeleted += done.filter(({ value }) => value?.deleted === true).length;
++    jobsUpdated += done.filter(({ value }) => value?.deleted === false).length;
+   }
+   return { jobsUpdated, jobsDeleted };
+ }
+diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
+index 2d369c800c883467f8023f30bcbab70db9e00e7c..0752297d684122c775523e2f2ef31c6d2c1fc412 100644
+--- a/tests/integration/studentDeletion/studentDeletion.test.mjs
++++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
+@@ -611,6 +611,15 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
+   });
+ }
+ 
++test('a status list that keeps district numbers as numbers loses the student\'s, in either form, and no longer or other one', async () => {
++  await seedWorld();
++  const [number, place] = [Number(DISTRICT_NUMBER), `districts/${DEFAULT_DISTRICT}/status/familyMessaging`];
++  const others = [String(number + 1), Number(`1${DISTRICT_NUMBER}`)];
++  await db.doc(place).set({ testDistrictIds: [number, `0${DISTRICT_NUMBER}`, ...others] });
++  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
++  assert.deepEqual((await db.doc(place).get()).data().testDistrictIds, others);
++});
++
+ /*
+  * WHERE THE STUDENT IS STILL NAMED, AS A LIBRARY (functions/lib/studentTraces.js, for the purge's --verify step):
+  * it finds what this suite's own search finds, before and after a deletion, documents under a missing parent included.
+@@ -1535,11 +1544,14 @@ test('a student who stays and whose id holds the planned one, or is only a perio
+   // Longer ids that are on no roster now (a student who left long ago): not the planned student's either.
+   entries['adminAuditLog/zz-not-here'] = { action: 'student_overrides', target: 'assignments', details: { students: [`${id}-gone`, `gone-${id}`] } };
+   await seedStudents([id, '10', OUTSIDER, ...longer]);
++  // Named only by the sign-in name, which is the id in capitals.
++  await db.doc('adminAuditLog/zz-capitals').set({ action: 'student_overrides', target: 'assignments', details: { uid: `student:${id.toUpperCase()}` } });
+   for (const [place, data] of Object.entries({ ...entries, 'adminAuditLog/zz-theirs': theirs })) await db.doc(place).set(data);
+   const { dry, real } = await planThenRun([id, '10']);
+   assert.deepEqual(dry.byCollection, real.byCollection);
+   const [a, b] = real.results.map((result) => `deleted-student:${result.receipt}`);
+   for (const [place, data] of Object.entries(entries)) assert.deepEqual((await db.doc(place).get()).data(), data, place);
++  assert.equal((await db.doc('adminAuditLog/zz-capitals').get()).data().details.uid, `student:${a}`);
+   assert.deepEqual((await db.doc('adminAuditLog/zz-theirs').get()).data().details, {
+     students: [b, a, `${a}__zz-lesson`, `x-${id}`], links: [{ kind: 'student', id: b }], byStudent: { [a]: 1, [`${id}-2`]: 2 }, uid: `student:${a}`,
+     failures: [{ assignmentId: 'zz-lesson', reason: `No document to update: projects/p/databases/(default)/documents/grades/${a}/overrides/1, nor /documents/studentAssignmentOverrides/${a}__zz-lesson or /documents/grades/${id}-2/overrides/1` }],
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 0622c0812c211788e841fbbce51e6b21120170db..f0db2ca1eba35f2542b7419c9a7e8865729da750 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -1463,7 +1463,11 @@ test('46d. a planned student whose id is the district number of a student who st
+   await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: 'zz-other-9002', sis: FIRST }] } });
+   assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
+   await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: FIRST }] } });
+-  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
++  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');  // A field of ids that names no owner, and one in the row of the student whose number it is.
++  for (const held of [{ recipients: [FIRST] }, { target: { rows: [{ studentId: 'zz-other-9001', notSentStudentIds: [FIRST] }] } }]) {
++    await db.doc('teamsSyncTargets/zz-later').set(held);
++    assert.equal(verifyLines(check().stdout)[3].status, 'FAIL', JSON.stringify(held));
++  }
+ });
+ 
+ test('47. old games whose rows no record ties to a student: counted in the plan and in --verify, the same, and left as they are', async () => {
+diff --git a/tests/platform/adminAuthority.test.mjs b/tests/platform/adminAuthority.test.mjs
+index f336be7e9f47a296a5058742f8241b3055852140..3f2d4697303820f4d902c3d6f24c0c31c43828d4 100644
+--- a/tests/platform/adminAuthority.test.mjs
++++ b/tests/platform/adminAuthority.test.mjs
+@@ -105,7 +105,8 @@ test('permanent deletion erases only the selected student Spotlight records', ()
+   const queried = new Set(admin.STUDENT_QUERY_COLLECTIONS);
+   assert.equal(queried.has('liveSpotlightRequests'), true);
+   assert.equal(queried.has('liveSpotlightFrames'), true);
+-  const loopStart = functionsSource.indexOf('for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS)');
++  const loopStart = functionsSource.indexOf('await clear(adminPolicy.STUDENT_QUERY_COLLECTIONS,');
++  assert.ok(loopStart > 0, 'the step that clears them by query is there');
+   const loop = functionsSource.slice(loopStart, loopStart + 500);
+   assert.match(loop, /where\("studentId", "==", studentId\)/);
+   assert.match(loop, /recursiveDeleteQuery/);
+diff --git a/tests/platform/deletedStudentResidue.test.mjs b/tests/platform/deletedStudentResidue.test.mjs
+index 4e589a16954562b9404cb87fb566065c5accc5e6..2d763a8e2f8e5f208215c13fa3eb1d2bcf2d3087 100644
+--- a/tests/platform/deletedStudentResidue.test.mjs
++++ b/tests/platform/deletedStudentResidue.test.mjs
+@@ -79,11 +79,12 @@ test('permanent deletion erases the student\'s unfinished work, delivery trail,
+   // presence/{studentId} triggers an archive that still finds the row: it must find it marked, and write nothing.
+   const deletion = topLevelDeclarationsBetween(SERVER, 'function findStudentForDeletion', 'exports.permanentlyDeleteStudent').map(({ text }) => text).join('\n');
+   const marked = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
+-  const ownDocuments = deletion.indexOf('for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS)');
++  const ownDocuments = deletion.indexOf('await clear(adminPolicy.STUDENT_DIRECT_COLLECTIONS,');
+   const rosterDeleted = deletion.indexOf('await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");');
+   assert.ok(marked > -1 && ownDocuments > -1 && rosterDeleted > -1, 'the three steps are still in the deletion');
+   assert.ok(marked < ownDocuments, 'the roster row is marked before presence is deleted');
+   assert.ok(ownDocuments < rosterDeleted, 'the roster row is deleted after presence (it goes last)');
++  assert.match(deletion, /const clear = async [^]*?await severalAtOnce\(collectionNames, COLLECTIONS_AT_ONCE,/, 'and only once every one of them is done');
+ });
+ 
+ test('…and none for a student whose roster row is marked for deletion: the archive the deletion triggers writes nothing', async () => {
+diff --git a/tests/platform/liveChallengeStudentDeletion.test.mjs b/tests/platform/liveChallengeStudentDeletion.test.mjs
+index 46e233754a010226daaa4085c1482f15d2084c40..cc69ea967ec9edf8ad7cb036f9699d022ba4facc 100644
+--- a/tests/platform/liveChallengeStudentDeletion.test.mjs
++++ b/tests/platform/liveChallengeStudentDeletion.test.mjs
+@@ -14,7 +14,7 @@
+ // running match, a finished one and classmates who must keep everything.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ 
+ import { FakeFirestore, topLevelFunction } from './helpers/serverCallableHarness.mjs';
+ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+@@ -28,10 +28,18 @@ const constant = (name) => {
+ const NAMES = ['LIVE_CHALLENGE_ROOMS', 'LIVE_CHALLENGE_PRIVATE', 'LIVE_CHALLENGE_INVITES', 'LIVE_CHALLENGE_MATCH_RESULTS', 'LIVE_CHALLENGE_REPORTS'];
+ const C = Object.fromEntries(NAMES.map((name) => [name, constant(name)]));
+ 
++// Documents of one kind go several at a time: the real helper, at the numbers the server uses.
++const { severalAtOnce } = createRequire(import.meta.url)('../../functions/lib/severalAtOnce.js');
++const LIMITS = ['DELETIONS_AT_ONCE', 'COLLECTIONS_AT_ONCE'];
++const limit = (name) => {
++  const match = SERVER.match(new RegExp(`^const ${name} = (\\d+);`, 'm'));
++  assert.ok(match, `functions/index.js no longer defines const ${name}`);
++  return Number(match[1]);
++};
+ const deleteFootprint = new Function(
+-  ...NAMES, 'liveChallengeReportRules',
++  ...NAMES, 'liveChallengeReportRules', 'severalAtOnce', ...LIMITS,
+   `"use strict";\n${topLevelFunction('deleteStudentLiveChallengeFootprint')}\nreturn deleteStudentLiveChallengeFootprint;`,
+-)(...NAMES.map((name) => C[name]), async () => import('../../functions/shared/liveChallengeReport.mjs'));
++)(...NAMES.map((name) => C[name]), async () => import('../../functions/shared/liveChallengeReport.mjs'), severalAtOnce, ...LIMITS.map(limit));
+ 
+ const ROOM = C.LIVE_CHALLENGE_ROOMS;
+ const PRIVATE = C.LIVE_CHALLENGE_PRIVATE;
+diff --git a/tests/platform/preproductionReset.test.mjs b/tests/platform/preproductionReset.test.mjs
+index b54401ccd3d2132b69dcd8510d4b96a5a70ffbf1..1ffc72e83944794a65dbc07f5bb34dad7462b957 100644
+--- a/tests/platform/preproductionReset.test.mjs
++++ b/tests/platform/preproductionReset.test.mjs
+@@ -265,9 +265,9 @@ test('permanent student deletion erases the complete Class Points footprint, gat
+ 
+   const planCall = helperBlock.indexOf('planStudentClassPointsDeletion(');
+   const announcementDelete = helperBlock.indexOf('match.ref.delete()');
+-  const idempotencyDelete = helperBlock.indexOf('CLASS_POINT_IDEMPOTENCY_COLLECTION).doc(key).delete()');
+-  const transactionDelete = helperBlock.indexOf('CLASS_POINT_TRANSACTIONS_COLLECTION).doc(id).delete()');
+-  const accountDelete = helperBlock.indexOf('CLASS_POINT_ACCOUNTS_COLLECTION).doc(id).delete()');
++  const idempotencyDelete = helperBlock.indexOf('[plan.idempotencyKeys, CLASS_POINT_IDEMPOTENCY_COLLECTION,');
++  const transactionDelete = helperBlock.indexOf('[plan.transactionIds, CLASS_POINT_TRANSACTIONS_COLLECTION,');
++  const accountDelete = helperBlock.indexOf('[plan.accountIds, CLASS_POINT_ACCOUNTS_COLLECTION,');
+ 
+   assert.ok(planCall >= 0, 'must gather the deletion plan from planStudentClassPointsDeletion');
+   assert.ok(
+@@ -287,6 +287,10 @@ test('permanent student deletion erases the complete Class Points footprint, gat
+     'transactions are deleted before accounts, so a mid-flight failure always leaves the ledger (not just the projection) as the source of truth for a retry',
+   );
+ 
++  // Documents of one kind go several at a time, and each kind is waited for before the next one starts.
++  assert.match(helperBlock, /await severalAtOnce\(matches\.docs, DELETIONS_AT_ONCE, \(match\) => match\.ref\.delete\(\)\);/);
++  assert.match(helperBlock, /await severalAtOnce\(named, DELETIONS_AT_ONCE, \(id\) => db\.collection\(collectionName\)\.doc\(id\)\.delete\(\)\);/);
++
+   // The callable itself must actually invoke the helper while the student's
+   // ordinary identity records still exist. If Class Points cleanup fails,
+   // retry must not be blocked by the initial "student account not present"
+diff --git a/tests/platform/studentAssignmentOverrides.test.mjs b/tests/platform/studentAssignmentOverrides.test.mjs
+index 26866cdab16424e6453cb5b668bfba46ab537be9..cec3bbdec6aa06344e58df1bd289ba4ea0aba095 100644
+--- a/tests/platform/studentAssignmentOverrides.test.mjs
++++ b/tests/platform/studentAssignmentOverrides.test.mjs
+@@ -615,7 +615,7 @@ test('permanent deletion removes a student\'s private controls (by query), histo
+   // between would recreate a record (and history) for a deleted student.
+   const removedShared = deletion.indexOf('await removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted)');
+   const removedRoster = deletion.indexOf('await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections")');
+-  const removedPrivate = deletion.indexOf('for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS)');
++  const removedPrivate = deletion.indexOf('await clear(adminPolicy.STUDENT_QUERY_COLLECTIONS,');
+   assert.ok(removedShared > 0 && removedRoster > 0 && removedPrivate > 0, 'all three steps are present');
+   assert.ok(removedShared < removedRoster && removedShared < removedPrivate, 'shared entries are removed before the roster row and the private records');
+ });
+diff --git a/tests/platform/studentDeletionAtOnce.test.mjs b/tests/platform/studentDeletionAtOnce.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..80e947e86c8137fc898c700c30d7b9a093949c68
+--- /dev/null
++++ b/tests/platform/studentDeletionAtOnce.test.mjs
+@@ -0,0 +1,70 @@
++// SEVERAL AT ONCE, NEVER ALL AT ONCE, AND A DRY RUN'S READS KEPT FOR THE BATCH
++// (functions/lib/severalAtOnce.js; functions/lib/dryRunWrites.js readOnce): what makes a purge of a school take minutes.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const { severalAtOnce, newGate } = require('../../functions/lib/severalAtOnce.js');
++const { recordInsteadOfWriting, readOnce } = require('../../functions/lib/dryRunWrites.js');
++const later = () => new Promise((resolve) => { setTimeout(resolve, 1); });
++
++test('severalAtOnce does every item once, never more than the limit at a time', async () => {
++  let running = 0;
++  let most = 0;
++  const done = [];
++  await severalAtOnce(Array.from({ length: 50 }, (_, index) => index), 7, async (item, index) => {
++    running += 1;
++    most = Math.max(most, running);
++    await later();
++    done.push([item, index]);
++    running -= 1;
++  });
++  assert.equal(most, 7);
++  assert.deepEqual(done.sort((a, b) => a[0] - b[0]), Array.from({ length: 50 }, (_, index) => [index, index]));
++  await severalAtOnce([], 7, () => assert.fail('nothing to do'));
++});
++
++test('severalAtOnce: a failure starts nothing new, waits for what has started, and is thrown, the first in the items\' order', async () => {
++  const started = [];
++  let finished = 0;
++  await assert.rejects(severalAtOnce(Array.from({ length: 50 }, (_, index) => index), 5, async (item) => {
++    started.push(item);
++    await later();
++    if (item === 3 || item === 1) throw new Error(`item ${item}`);
++    await later();
++    finished += 1;
++  }), /item 1/);
++  assert.ok(started.length <= 10, `${started.length} started`);
++  assert.equal(finished, started.length - 2, 'nothing is still running when it answers');
++});
++
++test('newGate lets the limit through at a time, and a failure gives its place back', async () => {
++  const gate = newGate(3);
++  let running = 0;
++  let most = 0;
++  const answers = await Promise.allSettled(Array.from({ length: 20 }, (_, index) => gate(async () => {
++    running += 1;
++    most = Math.max(most, running);
++    await later();
++    running -= 1;
++    if (index % 5 === 0) throw new Error('made to fail');
++    return index;
++  })));
++  assert.equal(most, 3);
++  assert.equal(answers.filter((answer) => answer.status === 'fulfilled').length, 16);
++});
++
++test('readOnce: a batch\'s dry runs read a shared thing once; a read that failed is asked again; outside a dry run nothing is remembered', async () => {
++  let asked = 0;
++  const read = async () => { asked += 1; if (asked === 1) throw new Error('did not answer'); return asked; };
++  const reads = new Map();
++  const preview = () => recordInsteadOfWriting(() => readOnce('shared', read), { reads });
++  await assert.rejects(preview(), /did not answer/);
++  assert.deepEqual([(await preview()).result, (await preview()).result, asked], [2, 2, 2]);
++  await recordInsteadOfWriting(() => readOnce('shared', read));
++  assert.equal(asked, 3, 'a dry run on its own reads for itself');
++  await readOnce('shared', read);
++  await readOnce('shared', read);
++  assert.equal(asked, 5, 'a real run reads the database as it is now, every time');
++});
