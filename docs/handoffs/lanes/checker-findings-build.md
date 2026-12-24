@@ -11,6 +11,7 @@ Newest first. Raised only, unless the row is in this lane's own files.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Teacher, "View as Student" on a phone (seen in the harness at 390 by 844, classic and new view, light and dark: Assignments, a lesson's menu, "View as Student", any question) | The blue "Teacher review" button lies over Submit, so the teacher can hardly press Submit when trying a question | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844`; no patch of this lane touches it; a run on main alone is queued | the harness's made-up teacher and lesson |
 | Student, a lesson question after the page is reloaded or opened by its address (seen on main in the sealed rig, `Algebra1_DOL5_Review`, Practice Q26, twice at 1366 and once at 390 wide) | About a second after a complete answer is typed, Submit goes grey and stays grey for at least 5 seconds, with "Draft saved." and nothing to say why. By the question menu it stays on. Whether typing again brings it back was not tried | yes | student | not looked for | Sam Example, Period 1 |
 | Lesson question `m3t2l5-cw-15` and its Honors twin, "Get to Know the Region". Read from the lesson file, not seen on a screen | "Rewrite each system with y alone", though some of the printed inequalities, such as 10 − 3x > y, already have y alone | no | student, teacher | `teacher-import-jsons`, T2 L5 Systems of Linear Inequalities | none |
 | My Math Path, grade 8 mean absolute deviation (`mm_gen_8_8_11B_table-deviation`, `context-mad`, `mad-symmetric`), grade 7 `mm_gen_7_7_3A_mixed-operation`, grade 6 `mm_gen_6_6_2C_greatest-rational`. Read from the bank, not seen on a screen | Where the screen shows the stored answer, it is a fraction not worked out, such as 30/3 for 10 | yes, if the answer is shown | student, teacher | `functions/seeds/pathQuestionBank`, the grade 6, 7 and 8 files | none |
@@ -137,6 +138,19 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 24 December, 04:39 UTC: the two teacher views agree
+
+On `60a4f37aa616` with all ten patches and the join, in the sealed rig; the made-up teacher of the teacher harness. The table by patch, and what was not checked, are in `slice-patches/wip/README.md`.
+
+| Run | Result |
+| --- | --- |
+| "View as Student", classic against new, 1366 and 390 wide, light and dark | no difference: 14 pairs of pictures equal pixel for pixel. The run itself exit 1: eight findings are my script's wrong way into the review, four are Submit at 390 wide, which could not be pressed in either view |
+| The review's student preview, the same sizes and schemes (`both-views-review.mjs`) | exit 0, "the two views agree", 8 pairs |
+
+**Why Submit could not be pressed at 390 wide:** the "Teacher review" button lies over it. It is not from a patch of mine and is raised in the polish notes. Queued after the nine browser jobs: `both-views-phone.mjs`, with the patches and on main alone, which measures the overlap and reads the verdict.
+
+**Running since 04:37:** the nine browser jobs, tree `47751a763eb4`.
 
 ### 24 December, 04:26 UTC: the two views, part way; my own script was wrong about the review
 

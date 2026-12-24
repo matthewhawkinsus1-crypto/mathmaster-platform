@@ -25,11 +25,17 @@ The lanes lead's rule of 24 December, 01:16 UTC. No patch here edits a teacher s
 
 | Patch | What a teacher would see when trying an answer | Classic view | New view |
 |---|---|---|---|
-| A2, A3, A4, B1, B3, B4, B5, B6 | right or wrong, as the student would see it with the patch | not checked in a browser | not checked in a browser |
-| A1 | the same, and its hold: "Write only one number, without brackets around it." | not checked in a browser | not checked in a browser |
-| B2 | the same, and its hold: "Solve it: get the letter alone on one side, with the number on the other." | not checked in a browser | not checked in a browser |
+| A2 | right or wrong, as the student would see it with the patch. Tried with `7x+5y=2,768` | seen at 1366: Submit is open and it is marked correct | the same, pixel for pixel |
+| A3, A4, B1, B3, B4, B5, B6 | right or wrong, as the student would see it with the patch. No new words, no new look | not tried on a screen, patch by patch | not tried on a screen, patch by patch |
+| A1 | the same, and its hold: "Write only one number, without brackets around it." | seen: the sentence shows, Submit is off | the same |
+| B2 | the same, and its hold: "Solve it: get the letter alone on one side, with the number on the other." | seen: the sentence shows, Submit is off | the same |
 
-Both views are owed on `498674247c56` before any of these is called ready.
+**Checked in a browser on 24 December, on `60a4f37aa616` with all ten patches and the join. No difference between the two views.** The page was the harness teacher's (a made-up teacher and lesson, nothing outside the machine reachable), at 1366 and 390 wide, light and dark, reached two ways:
+
+- **"View as Student" from a lesson's menu:** the 14 pairs of pictures are the same pixel for pixel.
+- **The student preview inside the lesson review, opened with the creator's file button:** the words, colours, sizes and the state of Submit are the same in all 8 pairs. The pictures differ in the page behind the dialog, and the preview stands about one pixel higher in the new view.
+
+**Not checked:** the Path simulator and the response inspector, in either view; the ready-made lesson's "Review / Edit Setup" menu, which opens nothing in this harness in either view; the verdict on question 3 at 390 wide (queued).
 
 ### What A2 claims now, and what changed
 
