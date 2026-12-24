@@ -1,5 +1,11 @@
 # Polish walk rows 7, 20, 22, 33, 46 and 48
 
+**24 December 2026, after the owner's word to work on the new teacher and student views only** (`docs/handoffs/priority-list.md`, rule 1):
+
+- **7 and 20 are left.** They change only the menu and heading of the classic teacher view, which the new view replaces. They no longer apply and will not be cut again unless the lead asks.
+- **33** is for the classic teacher view and the sign-in page. Only its sign-in half would still serve a visitor. Not cut again; the lead decides.
+- **22, 46 and 48** show in both teacher views, so they serve line 2 of the list. On the landing base 22 and 46 apply to the program files; 48 needs a new cut. None is on main. The combined patch is dropped, as it holds 7 and 20.
+
 Base: main `e9327740c` (tree `d66b9a01062e`). Every patch stands alone on it. 7, 46 and the combined one were cut again there on 23 December; 20, 22, 33 and 48 are the same files as before and go in unchanged (ledger exit 0 on each).
 
 **Why 7, 46 and the combined one changed:** the teacher guides reached main with #915, after the first cut, and `teacherGuideNames.test.mjs` failed on them (found by audit nine). Row 7: the guides' list of names now points at `teacherTabLabels.js`, where the menu's names moved. Row 46: the title of a folded lesson is written as a plain `<summary>` instead of through a small helper, so the test finds "Earlier lessons"; what is on screen is the same. No test was changed for this.
