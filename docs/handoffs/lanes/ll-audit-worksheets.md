@@ -8,6 +8,10 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 
 Read at the worksheet lane's commit `7acdca37`, on `main` `df50a21a8c9c`. All 43 trees are the README's; 17, 13, 4D, 4B and 4C as laid on 22 are the code and tests I passed.
 
+**22 on 4C, R5 (`7a230501`, tree `a491febaaa98`; `de5595f6cd94` on `main` `96734c77e0d3`): NOT YET, one change.** Its false alarms are mended but for one harmless wording, and it adds nothing to the first load. But ordinary sentences are taken for the given itself, so it is lost without a word: "Graph the line, then find y when x = 2.", "Solve the system. Check that x = 2 and y = 1.", "Find the inverse, then solve f(x) = 5." A mend tried here gives all of them the line, and no built-in question.
+
+- **On `main` `96734c77e0d3`** every worksheet patch and join applies with the same sha256, trees as the README's. First load by content: 0 bytes after 1 to 3 and after 13; 0, -4 and -4 after 4C. Ledger and worksheet tests there are running. The full suites here were on `df50a21a8c9c` and `60a4f37aa616`.
+
 **22.R3 (`dda154ac`, tree `598049d306a9`): withdrawn by its lane; no verdict.** By the lead's ruling 22 goes last, on 4C, and is cut again. **So the cuts on 21 are the current ones, and TAKE:** 17 `9f960e7b`, 13 `0871ca45`, 4D `b9a82446`, 4B `2f175758`, 4C `2c46698a`, joins 1 to 21 `5019ca80` and 1 to 13 `f24488ef`.
 
 - What it had right: no short prompt I tried loses what is given without a word, but for chance numbers (13 of some 2,700 tries). The three start values print, each its own: x = 4, 2 and 5. No other built-in question changes. 9 more faults planted, all red. Layout 1,088, 1,291 and 740 pages, nothing over the foot.
