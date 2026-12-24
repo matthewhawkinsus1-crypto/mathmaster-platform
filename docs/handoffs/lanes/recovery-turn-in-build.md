@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 13:58 UTC: audit one CONFIRMS cut 1's new forms on `8397800f19fe`
+
+- **Cut 1** on cut 6 (`8317b19339c6`, `b43af74ef510`) and alone (`f616f1806062`, `2402d9e13ef2`): CONFIRMED. At 200% text nothing overlaps or runs off the side; with every try used the two lines share the row on a laptop and stack on a phone; with no closing date the count stands where main has it, at six sizes. On the emulator, both forms: persistence, turn-in, cross-device drafts, platform failure, misconception evidence, the two late-pass suites, and district-jobs 15 of 15. #988 touches none of the functions cut 1 changes.
+- **A correction to my measure.** "15 px inside" is question 1. On question 2, saved, Submit ends 6 px below a 768 px window (main: 20 px inside). Most of the button shows, and it can be read and pressed. The closing line costs 26 px, where the box cost 97. My note in the patch gives question 1's figure only; at the next cut it will say so.
+- **Cut 6, the ledger's reason.** Its three rows name Q347 for the limit sentence with "the number of that Recovery's own limit". Q347 covers "A Recovery counts up to 90%."; the Warm-Up's 85% is still being asked. The patch stays as it is, by the lanes lead's ruling, and the rows are mended when the answer comes. No code changes.
+
 ## 2026-12-24, 13:20 UTC: no browser result of mine came from an empty run
 
 The rig's `ci.mjs --only` exits 0 when a name matches no job. I read the logs of every browser result I have reported: **5 of 5, 4 of 4, 12 of 12, 12 of 12, and the earlier 21, 32, 48 and 1, each ran the number of jobs asked for.** From here each result gives that number. The two sets now running and next match 5 and 2 jobs. The phone's hidden Submit is a row in Polish notes, as the lanes lead asked: no draft, no question.
