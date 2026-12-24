@@ -17,6 +17,8 @@ These were first cut and read on the base before #992 (`c8c7f3daa0b0`). Seven fi
 
 02 to 08: the same code lines as before; only ledger records were joined.
 
+**The owner said yes to merging Home 1 to 8 on 24 December 2026 (Q508), in their turn, when their checks are green.**
+
 ## 01's words: answered
 
 **The owner said yes on 24 December 2026 (Q491): set A's words stay, and patch 1's line about Weekly Path follows them. File 01 already does this; nothing changes.** What was asked:
