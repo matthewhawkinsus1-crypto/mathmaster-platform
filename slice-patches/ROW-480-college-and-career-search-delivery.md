@@ -40,7 +40,7 @@ The student list stops at 40 matches and the simulator's at 25. The box now read
 - `tests/platform/ccmrSearchWords.test.mjs`: 3 pass; with `main`'s search all 3 fail; with only the new number rule taken out, the new test fails.
 - Ledger 0, lint 0.
 - First load on the landing tree, as downloaded: student Home +1 (2,084 left), teacher Home +12, sign-in -6. As written: 0.
-- On this cut: ledger 0, lint 0, no findings in `ccmrPlanHub.mjs`. **Its full suite is running. The integrator lands this together with the standards text and rows 236 and 233, so this run counts for all three.**
+- On this cut: ledger 0, lint 0, no findings in `ccmrPlanHub.mjs`. **Full platform suite on this cut, tree `f340908c7f6e`, in a clean copy: 22,716 tests, 22,714 pass, 0 fail, 2 skipped.** The integrator lands this together with the standards text and rows 236 and 233, so this run counts for all three.
 - First load on this cut, as downloaded: student Home +23, teacher Home +12, sign-in -6; as written, 0 on all three. Q348 accepted 1 and 12, measured on the older base. The code is the same: the names of the built files changed, and names squeeze differently. The owner said yes to 23 and 12 (Q361, 24 December). The patch's own note names Q348 only; it was left alone so that the suite's tree stays the tree that lands.
 - Full platform suite on the cut before, tree `6c0a1e1b14d8`, in a clean copy: 22,700 tests, 22,698 pass, 0 fail, 2 skipped.
 - Audit eleven: take on the cut before. It tried all 141 ACT numbers in seven spellings and found no wrong match.
