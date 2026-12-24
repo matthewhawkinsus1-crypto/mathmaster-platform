@@ -607,6 +607,7 @@ export async function removeStudentFromAchievementJob(db, ref, studentId, { onJo
   return { deleted: changed.deleted };
 }
 
+const JOBS_AT_ONCE = 10;
 /** Permanent student deletion lifecycle hook: the student out of every job that lists them. */
 export async function cleanupStudentLiveChallengeAchievements(db, studentId, { onJob = null } = {}) {
   if (!db || !studentId) return { jobsUpdated: 0, jobsDeleted: 0 };
@@ -617,12 +618,15 @@ export async function cleanupStudentLiveChallengeAchievements(db, studentId, { o
   let jobsUpdated = 0;
   let jobsDeleted = 0;
 
-  for (const { ref } of jobsSnap.docs) {
+  // Several jobs at a time, each in its own transaction.
+  for (let start = 0; start < jobsSnap.docs.length; start += JOBS_AT_ONCE) {
     // eslint-disable-next-line no-await-in-loop
-    const changed = await removeStudentFromAchievementJob(db, ref, studentId, { onJob });
-    if (!changed) continue;
-    if (changed.deleted) jobsDeleted += 1;
-    else jobsUpdated += 1;
+    const done = await Promise.allSettled(jobsSnap.docs.slice(start, start + JOBS_AT_ONCE)
+      .map(({ ref }) => removeStudentFromAchievementJob(db, ref, studentId, { onJob })));
+    const failed = done.find(({ status }) => status === 'rejected');
+    if (failed) throw failed.reason;
+    jobsDeleted += done.filter(({ value }) => value?.deleted === true).length;
+    jobsUpdated += done.filter(({ value }) => value?.deleted === false).length;
   }
   return { jobsUpdated, jobsDeleted };
 }

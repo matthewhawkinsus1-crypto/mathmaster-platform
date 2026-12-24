@@ -25,7 +25,9 @@
  * counts such rows (rowsTiedToNobody), in its plan and in --verify.
  */
 
-const { eachDocument, rewrite } = require("./studentOwnWorkErasure");
+const { readOnce } = require("./dryRunWrites");
+const { severalAtOnce } = require("./severalAtOnce");
+const { eachDocument, rewriteForEach, AT_ONCE } = require("./studentOwnWorkErasure");
 
 const ROOMS = "liveChallengeRooms";
 const PRIVATE = "liveChallengePrivate";
@@ -83,13 +85,18 @@ const tableWithout = (data, ours, placeholderId) => {
 };
 
 /** Everything one game holds that can tie a row to a student (reads only). */
-async function readRoom(db, roomId, result, wanted) {
+const readRoom = (db, roomId) => readOnce(`Live Challenge room ${roomId}`, async () => {
   const room = db.collection(ROOMS).doc(roomId);
   const hidden = db.collection(PRIVATE).doc(roomId);
   const [roomDoc, seats, privateRounds, summaries, players] = await Promise.all([
     room.get(), hidden.collection("players").select("playerKey").get(), hidden.collection("rounds").get(),
     room.collection("playerSummaries").select("playerKey").get(), room.collection("players").select().get(),
   ]);
+  return { roomId, room, roomDoc, seats, privateRounds, summaries, players };
+});
+
+/** Which student each player key of one game is: from its result, its records, and the invites (`wanted`). */
+function ownersIn({ seats, privateRounds, summaries }, result, wanted) {
   const ownerOf = new Map();
   const tie = (key, studentId) => { if (text(key) && text(studentId)) ownerOf.set(text(key), text(studentId)); };
   list(result?.standings).forEach((row) => tie(row?.playerKey, row?.studentId));
@@ -97,12 +104,14 @@ async function readRoom(db, roomId, result, wanted) {
   summaries.docs.forEach((summary) => tie(summary.data()?.playerKey, summary.id));
   seats.docs.forEach((seat) => tie(seat.data()?.playerKey, seat.id));
   wanted.forEach((student) => student.keys.forEach((key) => ownerOf.set(key, student.id)));
-  return { roomId, room, roomDoc, seats, privateRounds, summaries, players, ownerOf };
+  return ownerOf;
 }
 
+const readTables = (room) => readOnce(`${room.path} tables`, () => Promise.all(PUBLIC_TABLES.map((name) => room.collection(name).get())));
+
 /** Takes the students found in one game out of it. */
-async function eraseFromRoom({ db, found, students, projectionDigest }) {
-  const { roomId, room, roomDoc, seats, privateRounds, summaries, players, ownerOf } = found;
+async function eraseFromRoom({ db, found, ownerOf, students, projectionDigest }) {
+  const { roomId, room, roomDoc, seats, privateRounds, summaries, players } = found;
   const roomData = roomDoc.data() || {};
   const here = new Map();
   const at = (student) => {
@@ -116,50 +125,46 @@ async function eraseFromRoom({ db, found, students, projectionDigest }) {
   students.filter((student) => student.roomIds.has(roomId)).forEach(at);
 
   if (!here.size) return;
-  const tables = await Promise.all(PUBLIC_TABLES.map((name) => room.collection(name).get()));
+  const tables = await readTables(room);
 
-  // 1. What the class saw. Each document is rewritten once per student in it, each in its own transaction.
-  const seated = new Set(players.docs.map((player) => player.id));
-  for (const [student, { keys }] of here) {
-    const ours = (row) => row && typeof row === "object" && (keys.has(text(row.playerKey)) || text(row.studentId) === student.id);
-    for (const [index, name] of PUBLIC_TABLES.entries()) {
-      for (const record of tables[index].docs) {
-        if (!ROW_LISTS.some((rows) => list(record.data()?.[rows]).some(ours))) continue;
-        // eslint-disable-next-line no-await-in-loop
-        const changed = await rewrite(db, record.ref, (data) => {
-          const patch = tableWithout(data, ours, student.placeholderId);
-          // The class's snapshot carries a digest of its rows, so a paced republish sees the change.
-          if (patch && name === "standings" && typeof data.digest === "string" && projectionDigest) patch.digest = projectionDigest({ ...data, ...patch });
-          return patch;
-        });
-        if (changed) count(student.deleted, `liveChallenge${name[0].toUpperCase()}${name.slice(1)}Anonymised`);
-      }
-    }
-    if (recognitionsWithout(roomData.recognitions, keys, student.placeholderId)) {
-      // eslint-disable-next-line no-await-in-loop
-      const changed = await rewrite(db, room, (data) => {
-        const recognitions = recognitionsWithout(data.recognitions, keys, student.placeholderId);
-        return recognitions && { recognitions };
-      });
-      if (changed) count(student.deleted, "liveChallengeRoomsAnonymised");
-    }
-    for (const key of keys) {
-      if (seated.has(key)) {
-        // eslint-disable-next-line no-await-in-loop
-        await room.collection("players").doc(key).delete();
-        count(student.deleted, "liveChallengePublicPlayers");
-      }
-      const device = room.collection("diagnostics").doc(key);
-      // eslint-disable-next-line no-await-in-loop
-      if ((await device.get()).exists) {
-        // eslint-disable-next-line no-await-in-loop
-        await device.delete();
-        count(student.deleted, "liveChallengeDiagnostics");
-      }
-    }
+  // 1. What the class saw. Each document is rewritten once, without everybody being deleted who is in it.
+  const everybody = [...here].map(([student, { keys }]) => ({
+    student, keys, ours: (row) => row && typeof row === "object" && (keys.has(text(row.playerKey)) || text(row.studentId) === student.id),
+  }));
+  const records = PUBLIC_TABLES.flatMap((name, index) => tables[index].docs.map((record) => ({ name, record })));
+  await severalAtOnce(records, AT_ONCE, async ({ name, record }) => {
+    const named = everybody.filter(({ ours }) => ROW_LISTS.some((rows) => list(record.data()?.[rows]).some(ours)));
+    if (!named.length) return;
+    const changed = await rewriteForEach(db, record.ref, named, (data, { ours, student }) => {
+      const patch = tableWithout(data, ours, student.placeholderId);
+      // The class's snapshot carries a digest of its rows, so a paced republish sees the change.
+      if (patch && name === "standings" && typeof data.digest === "string" && projectionDigest) patch.digest = projectionDigest({ ...data, ...patch });
+      return patch;
+    });
+    changed.forEach(({ student }) => count(student.deleted, `liveChallenge${name[0].toUpperCase()}${name.slice(1)}Anonymised`));
+  });
+  const recognised = everybody.filter(({ keys }) => recognitionsWithout(roomData.recognitions, keys, ""));
+  if (recognised.length) {
+    const changed = await rewriteForEach(db, room, recognised, (data, { keys, student }) => {
+      const recognitions = recognitionsWithout(data.recognitions, keys, student.placeholderId);
+      return recognitions && { recognitions };
+    });
+    changed.forEach(({ student }) => count(student.deleted, "liveChallengeRoomsAnonymised"));
   }
+  const seated = new Set(players.docs.map((player) => player.id));
+  await severalAtOnce(everybody.flatMap(({ student, keys }) => [...keys].map((key) => ({ student, key }))), AT_ONCE, async ({ student, key }) => {
+    if (seated.has(key)) {
+      await room.collection("players").doc(key).delete();
+      count(student.deleted, "liveChallengePublicPlayers");
+    }
+    const device = room.collection("diagnostics").doc(key);
+    if ((await device.get()).exists) {
+      await device.delete();
+      count(student.deleted, "liveChallengeDiagnostics");
+    }
+  });
 
-  return { here, seats, summaries, privateRounds };
+  return { here };
 }
 
 /** The result with one student out of it; null when it does not hold them. */
@@ -183,55 +188,47 @@ async function eraseStudentsFromLiveChallenges({ db, students: given, reportRule
   }));
   const results = new Map();
   await eachDocument(db, RESULTS, (document) => { results.set(document.id, document); });
-  const [rooms, hidden] = await Promise.all([db.collection(ROOMS).listDocuments(), db.collection(PRIVATE).listDocuments()]);
+  const [rooms, hidden] = await readOnce("Live Challenge rooms", () => Promise.all([db.collection(ROOMS).listDocuments(), db.collection(PRIVATE).listDocuments()]));
   const roomIds = [...new Set([...rooms, ...hidden].map((ref) => ref.id).concat([...results.keys()]))].sort();
 
-  for (let start = 0; start < roomIds.length; start += ROOMS_AT_ONCE) {
-    // Read together, changed one after another.
-    // eslint-disable-next-line no-await-in-loop
-    const group = await Promise.all(roomIds.slice(start, start + ROOMS_AT_ONCE).map((roomId) => {
-      const wanted = students.filter((student) => student.roomIds.has(roomId));
-      return readRoom(db, roomId, results.get(roomId)?.data(), wanted);
-    }));
-    for (const found of group) {
-      // eslint-disable-next-line no-await-in-loop
-      const left = await eraseFromRoom({ db, found, students, projectionDigest });
-      const result = results.get(found.roomId);
-      // 2. The match's own records: the result, and the private rounds it has not removed yet.
-      for (const student of students) {
-        const keys = left?.here.get(student)?.keys || new Set();
-        if (result && resultWithout(result.data() || {}, student, keys)) {
-          // eslint-disable-next-line no-await-in-loop
-          if (await rewrite(db, result.ref, (data) => resultWithout(data, student, keys))) count(student.deleted, "liveChallengeMatchResultsScrubbed");
-        }
-        for (const round of found.privateRounds.docs) {
-          const theirs = (row) => text(row?.studentId) === student.id;
-          if (!list(round.data()?.standings).some(theirs)) continue;
-          // eslint-disable-next-line no-await-in-loop
-          const changed = await rewrite(db, round.ref, (data) => (list(data.standings).some(theirs) ? { standings: data.standings.filter((row) => !theirs(row)) } : null));
-          if (changed) count(student.deleted, "liveChallengePrivateRoundsScrubbed");
-        }
-      }
-      // 3. Last, what ties their player key to them.
-      for (const student of students) {
-        for (const [records, label] of [[found.summaries, "liveChallengePlayerSummaries"], [found.seats, "liveChallengePrivatePlayers"]]) {
-          const theirs = records.docs.find((record) => record.id === student.id);
-          if (!theirs) continue;
-          // eslint-disable-next-line no-await-in-loop
-          await theirs.ref.delete();
-          count(student.deleted, label);
-        }
-      }
+  // Several games at a time; inside a game, in the order above.
+  await severalAtOnce(roomIds, ROOMS_AT_ONCE, async (roomId) => {
+    const result = results.get(roomId);
+    const found = await readRoom(db, roomId);
+    const ownerOf = ownersIn(found, result?.data(), students.filter((student) => student.roomIds.has(roomId)));
+    const left = await eraseFromRoom({ db, found, ownerOf, students, projectionDigest });
+    // 2. The match's own records: the result, and the private rounds it has not removed yet.
+    const keysOf = (student) => left?.here.get(student)?.keys || new Set();
+    const inResult = result ? students.filter((student) => resultWithout(result.data() || {}, student, keysOf(student))) : [];
+    if (inResult.length) {
+      const changed = await rewriteForEach(db, result.ref, inResult, (data, student) => resultWithout(data, student, keysOf(student)));
+      changed.forEach((student) => count(student.deleted, "liveChallengeMatchResultsScrubbed"));
     }
-  }
+    const rowsWithout = (data, { id }) => (list(data?.standings).some((row) => text(row?.studentId) === id) ? { standings: data.standings.filter((row) => text(row?.studentId) !== id) } : null);
+    await severalAtOnce(found.privateRounds.docs, AT_ONCE, async (round) => {
+      const inRound = students.filter((student) => rowsWithout(round.data(), student));
+      if (!inRound.length) return;
+      const changed = await rewriteForEach(db, round.ref, inRound, rowsWithout);
+      changed.forEach((student) => count(student.deleted, "liveChallengePrivateRoundsScrubbed"));
+    });
+    // 3. Last, what ties their player key to them.
+    for (const [records, label] of [[found.summaries, "liveChallengePlayerSummaries"], [found.seats, "liveChallengePrivatePlayers"]]) {
+      const theirs = students.flatMap((student) => records.docs.filter((record) => record.id === student.id).map((record) => ({ student, record })));
+      // eslint-disable-next-line no-await-in-loop
+      await severalAtOnce(theirs, AT_ONCE, async ({ student, record }) => {
+        await record.ref.delete();
+        count(student.deleted, label);
+      });
+    }
+  });
 
   // Every row a report names them in, a question-set mode's own player rows included; the class's totals stay.
   await eachDocument(db, REPORTS, async (report) => {
     const named = new Set(reportRules.reportStudentIds(report.data() || {}));
-    for (const student of students.filter(({ id }) => named.has(id))) {
-      // eslint-disable-next-line no-await-in-loop
-      if (await rewrite(db, report.ref, (data) => reportRules.reportRowsWithout(data, (id) => id === student.id))) count(student.deleted, "liveChallengeReportsScrubbed");
-    }
+    const inReport = students.filter(({ id }) => named.has(id));
+    if (!inReport.length) return;
+    const changed = await rewriteForEach(db, report.ref, inReport, (data, student) => reportRules.reportRowsWithout(data, (id) => id === student.id));
+    changed.forEach((student) => count(student.deleted, "liveChallengeReportsScrubbed"));
   });
   // A rewards job that lists its students was found by that list, in each student's own step.
   await eachDocument(db, JOBS, async (job) => {
@@ -260,8 +257,10 @@ async function rowsTiedToNobody({ db }) {
   const counted = { rows: 0, games: 0 };
   const countIn = async (roomId) => {
     const result = results.get(roomId)?.data();
-    const { room, roomDoc, players, ownerOf } = await readRoom(db, roomId, result, []);
-    const tables = await Promise.all(PUBLIC_TABLES.map((name) => room.collection(name).get()));
+    const found = await readRoom(db, roomId);
+    const { room, roomDoc, players } = found;
+    const ownerOf = ownersIn(found, result, []);
+    const tables = await readTables(room);
     const known = new Set([...ownerOf.keys(), ...invited.filter((invite) => invite.room === roomId).map((invite) => invite.key)]);
     const nobodys = new Set();
     const look = (key, alias) => {
@@ -276,8 +275,7 @@ async function rowsTiedToNobody({ db }) {
     counted.rows += nobodys.size;
     if (nobodys.size) counted.games += 1;
   };
-  // eslint-disable-next-line no-await-in-loop
-  for (let start = 0; start < roomIds.length; start += ROOMS_AT_ONCE) await Promise.all(roomIds.slice(start, start + ROOMS_AT_ONCE).map(countIn));
+  await severalAtOnce(roomIds, ROOMS_AT_ONCE, countIn);
   return counted;
 }
 

@@ -361,6 +361,21 @@ test('removing a student from award jobs stays below the write limit however man
   assert.equal(outcome.jobsUpdated, 460);
 });
 
+test('removing a student from award jobs: one job that fails is thrown, once the others under way are done', async () => {
+  const db = jobsDb(Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`doc${index}`, { awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }])));
+  const { runTransaction } = db;
+  let asked = 0;
+  db.runTransaction = async (work) => {
+    asked += 1;
+    if (asked === 4) throw new Error('the database did not answer');
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    return runTransaction(work);
+  };
+  await assert.rejects(cleanupStudentLiveChallengeAchievements(db, 'targetStudent'), /did not answer/);
+  assert.equal(Object.keys(db.written).length, 8, 'the others are written before it answers');
+  assert.ok(!db.written.doc3);
+});
+
 test('removing a student from an award job judges the job as it is when it is written, not as the query found it', async () => {
   const mine = { id: 'a', studentId: 'targetStudent' };
   const other = { id: 'b', studentId: 'otherStudent' };

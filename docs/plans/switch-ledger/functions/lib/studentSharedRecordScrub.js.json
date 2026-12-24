@@ -8,10 +8,12 @@
 {"key":"28c98a824e022c6f","at":"+29,3","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
 {"key":"2f8bc3631b3c2a22","at":"+403","box":"d","what":"Fix: the one game the invite names is no longer the only one cleaned."},
 {"key":"311dcda6f0172ed6","at":"+125,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+{"key":"31e3ced40682128f","at":"+87,0","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
 {"key":"32c7a7b85057e5db","at":"+409,2","box":"d","what":"Fix: the reconcile counts and combined accounts no longer lead to a deleted student."},
 {"key":"342f39cffe98f6d5","at":"+375,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"38a777f78906b652","at":"+303,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"393c5c7cf23706c2","at":"+49,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
+{"key":"3e8b34d8da5894c6","at":"+227","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
 {"key":"427249e1c379c87a","at":"+385,3","box":"d","what":"Header: what the caller hands in and is told."},
 {"key":"429e33150b48985f","at":"+228","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"4302f77026291aba","at":"+44,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
@@ -19,6 +21,7 @@
 {"key":"500b2ddccf2943b6","at":"+396","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"5deccdc7725dad57","at":"+139","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"5eeb43125f2c8878","at":"+172","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
+{"key":"62f27e9bd2c461d7","at":"+337","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
 {"key":"664d7bfcb232661b","at":"+121,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"71f37ea37ac1161d","at":"+422,3","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"77e1185d5a7ec4e0","at":"+68,5","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
@@ -45,6 +48,7 @@
 {"key":"e5c3ce59a7f2a76e","at":"+267,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"f55c5bbedab9fa12","at":"+379","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 {"key":"f66475d0b1e3c312","at":"+46,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
+{"key":"f6d081a141f64725","at":"+44,2","box":"d","what":"Speed only: what the students share is read once per batch of dry runs."},
 {"key":"f94bb62c1ef3ce00","at":"+211","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
 {"key":"ff7122381b10ee9e","at":"+143","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."}
 ]

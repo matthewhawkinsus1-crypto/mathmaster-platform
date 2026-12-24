@@ -22,8 +22,13 @@
  * that no longer exists included. On the whole database that is one read per document stored. It writes nothing.
  */
 const { collectionOf } = require("./dryRunWrites");
+const { severalAtOnce, newGate } = require("./severalAtOnce");
 const { KEPT_RECORD_COLLECTIONS, WHO_DID_WHAT, idsThatHold, holdsWhole, idIsKeptIn, pathReadsBothWays } = require("./studentKeptRecords");
 
+/** The most calls waiting on the database at a time, documents asked for in one call, and collections walked at a time. */
+const READS_AT_ONCE = 60;
+const GROUP = 100;
+const COLLECTIONS_AT_ONCE = 6;
 /**
  * The records a deletion keeps, still naming the student, unless the district asks for them too, by top-level
  * collection: the deletion's own list, but for the audit log, whose entries are always kept without the student.
@@ -151,37 +156,46 @@ async function findStudentTraces({ db, traces, names: wholeNames = [], includeKe
   const byName = {};
   const namePlaces = [];
   let read = 0;
+  // Several documents at a time, and no more than that however deep they lie.
+  const gate = newGate(READS_AT_ONCE);
+  const look = (snapshot) => {
+    read += 1;
+    if (!snapshot.exists) return;
+    const { ref } = snapshot;
+    const name = collectionOf(ref.path);
+    const data = searched(ref, snapshot.data());
+    const theirs = accounts.size > 0 && isTheirs(ref.path, data, accounts);
+    if (documentNames(ref.path, data, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) {
+      const rest = Object.keys(numbersOfOthers).length ? withoutNumbersOfOthers(ref.path, data, numbersOfOthers) : data;
+      if (rest !== data && !documentNames(ref.path, rest, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) numberPlaces.push(ref.path);
+      else if (onlyInText(ref, data, snapshot.data())) textPlaces.push(ref.path);
+      else {
+        byCollection[name] = (byCollection[name] || 0) + 1;
+        places.push(ref.path);
+      }
+    } else if (!theirs && lookForNames.length && documentNames(ref.path, data, lookForNames, { numbers: zeros })) {
+      byName[name] = (byName[name] || 0) + 1;
+      namePlaces.push(ref.path);
+    } else if (inTheLog(ref) && ids.some((id) => pathReadsBothWays(data, String(id), others))) textPlaces.push(ref.path);
+  };
   const walk = async (collection) => {
     // listDocuments also gives a document that does not exist but has subcollections under it.
-    for (const ref of await collection.listDocuments()) {
+    const refs = await gate(() => collection.listDocuments());
+    // A group is read, looked at and let go before the next, so a large collection is never held whole.
+    for (let start = 0; start < refs.length; start += GROUP) {
+      const group = refs.slice(start, start + GROUP);
       // eslint-disable-next-line no-await-in-loop
-      const snapshot = await ref.get();
-      read += 1;
-      const name = collectionOf(ref.path);
-      const data = snapshot.exists ? searched(ref, snapshot.data()) : null;
-      const theirs = data !== null && accounts.size > 0 && isTheirs(ref.path, data, accounts);
-      if (data && documentNames(ref.path, data, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) {
-        const rest = Object.keys(numbersOfOthers).length ? withoutNumbersOfOthers(ref.path, data, numbersOfOthers) : data;
-        if (rest !== data && !documentNames(ref.path, rest, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) numberPlaces.push(ref.path);
-        else if (onlyInText(ref, data, snapshot.data())) textPlaces.push(ref.path);
-        else {
-          byCollection[name] = (byCollection[name] || 0) + 1;
-          places.push(ref.path);
-        }
-      } else if (data && !theirs && lookForNames.length && documentNames(ref.path, data, lookForNames, { numbers: zeros })) {
-        byName[name] = (byName[name] || 0) + 1;
-        namePlaces.push(ref.path);
-      } else if (data && inTheLog(ref) && ids.some((id) => pathReadsBothWays(data, String(id), others))) textPlaces.push(ref.path);
+      const [, below] = await Promise.all([
+        gate(() => db.getAll(...group)).then((snapshots) => snapshots.forEach(look)),
+        Promise.all(group.map((ref) => gate(() => ref.listCollections()))),
+      ]);
       // eslint-disable-next-line no-await-in-loop
-      for (const sub of await ref.listCollections()) await walk(sub);
+      await Promise.all(below.flat().map(walk));
     }
   };
-  const tops = collections === null ? await db.listCollections() : collections.map((name) => db.collection(name));
-  for (const top of tops) {
-    if (!includeKept && KEPT_COLLECTIONS.includes(top.id)) continue;
-    // eslint-disable-next-line no-await-in-loop
-    await walk(top);
-  }
+  const tops = (collections === null ? await db.listCollections() : collections.map((name) => db.collection(name)))
+    .filter((top) => includeKept || !KEPT_COLLECTIONS.includes(top.id));
+  await severalAtOnce(tops, COLLECTIONS_AT_ONCE, walk);
   return { byCollection, places: places.sort(), read, byName, namePlaces: namePlaces.sort(), textPlaces: textPlaces.sort(), numberPlaces: numberPlaces.sort() };
 }
 
