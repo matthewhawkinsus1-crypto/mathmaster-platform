@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| CONTACT-FORM-KEEPS-THE-NEXT-WORDS `cfaaa97a9e39…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **TAKE WITH CHANGES**, one, tried. As cut, the first family's notes and date can be saved on the **next** family's record |
+| CONTACT-FORM-KEEPS-THE-NEXT-WORDS, second cut `46450bfe11c0…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in, after SAVE-CONTACT-ONCE has merged. The only cut to use |
 | NUMBER-BOX-KEEPS-TYPED-WORDS `6c08c163a3b5…`, on `45f9341d7e24` | **The change audit three asked for is in: TAKE**, once the owner says yes. Audit three had already said so of this same file |
 | SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE `7dd52be29e40…`, on LETTER-ALONE-FINISHES `7dcef7d59c60`, `45f9341d7e24` | **CONFIRMED**, records only; the pair still waits for the owner's yes to the wider rule. Replaces `6cda862d4f9a` |
 | EXAMPLE-ABOVE-IS-HEARD `048ac7e23ac1…`, on `45f9341d7e24` | **TAKE**, once the owner says yes to what is heard and the lane's platform suite and CI's browser jobs are in. It replaces ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97` |
@@ -146,6 +146,21 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The contact form, second cut: my change is in (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `6973f627f`, `first-hour/contact-form-keeps-the-next-words.patch`, sha256 `46450bfe11c04bb237daaa42d39f5ca17ead74197bc798737f39fb4b45cb2669`, on SAVE-CONTACT-ONCE `e0ddd0c62c34`. Base main `45f9341d7e24`. My tree is the lane's, `ad5f0b3ba27c`; ledger clean on SAVE-CONTACT-ONCE.
+
+**Verdict: CONFIRMED, take it**, once the lane's platform suite and CI's browser jobs are in. It replaces `cfaaa97a9e39`.
+
+- **Read as a difference:** the code differs by my two lines and a comment, the test by my three rows.
+- **My case again:** the second family's record has its own outcome, and none of the first family's notes or date.
+- **Broken on purpose:** every box always emptied, and none ever emptied. Both red.
+- **In the browser,** both teacher views, 1366 by 768, my sealed rig, no real host tried: the lane's check passes. It now also holds that nothing of the family before is left in the notes.
+
+**Landing:** a pull request of its own, after SAVE-CONTACT-ONCE has merged; both at once turn the ledger red.
+
+**Not run by me:** the whole platform suite, first load (the lane reports 0 on all three pages), CI's browser jobs.
 
 ## The contact form and the next family's words (24 December)
 
