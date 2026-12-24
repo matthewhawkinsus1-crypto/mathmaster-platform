@@ -1,4 +1,4 @@
-# The thirteen on main `45f9341d7e24` (#954; 24 December): THE CHAIN TO USE
+# The thirteen on main `45f9341d7e24` (#954; 24 December): SUPERSEDED by `../restack-8397800f/` (only 3B is a new file there)
 
 Main tree `91a552ff0ea1`. Green on its own CI (run 51573339698: 102 success, 0 failed, 3 skipped, as the lead read it at 12:00).
 

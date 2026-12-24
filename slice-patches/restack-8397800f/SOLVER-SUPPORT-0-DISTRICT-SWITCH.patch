@@ -1,0 +1,281 @@
+From f9ae54c53160a66d6250ddcce08264b2971b462e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:56:26 +0000
+Subject: [PATCH] Solver as a support, slice 0: the district switch
+ solverSupport, off for every district
+
+It guards no function and draws nothing. Student goals keep their three
+callables beside it, pinned.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../2026-12-11-what-changes-with-every-switch-off.md |  1 +
+ .../functions/shared/districtFeatureGate.mjs.json    |  1 +
+ .../functions/shared/districtFeatures.mjs.json       |  3 +++
+ .../switch-ledger/notes/solver-support-slice0.md     | 10 ++++++++++
+ .../platform/district/districtLaterScreens.js.json   |  4 ++++
+ functions/shared/districtFeatureGate.mjs             |  4 ++++
+ functions/shared/districtFeatures.mjs                |  7 +++++++
+ src/platform/district/districtLaterScreens.js        |  7 +++++++
+ tests/platform/districtConnectors.test.mjs           |  4 ++--
+ tests/platform/districtLaterScreens.test.mjs         | 10 ++++++++++
+ tests/platform/districtProfile.test.mjs              |  3 ++-
+ tests/platform/districtReadiness.test.mjs            | 12 ++++++++++++
+ tests/platform/districtRecord.test.mjs               |  4 +++-
+ .../districtWithoutTeamsWalkthrough.test.mjs         |  4 ++--
+ tests/platform/gradebookContract.test.mjs            |  4 ++--
+ tests/platform/newTeacherViewDistrict.test.mjs       |  2 +-
+ 16 files changed, 71 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-slice0.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 1c41ee0d298c9b2b562fb7111a472af8064c66c8..8ed104b2b21586ac3029cfe596844cea79dfe192 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -179,6 +179,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
++| `DISTRICT_FEATURES.solverSupport` | same (no district profile sets it) | off | the step solver as a support on solving questions (`docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on `claude/lane-solver-anywhere-design`; the owner's Q44 and Q65: built switched off, one audited slice at a time): in Classwork and Independent Practice only, on a teacher's per-assignment setting, the student writes the equation and makes every move and the solver refuses a wrong one; an attempt made with it counts as supported. As of slice 0 it guards no function and draws nothing: the later-loaded screens `student.solverSupport` and `teacher.solverSupport` follow it, and nothing asks them yet | `districtProfile.test.mjs` (pinned off), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty), `districtRecord.test.mjs` and `districtReadiness.test.mjs` (a record without it reads it off, stays valid, and line 1 notes it) |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+index d9d4ef8bc3363351ac9f6168f1ba876fb4e89925..bc8d6665d1113fe5367fb0d6be148f59ab43d27b 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"dcc12d8bc456c7ca","at":"+86,4","box":"c","what":"solverSupport guards no function (an empty list): its only server-side part is slice 3's record, checked by the assignment's own setting"},
+ {"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..549424a03dd40a4f9be468aed479c7ae93f129f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"98b6b45dca4b8f89","at":"+51,7","box":"c","what":"the solverSupport switch, off for every district, the current one too (the owner's Q65: built switched off)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice0.md b/docs/plans/switch-ledger/notes/solver-support-slice0.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b01b5988bb2fe92858b8138f16c69f4522fdd3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-slice0.md
+@@ -0,0 +1,10 @@
++# Solver as a support, slice 0: the district switch (lane `claude/lane-solver-anywhere-design`)
++
++Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on that branch; owner Q44 and Q65. Cut on `main` `32a5b9bb` (goal setting S1, S1b and S1c merged, switch off; its evidence slice E1 is not: E1 adds a fourth goal callable, `getGoalEvidenceReport`, so whichever of the two merges second is re-cut in the gate file, its record and the pin below): `studentGoals` keeps its three callables and its record row exactly as `main` has them, and this slice adds only its own lines and rows beside them. The records are computed with `--base` at that commit.
++
++- `functions/shared/districtFeatures.mjs`: `solverSupport`, `requires: null`. **(c)**: off for every district, the current one too (no profile stores it, and a record that does not store a feature reads it as off and stays valid: `districtRecord.test.mjs`, `districtReadiness.test.mjs`).
++- `functions/shared/districtFeatureGate.mjs`: `solverSupport: []`. **(c)**: it guards no callable.
++- `src/platform/district/districtLaterScreens.js`: the later screens' copy `solverSupport: false` **(c)**, and two screen ids, `student.solverSupport` and `teacher.solverSupport` **(b)**: nothing imports or asks them yet.
++- Not in the first-load copy of the switches (`src/platform/district/districtProfile.js` is not changed): `newTeacherViewDistrict.test.mjs` lists it as later-only.
++
++The audit's warning, carried into every slice: a Test Cycle has no input of its own in the resolver; it is refused only through its secure runtime mode and its role (and the activity policy). Every caller must pass those honestly, and the wiring slice must test that a Test Cycle and a secure exam get no solver, end to end.
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5bf805cbb13a8d1116a553d9d2bb30640603a185
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1eeeeadce8a996c2","at":"+58,5","box":"b","what":"the student.solverSupport and teacher.solverSupport screens, asked of solverSupport (off); nothing imports or asks them yet"},
++{"key":"e695363ef6583939","at":"+33,2","box":"c","what":"the later screens' copy of solverSupport: false, as the profile has it"}
++]
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 83c96a21a9955fea984487cc3b52c1c86ecf7e5c..370e28931b62854d2742911eee085b60bd15bd35 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -83,6 +83,10 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
+   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
+   studentGoals: Object.freeze(['getMyGoal', 'setMyGoal', 'suggestMyGoals']),
++  // The solver as a support: no callable. Its only server-side part, the
++  // record of an attempt made with it, is checked by the assignment's own
++  // setting when it arrives (slice 3), not by a function of its own.
++  solverSupport: Object.freeze([]),
+ });
+ 
+ /**
+diff --git a/functions/shared/districtFeatures.mjs b/functions/shared/districtFeatures.mjs
+index e1769e54471b23b853c473a68b493bbf42cf5104..521263b6d2ca78ed7a7e39611571f3322f56bb7b 100644
+--- a/functions/shared/districtFeatures.mjs
++++ b/functions/shared/districtFeatures.mjs
+@@ -48,6 +48,13 @@ export const DISTRICT_FEATURES = Object.freeze({
+   // every district, the current one too, until the owner turns it on, and only
+   // once stamping is on: a goal must carry its district from its first write.
+   studentGoals: Object.freeze({ requires: null, label: 'Student goal setting and tracking' }),
++  // On a question that measures solving, in Classwork and Independent
++  // Practice, a teacher may turn on the step solver as a support: the student
++  // writes the equation and makes every move, and the solver refuses a wrong
++  // one (docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md on
++  // claude/lane-solver-anywhere-design; the owner's Q44 and Q65). Off for every
++  // district, the current one too, until the owner turns it on.
++  solverSupport: Object.freeze({ requires: null, label: 'The step solver as a support on solving questions' }),
+ });
+ export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
+ 
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index dfb33fe129e1aafd1cf2e111582d75eb251bcb88..1aa2a141b802bcf25c764b3d6c8f0d7226831145 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -30,6 +30,8 @@ export const LATER_DISTRICT_SWITCHES = Object.freeze({
+   recommendations: false,
+   // Off, for every district (the goal-setting design; the owner's Q48).
+   studentGoals: false,
++  // Off, for every district (the solver-as-a-support design; the owner's Q65).
++  solverSupport: false,
+ });
+ 
+ /** Screen or control id -> feature switch (DISTRICT_FEATURES). */
+@@ -53,6 +55,11 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
+   // server, so a district with the switch off costs no call and no file.
+   'student.goals': 'studentGoals',
+   'teacher.goals': 'studentGoals',
++  // "Solve it step by step" beside a solving question's answer box, and the
++  // teacher's switch for it in Pre-Flight. Both are in screens fetched later
++  // (the question screen, Pre-Flight), never in a first load.
++  'student.solverSupport': 'solverSupport',
++  'teacher.solverSupport': 'solverSupport',
+ });
+ 
+ /**
+diff --git a/tests/platform/districtConnectors.test.mjs b/tests/platform/districtConnectors.test.mjs
+index a5f83d82f544d25df1bb65f828ea92554070bffd..286eb435a5ed892d7109c8614f336c1337734143 100644
+--- a/tests/platform/districtConnectors.test.mjs
++++ b/tests/platform/districtConnectors.test.mjs
+@@ -163,8 +163,8 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s
+   assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
+   for (const feature of DISTRICT_FEATURE_IDS) {
+     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
+-    // recommendations and studentGoals are off for every district until the owner turns them on (districtProfile.test.mjs pins it).
+-    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals'].includes(feature), `${feature} stays for the current district`);
++    // recommendations, studentGoals and solverSupport are off for every district until the owner turns them on (districtProfile.test.mjs pins it).
++    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals', 'solverSupport'].includes(feature), `${feature} stays for the current district`);
+   }
+   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
+ });
+diff --git a/tests/platform/districtLaterScreens.test.mjs b/tests/platform/districtLaterScreens.test.mjs
+index 00b44213f688e27520d11219869248067a8009b7..6abfc9531ededce8365d71885c773d2f439d6669 100644
+--- a/tests/platform/districtLaterScreens.test.mjs
++++ b/tests/platform/districtLaterScreens.test.mjs
+@@ -43,6 +43,10 @@ test('a later-loaded screen follows its switch, for the current district it is t
+   // offered, fetched or asked of the server for any district until he turns it on.
+   assert.equal(laterScreenOn('student.goals'), false, 'the goal card is off for the current district too');
+   assert.equal(laterScreenOn('teacher.goals'), false, 'the teacher\'s Goals view is off for the current district too');
++  // The solver as a support (the owner's Q65): built switched off, so neither the student's button nor the
++  // teacher's Pre-Flight switch is offered for any district until he turns it on.
++  assert.equal(laterScreenOn('student.solverSupport'), false, 'the solver button is off for the current district too');
++  assert.equal(laterScreenOn('teacher.solverSupport'), false, 'the Pre-Flight switch is off for the current district too');
+   assert.throws(() => laterScreenOn('teacher.authoring.aiBiuld'), /Unknown district screen/);
+   assert.throws(() => laterScreenOn('teacher.discipline'), /Unknown district screen/, 'a first-load screen is not asked here');
+ });
+@@ -126,3 +130,9 @@ test('the later-screen gate adds nothing to a first load: it imports nothing, an
+   assert.doesNotMatch(executableSource(read('src/platform/district/districtLaterScreens.js')), /\bimport\b/);
+   assert.doesNotMatch(executableSource(read('src/platform/district/districtProfile.js')), /\bimport\b/);
+ });
++
++test('solverSupport guards no function, and student goals keep their three callables beside it', () => {
++  assert.deepEqual([...DISTRICT_FEATURE_FUNCTIONS.solverSupport], []);
++  assert.deepEqual([...DISTRICT_FEATURE_FUNCTIONS.studentGoals].sort(), ['getMyGoal', 'setMyGoal', 'suggestMyGoals'],
++    'joining the solver switch must never leave a goal callable without its district switch');
++});
+diff --git a/tests/platform/districtProfile.test.mjs b/tests/platform/districtProfile.test.mjs
+index 40931348e5440fb9a43ca37ff321746380c96791..6bff256d1b15094f952c9c3744c70bfb7f39e073 100644
+--- a/tests/platform/districtProfile.test.mjs
++++ b/tests/platform/districtProfile.test.mjs
+@@ -233,7 +233,8 @@ test('every checked-in district profile is valid, and stores only overrides', ()
+ // Off for the current district too, until the owner turns it on (the
+ // recommendations design, 8.3: and only once stamping is on).
+ // Student goals likewise (the goal-setting design; the owner's Q48: built switched off).
+-const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals']);
++// And the solver as a support (the owner's Q65: built switched off).
++const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals', 'solverSupport']);
+ 
+ test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+   const profile = resolveDistrictProfile();
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 99baf4eb5d6efcfc8d6fc138bb9a529e848a2899..2dde0558d539b6786a6fdd1de98eb0bb7cb07439 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -565,3 +565,15 @@ test('15. student goals only once stamping is on: goals on with stamping off is
+   assert.equal(line15({ goalsOn: true, expect: { stampNewWrites: false }, switches: { ...READY_FACTS().switches, tenancy: { ...READY_FACTS().switches.tenancy, stampNewWrites: true } } }).status, 'not ready');
+   assert.equal(readinessReport({ ...READY_FACTS(), goalsOn: true }).ready, false);
+ });
++
++test('a record stored before solverSupport existed reads it as off, stays valid, and line 1 says so (the solver-as-a-support build, slice 0)', async () => {
++  const { DISTRICT_FEATURE_IDS } = await import('../../functions/shared/districtFeatures.mjs');
++  const { unstoredDistrictFeatures } = await import('../../functions/shared/districtRecord.mjs');
++  assert.ok(DISTRICT_FEATURE_IDS.includes('solverSupport'));
++  const before = Object.fromEntries(DISTRICT_FEATURE_IDS.filter((id) => id !== 'solverSupport').map((id) => [id, false]));
++  assert.deepEqual(unstoredDistrictFeatures({ features: before }), ['solverSupport']);
++  const facts = { ...READY_FACTS(), record: { ...READY_FACTS().record, unstoredFeatures: ['solverSupport'] } };
++  const line = readinessLines(facts).find((entry) => entry.number === 1);
++  assert.equal(line.info, 'features not stored, read as off: solverSupport. Rewrite the record to store it when convenient.');
++  assert.notEqual(line.status, READINESS.NOT_READY, 'a feature not stored is a note, never NOT READY');
++});
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index 6427882d7597c112071326a4fd9edf0b78692518..7ccbfd27fa5c695375809f3853475b50c043a11b 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -154,9 +154,11 @@ test('a feature a record does not store reads as off, and the record stays valid
+   // on for today's district: left out of the record, it reads as off). The two newest, recommendations and
+   // studentGoals (added after it, the goal-setting build), are off for every district, so the loop above already
+   // drops them.
+-  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-3), ['aiAssist', 'recommendations', 'studentGoals']);
++  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-4), ['aiAssist', 'recommendations', 'studentGoals', 'solverSupport']);
+   assert.equal(districtRecordFromProfile(current).record.features.recommendations, false);
+   assert.equal(districtRecordFromProfile(current).record.features.studentGoals, false);
++  // solverSupport (the solver-as-a-support build, after studentGoals): off for every district too.
++  assert.equal(districtRecordFromProfile(current).record.features.solverSupport, false);
+   const beforeNewest = copy(districtRecordFromProfile(current));
+   assert.equal(beforeNewest.record.features.aiAssist, true);
+   delete beforeNewest.record.features.aiAssist;
+diff --git a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+index 3965f2ae8d1847814c038779d599df5d168cc0bd..f849fa12843cea3ae47e70d1fdbbb4bd5eeeff8d 100644
+--- a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
++++ b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+@@ -189,6 +189,6 @@ test('the current district is not this district: it keeps every place and every
+   const current = resolveDistrictProfile();
+   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
+   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
+-  // Every switch, but recommendations and studentGoals: off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals'].includes(feature), feature);
++  // Every switch, but recommendations, studentGoals and solverSupport: off for every district until the owner turns them on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals', 'solverSupport'].includes(feature), feature);
+ });
+diff --git a/tests/platform/gradebookContract.test.mjs b/tests/platform/gradebookContract.test.mjs
+index aa1db4cd7214df2f3aaba931fff0503dd12203b4..4bfb1a69d49c891d63a445f8b15c3af6bb2a5e41 100644
+--- a/tests/platform/gradebookContract.test.mjs
++++ b/tests/platform/gradebookContract.test.mjs
+@@ -153,8 +153,8 @@ test('nothing changes for the current district: its gradebook can do all it coul
+   assert.equal(teams.id, 'frontline-teams');
+   assert.deepEqual(teams.capabilities, { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' });
+   assert.deepEqual([...teams.supports].sort(), ['attendanceMirror', 'failureNotices', 'gradebookSync', 'studentGradebookView']);
+-  // recommendations and studentGoals are new and off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals'].includes(feature), `${feature} is still there`);
++  // recommendations, studentGoals and solverSupport are new and off for every district until the owner turns them on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals', 'solverSupport'].includes(feature), `${feature} is still there`);
+   assert.deepEqual(districtConnectors.districtProblems(resolveDistrictProfile()), []);
+   assert.equal(teams.operations.gradeFile(ROWS).text, teamsImportCsv(ROWS));
+   assert.equal(teams.operations.gradeFile(ROWS).text, '1500123,92\r\n1500456,100\r\n', 'two columns, no header row');
+diff --git a/tests/platform/newTeacherViewDistrict.test.mjs b/tests/platform/newTeacherViewDistrict.test.mjs
+index dbd5dc725ce6e0dcb091a058171978d96577057c..7ae524c69089379e6c1a94ab32f414d99ed040b6 100644
+--- a/tests/platform/newTeacherViewDistrict.test.mjs
++++ b/tests/platform/newTeacherViewDistrict.test.mjs
+@@ -117,7 +117,7 @@ test('districtSwitchOn answers for the district, and a misspelt switch is a prog
+   // The new view reads the first-load copy of the switches. A switch that only
+   // a later-loaded screen asks about is not in the copy (it is read through
+   // districtLaterScreens.js), and asking for it here is refused, not answered "off".
+-  const laterOnly = ['aiAssist', 'recommendations', 'studentGoals'];
++  const laterOnly = ['aiAssist', 'recommendations', 'studentGoals', 'solverSupport'];
+   DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+   laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
+   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);
+-- 
+2.43.0
+
