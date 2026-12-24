@@ -2,6 +2,44 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 03:05 UTC: the set on the preview's new head, the course Test's two changes, and shot 1
+
+**NOT WITHOUT `DEMO-OWN-LESSONS` AND `HELD-DEMO-OWN-LESSONS-PLACES`:** every patch of the set and every tree before the last.
+
+**The preview's head is now `f799e427476d`** (it holds `main` `498674247c56`). 23 of the 25 patches apply with the same bytes. Two are cut again, both for one paragraph of `docs/preview/README.md` (number 9, whose last sentences the preview changed). My message of 02:45 UTC to the lanes lead named three clashes; the other two only failed because the first was missing.
+
+| Patch | sha256 | Change |
+| --- | --- | --- |
+| `HELD-DEMO-WORDS-ON-f799e4274` | `3187e9049eb97d4ebb01260d374eb39555cfe37c9dbef973269fde47d865a029` | takes the place of `HELD-DEMO-WORDS-ON-58fc4d254`; the preview's new sentence stays, the one about holidays goes as before |
+| `HELD-DEMO-OWN-LESSONS-PLACES` | `039f18bef01ee1b4ad56d85da0ca6420c51642e9704ffe1078f0da71c6e92536` | the same paragraph; and one comment in `demoSchoolLessons.js` that still named the old Algebra II lesson |
+| `HELD-DEMO-TEST-CYCLE` | `ee402bd52e97a071a7f5e265a0138ff5d10c6e3cd6456d3880fab30dc388290b` | the audit's two changes, below |
+
+Trees: the 25, `a641c956945a595bb1b512fef243f67ca2c60336`; with the course Test, `2069c39f9f0c0148afd7fbf81a5d2222e1d90d18`. Every step's tree is in `slice-patches/README.md`. Applied once more, in order, on a clean checkout: the same trees.
+
+**`main` `60a4f37aa616`:** none of its 54 changed files is in any of these patches.
+
+**The audit's verdict on `HELD-DEMO-TEST-CYCLE` `388ff1bab338`, 02:32 UTC, in full:** "TAKE WITH CHANGE, two ... 1. Quinn Ibarra: good-news call on 14 December as best of the class, and 50% on the Test released a week before, no Correction begun. Wren Quade is 94% in lessons and 50% on the Test. RIGHT goes by place; give its rates out in the order of the students' planned lesson work, with one or two surprises, never in the top quarter. Add a test, on more than one date, that the good-news student passed. 2. With courseTest taken out of spansOf, every test stays green, because the check reads the same list. Add one from the made records: between a sitting's startedAt and submittedAt, no answer to anything else. (Nothing overlaps today.) Advice only: the file takes 296 s alone; one extra school instead of two in 'made on other days' saves about 50 s. Your 12 questions and the three Review ones pass the likeness check; none to write again. Your three points are all right as they are."
+
+**Done:**
+1. How many of the eight a student misses now follows how their lessons went. Two surprises: one in the middle who did not pass, one near the end who did well; none in the best quarter. On 16 December the best eight have 75 to 100, the good-news student 100. Test, on three dates: whoever the good news was about passed, so did the best quarter, and the best quarter is at least 20 points above the last.
+2. Two tests: from the finished records on three dates, nothing else answered and no other session open between a sitting's start and its hand-in; and from the plan's own steps, on every day the school can open. The second does not read `spansOf`.
+3. Found on the way: with the new scores a student had a Retest waiting and a practice test open. Whoever has a practice test open is now never the one a Retest waits for, nor the one who was away.
+
+**Shown red:** the course Test out of `spansOf` (the audit's own fault), three tests; scores by anything but the lessons, two; scores the wrong way round, two, by the good-news student's 38. The advice on time is not taken: the two other schools now carry the new checks too, and the file takes 3 to 4 minutes.
+
+**Shot 1, for the lanes lead's board.** `demoSchoolJourneys.mjs`, the bare preview `770b4fa5a3aa`, 1280x720: "could not reach it (locator.click: Timeout 30000ms exceeded.)" on the student's step, and "(locator.click: Timeout 10000ms exceeded.)" on the teacher's, which follows from it. The lesson opened on 4x + 7 = 31, and then a click on the board was not possible. I have not looked at the screen yet; that comes after the full suite, on the new head.
+
+**The lanes lead's ruling on the STAAR paragraph, 02:42 UTC:** "no, do not edit docs/plans/2026-12-12-demo-school.md or demoSchoolJourneys.mjs; they are the integrator's. Write the two removals into the HELD places patch's list as a proposal (file, line, what goes), marked 'only if the owner says the STAAR review may not stay'". **The proposal, ONLY IF THE OWNER SAYS THE STAAR REVIEW MAY NOT STAY** (lines on tree `a641c956945a`; in no patch):
+
+| File | Line | What goes |
+| --- | --- | --- |
+| `docs/plans/2026-12-12-demo-school.md` | 66 | the whole paragraph "**STAAR mode** (a student tab)" |
+| the same | 58 | in the heading of shot 3, ", and a lesson in STAAR mode" |
+| `tests/browser/teacherWorkflow/demoSchoolJourneys.mjs` | 261 to 270 | the page opened for it, the step "Shot 3: the STAAR review in STAAR mode", and that page's close |
+| the same | 22, 23 | in its head, "a student in the STAAR review's STAAR-mode Practice" |
+
+**Ran on the new trees:** `ledger:switches` and `lint` exit 0 with and without the course Test (before the one comment was changed). **Running:** the demo school's tests on `2069c39f9f0c`; the full suite on the earlier cut `5e16cba5cead` (15,348 passed, none failed, at 03:04 UTC). **Not run yet on the new head:** the full suite, the emulator suites, every screen, the preview's driver, the shots.
+
 ## 24 December 2026: DEMO-OWN-LESSONS: eight lessons of our own; the full suite is running on the cut
 
 **NOT WITHOUT `DEMO-OWN-LESSONS`:** every patch of the set and every tree before the last (`slice-patches/README.md`).

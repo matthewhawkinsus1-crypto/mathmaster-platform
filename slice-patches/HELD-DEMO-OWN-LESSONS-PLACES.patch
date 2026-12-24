@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-12-demo-school.md b/docs/plans/2026-12-12-demo-school.md
-index 66f7e875d6765fda2e0330484e87f225677c793c..6ce70f8a011e8ca0f3561c847c0fa7e66778af3a 100644
+index 66f7e875d..6ce70f8a0 100644
 --- a/docs/plans/2026-12-12-demo-school.md
 +++ b/docs/plans/2026-12-12-demo-school.md
 @@ -67,13 +67,13 @@ What the product records and shows, so the narration matches it:
@@ -21,20 +21,20 @@ index 66f7e875d6765fda2e0330484e87f225677c793c..6ce70f8a011e8ca0f3561c847c0fa7e6
  ## Avoid on camera
  
 diff --git a/docs/preview/README.md b/docs/preview/README.md
-index 3b75bfc95054c36c7bf7f1c2d384ae2003f721f0..ddc900179e05cfe238039d32bb4d38472b5eb7ba 100644
+index 47f8ba7d7..dfa999ba4 100644
 --- a/docs/preview/README.md
 +++ b/docs/preview/README.md
-@@ -112,7 +112,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
+@@ -107,7 +107,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
     - **Practice**, where Question 2 is on the STAAR screen, with its notepad and line reader.
  7. **My goal.** **My Path** → **My Progress** → **Set a goal**. Pick a skill, how far, and a plan. The skills come from Devon's own work. "Practice this skill" finds no practice, because the made-up school has none. Start fresh clears it. The teacher's page of goals (**Grading** → **Mastery** → **Goals**) shows it for Algebra I, Period 1, beside the goals other students set.
  8. **Answers and solutions after work closes.** Can reopen → **›** at the end of Distributing to Solve → **My answers** → **See the solutions anyway**. One is right, one wrong and one blank. It warns you first, because seeing the solutions means a Late Pass can no longer reopen that work.
--9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is working, **not audited**.
-+9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Polynomial Division and Zeros**; its export is under **TEAMS**. It is working, **not audited**.
+-9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Remainder & Factor Theorems**; its export is under **TEAMS**. It is in MathMaster now, but no teacher gets it unless they choose it.
++9. **The new teacher view.** Press **Teacher: new view**. New here: **Class → Attendance** in one screen, **Setup → Class settings** in one list, one filter for Assignments and Library under **Plan**, and a layout for phones. The review before a lesson goes out names each question's TEKS. For a class with real grades, open **Grading** → **Gradebook** for Algebra II, Period 3, and choose **Polynomial Division and Zeros**; its export is under **TEAMS**. It is in MathMaster now, but no teacher gets it unless they choose it.
  10. **See a student's work as the teacher.** As Devon, solve 4x + 7 = 31 in "Two-Step Equations on the Balance" (Classwork 1) and submit. Then open **Teacher: today's view** → **Students** → search **Hale** → **Two-Step Equations on the Balance** → **Work**: Question 2 says "Correct".
  11. **The new Grades page**, with **Hide grade** (it now also hides My Path's "Grade so far" and a Test Cycle's scores), what is missing, and Late Passes in one place. The new look also reaches **My Path**, **Rewards**, **Tests** and Recovery. During a secure Test the side menu is gone until the test is turned in. On a phone, Rewards and Tests are under **More**.
  12. **Ten teacher guides, for you to check.** Press **Teacher: new view**, then the **?** at the top. Type what you want to do, or pick a guide. **Take me there** opens the right screen, and the steps stay beside it. Each one is marked "Draft" until you say it is right; no teacher sees a guide before that.
 diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
-index 1658df6081a8630b7666b1070ccd637b7c125f45..c32c183b5e0511552b87feecab7dc02c174a3ffe 100644
+index 1658df608..c32c183b5 100644
 --- a/scripts/lib/demoSchoolPreviewPage.mjs
 +++ b/scripts/lib/demoSchoolPreviewPage.mjs
 @@ -61,7 +61,7 @@ ${studentButtons(PREVIEW_STUDENTS[0])}</section>
@@ -47,7 +47,7 @@ index 1658df6081a8630b7666b1070ccd637b7c125f45..c32c183b5e0511552b87feecab7dc02c
  <li><b>Waiting for your yes, not in MathMaster:</b> <b>Students</b> → search Tran → <b>Open</b> → <b>My Math Path</b>. It counts the two sessions Quinn Tran has done this week, and no longer greets you as the student.</li>
  <li><b>Grading</b> → <b>Class grid</b>: the same class across the marking period's lessons.</li>
 diff --git a/scripts/preview-new-student-view-drive.mjs b/scripts/preview-new-student-view-drive.mjs
-index eb217b4ba2f44f9d689890270bc0506863e0351f..cbfaf3c59b8673cc014090f69a2e1dac27e34575 100644
+index eb217b4ba..cbfaf3c59 100644
 --- a/scripts/preview-new-student-view-drive.mjs
 +++ b/scripts/preview-new-student-view-drive.mjs
 @@ -224,8 +224,10 @@ others.push(run('The first hour', async () => {
@@ -64,7 +64,7 @@ index eb217b4ba2f44f9d689890270bc0506863e0351f..cbfaf3c59b8673cc014090f69a2e1dac
    await teacher.locator('header select, select').first().selectOption({ label: 'Algebra I — Period 1' });
    await go('Grading', 'Mastery');
 diff --git a/tests/browser/teacherWorkflow/demoSchool.js b/tests/browser/teacherWorkflow/demoSchool.js
-index d2610f9b1fbee7806944e0b40bcb6c5dde008017..da8763df20ac4c2b44c8fb0ee383227cf31121a4 100644
+index d2610f9b1..da8763df2 100644
 --- a/tests/browser/teacherWorkflow/demoSchool.js
 +++ b/tests/browser/teacherWorkflow/demoSchool.js
 @@ -91,9 +91,9 @@ export const DEMO_ASSIGNMENTS = Object.freeze({
@@ -104,7 +104,7 @@ index d2610f9b1fbee7806944e0b40bcb6c5dde008017..da8763df20ac4c2b44c8fb0ee383227c
      questionStates: `${'c'.repeat(2 + place)}${stuck ? 'x' : ''}`.padEnd(13, '.'),
      answeredCount: 2 + place + (stuck ? 1 : 0), correctCount: 2 + place,
 diff --git a/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
-index 583df993adfdf2bfd6f9bfd7c847cc0d9b6fff20..a97024cdce60f2d6d9ea609f82447fa43ed31a59 100644
+index 583df993a..a97024cdc 100644
 --- a/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
 +++ b/tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js
 @@ -1,14 +1,14 @@
@@ -170,7 +170,7 @@ index 583df993adfdf2bfd6f9bfd7c847cc0d9b6fff20..a97024cdce60f2d6d9ea609f82447fa4
    const days = { taught: Date.parse(remainder.releaseAt) + DAY / 2, due: Date.parse(remainder.dueAt) - DAY / 2, closed: Date.parse(remainder.lateDueAt) - DAY / 2 };
    const work = students.flatMap((student, place) => remainderSubmissions({ place, plan: REMAINDER_WORK[place % REMAINDER_WORK.length], days })
 diff --git a/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs b/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
-index 2bab864118a33b04075dd1c5248ad9de39be8af4..59fa7211a4c717a7d8a759ea1c85f5bbe7a62c66 100644
+index 2bab86411..59fa7211a 100644
 --- a/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/demoSchoolJourneys.mjs
 @@ -21,7 +21,7 @@
@@ -234,8 +234,22 @@ index 2bab864118a33b04075dd1c5248ad9de39be8af4..59fa7211a4c717a7d8a759ea1c85f5bb
  });
  await step(session, 'Weekly Path', async () => classic('Weekly Path'));
  await session.page.close();
+diff --git a/tests/browser/teacherWorkflow/demoSchoolLessons.js b/tests/browser/teacherWorkflow/demoSchoolLessons.js
+index d790619fc..b85a6be3c 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolLessons.js
++++ b/tests/browser/teacherWorkflow/demoSchoolLessons.js
+@@ -16,8 +16,7 @@
+  *                       assigned (shot 3: the teacher assigns it on camera).
+  *
+  * The STAAR-mode review is staarLesson.js's; the Algebra II three-variable
+- * lesson is the real Day 1 lesson in docs/assignments (shot 4), read by the
+- * caller (a Vite `?raw` import in the browser, the file in node).
++ * lesson (shot 4) is demoOwnLessons.js's, with the demo school's other lessons.
+  *
+  * Node and browser: nothing here reads a file or the page.
+  */
 diff --git a/tests/browser/teacherWorkflow/demoSchoolPage.js b/tests/browser/teacherWorkflow/demoSchoolPage.js
-index ba157cbd28187179edba99c841c50dedba44b693..fe082445fdfc2e6af1ff2e0676c1fad0ef0398d8 100644
+index ba157cbd2..fe082445f 100644
 --- a/tests/browser/teacherWorkflow/demoSchoolPage.js
 +++ b/tests/browser/teacherWorkflow/demoSchoolPage.js
 @@ -1,14 +1,12 @@
@@ -270,7 +284,7 @@ index ba157cbd28187179edba99c841c50dedba44b693..fe082445fdfc2e6af1ff2e0676c1fad0
  
  /** Fill in the demo school of a fixture fixture.js built under `&demo=1`. */
 diff --git a/tests/browser/teacherWorkflow/demoSchoolSeed.js b/tests/browser/teacherWorkflow/demoSchoolSeed.js
-index af1bbffcbc52019dc012c45e6cd80cd444777ed4..3b841394c330bfcf8a00483366d5c0b3963e2409 100644
+index af1bbffcb..3b841394c 100644
 --- a/tests/browser/teacherWorkflow/demoSchoolSeed.js
 +++ b/tests/browser/teacherWorkflow/demoSchoolSeed.js
 @@ -10,11 +10,11 @@
@@ -291,7 +305,7 @@ index af1bbffcbc52019dc012c45e6cd80cd444777ed4..3b841394c330bfcf8a00483366d5c0b3
   *              on today's, is demoSchoolAlgebraTwo.js's.
   *
 diff --git a/tests/platform/demoSchoolSeed.test.mjs b/tests/platform/demoSchoolSeed.test.mjs
-index 0b6faa1b0d828c954b0395b22b6f7feda74c0510..c356e2df6c058c0b068737d86b4bcb8bf54ea570 100644
+index 0b6faa1b0..c356e2df6 100644
 --- a/tests/platform/demoSchoolSeed.test.mjs
 +++ b/tests/platform/demoSchoolSeed.test.mjs
 @@ -3,8 +3,7 @@

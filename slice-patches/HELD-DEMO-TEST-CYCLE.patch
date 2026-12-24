@@ -1,5 +1,5 @@
 diff --git a/scripts/preview-new-student-view-drive.mjs b/scripts/preview-new-student-view-drive.mjs
-index cbfaf3c59b8673cc014090f69a2e1dac27e34575..780a2b7aa3e986168f64c06f552eb4e31c901c2b 100644
+index cbfaf3c59..780a2b7aa 100644
 --- a/scripts/preview-new-student-view-drive.mjs
 +++ b/scripts/preview-new-student-view-drive.mjs
 @@ -187,8 +187,9 @@ others.push(run('The first hour', async () => {
@@ -15,7 +15,7 @@ index cbfaf3c59b8673cc014090f69a2e1dac27e34575..780a2b7aa3e986168f64c06f552eb4e3
    await teacher.getByPlaceholder(/Search title/).fill('Practice');
    await teacher.getByRole('button', { name: 'Assign to class' }).click();
 diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
-index 2178beccdc110d323e676d78271066bda30fd4e7..8401d6e2a9f1c047f769590c77f5e24090a136a3 100644
+index 2178beccd..8401d6e2a 100644
 --- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
 +++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
 @@ -56,6 +56,9 @@ const SCREENS = {
@@ -29,7 +29,7 @@ index 2178beccdc110d323e676d78271066bda30fd4e7..8401d6e2a9f1c047f769590c77f5e240
      standards: atLeast(20, 'levels', /Masters|Meets|Approaches/g), analytics: notAll(/Suggested instructional groups/, /0 of 12 pieces/g, '"0 of 12 pieces of evidence"'),
      gradeTransfer: says(/TEAMS section/, 'the class\'s section'), 'gradeTransfer:differences': says(/TEAMS section/, 'the class\'s section'),
 diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
-index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553cfe524ac 100644
+index f05484ec0..d18c7d548 100644
 --- a/tests/browser/teacherWorkflow/demoWork/build.mjs
 +++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
 @@ -34,7 +34,8 @@ import { answerTo } from './answers.js';
@@ -60,7 +60,7 @@ index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553
    ...Map.groupBy(answers, ({ student, assignment, role }) => `${student.id} ${assignment.id} ${role}`).values().map((sends) => ({
      student: sends[0].student.id, from: Math.min(...sends.map(({ when, seconds }) => when - seconds * 1000)), until: Math.max(...sends.map(({ when }) => when)),
      // A Warm-Up and an exit ticket are open only at their time, and today's work is where the room is as the school opens.
-@@ -178,8 +179,54 @@ const spansOf = ({ answers, path, tests, now }) => [
+@@ -178,8 +179,61 @@ const spansOf = ({ answers, path, tests, now }) => [
    })),
    ...path.map((step) => ({ student: step.path.student.id, from: step.when, until: step.when + PATH_SESSION, fixed: false, move: (later) => { step.when += later; } })),
    ...tests.filter((step) => step.practiceTest.at !== null).map((step) => ({ student: step.practiceTest.student.id, from: step.when, until: step.when + PRACTICE_TEST, fixed: true })),
@@ -74,7 +74,7 @@ index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553
 + * the Corrections, the Retest and that Retest's results on the class days after it. The roll goes back five class days
 + * (people.js); the Test is before them, so the student who missed it is on no roll that says they were there.
 + */
-+const publishCourseTest = ({ school, now, answers, kept, others }) => {
++const publishCourseTest = ({ school, now, answers, kept, others, testing }) => {
 +  const midnight = (day) => at(day, '00:00');
 +  const back = (count, from = now) => { let day = from; for (let step = 0; step < count; step += 1) day = nearest(day - DAY, -1); return midnight(day); };
 +  const students = studentsOf(school, DEMO_ALGEBRA2_CLASS);
@@ -108,26 +108,35 @@ index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553
 +  });
 +  // The one who was not there: a student nobody plays, with nothing at all to do that day.
 +  const busy = new Set([...answers, ...others].filter(({ when }) => midnight(when) === test).map(({ student }) => student.id));
-+  const absent = students.find(({ id }, place) => place >= 13 && !FREE.includes(id) && !busy.has(id)) || fail('nobody was away on the day of the Test');
-+  return { reviewed, steps: courseTestSteps({ students, days, visitor: OAKLEY, absent: absent.id, now, chance: fraction }) };
++  const absent = students.find(({ id }, place) => place >= 13 && !FREE.includes(id) && !busy.has(id) && !testing.has(id)) || fail('nobody was away on the day of the Test');
++  // How each student's lessons went: the marks they have, and the answers the plan sends up to the Test. A question is right if its last try was.
++  const marks = new Map(students.map(({ id }) => [id, new Map()]));
++  students.forEach(({ id }) => Object.entries(school[`grades/${id}`].gradesByAssignment || {}).forEach(([lesson, tracker]) => Object.entries(tracker)
++    .forEach(([index, { status }]) => marks.get(id).set(`${lesson} ${index}`, status === 'correct'))));
++  answers.filter(({ student, when }) => marks.has(student.id) && when < test).toSorted((left, right) => left.when - right.when)
++    .forEach(({ student, assignment: { id }, questionIndex, right }) => marks.get(student.id).set(`${id} ${questionIndex}`, right));
++  const lessonsOf = ({ id }) => { const all = [...marks.get(id).values()]; return all.length ? all.filter(Boolean).length / all.length : 0; };
++  return { reviewed, steps: courseTestSteps({ students, days, visitor: OAKLEY, absent: absent.id, lessonsOf, testing, now, chance: fraction }) };
 +};
 +
  /** Everything that will happen, in the order it happens, before the server has seen any of it. Publishes the lessons into `school`. */
  export const planDemoWork = ({ school, now }) => {
    school[`classes/${HONORS_CLASS}`] = { ...school[`classes/${HONORS_CLASS}`], courseLevel: 'honors' };
-@@ -213,7 +260,10 @@ export const planDemoWork = ({ school, now }) => {
+@@ -213,7 +267,12 @@ export const planDemoWork = ({ school, now }) => {
    const monday = at(now - ((new Date(now).getDay() + 6) % 7) * DAY, '00:00');
    const path = pathSteps({ classIds: [DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS, HONORS_CLASS], studentsOf: (classId) => studentsOf(school, classId), monday, now });
    const tests = practiceTestSteps({ students: studentsOf(school, DEMO_ALGEBRA2_CLASS).filter(({ id }) => !FREE.includes(id)), today: at(now, '00:00'), now });
 -  const spans = () => spansOf({ answers, path, tests, now });
 +  const others = [...path.map((step) => ({ when: step.when, student: step.path.student })), ...tests.map((step) => ({ when: step.when, student: step.practiceTest.student })), ...goals.map(({ when, goal }) => ({ when, student: goal.student }))];
-+  const courseTest = inStates ? publishCourseTest({ school, now, answers, kept, others }) : { reviewed: [], steps: [] };
++  // Set and not begun, or begun today and not handed in.
++  const testing = new Set(tests.filter(({ practiceTest }) => practiceTest.at === null || practiceTest.stopsAfter).map(({ practiceTest }) => practiceTest.student.id));
++  const courseTest = inStates ? publishCourseTest({ school, now, answers, kept, others, testing }) : { reviewed: [], steps: [] };
 +  answers.push(...courseTest.reviewed);
 +  const spans = () => spansOf({ answers, path, tests, courseTest: courseTest.steps, now });
    oneAtATime(spans());
    const inClass = { studentsOf: (classId) => studentsOf(school, classId).map((student) => ({ ...school[`grades/${student.id}`], ...student })), today: at(now, '00:00'), classMet };
    // A lesson is closed once late work is; its length, for who has not finished it.
-@@ -223,13 +273,14 @@ export const planDemoWork = ({ school, now }) => {
+@@ -223,13 +282,14 @@ export const planDemoWork = ({ school, now }) => {
    const dayWorked = (student, when) => `${student.id} ${new Date(when).toLocaleDateString('en-CA')}`;
    const worked = new Set([
      ...answers.map(({ student, when }) => dayWorked(student, when)), ...path.map((step) => dayWorked(step.path.student, step.when)), ...tests.map((step) => dayWorked(step.practiceTest.student, step.when)),
@@ -143,7 +152,7 @@ index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553
    return { published, today, steps, spans, inClass };
  };
  
-@@ -289,6 +340,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+@@ -289,6 +349,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
      else if (contact) contacts[contact.index] = await records.contact({ db: {}, teacherEmail, contact: contact.entry(when) });
      else await records.contactDone({ db: {}, teacherEmail, contact: contacts[contactDone.index] });
    }); };
@@ -151,7 +160,7 @@ index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553
    const requests = [];
    const useRewards = async ({ when, reward, handedOut }) => {
      server.at(when);
-@@ -313,6 +365,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+@@ -313,6 +374,7 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
        /* eslint-disable no-await-in-loop */
        if (step.goal) await setGoal(step.when, step.goal);
        else if (step.path) pathSessions += (await workPathSession({ server, db: server.db, school, when: step.when, step: step.path, typed, chance: fraction })).sessions;
@@ -161,10 +170,10 @@ index f05484ec027293705c313679b896bbe548569eaf..4d37790a1f2b34035e870d1a8f632553
        else if (step.reward || step.handedOut) await useRewards(step);
 diff --git a/tests/browser/teacherWorkflow/demoWork/courseTest.js b/tests/browser/teacherWorkflow/demoWork/courseTest.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae84f50eea1
+index 000000000..d24f49096
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoWork/courseTest.js
-@@ -0,0 +1,205 @@
+@@ -0,0 +1,226 @@
 +/*
 + * THE DEMO SCHOOL'S COURSE TEST: "DEMO TEST: UNIT 2" (Algebra II, Period 3; slice 7).
 + *
@@ -173,7 +182,7 @@ index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae8
 + * `demo_test_`. The server
 + * (functions/testCycleFunctions.js, as it is) deals them, draws each student's numbers, marks them, plans the Corrections
 + * and the Retest, and holds a Retest's grade at the cap. This file holds the questions and a plan: who sits it, when, and
-+ * how often they are right. No mark, stage or grade is written here.
++ * how many they miss. No mark, stage or grade is written here.
 + */
 +const MINUTE = 60_000;
 +const HOUR = 60 * MINUTE;
@@ -260,8 +269,21 @@ index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae8
 +  },
 +});
 +
-+/** How often a student is right on the Test, by place in the class: most pass. */
-+const RIGHT = [0.95, 0.85, 0.5, 0.9, 0.4, 1, 0.8, 0.55, 0.9, 0.95, 0.85, 0.45, 0.9, 0.8];
++/**
++ * How many of the eight a student misses on the Test, by how their lessons went (`rank`, from the best, of `size`), so that the
++ * Test agrees with what the teacher has seen of them: up to two still pass. There are two surprises, as in any class, and none
++ * in the best quarter: one in the middle who did not pass, and one near the end who did well.
++ */
++export const missesFor = (rank, size) => {
++  const from = rank / size;
++  if (rank === Math.floor(size * 0.45)) return 3;
++  if (rank === size - 3) return 1;
++  if (from < 0.25) return rank % 2;
++  if (from < 0.7) return 1 + (rank % 2);
++  return 3 + (rank % 3 === 0 ? 1 : 0) + (rank === size - 1 ? 1 : 0);
++};
++/** How often a student who has done the Corrections is right on the Retest. */
++const RETEST_RIGHT = 0.72;
 +/** How far those who did not pass have got since, in turn. The last sent the Retest in last night: the teacher has it to release. */
 +const SINCE = ['retested', 'corrected', 'retested', 'correcting', 'sentIn', 'none'];
 +
@@ -269,29 +291,37 @@ index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae8
 +const PASSING = 70;
 +/** The visitor's own student: five of eight, whatever numbers were drawn. */
 +const VISITOR_MISSES = [1, 4, 6];
-+const rightOn = ({ student, stage, position, right, chance }) => (right === null ? !VISITOR_MISSES.includes(position) : chance(student.id, COURSE_TEST, stage, position) < right);
++const rightOn = ({ student, stage, position, misses, chance }) => (stage === 'test' ? !misses.includes(position) : chance(student.id, COURSE_TEST, stage, position) < RETEST_RIGHT);
 +
 +/**
 + * The Test as steps in time. `days` are its class days, each at midnight: `given`, `test`, `released`, `corrected`,
 + * `retest`, `retestReleased` and `lastNight`. `visitor` is the student a visitor plays: they sit the Test and the rest is
-+ * theirs to do. `absent` is the one who was not there.
++ * theirs to do. `absent` is the one who was not there. `lessonsOf` is the share of the lessons' questions a student got right.
++ * `testing` is who has a practice test open as the school opens: no Retest waits for them too.
 + */
-+export const courseTestSteps = ({ students, days, visitor, absent, now, chance }) => {
++export const courseTestSteps = ({ students, days, visitor, absent, lessonsOf, testing, now, chance }) => {
 +  const sitting = students.map((student, place) => ({ student, place })).filter(({ student }) => student.id !== absent);
 +  const evening = (day, place) => day + 17.5 * HOUR + ((place * 11) % 40) * MINUTE;
-+  const rightFor = (student, place) => (student.id === visitor ? null : RIGHT[place % RIGHT.length]);
++  const others = sitting.filter(({ student }) => student.id !== visitor);
++  const ranked = others.toSorted((left, right) => lessonsOf(right.student) - lessonsOf(left.student) || left.place - right.place);
++  const missed = new Map([[visitor, VISITOR_MISSES], ...ranked.map(({ student }, rank) => [student.id, Array.from({ length: TEST_LENGTH }, (_, position) => position)
++    .toSorted((left, right) => chance(student.id, COURSE_TEST, 'test', left) - chance(student.id, COURSE_TEST, 'test', right)).slice(0, missesFor(rank, ranked.length))])]);
 +  // Who will not pass, so that only they are planned to do Corrections. The server says so when it marks the Test (openCourseTest).
-+  const again = sitting.filter(({ student, place }) => student.id !== visitor
-+    && (100 * Array.from({ length: TEST_LENGTH }, (_, position) => rightOn({ student, stage: 'test', position, right: rightFor(student, place), chance })).filter(Boolean).length) / TEST_LENGTH < PASSING);
++  const again = others.filter(({ student }) => (100 * (TEST_LENGTH - missed.get(student.id).length)) / TEST_LENGTH < PASSING);
++  // Those with no practice test open come first to where a Retest waits; everyone else is taken in turn.
++  const waits = again.map((_, turn) => SINCE[turn % SINCE.length]).filter((how) => how === 'corrected').length;
++  const waiting = again.filter(({ student }) => !testing.has(student.id)).slice(0, waits);
++  const left = again.filter((one) => !waiting.includes(one));
++  const since = again.map((_, turn) => { const how = SINCE[turn % SINCE.length]; return { ...(how === 'corrected' ? waiting : left).shift(), how }; });
++  if (since.some(({ student }) => !student)) fail('too many have a practice test open for a Retest to wait');
 +  return [
 +    { when: days.given + 15.7 * HOUR, courseTest: { does: 'give', day: days.test } },
-+    ...sitting.map(({ student, place }) => ({ when: days.test + (10 * 60 + 24) * MINUTE + place * 2000, courseTest: { does: 'sit', stage: 'test', student, place, right: rightFor(student, place), again: again.some((one) => one.student === student) } })),
++    ...sitting.map(({ student, place }) => ({ when: days.test + (10 * 60 + 24) * MINUTE + place * 2000, courseTest: { does: 'sit', stage: 'test', student, place, misses: missed.get(student.id), again: student.id === visitor || again.some((one) => one.student === student) } })),
 +    { when: days.released + 7.2 * HOUR, courseTest: { does: 'release', stage: 'test' } },
-+    ...again.flatMap(({ student, place }, turn) => {
-+      const how = SINCE[turn % SINCE.length];
++    ...since.flatMap(({ student, place, how }) => {
 +      return [
 +        ...(how === 'none' ? [] : [{ when: evening(days.corrected, place), courseTest: { does: 'correct', student, place, all: how !== 'correcting' } }]),
-+        ...(['retested', 'sentIn'].includes(how) ? [{ when: evening(how === 'retested' ? days.retest : days.lastNight, place), courseTest: { does: 'sit', stage: 'retest', student, place, right: 0.72 } }] : []),
++        ...(['retested', 'sentIn'].includes(how) ? [{ when: evening(how === 'retested' ? days.retest : days.lastNight, place), courseTest: { does: 'sit', stage: 'retest', student, place } }] : []),
 +      ];
 +    }),
 +    { when: days.retestReleased + 7.2 * HOUR, courseTest: { does: 'release', stage: 'retest' } },
@@ -321,7 +351,7 @@ index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae8
 +  };
 +  const itemOf = (examSessionId, questionInstanceId) => school[`examSessions/${examSessionId}/items/${questionInstanceId}`].item;
 +  /* eslint-disable no-await-in-loop */
-+  const sit = async ({ stage, student, place, right, again }) => {
++  const sit = async ({ stage, student, place, misses, again }) => {
 +    const me = server.student(student.id);
 +    const { examSessionId } = recordOf(student.id)[stage];
 +    await call('getStudentTestCycle', me);
@@ -331,12 +361,12 @@ index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae8
 +    for (let position = 0; position < requiredQuestions; position += 1) {
 +      const { questionInstance: { questionInstanceId } } = await call('issueSecureExamQuestion', me, { examSessionId, position });
 +      clock += (70 + ((place * 17 + position * 23) % 80)) * 1000;
-+      const isRight = rightOn({ student, stage, position, right, chance });
++      const isRight = rightOn({ student, stage, position, misses, chance });
 +      await call('saveSecureExamDraft', me, { examSessionId, questionInstanceId, responsePayload: { responses: { answer: answer(itemOf(examSessionId, questionInstanceId), isRight) } } });
 +    }
 +    clock += MINUTE / 2;
 +    await call('finalizeSecureExam', me, { examSessionId, reason: 'studentSubmit' });
-+    if (stage === 'test' && right !== null) expected.set(student.id, again);
++    if (stage === 'test') expected.set(student.id, again);
 +  };
 +  const correct = async ({ student, place, all }) => {
 +    const me = server.student(student.id);
@@ -371,22 +401,28 @@ index 0000000000000000000000000000000000000000..55a8b4317b71761b29142116f1a16ae8
 +  };
 +};
 diff --git a/tests/browser/teacherWorkflow/demoWork/school.mjs b/tests/browser/teacherWorkflow/demoWork/school.mjs
-index bb70b55501c832e22f60dd193d5c70afb9a12fa5..7f7ff22d12f64f4105a58ce88e247830144bfb01 100644
+index bb70b5550..3baab415b 100644
 --- a/tests/browser/teacherWorkflow/demoWork/school.mjs
 +++ b/tests/browser/teacherWorkflow/demoWork/school.mjs
-@@ -55,6 +55,20 @@ export const plannedSpans = async ({ now }) => {
+@@ -55,6 +55,26 @@ export const plannedSpans = async ({ now }) => {
    });
  };
  
-+/** Who the roll will mark absent, and who the plan has at the course Test, its Corrections or its Retest, by student and day. */
++/** Who the roll will mark absent, and who the plan has at the course Test, its Corrections or its Retest, by student and day; and those hours beside all else they do. */
 +export const plannedAbsences = async ({ now }) => {
 +  const before = await schoolBeforeTheWork({ now });
 +  return withThePage(async () => {
 +    (await import('./classroom.js')).arrangeClassroom(before);
-+    const { steps } = (await import('./build.mjs')).planDemoWork({ school: before, now });
++    const { planDemoWork, PATH_SESSION, PRACTICE_TEST } = await import('./build.mjs');
++    const { LONGEST } = await import('./courseTest.js');
++    const { steps } = planDemoWork({ school: before, now });
 +    const dayOf = (when) => new Date(when).toLocaleDateString('en-CA');
 +    return {
 +      absent: steps.filter(({ roll }) => roll).map(({ when, roll }) => roll({ now: when })).filter(({ evidence }) => evidence.attendanceMark === 'absent').map(({ studentId, evidence }) => `${studentId} ${evidence.dateKey}`),
++      // Each at the Test's own work, and every other thing with a time that a student is planned to do (one that is `long` minutes, or one answer).
++      sittings: steps.filter(({ courseTest }) => courseTest?.student).map(({ when, courseTest }) => ({ student: courseTest.student.id, from: when, until: when + LONGEST[courseTest.does] })),
++      doings: steps.filter((step) => !step.courseTest && (step.questionIndex !== undefined || step.path || (step.practiceTest && step.practiceTest.at !== null)))
++        .map((step) => ({ student: (step.student || step.path?.student || step.practiceTest.student).id, from: step.when, until: step.when + (step.path ? PATH_SESSION : step.practiceTest ? PRACTICE_TEST : 0) })),
 +      there: steps.filter(({ courseTest }) => courseTest?.student).map(({ when, courseTest }) => `${courseTest.student.id} ${dayOf(when)}`),
 +    };
 +  });
@@ -396,7 +432,7 @@ index bb70b55501c832e22f60dd193d5c70afb9a12fa5..7f7ff22d12f64f4105a58ce88e247830
  export const makePreviewSchool = async ({ now }) => {
    const before = await schoolBeforeTheWork({ now });
 diff --git a/tests/browser/teacherWorkflow/previewFunctions.js b/tests/browser/teacherWorkflow/previewFunctions.js
-index f350381802d7ce95f2854afdd167eef147940722..7af543a722992a8d92038e46ae4b572b88f844d3 100644
+index f35038180..7af543a72 100644
 --- a/tests/browser/teacherWorkflow/previewFunctions.js
 +++ b/tests/browser/teacherWorkflow/previewFunctions.js
 @@ -81,7 +81,11 @@ const LIVE_CHALLENGE_CALLABLES = /LiveChallenge|ChallengeDryRun|GraphFeatureRush
@@ -413,7 +449,7 @@ index f350381802d7ce95f2854afdd167eef147940722..7af543a722992a8d92038e46ae4b572b
    const student = studentId();
    return student
 diff --git a/tests/browser/teacherWorkflow/previewServer/tests.js b/tests/browser/teacherWorkflow/previewServer/tests.js
-index 513cfced6df4b5d07930a17565d5f7ce15b38c67..a0f0fb54e76e8d9c6f2a3520292cc3d94910a8b3 100644
+index 513cfced6..a0f0fb54e 100644
 --- a/tests/browser/teacherWorkflow/previewServer/tests.js
 +++ b/tests/browser/teacherWorkflow/previewServer/tests.js
 @@ -2,17 +2,19 @@
@@ -440,10 +476,10 @@ index 513cfced6df4b5d07930a17565d5f7ce15b38c67..a0f0fb54e76e8d9c6f2a3520292cc3d9
  };
 diff --git a/tests/platform/demoSchoolCourseTest.test.mjs b/tests/platform/demoSchoolCourseTest.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b6861fddeadfa5f7dec068d082b061852d7194e
+index 000000000..2912cb427
 --- /dev/null
 +++ b/tests/platform/demoSchoolCourseTest.test.mjs
-@@ -0,0 +1,332 @@
+@@ -0,0 +1,372 @@
 +// THE DEMO SCHOOL'S COURSE TEST (tests/browser/teacherWorkflow/demoWork/courseTest.js): MADE-UP QUESTIONS, AND EVERY MARK,
 +// STAGE AND GRADE THE SERVER'S. The bundle a page loads (previewServer/tests.js) is itself run here, as a visitor would.
 +// Asked for by the lanes lead, 23 December 2026: a student of the demo school is never sent an answer key for it, and the cap
@@ -503,6 +539,40 @@ index 0000000000000000000000000000000000000000..3b6861fddeadfa5f7dec068d082b0618
 +  ...Object.entries(made).filter(([key]) => key.startsWith(`grades/${studentId}/evidenceEvents/`)).map(([, event]) => dayOf(Number(event.occurredAt))),
 +  ...Object.entries(made).filter(([key, data]) => /^(examSessions|pathSessions)\/[^/]+$/.test(key) && data.studentId === studentId).flatMap(([, data]) => [data.startedAt, data.submittedAt, data.completedAt].filter(Boolean).map((when) => dayOf(typeof when === 'object' ? when.__ts : when))),
 +]);
++
++/*
++ * The Test agrees with what the teacher has said of a student. Whoever a family was called about with good news passed it, and
++ * so did the best quarter of the class by their lessons; the class as a whole goes the way its lessons went.
++ */
++const agreesWithTheLessons = (made, day) => {
++  const its = new Map(Object.entries(made).filter(([key]) => key.startsWith(`testCycleRecords/${COURSE_TEST}__`)).map(([, { studentId, test: sat }]) => [studentId, sat.rawScore]).filter(([, score]) => Number.isFinite(score)));
++  const told = Object.entries(made).filter(([, one]) => one?.category === 'positiveContact' && one.classId === 'c-alg2-p3').map(([, { studentId }]) => studentId);
++  assert.ok(told.length >= 1, `${day}: a family was told good news`);
++  told.forEach((studentId) => assert.ok(its.get(studentId) >= 70, `${day}: ${studentId}, the good news, has ${its.get(studentId)} on the Test`));
++  const lessons = (studentId) => { const marks = Object.entries(made[`grades/${studentId}`].gradesByAssignment).filter(([id]) => id !== COURSE_TEST).flatMap(([, tracker]) => Object.values(tracker)); return marks.filter(({ status }) => status === 'correct').length / marks.length; };
++  const ranked = [...its.keys()].filter((studentId) => !FREE.includes(studentId)).sort((left, right) => lessons(right) - lessons(left));
++  const mean = (some) => some.reduce((sum, studentId) => sum + its.get(studentId), 0) / some.length;
++  const quarter = Math.floor(ranked.length / 4);
++  ranked.slice(0, quarter).forEach((studentId) => assert.ok(its.get(studentId) >= 70, `${day}: ${studentId}, ${Math.round(100 * lessons(studentId))}% in lessons, has ${its.get(studentId)} on the Test`));
++  assert.ok(mean(ranked.slice(0, quarter)) >= mean(ranked.slice(-quarter)) + 20, `${day}: ${mean(ranked.slice(0, quarter))} and ${mean(ranked.slice(-quarter))}`);
++};
++test('the Test agrees with the lessons: the student whose family had good news passed it, and so did the best of the class', () => agreesWithTheLessons(school, 'made on 16 December'));
++
++/** While a student sat the Test or the Retest, they answered nothing else and had no other session open. By the records alone. */
++const nothingElseMeanwhile = (made, day) => {
++  const ms = (when) => (when && typeof when === 'object' ? when.__ts : when);
++  const sessions = Object.entries(made).filter(([key, one]) => /^(examSessions|pathSessions)\/[^/]+$/.test(key) && one.studentId).map(([key, one]) => ({ key, student: one.studentId, from: ms(one.startedAt || one.createdAt), until: ms(one.submittedAt || one.completedAt), mine: one.courseTest?.assignmentId === COURSE_TEST }));
++  const sittings = sessions.filter(({ mine, from, until }) => mine && from && until);
++  assert.ok(sittings.length >= 30, `${day}: ${sittings.length} sittings`);
++  sittings.forEach(({ from, until }) => assert.ok(Number.isFinite(from) && Number.isFinite(until), day));
++  const answers = Map.groupBy(Object.entries(made).filter(([key]) => /^grades\/[^/]+\/evidenceEvents\//.test(key)).map(([key, event]) => ({ key, student: key.split('/')[1], at: Number(event.occurredAt), session: event.source?.examSessionId })), ({ student }) => student);
++  sittings.forEach(({ key, student, from, until }) => {
++    assert.ok(until > from, key);
++    assert.deepEqual(answers.get(student).filter((one) => one.at >= from && one.at <= until && one.session !== key.split('/')[1]).map((one) => one.key), [], `${day}: ${student} answered something else during ${key}`);
++    assert.deepEqual(sessions.filter((one) => one.key !== key && one.student === student && one.from <= until && (one.until || one.from) >= from).map((one) => one.key), [], `${day}: ${student} had another session open during ${key}`);
++  });
++};
++test('between a sitting\'s start and its hand-in, the student did nothing else', () => nothingElseMeanwhile(school, 'made on 16 December'));
 +
 +/*
 + * Each question worked from what the student reads, and from nothing else. Written apart from courseTest.js.
@@ -627,21 +697,27 @@ index 0000000000000000000000000000000000000000..3b6861fddeadfa5f7dec068d082b0618
 +    assert.ok(count('passed') >= 18 && count('corrections') >= 2 && count('retest') >= 1 && count('retestSubmitted') >= 1 && count('complete') >= 2, `${day}: ${its.map(({ stage }) => stage).sort().join()}`);
 +    const absent = Object.entries(made).filter(([key, { evidence }]) => key.startsWith('studentSupportEvents/') && evidence?.attendanceMark === 'absent').map(([, { studentId, evidence }]) => [studentId, evidence.dateKey]);
 +    assert.ok(absent.length >= 3, `${day}: ${absent.length} absent`);
++    agreesWithTheLessons(made, day);
++    nothingElseMeanwhile(made, day);
 +    absent.forEach(([studentId, dateKey]) => assert.ok(!daysAtWork(made, studentId).has(dateKey), `${day}: ${studentId} was there on ${dateKey}`));
 +  }
 +});
 +
-+test('on every day the school can open, nobody is marked absent on a day they sit the Test, correct or retest', async () => {
++test('on every day the school can open, nobody is marked absent on a day they sit the Test, correct or retest, or does anything else in those minutes', async () => {
 +  const openings = new Set();
 +  for (let day = Date.parse('2026-08-19T18:00:00Z'); day <= Date.parse('2027-05-27T18:00:00Z'); day += 86_400_000) openings.add(schoolMorningBefore(day));
 +  assert.ok(openings.size >= 30);
 +  let absences = 0;
 +  for (const opening of openings) {
-+    const { absent, there } = await plannedAbsences({ now: opening }); // eslint-disable-line no-await-in-loop
++    const { absent, there, sittings, doings } = await plannedAbsences({ now: opening }); // eslint-disable-line no-await-in-loop
 +    absences += absent.length;
 +    assert.ok(there.length > 30);
 +    const away = new Set(absent);
 +    assert.deepEqual(there.filter((day) => away.has(day)), [], new Date(opening).toLocaleDateString('en-CA'));
++    // Read from the steps themselves, not from the list oneAtATime moves things by.
++    assert.ok(sittings.length === there.length && doings.length > 500);
++    const others = Map.groupBy(doings, ({ student }) => student);
++    assert.deepEqual(sittings.flatMap(({ student, from, until }) => others.get(student).filter((one) => one.from <= until && one.until >= from).map((one) => `${student} ${new Date(one.from).toISOString()}`)), [], new Date(opening).toLocaleDateString('en-CA'));
 +  }
 +  assert.ok(absences > openings.size, `${absences} absences`);
 +});
@@ -777,7 +853,7 @@ index 0000000000000000000000000000000000000000..3b6861fddeadfa5f7dec068d082b0618
 +  may.forEach((name) => assert.ok(new RegExp(`\\('${name}'`).test(tests), `${name} is made in no test`));
 +});
 diff --git a/tests/platform/demoSchoolPracticeTests.test.mjs b/tests/platform/demoSchoolPracticeTests.test.mjs
-index 688089c202c1c6745b71618f1439911b0d55cbcc..eaa91e3ee29067a3b10511d8d006ebb82f02bcea 100644
+index 688089c20..eaa91e3ee 100644
 --- a/tests/platform/demoSchoolPracticeTests.test.mjs
 +++ b/tests/platform/demoSchoolPracticeTests.test.mjs
 @@ -16,7 +16,9 @@ const { FREE } = await import(at('demoWork/plan.js'));
