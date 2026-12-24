@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-24, 09:50 UTC: the lead agrees to one cut after #954; the test edit is ready in scratch
+
+**From the lanes lead, 09:54 UTC, in full:** "Agreed: cut 01-SCREEN-LOOKS and row 147 once, after #954 is on main; I mark the ready row on my board "to be cut again after #954". At that cut: the edit to the made-up student in secureExamsButtons.test.mjs must change only the student's state, not what the test expects, and goes to audit three with the old and new lines side by side and a planted fault that still turns it red. Let row 147's emulator suites finish on df50a21a8c9c."
+
+**The edit, for audit three:** two lines are added after `assert.ok(session.examSessionId);`, none is changed or taken away.
+
+| Old | New |
+| --- | --- |
+| (nothing: the made-up student had a test and had not started it) | `// The student has started: Pause is offered only for a test in progress.` |
+| | `await service.startSecureExamSession({ examSessionId: session.examSessionId });` |
+
+**Planted faults** were run on the trial cuts on #954's head and on `96734c77e0d3`:
+
+- Without the edit: red on #954, green on `96734c77e0d3`. With it: green on both.
+- Red on both, with the edit in: Submit without the danger colour; Submit's gap made small; the base's own monitor in place of the new one.
+- Red on #954 with the edit in: Pause never drawn. (Not run on `96734c77e0d3`, where that line does not exist.)
+
 ## 2026-12-24, 09:49 UTC: main moved to `96734c77e0d3` (#928): two patches need a new cut, the rest apply unchanged
 
 Tried by `git apply --check` on `96734c77e0d321606b80371dcf2bb1457fea74e2` (tree `445bad634391`; its CI was queued, not green yet, by the lead's word of 09:42 UTC), then the ledger against that main and `switchLedger.test.mjs` with each patch's own tests.
