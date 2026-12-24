@@ -1,4 +1,4 @@
-From 828273b87c6d63884a746422d6ab4adb17acaab2 Mon Sep 17 00:00:00 2001
+From c776eedb0507055436bc809206c8d8a04f8063db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 07:21:19 +0000
 Subject: [PATCH 1/2] HELD: the case review finds every answer that waits
@@ -33,10 +33,10 @@ index 0000000000..55f691c58a
 +
 +Held by the second test in `tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs`: 510 other receipts on one lesson, and one answer that waits.
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 4cbf1e353d..9ee82e0014 100644
+index a65bdf6ac8..20a48bec11 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -1940,11 +1940,16 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+@@ -1941,11 +1941,16 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
        .where("source.assignmentId", "in", ids)
        .limit(Math.ceil(limits.maxEvents / chunks.length))
        .get())),
@@ -58,7 +58,7 @@ index 4cbf1e353d..9ee82e0014 100644
      // Only the Practice Mode fields: a draft's saved work is never read here.
      db.getAll(...draftRefs, { fieldMask: ["practice", "practiceUpdatedAt", "updatedAt"] }),
      gradeRef.collection("gradeOverrideAudits").limit(limits.maxAudits).get(),
-@@ -1962,7 +1967,8 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+@@ -1963,7 +1968,8 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
    const response = caseEvidence.buildCaseEvidenceResponse({
      request: validation.request,
      events: eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() || {} }))),
@@ -115,9 +115,9 @@ index d178596870..bcc2e02364 100644
 2.43.0
 
 
-From 24e49144501ceb156ed1511a5ffe757b2dd06f10 Mon Sep 17 00:00:00 2001
+From 7b1f52bc5d89de886654ff942a360ad70b9cfc1e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 07:21:21 +0000
+Date: Thu, 24 Dec 2026 13:15:42 +0000
 Subject: [PATCH 2/2] Ledger: HELD: the case review finds every answer that
  waits
 
@@ -127,24 +127,25 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  1 file changed, 2 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index c15826b160..ac14cb98ba 100644
+index 57e81a498f..e3b8fe27c1 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -8,12 +8,14 @@
- {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+@@ -12,6 +12,7 @@
+ {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
  {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
-+{"key":"79bbe15e385ed35e","at":"+1936,10","box":"a","what":"Held for the integrator's word on this file: the case review also reads the answers that wait, for the owner's yes (notes/held-case-review-reads-held-receipts.md)"},
++{"key":"79bbe15e385ed35e","at":"+1937,10","box":"a","what":"Held for the integrator's word on this file: the case review also reads the answers that wait, for the owner's yes (notes/held-case-review-reads-held-receipts.md)"},
  {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
  {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
- {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
- {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+@@ -23,6 +24,7 @@
  {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
-+{"key":"b3ee29faf4685079","at":"+1963,2","box":"a","what":"Held for the integrator's word on this file: the case review also reads the answers that wait, for the owner's yes (notes/held-case-review-reads-held-receipts.md)"},
+ {"key":"b08fe185966e9144","at":"+3618,2","box":"c","what":"comment: what the late-answers list returns"},
++{"key":"b3ee29faf4685079","at":"+1964,2","box":"a","what":"Held for the integrator's word on this file: the case review also reads the answers that wait, for the owner's yes (notes/held-case-review-reads-held-receipts.md)"},
  {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
- {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
- {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
 -- 
 2.43.0
 

@@ -2,6 +2,34 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 13:16 UTC: `main` moved to `8397800f19fe`; one held draft cut again, records only
+
+Pull request 988, 168 files, mostly server code. Its own CI has not finished, so it is not known green.
+
+**Cut again: `HELD-CASE-REVIEW-READS-HELD-RECEIPTS`,** on top of `CASE-REVIEW-ANSWERS-WAITING`. Was `e8316b2548e8`, now `d607bc2ed24d4910bb5f48dcd7430ba972d6064f92aa8a96b739c0e26f3cfb92`, tree `47022593c0122c1cb4f28116de3d4322d32accea`. Of its added and removed lines only two records' positions differ. Ledger exit 0 from its parent and from `main`. 988 changes `functions/gradingFunctions.js` in other places, the late-answers list among them, so its emulator suite runs again on this tree. It goes to audit three once that is green.
+
+**Fifteen apply with the same sha256,** row 37 among them. For each: ledger exit 0, the ledger's own test green, own tests as below.
+
+| Patch | sha256 | Tree after, on `8397800f19fe` | Own platform tests |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | `8196ff1b959a` | 1 of 1 |
+| `ACTION-CENTER-GRADE-EXPORT-BUTTON` | `2e5c0ced9c7e` | `67630829709c` | 1 of 1 |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `f4cd61530321` | 1 of 1 |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `ee4c0e46f4fa` | 3 of 3 |
+| `CASE-REVIEW-SUPPORT-LINE` | `1bb4302295d3` | `d1327234fdc7` | 3 of 3 |
+| `CASE-REVIEW-ANSWERS-WAITING` | `09ee7b8ad8bd` | `e998c9c9b744` | 6 of 6 |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `8ad88ecd6b0a` | `7ea0afb154aa` | 22 of 22 |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `4fa6fef121e2` | 3 of 3 |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `ed7ed41df5f6` | 3 of 3 |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `e47362824823` | 4 of 4 |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `f29288115706` | `bcf2335d67c1` | 2 of 2 |
+| `QUESTION-BENCH-READS-SECTIONS` | `156fedfe668d` | `d2829bc7938a` | 8 of 8 |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `612797e043f6` | 4 of 4 |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `9a8b7253a7fb` | `e7a70d4a91a7` | 10 of 10 |
+| `QUESTION-BENCH-SUBMIT-COUNTS`, on QUESTION-BENCH-READS-SECTIONS | `af92b432e522` | `c57512e35db5` | 10 of 10 |
+
+**Runs.** Row 37 alone stays on `45f9341d7e24`: four of its 9 browser jobs pass so far. The Grade Export button had not started, so it runs on this `main`, tree `67630829709c`. The joint browser set stays on `96734c77e0d3`.
+
 ## 24 December 2026, 12:50 UTC: five cures seen on a screen
 
 Owed since the both-views check. **Each was seen today and with its patch, in the classic and the new view, 1366 and 390 wide; the words are the same in all four.** Made-up school's files on `main` `df50a21a8c9c`, sealed, block proved first, no other machine asked for, no page errors. Not in CI's fonts.
