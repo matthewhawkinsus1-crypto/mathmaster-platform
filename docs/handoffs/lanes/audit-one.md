@@ -2,6 +2,33 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 06:52 UTC: MAIN df50a21a8c9c: the patches I have passed, tried again; Recovery's two second forms and the checker's new A2 CONFIRMED
+
+Rebuilt by me on main df50a21a8c9c, whose own CI had not finished when I was last told. Ledger 0 for each patch on the one before it and for the whole, except where said; switchLedger passes after each; 17 plain checks 0 on each stack. No file of the app or its tests is changed both by main's nine merges and by one of these, but for the three named below.
+
+| What | Same files as before | Tree on df50a21a8c9c | Nearest tests |
+|---|---|---|---|
+| Gate Rider, whole stack with EXIT-TICKET-TIMING-ENDS and the join | yes | 306c76444606 | 1,037 pass |
+| Checker findings, all ten with join A1 to B6 | A2 is new, below | c1d495b1fdfb | 1,216 pass |
+| Recovery, cuts 1, 1C and 1D as one | new form, below | 825bf9c71331 | 867 pass |
+| Recovery, cut 6 alone, then the three on top | cut 6 yes; the other new, below | e1631959b3f0, then 7aa3e5ed1371 | 870 pass |
+| Recovery, cut 10 as one patch a6b26b2b | yes | d7936e00b269 | 1,151 pass |
+| Recovery, cuts 2, 4, 5, 7, 8, 8B, 9, without cut 1 | yes | 20d820e4c479 (ledger 1 as one change) | 5,337 pass |
+| TEKS-COUNTS-SUBMITTED-WORK 55162183 | yes | dcacec749460 | 320 pass |
+| The six sign-in patches, with the join of the last | mine is the storage patch only | 25c59881496b | 634 pass |
+
+**1. CHECKER A2, new cut 107e0e46249f (was 72868ca1): CONFIRMED.** Only its test and its note differ; no line of marking. Main corrected a lesson's total from 2,768 to 2,767 and the test had the old one typed in. I had found the same red myself. The "still wrong" answers are now made from the lesson's own total, each with one fault, so they are refused for the right reason. MY SWEEP again, 931,848 answers on this main: the ten change the same kinds of answer, in all but the same numbers, as on 6cfea1a5890e, and no answer the two sweeps share gets another verdict.
+
+**2. RECOVERY, second forms: CONFIRMED.** 5be23b5430dd on main alone (was 99496769), and 0fa03fec1f3b on cut 6 (was 3e77011d). Only the ledger record of functions/gradingFunctions.js differs.
+- THE LANE'S QUESTION. Main now holds an answer that arrives after the close for the teacher to decide. A Recovery's turn-in does not go through that: it reads the Recovery's own saved answers as they stood at the close and writes the result itself. The two keep separate documents, for the saved work and for the row that waits. By reading.
+- On the emulator, both orders: the Recovery turn-in, saved answers across devices, a platform failure, Late Passes and canonicalPersistenceCertification: 72 pass, 0 fail each.
+- The lane reports cut 10's 12 browser jobs pass, 12 of 12, on 6db7f9d6dd96. So for cut 10 only the owner's yes to the two sentences is left.
+
+**3. THE CHOICE SHUFFLE, patch 1 aeeedf96, does NOT apply here** and needs a new cut. Only ledger records clash; its code applies. Main changed src/MultiAnswerGrader.jsx, which it changes too, so I will read the two together when the new cut comes.
+
+Still on hold: Recovery cut 3, and The Balance's patch 3.
+Not run by me on this main: any browser job, the full platform suite, the other emulator suites, first load.
+
 ## 2026-12-24 04:06 UTC: RECOVERY CUTS 10A AND 10B AS ONE PATCH a6b26b2b: CONFIRMED
 
 ONE-PULL-REQUEST-cut-10A-with-10B-ON-60a4f37aa.patch, sha256 a6b26b2b289504ff0236c0eebe24e3dd1dc55c2dee34b73cc8cb976f9c733268, tree 6db7f9d6dd96 on main 60a4f37aa616, rebuilt. It takes the place of 55e367aa and 57461a93. Against their tree, c7850b30aa2d, only the ledger record of AssignmentHub.jsx differs: two rows became one. Ledger 0 against main, switchLedger passes, the two test files pass. My verdict on the two carries over to it: TAKE when the lane's browser jobs that open the panel are in and the owner has said yes to the two sentences.
