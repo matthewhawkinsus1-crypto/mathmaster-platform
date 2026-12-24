@@ -28,7 +28,7 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 
 ### HELD: the report of saved My Math Path settings
 
-`REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `0e2a3ef21070b1147c5fe79f3f19c3d516333d3c95785db13cd871475b8c260c`, base `main` `0d0883f23`, tree after `707c38dba51e`. **Cut again with audit two's three changes** (its reading of `b8afdd3c003b…`: TAKE WITH CHANGES):
+`REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `0e2a3ef21070b1147c5fe79f3f19c3d516333d3c95785db13cd871475b8c260c`, base `main` `0d0883f23`, tree after `707c38dba51e`. **Audit two: CONFIRMED, TAKE on this cut.** It was cut again with audit two's three changes (its reading of `b8afdd3c003b…`: TAKE WITH CHANGES):
 
 - The due day, Intervention mode and the day a week starts are now counted.
 - A class where the teacher chooses every session is no longer called locked out.
@@ -175,6 +175,8 @@ Every patch applies as it is. ASVAB-1, 2, 3, 5, 6 in order: `b224f36641f6`, `139
 The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches pass there in CI's fonts, 12 of 12. On `dc8f618d2` (tree `fb43c14dae55`), tests/tools (2,031 pass), every plain check, the ledger, the writing check, lint, build, the first-load budget, 110 tests near these patches and the three My Math Path suites all exit 0. The browser jobs there were lost when the machine restarted. **Running now on `6cfea1a58`:** the full platform suite, every emulator suite CI runs, and all of CI's browser jobs for these files, not a chosen few.
 
 ### HELD: My Math Path practice that will not open
+
+**Out of date since 24 December: take neither A nor B from this table.** A is replaced by #957, and B has a fault. The newer cuts are under "Two open pull requests change what to take". Only the sentence still stands.
 
 **Audit two: TAKE each, B only after A** (`1e4a098e5` on `claude/lane-audit-two`). All wait for the integrator's word and the owner's yes. Base `main` `c9734b4b6`. In order on `5e709c6d2` they apply too. [The design](../docs/plans/path-practice-refused.md).
 
