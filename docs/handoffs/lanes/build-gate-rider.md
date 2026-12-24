@@ -40,6 +40,12 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 
 **HELD-GATE-RIDER-SWITCH-ON is made in scratch and being run (03:40 UTC, 24 December); not delivered.** On main `60a4f37aa616` and the whole stack, tree `75d503e15507…`. So far: 231 of 231 tests near it; the saved-work sweep moves a peg, submits, moves again and finds the work back after a reload (0 findings), and goes red three ways when broken (the track not kept, kept but not restored, nothing moved); the Enter survey covers the tool. Running: the tools and platform suites, the plain checks, and the 42 browser jobs whose drivers open or list this tool once its switch is on, the eight Work View device jobs among them.
 
+**What the switch-on runs have found so far (05:00 UTC, 24 December). Nothing here touches the stack audit one took.** All three are put right in the held patch, in scratch:
+
+1. `studentFocusNotObscured.test.mjs` counts the Math Tools Lab's Work Views, 26, now 27.
+2. `toolSupportMatrix.test.mjs` reads the capability list as text and could not see this tool's entry; the entry moves into the list, still behind the switch.
+3. **`browser-focus-not-obscured`, red for a true reason:** its keyboard rules found five parts of the picture that answer a pointer and say nothing to a keyboard: the picture, the track and the three pegs. No student is without a way: the steppers do all of it by arrow key. But the picture did not say so. The drag now belongs to the handles, which are marked as the mouse's second way in. The job must pass on the final bytes.
+
 **Audit one: TAKE, the whole stack, switched off (24 December, 03:42 UTC).** In full:
 
 > From audit one: the whole stack, switched off: TAKE. My condition is met: the unfiltered runner gives 84 jobs and your record has a result for each (8, 37, 38, 1). Trees 8809f3e8b876 on 498674247c56 and 0cdec2e51396 on 60a4f37aa616 match mine. The switch stays off, and EXIT-TICKET-TIMING-ENDS 06b166a7 still needs audit three's word. Page: claude/lane-rostering-designs 24d5a03d3. Send the held switch-on patch when its runs pass.
