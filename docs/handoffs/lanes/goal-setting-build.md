@@ -41,6 +41,19 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 14:49 UTC: the cheap check on main `0949942742b6` (tree `7bbe1e702889`, not green yet), and against the waiting cuts
+
+| Row | sha256 | On `0949942742b6` | Tree | Tests | Beside polish set A, files 5 to 11 and the My Math Path words (code only, shared files) |
+|---|---|---|---|---|---|
+| 437 | `55ed974b8c05` | applies unchanged | `f565171b480d501dc83022f85c937bc67fde746e` | 18 of 18 | applies |
+| 417, on 437 | `cc3e8a2cb0be` | applies unchanged | `03aa318a39712c029989beea4a74110faac7bbee` | 21 of 21 | applies |
+| 26 | `ed6e7f6f8482` | applies unchanged | `9d5fd4f9244f9b4a40e2220f0be4ff6dd44d5a16` | 31 of 31 | needs a new cut after set A |
+| "0 of 4" follow-up | `679743dd0540` | applies unchanged | `d54712faf63e13c2c9dfed5de14efc223a513ec5` | 20 of 20 | applies after set A; needs a new cut after the My Math Path words |
+
+- Ledger exit 0 for each. Both clashes are in `src/components/student/MyMathPathApp.jsx`. No new cut is made before the firm base.
+- The three waiting cuts were read from `lane-polish-fixes` (`after-962/A-FILES-1-TO-4`, `after-A/B-FILES-5-TO-11`) and `lane-teacher-view-standard` (`my-path-teacher-words-after-set-a`). Their ledger records were not tried.
+- Every one of the four is for a screen both views have. None is for the old view alone.
+
 ## 2026-12-24 14:46 UTC: this lane is stopped; nothing is running and nothing is being built
 
 Under the lanes lead's rules of 24 December: a new build needs a claim first, and a lane with nothing left on lines 1 to 3 of the priority list stops.
