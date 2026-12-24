@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/learning-profile-fits-a-phone.md b/docs/plans/switch-ledger/notes/learning-profile-fits-a-phone.md
 new file mode 100644
-index 000000000..21cba4369
+index 000000000..5f5f19055
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/learning-profile-fits-a-phone.md
 @@ -0,0 +1,7 @@
@@ -8,25 +8,26 @@ index 000000000..21cba4369
 +
 +**Box d.** A fix, with no switch. No words change.
 +
-+A student's Learning Profile ran off the right side of a phone once the student had counted work. The Depth of Knowledge table is never narrower than 640 pixels on the dashboard (`src/App.css`), and it stretched every card with it. Now each card is as wide as the page, and the table scrolls inside its card. The keyboard can reach and scroll it. A student with no counted work has no table, no box and no new keyboard stop.
++A student's Learning Profile ran off the right side of a phone once the student had counted work. The Depth of Knowledge table is never narrower than 640 pixels on the dashboard (`src/App.css`), and it stretched every card with it. Now each card is as wide as the page, and the table is as narrow as its words allow. Where it is still too wide it scrolls inside its card, and the keyboard can reach and scroll it. A student with no counted work has no table, no box and no new keyboard stop.
 +
 +It shows on the Students page and in the drawer a student's name opens.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-index 316fbdd93..1a0817d53 100644
+index 316fbdd93..85cca6bb3 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-@@ -1,4 +1,8 @@
+@@ -1,4 +1,9 @@
  [
++{"key":"2f4627afb0f2e3a7","at":"+52,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
 +{"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
  {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
 -{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
 +{"key":"700f1de0961b3475","at":"+25,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
 +{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
-+{"key":"b651492aaf410d76","at":"+187,5","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"b930a9cc76de4187","at":"+188,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
 +{"key":"bf82da1b2115bc5c","at":"+131,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"}
  ]
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index c18a3871b..f1fbab839 100644
+index c18a3871b..6f4d1a2eb 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
 @@ -22,6 +22,8 @@ const LABEL = {
@@ -38,7 +39,7 @@ index c18a3871b..f1fbab839 100644
  const pct = (value) => (value == null ? '—' : `${Math.round(Number(value) * 100)}%`);
  
  function Stat({ label, value, hint }) {
-@@ -42,7 +44,7 @@ function Stat({ label, value, hint }) {
+@@ -42,12 +44,13 @@ function Stat({ label, value, hint }) {
   * fluent at recall and stuck at strategy — and an average hides exactly that.
   */
  function DokTable({ dokProfile }) {
@@ -47,7 +48,14 @@ index c18a3871b..f1fbab839 100644
    const any = rows.some((row) => row.attempts);
    if (!any) return <div style={MUTED}>No cognitive-demand evidence yet.</div>;
  
-@@ -126,7 +128,8 @@ export default function StudentLearningProfileView({
+   return (
+-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(13 * var(--mm-px))' }}>
++    // minWidth: not the dashboard's 640 px (App.css), which left the numbers off the side of a phone.
++    <table style={{ width: '100%', minWidth: 0, borderCollapse: 'collapse', fontSize: 'calc(13 * var(--mm-px))' }}>
+       <thead>
+         <tr>
+           {['Depth of Knowledge', 'Accuracy', 'Attempts', ''].map((head) => (
+@@ -126,7 +129,8 @@ export default function StudentLearningProfileView({
    const suppressed = plan?.suppressed || [];
  
    return (
@@ -57,13 +65,12 @@ index c18a3871b..f1fbab839 100644
        <header style={{ ...CARD, display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
          <div>
            <h3 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{studentName}</h3>
-@@ -181,7 +184,11 @@ export default function StudentLearningProfileView({
+@@ -181,7 +185,10 @@ export default function StudentLearningProfileView({
  
        <div style={CARD}>
          <div style={{ ...LABEL, marginBottom: 10 }}>Depth of knowledge</div>
 -        <DokTable dokProfile={profile.dokProfile} />
-+        {/* The table keeps the dashboard's least width (640 px, App.css) and scrolls in a box of its own; without one it
-+            ran off a phone. No box around the one line a student with no work gets: it would be an empty keyboard stop. */}
++        {/* Where the table is still wider than a phone it scrolls in a box of its own. No box around the one line a student with no work gets: it would be an empty keyboard stop. */}
 +        {DOK_LEVELS.some((level) => profile.dokProfile?.[level]?.attempts)
 +          ? <div role="region" aria-label="Depth of knowledge" tabIndex={0} style={{ overflowX: 'auto' }}><DokTable dokProfile={profile.dokProfile} /></div>
 +          : <DokTable dokProfile={profile.dokProfile} />}
@@ -72,10 +79,10 @@ index c18a3871b..f1fbab839 100644
        {gaps.length > 0 && (
 diff --git a/tests/browser/learningProfileFitsPhone.mjs b/tests/browser/learningProfileFitsPhone.mjs
 new file mode 100644
-index 000000000..84913ee9d
+index 000000000..3e250ac0a
 --- /dev/null
 +++ b/tests/browser/learningProfileFitsPhone.mjs
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,168 @@
 +// A STUDENT'S LEARNING PROFILE FITS THE SCREEN ONCE THE STUDENT HAS COUNTED WORK.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -87,7 +94,8 @@ index 000000000..84913ee9d
 +// view's page) the student's name opens.
 +//
 +//   no card, and no line of words in one, passes the right edge of the page's own column or of the screen;
-+//   the Depth of Knowledge table (640 px at least, App.css) scrolls inside its card, by keyboard too, to its last column.
++//   the Depth of Knowledge table shows its accuracy column as it opens, at the usual text size;
++//   where the table is wider than its card it scrolls inside it, by keyboard too, to its last column.
 +//
 +// Exits non-zero on any failure. Pictures: tests/browser/artifacts/learningProfileFitsPhone.
 +import { mkdirSync } from 'node:fs';
@@ -158,6 +166,7 @@ index 000000000..84913ee9d
 +    edge: Math.round(edge - 1),
 +    rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize),
 +    pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
++    accuracy: Math.round(table.querySelectorAll('th')[1].getBoundingClientRect().right),
 +    table: { wide: Math.round(table.getBoundingClientRect().width), box: box.clientWidth, scrolls: ['auto', 'scroll'].includes(getComputedStyle(box).overflowX), end: box.scrollWidth - box.clientWidth },
 +  };
 +};
@@ -192,7 +201,8 @@ index 000000000..84913ee9d
 +  const students = inNewView
 +    ? page.locator('nav[aria-label="Teacher places"] button[data-place="students"]')
 +    : page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Students"]');
-+  await students.first().waitFor({ timeout: 180_000 });
++  // On a phone the new view keeps this place in a menu, so it is there and not drawn.
++  await students.first().waitFor({ state: 'attached', timeout: 180_000 });
 +  await students.first().evaluate((button) => button.click());
 +  await row(page).waitFor({ timeout: 60_000 });
 +  for (const { place, around, open, close } of PLACES) {
@@ -207,6 +217,7 @@ index 000000000..84913ee9d
 +      // At least: on a wide screen the app's own size is 18, not 16.
 +      check(seen.rootFont >= 16 * textScale, `${where}: the text size is ${textScale * 100}%`, `${seen.rootFont} px`);
 +      check(seen.past.length === 0, `${where}: no card and no words pass the edge at ${seen.edge}`, seen.past.slice(0, 3).join('; '));
++      if (textScale === 1) check(seen.accuracy <= seen.edge + 1, `${where}: the accuracy column is on screen as it opens`, `ends at ${seen.accuracy}`);
 +      check(!seen.pageScrolls, `${where}: the page does not scroll sideways`);
 +      const box = page.locator(around).getByRole('region', { name: 'Depth of knowledge' });
 +      check(await box.count() === 1, `${where}: the table's box has a name a screen reader speaks`);
@@ -242,12 +253,12 @@ index 000000000..84913ee9d
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/platform/learningProfileFitsPhone.test.mjs b/tests/platform/learningProfileFitsPhone.test.mjs
 new file mode 100644
-index 000000000..9487ec52e
+index 000000000..0a01447ad
 --- /dev/null
 +++ b/tests/platform/learningProfileFitsPhone.test.mjs
 @@ -0,0 +1,40 @@
-+// THE LEARNING PROFILE'S TABLE SCROLLS IN ITS OWN CARD. The table is never narrower than 640 px on the dashboard
-+// (App.css), so without the box and the track below it pushed every card off the side of a phone. The widths themselves
++// THE LEARNING PROFILE'S TABLE STAYS IN ITS OWN CARD. A table is never narrower than 640 px on the dashboard (App.css)
++// unless it says so, and this one pushed every card off the side of a phone. The widths themselves
 +// are measured in tests/browser/learningProfileFitsPhone.mjs.
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -269,9 +280,9 @@ index 000000000..9487ec52e
 +  studentName: 'Ana Marlow',
 +  profile: buildStudentLearningProfile({ studentId: 's1', evidenceEvents: evidenceRowsToEvents(rows).events, masteryProfilesByTeks: {} }),
 +}));
-+const BOX = /<div role="region" aria-label="Depth of knowledge" tabindex="0" style="overflow-x:auto"><table/;
++const BOX = /<div role="region" aria-label="Depth of knowledge" tabindex="0" style="overflow-x:auto"><table style="width:100%;min-width:0;/;
 +
-+test('with counted work, the table is in a box that scrolls and the keyboard can reach', () => {
++test('with counted work, the table may be narrow, in a box that scrolls and the keyboard can reach', () => {
 +  const html = draw([{ teks: 'A.5A', dok: 1, totalAttempts: 1, eventuallyCorrect: true, lastAttemptAt: '2026-12-01T00:00:00.000Z' }]);
 +  assert.match(html, BOX);
 +  assert.equal(html.match(/<table/g).length, 1);
