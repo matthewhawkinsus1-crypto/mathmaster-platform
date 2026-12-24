@@ -306,6 +306,8 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 
 Ledger 0 for both together; the 36 platform tests of the changed files pass. The rules test in it was not run, and the browser checks below were not run again. #993 adds a test file after #992, so these trees change once it is in.
 
+**With #993 in** (main `6bb850097`, set A then gives `62ee00308b54`, as stated): both cuts still apply unchanged and both verdicts stand. Trees: group 2 `8fe9a47148b8`, group 3 `a625bd6f51cc`. Ledger 0. The only difference from the base above is one integration test, `studentMovedTest.test.mjs`, which I did not run.
+
 ### The accessibility groups on the new main after set A, `3641bbfb520f`
 
 The integrator put #992 and LATE-ANSWERS-ON-RESULTS (`11ef2f871f7b`) in after #991. I built that main from its parts; #992, the late answers patch and set A gave the stated trees. My two cuts for `c8c7f3daa0b0`:
