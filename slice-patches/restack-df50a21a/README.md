@@ -1,5 +1,7 @@
 # The thirteen on main `df50a21a8c9c` (nine merges, 24 December): THE CHAIN TO USE
 
+**Superseded by `../restack-96734c77/` (09:50 UTC, 24 December): #928 meets patch 4 in one ledger file.**
+
 Checked again 06:19 UTC. Main tree `1219022437d2`; its own CI (run 51521541943) had not finished when last told.
 
 **Five new files: 1, 3B, and, for their ledger rows only, 1B, 5A and the alternative records.** The other nine are the same as in `restack-49867424/`, and so are both letter files. Hashes and trees: `ROWS.txt`. Thirteen `a045feacb157`; with the alternative records `ef45f68802a7`; letter pair on main `b3fb674c392e`, `74e3592c45f1`, on the thirteen `b8644c3e26cb`, `981850ff3a74`. Ledger exit 0 at every step, the alternative form against main too; `switchLedger.test.mjs` 14 of 14 on 1, 1B, 3B, 5A, 5F, the alternative form, and the letter pair on main and on the thirteen.

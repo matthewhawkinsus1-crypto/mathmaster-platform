@@ -1,0 +1,616 @@
+From 9e088a79646023127a992e7601f0b9c61d61a53c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:06:10 +0000
+Subject: [PATCH] Solver as a support, slice 1: the resolver (policy), imported
+ by nothing and importing nothing
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-excluded-families.md |   3 +
+ .../switch-ledger/notes/solver-support.md     |  15 +
+ .../policies/solverSupportPolicy.js.json      |   3 +
+ .../solverSupportPolicyModules.js.json        |   3 +
+ src/platform/policies/solverSupportPolicy.js  | 229 ++++++++++++++
+ .../policies/solverSupportPolicyModules.js    |  13 +
+ tests/platform/solverSupportPolicy.test.mjs   | 281 ++++++++++++++++++
+ 7 files changed, 547 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-excluded-families.md
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/policies/solverSupportPolicyModules.js.json
+ create mode 100644 src/platform/policies/solverSupportPolicy.js
+ create mode 100644 src/platform/policies/solverSupportPolicyModules.js
+ create mode 100644 tests/platform/solverSupportPolicy.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-excluded-families.md b/docs/plans/switch-ledger/notes/solver-support-excluded-families.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1d6d1f752fb45a504390c947a7e82637b31030f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-excluded-families.md
+@@ -0,0 +1,3 @@
++# Solver as a support: the excluded families (slice 1)
++
++**The seventh excluded family (2026-12-24, audit three).** #959 moved `mathmaster:7.10A:gen-reverse-total` to the standard 7.11A, which is a solving standard; its name still says 7.10A. It asks "Add b to both sides of mx - b = total. Write the new equation.", which is one of the solver's own moves, so the solver would write the answer. It is on `SOLVER_SUPPORT_EXCLUDED_FAMILIES`, and grade 7 still reaches 4 families.
+diff --git a/docs/plans/switch-ledger/notes/solver-support.md b/docs/plans/switch-ledger/notes/solver-support.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5508b3677bd80d35a704d5e9a09e733f54b583d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support.md
+@@ -0,0 +1,15 @@
++# Solver as a support on solving questions (lane `claude/lane-solver-anywhere-design`)
++
++Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on that branch; owner Q44 and Q65 (decisions page, 2026-12-20).
++
++## Slice 1: the resolver
++
++- `src/platform/policies/solverSupportPolicy.js`, a new file: **(b) loaded by nothing**. No file under `src/` or `functions/` imports it; `tests/platform/solverSupportPolicy.test.mjs` ("slice 1 ships nothing") fails the day one does. With nothing calling it, no screen, answer or stored record changes. Audit changes: a missing, empty or unknown course refuses (only an id on `classModel.mjs` `COURSES` passes); the calculator's activity policy must itself be Classwork or Independent Practice and not secure; family ids are compared trimmed and in any case; roles are read with `normalizeActivityRole` (trimmed, any case) and no fallback. It adds no switch constant: the district switch is slice 0, still to come, and is passed in (`districtFeatureOn`, default `false`).
++
++## The audit's warning, carried into every slice (lanes lead, 2026-12-20)
++
++A Test Cycle has no input of its own in the resolver: it is refused only through its secure runtime mode and its role (and the activity policy the calculator is asked with). So every caller must pass those honestly, and the wiring slice (the panel and button) must have a test that a Test Cycle and a secure exam get no solver, end to end.
++
++## Re-cut so the first load gains nothing (2026-12-22)
++
++`solverSupportPolicy.js` imports nothing now: it is handed its shared modules once, from `solverSupportPolicyModules.js`, the one list the app and the tests share. Imported, those modules made the bundler move first-load code when the button (slice 5) was added. The rules are line for line the audited ones, but for: the four imports gone; the course list built when the modules are handed in; the practice mode written out (a test holds it equal to `QUESTION_RUNTIME_MODES.PRACTICE`); and one new answer, `notLoaded`, a no until the modules are in. A missing module throws by name.
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb0ad8fb570f17ad53417b2a718985ef566eea42
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6717080ccb6fbbeb","at":"+1,229 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicyModules.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicyModules.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..17cd334e7c44a06aafc0be1389262cfafdde794a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicyModules.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a9f05052b56a3df4","at":"+1,13 (added)","box":"b","what":"New file: the one list of shared modules the resolver is handed, for the app and the tests; loaded by nothing. solverSupportPolicy.test.mjs"}
++]
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..64334881a4ef8a258c036596938f33a720247ecb
+--- /dev/null
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -0,0 +1,229 @@
++/*
++ * THE SOLVER AS A SUPPORT ON SOLVING QUESTIONS: WHERE IT MAY BE OFFERED.
++ *
++ * Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md
++ * (branch claude/lane-solver-anywhere-design), accepted by the owner (Q44,
++ * Q65: T1 to T7 and T9). A teacher may turn the step solver on, per
++ * assignment, as a support on questions that MEASURE solving, in Classwork
++ * and Independent Practice only, never on tests. The student still writes the
++ * equation and makes every move; the solver refuses a wrong one.
++ *
++ * This module only answers "may the button be offered here?", and answers it
++ * by an allow-list: every condition below must hold, and anything missing,
++ * unknown or unreadable means NO. It is pure, and nothing imports it yet
++ * (slice 1 of the build plan): with nothing calling it, no screen changes.
++ *
++ * The rules it does not own are called, not copied:
++ *   - the calculator rule (resolveCalculatorPolicy): the solver is offered
++ *     only where the calculator is available to this student on this question
++ *     (accepted rule S1), which also carries the course rule for grades 6 and
++ *     7 and the calculator accommodation;
++ *   - the runtime mode (resolveQuestionRuntimePolicy): only the practice mode;
++ *     an unknown or missing mode resolves to a secure test there, so it is
++ *     refused here.
++ */
++/*
++ * THIS FILE IMPORTS NOTHING, ON PURPOSE. It is fetched later, and only where a
++ * teacher turned the solver on. A later file that imports modules the first
++ * load already holds makes the bundler move them, and the first load grows.
++ * So whoever loads this hands them in, once, from the one list the app and the
++ * tests share (solverSupportPolicyModules.js). A missing piece throws there;
++ * until they are in, the answer is NO.
++ */
++let resolveCalculatorPolicy;
++let resolveQuestionRuntimePolicy;
++let normalizeActivityRole;
++let KNOWN_COURSE_IDS = new Set();
++export const bindSolverSupportPolicy = (modules = {}) => {
++  for (const name of ['resolveCalculatorPolicy', 'resolveQuestionRuntimePolicy', 'normalizeActivityRole']) {
++    if (typeof modules[name] !== 'function') throw new Error(`solverSupportPolicy.js was not handed ${name}.`);
++  }
++  if (!Array.isArray(modules.COURSES) || !modules.COURSES.length) throw new Error('solverSupportPolicy.js was not handed COURSES.');
++  ({ resolveCalculatorPolicy, resolveQuestionRuntimePolicy, normalizeActivityRole } = modules);
++  KNOWN_COURSE_IDS = new Set(modules.COURSES.map((course) => course.id));
++};
++
++/** QUESTION_RUNTIME_MODES.PRACTICE, written out (a test holds the two equal). */
++export const SOLVER_SUPPORT_RUNTIME_MODE = 'practice';
++
++/** The assignment section roles that may carry it (T1). Every other role may not. */
++export const SOLVER_SUPPORT_ROLES = Object.freeze(['classwork', 'practice']);
++
++/** The one host it may appear in: an assignment. Never Live Challenge, an exam simulation, a secure exam, Recovery or My Math Path (T1). */
++export const SOLVER_SUPPORT_HOSTS = Object.freeze(['assignment']);
++
++/**
++ * The standards that measure solving (T5). One list, changed only with the
++ * owner's yes. Left off on purpose: 6.10B and 7.11B ("does this value make it
++ * true?"), where the measured skill is substituting and checking.
++ */
++export const SOLVING_SUPPORT_STANDARDS = Object.freeze([
++  '6.10A', '7.11A', '7.11C', '8.8C',
++  'A.3F', 'A.5A', 'A.5B', 'A.5C', 'A.7B', 'A.8A', 'A.12E',
++]);
++
++/**
++ * Never offered, whatever the standard (T5): an item that asks the student to
++ * correct a named error, to classify by a property the solver's own moves
++ * would reveal (how many solutions, which sign, whether ± belongs), or to
++ * write the result of one named move, which is the solver's own output ("Add b
++ * to both sides of mx - b = total": 7.10A in its name, 7.11A in what it measures).
++ */
++export const SOLVER_SUPPORT_EXCLUDED_FAMILIES = Object.freeze([
++  'mathmaster:A.8A:v2-error-missing-plus-minus',
++  'mathmaster:A.5B:v2-error-negative-division',
++  'mathmaster:A.7B:v2-check-factor',
++  'mathmaster:A.3F:v2-classify-parallel',
++  'mathmaster:8.8C:gen-special-case',
++  'mathmaster:8.8C:gen-find-the-flawed-step',
++  'mathmaster:7.10A:gen-reverse-total',
++]);
++
++/**
++ * Not offered YET: items the solver cannot carry to their answer today, so a
++ * button there would only lead to a refused set-up (design section 5). They
++ * are not excluded by rule; each comes off this list when the solver can
++ * carry it, with its own test.
++ *   - the zero-product property and the quadratic methods (A.7B, A.8A): the
++ *     panel does not offer them, and a product of letters is refused;
++ *   - A.8A square-root property: waits for the square-root fix
++ *     (LATEX-EXPONENT); until then squared set-ups are refused (S11);
++ *   - 8.8C table-check: a reading item the solver does not help.
++ * Inequality items wait for T6 by another rule: an `inequality` field is not
++ * a typed response the support takes yet (TYPED_PROFILES).
++ */
++export const SOLVER_SUPPORT_NOT_CARRIED_YET = Object.freeze([
++  'mathmaster:A.7B:v2-zeros-from-factors',
++  'mathmaster:A.7B:v2-context-roots',
++  'mathmaster:A.7B:v2-factor-from-zeros',
++  'mathmaster:A.8A:v2-solve-by-factoring',
++  'mathmaster:A.8A:v2-solve-completing-square',
++  'mathmaster:A.8A:v2-solve-quadratic-formula',
++  'mathmaster:A.8A:v2-solve-square-root-property',
++  'mathmaster:8.8C:gen-table-check',
++]);
++
++/** The reasons, each a stable code a test and a screen can name. */
++export const SOLVER_SUPPORT_REASONS = Object.freeze({
++  OFFERED: 'offered',
++  NOT_LOADED: 'notLoaded',
++  DISTRICT_OFF: 'districtOff',
++  ASSIGNMENT_OFF: 'assignmentOff',
++  HOST: 'host',
++  ROLE: 'role',
++  RUNTIME_MODE: 'runtimeMode',
++  VERDICTS_WITHHELD: 'verdictsWithheld',
++  NOT_A_SOLVING_STANDARD: 'notASolvingStandard',
++  EXCLUDED_ITEM: 'excludedItem',
++  NOT_CARRIED_YET: 'notCarriedYet',
++  NOT_A_TYPED_RESPONSE: 'notATypedResponse',
++  CALCULATOR_UNAVAILABLE: 'calculatorUnavailable',
++  COURSE_UNKNOWN: 'courseUnknown',
++  ACTIVITY_NOT_ALLOWED: 'activityNotAllowed',
++});
++
++/*
++ * THE CLASS'S COURSE MUST BE KNOWN. The calculator resolver reads a missing
++ * course as "no course, no rule" (calculatorPolicy.js), which would open
++ * grades 6 and 7. Here a missing, empty or unknown course refuses: only an id
++ * on the platform's own course list (classModel.mjs COURSES) passes, exactly
++ * as spelled. A student with no class gets no solver.
++ */
++export const solverSupportCourseKnown = (course) => typeof course === 'string' && KNOWN_COURSE_IDS.has(course);
++
++/*
++ * A role read the way the platform reads one (activityPolicies.mjs
++ * normalizeActivityRole: trimmed, lower case), but with no fallback: an
++ * unknown role is not quietly made Classwork here.
++ */
++const roleOf = (value) => normalizeActivityRole(value, null);
++
++// Family ids compared trimmed and in any case, so a respelt id is still excluded.
++const familyKey = (value) => clean(value).toLowerCase();
++const EXCLUDED_KEYS = new Set();
++const NOT_CARRIED_KEYS = new Set();
++
++const clean = (value) => String(value ?? '').trim();
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++/** The item's TEKS code as the banks store it (`A.5A`), from `assessedConstruct` or a `texas:` alignment key. */
++export const solvingStandardOf = (question = {}) => {
++  const construct = clean(question?.assessedConstruct);
++  if (SOLVING_SUPPORT_STANDARDS.includes(construct)) return construct;
++  const keys = Array.isArray(question?.alignmentKeys) ? question.alignmentKeys : [];
++  const fromKey = keys.map((key) => clean(key).replace(/^texas:/i, '')).find((code) => SOLVING_SUPPORT_STANDARDS.includes(code));
++  return fromKey || null;
++};
++
++/*
++ * A plain typed-response question, and nothing else: no tool of its own (a
++ * question that already is a solver, a systems workspace, a number line, a
++ * data lab: anything with a `type`), not multiple choice, and at least one
++ * response field the student types into, of a kind the support takes.
++ * Choice-only items are left off; so, for now, are inequality answers (T6).
++ */
++// `inequality` is left out until T6 (inequalities, a later slice).
++const TYPED_PROFILES = Object.freeze(['number', 'expression', 'equation', 'set', 'orderedPair']);
++export const isTypedResponseQuestion = (question = {}) => {
++  if (!isObject(question)) return false;
++  const type = clean(question.type);
++  if (type && type !== 'response') return false;
++  if (clean(question.questionType) === 'multipleChoice') return false;
++  const fields = Array.isArray(question.responseFields) ? question.responseFields : [];
++  return fields.some((field) => TYPED_PROFILES.includes(clean(field?.inputProfile)));
++};
++
++const no = (reason) => Object.freeze({ offered: false, reason });
++
++/**
++ * May "Solve it step by step" be offered on this question, here?
++ *
++ * Every input defaults to the answer that refuses. `districtFeatureOn` is
++ * the district switch (slice 0 supplies it; until then nothing passes true).
++ * `calculator` is exactly what resolveCalculatorPolicy takes for this student
++ * and this question.
++ */
++export const solverSupportOffer = ({
++  districtFeatureOn = false,
++  toolPolicy = null,
++  host = null,
++  activityRole = null,
++  runtimeMode = null,
++  verdictsWithheld = true,
++  question = null,
++  calculator = null,
++} = {}) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  if (!KNOWN_COURSE_IDS.size) return no(R.NOT_LOADED);
++  if (districtFeatureOn !== true) return no(R.DISTRICT_OFF);
++  if (toolPolicy?.solverSupport !== true) return no(R.ASSIGNMENT_OFF);
++  if (!SOLVER_SUPPORT_HOSTS.includes(clean(host))) return no(R.HOST);
++  if (!SOLVER_SUPPORT_ROLES.includes(roleOf(activityRole))) return no(R.ROLE);
++  const runtime = resolveQuestionRuntimePolicy(runtimeMode);
++  if (runtime.secure === true || runtime.mode !== SOLVER_SUPPORT_RUNTIME_MODE) return no(R.RUNTIME_MODE);
++  if (verdictsWithheld !== false) return no(R.VERDICTS_WITHHELD);
++  if (!isObject(question) || !solvingStandardOf(question)) return no(R.NOT_A_SOLVING_STANDARD);
++  if (EXCLUDED_KEYS.has(familyKey(question.familyId))) return no(R.EXCLUDED_ITEM);
++  if (NOT_CARRIED_KEYS.has(familyKey(question.familyId))) return no(R.NOT_CARRIED_YET);
++  if (!isTypedResponseQuestion(question)) return no(R.NOT_A_TYPED_RESPONSE);
++  if (!isObject(calculator)) return no(R.CALCULATOR_UNAVAILABLE);
++  // A second, independent gate: the activity policy the calculator is asked
++  // with must itself be Classwork or Independent Practice and not secure, so
++  // a test's policy refuses even when the role and mode given above say practice.
++  const activity = calculator.activityPolicy;
++  if (!isObject(activity) || activity.secure === true || !SOLVER_SUPPORT_ROLES.includes(roleOf(activity.role))) return no(R.ACTIVITY_NOT_ALLOWED);
++  if (!solverSupportCourseKnown(calculator.course)) return no(R.COURSE_UNKNOWN);
++  // The class's course goes through by name: the grade 6 and 7 rule reads it
++  // (courseCalculatorRule.mjs), and a resolver call without it is refused by
++  // tests/platform/courseCalculatorRule.test.mjs.
++  const calculatorPolicy = resolveCalculatorPolicy({
++    ...calculator,
++    questionSpec: calculator.questionSpec ?? question,
++    course: calculator.course,
++  });
++  if (calculatorPolicy?.available !== true) return no(R.CALCULATOR_UNAVAILABLE);
++  return Object.freeze({ offered: true, reason: R.OFFERED });
++};
++
++SOLVER_SUPPORT_EXCLUDED_FAMILIES.forEach((id) => EXCLUDED_KEYS.add(familyKey(id)));
++SOLVER_SUPPORT_NOT_CARRIED_YET.forEach((id) => NOT_CARRIED_KEYS.add(familyKey(id)));
+diff --git a/src/platform/policies/solverSupportPolicyModules.js b/src/platform/policies/solverSupportPolicyModules.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6be00d1ff895fd387f9b4026f367446228345f7
+--- /dev/null
++++ b/src/platform/policies/solverSupportPolicyModules.js
+@@ -0,0 +1,13 @@
++/*
++ * THE SHARED MODULES THE SOLVER SUPPORT'S RULES ARE HANDED (solverSupportPolicy.js
++ * imports nothing: its head says why). One list, for the app and the tests, so
++ * the tests run the rules with exactly what a student's device runs them with.
++ * Every module here is one the question screen already loads. The platform's
++ * course list is handed beside them (solverSupportEntry.js): named here, it left
++ * an import in the question screen's file even in a build without the button.
++ */
++import { resolveCalculatorPolicy } from './calculatorPolicy.js';
++import { resolveQuestionRuntimePolicy } from '../../../functions/shared/questionRuntimePolicy.mjs';
++import { normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
++
++export const SOLVER_SUPPORT_POLICY_MODULES = /* @__PURE__ */ Object.freeze({ resolveCalculatorPolicy, resolveQuestionRuntimePolicy, normalizeActivityRole });
+diff --git a/tests/platform/solverSupportPolicy.test.mjs b/tests/platform/solverSupportPolicy.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..62e2d0d473aa6d8002b4738b51ce28fc2affe6e2
+--- /dev/null
++++ b/tests/platform/solverSupportPolicy.test.mjs
+@@ -0,0 +1,281 @@
++// The solver as a support on solving questions: where it may be offered
++// (slice 1 of the build plan; design
++// docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md on
++// claude/lane-solver-anywhere-design, owner Q44 and Q65).
++//
++// One case per condition of the allow-list. Each case starts from a context
++// where the button IS offered and removes exactly one condition, so removing
++// that condition's line from the resolver turns its case red.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import { join } from 'node:path';
++import {
++  SOLVER_SUPPORT_EXCLUDED_FAMILIES,
++  SOLVER_SUPPORT_NOT_CARRIED_YET,
++  SOLVER_SUPPORT_REASONS as R,
++  SOLVER_SUPPORT_ROLES,
++  SOLVER_SUPPORT_RUNTIME_MODE,
++  SOLVING_SUPPORT_STANDARDS,
++  bindSolverSupportPolicy,
++  solverSupportCourseKnown,
++  solverSupportOffer,
++  solvingStandardOf,
++} from '../../src/platform/policies/solverSupportPolicy.js';
++import { SOLVER_SUPPORT_POLICY_MODULES } from '../../src/platform/policies/solverSupportPolicyModules.js';
++import { ACTIVITY_POLICIES, ACTIVITY_ROLES } from '../../functions/shared/activityPolicies.mjs';
++import { QUESTION_RUNTIME_MODES } from '../../functions/shared/questionRuntimePolicy.mjs';
++import { COURSES } from '../../functions/shared/classModel.mjs';
++
++const MODULES = { ...SOLVER_SUPPORT_POLICY_MODULES, COURSES };
++bindSolverSupportPolicy(MODULES);
++
++const ROOT = new URL('../../', import.meta.url);
++const bank = (course) => {
++  const data = JSON.parse(readFileSync(new URL(`seed/pathQuestionBank/${course}_pathQuestionBank_seed.json`, ROOT), 'utf8'));
++  return Array.isArray(data) ? data : (data.questions || data.items || Object.values(data).find(Array.isArray));
++};
++
++const withCourseRule = (state, run) => {
++  const before = globalThis.__COURSE_CALCULATOR_RULE__;
++  globalThis.__COURSE_CALCULATOR_RULE__ = state;
++  try { return run(); } finally { globalThis.__COURSE_CALCULATOR_RULE__ = before; }
++};
++
++// An Algebra I two-step item, as the bank holds it.
++const TWO_STEP = Object.freeze({
++  id: 'mm_A_5A_v2_two-step',
++  familyId: 'mathmaster:A.5A:v2-two-step',
++  questionType: 'response',
++  assessedConstruct: 'A.5A',
++  alignmentKeys: ['texas:A.5A'],
++  calculatorPolicy: 'inherit',
++  responseFields: [{ id: 'answer', inputProfile: 'number' }],
++});
++
++const OFFERED = Object.freeze({
++  districtFeatureOn: true,
++  toolPolicy: { solverSupport: true },
++  host: 'assignment',
++  activityRole: ACTIVITY_ROLES.PRACTICE,
++  runtimeMode: QUESTION_RUNTIME_MODES.PRACTICE,
++  verdictsWithheld: false,
++  question: TWO_STEP,
++  calculator: { activityPolicy: ACTIVITY_POLICIES.practice, assignmentCalculatorMode: 'scientific', course: 'algebra1' },
++});
++const offer = (overrides = {}) => solverSupportOffer({ ...OFFERED, ...overrides });
++
++test('the base context offers the support (every other case removes one condition from it)', () => {
++  assert.deepEqual(offer(), { offered: true, reason: R.OFFERED });
++  assert.deepEqual(offer({ activityRole: ACTIVITY_ROLES.CLASSWORK, calculator: { ...OFFERED.calculator, activityPolicy: ACTIVITY_POLICIES.classwork } }), { offered: true, reason: R.OFFERED });
++});
++
++test('nothing given offers nothing: every input defaults to the refusing answer', () => {
++  assert.equal(solverSupportOffer().offered, false);
++  assert.equal(solverSupportOffer({}).offered, false);
++});
++
++test('the district switch: off, missing or not exactly true refuses', () => {
++  for (const value of [false, undefined, null, 'true', 1]) {
++    assert.deepEqual(offer({ districtFeatureOn: value }), { offered: false, reason: R.DISTRICT_OFF }, String(value));
++  }
++});
++
++test('the assignment setting: off by default, and only exactly true turns it on', () => {
++  for (const toolPolicy of [null, {}, { solverSupport: false }, { solverSupport: 'true' }, { calculator: 'scientific' }]) {
++    assert.deepEqual(offer({ toolPolicy }), { offered: false, reason: R.ASSIGNMENT_OFF }, JSON.stringify(toolPolicy));
++  }
++});
++
++test('the host: an assignment only; never Live Challenge, a simulation, a secure exam, Recovery or My Math Path', () => {
++  for (const host of [null, '', 'liveChallenge', 'examSimulation', 'secureExam', 'recovery', 'path']) {
++    assert.deepEqual(offer({ host }), { offered: false, reason: R.HOST }, String(host));
++  }
++});
++
++test('the role: Classwork and Independent Practice only (T1)', () => {
++  assert.deepEqual([...SOLVER_SUPPORT_ROLES], ['classwork', 'practice']);
++  for (const role of Object.values(ACTIVITY_ROLES)) {
++    const result = offer({ activityRole: role });
++    assert.equal(result.offered, SOLVER_SUPPORT_ROLES.includes(role), role);
++    if (!result.offered) assert.equal(result.reason, R.ROLE, role);
++  }
++  for (const role of [null, '', 'homework', ' test ', 'TEST']) assert.equal(offer({ activityRole: role }).reason, R.ROLE, String(role));
++});
++
++test('the runtime mode: practice only; review, corrections, the secure modes and a missing or unknown mode refuse', () => {
++  for (const mode of Object.values(QUESTION_RUNTIME_MODES)) {
++    const result = offer({ runtimeMode: mode });
++    assert.equal(result.offered, mode === QUESTION_RUNTIME_MODES.PRACTICE, mode);
++    if (!result.offered) assert.equal(result.reason, R.RUNTIME_MODE, mode);
++  }
++  for (const mode of [null, undefined, '', 'unknown']) assert.equal(offer({ runtimeMode: mode }).reason, R.RUNTIME_MODE, String(mode));
++});
++
++test('withheld verdicts refuse, and so does a context that does not say', () => {
++  for (const value of [true, undefined, null, 'false']) {
++    assert.deepEqual(offer({ verdictsWithheld: value }), { offered: false, reason: R.VERDICTS_WITHHELD }, String(value));
++  }
++});
++
++test('the standard must measure solving (T5); 6.10B and 7.11B ("does this value make it true?") are not on the list', () => {
++  assert.equal(solvingStandardOf({ assessedConstruct: 'A.5A' }), 'A.5A');
++  assert.equal(solvingStandardOf({ assessedConstruct: 'free text', alignmentKeys: ['texas:A.12E'] }), 'A.12E');
++  for (const construct of ['6.10B', '7.11B', 'A.2C', '8.7A', '', 'computation']) {
++    const question = { ...TWO_STEP, assessedConstruct: construct, alignmentKeys: [] };
++    assert.deepEqual(offer({ question }), { offered: false, reason: R.NOT_A_SOLVING_STANDARD }, construct);
++  }
++  for (const question of [null, 'A.5A', []]) assert.equal(offer({ question }).reason, R.NOT_A_SOLVING_STANDARD);
++});
++
++test('the seven items that ask to correct a named error, classify by a property the solver reveals, or write the result of one named move are never offered (T5)', () => {
++  assert.deepEqual([...SOLVER_SUPPORT_EXCLUDED_FAMILIES].sort(), [
++    'mathmaster:7.10A:gen-reverse-total',
++    'mathmaster:8.8C:gen-find-the-flawed-step',
++    'mathmaster:8.8C:gen-special-case',
++    'mathmaster:A.3F:v2-classify-parallel',
++    'mathmaster:A.5B:v2-error-negative-division',
++    'mathmaster:A.7B:v2-check-factor',
++    'mathmaster:A.8A:v2-error-missing-plus-minus',
++  ]);
++  for (const familyId of SOLVER_SUPPORT_EXCLUDED_FAMILIES) {
++    // One family's name says 7.10A; the standard it measures is 7.11A, which is a solving standard.
++    const construct = familyId === 'mathmaster:7.10A:gen-reverse-total' ? '7.11A' : familyId.split(':')[1];
++    assert.deepEqual(offer({ question: { ...TWO_STEP, familyId, assessedConstruct: construct } }), { offered: false, reason: R.EXCLUDED_ITEM }, familyId);
++  }
++  // The same question by any other family is offered, so it is the list that refuses.
++  assert.equal(offer({ question: { ...TWO_STEP, familyId: 'mathmaster:7.11A:gen-any-other', assessedConstruct: '7.11A' } }).offered, true);
++});
++
++test('items the solver cannot carry yet are not offered, each named', () => {
++  for (const familyId of SOLVER_SUPPORT_NOT_CARRIED_YET) {
++    const construct = familyId.split(':')[1];
++    assert.deepEqual(offer({ question: { ...TWO_STEP, familyId, assessedConstruct: construct } }), { offered: false, reason: R.NOT_CARRIED_YET }, familyId);
++  }
++});
++
++test('only a plain typed-response question: no tool of its own, no multiple choice, no inequality answer yet (T6)', () => {
++  for (const type of ['stepAlgebra', 'algebra', 'literal', 'systemsWorkspace', 'intervalNumberLine', 'dataModelingLab']) {
++    assert.equal(offer({ question: { ...TWO_STEP, type } }).reason, R.NOT_A_TYPED_RESPONSE, type);
++  }
++  assert.equal(offer({ question: { ...TWO_STEP, questionType: 'multipleChoice' } }).reason, R.NOT_A_TYPED_RESPONSE);
++  assert.equal(offer({ question: { ...TWO_STEP, responseFields: [{ inputProfile: 'choice' }] } }).reason, R.NOT_A_TYPED_RESPONSE);
++  assert.equal(offer({ question: { ...TWO_STEP, responseFields: [{ inputProfile: 'inequality' }] } }).reason, R.NOT_A_TYPED_RESPONSE);
++  assert.equal(offer({ question: { ...TWO_STEP, responseFields: [] } }).reason, R.NOT_A_TYPED_RESPONSE);
++  for (const inputProfile of ['number', 'expression', 'equation', 'set', 'orderedPair']) {
++    assert.equal(offer({ question: { ...TWO_STEP, responseFields: [{ inputProfile }] } }).offered, true, inputProfile);
++  }
++});
++
++test('the calculator rule is called, not copied: where the calculator is unavailable, so is the solver (S1)', () => {
++  assert.deepEqual(offer({ calculator: null }), { offered: false, reason: R.CALCULATOR_UNAVAILABLE });
++  assert.deepEqual(offer({ calculator: { ...OFFERED.calculator, assignmentCalculatorMode: 'none' } }), { offered: false, reason: R.CALCULATOR_UNAVAILABLE });
++  assert.deepEqual(offer({ question: { ...TWO_STEP, calculatorPolicy: 'none' } }), { offered: false, reason: R.CALCULATOR_UNAVAILABLE });
++});
++
++test('grades 6 and 7: only with the calculator accommodation, through the course rule; grade 8 follows the calculator', () => {
++  const grade7 = { ...TWO_STEP, familyId: 'mathmaster:7.11C:gen-triangle-angle', assessedConstruct: '7.11C' };
++  const calc = (course, studentSupportProfile = null) => ({ ...OFFERED.calculator, course, studentSupportProfile });
++  withCourseRule(true, () => {
++    for (const course of ['grade6', 'grade7']) {
++      assert.deepEqual(offer({ question: grade7, calculator: calc(course) }), { offered: false, reason: R.CALCULATOR_UNAVAILABLE }, course);
++      assert.equal(offer({ question: grade7, calculator: calc(course, { accommodations: ['calculator'] }) }).offered, true, `${course} with the accommodation`);
++    }
++    const grade8 = { ...TWO_STEP, familyId: 'mathmaster:8.8C:gen-break-even', assessedConstruct: '8.8C' };
++    assert.equal(offer({ question: grade8, calculator: calc('grade8') }).offered, true);
++    assert.equal(offer({ question: grade8, calculator: { ...calc('grade8'), assignmentCalculatorMode: 'none' } }).reason, R.CALCULATOR_UNAVAILABLE);
++  });
++});
++
++test('reach on the banks, each bank with its OWN course, the course rule on: exactly the design\'s counts (section 5)', () => {
++  const COURSE = { algebra1: 'algebra1', grade6: 'grade6', grade7: 'grade7', grade8: 'grade8' };
++  const reach = (course, studentSupportProfile) => withCourseRule(true, () => bank(course).filter((question) => solverSupportOffer({
++    ...OFFERED,
++    question,
++    calculator: { ...OFFERED.calculator, course: COURSE[course], studentSupportProfile },
++  }).offered).map((question) => question.familyId).sort());
++  const accommodated = { accommodations: ['calculator'] };
++  assert.equal(reach('algebra1', accommodated).length, 16);
++  assert.equal(reach('grade8', accommodated).length, 2);
++  assert.equal(reach('grade7', accommodated).length, 4);
++  assert.equal(reach('grade6', accommodated).length, 4);
++  assert.deepEqual(reach('grade8', accommodated), ['mathmaster:8.8C:gen-break-even', 'mathmaster:8.8C:gen-reverse-constant']);
++  // Without the accommodation: grades 6 and 7 get nothing; Algebra I and grade 8 are unchanged.
++  assert.equal(reach('grade7', null).length, 0);
++  assert.equal(reach('grade6', null).length, 0);
++  assert.equal(reach('algebra1', null).length, 16);
++  assert.equal(reach('grade8', null).length, 2);
++  for (const course of ['algebra1', 'grade6', 'grade7', 'grade8']) {
++    for (const familyId of reach(course, accommodated)) assert.ok(SOLVING_SUPPORT_STANDARDS.includes(familyId.split(':')[1]), familyId);
++  }
++  // Every listed family exists in a bank, so a renamed family cannot leave a stale entry.
++  const families = new Set(['algebra1', 'grade6', 'grade7', 'grade8'].flatMap((course) => bank(course).map((question) => question.familyId)));
++  for (const familyId of [...SOLVER_SUPPORT_EXCLUDED_FAMILIES, ...SOLVER_SUPPORT_NOT_CARRIED_YET]) assert.ok(families.has(familyId), familyId);
++});
++
++test('a missing, empty or unknown course refuses (the audit\'s hole: no course is not "no rule" here)', () => {
++  const grade7 = { ...TWO_STEP, familyId: 'mathmaster:7.11C:gen-triangle-angle', assessedConstruct: '7.11C' };
++  const grade6 = { ...TWO_STEP, familyId: 'mathmaster:6.10A:gen-solve-addition', assessedConstruct: '6.10A' };
++  withCourseRule(true, () => {
++    for (const question of [grade6, grade7]) {
++      for (const course of [null, undefined, '', 'Grade 7', 'grade 7', ' grade7', 'grade9', 'geometry', 7]) {
++        const calculator = { ...OFFERED.calculator, course };
++        if (course === undefined) delete calculator.course;
++        assert.deepEqual(offer({ question, calculator }), { offered: false, reason: R.COURSE_UNKNOWN }, `${question.assessedConstruct} course ${JSON.stringify(course)}`);
++      }
++    }
++  });
++  for (const course of COURSES.map((entry) => entry.id)) assert.equal(solverSupportCourseKnown(course), true, course);
++});
++
++test('an excluded family is excluded in any case and with spaces around it', () => {
++  for (const familyId of ['MathMaster:A.5B:v2-error-negative-division', '  mathmaster:a.8a:v2-error-missing-plus-minus ', 'MATHMASTER:8.8C:GEN-SPECIAL-CASE']) {
++    const construct = familyId.trim().split(':')[1].toUpperCase();
++    assert.deepEqual(offer({ question: { ...TWO_STEP, familyId, assessedConstruct: construct } }), { offered: false, reason: R.EXCLUDED_ITEM }, familyId);
++  }
++  assert.equal(offer({ question: { ...TWO_STEP, familyId: ' MathMaster:A.7B:V2-ZEROS-FROM-FACTORS ', assessedConstruct: 'A.7B' } }).reason, R.NOT_CARRIED_YET);
++});
++
++test('two independent gates: a test or secure activity policy refuses even when role and mode say practice', () => {
++  for (const activityPolicy of [ACTIVITY_POLICIES.test, ACTIVITY_POLICIES.quiz, ACTIVITY_POLICIES.dol, ACTIVITY_POLICIES.review, ACTIVITY_POLICIES.corrections, ACTIVITY_POLICIES.warmup, { ...ACTIVITY_POLICIES.practice, secure: true }, {}, null, 'practice']) {
++    assert.deepEqual(offer({ calculator: { ...OFFERED.calculator, activityPolicy } }), { offered: false, reason: R.ACTIVITY_NOT_ALLOWED }, JSON.stringify(activityPolicy));
++  }
++  assert.equal(offer({ calculator: { ...OFFERED.calculator, activityPolicy: ACTIVITY_POLICIES.classwork } }).offered, true);
++});
++
++test('roles are read as the platform reads them (normalizeActivityRole: trimmed, any case), and an unknown role is not made Classwork', () => {
++  for (const role of [' Practice ', 'CLASSWORK', 'practice']) assert.equal(offer({ activityRole: role }).offered, true, role);
++  for (const role of ['homework', 'prac tice', '', null]) assert.equal(offer({ activityRole: role }).reason, R.ROLE, String(role));
++});
++
++test('slice 1 ships nothing: no file under src/ or functions/ imports the resolver yet', () => {
++  const importers = [];
++  const walk = (dir) => {
++    for (const name of readdirSync(dir)) {
++      if (name === 'node_modules') continue;
++      const path = join(dir, name);
++      if (statSync(path).isDirectory()) walk(path);
++      else if (/\.(m?js|jsx)$/.test(name) && !/solverSupportPolicy(?:Modules)?\.js$/.test(name) && readFileSync(path, 'utf8').includes('solverSupportPolicy')) importers.push(path);
++    }
++  };
++  walk(new URL('src', ROOT).pathname);
++  walk(new URL('functions', ROOT).pathname);
++  assert.deepEqual(importers, []);
++});
++
++test('the rules import nothing (an import here would grow the first load), and the mode they name is the platform\'s practice mode', () => {
++  const source = readFileSync(new URL('src/platform/policies/solverSupportPolicy.js', ROOT), 'utf8');
++  assert.doesNotMatch(source, /^\s*import\b|\bimport\(|^export .* from /m);
++  assert.equal(SOLVER_SUPPORT_RUNTIME_MODE, QUESTION_RUNTIME_MODES.PRACTICE);
++});
++
++test('until the shared modules are handed in the answer is no, and a missing one throws by name', async () => {
++  const fresh = await import('../../src/platform/policies/solverSupportPolicy.js?not-handed-anything');
++  assert.deepEqual(fresh.solverSupportOffer(OFFERED), { offered: false, reason: R.NOT_LOADED });
++  for (const name of Object.keys(MODULES)) {
++    assert.throws(() => fresh.bindSolverSupportPolicy({ ...MODULES, [name]: undefined }), new RegExp(name));
++    assert.equal(fresh.solverSupportOffer(OFFERED).reason, R.NOT_LOADED, `${name} missing: still no`);
++  }
++  fresh.bindSolverSupportPolicy(MODULES);
++  assert.equal(fresh.solverSupportOffer(OFFERED).offered, true, 'with all of them, the same yes');
++});
+-- 
+2.43.0
+
