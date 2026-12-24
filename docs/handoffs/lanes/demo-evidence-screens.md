@@ -30,7 +30,7 @@ Where a cure was not seen here, the patch's own test holds it, and both views dr
 
 `main` is `498674247c569b94e9da6727ccc016f237c7aba6` (pull requests 964, 925 and 926), 245 files from `5083a3cd6aac`. When this was written its own CI had not finished, by the lanes lead's word. **None of the twelve is on `main` through those three.** Three product files these patches touch moved: the TEKS & Mastery screen, Grade Export and the Path Simulator. No product line clashes. Those three screens got a ledger record file of their own, and that is what stopped six patches.
 
-**Six cut again,** each on `498674247c56`. Code, tests and notes are line for line the same as before; the records are the same records, joined to `main`'s. Each goes back to its audit.
+**Six cut again,** each on `498674247c56`. Code, tests and notes are line for line the same as before; the records are the same records, joined to `main`'s. Each goes back to its audit. **Audit one, 02:00 UTC: `TEKS-COUNTS-SUBMITTED-WORK` `5516218384f9` CONFIRMED,** its TAKE stands on the owner's yes (`claude/lane-rostering-designs` at `c478ad5c2`).
 
 | Patch | Was | sha256 now | Tree after |
 | --- | --- | --- | --- |
