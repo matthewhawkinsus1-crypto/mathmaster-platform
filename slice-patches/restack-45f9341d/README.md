@@ -4,6 +4,8 @@ Main tree `91a552ff0ea1`. Its own CI (run 51573339698) was queued when last told
 
 **Two new files: 5C and 5D.** The other eleven and the alternative records are the same as in `../restack-96734c77/`. Of the letter pair, the first file is the same and **the words file is cut again** (`../letter-alone/`). Hashes and trees: `ROWS.txt`. Thirteen `fd582116cbdd`; with the alternative records `e77dabc30a7a`; letter pair on main `b6f50354927a`, `c91e8d8ea06b`, on the thirteen `18bb93b3faf9`, `6fd1187bf8a2`. Ledger exit 0 at every step, the alternative form against main too; `switchLedger.test.mjs` 14 of 14 on 5C, 5D, 5F, the alternative form, and the letter pair on main and on the thirteen.
 
+**Audit three, 11:57: 5C, 5D and the whole set CONFIRMED on these trees. Audit two, 11:46: the words file CONFIRMED.**
+
 ## What changed, and why
 
 #954 added a record to three ledger files that ours also change: `QuestionEngine.jsx.json` (5C, `214bb89110b6`, was `1917594013c6`), `assignmentWorkspaceView.jsx.json` (5D, `422182334d22`, was `88fc633ec708`), `StepByStepAlgebraCore.jsx.json` (the words file, `7dd52be29e40`, was `6cda862d4f9a`). Each new cut is main's file with our same records in key order. **No line of code, test or note of ours changed**: the rest differs only in line numbers and file hashes.
