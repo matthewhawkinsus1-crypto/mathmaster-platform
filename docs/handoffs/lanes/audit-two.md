@@ -4,8 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| MARK-CONTACTED-ONCE `3ca14b47114b…`, on `df50a21a8c9c`: a fault on main | **TAKE**, once the lane's platform suite and CI's browser jobs are in. No word or look changes |
+| Row 6, take-off-the-follow-up-list, fourth cut `fb8a449a61f5…`, on MARK-CONTACTED-ONCE | **CONFIRMED: TAKE**, once the owner says yes and CI's browser jobs are in. The only cut to use. In a pull request of its own, after the other has merged |
 | Ruling: `lessonImport.test.mjs` (twenty requests, a budget for seven) red beside the approved nine and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red too, and by granting too few, never too many. CI's own job on the merge must still be green |
-| Row 6, take-off-the-follow-up-list, third cut `cfeab1826ad4…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, once the owner says yes and CI's browser jobs are in. The only cut to use |
 | Row 10, gradebook-keeps-its-lesson `e97be90828d1…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes to a fuller question and CI's browser jobs are in |
 | Ruling: `newStudentViewSecureTest.mjs` red beside COMBINED-APPROVED-NINE and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red as often. It no longer holds them back; CI's own job on the merge must still be green |
 | APPROVED-TEN-TOGETHER `f0f5f3fb4e6b…`, on `df50a21a8c9c`, in APPROVED-ELEVEN-TOGETHER's place | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. It is the eleven without row 156 |
@@ -132,6 +133,37 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## A double click on "Mark contacted", and row 6's fourth cut (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `287fe5b3c`, base main `df50a21a8c9c`.
+
+1. `first-hour/mark-contacted-once.patch`, sha256 `3ca14b47114b42ec4c3ef4b4b85f926f5cf010a2d4dc2ae09ea2c77ed8d1e64a`. My tree is the lane's, `085ef92ff7f4`.
+2. `first-hour/take-off-the-follow-up-list.patch`, on top of 1, sha256 `fb8a449a61f5390d621fc7ea9b89cf56c07ea3f763ec98bc0f020e8381312605`. My tree is the lane's, `c04b5e34bff7`.
+
+**Verdicts. 1: TAKE. 2: CONFIRMED, take it**, once the owner says yes to the button. It replaces `cfeab1826ad4`, which I had confirmed. Both wait for the lane's platform suite and CI's browser jobs.
+
+**What I missed.** Audit three found that a double click marks two families. It is on main, and it was in the third cut's new button too. I had confirmed that cut without trying a double click with more than one student listed.
+
+**Seen in a browser,** three students listed, both teacher views, 1366 by 768, my sealed rig, no real host tried:
+
+| | Main | With 1 | With 1 and 2 |
+| --- | --- | --- | --- |
+| Double click on Mark contacted | **two families go** | one | one |
+| Double click on Take off this list | no such button | no such button | one |
+| Then one click; then Enter | not reached | one each | one each |
+
+**What the first one costs.** The browser counts clicks by time and place, not by button. A teacher who marks two families in the same spot, faster than a double click, has the second one ignored. That family stays on the list, where it can be seen, which is the safe way round. The other line it changes had the same answer on both its sides: nothing moves.
+
+**The fourth cut, read as a difference.** Beside the double click, only follow-ups the teacher confirmed now count as presses. So a contact made nine days ago no longer hides the button. My 14 days and my test are in.
+
+**Broken on purpose:** seven faults across the two, each red. 503 platform tests nearby pass.
+
+**How they must land: one after the other.** With `--base` on patch 1 the ledger of patch 2 is clean. With both on main at once it is **red**: the block that patch 1 changes is moved by patch 2, so its record no longer fits. Two pull requests, the second after the first has merged, or one with a joining record that is read first.
+
+**First load by content:** patch 1, 0 bytes everywhere. With both, teacher home is 14 bytes smaller and the rest unchanged.
+
+**Not run by me:** the whole platform suite, CI's browser jobs, and `contact-closes-its-follow-up.patch`, which I was not sent.
 
 ## The lesson-import budget check that goes red by itself: a ruling (24 December)
 
