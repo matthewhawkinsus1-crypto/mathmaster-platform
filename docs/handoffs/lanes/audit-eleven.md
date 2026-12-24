@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROWS-663-664-STANDARDS-PAGE, second cut (screens lane, at `3383130c3`) | `2ce68d0ee10a200b8c38ba7fcef477f27fc20fb9083b560c514c220330b36341` | row 480, tree `475cbe368ab9` | `7cc09a5a7b90` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes.** Both my changes are made and their faults are red. 0 / 0 / -9 bytes. Replaces `5acf177c9f12` (eighty-fifth round) |
 | Joining date steps 1 and 2a for main after #954, with and without #988 (teacher view lane, at `7bdbebb40`, `joining-date/after-954/`) | `after-988-steps-1-and-2a.patch` `9e8b34ec12fd19f688949665573ab71a9a2a1f154bd2e0c96037d352c38750c2`; `step-1.patch` `67594157fa9749d5c95f72f0dba326d43795376379f4d1e42682029dd4104744`; `step-2a.patch` `c37f3d42e281743cd9e88502d9359e0b8a6ec7d26d6a0150220364f6b3667b30` | `1429c922c794`; `91a552ff0ea1` | `dd7d279140b6`; `c7e22a6e199e` then `a41c7066f9b5` (all match) | **Trees confirmed; the code is the code I judged. One correction: the lane's page gives each checksum against the wrong file.** With that mended, TAKE when the lane's full suite is clean. The rules line's condition is met by the lane's run: 482 passed, 0 failed (eighty-fourth round) |
 | The eight Teacher Home patches for main after #928 and #954, and after #988 too (teacher view lane, at `1030eb78a`; new files for patches 1 and 6 only) | `d8fa15ad7f0a5952…` (1), `5eee146f938869ac…` (6); the other six as before | `91a552ff0ea1`, and `1429c922c794` | after 4: `b65b12182ff8` and `35a2b7f47c4c`; after 8: `937357617478` and `e8d793d24967`; all sixteen match | **Trees confirmed.** Patches 1 and 6 carry the same lines as the cuts judged; the one joined ledger record lost nothing. The verdicts stand; no full suite has run on these bases (eighty-third round) |
 | Joining date step 2a, the server keeps the class a student left (teacher view lane, at `0a35dc4a2`) | `6e07e59183dd24ed…` (first 16, as the lane gives it) | main `df50a21a8c9c` with step 1's second cut, tree `0a75f311ef30` | `b56afc440c20` (matches) | **TAKE when the lane's related tests and full suite are clean.** Nine faults red; my same-period case is held. No file of the app changes. Goes out in the same functions release as step 1 (eighty-second round) |
@@ -5504,6 +5505,43 @@ My condition is met: **the rules line is TAKE**, live before step 2b.
 **Steps 1 and 2a:** TAKE when the lane's full suite is clean, with the page's checksums mended.
 
 **Not checked:** the trees the lane names with Home patches underneath; the emulator suites; a full suite.
+
+## Eighty-fifth round, 24 December: rows 663 and 664, second cut
+
+Screens lane at `3383130c3`. Sha256 `2ce68d0ee10a200b8c38ba7fcef477f27fc20fb9083b560c514c220330b36341` on row
+480's tree gives `7cc09a5a7b90776ac44fb506816a04e2a1e3178a`, as stated. Ledger 0, lint 0, workflow as before.
+
+Against the first cut, read:
+
+- **Change 1, made.** The rule, now `itemsForClass`, is given the class chosen: the class bar's, or the
+  page's own list's. With none chosen every lesson stays, whatever ids the students hold. My cases again: a
+  class chosen keeps its own lessons and any its students answered; none chosen, in three spellings, keeps
+  all.
+- To do that the workspace now hands the page the class's id where it handed its name, and the page looks the
+  name up itself. That is one more program file than the first cut, `TeacherWorkspace.jsx`, one line. The
+  page is drawn from one place only.
+- **Change 2, made.** The walk downloads Full JSON and Export Items and reads them.
+
+| Check | Result |
+| --- | --- |
+| The walk, CI fonts | 20 of 20, twice |
+| Platform tests | pass |
+| Full JSON keeping every lesson | red in the walk |
+| The class bar ignored | red, 4 |
+| The page's own list ignored | red |
+| No class chosen still filtering | red in both |
+| Answered lessons dropped | red in the platform test |
+| First load against row 480, names normalised | 0 / 0 / **-9** (as built +6 / +36 / +52); budget within baseline |
+
+A sixth fault of mine, the workspace not passing the class, did not apply and I did not redo it; "the class
+bar ignored" covers the same path.
+
+**TAKE when the lane's full suite on `7cc09a5a7b90` is clean, with the owner's yes.** The edited test is as
+judged in the eighty-first round. To weigh, as the lane says: when the bar holds one class and the page's own
+list another, the bar's wins and no student is shown; none was shown in that case before either.
+
+**Not checked:** the page by my own hand; a class with many standards; a screen reader; a full suite; the
+lane's new cuts of ten patches for main after #988, which I have not yet read.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
