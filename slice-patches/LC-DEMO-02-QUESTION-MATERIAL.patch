@@ -1,7 +1,7 @@
 From 287b9991fedce03aab7eb14d61716c31ff379067 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:33 +0000
-Subject: [PATCH 1/6] Live Challenge: a round shows its question's table,
+Subject: [PATCH 1/8] Live Challenge: a round shows its question's table,
  graph, steps or equation
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -290,7 +290,7 @@ base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
 From 6a1c85b1b8f5167e12ffabca4a89946c4c1e1049 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:34 +0000
-Subject: [PATCH 2/6] Switch ledger: the question material on the three screens
+Subject: [PATCH 2/8] Switch ledger: the question material on the three screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -365,7 +365,7 @@ index 000000000..1220cc511
 From 01a98a6344b8a96f833f65498eb3f0969e504e70 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:54:25 +0000
-Subject: [PATCH 3/6] Live Challenge projector: a question's graph stands
+Subject: [PATCH 3/8] Live Challenge projector: a question's graph stands
  beside its words, whole
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -433,7 +433,7 @@ index d529b4566..2d1fdb8fc 100644
 From f7b6c54c3695adfd1484c29d53c18828863a61d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:54:27 +0000
-Subject: [PATCH 4/6] Switch ledger: the graph beside its words
+Subject: [PATCH 4/8] Switch ledger: the graph beside its words
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -460,7 +460,7 @@ index e19b0467e..0aa5f52b7 100644
 From 9182bdda6dc1ffc8574bbbcbbdb7821ab3311c47 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:04:57 +0000
-Subject: [PATCH 5/6] Live Challenge projector: a long equation is drawn
+Subject: [PATCH 5/8] Live Challenge projector: a long equation is drawn
  smaller, not cut off
 
 The fit, its browser check and its CI step are the polish fixes lane's (PROJECTOR-EQUATION), which this replaces.
@@ -765,7 +765,7 @@ index d7a4a871e..9a201b5d6 100644
 From 516c5e7ec50f86f27e1a216dce11e87672184b62 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:05:22 +0000
-Subject: [PATCH 6/6] Switch ledger: the equation fits its box
+Subject: [PATCH 6/8] Switch ledger: the equation fits its box
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -790,6 +790,82 @@ index 1220cc511..e294da132 100644
  [
 -{"key":"4f85ddefe91d1e94","at":"+1,30 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
 +{"key":"b80a4a449ba60d80","at":"+1,39 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
+ ]
+-- 
+2.43.0
+
+
+From 23258c1d7f4caf375cc9a625a31df2d5e7351522 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:36:34 +0000
+Subject: [PATCH 7/8] Live Challenge projector: the equation's width is rounded
+ where it is counted
+
+The font-size rule's scanner read the rounding step in the size as a fixed pixel size. The size is the same.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/RoundQuestionMaterial.jsx | 2 +-
+ src/platform/liveChallenge/roundEquationLatex.js       | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/components/liveChallenge/RoundQuestionMaterial.jsx b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+index 3c316d9b0..f2fab5463 100644
+--- a/src/components/liveChallenge/RoundQuestionMaterial.jsx
++++ b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+@@ -25,7 +25,7 @@ export default function RoundQuestionMaterial({ question, projector = false }) {
+     <>
+       {latex && (
+         <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, containerType: 'inline-size' }}>
+-          <MathText as="div" style={{ paddingBottom: '.35em', fontSize: `min(${largest}, calc(100cqi / ${equationEms(latex).toFixed(2)}))` }}>{`$${latex}$`}</MathText>
++          <MathText as="div" style={{ paddingBottom: '.35em', fontSize: `min(${largest}, calc(100cqi / ${equationEms(latex)}))` }}>{`$${latex}$`}</MathText>
+         </div>
+       )}
+       {stimulus && (
+diff --git a/src/platform/liveChallenge/roundEquationLatex.js b/src/platform/liveChallenge/roundEquationLatex.js
+index 0d243932f..aa5410b7c 100644
+--- a/src/platform/liveChallenge/roundEquationLatex.js
++++ b/src/platform/liveChallenge/roundEquationLatex.js
+@@ -35,5 +35,5 @@ export const roundEquationLatex = (question) => {
+  * fixes lane measured 4,363 equations against it). A screen divides its width by
+  * this, so a short count would cut off a digit.
+  */
+-export const equationEms = (latex) => [...String(latex).replace(/\\(?:le|ge|cdot)(?![a-z])/g, '=').replace(/\\[a-z]+|[\s{}$^]/g, '')]
+-  .reduce((ems, sign) => ems + (/[-+=<>]/.test(sign) ? 1.34 : /[()|]/.test(sign) ? 0.42 : 0.6), 0.5);
++export const equationEms = (latex) => Number([...String(latex).replace(/\\(?:le|ge|cdot)(?![a-z])/g, '=').replace(/\\[a-z]+|[\s{}$^]/g, '')]
++  .reduce((ems, sign) => ems + (/[-+=<>]/.test(sign) ? 1.34 : /[()|]/.test(sign) ? 0.42 : 0.6), 0.5).toFixed(2));
+-- 
+2.43.0
+
+
+From 2240bf8490262b8b6ce181720393846db4f85088 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:36:36 +0000
+Subject: [PATCH 8/8] Switch ledger: the rounding step
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/RoundQuestionMaterial.jsx.json | 2 +-
+ .../src/platform/liveChallenge/roundEquationLatex.js.json       | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+index afd582ad0..cd585c454 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"580ae4855eb67065","at":"+1,38 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
++{"key":"7e6bcf827b5a2d20","at":"+1,38 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+index e294da132..880ea82a6 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b80a4a449ba60d80","at":"+1,39 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
++{"key":"fd3e3fb7ca6942a3","at":"+1,39 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
  ]
 -- 
 2.43.0

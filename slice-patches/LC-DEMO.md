@@ -25,7 +25,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 | # | Patch | Head | Tree | sha256 |
 |---|---|---|---|---|
 | 1 | `LC-DEMO-01-UNTOUCHED-PAYS-NOTHING.patch` | `a0797030601f645edf13d2cb7c61afbb79204418` | `89fc1da8e8f597aa4978461dfa4a24ed2d2a4939` | `b8d556ac158ca98ba561903513eba703315e7ed3201e5a671fc68fbbf9842789` |
-| 2 | `LC-DEMO-02-QUESTION-MATERIAL.patch` | `516c5e7ec50f86f27e1a216dce11e87672184b62` | `0c974ca610dfd92165ec49d06a1780d52c8f47c7` | `b4c7fc626d5b9e6aa983992aabd35e2c2354751dedb90ef9a1356daaa7b36c29` |
+| 2 | `LC-DEMO-02-QUESTION-MATERIAL.patch` | `2240bf8490262b8b6ce181720393846db4f85088` | `01118578784afb30d89f55c5877f60a64088e98f` | `ff1a9e8970cf4c0f8618fdcb3c5c4a613caf17e431673e409cf518b2a1b11865` |
 | 3 | `LC-DEMO-03-NEW-LEADER.patch` | `2018f6838fc87a0f893e1903a1722113efe0ccad` | `9178aa6c63f0dd347eea327bef80dd3e9fb5a19d` | `5ae6a026be2a8e09fb7c98caa0b095dbcb8507065d8faee89001467b2fcaccf2` |
 | 4 | `LC-DEMO-04-PROJECTOR-DIALOG.patch` | `657fb98b48becbe83cc4a3fe5f4db17fda602bde` | `8144904c554a2a3e608b65a1b9fc08d39fa17875` | `3e85090f5252b97e7ddfcb9375a1638c41d1719b4820033a39d77556b68dde4b` |
 | 5 | `LC-DEMO-05-STUDENT-SCENE-TOP.patch` | `edb5d481e4c365900b0a3f59855f0d59c1e0b5c2` | `364b3f13856633c44e40ddfae6e9befd828572ea` | `4f570254b5ab338ba3e2d7e7a0e34b36e75d27a08db2d73b0dfe58da8c429128` |
@@ -43,7 +43,10 @@ Found by playing the games as a teacher from another district would, with 3 stud
 ## Which have the owner's yes
 
 - **Patch 1: yes** (Q347, 24 December; row 536 of the polish list). It may merge once its checks are clean. This is not a release. The patch the owner saw is this one, and it goes onto main `5083a3cd6aac` with no line changed: tree `a268cf0c98d8`, ledger and lint pass, 995 of 995 game and Solver Race tests pass. Full suite there: 22,488 tests, 22,486 pass, 0 fail, 2 skipped. It also goes unchanged onto main `498674247` (tree `edeea1c9bcba`; ledger, lint and the same tests pass).
-- **Patches 2 to 9: not yet.** They must not go in the same landing file as patch 1.
+- **Patches 2 to 9: with the owner** (Q386). They must not land before that yes, nor in the same file as patch 1.
+- **Patch 2 was cut a third time (24 December).** The full suite on 2 to 9 together, on main `498674247`, found one failure: `pxFontSizeRatchet.test.mjs` read a rounding step inside the equation's size as a fixed pixel size. The rounding moved into the helper; the size on the screen is the same (299 of 299 equations whole again). This lane had run only the game tests on the second cut, so it missed it.
+- **2 to 9 together on main `53bbd182c092`:** tree `60ffe4ea92da`; ledger and lint pass; 1,240 of 1,240 game, CI-list and font-size tests pass; full suite running. On this main patch 2's CI step meets two newer ones: keep both sides.
+- **First load:** patch 2 adds 16 bytes for students and teachers; the others add 0.
 
 ## Dropped, by the integrator's ruling of 23 December
 
