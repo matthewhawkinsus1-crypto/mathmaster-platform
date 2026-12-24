@@ -101,9 +101,9 @@ Columns: patch, tree, ledger, `switchLedger.test.mjs`.
 | REVIEW-ASKS-FIRST | `f770d58d4ee8` | 0 | 0 |
 | LIBRARY-FILTERS-SAID | `0d94bc65ecdd` | 0 | 0 |
 | HELD-LIBRARY-OPENS-ITS-LESSON | `c2f485af3bf2` | 0 | 0 |
-| EDITOR-THREE-TOGETHER | `84d87ad2ea25` | 0 | not run alone |
-| the exit ticket pair with its join | `565323330f41` | 0 | not run alone |
-| the repair pair with its join | `5e17ebc5203b` | 0 | not run alone |
+| EDITOR-THREE-TOGETHER | `84d87ad2ea25` | 0 | 0 |
+| the exit ticket pair with its join | `565323330f41` | 0 | 0 |
+| the repair pair with its join | `5e17ebc5203b` | 0 | 0 |
 
 ## On main `5083a3cd6aac` (23 December, 19:27 UTC), the base before
 

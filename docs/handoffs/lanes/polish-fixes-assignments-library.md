@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 02:58 UTC: every joined ledger record is in key order
+
+**The lead, 02:50 UTC, in short:** a joined ledger record out of key order passes `ledger:switches` and fails `tests/platform/switchLedger.test.mjs`. Run that test on every second form cut today; send nothing if green.
+
+- **Green everywhere, 14 of 14 each,** on `498674247c56` and on `60a4f37aa616`: `EDITOR-THREE-TOGETHER`, both pairs with their joins, REVIEW-ASKS-FIRST, LIBRARY-FILTERS-SAID, HELD-LIBRARY-OPENS-ITS-LESSON. The other patches, and all twenty-one joined, had passed it already when they were tried on `60a4f37aa616`.
+
 ## 2026-12-24, 02:55 UTC: both teacher views are done but for one color; one difference
 
 - **The review, both views, 1366 and 1024 by 768, on `498674247c56`** (Library, Assign to class, a class ticked, Save Dates; the app itself, all twenty-one joined, sealed, CI's fonts): the title is said once; it opens on title, folder and dates, then the classes; "What students will actually do" and "Section Balance & Rigor" are in step 4. In the new view #926's "TEKS, question by question" follows them and nothing overlaps. ![Step 4 in the new view](../../../slice-patches/assignments-library/pictures/review-check-with-teks-new-view.jpg) The picture is of a window 2,400 high, to have all three in one.
