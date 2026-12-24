@@ -11,7 +11,7 @@ Newest first. Raised only, unless the row is in this lane's own files.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
-| Teacher, "View as Student" on a phone (seen in the harness at 390 by 844, classic and new view, light and dark: Assignments, a lesson's menu, "View as Student", any question) | The blue "Teacher review" button lies over Submit, so the teacher can hardly press Submit when trying a question | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844`; no patch of this lane touches it; a run on main alone is queued | the harness's made-up teacher and lesson |
+| Teacher, "View as Student" on a phone (seen in the harness at 390 by 844, classic and new view, light and dark: Assignments, a lesson's menu, "View as Student", any question) | The blue "Teacher review" button lies over Submit, all of it (five points across it, all under the other button), so a tap on Submit opens the teacher panel instead. At 820 and 1366 wide it is clear | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844`; the same on main alone, so from no patch of this lane | the harness's made-up teacher and lesson |
 | Student, a lesson question after the page is reloaded or opened by its address (seen on main in the sealed rig, `Algebra1_DOL5_Review`, Practice Q26, twice at 1366 and once at 390 wide) | About a second after a complete answer is typed, Submit goes grey and stays grey for at least 5 seconds, with "Draft saved." and nothing to say why. By the question menu it stays on. Whether typing again brings it back was not tried | yes | student | not looked for | Sam Example, Period 1 |
 | Lesson question `m3t2l5-cw-15` and its Honors twin, "Get to Know the Region". Read from the lesson file, not seen on a screen | "Rewrite each system with y alone", though some of the printed inequalities, such as 10 − 3x > y, already have y alone | no | student, teacher | `teacher-import-jsons`, T2 L5 Systems of Linear Inequalities | none |
 | My Math Path, grade 8 mean absolute deviation (`mm_gen_8_8_11B_table-deviation`, `context-mad`, `mad-symmetric`), grade 7 `mm_gen_7_7_3A_mixed-operation`, grade 6 `mm_gen_6_6_2C_greatest-rational`. Read from the bank, not seen on a screen | Where the screen shows the stored answer, it is a fraction not worked out, such as 30/3 for 10 | yes, if the answer is shown | student, teacher | `functions/seeds/pathQuestionBank`, the grade 6, 7 and 8 files | none |
@@ -139,6 +139,28 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 24 December, 05:37 UTC: every check of this lane is green on `60a4f37aa616`
+
+Tree `47751a763eb4`: all ten patches and the join A1-TO-B6. Main has not moved.
+
+| Check | Result |
+| --- | --- |
+| Nine browser jobs (31 commands), named in the 02:49 entry | 9 of 9 exit 0, first try |
+| `both-views-phone.mjs` with the patches, 390 and 820 wide | exit 0; no difference between the views; `7x+5y=2,768` is marked correct at both widths |
+| The same on main alone | exit 0; no difference between the views; "Teacher review" covers Submit at 390 there too |
+
+**The same three answers on a screen, main against the patches.** Harness teacher, "View as Student", both views, light and dark:
+
+| Typed | Asked for | Main | With the patches |
+| --- | --- | --- | --- |
+| `(0,4)` | the y-intercept, one number, 4 | Submit takes it; wrong, a try is used | held with A1's sentence, no try used |
+| `2x<10` | Solve 2x + 1 < 11 | Submit takes it; **correct** | held with B2's sentence, no try used |
+| `7x+5y=2,768` | the equation | wrong, a try is used | correct |
+
+At 390 wide Submit was pressed by script, as a finger cannot reach it. Three before-and-after pictures in CI's fonts are in `checker-findings-build/pictures/`; they take the place of the two `b2-hold-` ones for the owner.
+
+**With the entries of 04:16 and 04:39 this closes what this lane could run.** Not run by this lane: the suites on the tree without A4 (ledger and near tests only); the other browser jobs on this main (they passed on `5083a3cd6aac`, or were red as the rig's own; see 02:48). Waiting on others: the integrator's go-ahead by name for `simplestRadicalFormEquivalence.mjs`, `answerShapeGuard.js`, `simplifiedPolynomialForm.mjs`, `practiceLikeThis.js` and `grading-parity-real-items-review.json`; the owner's yes.
 
 ### 24 December, 04:39 UTC: the two teacher views agree
 

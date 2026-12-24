@@ -2,22 +2,22 @@
 
 **Nothing may apply these files.** The audit may read them. They are not delivered: the table says what each still waits for.
 
-## The current files: all on main `c31cb695c453`, in this order
+## The current files: tried on main `60a4f37aa616`, in this order
 
-**This table replaces every tree and sha256 further down for A1 to B6.** Base tree `f1f3c37a2a5fcf82981e07cae70ddbf71d32d3f6`. Each patch goes on the one before it. Seven of them were cut again on `dc8f618d28a3` to meet #946. The new A2 needs `c31cb695c453`: its known-gap test names a setting that #941 added.
+**This table replaces every tree and sha256 further down for A1 to B6.** Base tree `65da90c03a8533175c0045a90330d60c80fed0bd`. Each patch goes on the one before it. The files are the ones cut on `c31cb695c453`; nothing has needed a new cut since, and the trees below are what they give on this main. With the join A1-TO-B6 on top the tree is `47751a763eb4b77f2be688635239c9b6875d0c40`; that is the tree every check of 24 December ran on.
 
 | Patch | File, against the last cut | Tree it gives | sha256 of the file |
 |---|---|---|---|
-| A1 | the same file | `c47032a87121323d7479cef30d2100fb8208c1d2` | `bcf1c87c6c315a3b3fee3c15415fe1988d092097c3c1a7c149cb8ec14e727cde` |
-| A2 | **re-cut 23 December: its test and note** | `43b07ca3f141efe0d87107f60fda7943a4d64a61` | `72868ca1cad8acfd1446c3182a84d92530d419a7d5ea6526c0e2ee2d80230b8a` |
-| A3 | the same file | `93626dacb8d4ff6154d9768ae22dafb2524b7b56` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
-| A4 | the same file | `8ca54b6b3383d7428b7f307247ae62078a7da456` | `6a3ab12f0ef9f1675af2a9fd84979d56e0fced3c100d23ab462e6394319839ee` |
-| B1 | the same file | `f429970467e4fa3f8c45575c30ce144d06c234eb` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
-| B2 | the same file | `3f02ba82bb5c281cc2e5772adabb83004e67d3ac` | `8e4ed6daefa769e99c360482ef97f8490d3bd451d3f0a3dc6de50206e4153d9c` |
-| B3 | the same file | `cd534d2c9152e91bb8aeaa29f7bea69ec380546b` | `7097dfb9d3a05dd8df565672dca2f163af362040fdd61ce37f6fbd7bcf402314` |
-| B4 | the same file | `a3bca754e3861470f944fc32c20c8dd0b7354a34` | `7bb3c659f811234709c5dc293c9ce712819f4d31d370c8430ef238a8d700b359` |
-| B5 | the same file | `d32e631b1dd5f2c4e9b013e542020b0a55c05cdc` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
-| B6 | the same file | `ffe04059ddab041fb10802fc25f235475bd61270` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
+| A1 | the same file | `12427e04a62e08e90742d6d88e450a005866ea63` | `bcf1c87c6c315a3b3fee3c15415fe1988d092097c3c1a7c149cb8ec14e727cde` |
+| A2 | the same file | `8f966b29c4b2871d24f3dca7433efeac4a5d3529` | `72868ca1cad8acfd1446c3182a84d92530d419a7d5ea6526c0e2ee2d80230b8a` |
+| A3 | the same file | `6a18f058b9bb613f3d438d508d4eb6de36232975` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
+| A4 | the same file | `2f790c6b3bc3b61ed06c7ed662a0889dc30c590e` | `6a3ab12f0ef9f1675af2a9fd84979d56e0fced3c100d23ab462e6394319839ee` |
+| B1 | the same file | `2d5abf63447276819a27bde2fd9c7cefdd41f6fd` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
+| B2 | the same file | `bf5bfa3315990456e126dc80e181be4a5b0cfaa0` | `8e4ed6daefa769e99c360482ef97f8490d3bd451d3f0a3dc6de50206e4153d9c` |
+| B3 | the same file | `82f8a86cdb58c92c8869ff432a390e2d89a4898d` | `7097dfb9d3a05dd8df565672dca2f163af362040fdd61ce37f6fbd7bcf402314` |
+| B4 | the same file | `2fa5f9c88b201ae7649a9b00d1de58878b53f2e1` | `7bb3c659f811234709c5dc293c9ce712819f4d31d370c8430ef238a8d700b359` |
+| B5 | the same file | `e0c52d6e22d04440f03ae43ad9b2bd4f933439a0` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
+| B6 | the same file | `caad5addd312a65251b67165afdea26ce2ee2f9d` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
 ### What a teacher sees, by view
 
@@ -25,17 +25,19 @@ The lanes lead's rule of 24 December, 01:16 UTC. No patch here edits a teacher s
 
 | Patch | What a teacher would see when trying an answer | Classic view | New view |
 |---|---|---|---|
-| A2 | right or wrong, as the student would see it with the patch. Tried with `7x+5y=2,768` | seen at 1366: Submit is open and it is marked correct | the same, pixel for pixel |
+| A2 | right or wrong, as the student would see it with the patch. Tried with `7x+5y=2,768` | seen at 1366, 820 and 390: Submit is open and it is marked correct | the same, pixel for pixel |
 | A3, A4, B1, B3, B4, B5, B6 | right or wrong, as the student would see it with the patch. No new words, no new look | not tried on a screen, patch by patch | not tried on a screen, patch by patch |
 | A1 | the same, and its hold: "Write only one number, without brackets around it." | seen: the sentence shows, Submit is off | the same |
 | B2 | the same, and its hold: "Solve it: get the letter alone on one side, with the number on the other." | seen: the sentence shows, Submit is off | the same |
 
-**Checked in a browser on 24 December, on `60a4f37aa616` with all ten patches and the join. No difference between the two views.** The page was the harness teacher's (a made-up teacher and lesson, nothing outside the machine reachable), at 1366 and 390 wide, light and dark, reached two ways:
+**Checked in a browser on 24 December, on `60a4f37aa616` with all ten patches and the join. No difference between the two views.** The page was the harness teacher's (a made-up teacher and lesson, nothing outside the machine reachable), at 1366, 820 and 390 wide, light and dark, reached two ways:
 
 - **"View as Student" from a lesson's menu:** the 14 pairs of pictures are the same pixel for pixel.
 - **The student preview inside the lesson review, opened with the creator's file button:** the words, colours, sizes and the state of Submit are the same in all 8 pairs. The pictures differ in the page behind the dialog, and the preview stands about one pixel higher in the new view.
 
-**Not checked:** the Path simulator and the response inspector, in either view; the ready-made lesson's "Review / Edit Setup" menu, which opens nothing in this harness in either view; the verdict on question 3 at 390 wide (queued).
+**Not checked:** the Path simulator and the response inspector, in either view; the ready-made lesson's "Review / Edit Setup" menu, which opens nothing in this harness in either view.
+
+**Before and after, in CI's fonts** (left main alone, right the patches; "View as Student" at 820 wide): `docs/handoffs/lanes/checker-findings-build/pictures/`, `a1-one-number-`, `a2-comma-in-equation-` and `b2-solve-it-before-and-after.png`.
 
 ### What A2 claims now, and what changed
 
