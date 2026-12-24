@@ -58,9 +58,9 @@ Every other added or removed line of code and test is a line of the audited patc
 | TEKS & Mastery, the chosen tab | marked | **looks like the others** | marked |
 | Tests, Submit | like the others | like the others | red |
 
-The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[type='number']`. **Tried** in scratch, in a bare page with only the app's own style sheets, in Chromium with no network: the colours of the last two columns are read from it. The first column is read from the code. The app itself was not opened for this. The classic view is right without the lines.
+The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[type='number']`. **Tried** in scratch, in a bare page with only the app's own style sheets, in Chromium with no network: the colours of the last two columns are read from it. It was seen again in the app itself, all three columns, by the check below. The classic view is right without the lines.
 
-**The check that would go red on it:** `teacherNextButtonsJourneys.mjs`, beside this page. It goes to `tests/browser/teacherWorkflow/` with the three lines. In both views, at 1366 by 768 and 390 by 844: the chosen tab of TEKS & Mastery stands out and the difference moves with the choice; Submit on Tests has the product's danger colour in its words and border, and "+5 min" does not. It is to be run on main, on this set, and on this set with the three lines.
+**The check that would go red on it:** `teacherNextButtonsJourneys.mjs`, beside this page. It goes to `tests/browser/teacherWorkflow/` with the three lines. In both views, at 1366 by 768 and 390 by 844: the chosen tab of TEKS & Mastery stands out and the difference moves with the choice; Submit on Tests has the product's danger colour in its words and border, and "+5 min" does not.
 
 **This set is marked "not before those three lines are mended"** (lanes lead, 24 December).
 
@@ -74,7 +74,8 @@ The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[
 | Lint of the changed files | 0 errors |
 | Platform suite, tools, plain checks, 38 emulator suites, first load | waiting for the running browser list |
 | Browser jobs for these screens | not started |
-| `teacherNextButtonsJourneys.mjs`, beside this page | written, **not run yet**: next after the running browser list |
+| `teacherNextButtonsJourneys.mjs`, beside this page, eight steps in both views and at two sizes | main: 4 pass, 4 fail; this set: 4 pass, 4 fail (all in the new view); this set with the three lines: 8 of 8 |
+| Each screen opened in both views, 1366 by 768 | the same in both but for the two faults above; the table is on the lane's status page, 24 December, 02:50 UTC |
 
 ## What it meets
 

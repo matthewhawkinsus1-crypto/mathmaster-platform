@@ -2,6 +2,38 @@
 
 Newest first.
 
+## 2026-12-24, 02:50 UTC: every screen of the landing set opened in both teacher views; the buttons check run on three trees; main `60a4f37aa616`
+
+**How:** the plain made-up test school of `tests/browser/teacherWorkflow`, a teacher, 1366 by 768, through the menu of each view, CI's fonts, in a space with no way out; three outside hosts, two of them real Firebase ones, were refused first. Main `498674247c56`, and that main with the landing set and rows 407, 468 and 97 (tree `dfd0f78fbcf7`). No page error, no sideways scroll, in either view.
+
+| Rows | Classic view, main => patched | New view, main => patched |
+| --- | --- | --- |
+| 4 | Eight bare browser buttons => none, the chosen tab marked | Buttons drawn already, chosen tab marked => **the chosen tab not marked** |
+| 38 | Item Analysis: 34 cells "0%" => none, dashes | the same |
+| 150 | Bare buttons, Submit like the others => Submit red | Submit like the others => **still like the others** |
+| 147 | Ten check lines open => one closed line | the same |
+| 47, 155 | "Establishing baseline" twice a row => once | the same |
+| 42 | "Question 1 · freeResponse" => and the question under it | the same |
+| 407 | "Opens" and the due day => "Opens Dec 19 … · Due Dec 20 …" | the same |
+| 158 | Labels centred => over their boxes, at the left | the same |
+| 169 | Rows without a lesson => each names its lesson | "To review" is there instead: grade exports are one line, "3 grade-export records", before and after |
+
+**Not driven, in either view, on this main:** row 154 with an Algebra II class alone (with all classes chosen the strand table is right to stay); row 401 with a read that fails; row 468 with a class TEAMS was not read for; row 97's response history. They are held by their tests, and the first three were seen in the classic view on older mains.
+
+**`teacherNextButtonsJourneys.mjs`, eight steps, both views, 1366 by 768 and 390 by 844:**
+
+| Tree | Result |
+| --- | --- |
+| Main `498674247c56` | exit 1: 4 pass, 4 fail. Submit is not red in either view; the chosen tab is marked in both |
+| The landing set, `a4fffaa0add9` | exit 1: 4 pass, 4 fail. All classic steps pass, all new-view steps fail |
+| The set with the three lines, in scratch | **exit 0: 8 of 8** |
+
+A first run at 02:10 stopped on every new-view page. That was this lane's own setup: with no network card the browser called itself offline, and the app rightly held the screens back. It is run again with the shared rig's card, which has no way out. Those results are void.
+
+**Main moved to `60a4f37aa616`** (#966, #965; lanes lead, 02:38 UTC: main `498674247c56` is green, run 51477178190, and results on it count). It changes none of the files these patches change. The landing set applies with the same sha256, tree `1ff107a3ebf0`; so do rows 97 (`7e353ad9ef25` after the set), 407 (`5af08d097e46`), 468 (`26b6fb49269f`), 47 (`0f0e7aac310a`), 227 (`dc784cc2fe4e`), and every other patch that applied on `498674247c56`.
+
+**Running:** first load, tools, plain checks, platform suite and the 38 emulator suites on the set's tree, on `498674247c56`.
+
 ## 2026-12-24, 02:12 UTC: the browser list is finished: 75 of 80 jobs exit 0, the five others are known local rows
 
 - **Main `5083a3cd6aac`, all patches joined, tree `c322cfcc440f`, rig `5b720c821`, CI's fonts, the real host blocked.** The first 47 are in the entry of 23 December, 23:10; these are the last 33.
@@ -116,7 +148,7 @@ Newest first.
 
 **Rule, lanes lead, about 01:16 UTC, to every lane, in full but for its first lines:** "A patch that mends a classic teacher screen may leave the same fault in the new view, be hidden there, or look different there. Three of ours already do: a banner that shows only in the classic view, two tests red because the screen they open is now wrapped, and two button looks overridden. So, for every patch that changes anything a TEACHER sees: write on your page, in the patch's row, which view you checked: classic, new, or both, and what a teacher sees in each. If you checked only one, say so, and check the other on 498674247c56 before you call the patch ready (your own browser check in both views, non-local requests blocked and logged as always). Do not edit any file of the new view: those are the integrator's; tell me what you find and I put it on my board. Student-only patches: nothing to do. Send me only differences between the two views."
 
-**So far the new view has been read in the code only.** Until now this lane's pages were opened in the classic view. A walk of every screen below in both views, on main and with the set and rows 407, 468 and 97, is written and runs after the browser list. No patch here is called ready before it.
+**(Walked since: see the entry of 02:50.)** **So far the new view has been read in the code only.** Until now this lane's pages were opened in the classic view. A walk of every screen below in both views, on main and with the set and rows 407, 468 and 97, is written and runs after the browser list. No patch here is called ready before it.
 
 | Rows | Screen | In the new view, by the code |
 | --- | --- | --- |
