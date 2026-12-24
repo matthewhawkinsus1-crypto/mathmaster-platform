@@ -21,6 +21,27 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## OWN-LESSON-QUESTIONS (`claude/lane-blank-submit` at `bfb8712b4`)
+
+**OWN-LESSON-QUESTIONS `5989db774cd6`: TAKE WITH CHANGES. One test is owed.** The questions, keys, standards and marking are right. The merge is the owner's own yes. Two lesson files are replaced with our own.
+
+Base main `df50a21a8`, tree `1219022437d2`; with the patch and its two `git rm` lines, tree `c09c24314c96`, as the page says. It applies unchanged on main `45f9341d7` too (tree `86db34cea2c5`).
+
+- **Owed: a test that holds the two sorts to their right groups.** The worked-step test used to name the group of every card in the lesson's two sorts. It now does that for two sorts written inside the test, so nothing holds the lesson's own (`polyops-cw-1` and `polyops-pr-3`, nine cards each). I put one card of each in a wrong group: all 346 tests in the 32 files that read these lessons still passed. The same fault in the old lesson turns `kSteps_lessonWorkedSteps` red on main. All 18 cards are in the right group today. A list of each card and its group in `algebra2OperationsOnPolynomialsLesson.test.mjs` is enough.
+- **Every question, all 65, worked by hand:** answers, options, hints, back-up steps and worked solutions. No error found. All 32 are A2.7B and all 33 are A2.7C.
+- **The same by machine:** a separate algebra program divided all 15 Workshop divisions and worked the nine add, subtract and area-model questions again. It read 196 equations out of the hints and solutions. 181 hold as written; the other 15 are lines that name a value or an equation to solve, or are decimals, and are right by hand.
+- **Marking, on the server's grader, 91 boxes:** each key is right; so is each typed key with raised powers, with spaces, and with its terms in another order. A wrong value, a changed sign and an empty box are each refused. Of the 57 options, only the key is right.
+- **Other faults planted:** a wrong typed key, a false worked step and the new folder missing from the CI list each turn a test red. A wrong key on a question answered in words (`polydiv-pr-7`) does not. It did not on main either, so that one is raised, not owed.
+- **No other test is weaker.** The sweeps over lesson files read the new folder as well, and no minimum went down. The Recovery Practice families are not touched, and all 12 warm-up and exit-ticket questions are bound to the same families as before.
+- **`src/`:** one comment and six maintainer's notes, words only. No screen changes.
+- **Text:** no displayed expression in the new lessons is in the old ones. The patch adds none of the old files' question text; what is the same is short fixed wording such as a box label or a sort's group names. My notes on wording went to the lane by message.
+
+**Run here:** switch ledger clean on main `45f9341d7`; lint has no errors; the writing check passes; the 32 test files that read the lessons (346 tests) on that main; the lesson import (6 of 6) and the demo school (21 of 21) on the emulators. Browser: both lessons' own drivers, `afterLastMiss`, `feedbackTeaches`, `divisionReplay`, dividing polynomials on a phone, and all 65 questions in `everyQuestionRenders`. All pass.
+
+**Full platform suite on `c09c24314c96`:** the first two of four parts pass, 11,393 tests, 0 fail. The rest is still running; the result will be added here.
+
+**Not run:** the other five journeys the lane names on the teacher and student harness, and `everyQuestionRenders` over every lesson. That the writer had not seen the old lessons is the lane's word; I can't check it.
+
 ## The #972 join: PLATFORM-WORDS with main `df50a21a8`
 
 **JOIN-972-df50a21a8 `d5c74b91ef9c`: TAKE, nothing owed.** The three steps on `3ac9caa73252` give tree `0d0a29d39be9`, as the lane says. Full platform suite on it: 22,898 tests, 22,896 pass, 2 skipped, 0 fail; tool tests 2,035, 0 fail.
