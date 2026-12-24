@@ -1,8 +1,32 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 23:54 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 43, 184 rows.** Groups 17 to 43 are new; 43 was added at 22:54, 42 at 21:53, 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Eleven rows were answered since by your numbered questions:** row 405, all of group 38 (Q327), the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+24 December 2026, 00:40 UTC. **Answered: groups 1 to 5 and 7 to 9** (45 rows, 23 December), **group 38** (Q327), and **on 24 December the 117 most noticeable changes** (Q347), by the [eight groups, A to H](owner-polish-eight-groups.md). None is merged yet. **Still to answer: 71 smaller rows,** listed just below. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
-**Short of time?** The 117 most noticeable changes are sorted into [eight groups, A to H](owner-polish-eight-groups.md).
+**Still to answer, by group.** Any other row in these groups is answered already.
+
+| Group | Rows still to answer |
+|---|---|
+| 11 | 86, 89 |
+| 13 | 203 |
+| 14 | 421, 443 |
+| 19 | 465, 466, 467, 471, 440 |
+| 21 | 287, 180, 82, 109, 210, 212, 266, 297, 215, 259 |
+| 22 | 432 |
+| 25 | 220, 179, 200, 92, 190, 96, 457, 429, N66, 434, 309, 310 |
+| 29 | 85, 88, 285, 295, 326, 356 |
+| 30 | 479, 487 |
+| 31 | 400, N67, 202, 249, 453, 431 |
+| 33 | 510 |
+| 34 | 244 |
+| 35 | 290 |
+| 36 | 252, 127, 390, 248, 511, 490 |
+| 37 | 538, 539, 540, 541, 542, 543 |
+| 39 | 170, 548 |
+| 40 | 197, 195 |
+| 42 | 492, 557, 558 |
+| 43 | 550, 553 |
+
+Every row in groups 6, 10 to 43 that is not in this table has its yes, or its own note below.
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.
 
@@ -554,13 +578,9 @@ The audits wrote "take" for all five, and the full test runs are clean. Rows 533
 | 550 | Home tells a teacher with no classes to "Choose a class above". | The sentence is left out for that teacher. | `42db73ba0675`, audit eight |
 | 553 | "...which one they belong to.Ask your administrator" has no space between its sentences. | A space. | `2bbef1563b2c`, audit eight |
 
-## Three questions about row 425: a page for the school
+## Row 425, a page for the school: answered (Q343)
 
-These are questions, not fixes, and are not in the count above. Nothing is built. The design is one read-only page at the front of Administration, "Your school": its name, today's bell schedule, the marking period, and counts of classes, teachers and students. The whole design is in `docs/plans/2026-12-23-school-page-design.md` on the branch `claude/lane-student-view-screens`.
-
-- **425 A.** May a school administrator open it for their own school? The lane advises yes, facts and counts only.
-- **425 B.** Should it show counts only, even to a district administrator? The lane advises yes.
-- **425 C.** Should a visiting coordinator only ever see the demo school? The lane advises yes.
+Yes to all three, as the lane advised: a school administrator may open it for their own school; it shows counts only, even to a district administrator; a visiting coordinator only ever sees the demo school. The first slice is built behind a switch that is off.
 
 ## Left out
 

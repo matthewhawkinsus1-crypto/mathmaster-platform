@@ -1,10 +1,10 @@
 # Eight yeses: the embarrassing fixes that wait for you
 
-24 December 2026. These are the 117 changes a visitor would notice most. Each one is built and waits for your yes.
+**Answered on 24 December 2026, 00:37 UTC: yes to all eight groups (Q347), and row 476 as option A.** Nothing is merged or released yet. Each fix merges once its checks are clean.
 
-**To answer:** "Yes to A", or "Yes to A to H", or "Yes to F, but not row 48".
+**Five rows are held:** 49, 323, 384, 391 and 460. Each waits for a clean full test run and a finished audit.
 
-A yes lets the integrator merge a fix once its checks are clean. It releases nothing to your classes.
+The page below is as you read it when you answered.
 
 | Group | What it is | Changes | Changes a grade or points? | Changes what students see? |
 |---|---|---|---|---|
