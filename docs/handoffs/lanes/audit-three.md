@@ -2,6 +2,98 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 17:39 UTC: the late answers list keeps the teacher's place, on the firm base: TAKE WITH CHANGES, once the owner says yes
+
+**Covers:** `LATE-ANSWERS-KEEP-PLACE`, `claude/lane-review-accessibility`, sha256 `7db8990c877d`, on `0ebb7031917e`, tree `62ee00308b54`. My tree is the lane's, `412c27d13786`. The lane's tree on main `d459c897bad7` I did not rebuild. Ledger 0; order test and own test 17 of 17.
+
+**What it does holds.** Driven in the new teacher view at 1366 by 768 and 390 by 844, a made-up class with 24 students waiting: the page does not move after a decision, focus is on what happened, the next Tab is the next student's "Count them", and that button is read with the student and the lesson. A refused save says so in place, with focus on it, and the student's row stays.
+
+**What is wrong: the next student's "Count them" comes to rest under the mouse.** What happened to the last student is taken away when the next decision is made, and everything below moves up by one line. I worked down the list and, after each decision was saved, clicked once more without moving the mouse: **5 of 6 times that click counted another student's answer**, at both sizes. The guard against a double click does not catch a slower second click, and the panel has no undo.
+
+**Main's panel, as it is on the firm base, does the same** at 1366 by 768 when the page is at its top: 5 of 6. On a long list main's jump to the top hides it; there my one try came to rest on "Do not count", which only asks. This patch takes the jump away, so it has to deal with this.
+
+**The change, in `src/components/teacher/LateAnswersPanel.jsx`: each line stays where its row was, so no row moves.** Tried on the patch:
+
+```diff
+@@ -29,7 +29,7 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+   const [state, setState] = useState({ status: 'loading', answers: [], truncated: false });
+   const [busy, setBusy] = useState('');
+   const [asking, setAsking] = useState('');
+-  const [notice, setNotice] = useState(null); // { text, at }: what happened, and the place of its row in the list
++  const [notices, setNotices] = useState([]); // { key, text, at }: what happened to each row, at the place its row had, in that order
+   const latest = useRef(0);
+   const cancelButton = useRef(null);
+   const declineButtons = useRef(new Map());
+@@ -61,7 +61,7 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+   }, [asking]);
+   // What happened stands where its row was, and takes the focus the row's buttons lose: in sight, with the next student's
+   // buttons the next Tab. The page is not scrolled.
+-  useEffect(() => { if (notice) said.current?.focus({ preventScroll: true }); }, [notice]);
++  useEffect(() => { if (notices.length) said.current?.focus({ preventScroll: true }); }, [notices]);
+   const cancel = (row) => { cancelled.current = row.key; setAsking(''); };
+ 
+   const nameOf = (studentId) => {
+@@ -71,11 +71,19 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+   const titleOf = (row) => assignments.find((assignment) => assignment.id === row.assignmentId)?.title || row.assignmentTitle || 'An assignment';
+   const rows = useMemo(() => groupLateAnswers(state.answers), [state.answers]);
+ 
++  // Every line stays where its row was, so no other row moves under the mouse.
++  const withNotices = (list) => {
++    const drawn = [...list];
++    [...notices].sort((one, other) => one.at - other.at).forEach(({ key, text, at }) => drawn.splice(at, 0,
++      <li key={`said-${key}`} className="tn-needs__row"><p ref={key === notices.at(-1).key ? said : null} tabIndex={-1} role="status" className="tw-small">{text}</p></li>));
++    return drawn;
++  };
++
+   const decide = async (row, count) => {
+     if (busy) return;
+-    const say = (text) => setNotice({ text: `${nameOf(row.studentId)}: ${text}`, at: rows.indexOf(row) });
++    const others = notices.filter(({ key }) => key !== row.key);
++    const say = (text) => setNotices([...others, { key: row.key, text: `${nameOf(row.studentId)}: ${text}`, at: withNotices(rows).findIndex((item) => item === row) }]);
+     setBusy(row.key);
+-    setNotice(null);
+     try {
+       const results = [];
+       for (let at = 0; at < row.receiptIds.length; at += LATE_ANSWERS_PER_REQUEST) {
+@@ -92,13 +100,7 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+     await load();
+   };
+ 
+-  const withNotice = (list) => (notice ? [
+-    ...list.slice(0, notice.at),
+-    <li key="said" className="tn-needs__row"><p ref={said} tabIndex={-1} role="status" className="tw-small">{notice.text}</p></li>,
+-    ...list.slice(notice.at),
+-  ] : list);
+-
+-  if (quiet && !notice && rows.length === 0 && state.status !== 'failed') return null;
++  if (quiet && !notices.length && rows.length === 0 && state.status !== 'failed') return null;
+   return (
+     <section aria-labelledby="late-answers-title" className="tn-needs">
+       <h3 id="late-answers-title" className="tn-needs__title">
+@@ -116,7 +118,7 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+       {state.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={load}>Try again</button></p>}
+       {state.status === 'ready' && rows.length === 0 && <p className="tn-empty">No answer is waiting.</p>}
+       <ul className="tn-needs__list" onKeyDown={ignoreHeldEnter}>
+-        {withNotice(rows.map((row, at) => (
++        {withNotices(rows.map((row, at) => (
+           <li key={row.key} className="tn-needs__row">
+             <span className="tn-needs__what">
+               <strong id={`late-answers-who-${at}`}>{nameOf(row.studentId)}</strong>
+```
+
+With it: **0 of 6 at both sizes**, focus and the page's place as before, a refused save still said in place, and the journeys `late`, `lateAdmin` and `lateHome` pass at both sizes with no accessibility finding (6 of 6, light).
+
+**The new cut also needs:**
+1. The lines cleared when the list is for another class, or a line stands among rows it has nothing to do with. I did not write or try this.
+2. `lateAnswersKeepPlace.test.mjs` re-written for the list of lines (its first two cases read the old code and are red with my change), and a step in the `late` journey: decide two students working down, click once more at the same spot, and nobody else is decided.
+3. The note and the ledger records.
+
+**The lane's three questions.** (1) A description is the right choice while the journey asks for the names exactly; a list of buttons in a screen reader still shows two names, as the lane says. (2) Focus moves to the line, which is what gets it read; no screen reader was run, by the lane or by me. (3) With each line kept, its place is right when the list changes only by these decisions; if other rows come or go it can stand beside another student, but it carries the student's name.
+
+**For the owner:** in the list of late answers, may the page stay where it is after each decision, with one line left in place of each student decided ("Name: 1 answer counted.") until the teacher leaves the page?
+
+**Not run:** the classic view, dark, first load, CI's job, Safari and Firefox, a screen reader. The lane ran the first four on this cut; the new cut needs them again.
+
 ## 24 December 2026, 17:30 UTC: the graphing calculator's two patches, cut again on the firm base: the crash fix TAKE; the line in sight TAKE WITH CHANGES, once the owner says yes
 
 **Covers:** `claude/lane-review-accessibility` at `58b57a97bd`, on `0ebb7031917e`, tree `62ee00308b54` (not main). My trees are the lane's.
