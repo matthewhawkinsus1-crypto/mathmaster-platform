@@ -1834,6 +1834,26 @@ Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 
 **Browser jobs on `5083a3cd6aac`, tree `b0312991a5e5`: the list is finished. 36 of 40 passed, 4 red for one known reason.** The four are the `forced-colours` jobs. Each exits 1 on one case, `math-fixed-colour` in `forcedColorsSelfTest.mjs`, the row already in the rig's `KNOWN-LOCAL-RESULTS.md`, and the real check in each, `forcedColorsCertification.mjs`, passes. They were not run here on this main alone; CI's own browser decides that case.
 
+# Part 38: one tree and one pull request for rows 469, N78, 377 and 521 (24 December, 02:24 UTC)
+
+The lanes lead's ruling, 02:23 UTC: one tree with all four, one run of the full suites, one pull request. All four are in the owner's yes (Q347, Q356).
+
+**Main `498674247c56`. Tree with all five files: `9fa8830cb6f4`, ledger against main exit 0. Server functions touched: none.** In landing order:
+
+| # | File in `slice-patches/` | Row | sha256 | Was | Tree after it |
+|---|---|---|---|---|---|
+| 1 | `ATTENDANCE-FIRST-MARK-WORDS.patch` | 469 | `fae199d92c6a` | `22f7be631cf3` | `cebca9f65f2f` |
+| 2 | `ADD-A-REWARD-NOT-IN-ERROR.patch` | N78 | `2aa3e0ded34d` | the same | `b6c2bed93755` |
+| 3 | `TEKS-PATHWAY-WORDS.patch` | 377 | `cb6d758ed898` | `895788c09796` | `b85f1b309458` |
+| 4 | `ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK.patch` | 521 | `e7651b238a60` | `a6896fb24a24` | `fda76566f4ca` |
+| 5 | `records-joins/FIRST-MARK+ONE-MESSAGE.patch` | the records of 1 and 4 together | `629657519a40` | `dac01e5fb5c1` | `9fa8830cb6f4` |
+
+**Why three hashes changed:** their notes and ledger records said "waits for the owner's yes". They now name the yes. No line of code or of a test changed. It was done before the suites, so that what is tested is what lands. Audit three is asked to confirm it.
+
+**One risk, for the owner:** row 521 does one thing the owner has not read. If the keyboard is on a message, the last mark's message stays and the next is added. If the answer to that is no, the other three need a run of their own.
+
+**The run, on this exact tree, one thing at a time:** both teacher views; the platform suite alone; tools and plain checks; first-load bytes; the 16 browser jobs that open attendance, rewards, or the teacher screens; the 38 emulator suites. Results go here as they come. **Not ready until they are in.** The other browser jobs are left to CI on the pull request.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

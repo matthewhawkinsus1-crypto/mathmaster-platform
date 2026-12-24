@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/teks-pathway-words.md b/docs/plans/switch-ledger/notes/teks-pathway-words.md
 new file mode 100644
-index 0000000000..1afc1511ae
+index 0000000000..09fac4d78c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teks-pathway-words.md
 @@ -0,0 +1,28 @@
 +# TEKS Pathway speaks a teacher's words (lane: accessibility review, P53)
 +
-+Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++Box **a**, a visible change of words with no switch. **The owner's yes: Q356, row 377** (24 December 2026).
 +
 +**Where:** TEKS & Mastery, TEKS Pathway. The rest of the screen's words are in `teks-words.md` and the STAAR wording lane's patch.
 +
@@ -33,25 +33,25 @@ index 0000000000..1afc1511ae
 +
 +Nothing but the words changes. Held by `tests/platform/teksPathwayWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index e1112025b7..de8bc3d1a3 100644
+index e1112025b7..593c36dc16 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,5 +1,17 @@
  [
-+{"key":"0a42929ffa5671e9","at":"+561,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"12f706c10842e5d1","at":"+116","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"1d5dd0e312a79ed1","at":"+595,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"1f948fad40490798","at":"+603","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"3c85ed8fe6d450e1","at":"+573,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"46d784b59d6fa360","at":"+621","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"4732640bb2f15967","at":"+550","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
++{"key":"0a42929ffa5671e9","at":"+561,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"12f706c10842e5d1","at":"+116","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"1d5dd0e312a79ed1","at":"+595,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"1f948fad40490798","at":"+603","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"3c85ed8fe6d450e1","at":"+573,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"46d784b59d6fa360","at":"+621","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"4732640bb2f15967","at":"+550","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
-+{"key":"5efc8dff39074377","at":"+635","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
++{"key":"5efc8dff39074377","at":"+635","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
-+{"key":"ae84465dc6ddcbef","at":"+614","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"b7a7fb3c7bb1ad7e","at":"+598","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"c264bf76906d6c15","at":"+612","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
-+{"key":"ee5e8570cccd3def","at":"+588","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). Waits for the owner's yes; notes/teks-pathway-words.md"},
++{"key":"ae84465dc6ddcbef","at":"+614","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"b7a7fb3c7bb1ad7e","at":"+598","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"c264bf76906d6c15","at":"+612","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"ee5e8570cccd3def","at":"+588","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
  {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
  ]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx

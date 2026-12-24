@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/attendance-first-mark-words.md b/docs/plans/switch-ledger/notes/attendance-first-mark-words.md
 new file mode 100644
-index 000000000..2e90e8bc9
+index 0000000000..d371996e77
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/attendance-first-mark-words.md
 @@ -0,0 +1,19 @@
 +# The first attendance mark of a day is not called a correction (lane: accessibility review, P58)
 +
-+Box **a (waits for the owner's yes)**: words a teacher reads. Nothing recorded changes.
++Box **a**: words a teacher reads. **The owner's yes: Q347, row 469** (24 December 2026). Nothing recorded changes.
 +
 +**What was wrong:** a student's first mark of the day was answered with "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark.
 +
@@ -24,19 +24,19 @@ index 000000000..2e90e8bc9
 +
 +Held by `tests/platform/attendanceFirstMarkWords.test.mjs` (red without the change).
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
-index 69b3fad8e..8709a8230 100644
+index 69b3fad8ee..326ae2ce6f 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 @@ -1,4 +1,6 @@
  [
-+{"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"},
++{"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"},
  {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 -{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
 +{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"}
++{"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"}
  ]
 diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
-index 9e681530f..1634ba004 100644
+index a966b58642..2929b3c012 100644
 --- a/src/app/teacher/controls/attendanceExtensionControls.js
 +++ b/src/app/teacher/controls/attendanceExtensionControls.js
 @@ -250,10 +250,13 @@ export function createAttendanceExtensionControls(
@@ -57,7 +57,7 @@ index 9e681530f..1634ba004 100644
          return record;
 diff --git a/tests/platform/attendanceFirstMarkWords.test.mjs b/tests/platform/attendanceFirstMarkWords.test.mjs
 new file mode 100644
-index 000000000..7d67dc5dc
+index 0000000000..7d67dc5dc4
 --- /dev/null
 +++ b/tests/platform/attendanceFirstMarkWords.test.mjs
 @@ -0,0 +1,54 @@

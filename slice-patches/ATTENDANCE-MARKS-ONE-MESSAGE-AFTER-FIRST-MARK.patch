@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/attendance-marks-one-message.md b/docs/plans/switch-ledger/notes/attendance-marks-one-message.md
 new file mode 100644
-index 0000000000..7c47dde28e
+index 0000000000..f10e71f4c1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/attendance-marks-one-message.md
 @@ -0,0 +1,15 @@
 +# Saved attendance marks show one message at a time (lane: accessibility review, F63)
 +
-+Box **a**: what a teacher sees changes. The owner asked for this cut (Q356, item 12): apart from the "are you sure?" patches, no button behaves differently on any other screen, and nothing is added to the first load. **It still waits for the audit and its runs.**
++Box **a**: what a teacher sees changes. The owner asked for this cut (Q356, item 12): apart from the "are you sure?" patches, no button behaves differently on any other screen, and nothing is added to the first load. Audit three wrote "take" on 24 December 2026.
 +
 +**What was wrong:** each mark put up a message for five seconds. Four marks in three seconds stacked four messages over the buttons of the students still to mark.
 +
@@ -20,17 +20,17 @@ index 0000000000..7c47dde28e
 +
 +Held by `tests/platform/attendanceMarksOneMessage.test.mjs` and journey P9 of `tests/browser/teacherWorkflow/privateControlsJourneys.mjs`, which CI runs.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
-index 8709a8230f..226fe06eb3 100644
+index 326ae2ce6f..f83029dba7 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 @@ -1,5 +1,7 @@
  [
 +{"key":"032c7cf14dc3b661","at":"+260,2","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
- {"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"},
+ {"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"},
 +{"key":"2d91322f9979678f","at":"+251,7","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
  {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"}
+ {"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
 index 5d27ff803a..7a2caa8bd6 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
