@@ -1026,6 +1026,10 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
 
+## DOL-QUIZ (`8ac3edcfc719…`) on main `60a4f37aa`
+
+It is #945, line for line outside docs. It applies. 319 of 319 Pre-Flight and repair tests; build 0. Two built files differ, both the teacher's review of an assignment, by about 0.2 KB each, gzip. No file only a student loads changes. The title of #945 says the quiz takes its marks from the server only. The patch does not do that: it stops a teacher from publishing a question the server cannot mark.
+
 ## DOL-QUIZ third cut with AUDIT: the full run
 
 Both patches together, tree `c2d7f0e20949`: 22,109 tests, 22,107 pass, 0 fail, 2 skipped, exit 0. Both are final.
@@ -1492,6 +1496,7 @@ For both rows I did not build the join, run the ledger there or run the full sui
 - `{(x,2)|x>1}` keeps its rule's bar. All eight of my faults are red, the two guards I asked about among them.
 - 944 of 944 nearby tests; the browser check passes; ledger 0 for the pair, lint 0. I did not build the joined tree. The lane's full run there is going.
 - I accept what the lane lists as lost: an absolute value the student never closes.
+- **Typed again on main `60a4f37aa`, with real Shift presses:** 17 ways to type a set with an absolute value in it, `{1, |x+1|}` among them. 7 are right on main, 1 with ROW-533-534 alone, and all 17 with the pair. So the case ROW-533-534 loses on its own is not lost when the two land together, and they must. Of 14 answers with bars outside a set, one goes from right to wrong with the pair: `|x + 2|y`, never closed, meant as |x| + 2|y|. The box now holds |x + 2|y. With its last bar typed it is right, before and after.
 
 ## ROW-549, second cut (`03e062de413d…`): TAKE
 
