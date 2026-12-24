@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Joining date step 2b, the screen leaves out lessons from before the student was in the class (teacher view lane, at `b0f1a7152`) | `0f5b79bf343be6d7936ecee2d9958218a8393b436f82ab6e4c6a763f2e516a8a` | main after #988 (`e27e20318380`), steps 1 and 2a, Home patches 1 to 8: tree `f3853d73bb58`, rebuilt here | `853861c9aa8b` (matches) | **TAKE when the lane's full suite on that tree is clean.** Eleven faults all red; 0 / 0 / 0 bytes. Only after the rules line is live. Three things for the owner to see (eighty-seventh round) |
 | Joining date steps 1 and 2a in one file, for a main with #988 (teacher view lane) | `after-988-steps-1-and-2a.patch` `9e8b34ec12fd19f688949665573ab71a9a2a1f154bd2e0c96037d352c38750c2` | main after #954 and #988's head `9e2fbd236634`, tree `e27e20318380` | `dfd38c80f9e3` (rebuilt here) | **TAKE**, on the lane's full suite there: 25,098 passed, 0 failed, 2 skipped; lint 0. Its run. Use this file or the two-file cut, never both |
 | My Math Path in a teacher's words (Q459), on Home patches 1 to 4 on today's main (teacher view lane) | `my-path-teacher-words-after-928-and-home-5.patch`, `e397e37edc44e545…` | Home patch 4 on main after #954, tree `b65b12182ff8` | `9c35b680a30c` (rebuilt here) | **TAKE**, on the lane's full run there: 25,077 passed, 0 failed, 2 skipped; lint and five journeys exit 0. Its run. The merge is the owner's question; a teacher no longer sees "Level 1", which is beyond the approved table |
 | Joining date steps 1 and 2a on today's main (teacher view lane) | `step-1.patch` `67594157fa9749d5…`, then `step-2a.patch` `c37f3d42e281743c…` | main `45f9341d7e24`, tree `91a552ff0ea1` | `c7e22a6e199e` then `a41c7066f9b5` | **TAKE.** The condition is met by the lane's full suite on `a41c7066f9b5`: 25,065 passed, 0 failed, 2 skipped; lint 0. Its run, not mine; CI is the second run. Both steps in one functions release; the rules line live before step 2b |
@@ -5640,6 +5641,77 @@ The teacher view lane reports its full run on `9c35b680a30c`: 25,077 passed, 0 f
 five browser journeys exit 0. I rebuilt that tree earlier today. **TAKE** there. With #988 underneath, the
 same file on Home patch 4 (`36797d3c2ce8`) gives `cb209f66fd18`, rebuilt here and as the lane says; no run
 there.
+
+## Eighty-seventh round, 24 December: joining date step 2b, the screen half
+
+Teacher view lane at `b0f1a7152`. Sha256 `0f5b79bf343be6d7936ecee2d9958218a8393b436f82ab6e4c6a763f2e516a8a`.
+I rebuilt the base from the files I hold: main after #988, the one-file joining cut, Home patches 1 to 8, tree
+`f3853d73bb58`, as stated. With 2b: `853861c9aa8b`, as stated. Ledger 0, lint 0. Three files: the rule
+(`unfinishedDueWork.js`), its test, its ledger record. The lane's full suite there is running.
+
+### Read
+
+A lesson already counted as due stays counted only when the student was there for it:
+
+- no joining date on the row: every lesson counts, as before;
+- due after the end of the joining day, at school: counts;
+- otherwise it counts only if a class the student has left was given it too, and the due time falls after the
+  end of the day they joined that class and on or before the end of the day they left it.
+
+The date compared is the student's own, the later of their due date and their extension. The day is the
+district's, America/Chicago. A past-class entry whose times cannot be read is dropped. The switch for a
+student whose sign-in is off is not in this patch.
+
+### Faults put back
+
+`tests/platform/unfinishedDueWork.test.mjs`, clean 37 of 37:
+
+| Fault | Tests red |
+| --- | --- |
+| The joining day counted | 4 |
+| The exact moment used, not the day | 4 |
+| UTC's day, not the school's | 3 |
+| A past class counts whatever it was given | 4 |
+| A past class counts from before the student was in it | 2 |
+| A past class counts after the student left | 3 |
+| An unreadable `from` read as "from the start" | 1 |
+| An unreadable `to` kept | 1 |
+| The extension left out of the date compared | 1 |
+| The joining date ignored | 10 |
+| Past classes ignored | 8 |
+
+### My own cases, on the rule itself
+
+- The joining time as a timestamp, as seconds and nanoseconds, as text and as a number: all read.
+- **The weekend the clocks change** (1 November 2026, a 25-hour day at school): joined late on 31 October,
+  a lesson due at noon on the 1st counts and one due at 23:59 on the 31st does not; joined just after
+  midnight on the 1st, a lesson due at 23:00 that day does not count and one a minute into the 2nd does.
+- The leaving day: a lesson of both classes due that evening counts.
+- A past-classes field that is not a list, or holds nothing readable: no error; the lesson is left out.
+
+### Other checks
+
+- 212 of 212 platform tests that name the rule, the list, the Home model or the two fields.
+- First load against the base, names normalised: **0 / 0 / 0** (as built 0 / +27 / +37, the hash names);
+  budget within baseline.
+- The teacher's rows come from the database listener, so the times arrive as timestamps.
+
+### For the owner to see, none a fault
+
+1. **A joining time that is there but cannot be read counts every lesson, as if there were no date.** The lane
+   chose this and tests it. The one shape I found that does it is the form a server function sends
+   (`_seconds`); the rows do not come that way today.
+2. **A lesson given to one student alone, due on or before the day they joined, is left out** when they have
+   no earlier class. A catch-up lesson set for a new student and due on their first day would not be named.
+3. A student moved before step 1 was released has no date, so nothing changes for them.
+
+### Verdict
+
+**TAKE when the lane's full suite on `853861c9aa8b` is clean.** It must not be on before the rules line is
+live, and it reads what steps 1 and 2a save.
+
+**Not checked:** the Home page or the To review list in a browser with a moved student; a real database;
+a district in another time zone; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
