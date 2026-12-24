@@ -8,6 +8,8 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **4B and 4C** wait for the shuffle lane's first patch to fit there: one ledger record of `MultiAnswerGrader.jsx`, no source line.
 - **20.R2.** The audit laid out a long made-up question with two graphs: a page named the wrong graph, or said nothing. Mended, with its question as a test. Ten ways of breaking it all go red. 21, 17, 13 and 4D are cut again above it, same code.
 - **The platform suite on the whole order after 4C,** `1a0b6e6661d2` on `60a4f37aa616`, with 20 as first cut: 22,690 tests, 0 fail, 2 skipped; `tests/tools` 2,031 pass; plain checks and ledger exit 0.
+- **Emulators on the same tree after 4C:** all 39 node-side commands exit 0.
+- **On `df50a21a8c9c`, each patch from 1 to 4D and each join:** ledger and `switchLedger.test.mjs` exit 0.
 - **Running:** the suite after 4D, with 20.R2, on `df50a21a8c9c`.
 
 ## 2026-12-24 (UTC): 1 to 3, what has run
