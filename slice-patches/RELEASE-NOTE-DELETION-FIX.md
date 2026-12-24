@@ -1,8 +1,6 @@
 # Release note, DRAFT: the corrected student deletion
 
-For the owner's terminal. The fix is merged (#966, in `main` since `53bbd182c`). This note is for a release of `main` at `df50a21a8`. Nothing else here has been done, and each is its own yes: the release, the rehearsal's result, the live purge.
-
-**OUT OF DATE since 24 December: do not release from this page.** `main` has moved on (#928, #954, #988, #990 to #993). #988 needs two database indexes in place first, and adds a function, so the counts and "no indexes change" below are no longer right. It is rewritten when the release's exact `main` is fixed.
+For the owner's terminal. This note is for a release of `main` at **`d459c897bad79cbf4fd926a61ad826a0be3c332e`** (tree `8b7d8fd1b8eb`), and no other commit. It holds the deletion fix (#966) and the faster deletion (#990). Nothing here has been done, and each is its own yes: the release, the rehearsal's result, the live purge.
 
 Words in `<...>` are to be filled in. `<live>` is the live project's id, `<scratch>` a scratch project that has **no functions of its own**. Keep every `--out` folder outside the repository and never copy one into it: they name students.
 
@@ -10,41 +8,67 @@ Work inside `tmux`, so a closed browser tab does not stop a run.
 
 ## 1. Release
 
-From a clean checkout of `main` at the merged commit:
+**a. The exact commit, in a clean checkout.** `git status --porcelain` must print nothing, and `git rev-parse HEAD` the commit above. Install its packages too: a checkout with older ones may not deploy.
 
 ```
-git fetch origin && git checkout <merged-commit> && git status --porcelain
+git fetch origin && git checkout d459c897bad79cbf4fd926a61ad826a0be3c332e
+npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
+git status --porcelain && git rev-parse HEAD
+```
+
+**b. The two database indexes, first and alone.** #988 needs them. The full release sends them too, but does not wait until they are built, and a function that asks for one before then fails.
+
+```
+node scripts/release-firebase.mjs --only indexes
+node scripts/release-firebase.mjs --only indexes --execute
+```
+
+The first only prints the plan. It must show one step, `firestore:indexes`. The second asks for the project id.
+
+**c. Wait until they are built.** Repeat this until it prints one line only, and that line says `READY`, with 51 or more. While an index is still being built there is a second line, `CREATING`. A few minutes is usual, more if the collections are large.
+
+```
+gcloud firestore indexes composite list --project <live> --format="value(state)" | sort | uniq -c
+```
+
+If a line says `NEEDS_REPAIR`, or the number is under 51, stop.
+
+**d. Everything else, in one command.**
+
+```
 node scripts/release-firebase.mjs
 node scripts/release-firebase.mjs --execute
 ```
 
-`git status --porcelain` must print nothing. The second command only prints the plan; the third deploys, and asks for the project id.
+Read the first command's plan before the second one.
 
-- **Functions and Hosting go out together in this one command**, Hosting last. How much goes out depends on which build is live now, and the plan (second command) says it. Read that before the third command:
-  - For `df50a21a8` it is **all 281 functions**, the path-admin group and Hosting, whichever recent build is live (measured from just before #951, just before #964, and from #966). 38 paced groups, **about 86 minutes** of planned time. Allow more, because Google can slow it.
-  - All 281, because the question bank's own files changed (#957) and the tool cannot tell which functions read them.
-- **Everything merged since the live build goes live with it.** People would notice these:
-  - #966, this fix.
-  - #964: what a teacher sees in a student's My Math Path, in words for the teacher.
-  - #925: fourteen small fixes for a visitor's first hour.
-  - #926: the new teacher view's missing pieces. Today's view stays the one every teacher gets.
-  - #951: a correct step that gets no closer to the answer earns no credit.
-  - #901: a teacher sees only the classes they teach. **Before the release, look for a live class with no teacher of record**: #901 asks for that.
-  - #958: an answer that arrives after the student opened the solutions is not counted.
-  - #945: a DOL or Quiz cannot be published with a question MathMaster cannot check.
-  - #957: Secure Test questions stay out of practice.
-  - #956, #967, #968, #959, #965, #969: Live Challenge's Pace Race banner and clock, the Solver Race's pay, how a chosen option is coloured, question repairs, and Escape in the calculators.
-- **The browser extension is not part of this release.** Its files changed too, and this command deploys none of them.
-- One function changes how it is set up: the administrator's "delete a student" may now take 9 minutes and use 1 GiB of memory (before: 1 minute and the usual memory), because it now goes through every old game.
-- No database rules and no indexes change (measured from #949 on; the plan names any older one).
+- **282 functions, the path-admin group and Hosting**, in 38 paced groups: **about 86 minutes** of planned time, more if Google slows it. Worked out from a live build at `53bbd182c` or `60a4f37aa`; the plan names the build that is really live, and says 282 again. All of them, because the question bank's own files changed and the tool cannot tell which functions read them.
+- The indexes are in this plan again. They are already there, so that step changes nothing.
+- One function is new: `finishAccessMoves`, on a timer. It finishes moving a student's records to their new teacher.
+- **`loadMyReviewWork` and the site belong together (#994).** Never send only one of them, so never use `--functions` or `--only hosting` for this release. Functions go first and the site last. In between, a student whose late answer waits for the teacher, and who opens the solutions on the old page, is told to reload; that helps only once the site is out. Nobody else sees a difference. If the release stops part-way, finish it with the command it prints, so that the two do not stay apart.
+- "Delete a student" may now take 9 minutes and use 1 GiB of memory, because it goes through every old game.
+- No database rules change (compared from #949 on; the plan names any older change).
+- The browser extension is not part of this release, though its files changed.
+
+**Everything merged since the live build goes live with it.** People would notice these:
+
+- #966 and #990, the corrected deletion, and faster.
+- #988: a teacher a student has left no longer keeps access to that student's records made from now on, and a change of teacher moves the records. Records already stored are **not** put right by this release: that is a separate tool, with its own dry run and its own yes.
+- #991 and #994: an answer that reaches the server after the close waits for the teacher. The teacher's Home and the student's results page say so.
+- #901: a teacher sees only the classes they teach. **Before the release, look for a live class with no teacher of record**: #901 asks for that.
+- #964, #925, #926: what a teacher sees in a student's My Math Path; fourteen small fixes; the new teacher view's missing pieces (today's view stays the one every teacher gets).
+- #951, #954, #958, #968: marking and colouring. A correct step that gets no closer earns no credit; typed answers and tools are marked more carefully; an answer sent after the solutions were opened is not counted; only the chosen option is coloured.
+- #945, #957: a DOL or Quiz cannot be published with a question MathMaster cannot check; secure Test questions stay out of practice.
+- #928: teachers' screens and sign-in with a keyboard or a screen reader.
+- #956, #959, #965, #967, #969: Live Challenge's banner, clock and Solver Race pay, question repairs, and Escape in the calculators.
 
 **Checks after:**
 
 1. The command ends without a failed step. If one failed, it prints the command that finishes the release.
-2. `node scripts/release-firebase.mjs --whats-live` shows the merged commit for Hosting and for the functions.
+2. `node scripts/release-firebase.mjs --whats-live` shows `d459c897bad7` for Hosting and for the functions.
 3. Open the app as administrator: the student list opens as before.
 
-**New words on screen.** Only the administrator can see them, after deleting a student, and only when needed: *"One entry in the administrators' log is about something else and still has "..." in it. It was left alone, because it may be an ordinary word there."* (With more than one: *"3 entries in the administrators' log are about something else and still have ... They were left alone, ..."*)
+**New words on screen after a deletion.** Only the administrator can see them, and only when needed: *"One entry in the administrators' log is about something else and still has "..." in it. It was left alone, because it may be an ordinary word there."* (With more than one: *"3 entries in the administrators' log are about something else and still have ... They were left alone, ..."*)
 
 **Do not release anything else until the purge is done.** The purge runs only from the exact commit the live functions report. After another release, check out that commit; if it changed the deletion or the purge, rehearse again.
 
@@ -118,4 +142,4 @@ The full runbook, with every case, is `docs/plans/2026-12-12-fresh-start-runbook
 | The run | 22 h 31, measured on the scratch copy | 64 minutes, an estimate on the same set |
 | The check | 7 to 14 hours, an estimate | 16 minutes, an estimate with 269,408 records of students who stay |
 
-The right-hand column is from the emulator with 75 ms added to each call, not from the real database. The rehearsal on the fresh scratch copy is the real measurement. The speed patch is merged (#990) and not released. It cannot be used from a checkout on its own: the run needs the commit that is live, so it must be **released** before the rehearsal's run.
+The right-hand column is from the emulator with 75 ms added to each call, not from the real database. The rehearsal on the fresh scratch copy is the real measurement. The speed patch is merged (#990) and not released. It cannot be used from a checkout on its own: the run needs the commit that is live, so it must be **released** before the rehearsal's run. This release is that one.
