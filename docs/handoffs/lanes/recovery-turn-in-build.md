@@ -2,6 +2,31 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 12:49 UTC: yes, a student can read "submit" with only "Save answer" in sight; cut 10 passes its 12 browser jobs
+
+**The lanes lead asked:** in a Recovery with #954 in, is there a place where a student reads "Submit" and the only button in sight says "Save answer"? **Yes, one: a laptop, after an answer is saved, at the top of the page.**
+
+| Width | When | Words in sight | Buttons in sight |
+|---|---|---|---|
+| 1366 x 768 | question open, nothing saved, not scrolled | "Save each answer, then submit when you are done." and the closing sentence | "Save answer" and "Submit Exit ticket Recovery (0/3 saved)" |
+| **1366 x 768** | **an answer saved, not scrolled** | **the same, and "Answer saved to your MathMaster account — you can change it until you submit."** | **"Save answer" only** |
+| 1366 x 768 | the same, scrolled 96 px to the end | the closing sentence and "…until you submit." | both |
+| 390 x 844 | any time, not scrolled | the same sentences | neither |
+| 390 x 844 | an answer saved, scrolled 506 px | none that says submit | "Save answer" only |
+| 390 x 844 | scrolled to the end (588 to 611 px) | none that says submit | both |
+
+- **Whose words.** "Then submit when you are done" and "until you submit" are main's, and are there with or without cut 1. Cut 1's "Submit before then. Saved answers are not turned in for you." is there only for a Recovery started before cut 1 is released, and meets the same gap. A Recovery started later says "When time ends, your saved answers are turned in.", so there the gap costs the student nothing.
+- **Why it opens.** The line "Answer saved…" pushes the page's last button below the edge. Cut 1's closing box takes room above it too; whether main alone has the gap was not measured.
+- **What a student who presses Submit early sees:** "Submit Exit ticket Recovery? 3 questions have no saved answer and will count as incorrect." with "Keep working" and "Submit anyway".
+- **How it was measured.** Demo-school test page, stand-in database, landing stack `48ac7418e649` on `45f9341d7e24`, rig `ea9fbd901`, alarm and rig proved first; Chromium, CI's fonts, no page errors. Nothing focused; the script scrolled to the top, then down 60% of the window at a time, and at each stop listed the text and buttons not covered or outside the window. In this container's own fonts the older kind just fits at 1366, so it is a matter of a few pixels. Not measured: 200% text, other browsers, Work View, a second question.
+- **No patch.** The words, or a Submit that stays in sight, are the owner's to choose. Pictures: `recovery-turn-in-build/pictures/submit-or-save/`; script: `recovery-turn-in-build/submit-or-save-check.mjs`.
+
+**Cut 10, new form, on `96734c77e0d3`, tree `4146a2898726`, rig `ea9fbd901`: 12 of 12 browser jobs pass,** no alarm. Its 69 commands on `45f9341d7e24` are still to run.
+
+**Audit one on `45f9341d7e24`:** cut 6 (`a0b08da703c6`) and both joined forms of cut 1 (`0ef3899af7b6`, `d60b9be7723c`) CONFIRMED. It saw cut 1's new sentence with "Save answer" at 1366 and 390 and found they agree. Cut 3 (`f73cef5feeb6`) stays on hold: `newTeacherView.test.mjs` is red with it, as known.
+
+**Runs.** The two-hour limit stopped the last one; nothing was lost. Now, on `45f9341d7e24`: the five gradebook browser jobs for cuts 2, 4 and 5, cut 10's 69 commands, then the landing stack's.
+
 ## 2026-12-24, 11:26 UTC: main is now `45f9341d7e24`: cuts 6, 1 and 3 needed a new cut, for the ledger only
 
 `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (#954). **It is green:** CI run 51573339698, first attempt, 102 passed, 0 failed, 3 skipped, read by the lanes lead at 11:56 UTC. None of my patches is on it.
