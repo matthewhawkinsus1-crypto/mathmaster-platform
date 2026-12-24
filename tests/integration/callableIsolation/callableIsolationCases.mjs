@@ -371,7 +371,7 @@ export const CALLABLES = Object.freeze({
   submitModelingLab: { module: 'mathPathFunctions.js', ...drive({
     takes: ['assignmentId', 'labId'],
     data: (A) => ({
-      assignmentId: A.assignment, labId: A.lab, submissionId: 'iso-lab-0001',
+      assignmentId: A.labLesson, labId: A.lab, submissionId: 'iso-lab-0001',
       submission: { studentHypothesis: 'm is 2', trialHistory: [{ parameters: { m: 2 } }], finalParameterValues: { m: 2 }, studentJustification: 'The line rises 2 for each 1.' },
     }),
   }) },

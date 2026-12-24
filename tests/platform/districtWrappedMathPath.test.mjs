@@ -188,10 +188,11 @@ test('mathPathFunctions: every writer, driven to a write, wrapped, behaves exact
   const sessions = ['A.2A', 'A.2B', 'A.2C', 'A.3A'].map((teksCode) => ({ teksCode, purpose: 'practice' }));
   await prove('resolveWeeklyPathGoalSnapshot', ADA, { goal: { weekKey: WEEK, dueAt: Date.parse('2026-12-05T05:59:00.000Z'), courseId: 'algebra1', sessions } }, BASE);
   await prove('setMyCcmrPlan', ADA, { goals: ['tsia2'] }, BASE);
-  // A modeling lab attached to an open assignment of the class, three distinct trials.
+  // A modeling lab attached to an open assignment of the class, three distinct trials. The lesson's lab
+  // question names the lab, as a publish stores it: the callable grades no lab a lesson does not name.
   const withLab = {
     ...BASE,
-    'assignments/a1': { schemaVersion: 5, title: 'Lab', assignedClassIds: ['c1'], revision: 1, dueAt: new Date(NOW + 86_400_000).toISOString(), sections: [] },
+    'assignments/a1': { schemaVersion: 5, title: 'Lab', assignedClassIds: ['c1'], revision: 1, dueAt: new Date(NOW + 86_400_000).toISOString(), sections: [{ id: 'classwork', role: 'classwork', questions: [{ questionId: 'lab-q1', type: 'modelingLab', labDefinition: { labId: 'lab-1' } }] }] },
     'modelingLabDefinitions/lab-1': { ...normalizeLabDefinition(LAB, { includeEvaluation: true }), assignmentId: 'a1' },
   };
   await prove('submitModelingLab', ADA, {

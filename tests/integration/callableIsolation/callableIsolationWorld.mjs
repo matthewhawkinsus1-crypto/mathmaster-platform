@@ -58,6 +58,8 @@ export const A = Object.freeze({
   // A's student's finished Math Path session, and a modeling lab of A's assignment.
   pathSession: 'iso-a-path-session',
   lab: 'iso-a-lab',
+  // The lesson the lab belongs to: its lab question names the lab, as a publish stores the two.
+  labLesson: 'iso-a-lab-lesson',
   // A's second teacher (never signed in: no uid), a student to be deleted, a duplicate of A's student, and a join code.
   secondTeacherEmail: 'teacher.beta@district-a.test',
   doomedStudent: 'iso-a-doomed',
@@ -239,8 +241,18 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
     studentId: A.student, sessionId: A.pathSession, status: 'completed', target: { alignmentKey: 'texas:A.2A' },
     summary: { completedQuestions: 2, correctQuestions: 1, independentSuccesses: 1 }, startedAt: at(nowMs - 7200000), completedAt: at(nowMs - 3600000),
   })],
+  // A lab no question of its lesson names is graded for nobody (submitModelingLab), so the lab has a lesson
+  // of its own that names it. A's main lesson is left as it was: the content upgrade is driven on it.
+  [`assignments/${A.labLesson}`, stampA({
+    schemaVersion: 5, title: 'District A Fractions lab', assignment: { title: 'District A Fractions lab', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [A.class], status: 'published', activityRole: 'lesson',
+    sections: [{ id: 'practice', role: 'practice', title: 'Practice', questions: [
+      { questionId: 'lab1', type: 'modelingLab', prompt: 'Find the slope the line needs.', labDefinition: { labId: A.lab, title: 'District A Fractions lab' } },
+    ] }],
+    createdAt: at(nowMs - 86400000), publishedAt: at(nowMs - 86400000),
+  })],
   [`modelingLabDefinitions/${A.lab}`, stampA({
-    assignmentId: A.assignment, title: 'District A Fractions lab', parameters: [{ id: 'm', label: 'm', min: 0, max: 10, step: 1 }],
+    assignmentId: A.labLesson, title: 'District A Fractions lab', parameters: [{ id: 'm', label: 'm', min: 0, max: 10, step: 1 }],
     evaluation: { targetParameters: { m: 2 } }, teksAlignments: ['A.2A'], rubric: {},
   })],
   [`weeklyPathClassroomConfig/${A.class}`, stampA({ classId: A.class, enabled: true, maxPoints: 50 })],

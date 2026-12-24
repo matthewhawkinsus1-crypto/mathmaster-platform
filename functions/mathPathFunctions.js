@@ -3550,6 +3550,7 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
     .doc(mathPath.opaqueId("labsub", studentId, assignmentId, labId, attemptSubmissionId));
   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
+  const { lessonNamesLab } = await import("./shared/lessonNamesLab.mjs");
   const stamp = await districtStampFor(request.auth);
 
   const result = await db.runTransaction(async (transaction) => {
@@ -3576,6 +3577,10 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
     if (!studentMatchesAssignmentAudience({ assignment, classId: authoritativeStudentClassId(studentData), gradeData: studentData, assignmentId })) {
       throw new HttpsError("permission-denied", "This modeling lab is not assigned to your MathMaster class.");
     }
+    // The criteria name the lesson; the lesson must name the criteria too. Criteria no question of the
+    // lesson carries were not published with it, and grade nothing. Asked after the audience, so a
+    // student the lesson is not assigned to is told what they were always told.
+    if (!lessonNamesLab(assignment, labId)) throw new HttpsError("failed-precondition", "The modeling lab is not attached to this assignment.");
     const now = Date.now();
     const finalCloseAtMs = assignmentFinalCloseAt(assignment, null, studentId, studentData.profile || null, { privateOverride: privateOverrideFrom(overrideSnapshot) });
     if (finalCloseAtMs !== null && now > Number(finalCloseAtMs)) {

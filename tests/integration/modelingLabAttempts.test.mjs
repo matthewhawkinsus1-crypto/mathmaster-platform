@@ -16,6 +16,9 @@
 //     the one ingestion reads for the submissionId the callable returned;
 //   * a closed assignment, and one not assigned to the student's class, are
 //     refused before anything is written;
+//   * criteria that name a lesson none of whose questions names them are
+//     refused, and nothing is written (the lesson and the criteria must name
+//     each other, as one publish writes them);
 //   * the model-accuracy rubric line is returned only on the final attempt or
 //     a mastered one, while the marker always keeps the whole evaluation.
 //
@@ -49,7 +52,15 @@ const labDefinition = (assignmentId) => ({
   teksAlignments: [],
 });
 
-async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 * DAY) } = {}) {
+// The lesson as a publish stores it: its lab question, in a section, carries the id the private criteria
+// are stored under. `questions` builds the lesson's questions from that id, for the cases that store it
+// another way.
+const inASection = (labId) => ({ schemaVersion: 5, sections: [
+  { id: 'warmup', role: 'warmup', questions: [{ questionId: 'w1', type: 'literal' }] },
+  { id: 'classwork', role: 'classwork', questions: [{ questionId: 'c1', type: 'modelingLab', labDefinition: { labId, title: 'Spring constant' } }] },
+] });
+
+async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 * DAY), questions = inASection } = {}) {
   const assignmentId = `${P}${name}`;
   const studentId = `${P}${name}-student`;
   const labId = `${LAB_ID}-${name}`;
@@ -58,6 +69,7 @@ async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 * 
     assignedClassIds: classIds,
     releaseAt: iso(Date.now() - DAY),
     dueAt,
+    ...questions(labId),
   });
   await db.collection('modelingLabDefinitions').doc(labId).set({ ...labDefinition(assignmentId), labId });
   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: 'Lab Period' });
@@ -156,4 +168,67 @@ test('an assignment not assigned to the student\'s class is refused', async () =
   const ids = await seed('other-class', { classIds: [OTHER_CLASS_ID] });
   const outcome = await refusal(submit(ids, 'other-1'));
   assert.equal(outcome?.code, 'permission-denied');
+});
+
+const NOT_ATTACHED = /The modeling lab is not attached to this assignment\./;
+const nothingWrittenFor = async ({ studentId }) => {
+  const markers = await db.collection('modelingLabSubmissions').where('studentId', '==', studentId).get();
+  const events = await db.collection('grades').doc(studentId).collection('evidenceEvents').get();
+  assert.equal(markers.size, 0, 'no marker and no attempt ledger');
+  assert.equal(events.size, 0, 'no evidence');
+};
+
+test('criteria no question of the lesson names are refused, and nothing is written', async () => {
+  // The lesson's own lab grades; then criteria are stored beside it, naming the same lesson, under an
+  // id the lesson does not carry.
+  const ids = await seed('unnamed');
+  const unnamedLabId = `${LAB_ID}-not-in-the-lesson`;
+  await db.collection('modelingLabDefinitions').doc(unnamedLabId).set({ ...labDefinition(ids.assignmentId), labId: unnamedLabId, evaluation: { targetParameters: { k: 0 } } });
+  const outcome = await refusal(submit({ ...ids, labId: unnamedLabId }, 'unnamed-1', 0));
+  assert.equal(outcome?.code, 'failed-precondition');
+  assert.match(outcome.message, NOT_ATTACHED);
+  await nothingWrittenFor(ids);
+  // The lesson's own lab is untouched by the other.
+  assert.equal((await submit(ids, 'own-1', 5)).evaluation.isMastered, true);
+});
+
+for (const [what, questions] of [
+  ['no questions at all', () => ({})],
+  ['a lab question that carries another lab\'s id', (labId) => inASection(`${labId}-other`)],
+  ['a lab question with no id', () => ({ schemaVersion: 5, sections: [{ id: 'classwork', questions: [{ questionId: 'c1', type: 'modelingLab', labDefinition: { title: 'Spring constant' } }] }] })],
+  ['the id only in the lesson\'s title', (labId) => ({ description: labId, sections: [{ id: 'classwork', title: labId, questions: [{ questionId: labId, type: 'literal', prompt: labId }] }] })],
+  ['sections that are not a list', (labId) => ({ sections: { classwork: { questions: [{ labDefinition: { labId } }] } } })],
+]) {
+  test(`a lesson with ${what} does not grade the lab`, async () => {
+    const ids = await seed(`unnamed-${what.replace(/[^a-z]+/g, '-')}`, { questions });
+    const outcome = await refusal(submit(ids, 'unnamed-1', 5));
+    assert.equal(outcome?.code, 'failed-precondition');
+    assert.match(outcome.message, NOT_ATTACHED);
+    await nothingWrittenFor(ids);
+  });
+}
+
+for (const [what, questions] of [
+  ['in the older flat list', (labId) => ({ questions: [{ questionId: 'q1', type: 'literal' }, { questionId: 'q2', type: 'modelingLab', labDefinition: { labId } }] })],
+  ['by a bare labId on the question', (labId) => ({ schemaVersion: 5, sections: [{ id: 'practice', role: 'practice', questions: [{ questionId: 'p1', type: 'modelingLab', labId }] }] })],
+  ['in a later section, among other labs', (labId) => ({ schemaVersion: 5, sections: [
+    { id: 'classwork', questions: [{ questionId: 'c1', type: 'modelingLab', labDefinition: { labId: `${labId}-first` } }] },
+    { id: 'practice', questions: [{ questionId: 'p1', type: 'literal' }, { questionId: 'p2', type: 'modelingLab', labDefinition: { labId } }] },
+  ] })],
+]) {
+  test(`a lesson that names the lab ${what} grades it`, async () => {
+    const ids = await seed(`named-${what.replace(/[^a-z]+/g, '-')}`, { questions });
+    const result = await submit(ids, 'named-1', 5);
+    assert.equal(result.attemptNumber, 1);
+    assert.equal(result.evaluation.isMastered, true);
+  });
+}
+
+test('a student outside the lesson\'s classes is refused as before, whether or not the lesson names the lab', async () => {
+  for (const [name, questions] of [['outside-named', inASection], ['outside-unnamed', () => ({})]]) {
+    const ids = await seed(name, { classIds: [OTHER_CLASS_ID], questions });
+    const outcome = await refusal(submit(ids, 'outside-1'));
+    assert.equal(outcome?.code, 'permission-denied', name);
+    await nothingWrittenFor(ids);
+  }
 });
