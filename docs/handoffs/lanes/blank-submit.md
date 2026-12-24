@@ -390,10 +390,14 @@ classic Home already shows them.
   top, so it can say 2 and open a page that lists none. The cost: the press clears the class chosen at the top, so a
   teacher who goes on to the Gradebook chooses it again.
 
-It goes on after #901, the wording, #925, #926 and #958 (tree `ac983cf65b58`) and gives tree `8e0d266900a4`; on main
-`716113f5d045` with the same five (tree `19ab1854d9b6`) it gives `b05291caa8fa`. Patch
-sha256 `7451f549ce1f`: the third cut. Audit nine: TAKE. The owner's yes: Q329.
-On main after #925, #926 and #958 (tree `272a602a8726`) it applies unchanged and gives `16c54f44f0c5`. Its browser journeys pass (100 runs,
-laptop and phone, light and dark), and so does the full suite: 22,550 tests, 22,548 pass, 2 skipped, 0 fail. The first load of sign-in, the student's Home and the teacher's Home does not grow (133.8,
-690.4 and 802.4 KB before and after); the new Home's own file, fetched only in the new view, grows by 0.4 KB before
-compression.
+**Fourth cut, 24 December 2026, on LATE-ANSWER-MOVES.** An answer now follows its student, so Home asks as To review
+asks: this teacher's classes, the students in them now, and for the administrator the students in no class. Without
+this the count would leave out an answer that came from another class. The words and the look are the same.
+
+- Base tree `3ba4f7794bd6` (main with #988, #954, #990 and LATE-ANSWER-MOVES), tree after `262bcd486071`, sha256
+  `d118f3e26f2a`. It lands after LATE-ANSWER-MOVES and not before.
+- The owner's yes to the row: Q329. Audit nine's TAKE was on the third cut; this cut goes to audit seven.
+- Run on this cut: the three platform files about it, 40 of 40; the four late-answer journeys on a laptop and a phone,
+  light and dark, 16 of 16; lint and the switch ledger clean. The full suite has not been run on this cut.
+- First load, downloaded: teacher Home 1 byte more, student Home 7 more, sign in 3 more. The program is fetched only in
+  the new view, so this is only how the files compress.
