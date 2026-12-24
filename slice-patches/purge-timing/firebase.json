@@ -1,0 +1,1 @@
+{"emulators": {"firestore": {"port": 8302}, "auth": {"port": 9302}, "ui": {"enabled": false}, "singleProjectMode": true, "hub": {"port": 4460}, "logging": {"port": 4560}}}
