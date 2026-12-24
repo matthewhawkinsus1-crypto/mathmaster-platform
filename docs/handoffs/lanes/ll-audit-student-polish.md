@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### What the owner's yes now covers, 2026-12-24, 01:30 UTC
+
+Read on the decisions page (Q347, Q356), `claude/district-platform-phase2` at `3ae908d2b`. A yes lets a patch merge once its checks are clean and its TAKE stands. It is not a release.
+
+- **Covered:** the assignment sheet on a small phone (rows 411, 495, 496); ROW-23, ROW-24 and ROW-235's sentences; the verdict kept in sight on a phone, in narrow windows too (row 476).
+- **Not covered, so still "once the owner says yes":** ASSIGNMENT-SHEET-FORMULAS-FIT; the strip; row 408, older Safari, and its notice; the bar patch; 167 L and C.
+- **The one that matters:** my verdict is that the three sheet patches land only together with FORMULAS-FIT. Without it a student with large text on a phone sees formulas cut at the side. So the approved three wait for a yes to that one. Its question is with the lanes lead.
+
 ### Second forms on main `498674247c56`, 2026-12-24, 01:25 UTC
 
 **Row 408, older Safari,** at `bd9423b3e` on `claude/lane-safari-firefox-walk`:
