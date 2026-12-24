@@ -2,6 +2,17 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 03:52 UTC: cut 10 is NOT ready: it overlaps the new-teacher lane's `assignment-panel-presence`
+
+The lead asks both lanes for one agreed answer. Compared: `27b5f382d742…` on `claude/lane-review-teacher-first-hour`, and my cut 10, `53a4ef52828f…`.
+
+- **Both cannot land.** Both create `src/platform/teacher/useClassPresence.js`, with different inputs and outputs, and change the same line and ledger record of `AssignmentHub.jsx`.
+- **Only in mine:** an answer from the browser's own saved copy is not counted; a student who cannot be read is left out, not called "not signed in"; the two sentences that wait for the owner.
+- **The first of these matters in theirs.** On `60a4f37aa616`, with their own test's stand-in and three students: hour-old saved copies give 0 working and 3 not signed in, and so does being offline. A throwaway test, not kept.
+- **Proposed to that lane, not agreed yet:** theirs lands as audited; cut 10 is withdrawn in its present form; I cut 10A on top of theirs (the first two points, no new words) and 10B (the two sentences, for the owner).
+
+**Cut 6 alone, `498674247c56`, tree `71e24956ef3e`: 32 commands so far, all exit 0,** the whole platform suite, the tools tests, the plain checks, the builds, the budget and the first-load comparison among them. The emulator commands are running.
+
 ## 2026-12-24, 02:55 UTC: cut 6 alone: its five browser jobs pass; the ledger-order test is green after every patch
 
 - **Cut 6 alone, `498674247c56`, tree `71e24956ef3e`, in CI's fonts: 5 of 5 pass,** `ci.mjs` exit 0: `teacher`, `teacher-case-review`, `app-urls`, `pass3-student-journeys`, `teacher-new-view`. Its platform, build and emulator commands are running.
