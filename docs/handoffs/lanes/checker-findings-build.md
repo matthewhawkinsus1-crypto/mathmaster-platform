@@ -145,7 +145,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
-### 24 December, 06:56 UTC: the near tests, the answer sweep and the first load are green on `df50a21a8c9c`
+### 24 December, 06:54 UTC: the near tests, the answer sweep, the first load and three browser jobs are green on `df50a21a8c9c`
 
 | Check, all ten patches | Result |
 | --- | --- |
@@ -153,7 +153,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 | Answer sweep, 214,670 answers, main against the ten | no key refused; the screen and the server never differ; the same kinds of change as on `c31cb695c453`, no new kind |
 | Answers that stop being right | 481 rows, 432 different (483 and 436 before). 20 left and 16 joined, all by B2's one rule, an inequality left unsolved: four Path questions have new numbers or new spacing on this main. `group-b-right-to-wrong.txt` is brought up to date |
 | First load by content | sign-in 0; student home and teacher home 109 bytes fewer each; only the same four files change; budget exit 0 |
-| Browser jobs | `response-formats` and `radical-server-grading` pass; `student` is running |
+| Browser jobs on the exact cut | `response-formats`, `radical-server-grading` and `student`: 3 of 3 exit 0 (the last at 06:54) |
 
 The sweep and the first load ran on the old A2, whose product lines are the same.
 
