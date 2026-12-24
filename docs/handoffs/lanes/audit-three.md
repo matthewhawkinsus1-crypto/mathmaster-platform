@@ -2,6 +2,43 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 13:39 UTC: the late answers list keeps the keyboard and names the student (P62, P63): TAKE WITH CHANGES
+
+**Covers:** `claude/lane-review-accessibility` at `189d9c332e`, `LATE-ANSWERS-KEYBOARD-AND-NAMES-AFTER-DOUBLE-PRESS.patch`, sha256 `633e6ffa8271`, on `LATE-ANSWERS-DOUBLE-PRESS` `6677932225af` (`6805ea1b1cf9`) on main `8397800f19fe`. My tree is the lane's, `d4f798d59989`.
+
+**It does what it says.** The lane's own check with real keys: 72 of 72; the double-press check: 288 of 288. After a decision the keyboard is on the next row, or on the title when none is left or the new list cannot be read. A teacher who has moved on by Tab is left where they are. Each button is named. With the mouse no ring is drawn.
+
+**Two faults it brings,** seen in the browser at 1366 by 768 (teacher harness), and not there with the double-press fix alone:
+
+1. **It pulls the page back.** Press "Count them" with the mouse, scroll on while it saves: when the new list is in, the page jumps to the list. In the classic view from 3,000 to 639. A mouse press puts the keyboard on the button too, so this meets every teacher.
+2. **One more Enter hides what was done.** The keyboard is still on "Count them" while the new list is being read. Enter there sends the same decision again, and "1 answer counted." is replaced by "1 answer changed nothing: already decided, or the student has a newer answer." Nothing wrong is counted, but the teacher is told that nothing happened.
+
+**The changes,** in `LateAnswersPanel.jsx`; tried in both views, both faults gone, the lane's 72 checks and nine platform tests still pass:
+
+- In `decide`: `if (busy || decided.current?.saved === row.key) return;` and `let saved = null;`. After the notice of a decision that was saved: `saved = row.key;`. Then `decided.current = { key: row.key, at, saved };`.
+- In the effect, for its last line:
+
+```js
+const place = lines.find((line) => line.dataset.lateRow === last.key) || lines[Math.min(last.at, lines.length - 1)] || title.current;
+// The page is not brought back to a list the teacher has scrolled away from.
+const box = title.current?.parentElement?.getBoundingClientRect?.();
+if (box && (box.bottom < 0 || box.top > window.innerHeight)) place?.focus({ preventScroll: true });
+else takeKeyboard(place);
+```
+
+- A test for each.
+- **3. One test says more than it holds.** "hears no second press": with both `if (busy) return` taken out it stays green, because a second decision for the same row leaves the same rows. Count the decisions sent.
+
+**The effect with no dependency list:** I read it as right. It acts only after a decision, waits for the new list, and is used once. Taking away the wait turns a test red.
+
+**The two files of the double-press fix it edits** are as strict: a stand-in for `document`, and buttons found by the start of their names.
+
+**Tests:** ledger 0 on the double-press fix; from main with both as one it is 1, as the lane says, so that fix lands first. Six breaks of mine: five red, the sixth is 3 above. First load, both patches: 0, 0, 0.
+
+**For the owner,** the lane's question: by keyboard there is now a ring round the next row after a decision.
+
+**Not run:** the full suite, CI's browser jobs, a screen reader.
+
 ## 24 December 2026, 13:29 UTC: screens that say when a late answer waits, second versions (P82, P81): both TAKE once the owner says yes
 
 **Covers:** `claude/lane-review-teacher-first-hour` at `ea5546ec2`, on main `8397800f19fe`. They replace `b0b2fc9a865e` and `2d3ede31c492`. Trees alone are the lane's.
