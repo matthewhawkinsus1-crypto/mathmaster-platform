@@ -4,7 +4,7 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`df50a21a8c9c` (the base now, 24 December): green.** CI run `51521541943`, first attempt, finished 08:10 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped. The seven mains between it and `d8eef90ed5ac` had their runs cancelled: cite none of them.
+**`df50a21a8c9c` (the base now, 24 December): green.** CI run `51521541943`, first attempt, finished 08:10 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped. The seven mains between it and `d8eef90ed5ac` had their runs cancelled: cite none of them. Run here on it alone, rig `ea9fbd901`, the four jobs that hold CI's new and grown drivers: `teacher-new-view`, `teacher-case-review`, `app-urls`, `pass3-student-journeys`, 27 commands: all pass, no alarm.
 
 **`d8eef90ed5ac` (24 December): green.** CI run `51520892854`, finished 06:54 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped. Nothing was run on it here but the two older-iPad patches' own tests.
 
