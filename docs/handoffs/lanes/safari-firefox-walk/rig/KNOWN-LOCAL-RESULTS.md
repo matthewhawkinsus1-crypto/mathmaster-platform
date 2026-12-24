@@ -4,7 +4,9 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`498674247c56` (the base now, 24 December, 00:53 UTC): no result yet.** CI's run is `51477178190`. Do not cite it until this line says it finished. CI has new browser jobs here (`student-teacher-journeys.yml`, 70 lines more), so a list made on an older `main` does not cover them.
+**`60a4f37aa616` (the base now, 24 December, 02:33 UTC): no result yet.** CI's run is `51492563184`. Do not cite it until this line says it finished. The same browser jobs as `498674247c56`. (`53bbd182c092`, on the way there, has none: cancelled.)
+
+**`498674247c56` (24 December, 00:53 UTC): green.** CI run `51477178190`, first attempt, finished 02:35 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped. CI has new browser jobs here (`student-teacher-journeys.yml`, 70 lines more), so a list made on an older `main` does not cover them.
 
 **`bf7f15a47688` and `0a3b8d6fd52d`, on the way there:** `main` passed over both within minutes. The first one's CI run was cancelled; do not cite either.
 

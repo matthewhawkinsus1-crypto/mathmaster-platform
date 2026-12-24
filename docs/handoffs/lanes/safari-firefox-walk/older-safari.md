@@ -9,6 +9,7 @@
 
 - **The cure:** the app's files are as the audit read them. One line more in its test: the "sticky" setting, which no pattern in the source uses today.
 - **The notice: a fault the audit found, cured with its three lines.** An iPad the cure can serve was told "too old" when only the stand-in's file failed to arrive, on weak Wi-Fi. Now it goes on, and the app's own Reload may bring the file. A device before 15.4 is still told. One new test case.
+- **On `main` `60a4f37aa616` as well:** both apply as they are, trees `e63151d82af4` and `dd63498d839d`, ledger clean, own tests 16 of 16. The long checks run on `498674247c56`.
 - **Ran on this cut:** both tests, 16 of 16; lint; the ledger. Broken on purpose, each red: sticky ignored, the three lines gone, a device before 15.4 excused, the wrong file name.
 - **Owed on it:** the full platform suite, the emulator suites, CI's plain checks, the first load again, CI's browser jobs. The audit has read this cut and confirmed it.
 - **The audit went further than Chromium pretending:** the real JavaScriptCore, the engine inside Safari, from before it knew look-behind, run on Linux. It refused 25 of 693 built files; with the cure, none; and on this `main`, 697 of 697 read. 5.07 million calls through the stand-in and the browser's own: no difference. It is not Safari and not an iPad. Page: `ll-audit-student-polish.md`.
