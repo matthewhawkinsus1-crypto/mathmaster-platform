@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROWS-663-664-STANDARDS-PAGE, the standards page shows the chosen class, whole (screens lane, at `ce31a1804`) | `5acf177c9f122f4a88d938e67050af0d1dbb8bef7c719cf71ce38afb36413458` | row 480, tree `475cbe368ab9` | `fb8c09d04dfe` (matches) | **TAKE WITH TWO CHANGES**: (1) decide "one class" from the class the teacher chose, not from the students' class ids: where no student has a class id, every unanswered lesson is dropped with every class chosen; (2) a test for the Full JSON export, which nothing holds. Then TAKE when the lane's full suite is clean, with the owner's yes. The edited test is a fair change, not a loosened one. 0 bytes. Six of seven faults red (eighty-first round) |
 | LC-LANDING-3-TABLE-UPKEEP on main `df50a21a8c9c`, the lane's full suite | `aeb9eb9de170…` | the clocks file | `632704307531` | **TAKE, with the owner's yes (Q452).** The lane's run: 22,980 tests, 22,978 pass, 0 fail, 2 skipped (sixty-eighth round) |
 | TEST-IN-CLASS-TILES, second cut (screens lane, at `79096d568`; Q456) | `4b5fb5fcc90c7056c8d073fc3a7551af9642a9011b24a6b1d48b5458c8bc31fd` | row 459 second cut, tree `74b56d01578f` | `34149c90d915` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes for +313 bytes on teacher Home** (0 / 0 elsewhere). Both my changes are made and their faults are red. Replaces `50aad9c336c8` (eightieth round) |
 | My Math Path in a teacher's words, recut (teacher view lane, at `a3bb4e3bc`; Q459): for main, and for main after #928 and Home 1 to 5 | `552e5a8cbea84c52114653389f3fefcfa57ea5aa750244a8abca6b9ead435225` and `e397e37edc44e545040ff45f2a0a0458a278da85fe38b7219fc7552f38521bf6` | main `df50a21a8c9c`; tree `2c278f91975a` | `1e9b9ba8ed44` and `04e26cbe067a` (both match) | **TAKE when the lane's full suite is clean.** The four older tests pass unchanged; a student's screens identical on 28 drawings; eight faults red; 0 / 0 / -1 bytes. The merge is the owner's own question. Replaces `11ef951d5f5e` and `d4c843074249` (eightieth round) |
@@ -5278,6 +5279,82 @@ The Live Challenge lane reports its full suite on tree `632704307531` (LC-LANDIN
 `aeb9eb9de170`), the tree I confirmed: 22,980 tests, 22,978 pass, 0 fail, 2 skipped. The lane's run, not mine.
 **TAKE, with the owner's yes (Q452).** This is for main `df50a21a8c9c`; on main after #928, #954 and #988
 the file applies unchanged (tree `dca1466e82c9`), and no full suite has run there.
+
+## Eighty-first round, 24 December: rows 663 and 664, the standards page
+
+Screens lane at `ce31a1804`. Sha256 `5acf177c9f122f4a88d938e67050af0d1dbb8bef7c719cf71ce38afb36413458`, one
+commit, on row 480's tree `475cbe368ab9`. No switch: every teacher who opens TEKS & Mastery, both views. The
+merge needs the owner's yes. The lane's full suite has not run.
+
+| Check | Result |
+| --- | --- |
+| Tree | `fb8c09d04dfed78e54cf0e01f9122a759d0345db`, as stated |
+| Ledger, lint | 0, 0 |
+| Workflow | parses, 25 jobs, none lost, steps 171 to 172 |
+| New platform test with the edited one | pass |
+| New browser walk, CI fonts | 17 of 17, twice |
+| Platform tests that name the page | 159 of 159 |
+| First load against row 480, names normalised | **0 / 0 / 0** (as built +5 / +30 / +44, the lane's figures); budget within baseline |
+
+**Read.** Two program files. A new 14-line rule, `itemsForStudentsShown`, keeps a lesson in Item Analysis
+when it is given to the class shown or one of the students shown has answered it. On the page: the matrix's
+columns are narrower, the student's panel is 280 pixels where it was up to 370, and a line says the table
+slides when it is wider than its box. Nothing stored, scored or estimated changes.
+
+### The lane's three questions
+
+**1. A class or a student record the rule reads wrongly.** It decides "one class" by counting the different
+class ids among the students shown. My cases:
+
+| Students shown | Lessons kept |
+| --- | --- |
+| Class a, nothing answered | a's, and those given to both: right |
+| Class a, one student moved in having answered b's lesson | a's and that lesson: right |
+| Classes a and b | all, as before: right |
+| **Every class chosen, no student has a class id** | **only lessons someone answered**: every unanswered lesson is dropped |
+| Every class chosen, class ids a mix of empty and missing | all (the two count as different) |
+| Class a, one row's id with a space after it | all (counts as two classes) |
+| Every class chosen by a teacher with one class | that class's; lessons given to nobody are dropped |
+
+The page already holds the class the teacher chose. Asking that, in place of counting ids, makes every row
+right and reads no stored value differently. Also to know: a lesson given to one child is counted as given to
+everyone by the shared rule this calls, so it is listed under every class, answered or not.
+
+**2. The edited test: a fair change, not a loosened one.** `accessibilityNamedControls.test.mjs` guards that
+the matrix is never squeezed out of sight beside the student's panel. Its two guarding lines are untouched:
+the matrix takes what is left and wraps before it goes under 200 pixels, and the panel is never under 280.
+The one number changed is the panel's starting width, 370 to 280, which the patch changes on purpose and
+which gives the matrix more room, not less. It is held as exactly as before, and the walk now measures both
+at five widths. It is still an edited test, so it belongs in what the owner is told; the lane's page says it.
+
+**3. Many standards.** Not seen by me either; the made-up school has two. By the numbers a class of five
+needs 675 pixels and of eight 900, so on a laptop a larger class will slide and say so. The walk shows the
+line and the arrow keys working where it does slide.
+
+### Faults put back
+
+| Fault | Walk | Platform |
+| --- | --- | --- |
+| Every lesson listed for one class again | red, 2 | red |
+| Answered lessons dropped | green | red |
+| The panel 370 again | red, 3 | red |
+| The wide columns again | red, 1 | green |
+| The slide line never shown | red, 1 | green |
+| The slide line always shown | red, 1 | green |
+| **The Full JSON export keeping every lesson** | **green** | **green** |
+
+### Verdict
+
+**TAKE WITH TWO CHANGES**, then TAKE when the lane's full suite is clean, with the owner's yes.
+
+1. **Decide "one class" from the class chosen**, with tests for students without a class id and for a
+   teacher with one class.
+2. **A test that holds the Full JSON export** to the lessons on the screen; the page claims it and nothing
+   checks it.
+
+**Not checked:** the page driven by my own hand (I ran the lane's walk and broke it seven ways); a class with
+many standards; "Export Items"; a screen reader; dark colours; a full suite; this patch together with the two
+others from the same lane that change this file.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
