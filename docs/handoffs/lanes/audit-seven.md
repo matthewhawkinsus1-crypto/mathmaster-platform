@@ -400,7 +400,7 @@ Raised only; none of these holds a patch.
 | --- | --- | --- | --- |
 | TWO-GUARD-TESTS-BACK (#992) | `243a5f2aaab5` | `8014755c2368` on `8397800f1` | TAKE. Word for word the two tests #988 dropped; 17 of 17; two planted faults red. |
 | FT-11, tests only | `d1fb328b64ea` | `2fcb2aa4c0b1` on `970b418ca9c1` | TAKE. 15 of 15 on the emulator; with the check it guards turned off, only the new test fails. |
-| JOIN-974-after-961 | `fd638f8fd91a` | `eef02238b9be` on `5b6a1d800cb9` | TAKE once the lane's full run is clean. Changed lines outside the ledger are #974's own. Follow the lane's README: `tests/rules/securityRules.test.mjs` is joined by hand. |
+| JOIN-974-after-961 | `fd638f8fd91a` | `08de44113bd6` on the firm base `62ee00308b54`, after #961 | TAKE. Changed lines outside the ledger are #974's own. Rules 481 of 481 (before #993). The lane's full platform run on the earlier order (`21cb00fd8a00`): 23,258 pass, 0 fail, 2 skipped. Follow the lane's README: `tests/rules/securityRules.test.mjs` is joined by hand. |
 | LATE-ANSWERS-ON-RESULTS | `770f174d30e3` | `465e2491bbad` on `e4e4a26f5046` | TAKE. Replaces `11ef2f871f7b`, which owed a row in the district query inventory and two tests; no program line changed. Rules 481 of 481; both faults that got through before are red. On the first cut: callable emulator tests 152 of 152. Full platform suite not run by me; the lane's run on the new end tree is going. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
