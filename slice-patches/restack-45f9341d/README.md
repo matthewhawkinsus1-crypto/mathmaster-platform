@@ -1,6 +1,6 @@
 # The thirteen on main `45f9341d7e24` (#954; 24 December): THE CHAIN TO USE
 
-Main tree `91a552ff0ea1`. Its own CI (run 51573339698) was queued when last told.
+Main tree `91a552ff0ea1`. Green on its own CI (run 51573339698: 102 success, 0 failed, 3 skipped, as the lead read it at 12:00).
 
 **Two new files: 5C and 5D.** The other eleven and the alternative records are the same as in `../restack-96734c77/`. Of the letter pair, the first file is the same and **the words file is cut again** (`../letter-alone/`). Hashes and trees: `ROWS.txt`. Thirteen `fd582116cbdd`; with the alternative records `e77dabc30a7a`; letter pair on main `b6f50354927a`, `c91e8d8ea06b`, on the thirteen `18bb93b3faf9`, `6fd1187bf8a2`. Ledger exit 0 at every step, the alternative form against main too; `switchLedger.test.mjs` 14 of 14 on 5C, 5D, 5F, the alternative form, and the letter pair on main and on the thirteen.
 
