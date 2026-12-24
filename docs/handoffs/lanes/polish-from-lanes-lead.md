@@ -84,6 +84,26 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Forty-eighth gather, 11:57 UTC on 2026-12-24: 3 rows since the forty-seventh gather
+
+### lane-review-student-chromebook-day @ `f0864dcc9` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| ~~The same closed Warm-Up, any student~~ | **Changed on main `45f9341d7e24` (#954), read in its style sheet, not yet seen in a browser:** a closed section's answer box is now grey with a dashed edge. Before: it looked open, bright blue border, cursor-ready | no | student | `src/index.css` | demo school, first seen on main `32a5b9bb` |
+
+### lane-demo-evidence-screens @ `65f155800` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **Cured on `main` `45f9341d7e24` (954).** TEKS & Mastery (Grading → Mastery), Algebra II, against the Gradebook, one student | Uri Flores: "Meets", High confidence, 77% on A2.7D. The Gradebook has 26% on that lesson: 9 of 29 answered. The matrix never says that questions not answered are left out | yes | teacher, visitor | `src/masteryEngine.js`; the sentence would go in `src/TexasStandardsDashboard.jsx` | demo school's files on `main` `df50a21a8c9c` |
+
+### lane-safari-firefox-walk @ `daf9c5f4c` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Classic teacher view on a phone, 390x844: Library, Assign to class, Save Dates on a lesson the app cannot open | Two messages fill the top of the screen and lie over the menu, so no other screen can be opened until they go, about 10 seconds, or are closed one by one. Both have a close button. Chromium and Firefox 155, `96734c77e0d3`. Picture: `pictures/phone-messages-over-menu.png` | no | teacher | the message stack, `src/ui/Toast.jsx`; the same stack as the first note | main's made-up school, Quadratics — Lesson 1 |
+
 ## Forty-seventh gather, 11:03 UTC on 2026-12-24: 1 row since the forty-sixth gather
 
 ### lane-safari-firefox-walk @ `f81cdfbf6` (1 new)
