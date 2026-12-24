@@ -2,6 +2,33 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 06:01 UTC: `main` moved to `df50a21a8c9c`
+
+`main` is `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, nine merges on from `60a4f37aa616`. Its own CI is still running, so it is not known green.
+
+**All twelve apply with the same sha256.** For each: ledger exit 0, the ledger's own test 14 of 14 on the tree after it, and its own tests as below. No patch needs a new cut.
+
+| Patch | sha256 | Tree after, on `df50a21a8c9c` | Own tests |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | `1c89f2b4378e` | 1 of 1 |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `f8518cc597ae` | 1 of 1 |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `c2f284b8a126` | 3 of 3 |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `bbde378ca367` | 22 of 22 |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `4bc73aa51d3a` | 3 of 3 |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `1ac5410dfe24` | 3 of 3 |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `c2a9fb047aed` | 4 of 4 |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `04a732819a55` | `5ec6cef6b227` | 2 of 2 |
+| `QUESTION-BENCH-READS-SECTIONS` | `156fedfe668d` | `7511351a10c9` | 8 of 8 |
+| `QUESTION-BENCH-SUBMIT-COUNTS`, on the one above | `af92b432e522` | `ab5272e61bb5` | 10 of 10 |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `3f34c1818fbd` | 4 of 4 |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `dcacec749460` | 10 of 10 |
+
+Rows 37 and 53 together: `9bc780072de7`, ledger 0, 14 of 14.
+
+- **Merged changes in the same file:** none. The nine merges changed no file that a patch here changes.
+- **Merged changes beside them:** a list of answers that arrived after the close is now on the classic teacher Home and on Grading → To review. No patch here changes either. Row 53's both-views note names To review; the line it quotes was read before this change.
+- **One browser check that opens row 37's screen changed:** `newTeacherViewParityJourneys.mjs`. Its job, `teacher-new-view`, runs on row 37's new tree after the run below; so does first load by content.
+
 ## 24 December 2026, 05:04 UTC: row 37 by itself on `main` `60a4f37aa616`
 
 The lanes lead asked for this at 05:03 UTC: row 37 has the owner's yes and lands alone. Row 53 stays held.
@@ -15,7 +42,7 @@ The lanes lead asked for this at 05:03 UTC: row 37 has the owner's yes and lands
 | Server functions touched | None |
 | Ledger | Exit 0, every hunk has a box |
 
-**Runs on this exact tree started at 05:04 UTC and are not finished:** CI's plain checks, tool tests, the ledger's own test, its own tests, first load by content, the full platform suite, its screen in both teacher views, and the 9 browser jobs that open its screen.
+**Runs on this exact tree started at 05:04 UTC and are not finished:** CI's plain checks, tool tests, the ledger's own test, its own tests, first load by content, the full platform suite, its screen in both teacher views, and the browser jobs that open its screen. At 06:01 UTC all is done and clean but the browser jobs: 8, not 9, because CI does not pick `teacher-large-text` for this patch alone (it passed with 53). Of the 8, 2 pass, 6 to go.
 
 **Every earlier run in the section below (tree `744645f5a4cb`) was on row 37 WITH row 53,** on `498674247c56`, not on row 37 alone.
 
