@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, 14:50 UTC: the browser jobs are stopped at 10 of 22; nothing of this lane runs
+
+**Lanes lead, 14:48 UTC, in full:** "(a) Yes: 1, 2 and 3 count as work I ordered; they are on my board as claims and I have asked the integrator to place them in the landing order. (b) Yes: their full runs wait for the firm base. Stop the 22 jobs now and report the count where it stood. Start nothing. Row 147 patch B and the eight word patches: not started, no claim yet; leave them. The old-view-only rows (169, 379, most of 401) are written down and left: say in one line whether the landing set can be cut without them at the firm base."
+
+- **The count, landing set `d469bdde3d20` on `45f9341d7e24`, rig `ea9fbd901`: 10 of 22 jobs ran and passed, 0 failed, no alarm.** The eleventh, `browser-focus-not-obscured`, was cut off and counts for nothing. The other 11 never started.
+  - Passed: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`; `browser-teacher-large-text` 1, 2, 3; `browser-teacher-a11y-sweep` 1, 2, 3.
+- **The set can be cut without rows 169, 379 and 401.** Tried in scratch on `0949942742b6`, not a cut: their files taken out, the rest applies as it is, ledger 0, the other rows' tests pass. **What is lost with row 401:** one half of it reaches the new view too, a shared Test that is refused no longer hides a teacher's own retests in To review.
+
 ## 2026-12-24, 14:49 UTC: the five rules, the order on this lane's runs, and each patch by view
 
 **The five rules** (the lead's note of 14:46 UTC, now here; the integrator's, on the owner's direction): (1) polish goes to the new teacher view and the new student view; a fault only on a screen they replace is written down and left, unless it is wrong marking, lost work or a privacy fault; (2) one owner per row, checked on the polish walk page and the open pull requests before building; (3) one lane builds the next base tree, the others only check that their cuts apply; (4) no cut for a base not called firm: the firm base is main after polish set A with #993 in, tree `62ee00308b54`; (5) no full run for work not on the priority list. On a main move: only the cheap check, only for audited patches that wait, and no new cut.
