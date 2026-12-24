@@ -42,6 +42,27 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **The earlier cut** (`855e701f4c4a`) on main `60a4f37aa616`, without #958, gives `25922faa61f2`. TAKE, if the order changes.
 
+## Polish file 20, "Teacher review" clear of Submit: TAKE, with the owner's yes
+
+| File | sha256 | Base tree | Tree with it |
+| --- | --- | --- | --- |
+| `20-TEACHER-REVIEW-CLEARS-SUBMIT` | `737d3970b0e3` | `013d58ef38be` (after file 19, without 18) | `f0509149af1f`; with 18 in, `c425f8d51dc5` |
+
+**What changes,** only in a teacher's View as Student: the "Teacher review" button moves up where it would lie on Submit or the number keypad, and its panel fits the screen. No student file is touched, and first load stays within baseline.
+
+**It does not measure without end.** I counted at four screen sizes: three measurements while the page opened, then none in three seconds at rest, with the panel closed or open. Moving the button changes a style, which the observer does not watch.
+
+**The keypad:** the button covers no key at 390x844, or with the phone on its side (844x390 and 667x375), which the lane's check does not try. It returns to its corner when the keypad closes.
+
+**Ran:** ledger, lint, colour check and build exit 0; its unit tests pass; no workflow job lost; its browser check passes at all eight sizes, 56 checks. **Faults of mine:** the keypad left out and the observer removed both turn it red.
+
+**Raised, not owed:**
+- Removing the scroll listener turns nothing red.
+- If the text grows while the page is open and nothing else changes, the button lies on Submit until the next scroll or resize (390x844). I grew the text by script, not with the app's own control.
+- With the keypad open on a phone held sideways, the button lies partly on the control that opens Work View.
+
+**Not run by me:** the full platform suite on this tree. The lane's is to come, with files 16 to 20 all in.
+
 ## Polish fixes, files 18 and 19
 
 `claude/lane-polish-fixes`, `slice-patches/if-196-stays-out/`. Both start from file 17's tree, `1cd5b9dff69b`.
