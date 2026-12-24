@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Three question editor patches in one file: CONFIRMED (24 December 2026, 00:54 UTC)
+
+**Covers:** `EDITOR-THREE-TOGETHER`, `claude/lane-polish-fixes-assignments-library` at `bee39e7e5`, sha256 `c5e46b44e995`, on main `5083a3cd6aac`, the newest. Tree from scratch, by `git am`, `19e786584b84`: the lane's. Ledger 0.
+
+- It is `EDITOR-SHOWS-THE-QUESTION` `8a0f0d0d5e36`, `EDITOR-COUNTS-QUESTIONS` `68511efb5e64` and `EDITOR-NAMES-GRADE-EXPORT` `bdd4f1023a2b`, all taken before. I applied the three myself without the ledger record they share: every other file is the same, byte for byte.
+- **The joined record** holds all five rows, the three, one and one that the patches carry, with their keys and places unchanged.
+- **On these three alone:** CI's `question-editor` job on the runner, exit 0, both commands; first load by content 0 bytes, no file changed, on all three pages; 22 tests, theirs and the ledger's, pass, none skipped.
+
+**The owner's yes** is the lane's account (rows 547, 342 and 53); I have not seen it and do not vouch for it. **Still CI's:** the forced-colours case, for formulas on the cards. **Still the lane's:** its other browser jobs.
+
 ## The teacher's form after a failed sign-in, re-cut: CONFIRMED (23 December 2026, 21:45 UTC)
 
 **Covers:** `teacher-form-after-failed-sign-in` (P41), `claude/lane-review-teacher-first-hour` at `ee7f21d3e`, sha256 `314d15b9a377` (replaces `77177e681e0c`, which I took), alone on main `5083a3cd6aac`. Tree from scratch `bfc08bb9b77e`; the lane gave none for this main. Ledger 0.
