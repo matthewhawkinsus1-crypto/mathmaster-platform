@@ -857,6 +857,34 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## Three drafts from the coordinator's walk (its rows 20, 37 and 30)
+
+Written 24 December, 09:40 UTC. From `claude/lane-coordinator-first-hour-walk`, on the lead's word. HELD, none has the owner's yes. Each alone on main `df50a21a8c9c`; also together. All three rows were seen on main first, in both teacher views, in the repository's teacher test school (stand-in data), rig `ea9fbd901`.
+
+| | Row 20 (polish 653) | Row 37 (polish 667) | Row 30 (polish 661) |
+|---|---|---|---|
+| Patch | `student-record-opens-on-lessons` | `gradebook-with-no-lessons` | `case-skills-plain-words` |
+| sha256, tree alone | `09ddd931dc25`, `f8bd3da96198` | `c1507a4c643c`, `f067021a6ee6` | `ffa25832a15c`, `81292ea2d70a` |
+| App files | `StudentsRoster.jsx` (one import, one line); new `StudentLatestLessons.jsx` | `GradebookAssignmentBar.jsx` | `caseReview/CaseSkillsTab.jsx` |
+| Before | "Open full student record" shows four facts ("Establishing Baseline", "No evidence yet", …) and nothing more | "Choose an assignment…" opens to nothing; no sentence | The tab opens with the rules, below |
+| After | Under them, "Latest lessons": the five latest that have opened, with the same grades and buttons as the Assignments tab, and "Show all 40" (S84) | "No lessons to show for this class yet. Make or assign one in Assignments, and its grades appear here." The empty list no longer opens (S85) | The student's skills first; the rules under "How these are chosen", closed (S86) |
+| Does not change | Any grade; the Assignments tab | A class with lessons | Which skills are found, any number, the printed copy |
+| First load, by content | 0 bytes | 0 bytes | 0 bytes |
+| Own tests | 4; red for each of 5 parts broken | 3; red for each of 3 | 3; red for each of 3 |
+| Ledger, `switchLedger.test.mjs` | 0 (3 hunks, box a), 0 | 0 (2), 0 | 0 (3), 0 |
+| Seen after | Both views, 1366 and 390 | Both views, 1366 and 390 | Both views, 1366 and 390 |
+
+All three together: tree `77c4ad9a546a`, ledger 0. **"To show"** in row 37 is on purpose: the screen cannot tell a class with no lessons from lessons still loading, and the sentence is true of both.
+
+**Row 30, the words**
+
+- **Old:** "Fixed rules, grade-level work only, at least 3 scored questions per standard: strongest ≥ 80% final accuracy; needs additional instruction < 70%; persistent errors when ≥ 2 questions and ≥ 40% end not correct; improvement after retries when ≥ 2 and ≥ 30% are corrected later. Findings use grade-level (Standard) work only; Modified work is shown beside each standard and never blended in."
+- **New:** "Only standards with at least 3 answered questions are judged, and only grade-level work counts. Modified work is shown beside each standard and never mixed in. Comparatively strongest: 80% or higher after all tries. The top three are listed. Needs additional instruction: below 70% after all tries. Persistent errors: 2 or more questions still wrong after the last try, and at least 40% of the questions answered. Improvement after retries: 2 or more questions wrong at first and right later, and at least 30% of the questions answered."
+- **Old, prerequisites:** "From MathMaster's authored prerequisite map (teacher-reviewable; not a TEA claim) and prerequisite standards authored on the questions."
+- **New:** "What each standard builds on, from MathMaster's own list and from the questions. The list is not from the state (TEA)."
+
+**Under way on all three together:** the full suite, and six browser jobs on rig `ea9fbd901`.
+
 ## Two drafts: other screens say when a late answer waits (P82, P81)
 
 Written 24 December, 08:01 UTC. HELD, neither has the owner's yes. Cut on main `df50a21a8c9c`, each alone; they also apply together, in either order. Searched first: no branch has either. **P83 is not cut here: it exists,** `HOME-SAYS-LATE-ANSWERS-WAIT.patch` on `claude/lane-blank-submit`.

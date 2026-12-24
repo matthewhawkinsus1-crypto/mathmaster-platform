@@ -1,0 +1,136 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLatestLessons.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLatestLessons.jsx.json
+new file mode 100644
+index 000000000..59e8301e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLatestLessons.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a39b9e44b3db372e","at":"+1,32 (added)","box":"a","what":"The full student record opens with the student's latest five lessons and grades, from the list its Assignments tab uses. Needs the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 8fca64740..9c42d6af2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"161dece39323b8d7","at":"+21","box":"a","what":"The full student record opens with the student's latest five lessons and grades, from the list its Assignments tab uses. Needs the owner's yes"},
++{"key":"1de1d349aded0f46","at":"+315","box":"a","what":"The full student record opens with the student's latest five lessons and grades, from the list its Assignments tab uses. Needs the owner's yes"},
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+diff --git a/src/components/teacher/StudentLatestLessons.jsx b/src/components/teacher/StudentLatestLessons.jsx
+new file mode 100644
+index 000000000..114a67748
+--- /dev/null
++++ b/src/components/teacher/StudentLatestLessons.jsx
+@@ -0,0 +1,32 @@
++import StudentAssignmentsList from './StudentAssignmentsList.jsx';
++import { getAssignmentLifecycle } from '../../assignmentLifecycle.js';
++
++/*
++ * THE FULL STUDENT RECORD OPENS ON THE STUDENT'S LATEST LESSONS.
++ *
++ * Its first tab held four short facts and no grade, less than the small panel
++ * it is opened from. These are the same rows, grades and words as its
++ * Assignments tab (StudentAssignmentsList), the latest few only.
++ */
++export const LATEST_LESSONS = 5;
++
++const dueTime = (assignment) => new Date(assignment?.dueAt || assignment?.dueDate || 0).getTime() || 0;
++
++/** The lessons already open to the class, the latest due date first. */
++export const latestLessons = (assignments = [], nowValue = Date.now()) => assignments
++  .filter((assignment) => !getAssignmentLifecycle(assignment, nowValue).isScheduled)
++  .sort((left, right) => dueTime(right) - dueTime(left))
++  .slice(0, LATEST_LESSONS);
++
++export default function StudentLatestLessons({ assignments = [], onShowAll, ...list }) {
++  const latest = latestLessons(assignments);
++  return (
++    <section style={{ marginTop: 16, padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}>
++      <div className="tw-row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
++        <h3 style={{ margin: 0 }}>Latest lessons</h3>
++        {assignments.length > latest.length && <button type="button" className="tw-link" onClick={onShowAll}>Show all {assignments.length}</button>}
++      </div>
++      <StudentAssignmentsList {...list} assignments={latest} />
++    </section>
++  );
++}
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index 9f4acda10..9bed72b11 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -18,6 +18,7 @@ import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.
+ import { overridesForClassContext, storedPacingForClassContext } from '../../platform/path/pathStore.js';
+ import { assignmentIsForStudent } from '../../assignmentLifecycle.js';
+ import StudentAssignmentsList from './StudentAssignmentsList.jsx';
++import StudentLatestLessons from './StudentLatestLessons.jsx';
+ import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
+ import './teacherWorkspace.css';
+ 
+@@ -311,6 +312,7 @@ export default function StudentsRoster({
+ 
+         <div id={STUDENT_DETAIL_PANEL_ID} role="tabpanel" aria-labelledby={studentDetailTabId(detailTab)}>
+         {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div><StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
++        {detailTab === 'overview' && <StudentLatestLessons student={selected} assignments={selectedAssignments} gradingPeriodSettings={gradingPeriodSettings} onOpenAssignment={onOpenAssignment} onOpenStudentWork={onOpenStudentWork} onShowAll={() => setDetailTab('assignments')} />}
+ 
+         {detailTab === 'profile' && (
+           <StudentLearningProfileView
+diff --git a/tests/platform/studentRecordOpensOnLessons.test.mjs b/tests/platform/studentRecordOpensOnLessons.test.mjs
+new file mode 100644
+index 000000000..34255f069
+--- /dev/null
++++ b/tests/platform/studentRecordOpensOnLessons.test.mjs
+@@ -0,0 +1,52 @@
++// THE FULL STUDENT RECORD OPENS WITH THE STUDENT'S LATEST LESSONS AND GRADES.
++//
++// "Open full student record" opened on four short facts ("Establishing Baseline", "No evidence yet") and an empty page,
++// while the small panel it is opened from listed the student's lessons with grades.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++let vite; let kit;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  kit = await vite.ssrLoadModule('/src/components/teacher/StudentLatestLessons.jsx');
++});
++after(async () => { await vite?.close(); });
++
++const DAY = 86_400_000;
++const at = (days) => new Date(Date.now() + days * DAY).toISOString();
++const lesson = (id, due, extra = {}) => ({
++  id, title: `Lesson ${id}`, schemaVersion: 5, assignedClassIds: ['c1'], dueAt: at(due), lateDueAt: at(due + 1),
++  sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [{ id: `${id}q` }] }], ...extra,
++});
++const student = { id: 's1', classId: 'c1', gradesByAssignment: { a3: { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 } } } };
++const seven = [lesson('a1', -9), lesson('a2', -7), lesson('a3', -2), lesson('a4', 1), lesson('a5', -4), lesson('a6', -3), lesson('a7', -5)];
++const draw = (props) => renderToStaticMarkup(React.createElement(kit.default, { student, assignments: seven, ...props })).replace(/<!-- -->/g, '');
++
++test('the latest five, by due date, with their grades', () => {
++  assert.deepEqual(kit.latestLessons(seven).map((entry) => entry.id), ['a4', 'a3', 'a6', 'a5', 'a7']);
++  const html = draw();
++  assert.match(html, /<h3[^>]*>Latest lessons<\/h3>/);
++  assert.match(html, /Lesson a3[\s\S]*?Complete · 100%/);
++  assert.ok(!html.includes('Lesson a1'));
++  assert.ok(html.includes('Show all 7'));
++});
++
++test('a lesson not open yet is not among them, and nothing offers more when there is no more', () => {
++  const later = lesson('a8', 9, { releaseAt: at(5) });
++  assert.ok(!kit.latestLessons([later, seven[0]]).some((entry) => entry.id === 'a8'));
++  assert.doesNotMatch(draw({ assignments: seven.slice(0, 2) }), /Show all/);
++});
++
++test('a student with no lessons is told so', () => {
++  assert.match(draw({ assignments: [] }), /No assignments are assigned to this student’s class yet\./);
++});
++
++test('the record draws them on the tab it opens on, from the lessons its Assignments tab lists', () => {
++  const screen = executableSource(readFileSync(new URL('../../src/components/teacher/StudentsRoster.jsx', import.meta.url), 'utf8'));
++  assert.match(screen, /\{detailTab === 'overview' && <StudentLatestLessons student=\{selected\} assignments=\{selectedAssignments\}[^>]*onShowAll=\{\(\) => setDetailTab\('assignments'\)\} \/>\}/);
++});

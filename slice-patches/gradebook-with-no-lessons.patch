@@ -1,0 +1,76 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+new file mode 100644
+index 000000000..1df210534
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"57c31e1037ed545a","at":"+119,4","box":"a","what":"The Gradebook of a class with no lessons says so and where to make one. Needs the owner's yes"},
++{"key":"dec8cede9016795b","at":"+96","box":"a","what":"The Gradebook of a class with no lessons says so and where to make one. Needs the owner's yes"}
++]
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 161584596..10ac03f37 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -93,7 +93,7 @@ export default function GradebookAssignmentBar({
+             className="tw-select"
+             aria-label="Gradebook assignment"
+             value={selectedExists ? selectedAssignmentId : ''}
+-            disabled={disabled}
++            disabled={disabled || !assignments.length}
+             onChange={(event) => onSelectAssignment?.(event.target.value || null)}
+           >
+             <option value="">Choose an assignment…</option>
+@@ -116,6 +116,10 @@ export default function GradebookAssignmentBar({
+           </div>
+         )}
+       </div>
++      {/* "to show": the list is also empty for a moment while the lessons load. */}
++      {!disabled && !assignments.length && (
++        <p data-no-lessons style={{ margin: 0, color: 'var(--mm-text)' }}>No lessons to show for this class yet. Make or assign one in Assignments, and its grades appear here.</p>
++      )}
+       {selected && progress && (
+         <div className="tw-stack" style={{ gap: 6 }}>
+           <div className="tw-stats" role="group" aria-label="Filter students by progress">
+diff --git a/tests/platform/gradebookWithNoLessons.test.mjs b/tests/platform/gradebookWithNoLessons.test.mjs
+new file mode 100644
+index 000000000..5dafc8a68
+--- /dev/null
++++ b/tests/platform/gradebookWithNoLessons.test.mjs
+@@ -0,0 +1,36 @@
++// THE GRADEBOOK OF A CLASS WITH NO LESSONS SAYS SO, AND WHERE TO MAKE ONE.
++//
++// "Choose an assignment…" opened to nothing and no sentence said why: the gradebook every new teacher sees first.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++let vite; let Bar;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  Bar = (await vite.ssrLoadModule('/src/components/teacher/GradebookAssignmentBar.jsx')).default;
++});
++after(async () => { await vite?.close(); });
++
++const draw = (props) => renderToStaticMarkup(React.createElement(Bar, { classLabel: 'Algebra I — Period 1', ...props }));
++const SAYS = 'No lessons to show for this class yet. Make or assign one in Assignments, and its grades appear here.';
++const lesson = { id: 'a1', title: 'Slope', dueAt: '2026-12-10T12:00:00.000Z' };
++
++test('a class with no lessons: the sentence, and a list that does not open to nothing', () => {
++  const html = draw({ assignments: [] });
++  assert.ok(html.includes(SAYS));
++  assert.match(html, /<select[^>]*disabled/);
++});
++
++test('a class with a lesson: no sentence, and the list opens', () => {
++  const html = draw({ assignments: [lesson] });
++  assert.ok(!html.includes('No lessons to show'));
++  assert.doesNotMatch(html, /<select[^>]*disabled/);
++  assert.match(html, /Slope — due/);
++});
++
++test('before a class is chosen nothing is said about lessons', () => {
++  assert.ok(!draw({ assignments: [], disabled: true }).includes('No lessons to show'));
++});

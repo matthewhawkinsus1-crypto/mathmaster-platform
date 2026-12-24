@@ -4,6 +4,9 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 
 | File | sha256 starts | What it is | Use it? | Seen by the audit | Owner's yes |
 |---|---|---|---|---|---|
+| `student-record-opens-on-lessons.patch` | `09ddd931dc25` | The full student record opens with the latest lessons (walk row 20). What it meets: below | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
+| `gradebook-with-no-lessons.patch` | `c1507a4c643c` | The Gradebook of a class with no lessons says so (walk row 37) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
+| `case-skills-plain-words.patch` | `ffa25832a15c` | Case review, Skills: skills first, rules in plain words (walk row 30) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `export-says-late-answers-wait.patch` | `b0b2fc9a865e` | Grade Export says when a late answer waits (P82) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `grades-say-late-answer-waits.patch` | `2d3ede31c492` | The student's Grades says so too (P81) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `assign-to-class-dead-end.patch` | `3d6f623687d8` | Assign to class (finding 2) | **ON MAIN** through #922; nothing left to land | Yes: TAKE | Yes, Q203 |
@@ -50,3 +53,16 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 | `new-view-no-class-says-why-PLAIN-with-check.patch` | The same plain sentence, 79 bytes | Yes | **Set aside (Q224).** Not gated |
 
 All three change the same line, so a second one does not apply after the first.
+
+## What `student-record-opens-on-lessons` meets in `StudentsRoster.jsx`
+
+Each other lane's patch on that file was put on main `df50a21a8c9c` first, then this one.
+
+| Result | Patches |
+|---|---|
+| **Clean, whole** | None |
+| **The code applies; only a ledger record must be joined** | Polish fixes: `main-df50a21a8/1-THE-TWELVE`, and it with `2-THE-LATER-SET` on top. Teacher data: `landing-looks/01-SCREEN-LOOKS`. Last three switches: `ON-TRACK-NOTHING-DONE-3` and `-4`. Teacher view: `my-path-teacher-words` |
+| **Clashes in the code** | Teacher view: `teacher-home-truth/03-practice-excused-on-student-page` |
+| **Not tried: does not apply to this main by itself** | The other 23 patch files on it, most of them older landings of the same changes |
+
+`gradebook-with-no-lessons` after `FINISHED-MERGE-928-ON-MAIN-df50a21a8` and after the two polish sets: only its ledger record must be joined. `case-skills-plain-words`: applies whole after the two polish sets; no other patch on its file was found.
