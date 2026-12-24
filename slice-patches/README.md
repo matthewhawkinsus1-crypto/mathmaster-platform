@@ -90,7 +90,7 @@ It does not include `docs/handoffs/lanes/rubric-guides-check.md`, which is on th
 
 | Check | Result |
 | --- | --- |
-| Platform tests (`npm run test:platform`) | **Running on this cut when this was written.** The second cut gave 22,173 run, 22,171 pass, 0 fail, 2 skipped on its own base. The new test passes on the tree above, 14 of 14 |
+| Platform tests (`npm run test:platform`) | 22,521 run, 22,519 pass, 0 fail, 2 skipped. Exit 0. Run from the start on the tree above, with the full history present |
 | The two skipped | The same two emulator-only tests as before; this patch does not touch them |
 | New tests in that count | 14, all in `commercialGuidesClaims.test.mjs` |
 | Lint | Exit 0; nothing reported in the new test |
