@@ -38,6 +38,10 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 > - The join then needs cutting again.
 > gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
 
+**Audit one read the whole stack right on main `498674247c56` (24 December, 02:00 UTC).** In full:
+
+> From audit one: 9F 0b46f66a, the join f3bf1bc6 and patch 3 9105c99c READ RIGHT on 498674247c56; whole stack 8809f3e8b876 matches. Your check fails 4 of 18 with the plain button put back; as cut the real app gives 341 checks, 0 failed. Switched off, 1 to 9F is main's byte for byte, 789 files. No changes asked. It waits for your suites and browser jobs. Page: claude/lane-rostering-designs c478ad5c2.
+
 **Patch 9F is delivered (24 December).** Its keyboard check passes, 18 of 18, and 4 fail with the plain button put back. Hashes, trees and bytes are at the top of the README. Switched off, main `498674247c56` byte for byte (789 files). Switched on it adds 41 bytes to each Home's first load.
 
 **A Work View for Gate Rider: recommended, and it is one line.** Compared in the real app on `498674247c56`, switch on, as a student in class, at 1366 by 768, 390 by 844 and 844 by 390:
