@@ -2,6 +2,28 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 01:45 UTC: the owner's lesson swap (Q359): the places, and a proposal; nothing changed yet
+
+**The order, from the owner through the lanes lead, 01:18 UTC:** the made-up school and the demo video must not show "Solving Linear Equations" or "Remainder & Factor Theorems"; the source of the 3x3 systems lesson is not recorded, so another lesson takes its place. "Swap them for lessons we wrote ourselves ... Do not guess at a lesson's source."
+
+**It is eight lessons, not three.** The legal lane's page 23 (`docs/commercial/legal-research/23-bluebonnet-credit-lines.md` on `claude/lane-legal-research`) also names five that `DEMO-WORK` put into the preview's school: Properties of Integer Exponents, regular and Honors; Geometric Sequences and Exponential Functions; Factoring Polynomials; Radical Expressions. They were taken from `teacher-import-jsons` without a check of their source.
+
+| Where | Which of the eight |
+| --- | --- |
+| The video school | the three named |
+| The preview's school | all eight; the three named hold 114 questions, and stand in 10 kinds of record (the audit's `lessons-out.mjs`) |
+| `docs/plans/2026-12-12-demo-school.md` (the shots) | the 3x3 lesson, twice |
+| Patches of this lane | DEMO-TRUE-SCREENS-2, DEMO-WORK, DEMO-GOALS, DEMO-CLASSROOM, DEMO-FULL-CLASS, DEMO-PATH, DEMO-ONE-PLACE, DEMO-PEOPLE; held: DEMO-WORDS, DEMO-CI-LIST, TEST-CYCLE |
+| Files of the preview | `demoSchool.js`, `demoSchoolSeed.js`, `demoSchoolAlgebraTwo.js`, `demoSchoolJourneys.mjs`, `docs/preview/README.md`, and under `scripts/` `demoSchoolPreviewPage.mjs`, `preview-new-student-view-drive.mjs` |
+
+**Proposed:** new short lessons written from the state standards alone, in one demo file whose head says so; one last patch, `DEMO-OWN-LESSONS`, with a held part for `scripts/` and `docs/preview`. No lesson file in the repository was found with a record that it is our own. **Waiting for the lanes lead on three points:** whether the five go too, whether one last patch is right, and the STAAR review (`staarLesson.js`), which has no record of a source either way.
+
+**The question about the hidden note is struck** (the lanes lead, 01:40 UTC): "the owner's order of Q359 changes the video school and its records are pinned once after the swap, the note among them ... DEMO-VIDEO-SCHOOL-STEP-CREDIT is folded into that one re-pin". So that patch is not landed by itself; the audit confirms the new pins.
+
+**`main` `498674247c56`, tried in minutes:** none of these patches is on `main`. Two share a file with what it changed: DEMO-TRUE-SCREENS-2 (`fakeFunctions.js`, `fixture.js`) and DEMO-WORK (`vite.config.mjs`). `main` does not go onto the preview by itself: 18 files clash, the same without these patches, and by the audit none of these lines is inside a clash. So the set still stands on the preview's `770b4fa5a3aa`, and no ledger was run on the new `main`. The full suites wait for the lesson swap, so that they run once on the exact cut.
+
+**Which teacher view was checked:** both, for every row, by `demoEveryScreen.mjs` (every screen of the new view and of the classic one). That was on the preview's own new view, not on the one `main` gained with #926.
+
 ## 24 December 2026, 01:40 UTC: HELD-DEMO-TEST-CYCLE delivered to the audit, and the four browser jobs
 
 **`HELD-DEMO-TEST-CYCLE`**, sha256 `388ff1bab33843f51d4f5344e4c1e6cd596dcfabfa9faeda7d58fd08a7719b32`. **HELD, in no landing order, and in no tree of the set, until the integrator's word on the design.** Cut on the set's top `1c0b277a54dd` (preview `770b4fa5a3aa`); with it, tree `ef42f66d74a8c563d1a50c0ce503f41bdb16a1fc`.
