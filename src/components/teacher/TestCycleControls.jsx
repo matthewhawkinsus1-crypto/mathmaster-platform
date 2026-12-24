@@ -16,6 +16,7 @@ import {
 } from '../../services/testCycleService.js';
 import { proctorExamAction } from '../../services/secureExamService.js';
 import { getAssignmentEvidenceSummary, manageAssignmentLifecycle } from '../../services/assessmentLifecycleService.js';
+import { TEST_ON_HOLD } from '../../../functions/shared/heldSecureQuestions.mjs';
 import { GRADE_REPLACEMENT } from '../../platform/assessment/testCycle.js';
 import { TEACHER_BUCKET_LABEL, TEACHER_BUCKET_ORDER, describeTeacherRow, teacherActionsForRow } from '../../platform/teacher/testCycleTeacherRows.js';
 import { describeTestCycleCallError } from '../../platform/teacher/testCycleCallErrors.js';
@@ -112,6 +113,7 @@ const AVAILABILITY_PILL = {
   open: { label: 'Open to students', bg: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' },
   scheduled: { label: 'Scheduled', bg: 'var(--mm-info-bg)', color: 'var(--mm-info-text)' },
   unpublished: { label: 'Paused — hidden from students', bg: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' },
+  onHold: { label: 'On hold — students cannot start', bg: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' },
   archived: { label: 'Archived', bg: 'var(--mm-surface-control)', color: 'var(--mm-text)' },
 };
 
@@ -331,7 +333,13 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
   const policy = listing?.policy || null;
   const delivery = listing?.delivery || null;
   const availability = listing?.availability || null;
-  const pill = AVAILABILITY_PILL[availability?.reason] || null;
+  // The student's card says "This Test is on hold … Your teacher will tell you what to do next", so it is said here first.
+  // The server's preflight already knows; nothing more is read.
+  const onHold = (preflight?.errors || []).includes(TEST_ON_HOLD);
+  const otherErrors = (preflight?.errors || []).filter((error) => error !== TEST_ON_HOLD);
+  const onlyHeld = onHold && !otherErrors.length && !(preflight?.checks || []).some((check) => !check.passed);
+  // "Open to students" and "Scheduled" are not true of a Test that no student can start.
+  const pill = AVAILABILITY_PILL[onHold && !['unpublished', 'archived'].includes(availability?.reason) ? 'onHold' : availability?.reason] || null;
   const readyToRelease = listing?.readyToRelease || { test: 0, retest: 0 };
   const sessionsOpened = rows.some((row) => row.test?.examSessionId);
   // Students answering fewer questions, as their teacher chose (TC15).
@@ -463,6 +471,13 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
         </div>
       </div>
 
+      {open && onHold && (
+        <div role="status" data-test-on-hold="" style={{ margin: '12px 0 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', lineHeight: 1.5, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>
+          <strong style={{ display: 'block', fontSize: 'calc(15 * var(--mm-px))' }}>No student can start this Test right now</strong>
+          <span style={{ fontSize: 'calc(13.5 * var(--mm-px))' }}>{TEST_ON_HOLD}</span>
+        </div>
+      )}
+
       {open && (
         <>
           <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5, margin: '10px 0 0' }}>
@@ -536,7 +551,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
           {preflight && (
             <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
               <strong style={{ fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
-                {blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
+                {onlyHeld ? 'Cannot be assigned while it is on hold' : blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
               </strong>
               {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
               <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -546,7 +561,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                   </li>
                 ))}
               </ul>
-              {(preflight.errors || []).map((error) => (
+              {otherErrors.map((error) => (
                 <p key={error} style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-error-text)' }}>{error}</p>
               ))}
               {(preflight.warnings || []).map((warning) => (
@@ -826,7 +841,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
               {selectedIds.length > 0 && <button type="button" style={button()} onClick={() => setSelected(new Set())}>Clear selection</button>}
               {/* The server refuses both on a Test that fails its preflight, so
                   the reason is here rather than in an error after pressing. */}
-              {blocked && <span style={{ flexBasis: '100%', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Not available until this Test passes the secure preflight above.</span>}
+              {blocked && <span style={{ flexBasis: '100%', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{onlyHeld ? 'Not available while this Test is on hold.' : 'Not available until this Test passes the secure preflight above.'}</span>}
             </div>
           )}
 
