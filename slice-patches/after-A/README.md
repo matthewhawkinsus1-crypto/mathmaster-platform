@@ -27,8 +27,12 @@ Since audit nine read 5 to 9: file 7's sentence, file 8's sentence (and its comm
 | Lint; color check; build; first-load budget | No errors; pass; builds; within baseline |
 | First load over set A, as downloaded | Sign-in 4 fewer, student Home 175 fewer, teacher Home 166 fewer |
 | 315 related platform tests | Pass; the new ones fail on the old code |
-| Browser checks | Running |
-| Full platform run | Running |
+| Browser checks: `caseReview`, `caseReviewPrint`, `gradebookTable`, `reviewClaimsNoRecentWork`, `newTeacherViewParity`, `journeys` | Pass. Case review, the gradebook line and the Home heading fail on the old code |
+| Full platform run | 23,258 tests, 23,256 pass, 0 fail, 2 skipped (they need the emulator) |
+| Tool tests | 2,051 of 2,051 |
+| Emulator suites | Not run by this lane |
+
+**Still with the owner:** the yes to merge this file, and the words for one question in file 8.
 
 ## The order of 14:00 UTC, 24 December 2026: #992 and LATE-ANSWERS-ON-RESULTS go first
 
