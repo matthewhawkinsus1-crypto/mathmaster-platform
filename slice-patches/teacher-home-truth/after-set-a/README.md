@@ -31,3 +31,5 @@ Set A and patch 1 both replaced the same old sentence in Home's alerts box, each
 In code: `NeedsAttentionQueue.jsx` as above; `NewTeacherHome.jsx` reads both new settings. `studentNameJourneys.mjs` keeps main's line. Patch 1's own test of the sentence expects the joined words.
 
 Ledger 0 after each, measured from the patch before it; 1 to 4 also from the base (5 rewrites two lines of 1). No patch removes a test. The full suite with browser journeys is running on the old base's tree after 08 (`115d11c809a5`); the lead asked for no new run. **Audit eleven: take, when it is clean and the owner has answered the wording.**
+
+**The lead, 14:12 UTC: `3641bbfb520f` is not firm**, because LATE-ANSWERS-ON-RESULTS is back with its lane. If it is not in when these land, use `06-if-late-answers-on-results-is-not-in.patch.txt` (`d7328ae58d163f2a`) in place of 06. The others are the same either way. The trees are stated again when the base is named.
