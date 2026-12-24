@@ -41,15 +41,18 @@ The cut before added 1,655 to student Home and 1,651 to teacher Home.
 - Full platform suite: 22,913 tests, 22,911 pass, 2 skipped, 0 failed. `tests/tools`: 2,035 of 2,035.
 - Lint 0, the build passes, the switch ledger is clean.
 - Emulator, no failure: 139 of 139 for the submission files, 133 of 133 for the callable boundaries.
-- Browser: under way; the counts go here when it ends.
+- Browser: 95 driver and journey files of the student gate, its neighbours and the screens where a student presses
+  Submit, `blankSubmit.mjs` among them. All pass. Five needed a second run: four with a server of their own that I had
+  not started at first, and one with more time than a shared machine gave it.
+- Audit ten: TAKE.
 
 ## With the other patches
 
 - **HOME-WITHOUT-GRADERS** (new-courses lane, `1048ef8f899b`, not final): this patch goes on top with no clash and gives
   tree `6b6a558d4f70` on main `df50a21a8`. The two patches' own tests, 65 of 65. Student Home is 808 bytes less with
   this patch there, teacher Home 796 less. Neither patch needs the other.
-- `GREYED-SUBMIT-IS-REACHABLE`, `BLANK-ATTEMPTS-COUNT` and `TEST-BLANK-IS-UNANSWERED` are cut again on this one, in that
-  order, after its audit.
+- **To land, use the cut in [after-polish-set-a](after-polish-set-a/README.md)**, with `GREYED-SUBMIT-IS-REACHABLE`,
+  `BLANK-ATTEMPTS-COUNT` and `TEST-BLANK-IS-UNANSWERED` on top of it.
 
 ## What is new since `0002`
 

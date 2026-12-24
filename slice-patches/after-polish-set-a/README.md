@@ -31,7 +31,19 @@ Each ledger is clean from the patch before it. Lint 0.
 | The platform files the three later patches change, and four near them | 4 | 62 of 62 |
 | A secure Test's empty answer and the submission's, on the emulator | 4 | 4 of 4 |
 | The count of empty attempts, on the emulator | 4 | 2 of 2 |
-| Full platform suite | 4 | Not run yet |
+| Full platform suite | 4 | 23,271 tests, 23,269 pass, 2 skipped, 0 failed |
+| `tests/browser/blankSubmit.mjs` | 4 | All pass |
+| 95 browser files where a student presses Submit | The cut before of 1, on `df50a21a8` | All pass |
+
+## First load (bytes downloaded, against the base above)
+
+| | Base | With 1 | With 1 and 2 |
+| --- | --- | --- | --- |
+| Sign in | 137,304 | 137,311 (+7) | 137,305 (+1) |
+| Student Home | 707,619 | 706,824 (-795) | 706,774 (-845) |
+| Teacher Home | 823,589 | 822,779 (-810) | 822,735 (-854) |
+
+3 and 4 change no file a browser loads.
 
 The page of each patch says what it does: `../BLANK-SUBMIT-SPENDS-NO-TRY.md`, `../GREYED-SUBMIT-IS-REACHABLE.md`, and
 [the lane's page](../../docs/handoffs/lanes/blank-submit.md) for the last two.
