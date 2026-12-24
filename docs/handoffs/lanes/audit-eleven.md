@@ -5589,6 +5589,18 @@ full suite.
 - **The joining-date page's checksums:** the teacher view lane mended its table; I read it again on the
   branch and each of the three files now has its own checksum.
 
+## Counts from the teacher view lane, 24 December
+
+- **Home patches 7 and 8.** The lane's full suite on tree `626497b18d92` (main `df50a21a8c9c` with all eight;
+  patch 8 with 7 inside it): 24,982 passed, 0 failed, 2 skipped; lint and five browser journeys exit 0. Its
+  run, not mine. My condition for both is met: **TAKE**, with the owner's yes where I named one. Patch 7 has
+  had no run on its own tree.
+- **Joining date 2a**, tree `b56afc440c20`: the lane's related tests, 5,565 passed, 0 failed. The full suite
+  on `a41c7066f9b5` is still running, so 2a stays TAKE when that is clean.
+- **My Math Path (Q459) on the new base.** The lane's full run is on `9c35b680a30c`. I rebuilt it: the file
+  `e397e37edc44e545…`, unchanged from the one I judged, on Home patch 4 on main after #954 (`b65b12182ff8`)
+  gives `9c35b680a30c`. The other file, `552e5a8cbea8…`, does not apply there, as expected.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
