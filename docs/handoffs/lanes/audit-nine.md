@@ -64,6 +64,8 @@ Folder `slice-patches/after-928/` at `6653d79dc` (files 5 to 7 in `next/`), in o
 
 **My full platform run on files 1 to 3 together** (the first cut's last tree, `cc5045b7f85a`): 23,079 tests, 23,077 pass, 0 fail, 2 skipped, exit 0. This cut's tree after file 3 differs from it by three lines, each in a browser check that I have run by itself. That meets the condition I had set on files 1 and 2.
 
+**How to land them, found late, and it was mine to find sooner:** file 1 in one pull request, file 2 in the next, then 3 to 7 together or apart, each opened on the one before once it is on main. The switch ledger passes that way. **Files 1 and 2 in one pull request fail it, and so does file 3 with file 2.** The later file changes a line the earlier one recorded: `PacingControls.jsx` and `TeacherQuestionReviewPanel.jsx` (1 with 2), `StudentLearningProfileView.jsx` (2 with 3). To land those together, the lane must write the three records again. This is bookkeeping; the code is not in question.
+
 **My full platform run on all seven files together** (`e1edfef2ee49`): 23,087 tests, 23,085 pass, 0 fail, 2 skipped, exit 0. Nothing more is owed to me on files 1 to 6, or on file 7 as it stands.
 
 ## Three more polish patches, on file 4 below: TAKE all three; each merge waits for the owner's yes
