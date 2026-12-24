@@ -4,6 +4,10 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (24 December 2026)
 
+**On the firm base, commit `0ebb7031917e` (tree `62ee00308b54…`, main `0949942742b6` with polish set A; checked 15:15 UTC, 24 December): every patch applies with the same sha256; no new cut.** EXIT-TICKET-TIMING-ENDS is already in it: every code and test line of `5cb8a864…` is there, so it is not laid again, and this stack no longer waits for it on this base. Order: 1, 2, 3, 4, 6, 7, 8, 9A to 9G, 5, the join. Trees: after 9G `2d2824bdf02ce1d66e979d6d15c12cd6cffda096`; the whole stack with the join `d87b699aadac3130e7129615453d36de1d16c8ce`; with the held patch `5140b170374793ae981b0813572b3af582ec7259`. Measured against that base the ledger is 0 after each patch, 1 on the whole without the join, 0 with it; order test 14 of 14 after each; 182 of 182 nearby tests, 295 of 295 with the held patch. One file is changed by both sides since `8397800f19fe`: `scripts/lib/ciAreas.mjs`; it applies cleanly. No suite, emulator or browser job was run there.
+
+That was the one cheap check the lanes lead asked for at 15:03 UTC ("EVERY LANE with audited patches that wait: ONE cheap check on that commit (apply, ledger, order test, own tests) … after the cheap check you are stopped again … Take that commit, not the branch tip"). **The lane is stopped again.**
+
 **THIS LANE IS STOPPED (14:46 UTC, 24 December), by the lanes lead under the owner's rule 7.** Gate Rider is a new tool behind a switch and serves none of lines 1, 1b, 2 or 3 of the priority list. Nothing was running and nothing was queued. No new cut is made, and no patch is tried on later mains, until the lanes lead says so. Where it stood:
 
 The switched-off stack, on main `8397800f19fe`, after EXIT-TICKET-TIMING-ENDS (`5cb8a86404b04ea065ef86e0df04e57959fd4d87ec9c887f49f71e9158fdfe3c`, the assignments lane's), in this order:
