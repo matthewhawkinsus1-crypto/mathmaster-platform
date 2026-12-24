@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): `main` is `60a4f37aa616`; runs stay on `498674247c56`
+
+- #965 and #966 share no file and no ledger record with this lane. Every patch applies with the same sha256; whole-stack ledger 0 with each of the six joins. New trees: `slice-patches/README.md`. They touch no printed page and no pre-flight, so runs on `498674247c56` count; its own CI is green.
+- **Every patch alone on `498674247c56`, 1 to 4D:** build, first-load budget, ledger on its parent, ledger test and theme audit exit 0; first load by content 0 bytes, 20 and 21 among them. 4B and 4C have not been built there.
+
 ## 2026-12-24 (UTC): 20 and 21, new; `main` is `498674247c56`
 
 - **20 mends row 506, this lane's own fault.** A page that goes on without the graph, cards or table it asks about says where they are: "Its graphs are on page 18." **It waits for the owner's yes, and 4 and all after it wait for it.** 1 to 3 do not.
