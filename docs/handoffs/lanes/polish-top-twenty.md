@@ -2,7 +2,7 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-24, 16:14 UTC: `contact-refused-elsewhere`, second cut, with audit two
+## 2026-12-24, 16:14 UTC: `contact-refused-elsewhere`, second cut. Audit two: TAKE once the owner says yes
 
 sha256 `1a525ef7476e58c8da0d6fa8deb8b358c268506991cd35bb5815887a4eeac229`, same place, tree `c34c77d5966a`. **HELD (O82).** It replaces `16b72069b880`, on which audit two said NOT YET: do not take that one. Both its changes and the lanes lead's ruling on the notice are in: the notice names no student and gives no reason. Browser, both views: the base 12 wrong, the patch 0 of 18. Bytes 0, 0, 0. The question and every word are in the first-hour README.
 

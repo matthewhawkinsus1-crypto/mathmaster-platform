@@ -132,7 +132,7 @@ The history shows both under the second student, and nothing says so. `contact-f
 
 A refusal is not a missing connection: that contact waits and is sent. One way it happens, seen on the emulator with the repository's own rules: the student moves to another teacher while the contact waits. 
 
-**`firm-base/contact-refused-elsewhere.patch`, second cut, HELD, with audit two.** sha256 `1a525ef7476e58c8da0d6fa8deb8b358c268506991cd35bb5815887a4eeac229`; on the firm base `0ebb70319175`, on top of `firm-base/contact-form-empties-at-the-press`; tree `c34c77d5966af9393c0c62b1a5028eb9b935765e`. `ParentContactCenter.jsx` and a new `src/platform/teacher/unsavedContacts.js`. No server function, rule or index; nothing new is stored.
+**`firm-base/contact-refused-elsewhere.patch`, second cut, HELD. Audit two, 24 December: TAKE once the owner says yes,** and the platform suite and CI's browser jobs are in. sha256 `1a525ef7476e58c8da0d6fa8deb8b358c268506991cd35bb5815887a4eeac229`; on the firm base `0ebb70319175`, on top of `firm-base/contact-form-empties-at-the-press`; tree `c34c77d5966af9393c0c62b1a5028eb9b935765e`. `ParentContactCenter.jsx` and a new `src/platform/teacher/unsavedContacts.js`. No server function, rule or index; nothing new is stored.
 
 **Do not take the first cut, `16b72069b880`.** It said "this page cannot save it", which is not so when a student moves between two classes of the same teacher, and it was silent when "Message a family" stood open over the form (both audit two). Its notice named the student, and a teacher's screen may be on the board (the lanes lead).
 
