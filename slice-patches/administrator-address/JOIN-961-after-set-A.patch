@@ -1,0 +1,15 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+index 3a3d01b8eb2829bbddaf315edb4c9ce2c7ebd198..ad7b58af01e6c52cc5f0f9ecde5f13beb556fba7 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+@@ -4,7 +4,10 @@
+ {"key":"2cf28dc81d7b0844","at":"+120","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"8854a05c2ec64927","at":"+123","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"94253ac463660001","at":"+166,3","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"b21611250ab83751","at":"+343","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+ {"key":"b524d9ad4059905a","at":"+104,3","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"ce0302b582b37782","at":"+139","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"eaecc93348450bac","at":"+297,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"f1d4c546135cec65","at":"+330","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+ {"key":"fd34d4bc5f6b67fe","at":"+323","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]

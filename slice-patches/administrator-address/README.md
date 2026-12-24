@@ -59,21 +59,23 @@ They follow #974, and are moved again once that `main` is real. Each needs the o
 3. Five newer test files take the made-up administrator instead: `accessMoves`, `studentMovedTest`, `studentsTaughtNow`,
    `studentAccountMerge/periodMigrationMoves` and `callableBoundaries/lateArrivals`.
 
-## Next for pull request #974: after the former-teacher files
+## #961, then #974: after polish set A
 
-#974 joins `main` after #928, #954 and the eleven files in `../former-teacher/`; `main`'s tree is then `e27e203183803cd03c9e0d183449ab699053570f`.
-**Wait until those are merged.** Only switch-ledger records conflict; both sides' entries are kept.
+The lead's order, 24 December 2026: #990, #991, #955, #960, #962, polish set A, then these two. That `main` was rebuilt here and gives the
+tree the polish lane states, `c8c7f3daa0b0b8f90c34019446260c81ce04a128`. This replaces the earlier join for #974.
 
-1. On #974's head `566f371263ce`: `git merge --no-commit --no-ff <main>`.
-2. `git checkout --theirs` and `git add` these 4:
-   `docs/plans/switch-ledger/src/App.jsx.json`
-   `docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json`
-   `docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json`
-   `docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json`
-3. `git apply --index JOIN-974-after-the-former-teacher-files.patch` (sha256 `d1015d28e77640b752893f226f697fd477a6cef88dbfe46a15545a04ceed3d0a`).
-4. The tree must be `2f851e5fa331bf347b00bf90d33f55e1ad2e83b2`. Ledger 0 against that `main`.
+| Pull request | Head | Patch | sha256 | Tree when joined |
+| --- | --- | --- | --- | --- |
+| #961 | `ec3dded0d59d` | `JOIN-961-after-set-A.patch` | `b4270192d26552430fab3b14ca950bd3c4ed71dd8500b744f66fbc7aa90c65b7` | `1e9a32b66e26a5082bf98d10c13114a6146b7aa0` |
+| #974 | `566f371263ce` | `JOIN-974-after-961.patch` | `fd638f8fd91af49f42224c3a3b49291b411bd30f6a20628830a45d51da8b686d` | `21cb00fd8a003240df86313cd9522fce8e36d1ec` (on `main` without #961: `ed8ca6be9b87cddf5cd4e6febee5febcaa987789`) |
 
-If anything else lands first, for example the late-answers fix, the tree is another one and this join is cut again. The full suite on this
-tree is not run yet: it follows once that `main` is real.
+For each: on the head, `git merge --no-commit --no-ff <main>`; `git checkout --theirs` and `git add` every file git names as a conflict;
+`git apply --index` the patch; `git write-tree` must give the tree above.
+
+- **#961:** one switch-ledger record conflicts, `PathResponseFields.jsx.json`.
+- **#974:** five switch-ledger records and **one source file**, `src/app/teacher/TeacherWorkspace.jsx`: #974 takes out the import of the
+  address check, and set A adds `classHasBegun` to the import on the next line. Both are kept.
+
+Ledger 0 for each on the one before; lint 0. The full suite with both on is running.
 
 Nothing here is merged or released.
