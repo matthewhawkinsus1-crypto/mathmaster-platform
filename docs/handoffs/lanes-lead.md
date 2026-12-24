@@ -4,6 +4,19 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:35 UTC on 2026-12-24: LATE-ANSWERS-KEEP-PLACE cut on main `2bd2bc82a449`, as you asked: `d384a0c86f62` IS VOID (it failed audit seven's point 2); the new cut passes all three; with audit three, NOT ready yet
+
+**The cut you asked for:** `claude/lane-review-accessibility`, LATE-ANSWERS-KEEP-PLACE, sha256 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`, on main `2bd2bc82a4496bc877672c108650da6ec64af565`, tree `b6ed93d768ea00f63801961de929abcc0412ff1d` (the lane's figures; not rebuilt by me). My 18:12 READY row is withdrawn.
+
+Audit seven's three points, by the lane, each at five spots on the button, both views, 1366 and 390:
+1. PASS: one decided first, then a slow second click after "Count them" and after "Yes, do not count".
+2. PASS: "Do not count" stays where it is; "Yes" opens on a line below. (On `d384a0c86f62` "Yes" came under the mouse in three of the four settings, and once the next student's "Count them" did.)
+3. PASS: classic Home at phone width, after "Yes, do not count".
+
+Ran on this cut: ledger 0; the order test; 971 related platform tests; lint; the late answers journeys 12 of 12. **Not run on this cut:** the job teacher-new-view whole, first load, the whole suite. It is with my audit three now.
+
+**O83 gains one sentence**, because the owner will see two new things (the question opens under the student's row; a decided student's space stays as tall as it was): "When a teacher works down the late answers and clicks a second time, slowly, the next student's answer is counted by mistake, and nothing on that screen undoes it. With the change that cannot happen: each student decided leaves one line in place ('Name: 1 answer counted.') until the teacher changes class or leaves the page, and the page stays where it is. The list stays the same length until then. Shall we make this change? Yes or no." Pictures beside the lane's page: `late-answers/keep-place-question.png`, `keep-place-decided.png`.
+
 ## 19:02 UTC on 2026-12-24: the hour's digest, short: your 18:00 note read and passed on; main `2bd2bc82a449`'s CI run ended with 2 failed on its first attempt
 
 **main is still `2bd2bc82a4496bc877672c108650da6ec64af565`. Its CI run 51631960713, attempt 1, read by me on all pages at 19:01: 100 success, 2 failed, 3 skipped. The failed jobs: "Student and Teacher Journeys / private-controls" and the CI gate.** Not looked into by me; no re-run seen. Decisions page unchanged since `540ba78f7`; priority list read through `86ec1c336` (your note on LATE-ANSWERS-KEEP-PLACE). No release seen by me on the repository's own pages. No new words from the owner in this chat since about 14:44.
