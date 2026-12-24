@@ -43,7 +43,7 @@ I built that tree here and got the integrator's.
 - **Live tile:** the three joins keep both sides. Its browser check passes 2 of 2 here. Three faults of mine each turn a test red, among them a tile line that no longer wraps. Lint, build, first load and four plain checks exit 0; no workflow job lost.
 - **Raised only:** over the 10,276 distinct prompts in the repository's JSON files, cut as a tile cuts them, 6,357 had formula code before and 191 still show a command, such as `x\ge0` or a degree sign.
 - No test name is removed in either. Files 5 to 11, W, F23 and the live tile stack on that tree in this order: `96e992f7014d`, `2bd940ca52f6`, `444789deb16a`, `27547d2096a5`; ledger exit 0 across them.
-- **Set A's seven removed test names,** counted at the integrator's request: each was rewritten for changed behaviour, or went with the card or stamp it read. The TAKE stands. One line of test is asked for in the next cut: the held-feedback test should compare the whole screen. The screen itself is right.
+- **Set A's seven removed test names,** counted at the integrator's request: each was rewritten for changed behaviour, or went with the card or stamp it read. The TAKE stands. The held-feedback test compared less than the whole screen; the screen itself is right. The lane's `HELD-SCREEN-IS-THE-SAME` (`e171181cd66f`, one line of test, tree `660a9ec0ae49`, or `810f11e34085` after files 5 to 11) mends it: **TAKE.** Two leaks I planted turn it red.
 
 ## Polish files 5 to 11, with the owner's words: TAKE
 
