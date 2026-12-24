@@ -29,3 +29,19 @@ With #928 only (tree `445bad634391`), #955 and #960 merge cleanly; #962 clashes 
 ## Checks
 
 Ledger 0 and lint 0 on each join and on the three together. The browser drivers and the full suite on `5a2f0992d137` have not run yet. The clean suite on `9383d3fe02d7` was on the older main and does not count for this tree.
+
+## If #988 lands right after #954
+
+Main is then `1429c922c794c39a8c3726fc8ee51272476b7469` (rebuilt here, the same). The steps are as above, but **#960 needs its other patch**.
+
+| Pull request | Patch | Tree when joined |
+|---|---|---|
+| #955 | `JOIN-PR955.diff`, unchanged | `38834c864b64a5e9e609fba5a740788157814326` |
+| #960 | **`JOIN-PR960-after-988.diff`** (sha256 `0a1983eb39198a061960774cd355777de4296f34e04a15639b42df42896cc6ba`) | `50b3c2359ecb5cddcddaf6377abe11d1f796d598` |
+| #962 | `JOIN-PR962.diff`, unchanged | `5990dc4cf73950b323214bcab94e7c77f185372c` |
+
+All three: `7af5218d1f9b9456e7d816174f20002a4f5337bd`, the same in both orders. Ledger 0 on each and on all three; lint 0 on all three.
+
+**Do not use `JOIN-PR960.diff` there.** It applies without an error, but gives tree `c0de2ee03ea2`, which has lost seven ledger records of `TestCycleControls.jsx`, and the ledger check fails.
+
+`src/components/teacher/TestCycleControls.jsx` is changed by both #988 (who is still testing, in the release question) and #960 (the "on hold" notice). Git merges it with no clash, in different places. 524 tests that name it, the Recovery page or the ledger pass on `7af5218d1f9b`. The full suite and the drivers have not run on that tree.
