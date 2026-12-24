@@ -260,6 +260,16 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Raised:** the numbers along the axes shrink with the drawing, to about 10 px at 390 wide and 8 px at 320, and a larger text setting does not make them bigger. The piecewise graphs do the same. Worth settling for both tools before the courses are turned on.
 - **Not checked:** the join with today's main, a real phone, Safari, a screen reader.
 
+### Grab the Graph, cut again on main `df50a21a8` (five patches, switch `GRAB_THE_GRAPH` off)
+
+From `claude/lane-build-grab-the-graph` at `bb3ca6b7e`: 01 `66e413fc7cf4`, 02 `10d44b485a0c`, 03 `75ce6a2a3659`, 04 `c47b180284d1`, 05 `0efda4d7e61a`. End tree `037d5bb1bd40`; all five trees are the lane's. **TAKE, all five, in order, switch off.**
+
+- **Who accepted what.** I had taken only 05. Audits two and ten read 01 to 03 and audit eleven the screens of 01, 03 and 04, on older cuts (`b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`). So I compared with those, not with the cut just before this one.
+- **The difference from those cuts:** in 01 and 03, one record in one ledger page (its place in the list). In 02, no added line at all. **The app's code, its tests and its browser check are line for line what they took.** 04 and 05 are the same files.
+- Audit two asked for the message after Submit and the hints to be put back: that is patch 03, and it is here.
+- **On the joined tree:** the switch-off build is the same as main's, 793 files. Grab the Graph's own browser check passes with the switch on. 3,286 of 3,286 tests in the 298 files that touch it, the lab, the workflows or the build settings. Ledger 0, lint 0. The workflow files parse: the same 97 jobs, one more step. The full suite is the lane's: 22,911 pass, 0 fail, 2 skipped.
+- **Not checked:** touch dragging, a real device, a screen reader. Turning the switch on is a separate question for the owner.
+
 ### Found on main: on a secure Test, typing in "First, show the step" can change the graded answer
 
 **A fault on main `60a4f37aa`, not in any patch here. It can turn a right answer into a wrong one.** Found by following the one failure of the secure driver ("rise -2" recorded as "-1") that the question frame lane saw once, and that is in my own earlier log too. That check is not flaky: it was seeing this.
@@ -276,7 +286,7 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 
 sha256 `62ff6d40b65a`, on `SECURE-ONE-SLIP`, tree `217d5f1a1e6e`. **TAKE, nothing owed.** One line of code, and the tests I asked for.
 
-**Cut again, words only: `0fedc7699972`. The TAKE stands.** The ledger's record and one line of its note now name the owner's yes (Q447); the code and the test are the same. On main `df50a21a8`, after #978's patch, the tree is `30825102b2a8`, as the lane says; ledger 0, its 7 tests pass.
+**Cut again, words only: `0fedc7699972`. The TAKE stands. The lane's full suite, with #978 on `df50a21a8`: 22,902 pass, 0 fail, 2 skipped.** The ledger's record and one line of its note now name the owner's yes (Q447); the code and the test are the same. On main `df50a21a8`, after #978's patch, the tree is `30825102b2a8`, as the lane says; ledger 0, its 7 tests pass.
 
 - **Real keys, a paused Test resumed by the teacher while the student is in a new tab, then the student comes back:** without the patch, 2 of 3 runs counted a new slip and paused again at once. With it, 0 of 3.
 - My fault from last time (a copy from the menu close to a slip not counted) now goes red: eight of eleven. The other three change next to nothing a student could do.
