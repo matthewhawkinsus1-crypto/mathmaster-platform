@@ -48,7 +48,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-556, second cut `a499653ec383…`, every tool's number box takes a fraction | **TAKE**, once the lane's full run is clean. Replaces `b9c07f97e65c…`. Functions with or before Hosting |
 | HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
-| CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off, once its full run is clean |
+| CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off. Final: the lane's full run on tree `efe880429a42` is clean, 22,835 tests, 0 failed, 2 skipped |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
