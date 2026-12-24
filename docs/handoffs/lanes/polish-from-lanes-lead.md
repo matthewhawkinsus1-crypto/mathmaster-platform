@@ -84,6 +84,14 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Thirty-fifth gather, 04:06 UTC on 2026-12-24: new rows since the thirty-fourth gather
+
+### lane-whole-bank-checker @ `0a02fe59b` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, CCMR, search a skill. Also as a teacher sees it: Students, a student's full record, My Math Path, CCMR | The skill cards stick out past the right edge of their panel. The same in CI's fonts, in the classic and the new teacher view | yes | student, teacher | not traced; there on `main` too | made-up students, 390; for the teacher 1366 and 390 |
+
 ## Thirty-fourth gather, 03:29 UTC on 2026-12-24: no new rows since the thirty-third gather
 
 No new rows this hour.
