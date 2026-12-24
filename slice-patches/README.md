@@ -170,3 +170,18 @@ Polish set A adds seven records to the same ledger page (`PathResponseFields.jsx
 
 Straight on set A: `TOOLS-CLEAR-OF-FRACTION` `6d64593a4e858790f1be693f2b3de191fb26b50c`; #961 `5b6a1d800cb9b56fc955e30304a5a6af8cf6b639`, then `CORRECTIONS-STEP-CHECK`
 `e621283be33ac68dd1512b42eebc40e4727c8e87`. Ledger 0 at each step, lint 0 at the end. No full suite here. The slice 5 patches are not in this check: they go on the view's own landing set.
+
+## Files 46 and 47, after the places lane's file 45 (BEING GATED, do not open yet)
+
+Base: the firm base `0ebb7031917e`, then the places lane's files 21 to 45 at its `2de1ba164`, tree `1a39e4fe77a298ae197d3e197d8442c6fdd98aca`. New student view only, switch off.
+
+| File | sha256 | Tree after it |
+| --- | --- | --- |
+| `46-TOOLS-SHEET-CLOSES-FIRST.patch` | `76288d78a549dddeb6154d271701d8f1112f68f9efbdab0eac352a2a1c436e45` | `56df60d1bf38a2646ad4688eedc37e6935ea3588` |
+| `47-05-I-way-on-is-whole.patch` (replaces `05-I-way-on-is-whole.patch`) | `082d27eb3ba8f7f695adcd43685c723cbe38ad432b4ceb07413dc3c64a673645` | `9d543f05f0468ae87388816f566abf01c66de467` |
+
+- **46:** on a phone, Tools, Calculator, Escape lost the keyboard focus. A tool's press now closes the sheet before the tool hears it, so focus is on Tools when
+  the calculator notes where it was (#969 has it note that as it is drawn). Moving focus to Tools without closing first does not work: the open sheet takes it
+  back. Without the fix, the old check and the new one fail; with it, the tools part is 64 of 64.
+- **47:** the same style rule and check as 05-I; only its ledger record is cut again.
+- Ledger from the firm base 0 after each, lint 0, 94 related platform tests pass.
