@@ -8,7 +8,35 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 24 December 2026, 03:06 UTC: `DEMO-OWN-LESSONS`, the eight lessons written new. Read this one
+### 24 December 2026, 03:57 UTC: the second forms on the newest preview. Read this one
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| `DEMO-OWN-LESSONS` | `1532b4cb04476c1214cd9a17d1aa3f847c96d7ad81bb2c4f6b93110dd6976440` | **TAKE WITH CHANGE**: one sentence, below |
+| `HELD-DEMO-OWN-LESSONS-PLACES` | `039f18bef01e…` | **TAKE** |
+| `HELD-DEMO-WORDS-ON-f799e4274` | `3187e9049eb9…` | **TAKE**: the old one with one README paragraph moved |
+| `HELD-DEMO-TEST-CYCLE` | `da3c2cda7663ab3a2d73b394f4004d5fad5b5ff197910f604a0556877caedc87` | **TAKE**; it stays HELD |
+
+The other 22 are the same bytes. **The one sentence, and it came from my own advice:** without "exactly", `own-div-w3` is drawn as "8 goes into 91 11 whole times", which reads as 9111. For example: "91 divided by 8 is 11, with some left over. How much is left over?" The video school's pin moves once more with it.
+
+- **The eleven new questions and the two new Test ones** are read and worked: right. My own likeness script: 0 of 164 and 0 of 15 to write again, against the eight old lessons and against the stored questions.
+- **The video school's pin `1731ef93eb08…`** confirmed by my own making.
+- **The course Test follows the lessons:** the correlation with the lessons' marks is 0.67 (it was 0.29). The student with good news in this class has 100%, and nobody in the best quarter failed. "One thing at a time" is now held by the records themselves.
+
+**Trees:** on `4a1b7f5171` the 25 end at `e14fb6a2ce51`, with the Test at `37fe0618dd9b`, as the lane has them. On the preview's newest head `00ad99a0daa2`: `5aceea29d23ddc10a56fe657c04bc1488fc8a9b3` and `4db863d0c57519b853c6febba58cc36ef463bdb3`.
+
+| Ran on `4db863d0c575` | Result |
+| --- | --- |
+| The demo tests and `switchLedger.test.mjs` | 157 of 157 |
+| 64 screens, both views, in the rig, CI's font | exit 0; this is the new view with #926 in it |
+| 37 questions on a student's page, 1366x768, the five closed lessons among them | drawn right but for the one sentence |
+| The Test's screens, teacher and Oakley, by hand | no error, no sideways scroll |
+
+**Shot 1 of the video: why the check is red, and it is not the demo set.** The app now opens "A similar problem, worked out" over the first question of a skill that is new to the student. The driver and the shot list do not know it. With **Skip to my question** pressed first, the board flags the one-side move in the words the shot list gives. So the shot works; the shot list needs that step, and `demoSchoolJourneys.mjs` too.
+
+**Waiting for the one sentence:** then the full platform suite, the emulator suites and the teacher-side browser jobs, once, on that cut.
+
+### 24 December 2026, 03:06 UTC: `DEMO-OWN-LESSONS`, the eight lessons written new
 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
