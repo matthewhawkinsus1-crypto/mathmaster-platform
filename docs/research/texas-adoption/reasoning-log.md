@@ -161,6 +161,14 @@
 - **Unsure of:** The files date from 2024 and 2025. The state's page names "IMRA 2027" lists on the blocked host. I did not see those, so I cannot say they are identical. The compacted Algebra I list prints totals that differ from my count.
 - **Confidence:** high on the counts; medium-high that these are the current lists, because the 2027 request itself links them.
 
+## 20. Algebra I, part by part
+
+- **Page:** [teks-evidence-algebra-1.md](teks-evidence-algebra-1.md), made 24 December 2026.
+- **Steps:** I took the 146 content parts from the state's list. I read all 245 Algebra I question families, with their second versions, and the regular Algebra I lesson files. I matched them by hand, by wording. A script then checked that every family and lesson question named on the page exists in its file.
+- **How strict:** a matching tag was not enough. If the part names a case, such as "degree one", the question must use that case. Where the setting of a "real-world" question is thin, I said yes and noted it. A stricter reader could mark those as partly.
+- **Unsure of:** Some of the "No" answers are cases a teacher may think too small to matter, such as dividing degree one by degree one. The state lists them as separate parts, so I did too.
+- **Confidence:** high that the questions named exist and say what I describe; medium on each "Yes", until a specialist reads it.
+
 ---
 
 ## What was not found or not opened
