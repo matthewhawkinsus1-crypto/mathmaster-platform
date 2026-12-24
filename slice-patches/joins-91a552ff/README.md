@@ -54,3 +54,9 @@ The finished merge commit is `8eee486df33b114226519743803816857358af0f`, tree `7
 git fetch slice-patches/joins-91a552ff/JOINED-955.bundle joined-955
 git push origin 8eee486df33b114226519743803816857358af0f:refs/heads/claude/pr-row-232
 ```
+
+## #960 joined to main `2bd2bc82a` (17:15 UTC, 24 December)
+
+`JOINED-960.bundle` (sha256 `5e189550d70c`), ref `joined-960`: commit `6a98d86a6f8479995cdd857d764e1b3afb683d93`, tree `6595fe097495`. Parents: #960's head `a62ff0553c1a` and main `2bd2bc82a`. Ledger 0, lint 0, its 53 changed-file tests pass. No test is lost; #960 itself renames one (`honorsAiBuilderOff.test.mjs`, "... what a teacher can do instead").
+
+#962 was tried on top of it: tree `7843204b6d1a`, ledger 0, lint 0, 44 pass, no test name lost. Its bundle needs #960's real merge commit as a parent, so it is made when #960 lands.
