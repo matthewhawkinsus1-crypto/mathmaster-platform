@@ -1,6 +1,6 @@
 # Release note, DRAFT: the corrected student deletion
 
-For the owner's terminal. Nothing here has been done. Four separate yeses: the merge, the release, the rehearsal's result, the live purge.
+For the owner's terminal. The fix is merged (#966, `main` at `53bbd182c`). Nothing else here has been done, and each is its own yes: the release, the rehearsal's result, the live purge.
 
 Words in `<...>` are to be filled in. `<live>` is the live project's id, `<scratch>` a scratch project that has **no functions of its own**. Keep every `--out` folder outside the repository and never copy one into it: they name students.
 
@@ -18,9 +18,19 @@ node scripts/release-firebase.mjs --execute
 
 `git status --porcelain` must print nothing. The second command only prints the plan; the third deploys, and asks for the project id.
 
-- **Functions and Hosting go out together in this one command**, Hosting last. For this change alone the plan is 7 functions, the build-info function, the path-admin group and Hosting, about 5 minutes of planned time and more if Google slows it. If the live build is older than the commit just before the merge, the plan lists more, and everything merged since then goes live with it. Two such changes are already on `main` and people would notice them: a correct step that gets no closer to the answer earns no credit (#951), and a teacher sees only the classes they teach (#901). Before the release, look for a live class with no teacher of record: #901 asks for that.
+- **Functions and Hosting go out together in this one command**, Hosting last. How much goes out depends on which build is live now, and the plan (second command) says it. Read that before the third command:
+  - Live build from just before #964: 7 functions, the build-info function, the path-admin group and Hosting. About 5 minutes of planned time.
+  - Live build from before #951 and #901: **277 of the 280 functions**, in 37 paced groups. **About 83 minutes** of planned time; allow more, because Google can slow it. A build older still changes more, and the plan says so.
+- **Everything merged since the live build goes live with it.** People would notice these:
+  - #966, this fix.
+  - #964: what a teacher sees in a student's My Math Path, in words for the teacher.
+  - #925: fourteen small fixes for a visitor's first hour.
+  - #926: the new teacher view's missing pieces. Today's view stays the one every teacher gets.
+  - #951: a correct step that gets no closer to the answer earns no credit.
+  - #901: a teacher sees only the classes they teach. **Before the release, look for a live class with no teacher of record**: #901 asks for that.
+- **The browser extension is not part of this release.** Its files changed too, and this command deploys none of them.
 - One function changes how it is set up: the administrator's "delete a student" may now take 9 minutes and use 1 GiB of memory (before: 1 minute and the usual memory), because it now goes through every old game.
-- No database rules and no indexes change.
+- No database rules and no indexes change (measured from #949 on; the plan names any older one).
 
 **Checks after:**
 
@@ -96,4 +106,4 @@ The full runbook, with every case, is `docs/plans/2026-12-12-fresh-start-runbook
 
 ## How long
 
-Without the speed patch, by the last measure: the plan about 14 hours, the run about 23, and the check an estimated 7 to 14, each time. With it: to be measured; the figure goes here.
+Without the speed patch, by the last measure: the plan about 14 hours, the run about 23, and the check an estimated 7 to 14, each time. With it: being measured; the figure goes here. The first part measured, a plan for 200 made-up students and 284,619 records, took 73 minutes on a busy machine. The speed patch is not merged and has not been audited on this `main`.
