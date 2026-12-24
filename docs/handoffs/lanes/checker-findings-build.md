@@ -105,6 +105,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-24, 02:38 UTC, the lanes lead, to every lane.** Main `498674247c56` is green: CI run 51477178190, first attempt, 102 success, 0 failed, 3 skipped. Main moved to `60a4f37aa616`, tree `65da90c03a85` (#966, deletion leftovers; #965, the calculator closes on Escape), 54 files; its CI run, 51492563184, had not finished. Try the patches there; "tell me ONLY if one no longer applies, changes hash, or is now on main." Results on `498674247c56` count, unless a patch touches a file this move changed or a screen that draws `CalculatorPanel.jsx`, the sign-in screens or the administrator's deletion words; then, after the present run, only the lane's own tests and the jobs that open that screen run again.
 
+- **2026-12-24, 02:50 UTC, the lanes lead, to every lane.** A re-cut in another lane joined a ledger record and left its entries out of key order: `ledger:switches` exited 0 and `tests/platform/switchLedger.test.mjs` was red, hours later. "For every second form you cut on 498674247c56 or 60a4f37aa616 (any patch whose ledger record you joined by hand or by script), run tests/platform/switchLedger.test.mjs on the tree after that patch, now, before any long run. If it is green, send me nothing."
+
 ## Audit verdicts
 
 - **2026-12-23, 17:43 UTC, audit one, on the files as they are now.** "all ten (A2 at 72868ca1, A4 at 6a3ab12f) and both joins (132f2c2b, ac6cf3b2) READ RIGHT. TAKE when your full CI browser list is in and the owner says yes." "No changes asked."
@@ -135,7 +137,11 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
-### 24 December, 03:00 UTC: what is queued on `60a4f37aa616`, tree `47751a763eb4`
+### 24 December, 02:56 UTC: the ledger records are in key order on every tree
+
+`tests/platform/switchLedger.test.mjs` on `60a4f37aa616`, run alone after each step: main, then each of the ten patches as it goes on, then both joins, with A4 and without. **Fifteen trees, exit 0 and 14 of 14 on each.** Two neighbouring lines swapped in one record turn it red (test 3, "in key order"), so it does see the fault the lead describes. No file was cut again.
+
+### 24 December, 02:49 UTC: what is queued on `60a4f37aa616`, tree `47751a763eb4`
 
 In this order, never more than two jobs at once:
 
