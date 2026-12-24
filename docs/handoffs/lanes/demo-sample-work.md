@@ -30,7 +30,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 6. The page was opened. The school was also made on 9 December, 6 and 13 January and 19 May: every stage is there each time.
 7. The page's bank is the 12, every id `demo_test_`; the calls are answered only in the preview's school; every call the page may make is made in a test.
 
-**Edited checks, named:** `demoSchoolPracticeTests.test.mjs`, lines 21 and 43: they read every exam session, and now read the practice ones; the numbers are the same. `demoEveryScreen.mjs`: four facts more on the Tests screen; nothing taken out.
+**Edited checks, named:** `demoSchoolPracticeTests.test.mjs`, lines 21 and 45: they read every exam session, and now read the practice ones; the numbers are the same. `demoEveryScreen.mjs`: four facts more on the Tests screen; nothing taken out.
 
 **Its own promises, in its test (13):** a student is never sent a key (on the Test and the Retest nothing at all; in Corrections the worked solution of a finished question, which is the product's own rule); every answer is worked again from the words the student reads; each stage and grade is the server's, and the cap of 70 holds.
 
