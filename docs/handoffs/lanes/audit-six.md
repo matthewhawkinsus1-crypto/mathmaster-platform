@@ -21,6 +21,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## NEW-VIEW-CHECK-IN-CI, after NEW-VIEW-CHECK
+
+**NEW-VIEW-CHECK-IN-CI `09661af1f482`: TAKE, with the owner's own yes, because it changes a workflow.** After `f58ac550f67d` on main `60a4f37aa616`, tree `56c332eae596`; with PLATFORM-WORDS `da149bc55922` too, tree `ec32adcaad05`; both match. Nothing owed. Three files, no product code.
+
+- **Can the step go green without the check running? Not by any way this patch adds.** The step runs after an earlier failure, and a server that does not start fails the job. With no server, or no Playwright, the check exits 1. Red in the contract test: `|| true` after the command, no address, the wrong port, the plain server in place of this one, no `!cancelled()`. Red in the area test: the file out of the area.
+  One way stays open, for every driver there and not only this one: `continue-on-error: true` on a step turns no test red. Raised, not owed.
+- **The port edit loosens nothing.** It adds this server to a rule and keeps the old one: the emulator-config driver (`secureAccessParity`) pointed at another port still goes red.
+- A pull request that changes the check, its lesson, either config, the frame, the moving board, the example player or the note cards runs the job.
+- I ran both steps' own commands: 76 of 76 in 67 seconds. The job took about two and a half minutes on main's last two runs, of 20 allowed.
+- Ledger and lint clean.
+- Not run: the workflow itself on GitHub, and the Playwright version CI installs. The first pull request that carries it is its first real run.
+
 ## NEW-VIEW-CHECK (`claude/lane-design-moving-explanations` at `401e82a4b`)
 
 **NEW-VIEW-CHECK `f58ac550f67d`: TAKE, nothing owed.** Test files only. On main `60a4f37aa616`, tree `d146b41821d5`; with PLATFORM-WORDS `da149bc55922` after it, tree `25d71fdbd848`; both match. It replaces `2608f7085af5`, dead, and differs from it in `tests/browser/movingNotesInNewView.mjs` alone.
@@ -45,7 +57,7 @@ What holds:
 - **No other lesson sees a difference.** I built the made-up school's records on main and on the patch for ten lesson names (none, every existing one, and one that does not exist), each with and without a compiled lesson: identical. Only `questions=moving` differs. The note cards are added only for a lesson file that has them, and only the new one does.
 - Ledger and lint clean.
 
-Raised, not owed: no workflow runs this check, so it guards nothing until someone runs it by hand.
+Raised, not owed: no workflow runs this check, so it guards nothing until someone runs it by hand. NEW-VIEW-CHECK-IN-CI, above, answers this.
 
 ## PLATFORM-WORDS, cut again on main (`claude/lane-design-moving-explanations` at `58273ddf6`)
 
