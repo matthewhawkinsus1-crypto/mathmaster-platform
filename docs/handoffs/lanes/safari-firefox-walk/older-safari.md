@@ -11,7 +11,12 @@
 - **The notice: a fault the audit found, cured with its three lines.** An iPad the cure can serve was told "too old" when only the stand-in's file failed to arrive, on weak Wi-Fi. Now it goes on, and the app's own Reload may bring the file. A device before 15.4 is still told. One new test case.
 - **On `main` `60a4f37aa616` as well:** both apply as they are, trees `e63151d82af4` and `dd63498d839d`, ledger clean, own tests 16 of 16. The long checks run on `498674247c56`.
 - **Ran on this cut:** both tests, 16 of 16; lint; the ledger. Broken on purpose, each red: sticky ignored, the three lines gone, a device before 15.4 excused, the wrong file name.
-- **Owed on it:** the full platform suite, the emulator suites, CI's plain checks, the first load again, CI's browser jobs. The audit has read this cut and confirmed it.
+- **Ran on this cut, on `498674247c56`, both patches together (tree `4e2dc712ea52`), 24 December:**
+  - full platform suite: 22,565 tests, 22,562 pass, 2 skipped, 1 red, `testsAffected`, which is red on `main` here too (this checkout holds too little history);
+  - `tests/tools` and CI's other plain checks: 21 of 21;
+  - emulator suites: 34 of 38 pass. The other 4 (`storage-rules`, `demo-people-writer`, `district-export-purge`, `two-district-rehearsal`) did not run: they need Google's storage emulator, which is not on this machine;
+  - first load by content, names held still: sign-in 0, student Home +114, teacher Home +114. `index.html` itself: 2,232 to 2,711 bytes compressed, +479, on every page load.
+- **Owed on it:** CI's 48 browser jobs, running now. The audit has read this cut and confirmed it.
 - **The audit went further than Chromium pretending:** the real JavaScriptCore, the engine inside Safari, from before it knew look-behind, run on Linux. It refused 25 of 693 built files; with the cure, none; and on this `main`, 697 of 697 read. 5.07 million calls through the stand-in and the browser's own: no difference. It is not Safari and not an iPad. Page: `ll-audit-student-polish.md`.
 - **First load, as the audit measured it on `5083a3cd6aac`:** sign-in 0, student and teacher Home +114 with the cure, `index.html` +108, with the notice +343 (before the three lines).
 - **Classic or new teacher view:** neither patch touches a teacher screen. The notice stands in place of sign-in, before either view is chosen; the cure changes no screen, only whether the app opens. The new teacher view has not been opened in a browser that copies old Safari.
