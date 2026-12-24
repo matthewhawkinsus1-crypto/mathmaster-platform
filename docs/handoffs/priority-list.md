@@ -56,6 +56,21 @@ Held Quiz and Test results and the skill record; what counts as a harder questio
 
 Built-in AI patches, new courses, our own lessons, legal research, Texas adoption, public pages.
 
+## Landing order after the release candidate
+
+The firm base for every waiting cut is main after polish set A with #993 in, tree 62ee00308b54. A lane cuts once on that tree and does not stack on another lane's unmerged work. The lead applies each on the real main in its turn; a lane recuts only if its cut does not apply then.
+
+1. #955, #960, #962, then polish set A.
+2. #961 and its tests-only step check.
+3. Polish files 5 to 11.
+4. Teacher Home 01 to 08 (the after-set-A files, in place of what #982 to #985 hold now), My Math Path words, joining date.
+5. The screens lane's ten: row 405, standards' wording, rows 236/233, row 480, Question bench, skill cards, "Your school", row 459, Test tiles, rows 663/664.
+6. Accessibility groups 2 and 3, the class choice fix, tools clear of a fraction.
+7. Home without graders, then the grading patches; small decimals in tools; empty answers.
+8. #972, #973 and the new-view check in CI; the CI repair set.
+9. Line 1b: #974, administrator files 2 and 3.
+10. New student view groups 2 to 9 (switch off), Live Challenge files, then lines 4 and 5.
+
 ## Rules against wasted work
 
 1. Polish goes to the new teacher view and the new student view. A fault that shows only on a screen the new views replace is written down and left, unless it is wrong marking, lost work or a privacy fault.
