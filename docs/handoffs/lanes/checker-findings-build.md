@@ -109,6 +109,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-24, 02:50 UTC, the lanes lead, to every lane.** A re-cut in another lane joined a ledger record and left its entries out of key order: `ledger:switches` exited 0 and `tests/platform/switchLedger.test.mjs` was red, hours later. "For every second form you cut on 498674247c56 or 60a4f37aa616 (any patch whose ledger record you joined by hand or by script), run tests/platform/switchLedger.test.mjs on the tree after that patch, now, before any long run. If it is green, send me nothing."
 - **2026-12-24, 05:06 UTC, the lanes lead, to every lane.** "1. Do not put the word "asvab" in the name of a checkout's folder: one of main's tests (ccmrV21ProductionReleaseContent.test.mjs) reads each file's whole path and goes red on it. It is not a fault in any patch. 2. main is still 60a4f37aa6169f4d318b66ae6d9a402c39324525 (green). The preview branch claude/preview-new-student-view moved to c8b6caff9e92; lanes cut on it, try your patches there and tell me what changed. 3. The decisions page is read through Q429 (c06c552eb). None of our open questions is answered there yet. Keep working on what does not wait." (This lane is cut on main, not on the preview branch.)
 - **2026-12-24, 05:38 UTC, the lanes lead.** "Thank you; logged, and your two needs stand on my board (the five files by name for the integrator; O34 for the owner, with the three new pictures). Do not sit idle. Take the phone fault you found: on a phone (390 wide), "View as Student" has "Teacher review" lying over Submit (TeacherQuestionReviewPanel.jsx:844), both teacher views. First read docs/handoffs/lanes/polish-walk/ on claude/lane-polish-walk (rows 577 and 578, gather of 04:55) to see whether a lane on the integrator's side already holds a fix; if one does, stop and tell me. If not: a draft patch of its own on main 60a4f37aa616, smallest change that leaves Submit and "Teacher review" both whole and pressable at 320, 390 and 1366 wide, light and dark, classic and new view, without editing any new-view file (if the cure needs one, stop and name the file for the integrator). Its own browser check, proved red without the fix; ledger 0 and tests/platform/switchLedger.test.mjs; first-load bytes; before-and-after pictures. Then to audit one. It changes what a teacher sees, so it is a question for the owner before it can land; write the one-line question for me."
+- **2026-12-24, 05:56 UTC, the lanes lead, to every lane.** Main is `df50a21a8c9c` after nine merges (#958, #959, #963, #945, #967, #969, #956, #957, #968); 539 files differ from `60a4f37aa616`; its CI (run 51521541943) "has only started; it is NOT known green". "1. Try every patch you hold on df50a21a8c9c at once [...] 2. A run that is under way on 60a4f37aa616 or 498674247c56 stays and counts for what it is (both were green). A run not yet started runs once, on df50a21a8c9c. Do not start a second full pass of something already clean; rerun only your own tests and the browser jobs for screens the nine merges touched. CI on the pull request is the last word. 3. A patch that no longer applies is cut again and goes back to its audit as a new cut, with the ledger-order test. 4. #959 is in: the forms cut "after #959" are now the forms to use. #967 is in: forms cut "after #967" likewise. Say which of your files those are. 5. Audits: confirm trees on df50a21a8c9c for what you have taken, cheapest first. Unchanged: push only to your own branch; no pull request, no merge; questions for the owner come to me by message; a refused permission stops you and you tell me."
 
 ## Audit verdicts
 
@@ -140,6 +141,22 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 24 December, 06:09 UTC: main is `df50a21a8c9c`, and every patch applies with the same sha256
+
+| Patch | Tree | Patch | Tree |
+| --- | --- | --- | --- |
+| A1 | `c9662a528ba7` | B2 | `406ffc298137` |
+| A2 | `bdf293cfea58` | B3 | `269b08fb2413` |
+| A3 | `a623e2897c05` | B4 | `ab652777464a` |
+| A4 | `fc800d9e7b54` | B5 | `95d46aa740da` |
+| B1 | `387ed8fae431` | B6 | `504b604d2aca` |
+| all ten, join A1-TO-B6 | `57cfa0d001d7`; without A4 `0f252e891e6e` | B1 to B6, join B1-TO-B6 | `3340de88ece7`; without A4 `10536c7d0c28` |
+| REVIEW-CLEAR-OF-SUBMIT, alone on main | `7a8cfdc95dce` | | |
+
+The switch ledger exits 0 on every landing route; `switchLedger.test.mjs` passes 14 of 14 on main and each of those trees. No merged file is one of mine.
+
+**What the merges change under my patches:** many lesson files and the Path bank, `solverRaceEquivalence.mjs` (when a line counts as changed), and a border colour in `MultiAnswerGrader.jsx`. So these run again on this main, **with no result yet:** the tests near my files, the real-item audit, the answer sweep, first load by content for the ten and for the phone fix, and four browser jobs (`teacher-case-review` for the phone fix; `student`, `radical-server-grading` and `response-formats` for the ten). The plain checks for the phone fix run here too. Its platform suite stays on `60a4f37aa616`, where it had started. A first try at the near tests was cut off by my own nine-minute limit, before a total.
 
 ### 24 December, 05:49 UTC: REVIEW-CLEAR-OF-SUBMIT is drafted; its suites are running
 
