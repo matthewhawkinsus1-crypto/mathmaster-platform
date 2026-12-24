@@ -2,6 +2,17 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:20 UTC: totals the lanes sent for patches I had already read
+
+These are the lanes' own runs, on their word. I did not repeat them. No verdict changes.
+
+| Patch | What the lane ran | Result | Still to come |
+| --- | --- | --- | --- |
+| Sign-in where storage is refused, the six together (tree `e1137dd2e240`) | A built site, a student and a teacher, six ways of refusing storage, on `498674247c56` | 91 of 91; main alone fails where local storage is refused | |
+| A new teacher's first hour, ten patches together (tree `93f41b6e27af`) | Full suite, tools, 22 plain checks, lint, build, ledger | 22,575 pass, 0 fail, 2 skipped; tools 2,031 pass | 38 emulator suites, CI's browser list |
+| EV-1, CR-1 `fc6886e5d53a` and their companions, switches on | 79 of CI's browser jobs, on `5083a3cd6aac` (four on `716113f5d045`) | 74 pass; 5 red, which the lane calls known local results; one more red once beside another job and green alone, cause not known | The reds on main alone. EV-1 and EV-1C no longer apply on `498674247c56` and need a new cut |
+| Late-answer slices 1 to 4 | Ledger, each on its own parent | Slice 1 exits 0; 2, 3 and 4 exit 1. They land as one pull request | |
+
 ## 24 December 2026, 02:20 UTC: row 521 cut again, attendance marks share one message: TAKE; both of the owner's conditions hold
 
 **Covers:** `ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK` `a6896fb24a24`, `claude/lane-review-accessibility`, on `ATTENDANCE-FIRST-MARK-WORDS` `22f7be631cf3`, on main `498674247c56`. Tree `92106f66e83d`, same as the lane's. With the join `dac01e5fb5c1`: `2f67590ebfe2`, same. Ledger 0 on its parent and against main. It replaces `980fc0664d75` and `354c91e9128b`. Row 510's two patches are not under it.
