@@ -2,6 +2,28 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 06:05 UTC: main is now `df50a21a8c9c`: cut 1's two joined forms are cut again for one ledger record; cut 10 passes its 12 browser jobs
+
+`df50a21a8c9c63e1d60e53d56339f216e6e459f3` (#945, #956 to #959, #963, #967 to #969). None of my patches is on main.
+
+**The clash:** #945 added rows to the ledger record of `functions/gradingFunctions.js`, where cut 1 adds 19. The code merges by itself. Both files start from main's record: its 21 rows are all there, with my 19 in key order. No line of mine changed.
+
+| Use from now on, in `slice-patches/held/` | sha256 | On | Tree | Audit one |
+|---|---|---|---|---|
+| `ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-TOP-OF-CUT-6-ON-df50a21a8.patch` (if cut 6 lands first) | `0fa03fec1f3bba3550680fef17cfbd0b15231b3387aaa351277a5f87cfb9376a` | main + cut 6 (`e1631959b3f0`) | `7aa3e5ed1371` | to be read, a second form of `3e77011d…` |
+| `ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-df50a21a8.patch` (if cut 1 goes first) | `5be23b5430dd35c221ef6aadbcc2bbdf6ac688cea4857876baf6a8f7e805f05b` | main alone | `825bf9c71331` | to be read, a second form of `99496769…` |
+
+- **Ledger 0 for both,** on their base and against main; the ledger-order test is green after each. Nearest tests with cut 6 and the first form: 2,034 of 2,034.
+- **Behaviour, read and not only merged:** main now holds an answer that arrives after the close for the teacher. That is in `ingestOneSubmission`, the path of ordinary answers. A Recovery's answers, saved or turned in, do not go through it, and cut 1 calls nothing of it. The emulator suites will show it on this main.
+- **Every other patch keeps its sha256.** Trees: cut 6 alone `e1631959b3f0`; joined cut 10 `d7936e00b269`; cuts 2 and 4 `6a63e4a713fc`, `a34f36325bc0`; cut 3 `9dbf859b54bb` (held); 7, 8, 8B `ec23407e3e11`, `67461b189426`, `8175f2627c69`; 9 `0477cd902c28`.
+- The single files of cut 1, 1C and 1D for one at a time are not cut again: 1 may not land without 1D, and the joined files hold all three.
+
+**Joined cut 10, `60a4f37aa616`, tree `6db7f9d6dd96`, in CI's fonts: 12 of 12 browser jobs pass,** `ci.mjs` exit 0. Its 69 commands are running there and are not stopped.
+
+**The new-teacher lane walked 10A** (05:07 UTC; its made-up school, 1366x768, the counts read every 30 ms for 4 s after the click, from Home and from Assignments, both views): the section was absent, then came once with its final numbers, 21, 1, 1 and 8 of 30, at 247 to 341 ms. Never a false count. Not covered by it: saved copies, offline, opening from the Gradebook, a phone, 10B.
+
+**Next, on `df50a21a8c9c`:** all commands on the cuts nearest to landing together (6, joined 1, joined 10, 2, 4, 5, the test-only patch), tree `0f6d842125e378bd7543e1a3f23516188ef5b1f2`. This takes the place of the run on `0140b71f42fd`, which had not started.
+
 ## 2026-12-24, 04:32 UTC: CUT 6 ALONE IS THROUGH ITS FULL RUN; it waits only for the owner's word on 85%
 
 `slice-patches/cut-6-recovery-limit-said-ALONE-ON-MAIN-5083a3cd6.patch`, `62f8c7911c29150e41a03cb8c5f4f615c4c6b4257c5db7c6228e951d3fd7fed9`, on `498674247c56` (a green main), tree `71e24956ef3e5dcc8634dcdb3c7b1f593f29623a`:
