@@ -2,6 +2,8 @@
 
 A safeguard with two forms of one change (below), and six separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, `ASSIGNMENT-SHEET-FORMULAS-FIT` on top of all three, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` on top of that, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
 
+**24 December: the owner said yes (Q347) to the four sheet patches (`FOUR-JOINED`) and to `TEST-SCRATCHPAD-KEEPS-DRAWING`.** The strip, patch 1 and form 2 are not in that yes and still wait. "Waits for the owner" further down is older than this line. [The table](../docs/handoffs/lanes/secure-test-squeeze.md#the-owners-yes-of-24-december-q347-against-these-patches)
+
 Main has moved since most were cut. [Where each stands on the newest main](#on-the-newest-main).
 
 Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then form 2, as two pull requests. **Form 1 is withdrawn** and kept on file only. Patch 1 and form 2 wait for the owner's yes.

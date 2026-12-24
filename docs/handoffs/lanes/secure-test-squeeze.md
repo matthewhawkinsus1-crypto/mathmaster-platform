@@ -1,12 +1,55 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
-- **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). All **wait for the owner's yes**.
+- **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). **The owner said yes to five of them on 24 December;** the strip and the two for row 353 still wait. [Which, exactly](#the-owners-yes-of-24-december-q347-against-these-patches)
 - **Newest (17:20 UTC):** **the full suite is green on the landing order** with the four sheet patches and the strip, on main `c31cb695c453` (tree `5327278cb4ca`): 22,490 run, 0 fail, 2 skipped. CI's 82 browser jobs run now on the same order on main `7ce89961f5ce`; which ones wait for the newest main is in the README. They run with the rig that draws in CI's fonts and gives each job its own cache. Main has moved to `5083a3cd6aac`; everything applies, ledger 0.
 - **The new patch:** `ASSIGNMENT-SHEET-FORMULAS-FIT`. With large text the reference sheet cut formulas at its edge, on main, and worse with this lane's phone patch held sideways. The three sheet patches land only with it.
 - **For the owner to choose:** [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg).
 - **The two browser jobs that were red** on `0d0883f236ff` (`student-runtime-3`, `pass3-student-screens-2`) **pass** on `5327278cb4ca`, run alone with the cured rig. The reds came while this lane ran other checkouts from the same packages; which of load or shared caches caused them is not known.
 - **Fonts:** layout results before 14:28 UTC and pictures 01 to 16 were drawn in the wrong font. Everything else: the patches' README.
 - **Main measured:** `5f52032a5c5c`. Made-up students only, Firebase emulators, inside a network with no way out.
+
+## The owner's yes of 24 December (Q347), against these patches
+
+Read at 00:50 UTC: [the eight groups](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/dd806fbbd/docs/commercial/owner-polish-eight-groups.md) and the long list it links, both as they stood when he answered. **Nothing is merged. Nothing lands before the runs below end and the lead writes the ready row.**
+
+| Row | Patch, sha256 | In the yes? | Audit |
+| --- | --- | --- | --- |
+| 411 | `ASSIGNMENT-SHEET-BESIDE-QUESTION` `d64ab76431fa` | **yes**, named | student-polish: TAKE |
+| 496 | `ASSIGNMENT-SHEET-ON-A-PHONE` `0ee4b1bc550c` | **yes**, comes with 411 and 495 | student-polish: TAKE, only with FORMULAS-FIT |
+| 495 | `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` `865cb9ee3399` | **yes**, named | student-polish: TAKE |
+| with them | `ASSIGNMENT-SHEET-FORMULAS-FIT` `9722ae5fed55` | **yes** (below) | student-polish: TAKE |
+| all four, as they land | `ASSIGNMENT-SHEET-FOUR-JOINED` `3294c5909dba` | **yes** | the same lines, confirmed |
+| 413 | `TEST-SCRATCHPAD-KEEPS-DRAWING` `3b2dc93ef8b0` | **yes**, named | audit two: TAKE |
+| none | the strip `8543a60dc9f3`, landing as `c4eeaecd69c3` | **NO, still waits.** On neither page | student-polish: TAKE, once he says yes |
+| 353 | `TEST-TOOLS-ROOM-REMEASURED` `b5e6b8a6ec24` | **NO, still waits.** On neither page | audit three: TAKE |
+| 353 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` `ba0cc3d8e232` | **NO, still waits.** On neither page | TAKE, once he says yes |
+
+**A formula drawn a little smaller: approved.** The page he answered says "a fix that keeps formulas inside their cards". It does not say "smaller". The long list it links does, under rows 411, 495 and 496: "the formula is drawn a little smaller, so all of it can be read. At ordinary text nothing changes. A yes here covers that too".
+
+**Where a patch shows something the pages do not say:**
+
+| Patch | What a student sees | What the pages say |
+| --- | --- | --- |
+| ON-A-PHONE | **On small phones, only a sliver of the question.** With the sheet open, 16 pixels of the work show at 360 by 640, 19 at 375 by 667, 42 at 360 by 740, 65 at 390 by 664. The rest is reached by scrolling. Today the sheet covers all of it | "the question stays in sight" |
+| KEEPS-DRAWING | The drawing is also lost if the student leaves the Test and comes back, as today | only that a reload loses it |
+| BESIDE-WORK-VIEW | In windows under 844 wide the sheet is narrower. On a short sideways screen a math tool's boxes go from two columns to one | "They stand side by side" |
+| ON-A-PHONE | While the number keypad is open it lies over the sheet, on tablets too | nothing |
+
+The first contradicts the page's words on small phones. The other three are left out of it.
+
+**What lands is not what was tested so far.** Every run since 16:42 UTC on 23 December has the strip in it. The approved set is the landing order, the four and the scratchpad patch, without the strip. On main `5083a3cd6aac` that is tree `f02804896642`. The scratchpad patch goes on as first audited. Ledger 0 on its step and against main.
+
+| Ran | Main, tree | Result |
+| --- | --- | --- |
+| Full suite, tools, plain checks: the four **and the strip** | `c31cb695c453`, `5327278cb4ca` | 22,490 run, 0 failed, 2 skipped; 2,031; 21 of 21 |
+| Emulator commands, 38: the same | `7ce89961f5ce`, `1d73a31df128` | all exit 0 |
+| Browser jobs, 30: the same | `7ce89961f5ce`, `1d73a31df128` | all pass |
+| Browser jobs, 56: the same | `5083a3cd6aac`, `f65920f80845` | running; the first 20 pass |
+| Full suite: the scratchpad patch alone | `e9327740ce0d`, `32c8e67a1d85` | 22,163 run, 0 failed, 2 skipped |
+
+**Owed, on the approved set without the strip, on the newest main:** one full suite with the tools tests and plain checks, the emulator commands, the browser jobs that load a file the strip or the scratchpad patch changes, `secureExamNavigation` as CI runs it and with the still window (main alone too), and first-load bytes.
+
+**Later, if the owner says yes to row 353:** patch 1 clashes with the scratchpad patch in one test page once that is in, so it needs a new cut.
 
 ## Deliveries
 
@@ -34,7 +77,7 @@ On an ordinary assignment, on main, a student opens the reference sheet and then
 
 On main, a line is drawn, "Save & Close" is pressed, and the scratchpad opens again blank. Found by this lane's audit. **Cut** as `TEST-SCRATCHPAD-KEEPS-DRAWING`: the drawing is kept in the page's memory until the Test is over on that screen. A reload still loses it; the lead accepted that, and it goes to the owner as a stated limit.
 
-**My Math Path, Corrections and Recovery lose it too.** Checked in the browser on the real screens with made-up questions: a line drawn, "Save & Close", opened again, blank. Findings only, nothing cut.
+**My Math Path, Corrections and Recovery lose it too.** Checked in the browser on the real screens with made-up questions: a line drawn, "Save & Close", opened again, blank. Row 494: the student view screens lane has cured it (`ROW-494-scratchpad-kept`, in pull request 962).
 
 ## The reference sheet on a phone
 
