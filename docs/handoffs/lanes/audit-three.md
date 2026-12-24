@@ -2,6 +2,32 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 11:03 UTC: a contact closes its follow-up, second cut: TAKE once the owner says yes; the Gradebook keeps its lesson, new cut: CONFIRMED
+
+**Covers:** `claude/lane-polish-top-twenty` at `533cb6a42`, two patches, each on main `96734c77e0d3`. Both trees are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `contact-closes-its-follow-up` (was `f7fbff3d1e21`) | `d0a0b423989b` | `dfb3d9f78b33` | **TAKE once the owner says yes** |
+| `gradebook-keeps-its-lesson` (was `e97be90828d1`) | `26b0d27b17d4` | `8322d5dc890b` | **CONFIRMED;** still waits for the owner |
+
+Both together apply: tree `06f60e13278a` (mine; the lane gives none).
+
+**The contact patch.** My change is in, and better than I wrote it: leaving the screen ends only what the form was opened for, so a follow-up opened at the same moment is kept. In the browser at 1366 by 768, classic and new view (teacher harness, made-up school):
+
+| What the teacher does | Owed |
+| --- | --- |
+| Opens the follow-up, saves the contact | 1, then 0 |
+| Opens it, goes Home, comes back by the menu | the form is empty; still 1 |
+| Saves for another student | still 1 |
+| Then goes back to the first student and saves | 0 |
+
+Ledger 0, order test and its own tests pass, and 2,561 tests in the files that touch this, none skipped. First load by content, names held still: 0 at all three. Six breaks of mine, five red. The sixth, the wait of no time before the hand-off ends, stays green: it matters only in React's development check, not in the built site, and its reason is in the comment.
+
+**The Gradebook patch.** Every line in `src` and `tests` is the same as in the cut I took; only the ledger record moved. Ledger 0, its tests pass.
+
+**Not run:** the full suite and CI's browser jobs on these cuts, the rig, 390 wide.
+
 ## 24 December 2026, 10:55 UTC: the Work View certification names the values that changed: TAKE
 
 **Covers:** `claude/lane-safari-firefox-walk` at `58db79f5c`, `slice-patches/HELD-certify-names-the-changed-fields.patch`, sha256 `55a243788295`, on main `96734c77e0d3`. My tree is the lane's, `591731b0b085`. One test file, no app code.
