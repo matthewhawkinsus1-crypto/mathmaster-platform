@@ -47,9 +47,6 @@ export default declareTool({
   //                      the current equation, and the equation after each
   //                      committed step.
   contractVersion: 1,
-  // Before the first step the equation is still the given one. Submitted like
-  // that, a rewrite the student never began earned 75%.
-  blank: { ignore: [], opening: (question, mode, work) => (Array.isArray(work.steps) && !work.steps.length ? work : null) },
   defaultMode: 'default',
   resolveMode: resolveStepAlgebra2Mode,
   modes: {

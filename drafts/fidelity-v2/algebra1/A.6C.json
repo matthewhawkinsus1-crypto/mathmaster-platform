@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-monic-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.6C",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Write the complete MONIC quadratic equation whose real zeros are $x={{r1}}$ and $x={{r2}}$. Leave the equation in factored form.",
+      "prompt": "Write the complete MONIC quadratic equation whose real zeros are $x={{r1}}$ and $x={{r2}}$. Leave the equation in factored form, starting with $y=$.",
       "responseFields": [
         {
           "id": "answer",
@@ -28,15 +28,17 @@
           "inputProfile": "equation",
           "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],
       "solutionReview": {
         "headline": "A real zero r creates the factor $(x-r)$.",
         "reasoning": [
-          "The zeros {{r1}} and {{r2}} give factors $(x{{nr1|signed}})$ and $(x{{nr2|signed}})$.",
-          "Monic means leading coefficient 1, so $y=(x{{nr1|signed}})(x{{nr2|signed}})$."
+          "The zeros {{r1}} and {{r2}} give factors $(x{{nr1|term}})$ and $(x{{nr2|term}})$.",
+          "Monic means leading coefficient 1, so $y=(x{{nr1|term}})(x{{nr2|term}})$."
         ]
       },
       "attemptFeedback": [
@@ -73,7 +75,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-leading-coefficient-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -82,7 +84,7 @@
       "assessedConstruct": "A.6C",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "A quadratic has zeros ${{r1}}$ and ${{r2}}$ and leading coefficient {{a}}. Write the COMPLETE equation in factored form.",
+      "prompt": "A quadratic has zeros ${{r1}}$ and ${{r2}}$ and leading coefficient {{a}}. Write the COMPLETE equation in factored form, starting with $y=$.",
       "responseFields": [
         {
           "id": "answer",
@@ -90,14 +92,16 @@
           "inputProfile": "equation",
           "expected": "y={{a}}(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y={{a}}(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y={{a}}(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)={{a}}(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)={{a}}(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],
       "solutionReview": {
         "headline": "Zeros determine the factors; the leading coefficient scales the whole product.",
         "reasoning": [
-          "Use $(x{{nr1|signed}})(x{{nr2|signed}})$ for the two real zeros.",
+          "Use $(x{{nr1|term}})(x{{nr2|term}})$ for the two real zeros.",
           "Multiplying by {{a}} gives the required leading coefficient."
         ]
       },
@@ -144,7 +148,7 @@
           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, starting with $y=$ and including the scale factor.",
           "responseFields": [
             {
               "id": "factor1",
@@ -164,17 +168,19 @@
               "inputProfile": "equation",
               "expected": "y=2(x{{nr1|signed}})(x{{nr2|signed}})",
               "accepted": [
-                "y=2(x{{nr2|signed}})(x{{nr1|signed}})"
+                "y=2(x{{nr2|signed}})(x{{nr1|signed}})",
+                "f(x)=2(x{{nr1|signed}})(x{{nr2|signed}})",
+                "f(x)=2(x{{nr2|signed}})(x{{nr1|signed}})"
               ]
             }
           ],
           "solutionReview": {
             "headline": "Each zero becomes a factor, while the leading coefficient scales the complete product.",
             "reasoning": [
-              "Zero {{r1}} gives factor x{{nr1|signed}} and zero {{r2}} gives factor x{{nr2|signed}}.",
+              "Zero {{r1}} gives factor x{{nr1|term}} and zero {{r2}} gives factor x{{nr2|term}}.",
               "The stated leading coefficient 2 stays outside the product."
             ],
-            "answerSummary": "$y=2(x{{nr1|signed}})(x{{nr2|signed}})$"
+            "answerSummary": "$y=2(x{{nr1|term}})(x{{nr2|term}})$"
           },
           "attemptFeedback": [
             "Use x-r for each zero and keep the leading coefficient outside both factors."
@@ -213,7 +219,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-graph-to-factored-equation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -236,26 +242,74 @@
             {
               "label": "Parabola",
               "points": [
-                [
-                  "{{xm1}}",
-                  "{{ym1}}"
-                ],
-                [
-                  "{{r1}}",
-                  0
-                ],
-                [
-                  "{{mid}}",
-                  "{{ymid}}"
-                ],
-                [
-                  "{{r2}}",
-                  0
-                ],
-                [
-                  "{{xp1}}",
-                  "{{yp1}}"
-                ]
+                {
+                  "x": "{{parx0}}",
+                  "y": "{{pary0}}"
+                },
+                {
+                  "x": "{{parx1}}",
+                  "y": "{{pary1}}"
+                },
+                {
+                  "x": "{{parx2}}",
+                  "y": "{{pary2}}"
+                },
+                {
+                  "x": "{{parx3}}",
+                  "y": "{{pary3}}"
+                },
+                {
+                  "x": "{{parx4}}",
+                  "y": "{{pary4}}"
+                },
+                {
+                  "x": "{{parx5}}",
+                  "y": "{{pary5}}"
+                },
+                {
+                  "x": "{{parx6}}",
+                  "y": "{{pary6}}"
+                },
+                {
+                  "x": "{{parx7}}",
+                  "y": "{{pary7}}"
+                },
+                {
+                  "x": "{{parx8}}",
+                  "y": "{{pary8}}"
+                },
+                {
+                  "x": "{{parx9}}",
+                  "y": "{{pary9}}"
+                },
+                {
+                  "x": "{{parx10}}",
+                  "y": "{{pary10}}"
+                },
+                {
+                  "x": "{{parx11}}",
+                  "y": "{{pary11}}"
+                },
+                {
+                  "x": "{{parx12}}",
+                  "y": "{{pary12}}"
+                },
+                {
+                  "x": "{{parx13}}",
+                  "y": "{{pary13}}"
+                },
+                {
+                  "x": "{{parx14}}",
+                  "y": "{{pary14}}"
+                },
+                {
+                  "x": "{{parx15}}",
+                  "y": "{{pary15}}"
+                },
+                {
+                  "x": "{{parx16}}",
+                  "y": "{{pary16}}"
+                }
               ]
             }
           ]
@@ -276,7 +330,7 @@
         "headline": "The x-intercepts are the real solutions of the quadratic.",
         "reasoning": [
           "The graph crosses the x-axis at {{r1}} and {{r2}}, so those are the zeros.",
-          "Because the graph is monic, the equation is $y=(x{{nr1|signed}})(x{{nr2|signed}})$."
+          "Because the graph is monic, the equation is $y=(x{{nr1|term}})(x{{nr2|term}})$."
         ]
       },
       "attemptFeedback": [
@@ -307,7 +361,41 @@
           "xp1": "r2+1",
           "ym1": "(xm1-r1)*(xm1-r2)",
           "ymid": "(mid-r1)*(mid-r2)",
-          "yp1": "(xp1-r1)*(xp1-r2)"
+          "yp1": "(xp1-r1)*(xp1-r2)",
+          "parx0": "r1-1+(0.0)*(gap+2)",
+          "pary0": "((0.0)*(gap+2)-1)*((0.0)*(gap+2)-1-gap)",
+          "parx1": "r1-1+(0.0625)*(gap+2)",
+          "pary1": "((0.0625)*(gap+2)-1)*((0.0625)*(gap+2)-1-gap)",
+          "parx2": "r1-1+(0.125)*(gap+2)",
+          "pary2": "((0.125)*(gap+2)-1)*((0.125)*(gap+2)-1-gap)",
+          "parx3": "r1-1+(0.1875)*(gap+2)",
+          "pary3": "((0.1875)*(gap+2)-1)*((0.1875)*(gap+2)-1-gap)",
+          "parx4": "r1-1+(0.25)*(gap+2)",
+          "pary4": "((0.25)*(gap+2)-1)*((0.25)*(gap+2)-1-gap)",
+          "parx5": "r1-1+(0.3125)*(gap+2)",
+          "pary5": "((0.3125)*(gap+2)-1)*((0.3125)*(gap+2)-1-gap)",
+          "parx6": "r1-1+(0.375)*(gap+2)",
+          "pary6": "((0.375)*(gap+2)-1)*((0.375)*(gap+2)-1-gap)",
+          "parx7": "r1-1+(0.4375)*(gap+2)",
+          "pary7": "((0.4375)*(gap+2)-1)*((0.4375)*(gap+2)-1-gap)",
+          "parx8": "r1-1+(0.5)*(gap+2)",
+          "pary8": "((0.5)*(gap+2)-1)*((0.5)*(gap+2)-1-gap)",
+          "parx9": "r1-1+(0.5625)*(gap+2)",
+          "pary9": "((0.5625)*(gap+2)-1)*((0.5625)*(gap+2)-1-gap)",
+          "parx10": "r1-1+(0.625)*(gap+2)",
+          "pary10": "((0.625)*(gap+2)-1)*((0.625)*(gap+2)-1-gap)",
+          "parx11": "r1-1+(0.6875)*(gap+2)",
+          "pary11": "((0.6875)*(gap+2)-1)*((0.6875)*(gap+2)-1-gap)",
+          "parx12": "r1-1+(0.75)*(gap+2)",
+          "pary12": "((0.75)*(gap+2)-1)*((0.75)*(gap+2)-1-gap)",
+          "parx13": "r1-1+(0.8125)*(gap+2)",
+          "pary13": "((0.8125)*(gap+2)-1)*((0.8125)*(gap+2)-1-gap)",
+          "parx14": "r1-1+(0.875)*(gap+2)",
+          "pary14": "((0.875)*(gap+2)-1)*((0.875)*(gap+2)-1-gap)",
+          "parx15": "r1-1+(0.9375)*(gap+2)",
+          "pary15": "((0.9375)*(gap+2)-1)*((0.9375)*(gap+2)-1-gap)",
+          "parx16": "r1-1+(1.0)*(gap+2)",
+          "pary16": "((1.0)*(gap+2)-1)*((1.0)*(gap+2)-1-gap)"
         }
       },
       "variants": [
@@ -320,7 +408,7 @@
           "difficultyBand": 4,
           "taskType": "reverseReasoning",
           "representation": "multipleRepresentation",
-          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and also passes through $(0,{{y0}})$. A student uses only the zeros and assumes the parabola is monic, writing $y=(x{{nr1|signed}})(x{{nr2|signed}})$. Determine why the zeros alone do not fix the vertical scale, use the extra point to recover the leading coefficient, and write the complete factored equation.",
+          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and also passes through $(0,{{y0}})$. A student uses only the zeros and assumes the parabola is monic, writing $y=(x{{nr1|term}})(x{{nr2|term}})$. Determine why the zeros alone do not fix the vertical scale, use the extra point to recover the leading coefficient, and write the complete factored equation.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -369,11 +457,11 @@
           "solutionReview": {
             "headline": "Zeros locate the x-intercepts; an additional point determines the vertical scale.",
             "reasoning": [
-              "The zero factors are $(x{{nr1|signed}})(x{{nr2|signed}})$.",
+              "The zero factors are $(x{{nr1|term}})(x{{nr2|term}})$.",
               "At x=0 the monic product equals {{baseY0}}.",
               "Because the actual point has y={{y0}}, the scale is {{y0}}/{{baseY0}}={{a}}, giving the complete equation."
             ],
-            "answerSummary": "$y={{a}}(x{{nr1|signed}})(x{{nr2|signed}})$"
+            "answerSummary": "$y={{a|coef}}(x{{nr1|term}})(x{{nr2|term}})$"
           },
           "attemptFeedback": [
             "Use the zeros to build the factor structure, then use the extra point to determine a."
@@ -445,7 +533,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-projectile-model-from-roots-point",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -466,8 +554,8 @@
       "solutionReview": {
         "headline": "The two ground times are zeros, and the extra point determines the scale.",
         "reasoning": [
-          "Zeros 0 and {{r}} give the structure $y=ax(x-{{r}})$.",
-          "Substituting $(1,{{y1}})$ gives a={{a}}, so the complete model is $y={{a}}x(x{{nr|signed}})$."
+          "Zeros 0 and {{r}} give the structure $y=ax{{r|xshift}}$.",
+          "Substituting $(1,{{y1}})$ gives a={{a}}, so the complete model is $y={{a|coef}}x(x{{nr|term}})$."
         ]
       },
       "attemptFeedback": [
@@ -505,7 +593,7 @@
           "coverageKey": "adaptive-d3b3-compare-scaled-root-models",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A projectile is on the ground at x=0 and x={{r}} and passes through $(1,{{y1}})$. Student A writes the monic model $y=x(x-{{r}})$. Student B says the zeros determine the factors but the extra point is needed to determine the scale. Decide which reasoning is valid, compute the scale a, and write the complete factored model.",
+          "prompt": "A projectile is on the ground at x=0 and x={{r}} and passes through $(1,{{y1}})$. Student A writes the monic model $y=x{{r|xshift}}$. Student B says the zeros determine the factors but the extra point is needed to determine the scale. Decide which reasoning is valid, compute the scale a, and write the complete factored model.",
           "responseFields": [
             {
               "id": "reasoning",
@@ -545,11 +633,11 @@
           "solutionReview": {
             "headline": "Two zeros determine factor locations, but an additional point determines vertical scale.",
             "reasoning": [
-              "The zeros give the structure y=ax(x-{{r}}).",
+              "The zeros give the structure y=ax{{r|xshift}}.",
               "Using (1,{{y1}}) gives a={{a}}.",
               "The completed model reproduces the extra point, confirming the scale."
             ],
-            "answerSummary": "Student B is correct; model $y={{a}}x(x{{nr|signed}})$."
+            "answerSummary": "Student B is correct; model $y={{a|coef}}x(x{{nr|term}})$."
           },
           "attemptFeedback": [
             "Do not assume a=1 unless monic behavior is actually given."
@@ -589,7 +677,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-error-signs-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -606,7 +694,9 @@
           "inputProfile": "equation",
           "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],

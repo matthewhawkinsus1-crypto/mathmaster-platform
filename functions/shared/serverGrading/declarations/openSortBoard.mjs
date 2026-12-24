@@ -18,8 +18,6 @@ export default declareTool({
   // In the controlled board each group's id is a category id and its name is
   // the category label.
   contractVersion: 1,
-  // A group's id and name are there before any card is placed in it.
-  blank: { ignore: ['id', 'name'] },
   // OpenSortBoard.jsx: `questionData.mode === 'controlled'` renders the fixed
   // category board; anything else (missing, unknown, mis-cased, padded)
   // renders the open sort.

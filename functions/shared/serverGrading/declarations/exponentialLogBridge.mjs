@@ -10,7 +10,6 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/exponentialLogBridge.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 // The views ExponentialLogBridge.jsx routes to by exact `mode` match; anything
@@ -26,7 +25,6 @@ export default declareTool({
   //   inverse           { inverseAnswer, asymptote, domainSide: ''|'greater'|'less' }
   //   composition       { inverseAfterForward, forwardAfterInverse }      typed numbers
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // ExponentialLogBridge.jsx: `questionData.mode || 'equivalentForms'`, then
   // strict `===` against each routed view, falling through to EquivalentForms.
   // The manifest's generic fallback trims and stringifies the mode; this

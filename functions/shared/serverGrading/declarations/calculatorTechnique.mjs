@@ -31,8 +31,6 @@ export const calculatorTechniqueDeclaration = () => {
     built = declareTool({
       // Work shape v1: { answer, techniqueRecord } (calculatorTechniques/techniqueRecord.mjs).
       contractVersion: 1,
-      // What the calculator did. The typed answer is the answer.
-      blank: { ignore: ['techniqueRecord'] },
       defaultMode: 'learn',
       resolveMode: resolveCalculatorTechniqueMode,
       modes: {

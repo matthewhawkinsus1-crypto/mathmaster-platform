@@ -19,6 +19,7 @@ import {
   buildMasteryHistoryDocument,
   compareMasteryGrowth,
   derivedMasteryAuthorization,
+  masteryAuthorizationSource,
   masteryHistorySeries,
   masteryHistorySnapshot,
   masteryHistoryWeekKey,
@@ -123,6 +124,29 @@ test('the history carries exactly the authorization the profile gets from the sa
   for (const [key, value] of Object.entries(authorization)) assert.deepEqual(document[key], value, key);
   // Missing context derives to "nobody but the student and root", never to "anyone".
   assert.deepEqual(derivedMasteryAuthorization({}), { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] });
+});
+
+test('who may read is the class today, whatever the answer or the stored record names', () => {
+  const context = (email, classId) => ({
+    studentId: 'S1', classId, originClassId: classId, originTeacherEmail: email, authorizedTeacherEmails: [email],
+  });
+  const former = context('former@example.test', 'class-old');
+  const current = context('now@example.test', 'class-now');
+  const silent = [{}, null, { authorizedTeacherEmails: [] }, { authorizedTeacherEmails: 'not-a-list' }];
+  // An event from before the move, applied late, and a stored record nobody rewrote.
+  for (const [evidence, stored] of [[former, current], [current, former], [former, former], ...silent.map((quiet) => [quiet, former]), ...silent.map((quiet) => [quiet, quiet])]) {
+    const source = masteryAuthorizationSource({ evidence, stored, current });
+    assert.deepEqual(source.authorizedTeacherEmails, ['now@example.test']);
+    assert.equal(source.classId, 'class-now');
+  }
+  // Where it came from is history, and stays.
+  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: former, current }).originTeacherEmail, 'former@example.test');
+  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: former, current }).originClassId, 'class-old');
+  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: {}, current }).originTeacherEmail, 'now@example.test');
+  // A student with no teacher now: nobody, not the last one there was.
+  assert.deepEqual(derivedMasteryAuthorization(masteryAuthorizationSource({
+    evidence: former, stored: former, current: { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] },
+  })).authorizedTeacherEmails, []);
 });
 
 test('bounded: at most 60 weeks, oldest dropped first; a byte budget keeps the newest weeks', () => {
@@ -266,7 +290,8 @@ test('the trigger reads the history inside the mastery transaction and writes it
 
 test('the profile and its history are authorized by one derived object', () => {
   const transaction = region(trigger, 'await db.runTransaction(async (transaction) => {', 'transaction.set(applicationRef', 'mastery transaction');
-  assert.match(transaction, /const authorization = masteryHistory\.derivedMasteryAuthorization\(evidence\);/);
+  assert.equal(transaction.match(/masteryHistory\.derivedMasteryAuthorization\(/g)?.length, 1);
+  assert.match(transaction, /const authorization = masteryHistory\.derivedMasteryAuthorization\(authorizationSource\);/);
   const profileWrite = region(transaction, 'transaction.set(profileRef,', '\n      })', 'profile write');
   assert.match(profileWrite, /\.\.\.authorization,/);
   assert.doesNotMatch(profileWrite, /authorizedTeacherEmails:/, 'a second derivation could let the two drift apart');

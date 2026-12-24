@@ -47,6 +47,7 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
   'teacher-import-jsons/algebra1-module2-topic2/**',
+  'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json',
   'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json',
@@ -72,6 +73,8 @@ export const CI_AREAS = {
     'src/**',
     'index.html',
     'tests/browser/accessibility*',
+    // The accessibility fixes' cases, one file for each group (accessibilityFixes.mjs runs them).
+    'tests/browser/accessibilityFixes/**',
     // The November teacher screens' sweep (docs/audits/2026-11-28-teacher-screens-a11y.md).
     'tests/browser/teacherScreensA11ySweep*',
     'tests/browser/mathSpeech*',
@@ -309,8 +312,13 @@ export const CI_AREAS = {
     'src/**',
     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
     'tests/browser/newStudentViewBarText.mjs',
-    // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
-    'tests/browser/blankSubmit.mjs',
+    // A secure Test in it (the same job), and what the harness's Test Cycle card is made of.
+    'tests/browser/newStudentViewSecureTest.mjs',
+    'tests/browser/support/newStudentViewHarness.mjs',
+    'tests/browser/teacherWorkflow/fakeTestCycleService.js',
+    'tests/browser/teacherWorkflow/innerScreensFixture.js',
+    // Its Assignments list and assignment page (slice 3), on the same harness.
+    'tests/browser/newStudentViewScreens.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
@@ -480,6 +488,7 @@ export const CI_AREAS = {
     'tests/browser/showTheStep*',
     'tests/browser/readAloudTranslate*',
     'tests/browser/reviewMyWork*',
+    'tests/browser/scratchpadKept*',
     // The accommodation review's QA journey, run after its emulator test.
     'tests/browser/accommodationReviewQa*',
     // The Question Editor's own checks, and the assignments they build in node.

@@ -1,4 +1,8 @@
 [
-{"key":"42f8a635f6d00bcb","at":"+2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
-{"key":"bc43e9c89cd9613e","at":"+1029","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
+{"key":"22b1cf3be8f65cbf","at":"+1033","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+{"key":"3746033c9c64d270","at":"+1015","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+{"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+{"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+{"key":"c9fed0cc01f6c93c","at":"+14,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+{"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
 ]

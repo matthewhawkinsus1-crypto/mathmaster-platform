@@ -12,7 +12,6 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/linearTableWorkbench.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 // The same list as LINEAR_TABLE_WORKBENCH_MODES in the tool's mathematics
@@ -43,7 +42,6 @@ export default declareTool({
   //   repairedValue   typed corrected y-value (repairValue)
   //   m, b, equation  typed slope, intercept and equation (deriveEquation)
   contractVersion: 1,
-  blank: ANY_ENTRY,
   defaultMode: 'constantRate',
   resolveMode: resolveLinearTableWorkbenchMode,
   modes: {

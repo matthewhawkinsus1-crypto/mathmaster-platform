@@ -625,7 +625,8 @@ test('6. a hand comes down when its question locks without closing — DOL timer
   // The hand belongs to the question it was raised on: another question shows
   // "Ask my teacher", and only the question it was raised on can lower it.
   assert.match(app, /helpRequested=\{helpRequest\?\.assignmentId === activeAssignmentId && helpRequest\?\.questionIndex === currentQuestionIndex\}/);
-  assert.match(app, /assignmentLocked=\{!preview && \(\(currentIsDOL && dolState\.status === 'ended'\) \|\| \(currentIsWarmup && warmupState\.status !== 'active'\) \|\| currentSectionManuallyLocked\)\}/);
+  assert.match(app, /assignmentLocked=\{currentSectionClosed\}/);
+  assert.match(app, /const currentSectionClosed = !preview && \(\(currentIsDOL && dolState\.status === 'ended'\) \|\| \(currentIsWarmup && warmupState\.status !== 'active'\) \|\| currentSectionManuallyLocked\);/);
 });
 
 test('6. the teacher sees a raised hand: first in the Room view and first in Walkthrough, wherever the student is (PR #462 review M5)', () => {

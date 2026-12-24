@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-growth-explicit-and-recursive",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -33,19 +33,30 @@
           "id": "explicit",
           "label": "Explicit model $P(t)$",
           "inputProfile": "equation",
-          "expected": "P={{p0}}({{factor}})^t"
+          "expected": "P={{p0}}({{factor}})^t",
+          "accepted": [
+            "P(t)={{p0}}({{factor}})^t",
+            "P={{p0}}(1+{{rate}})^t",
+            "P(t)={{p0}}(1+{{rate}})^t"
+          ]
         },
         {
           "id": "initial",
           "label": "Recursive initial condition",
           "inputProfile": "equation",
-          "expected": "P_0={{p0}}"
+          "expected": "P_0={{p0}}",
+          "accepted": [
+            "P(0)={{p0}}"
+          ]
         },
         {
           "id": "recursive",
           "label": "Recursive step",
           "inputProfile": "equation",
-          "expected": "P_n={{factor}}P_(n-1)"
+          "expected": "P_n={{factor}}P_(n-1)",
+          "accepted": [
+            "P_(n+1)={{factor}}P_n"
+          ]
         }
       ],
       "solutionReview": {
@@ -83,7 +94,8 @@
           }
         },
         "derived": {
-          "factor": "1+pct/100"
+          "factor": "1+pct/100",
+          "rate": "pct/100"
         }
       }
     },
@@ -95,7 +107,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -104,7 +116,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "modeling",
-      "prompt": "A device is worth ${{v0}} initially and loses {{pct}}% of its value each year. Formulate the explicit exponential value model AND an equivalent recursive model beginning at year 0.",
+      "prompt": "A device is worth {{v0}} dollars at first and loses {{pct}}% of its value each year. Formulate the explicit exponential value model AND an equivalent recursive model beginning at year 0.",
       "responseFields": [
         {
           "id": "factor",
@@ -116,19 +128,30 @@
           "id": "explicit",
           "label": "Explicit model $V(t)$",
           "inputProfile": "equation",
-          "expected": "V={{v0}}({{factor}})^t"
+          "expected": "V={{v0}}({{factor}})^t",
+          "accepted": [
+            "V(t)={{v0}}({{factor}})^t",
+            "V={{v0}}(1-{{rate}})^t",
+            "V(t)={{v0}}(1-{{rate}})^t"
+          ]
         },
         {
           "id": "initial",
           "label": "Recursive initial condition",
           "inputProfile": "equation",
-          "expected": "V_0={{v0}}"
+          "expected": "V_0={{v0}}",
+          "accepted": [
+            "V(0)={{v0}}"
+          ]
         },
         {
           "id": "recursive",
           "label": "Recursive step",
           "inputProfile": "equation",
-          "expected": "V_n={{factor}}V_(n-1)"
+          "expected": "V_n={{factor}}V_(n-1)",
+          "accepted": [
+            "V_(n+1)={{factor}}V_n"
+          ]
         }
       ],
       "solutionReview": {
@@ -167,7 +190,8 @@
         },
         "derived": {
           "retainPct": "100-pct",
-          "factor": "1-pct/100"
+          "factor": "1-pct/100",
+          "rate": "pct/100"
         }
       },
       "variants": [
@@ -182,7 +206,7 @@
           "difficultyBand": 4,
           "taskType": "modeling",
           "representation": "context",
-          "prompt": "An asset is worth ${{v0}} initially and loses {{pct}}% of its value EVERY QUARTER. Formulate an explicit model V(t) with t measured in years and an equivalent recursive model with n measured in quarters.",
+          "prompt": "An asset is worth {{v0}} dollars at first and loses {{pct}}% of its value EVERY QUARTER. Formulate an explicit model V(t) with t measured in years and an equivalent recursive model with n measured in quarters.",
           "responseFields": [
             {
               "id": "factor",
@@ -194,19 +218,30 @@
               "id": "explicit",
               "label": "Explicit yearly-time model V(t)",
               "inputProfile": "equation",
-              "expected": "V={{v0}}({{factor}})^(4t)"
+              "expected": "V={{v0}}({{factor}})^(4t)",
+              "accepted": [
+                "V(t)={{v0}}({{factor}})^(4t)",
+                "V={{v0}}(1-{{rate}})^(4t)",
+                "V(t)={{v0}}(1-{{rate}})^(4t)"
+              ]
             },
             {
               "id": "initial",
               "label": "Recursive initial condition",
               "inputProfile": "equation",
-              "expected": "V_0={{v0}}"
+              "expected": "V_0={{v0}}",
+              "accepted": [
+                "V(0)={{v0}}"
+              ]
             },
             {
               "id": "recursive",
               "label": "Recursive quarter-to-quarter step",
               "inputProfile": "equation",
-              "expected": "V_n={{factor}}V_(n-1)"
+              "expected": "V_n={{factor}}V_(n-1)",
+              "accepted": [
+                "V_(n+1)={{factor}}V_n"
+              ]
             }
           ],
           "solutionReview": {
@@ -244,7 +279,8 @@
             },
             "derived": {
               "factor": "1-pct/100",
-              "retainPct": "100-pct"
+              "retainPct": "100-pct",
+              "rate": "pct/100"
             }
           }
         }
@@ -258,7 +294,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-table-infer-ratio-models",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -319,7 +355,10 @@
           "id": "recursive",
           "label": "Recursive step",
           "inputProfile": "equation",
-          "expected": "a_n={{r}}a_(n-1)"
+          "expected": "a_n={{r}}a_(n-1)",
+          "accepted": [
+            "a_(n+1)={{r}}a_n"
+          ]
         }
       ],
       "solutionReview": {
@@ -365,7 +404,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-logarithmic-ratio-scale-model",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -457,7 +496,6 @@
           "ref": {
             "type": "choice",
             "values": [
-              1,
               2,
               3,
               4,
@@ -486,7 +524,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -495,7 +533,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student models {{pct}}% annual growth from {{p0}} by writing $P={{p0}}({{wrongFactor}})^t$ and recursively $P_n={{wrongFactor}}P_(n-1)$. Diagnose the factor error, then write BOTH corrected models.",
+      "prompt": "A student models {{pct}}% annual growth from {{p0}} by writing $P={{p0}}({{wrongFactor}})^t$ and recursively $P_n={{wrongFactor}}P_{n-1}$. Diagnose the factor error, then write BOTH corrected models.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's models",
@@ -543,19 +581,30 @@
           "id": "explicit",
           "label": "Correct explicit model",
           "inputProfile": "equation",
-          "expected": "P={{p0}}({{factor}})^t"
+          "expected": "P={{p0}}({{factor}})^t",
+          "accepted": [
+            "P(t)={{p0}}({{factor}})^t",
+            "P={{p0}}(1+{{rate}})^t",
+            "P(t)={{p0}}(1+{{rate}})^t"
+          ]
         },
         {
           "id": "initial",
           "label": "Correct recursive initial condition",
           "inputProfile": "equation",
-          "expected": "P_0={{p0}}"
+          "expected": "P_0={{p0}}",
+          "accepted": [
+            "P(0)={{p0}}"
+          ]
         },
         {
           "id": "recursive",
           "label": "Correct recursive step",
           "inputProfile": "equation",
-          "expected": "P_n={{factor}}P_(n-1)"
+          "expected": "P_n={{factor}}P_(n-1)",
+          "accepted": [
+            "P_(n+1)={{factor}}P_n"
+          ]
         }
       ],
       "solutionReview": {
@@ -594,7 +643,8 @@
         },
         "derived": {
           "wrongFactor": "pct/100",
-          "factor": "1+pct/100"
+          "factor": "1+pct/100",
+          "rate": "pct/100"
         }
       }
     }

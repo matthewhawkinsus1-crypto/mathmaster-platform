@@ -24,8 +24,6 @@ export default declareTool({
   // `__proto__` at every depth, so an expression authored with that id would
   // otherwise arrive blank and be marked wrong however it was answered.
   contractVersion: 1,
-  // Each entry names its authored expression.
-  blank: { ignore: ['id'] },
   defaultMode: 'default',
   modes: {
     default: SHARED,

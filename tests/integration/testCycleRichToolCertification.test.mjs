@@ -363,12 +363,9 @@ test('Corrections bring each missed skill back on the same Rich Tool, with feedb
       }));
       if (!sawWrongPath) {
         // Unfinished work spends no try.
-        for (const nothing of [null, {}, { value: '', list: [] }]) {
-          // eslint-disable-next-line no-await-in-loop
-          const refused = await refusal(submit(nothing));
-          assert.equal(refused?.code, 'invalid-argument');
-          assert.match(refused.message, /Nothing was entered, so no try was used/);
-        }
+        // eslint-disable-next-line no-await-in-loop
+        const refused = await refusal(submit(null));
+        assert.equal(refused?.code, 'invalid-argument');
         // eslint-disable-next-line no-await-in-loop
         const open = (await readCorrectionPlan(ASSIGNMENT_ID, STUDENT)).activeQuestions[target.correctionId];
         assert.equal(Number(open.attemptsUsed || 0), 0);

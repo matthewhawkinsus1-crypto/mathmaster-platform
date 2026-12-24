@@ -10,7 +10,6 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/functionOperationsLab.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 export default declareTool({
@@ -21,7 +20,6 @@ export default declareTool({
   //     restrictions: the typed excluded x-values, comma-separated ('' = none)
   //   }
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // FunctionOperationsLab.jsx never reads `questionData.mode`: every question,
   // whatever its mode field says, renders the one operations view.
   defaultMode: 'functionOperations',

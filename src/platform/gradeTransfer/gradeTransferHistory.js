@@ -246,7 +246,14 @@ export const exportStatusLabel = (summary) => {
       };
     }
     case EXPORT_STATUS.WAITING_EXTENSION: return { label: 'Waiting on extensions', tone: 'neutral', detail: 'Students with an active extension are held back until their own deadline.' };
-    case EXPORT_STATUS.NEEDS_REVIEW: return { label: 'Needs review', tone: 'danger', detail: 'No finalized grade could be produced yet. Open the grades to check.' };
+    // The row counts the lesson's finalized grades just before this sentence. One
+    // student's grade can need a teacher while everyone else's is finalized, so
+    // "no finalized grade" is said only when there is none.
+    case EXPORT_STATUS.NEEDS_REVIEW: return {
+      label: 'Needs review',
+      tone: 'danger',
+      detail: `${summary.fullRowCount > 0 ? '' : 'No finalized grade could be produced yet. '}Open the grades to check.`,
+    };
     case EXPORT_STATUS.ID_PROBLEM: return { label: 'Student ID missing', tone: 'danger', detail: 'Add the district student ID for the students listed, then export.' };
     case EXPORT_STATUS.NOTHING_TO_SEND: return { label: 'Nothing to send', tone: 'neutral', detail: 'Every student is excused for this section.' };
     default: return { label: 'Not due yet', tone: 'neutral', detail: 'Grades finalize after the final (late) deadline.' };

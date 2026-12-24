@@ -51,6 +51,14 @@ const SCENES = [
     mustNotReach: ['Try again'],
     maxSolutions: 0,
   },
+  {
+    name: 'lateAnswers',
+    mustContain: ['Look at the solutions now?', 'Those answers can still count. If you look at the solutions now, any answer that has not reached MathMaster yet will not count'],
+    mustReach: ['See the solutions', 'Not now'],
+    maxSolutions: 0,
+  },
+  { name: 'latePassAndLate', mustContain: ['A Late Pass can reopen this assignment', 'Those answers can still count.'], mustNotContain: ['Look at the solutions now?'], mustReach: ['Use a Late Pass instead', 'See the solutions anyway'], maxSolutions: 0 },
+  { name: 'lateRows', mustContain: ['Waiting for your teacher', 'Your teacher will decide if it counts.', 'Your teacher did not count it.'], minSolutions: 4 },
   { name: 'loading', mustContain: ['Loading your answers'], maxSolutions: 0 },
 ];
 
@@ -141,6 +149,25 @@ for (const viewport of VIEWPORTS) {
       await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${viewport.name}-${scene.name}.png`), fullPage: true });
     }
   }
+  // "Not now" and the button that asks again, by keyboard: focus is never lost.
+  // eslint-disable-next-line no-await-in-loop
+  await page.evaluate(() => window.__mmReviewScene('lateAnswers'));
+  const focused = [];
+  for (const press of ['Not now', 'See the solutions', 'See the solutions']) {
+    // eslint-disable-next-line no-await-in-loop
+    await page.getByRole('button', { name: press, exact: true }).focus();
+    // eslint-disable-next-line no-await-in-loop
+    await page.keyboard.press('Enter');
+    // eslint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(300);
+    // eslint-disable-next-line no-await-in-loop
+    focused.push(await page.evaluate(() => (document.activeElement === document.body ? 'nothing' : document.activeElement.innerText)));
+  }
+  // eslint-disable-next-line no-await-in-loop
+  const opened = await page.getByText('Question 1', { exact: false }).count();
+  const kept = focused[0] === 'See the solutions' && focused[1] === 'Look at the solutions now?' && focused[2] === 'Your answers and solutions' && opened > 0;
+  console.log(`${kept ? 'ok  ' : 'FAIL'} ${viewport.name}/lateAnswers by keyboard: ${focused.join(' | ')}, solutions ${opened > 0}`);
+  if (!kept) failures.push(`${viewport.name}/lateAnswers by keyboard`);
   // eslint-disable-next-line no-await-in-loop
   await context.close();
 }

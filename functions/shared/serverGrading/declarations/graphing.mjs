@@ -11,13 +11,11 @@
  *
  * Light by design. The checks are in ../tools/graphing.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 export default declareTool({
   // Work shape v1: { slope: string, intercept: string } — the two input boxes.
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // GraphLine.jsx has exactly one view and never reads question.mode.
   defaultMode: 'lineFeatures',
   resolveMode: () => 'lineFeatures',

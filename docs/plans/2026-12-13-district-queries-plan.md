@@ -28,7 +28,7 @@ This is a disagreement between the design and the draft rules. It needs your dec
 
 ## The final list (the rules-matrix lane, on the lead's instruction, 2026-12-13)
 
-**These must ask `where('district', '==', <claim>)`. Seven of 44:**
+**These must ask `where('district', '==', <claim>)`. Seven of 45:**
 
 | Row | Site | Index |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ This is a disagreement between the design and the draft rules. It needs your dec
 
 **Why row 8 asks.** It keeps the district check in the draft, whatever `studentListScoped` says: any teacher's browser writes `assignedClassIds` naming any class, and the lead decided not to restrict that in the rules. So the `studentListScoped` section below still decides the "any student lists everything" question, but no longer whether row 8 asks.
 
-**Everything else needs no change: rows 6 and 9-44** (37 queries). The draft accepts them as the app sends them today, by the owner tie:
+**Everything else needs no change: rows 6 and 9-45** (38 queries). The draft accepts them as the app sends them today, by the owner tie:
 - row 6 (the teacher's roster) and rows 11-12 (the teacher's Ask-my-teacher lists) are owner-tied in the draft;
 - a browser's roster-row create names only its creator.
 
@@ -166,6 +166,7 @@ The emulator does not check indexes. A missing index makes the live query fail w
 | 42 | `src/platform/teacher/nextView/waitingReads.js:55` | teacher | `parentContactLogs`: contains, `followUpDate >`, order `followUpDate` | (as row 41) |
 | 43 | `src/platform/teacher/nextView/waitingReads.js:56` | teacher | `parentContactLogs`: contains, `recordType ==` | (as row 41) |
 | 44 | `src/platform/preflight/assignmentQuestionReviewStore.js:53` (`readOwnReview`) | teacher | `assignmentQuestionReviews`: `ownerUid ==`, `assignmentId ==` | (added with FIRST-REVIEW-READ, 2026-12-22; asked only when the read by id is refused) auto (two equalities) |
+| 45 | `src/platform/student/myLateAnswersStore.js:9` (`waitingReceiptsQuery`) | student | `studentSubmissionReceipts`: `studentId ==`, `disposition ==` | (added with LATE-ANSWERS-ON-RESULTS, 2026-12-24; owner-tied, and no browser writes a receipt: no change) auto (two equalities) |
 
 **Not affected:**
 - lists under a roster row (`grades/{id}/…`): their rule reads the parent row (`rosterInCallerDistrict`), so it does not constrain the query;
@@ -228,7 +229,7 @@ The emulator does not check indexes. A missing index makes the live query fail w
   - exact first-load bytes unchanged.
 - **The probe as a rules test, for B:**
   - against the draft rules, under enforcement;
-  - every owner-tied list (rows 6 and 9-44, built as `src/` builds them today) is **allowed as today's query**;
+  - every owner-tied list (rows 6 and 9-45, built as `src/` builds them today) is **allowed as today's query**;
   - the seven (rows 1-5, 7, 8) are **refused without the district filter and allowed with it**;
   - this overlaps `tests/rules/districtListQueries.test.mjs` (rules-matrix lane): this lane adds only what that test does not already hold;
   - B's teacher and student list nothing of A's by any of these queries;

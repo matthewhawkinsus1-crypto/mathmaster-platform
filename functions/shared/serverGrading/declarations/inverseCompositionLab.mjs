@@ -46,12 +46,6 @@ export default declareTool({
   //       relation, steps   the equation as the screen writes it and the
   //                         number of steps taken (display only)
   contractVersion: 1,
-  blank: {
-    // The sample input the lab picks.
-    ignore: ['x'],
-    // Before the first step the equation is still the given one.
-    opening: (question, mode, work) => (work.steps === 0 ? work : null),
-  },
   // InverseCompositionLabRouter.jsx sends exactly `mode === 'deriveInverse'`
   // to InverseDerivationLab. InverseCompositionLab.jsx reads
   // `questionData.mode || 'full'` and compares it with `===`: composition,

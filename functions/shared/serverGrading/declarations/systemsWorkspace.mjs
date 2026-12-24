@@ -21,31 +21,8 @@ import { resolveSystemsWorkspaceMode } from '../../toolMath/systemsWorkspace/sys
 import algebraicModes from './systemsWorkspace/algebraic.mjs';
 import graphicalModes, { graphicalModeSupport } from './systemsWorkspace/graphical.mjs';
 
-// Solved one equation at a time, a row the question prints as "z = 3" is
-// already filled in when the workspace opens.
-const statedValues = (question, mode, work) => (work.method === 'byEquation' ? {
-  values: Object.fromEntries((question.equations || []).flatMap((equation) => {
-    const stated = /^\s*([a-z])\s*=\s*(-?\d+(?:\.\d+)?)\s*$/i.exec(typeof equation === 'string' ? equation : '');
-    return stated ? [[stated[1], Number(stated[2])]] : [];
-  })),
-} : null);
-
-// A check prints each equation's right side; the left side is typed.
-const printedRightSides = (verification) => (verification && typeof verification === 'object' ? Object.fromEntries(
-  Object.entries(verification).map(([equation, sides]) => [equation, { right: sides?.right }]),
-) : null);
-
 export default declareTool({
   contractVersion: 1,
-  // A route, a check whose right sides are printed, and counts of presses are
-  // no answer; the values, points and choices beside them are.
-  blank: {
-    ignore: [
-      'id', 'dimension', 'method', 'visible', 'outcomesWithheld', 'modelingSent', 'technologyUsed',
-      'boundaryAttempts', 'styleAttempts', 'shadeAttempts',
-    ],
-    opening: (question, mode, work) => ({ ...statedValues(question, mode, work), verification: printedRightSides(work.verification) }),
-  },
   defaultMode: 'linear',
   resolveMode: (question) => resolveSystemsWorkspaceMode(question),
   // A spatial model with no answer fields is an exploration with no Check:

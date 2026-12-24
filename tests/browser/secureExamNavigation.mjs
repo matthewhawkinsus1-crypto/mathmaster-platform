@@ -257,6 +257,19 @@ const toolTriesJourney = async (context, device) => {
     let text = await runtime.innerText();
     check(!TRIES_WORDS.test(text), label('the tool item counts no tries before Save answer'), (text.match(TRIES_WORDS) || [''])[0]);
     check(await page.locator('.mathmaster-question-attempt-strip').count() === 0, label('no tries strip over the item'));
+    // The button says what it holds here: how the tool is worked, never a
+    // lesson's notes. Nothing is taken away, Scratchpad included.
+    const directions = runtime.locator('[data-notes-control]');
+    check(await directions.count() === 1 && await directions.getAttribute('aria-label') === 'How to use this tool' && !/\bNotes\b/.test(await runtime.innerText()), label('the button is "How to use this tool", not "Notes"'), await directions.getAttribute('aria-label').catch(() => 'no button'));
+    const spokenOrShown = await directions.locator('.mathmaster-action-label').evaluate((node) => node.getBoundingClientRect().width > 1);
+    if (device.id === 'chromebook') check(spokenOrShown && /How to use this tool/.test(await directions.innerText()), label('and it is written on it'));
+    check(await runtime.getByRole('button', { name: /Scratchpad/ }).count() === 1, label('Scratchpad stays'));
+    await directions.click();
+    const steps = page.locator('[data-notes-sheet] [data-notes-directions]');
+    check(/Place an endpoint/.test(await steps.innerText()) && await page.locator('[data-notes-sheet] [data-reference-card]').count() === 0, label('it opens the tool\'s own steps and nothing of a lesson'));
+    check(await page.locator('[data-notes-sheet]').getByRole('heading', { name: 'How to use this tool' }).count() === 1, label('under the same name as its button'));
+    await shot(page, device, `toolTries-${exam}-directions`);
+    await page.locator('[data-notes-done]').click();
     const notation = page.locator('math-field').first();
     await notation.click();
     await page.keyboard.type('[-3,5)');
@@ -752,6 +765,33 @@ const toolGoneJourney = async (context, device) => {
   await openTool(page, 'graphingCalculator');
   let state = await toolState(page);
   check(state.panels.includes('graphingCalculator') && state.inert === Boolean(device.mobile), label('the calculator is open on the graphing item'), JSON.stringify(state));
+  // An Escape the page receives, on the calculator's own toolbar button or inside it, neither leaves nor pauses the
+  // Test. On the button it closes a phone's sheet; a laptop's drawer, beside the question, stays.
+  // NOT SHOWN HERE: in full screen the browser keeps a student's Escape for itself. It leaves full screen, which the
+  // Test counts, and the page never gets the key. This walk has no full screen, and its keys go straight to the page.
+  const testState = () => page.evaluate(async () => {
+    const session = await window.__secureHarness.session();
+    return JSON.stringify({ screen: document.querySelector('[data-secure-exam-status]')?.getAttribute('data-secure-exam-status'), server: session.status, violations: session.violationCount || 0, notice: Boolean(document.querySelector('[data-secure-integrity-warning]')), dialogs: document.querySelectorAll('[role="alertdialog"]').length, at: document.querySelector('[data-secure-navigator-toggle]')?.textContent });
+  });
+  const running = await testState();
+  check(/"screen":"in_progress","server":"in_progress","violations":0,"notice":false,"dialogs":0/.test(running), label('(set-up) the Test is running'), running);
+  const calculatorButton = page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]');
+  await calculatorButton.focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(state.panels.includes('graphingCalculator') === !device.mobile, label('Escape on the calculator\'s button closes a phone\'s sheet, and leaves a laptop\'s drawer'), JSON.stringify(state));
+  check(await testState() === running, label('Escape on the calculator\'s button: the Test runs on'), await testState());
+  if (device.mobile) await openTool(page, 'graphingCalculator');
+  await page.locator('[data-exam-tool-panel="graphingCalculator"] input').first().focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(!state.panels.length && await calculatorButton.evaluate((button) => button === document.activeElement), label('Escape inside the calculator closes it, focus back on its button'), JSON.stringify(state));
+  check(await testState() === running, label('Escape inside the calculator: the Test runs on'), await testState());
+  await page.keyboard.press('Escape');
+  check(await testState() === running, label('a second Escape: the Test runs on'), await testState());
+  await openTool(page, 'graphingCalculator');
   if (!device.mobile) {
     await next(page);
     await at(page, 2);
@@ -1007,6 +1047,35 @@ const backtrackJourney = async (context, device) => {
   check(await page.getByRole('radio').nth(2).isChecked(), label('Back to questions keeps a choice'));
   await shot(page, device, 'backtrack-02-choice-after-back');
 
+  // A window that changes width under the open list (a Chromebook zoomed to
+  // 200% or snapped to half the screen, a phone turned sideways) is not the
+  // student moving: the list keeps focus. The answer box under it used to take
+  // focus back whenever the window crossed 768px without a touch pointer,
+  // where its keypad changes (MathInput's autofocus ran again), so Escape left
+  // the list open and the next key went into the answer. In CI a full-page
+  // screenshot's momentary 1x1 viewport did it, to "Escape inside the list
+  // closes it" (practice). (This harness's phone reports a fine pointer after
+  // its first full-page screenshot, so turning it crosses the line too.)
+  const changesWidth = async (name) => {
+    const turned = device.mobile ? { width: device.height, height: device.width } : { width: 700, height: device.height };
+    // The page is resized, not its window: Start put the window in full screen, which newer Chromium refuses to resize,
+    // and leaving full screen for this would count as leaving the test.
+    const cdp = await page.context().newCDPSession(page);
+    const scale = await page.evaluate(() => window.devicePixelRatio);
+    for (const size of [turned, { width: device.width, height: device.height }]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', { ...size, deviceScaleFactor: scale, mobile: Boolean(device.mobile) });
+      await page.waitForFunction((width) => window.innerWidth === width, size.width);
+      // Time for a focus the resize asked for to land: the re-render, the frame
+      // it focuses in, and MathLive's own 60 ms.
+      await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 150))); }));
+    }
+    const focusAfterResize = await page.evaluate(() => {
+      const element = document.activeElement;
+      return element?.closest('[data-secure-navigator]') ? '' : `focus is on ${element?.closest('fieldset')?.querySelector('legend')?.textContent || element?.tagName}`;
+    });
+    check(await focusIn(page, '[data-secure-navigator]'), name, focusAfterResize);
+  };
+
   // A typed answer.
   await next(page);
   await atQuestion(page, 'Question 2 of 3');
@@ -1014,6 +1083,12 @@ const backtrackJourney = async (context, device) => {
   await waitSaved(page);
   await reviewAndBack('Question 2 of 3');
   check(await typedAnswer(page).inputValue() === '6', label('Back to questions keeps a typed answer'));
+  // Its box asks for focus when it opens, which is what a change of width could ask for again.
+  await page.locator('[data-secure-navigator-toggle]').click();
+  await page.waitForSelector('[data-secure-navigator]');
+  await changesWidth(label('over a typed answer, the list keeps focus when the window changes width'));
+  await page.keyboard.press('Escape');
+  check(await page.waitForSelector('[data-secure-navigator]', { state: 'detached', timeout: 5000 }).then(() => true, () => false), label('and Escape closes it'));
 
   // Two parts and the regression calculator.
   await next(page);
@@ -1063,28 +1138,7 @@ const backtrackJourney = async (context, device) => {
   await page.locator('[data-secure-navigator-toggle]').click();
   await page.waitForSelector('[data-secure-navigator]');
   check(await focusIn(page, '[data-secure-navigator]'), label('the question list takes focus when it opens'));
-  // A window that changes width under the open list (a Chromebook zoomed to
-  // 200% or snapped to half the screen, a phone turned sideways) is not the
-  // student moving: the list keeps focus. The answer box under it used to take
-  // focus back whenever the window crossed 768px without a touch pointer,
-  // where its keypad changes (MathInput's autofocus ran again), so Escape left
-  // the list open and the next key went into the answer. In CI a full-page
-  // screenshot's momentary 1x1 viewport did it, to "Escape inside the list
-  // closes it" (practice). (This harness's phone reports a fine pointer after
-  // its first full-page screenshot, so turning it crosses the line too.)
-  const turned = device.mobile ? { width: device.height, height: device.width } : { width: 700, height: device.height };
-  for (const size of [turned, { width: device.width, height: device.height }]) {
-    await page.setViewportSize(size);
-    await page.waitForFunction((width) => window.innerWidth === width, size.width);
-    // Time for a focus the resize asked for to land: the re-render, the frame
-    // it focuses in, and MathLive's own 60 ms.
-    await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 150))); }));
-  }
-  const focusAfterResize = await page.evaluate(() => {
-    const element = document.activeElement;
-    return element?.closest('[data-secure-navigator]') ? '' : `focus is on ${element?.closest('fieldset')?.querySelector('legend')?.textContent || element?.tagName}`;
-  });
-  check(await focusIn(page, '[data-secure-navigator]'), label('the list keeps focus when the window changes width'), focusAfterResize);
+  await changesWidth(label('the list keeps focus when the window changes width'));
   const listShape = await page.evaluate(() => {
     const list = document.querySelector('[data-secure-navigator]');
     return {
@@ -1419,6 +1473,19 @@ const dashboardJourney = async (context, device) => {
   check(/Not started/.test(notStartedRow) && /\(includes your extended time\)/.test(notStartedRow), label('a test not started yet states the student\'s extended time'), notStartedRow.replace(/\s+/g, ' '));
   await shot(page, device, 'list-01-statuses');
   await layout(page, label('statuses'));
+  // A test the teacher paused (polish walk row 520): nothing resumes, and the clock is stopped, so neither is said.
+  const pausedRow = page.locator('article[data-secure-session-status="locked_proctor"]');
+  const pausedWords = (await pausedRow.innerText()).replace(/\s+/g, ' ');
+  check(/Your teacher paused this test\. Your answers are saved\. You can go on when your teacher continues it\./.test(pausedWords) && !/Resume/.test(pausedWords), label('a paused test says when the student can go on, and does not offer Resume'), pausedWords);
+  check(/This test is paused\. Your answers are saved\. Raise your hand/.test(await page.locator('article[data-secure-session-status="locked_integrity"]').innerText()), label('a test paused for leaving the window says to raise a hand'));
+  await pausedRow.getByRole('button').click();
+  await page.waitForSelector('[data-secure-start-rules]');
+  const pausedStart = await bodyText(page);
+  check(/Your timer is stopped: about \d+ minutes? (is|are) left\. It starts again when your teacher continues the test\./.test(pausedStart) && !/kept running|Resume test/.test(pausedStart), label('the start screen of a paused test says the timer is stopped'), pausedStart.slice(0, 500));
+  await shot(page, device, 'list-02-paused-start');
+  await layout(page, label('paused start'));
+  await page.locator('[data-secure-start-rules] ~ button').click();
+  check(await page.waitForSelector('[data-secure-pause="teacher"]', { timeout: 20000 }).then(() => true).catch(() => false), label('opened, it waits on the pause'));
   check(errors.length === 0, label('no console errors'), errors.slice(0, 3).join(' | '));
   await page.close();
 };

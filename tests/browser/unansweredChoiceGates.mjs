@@ -110,23 +110,12 @@ const pick = async (page, name, label, index = 0) => {
 };
 
 /** A tool that grades an unanswered choice as wrong: blank earns nothing, the right choice is credited. */
-const blankThenRight = async (page, { checkLabel, answer, choicesOnly = false }) => {
+const blankThenRight = async (page, { checkLabel, answer }) => {
   const before = (await grades(page)).length;
-  if (choicesOnly) {
-    // The choices are the whole answer, so with none made Submit is closed
-    // and a press spends no try.
-    const closed = page.locator('button[data-mm-blank-submit]').first();
-    check(/enter an answer first/.test(await closed.textContent()), `${fixture}: with nothing chosen, Submit says to enter an answer first`);
-    await closed.focus();
-    await page.keyboard.press('Enter');
-    await settle(page, 450);
-    check((await grades(page)).length === before, `${fixture}: and pressing it grades nothing`);
-  } else {
-    await press(page, checkLabel);
-    const blank = await lastGrade(page);
-    check((await grades(page)).length === before + 1 && blank?.isCorrect === false,
-      `${fixture}: left unanswered, the choice earns nothing`, brief(blank));
-  }
+  await press(page, checkLabel);
+  const blank = await lastGrade(page);
+  check((await grades(page)).length === before + 1 && blank?.isCorrect === false,
+    `${fixture}: left unanswered, the choice earns nothing`, brief(blank));
   await answer();
   await press(page, checkLabel);
   const right = await lastGrade(page);
@@ -344,7 +333,6 @@ const FIXTURES = {
     await startsUnanswered(page, 'End behavior');
     await blankThenRight(page, {
       checkLabel: 'Check graph connections',
-      choicesOnly: true,
       answer: async () => {
         await choose(page, 'At the target zero', 'crosses the x-axis');
         await choose(page, 'End behavior', 'left falls, right rises');
@@ -357,7 +345,7 @@ const FIXTURES = {
     const name = 'What happens at x = 2?';
     const { page } = await open('polynomial-rational');
     await startsUnanswered(page, name);
-    await blankThenRight(page, { checkLabel: 'Check feature', choicesOnly: true, answer: () => choose(page, name, 'Hole') });
+    await blankThenRight(page, { checkLabel: 'Check feature', answer: () => choose(page, name, 'Hole') });
     await page.close();
   },
 

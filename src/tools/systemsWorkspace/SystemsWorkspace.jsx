@@ -66,7 +66,6 @@ const DEFAULT_INEQUALITY_GRAPH = SYSTEMS_WORKSPACE_DEFAULTS.inequalityGraph;
 // Every Check below is marked by the workspace's shared grader — the function
 // the server runs as the authority — through gradeToolCheck, and its feedback
 // reads the parts that grader returned. No verdict is computed in this file.
-const partEmpty = (feedback, id) => (feedback?.metadata?.parts || []).some((item) => item.id === id && item.isComplete === false);
 const partCorrect = (feedback, id) => (feedback?.metadata?.parts || []).some((item) => item.id === id && item.isCorrect === true);
 const inputStyle = { width:'100%', boxSizing:'border-box', padding:'11px 12px', border:'1px solid var(--mm-tint-border)', borderRadius:9, background:'var(--mm-surface)', fontSize:'calc(15 * var(--mm-px))', minHeight:44 };
 const actionStyle = { marginTop:16, padding:'11px 18px', border:0, borderRadius:9, background:'#1a73e8', color:'#fff', fontWeight:800, cursor:'pointer', minHeight:44 };
@@ -367,7 +366,6 @@ function ClassicInequalityMode({ questionData, onAction }) {
     }
     const testCorrect = partCorrect(feedback, 'test-point');
     const candidateFeasible = partCorrect(feedback, 'candidate-point');
-    if (testCorrect && partEmpty(feedback, 'candidate-point')) return 'Your judgement about the test point is right. Now enter both coordinates of a point in the shaded overlap.';
     if (testCorrect && !candidateFeasible) return 'Your judgement about the test point is right, but the point you entered is outside the shaded overlap. Substitute it into each inequality and find the one it fails.';
     if (!testCorrect && candidateFeasible) return 'Your own point works. Re-check the purple test point: substitute its coordinates into each inequality separately.';
     return 'Neither part is right yet. A point is feasible only when it satisfies every inequality at the same time, not just one of them.';
@@ -630,6 +628,7 @@ function LinearConstructMode({ questionData, onAction }) {
             yMin={questionData.graph?.yMin ?? -6} yMax={questionData.graph?.yMax ?? 12}
             xTickStep={questionData.graph?.xStep ?? null} yTickStep={questionData.graph?.yStep ?? null}
             snapStep={Number(questionData.snapStep) > 0 ? Number(questionData.snapStep) : 1}
+            xSnapStep={questionData.graph?.xSnapStep ?? null} ySnapStep={questionData.graph?.ySnapStep ?? null}
             lines={drawnLines}
             points={plotted}
             onPlot={handlePlot}
@@ -729,7 +728,6 @@ function LinearQuadraticMode({ questionData, onAction }) {
   const message = () => {
     if (feedback.isCorrect) return 'Correct — the count and every intersection point check out.';
     if (!partCorrect(feedback, 'count')) return 'The number of intersections is not right. Look at how many times the line actually crosses the parabola — a line can miss it, touch it once, or cut through it twice.';
-    if (feedback.metadata?.parts?.some((part) => part?.id !== 'count' && part?.isComplete === false)) return 'The count is right. At least one coordinate is still empty.';
     return 'The count is right but at least one coordinate is off. Substitute each point into both the line and the parabola: a real intersection satisfies both.';
   };
 

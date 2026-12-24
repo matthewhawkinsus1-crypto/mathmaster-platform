@@ -508,7 +508,7 @@
             },
             {
               "id": "tTerms",
-              "label": "Write t(x) in terms of f(x).",
+              "label": "For any function f, which form moves the graph left 3?",
               "type": "choice",
               "options": [
                 "f(x + 3)",
@@ -520,7 +520,7 @@
             },
             {
               "id": "wTerms",
-              "label": "Write w(x) in terms of f(x).",
+              "label": "For any function f, which form moves the graph up 3?",
               "type": "choice",
               "options": [
                 "f(x + 3)",
@@ -790,10 +790,10 @@
               "type": "choice",
               "options": [
                 "Yes — both shift j(x) 2 units, so they are one line.",
-                "No — they are parallel lines 2 units apart.",
+                "No — one is 2 units above the other.",
                 "No — their slopes differ, so they cross once."
               ],
-              "answer": "No — they are parallel lines 2 units apart."
+              "answer": "No — one is 2 units above the other."
             },
             {
               "id": "rule",
@@ -823,12 +823,12 @@
           "solutionReview": {
             "headline": "Right 2 changes the inputs, so it is written inside: j(x − 2). Down 2 changes the outputs: j(x) − 2.",
             "reasoning": [
-              "Simplify u(x): j(x − 2) = 2(x − 2) − 1 = 2x − 4 − 1 = 2x − 5.",
-              "Simplify v(x): j(x) − 2 = (2x − 1) − 2 = 2x − 3.",
-              "Same graph? u(x) and v(x) have the same slope, 2, but u(x) crosses the y-axis at −5 and v(x) at −3, and −3 − (−5) = 2. No — they are parallel lines 2 units apart.",
+              "j(x − 2) = 2(x − 2) − 1 = 2x − 4 − 1 = 2x − 5. The y-intercept is −5.",
+              "j(x) − 2 = (2x − 1) − 2 = 2x − 3. The y-intercept is −3.",
+              "−3 − (−5) = 2. No — one is 2 units above the other.",
               "Any linear function: a shift right n units turns mx + b into m(x − n) + b = mx + b − mn, the line moved down mn units. That is down n units only for a slope of 1, so the answer is Only when the slope is 1."
             ],
-            "answerSummary": "u(x) = 2x − 5 and v(x) = 2x − 3 are parallel lines 2 units apart: right n is down n only when the slope is 1."
+            "answerSummary": "u(x) = 2x − 5 and v(x) = 2x − 3 are parallel lines, one 2 units above the other: right n is down n only when the slope is 1."
           }
         },
         {
@@ -1571,7 +1571,7 @@
           ],
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "Describe the transformation that maps f(x) = x onto four of the functions you just graphed. Choose the kind of change, then type how far (or the scale factor).",
+          "prompt": "Four of the functions you just graphed are written as changes to f(x). Name the change each form makes to any function f. Choose the kind of change, then type how far (or the scale factor).",
           "responses": [
             {
               "id": "p1kind",
@@ -1970,7 +1970,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Write each transformed function of f(x) = x in terms of f(x), then simplify it.",
+          "prompt": "Each description works for any function f. Write each one in terms of f(x). Then simplify it for f(x) = x.",
           "responses": [
             {
               "id": "gTerms",

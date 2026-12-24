@@ -59,9 +59,6 @@
   --mm-surface-frosted: rgba(255, 255, 255, 0.97);
   --mm-surface-glass: rgba(255, 255, 255, 0.8);
   /* The fade under the student's sticky task card (App.css). */
-  --mm-sticky-fade-strong: rgba(240, 242, 245, 0.98);
-  --mm-sticky-fade: rgba(240, 242, 245, 0.94);
-  --mm-sticky-fade-clear: rgba(240, 242, 245, 0);
   --mm-scrim: rgba(32, 33, 36, 0.45);
 
   /* ----- Text ----- */
@@ -136,6 +133,13 @@
   --mm-tap: 44px;
 }
 
+/* Paper is light whatever the screen is. The theme scripts also set
+   color-scheme on <html> itself, so a button or box with no colour of its own
+   printed the browser's white dark-theme text on white. */
+@media print {
+  :root { color-scheme: light !important; }
+}
+
 @media screen {
   :root[data-theme='dark'] {
     color-scheme: dark;
@@ -151,9 +155,6 @@
     --mm-surface-tint: #182030;
     --mm-surface-frosted: rgba(27, 30, 37, 0.96);
     --mm-surface-glass: rgba(17, 19, 24, 0.55);
-    --mm-sticky-fade-strong: rgba(17, 19, 24, 0.98);
-    --mm-sticky-fade: rgba(17, 19, 24, 0.94);
-    --mm-sticky-fade-clear: rgba(17, 19, 24, 0);
     --mm-scrim: rgba(0, 0, 0, 0.6);
 
     --mm-text-strong: #f3f5f9;

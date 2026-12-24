@@ -423,8 +423,9 @@ export default function GraphingCalculatorPanel({
     if (next && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EXAM_TOOL_OPEN_EVENT, { detail: { tool: TOOL } }));
   }, []);
 
-  // A host that owns the open state opens and closes the panel.
-  useEffect(() => {
+  // A host that owns the open state opens and closes the panel, in the same
+  // drawing as the press that asked: a key pressed next finds it open.
+  useLayoutEffect(() => {
     if (typeof openProp === 'boolean') setOpen(openProp);
   }, [openProp, setOpen]);
 
@@ -646,6 +647,10 @@ export default function GraphingCalculatorPanel({
       tracedRef.current = [];
       regionsRef.current = [];
       boardRef.current = null;
+      // Not ready any more: the lines are drawn when this turns 'ready'. Left
+      // so, a reopened panel's 'loading' and 'ready' came together (its code
+      // is loaded by then), nothing changed, and its graph had no lines.
+      setGraphState('idle');
       if (board && library) {
         try { library.JSXGraph.freeBoard(board); } catch { /* already gone */ }
       }
@@ -1093,6 +1098,28 @@ export default function GraphingCalculatorPanel({
     window.requestAnimationFrame?.(() => returnTo?.focus?.({ preventScroll: true }));
   };
 
+  const closeOnEscape = (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    // Escape closes what is open on top first: the graph's settings.
+    if (settingsOpen) setSettingsOpen(false);
+    else close();
+  };
+  // On a question, focus goes in a frame after opening, later on a slow
+  // device: until then Escape lands on the button that opened the panel, and
+  // closes it as well. In the secure exam (showLauncher) the toolbar's button
+  // keeps the exam's own Escape (SecureExamContainer.jsx closeToolSheetOnEscape).
+  const closeOnEscapeRef = useRef(closeOnEscape);
+  closeOnEscapeRef.current = closeOnEscape;
+  useLayoutEffect(() => {
+    const opener = returnFocusRef.current;
+    if (!open || showLauncher || !opener?.matches?.('button')) return undefined;
+    const onKeyDown = (event) => closeOnEscapeRef.current(event);
+    opener.addEventListener('keydown', onKeyDown);
+    return () => opener.removeEventListener('keydown', onKeyDown);
+  }, [open, showLauncher]);
+
   // The exam asks its open tools to close, as Close does: Escape pressed
   // anywhere in the test while a phone's sheet is open (EXAM_TOOL_CLOSE_EVENT).
   // When the question list takes a phone's screen it asks without the way
@@ -1210,14 +1237,7 @@ export default function GraphingCalculatorPanel({
           // as it does the keypad drawer. Not in the secure exam: there no
           // dialog of the exam's lets focus out to the calculator.
           data-work-view-floating-tool={showLauncher ? undefined : 'graphing-calculator'}
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') return;
-            event.preventDefault();
-            event.stopPropagation();
-            // Escape closes what is open on top first: the graph's settings.
-            if (settingsOpen) setSettingsOpen(false);
-            else close();
-          }}
+          onKeyDown={closeOnEscape}
           style={{
             position: 'fixed',
             zIndex: EXAM_TOOL_LAYERS[TOOL],

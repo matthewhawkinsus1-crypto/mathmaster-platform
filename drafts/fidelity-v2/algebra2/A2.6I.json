@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6I:v2-shifted-isolate-complete",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve $\\frac{{{a}}}{x-({{h}})}{{k|signed}}={{r}}$. The denominator cannot be zero. Isolate the rational term, determine the denominator value, and finish x.",
+      "prompt": "Solve $\\frac{{{a}}}{x{{neg_h|term}}}{{k|term}}={{r}}$. The denominator cannot be zero. Isolate the rational term, determine the denominator value, and finish x.",
       "responseFields": [
         {
           "id": "excluded",
@@ -31,13 +31,13 @@
         },
         {
           "id": "isolated-value",
-          "label": "Value of a/(x-h) after isolating the rational term",
+          "label": "Value of $\\frac{{{a}}}{x{{neg_h|term}}}$ after you get it alone",
           "inputProfile": "number",
           "expected": "{{s}}"
         },
         {
           "id": "denominator",
-          "label": "Value of x-h after clearing the isolated fraction",
+          "label": "Value of $x{{neg_h|term}}$",
           "inputProfile": "number",
           "expected": "{{d}}"
         },
@@ -51,8 +51,8 @@
       "solutionReview": {
         "headline": "Isolate the rational expression before clearing its denominator.",
         "reasoning": [
-          "Subtract {{k}} from both sides to get $\\frac{{{a}}}{x-({{h}})}={{s}}$.",
-          "Because {{a}}={{d}}·{{s}}, clearing the denominator gives $x-({{h}})={{d}}$.",
+          "Subtract {{k}} from both sides to get $\\frac{{{a}}}{x{{neg_h|term}}}={{s}}$.",
+          "Because {{a}}={{d}}·{{s}}, clearing the denominator gives ${{h|xshift}}={{d}}$.",
           "Therefore $x={{x}}$, and {{x}} is not the excluded value {{h}}."
         ],
         "answerSummary": "$x={{x}}$"
@@ -89,7 +89,8 @@
         "derived": {
           "a": "d*s",
           "r": "k+s",
-          "x": "h+d"
+          "x": "h+d",
+          "neg_h": "-h"
         }
       }
     },
@@ -197,7 +198,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6I:v2-two-denominator-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -236,7 +237,11 @@
           "id": "lcd",
           "label": "Least common denominator",
           "inputProfile": "expression",
-          "expected": "x*(x-3)"
+          "expected": "x*(x-3)",
+          "accepted": [
+            "x^2-3x",
+            "(x-3)*x"
+          ]
         },
         {
           "id": "cleared",
@@ -262,8 +267,8 @@
         "headline": "Every term must receive the entire LCD.",
         "reasoning": [
           "The LCD is $x(x-3)$, with excluded values 0 and 3.",
-          "Clearing denominators gives ${{a}}(x-3)+{{b}}x=x(x-3)$.",
-          "The resulting quadratic has roots {{p}} and {{q}}; the generator keeps both away from 0 and 3."
+          "Clearing denominators gives ${{a}}(x-3){{b|xterm}}=x(x-3)$.",
+          "The quadratic has roots {{p}} and {{q}}. Neither one makes a denominator 0."
         ],
         "answerSummary": "$x={{p}}$ or $x={{q}}$"
       },
@@ -311,7 +316,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6I:v2-combined-work-solve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -338,9 +343,9 @@
         }
       ],
       "solutionReview": {
-        "headline": "A2.6I solves the supplied rational model; A2.6H is where the model is formulated.",
+        "headline": "Clear the denominators, then solve for x.",
         "reasoning": [
-          "Multiply the supplied equation by {{a}}·{{t}}·x to get ${{t}}x+{{a}}({{t}})={{a}}x$.",
+          "Multiply the equation by {{a}}·{{t}}·x to get ${{t}}x+{{a}}({{t}})={{a}}x$.",
           "Solving the resulting linear equation gives $x={{x}}$.",
           "Machine B would complete the job alone in {{x}} hours."
         ],
@@ -383,7 +388,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6I:v2-lcd-error-complete-repair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -392,7 +397,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student solves $\\frac{{{a}}}{x}+\\frac{{{b}}}{x-3}=1$. Using the LCD $x(x-3)$, the student writes ${{a}}(x-3)+{{b}}=x(x-3)$. Diagnose the denominator-clearing error, write the corrected cleared equation, and finish every real solution.",
+      "prompt": "A student solves $\\frac{{{a}}}{x}+\\frac{{{b}}}{x-3}=1$. Using the LCD $x(x-3)$, the student writes ${{a}}(x-3){{b|term}}=x(x-3)$. Diagnose the denominator-clearing error, write the corrected cleared equation, and finish every real solution.",
       "stimulus": {
         "kind": "steps",
         "title": "Student work",
@@ -405,7 +410,7 @@
           {
             "id": "wrong",
             "label": "Student's cleared equation",
-            "work": "${{a}}(x-3)+{{b}}=x(x-3)$"
+            "work": "${{a}}(x-3){{b|term}}=x(x-3)$"
           }
         ]
       },
@@ -417,7 +422,7 @@
           "choices": [
             {
               "id": "missing-x",
-              "label": "The second rational term should become {{b}}x, not {{b}}."
+              "label": "The second rational term should become {{b|coef}}x, not {{b}}."
             },
             {
               "id": "cancel-add",
@@ -453,8 +458,8 @@
       "solutionReview": {
         "headline": "The LCD multiplies every term; cancellation happens within each entire rational term.",
         "reasoning": [
-          "The term ${{b}}/(x-3)$ receives $x(x-3)$, so it simplifies to ${{b}}x$.",
-          "The correct cleared equation is ${{a}}(x-3)+{{b}}x=x(x-3)$.",
+          "The term ${{b}}/(x-3)$ receives $x(x-3)$, so it simplifies to ${{b|coef}}x$.",
+          "The correct cleared equation is ${{a}}(x-3){{b|xterm}}=x(x-3)$.",
           "Solving that quadratic gives {{p}} and {{q}}, and both are allowed because neither is 0 nor 3."
         ],
         "answerSummary": "$x={{p}}$ or $x={{q}}$"
@@ -506,7 +511,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student solves $\\frac{{{a}}}{x}+\\frac{{{b}}}{x-3}=1$ using LCD $x(x-3)$, but writes ${{a}}(x-3)+{{b}}=x(x-3)$. Diagnose exactly what factor was lost, write the corrected cleared equation, and finish both real solutions.",
+          "prompt": "A student solves $\\frac{{{a}}}{x}+\\frac{{{b}}}{x-3}=1$ using LCD $x(x-3)$, but writes ${{a}}(x-3){{b|term}}=x(x-3)$. Diagnose exactly what factor was lost, write the corrected cleared equation, and finish both real solutions.",
           "stimulus": {
             "kind": "table",
             "title": "LCD cancellation check",
@@ -535,7 +540,7 @@
               "choices": [
                 {
                   "id": "missing-x",
-                  "label": "The second rational term should become {{b}}x, not {{b}}."
+                  "label": "The second rational term should become {{b|coef}}x, not {{b}}."
                 },
                 {
                   "id": "cancel-add",
@@ -571,9 +576,9 @@
           "solutionReview": {
             "headline": "Reasoning about what remains after cancellation is the key step.",
             "reasoning": [
-              "For {{b}}/(x-3), multiplying by x(x-3) cancels only x-3, leaving {{b}}x.",
-              "The corrected equation is ${{a}}(x-3)+{{b}}x=x(x-3)$.",
-              "With the smaller coefficients in this variant, the corrected quadratic solves to x={{p}} and x={{q}}."
+              "For {{b}}/(x-3), multiplying by x(x-3) cancels only x-3, leaving {{b|coef}}x.",
+              "The corrected equation is ${{a}}(x-3){{b|xterm}}=x(x-3)$.",
+              "The corrected quadratic solves to x={{p}} and x={{q}}."
             ],
             "answerSummary": "Repair the missing x factor; roots {{p}} and {{q}}."
           },

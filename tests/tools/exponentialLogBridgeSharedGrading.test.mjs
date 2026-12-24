@@ -196,11 +196,13 @@ test('equivalentForms: both notations, half credit each, blanks incomplete, defa
   assert.equal(defaults.isCorrect, true);
 });
 
-test('typed numbers are read with Number(), exactly as the bridge read them', () => {
-  // The bridge never accepted a fraction or the U+2212 minus, so neither does
-  // its grader — and Number()'s own spellings (1e1, 0x10) still read.
+test('a decimal is read with Number(), exactly as the bridge read it, and a fraction equal to the key is right', () => {
+  // The bridge marked 1/2 wrong for 2⁻¹: the one verdict here that is not the
+  // legacy one, on purpose (exactFormIsRight.test.mjs). It never read a whole
+  // number with the U+2212 minus, and Number()'s spellings (1e1, 0x10) still read.
   const question = q({ base: 2, exponent: -1 });
-  assert.equal(assertLegacyParity(question, { logAnswer: '-1', expAnswer: '1/2' }, 'fraction').isCorrect, false);
+  assert.equal(grade(question, { logAnswer: '-1', expAnswer: '1/2' }).isCorrect, true);
+  assert.equal(assertLegacyParity(question, { logAnswer: '-1', expAnswer: '1/3' }, 'another fraction').isCorrect, false);
   assert.equal(assertLegacyParity(question, { logAnswer: '−1', expAnswer: '0.5' }, 'unicode minus').isCorrect, false);
   assert.equal(assertLegacyParity(q({ base: 2, exponent: 4 }), { logAnswer: '4', expAnswer: '0x10' }, 'hex').isCorrect, true);
   assert.equal(assertLegacyParity(q({ base: 10, exponent: 1 }), { logAnswer: '1', expAnswer: '1e1' }, 'exponent').isCorrect, true);

@@ -20,7 +20,7 @@ test('Log Out is a 44px target that keeps the bar one line', () => {
 
 test('"0 missing" is neutral; only a real missing count is red', () => {
   const grades = read('src/components/student/StudentGradeCenter.jsx');
-  const chip = grades.match(/<li data-missing-count=\{summary\.missing\}[\s\S]*?missing<\/li>/)?.[0] || '';
+  const chip = grades.match(/<li data-missing-count=\{summary\.missing\}[\s\S]*?missing\{belowTeams \? ' in MathMaster' : ''\}<\/li>/)?.[0] || '';
   assert.ok(chip, 'the missing chip');
   assert.match(chip, /summary\.missing > 0 \? \{ background: 'var\(--mm-error-bg\)', color: 'var\(--mm-error-text\)' \} : \{ background: 'var\(--mm-surface-control\)', color: 'var\(--mm-text\)' \}/);
 });

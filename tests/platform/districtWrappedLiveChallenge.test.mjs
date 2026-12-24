@@ -71,7 +71,7 @@ const states = async () => {
   await match.step('startLiveChallenge', { roomId }, CALLERS.teacher);
   const running = match.state();
   const round = roundOf(running, roomId);
-  await match.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { responses: { answer: '0' } } }, ADA, round.afterGo);
+  await match.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { answer: '0' } }, ADA, round.afterGo);
   const answered = match.state();
   await match.step('closeLiveChallengeRound', { roomId, force: true }, CALLERS.teacher);
   const closed = match.state();
@@ -114,8 +114,8 @@ test('liveChallengeFunctions: the twenty-seven callables, wrapped, behave exactl
     ['getLiveChallengeHostRoster', { 'the room': { roomId }, 'no room': {} }, from(s.running), LIVE],
     ['updateLiveChallengePacing', { 'a threshold': { roomId, roundClosingThreshold: 2 }, 'no room': {} }, from(s.running), LIVE],
     ['calibrateLiveChallengeClock', { 'the room': { roomId, quality: 'good' }, 'no room': {} }, from(s.running), LIVE],
-    ['submitLiveChallengeResponse', { 'an answer after GO': { ...roundData, submissionId: 'submission-2', responsePayload: { responses: { answer: '0' } } }, 'no room': {} }, from(s.running), at(round.afterGo)],
-    ['reportLiveChallengeProgress', { 'progress after GO': { ...roundData, responsePayload: { responses: { answer: '0' } }, provisionalPoints: 0 }, 'no room': {} }, from(s.running), at(round.afterGo)],
+    ['submitLiveChallengeResponse', { 'an answer after GO': { ...roundData, submissionId: 'submission-2', responsePayload: { answer: '0' } }, 'no room': {} }, from(s.running), at(round.afterGo)],
+    ['reportLiveChallengeProgress', { 'progress after GO': { ...roundData, responsePayload: { answer: '0' }, provisionalPoints: 0 }, 'no room': {} }, from(s.running), at(round.afterGo)],
     ['closeLiveChallengeRound', { 'the round, forced': { roomId, force: true }, 'no room': {} }, from(s.answered), LIVE],
     ['advanceLiveChallenge', { 'the room': { roomId }, 'no room': {} }, from(s.closed), LIVE],
     ['finishLiveChallenge', { 'the room': { roomId }, 'no room': {} }, from(s.closed), LIVE],
@@ -124,7 +124,7 @@ test('liveChallengeFunctions: the twenty-seven callables, wrapped, behave exactl
     ['getLiveChallengeMatchRecap', { 'the room': { roomId }, 'no room': {} }, from(s.finished), LIVE],
     ['createChallengeDryRun', { algebra1: { courseId: 'algebra1', standardCode: 'mixed', roundCount: 3, roundSeconds: 45 }, 'no course': {} }, from(BASE), LIVE],
     ['swapChallengeDryRunRound', { 'round one': { dryRunId: s.dryRunId, roundIndex: 0 }, 'no dry run': {} }, from(s.dry), LIVE],
-    ['gradeChallengeDryRunResponse', { 'an answer': { dryRunId: s.dryRunId, roundIndex: 0, responsePayload: { responses: { answer: '0' } } }, 'no dry run': {} }, from(s.dry), LIVE],
+    ['gradeChallengeDryRunResponse', { 'an answer': { dryRunId: s.dryRunId, roundIndex: 0, responsePayload: { answer: '0' } }, 'no dry run': {} }, from(s.dry), LIVE],
     ['discardChallengeDryRun', { 'the dry run': { dryRunId: s.dryRunId }, 'no dry run': {} }, from(s.dry), LIVE],
     ['previewGraphFeatureRush', { 'a preset': { graphFeatureRush: RUSH.graphFeatureRush, count: 2 }, 'no settings': {} }, from(BASE), LIVE],
     ['previewInequalityRush', { 'a preset': { inequalityRush: RUSH.inequalityRush, count: 2 }, 'no settings': {} }, from(BASE), LIVE],
@@ -198,7 +198,7 @@ test('liveChallengeFunctions: the two scheduled jobs, wrapped, behave exactly as
   await game.step('joinLiveChallenge', { roomId }, ADA);
   await game.step('startLiveChallenge', { roomId }, CALLERS.teacher);
   const round = roundOf(game.state(), roomId);
-  await game.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { responses: { answer: '0' } } }, ADA, round.afterGo);
+  await game.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { answer: '0' } }, ADA, round.afterGo);
   await game.step('closeLiveChallengeRound', { roomId, force: true }, CALLERS.teacher);
   const brokenEvidence = { ...LIVE, load: { standIns: { './lib/mathPath': (real) => ({ ...real, opaqueId: () => { throw new Error('evidence store unavailable'); } }) } } };
   const finished = await stateAfter(brokenEvidence, 'finishLiveChallenge', { data: { roomId }, auth: CALLERS.teacher }, game.state());

@@ -7,9 +7,12 @@ import { describeClassroomReceipt } from '../../platform/classroom/classroomRece
 import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
 import { LEVEL, resolveBack } from '../../platform/student/navigationModel.js';
 import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../platform/student/studentResultNextStep.js';
+import { resolveAssignmentPathLaunch } from '../../platform/path/assignmentPathLaunch.js';
 import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
 import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
 import ExtensionNote from './ExtensionNote.jsx';
+import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
+import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
 
 /*
  * ONE ASSIGNMENT'S RESULT — AND WHAT TO DO NEXT.
@@ -71,8 +74,12 @@ export default function StudentAssignmentResult({
   onReviewWork = null,
   // "Try these questions again — no credit": reopens this assignment.
   onPractice = null,
-  // "Practice this skill": My Math Path on the skill it teaches, or null when
-  // it teaches none (NAV-8).
+  // "Practice this skill" (NAV-8): opens My Math Path on the skill the
+  // assignment teaches, given its TEKS code. Offered only when there is one:
+  // a split Classroom post's section, a Test Cycle and an assignment with no
+  // Path skill have none (assignmentPathLaunch.js reads practiceSkillFor:
+  // { assignment, questionIndex, sectionKey }).
+  practiceSkillFor = null,
   onPracticeSkill = null,
   // Why a start landed here instead of opening (studentOpenGate.js:
   // { kind, title, text }), shown where the page says what opens when.
@@ -115,10 +122,15 @@ export default function StudentAssignmentResult({
   // A read-only review of the student's recorded work, built elsewhere. When
   // present it replaces "Review My Work" and the frozen "not replayed" copy.
   reviewPanel = null,
+  // The signed-in student, whose own waiting late answers this page asks for
+  // (useMyLateAnswers). `watchLateAnswers` is for tests.
+  studentId = null,
+  watchLateAnswers = undefined,
   // For tests and the browser harness; the page otherwise reads the clock.
   nowValue = undefined,
 }) {
   const cameFromGrades = origin === LEVEL.GRADES;
+  const practiceSkill = onPracticeSkill && practiceSkillFor ? resolveAssignmentPathLaunch(practiceSkillFor) : null;
   // The label comes from the navigation model, which owns the rule that a Back
   // control names its destination rather than its direction.
   const back = resolveBack(LEVEL.ASSIGNMENT_RESULT, { origin });
@@ -143,6 +155,7 @@ export default function StudentAssignmentResult({
   useEffect(() => {
     if (notice) noticeHeadingRef.current?.focus({ preventScroll: false });
   }, [notice]);
+  const late = lateAnswerWords(entry, useMyLateAnswers(studentId, watchLateAnswers)[entry?.assignmentId]);
   if (!entry) {
     return (
       <main style={{ minHeight: '100vh', background: 'var(--mm-surface-control)', padding: '28px 16px', fontFamily: '"Segoe UI", sans-serif' }}>
@@ -169,7 +182,7 @@ export default function StudentAssignmentResult({
   const gradeHeadline = entry.status === GRADE_STATUS.PENDING_GRADE
     ? 'Awaiting teacher release'
     : entry.displayGrade === null
-      ? 'No recorded grade'
+      ? late?.headline || 'No recorded grade'
       : `${entry.displayGrade}%`;
 
   const step = describeResultNextStep({
@@ -248,10 +261,13 @@ export default function StudentAssignmentResult({
           <div style={{ marginTop: 4, fontSize: 'clamp(calc(28 * var(--mm-px)), calc(9vw * var(--mm-text-scale, 1)), calc(40 * var(--mm-px)))', fontWeight: 1000, lineHeight: 1.05, color: 'var(--mm-primary-text)', overflowWrap: 'anywhere' }}>
             {gradeHeadline}
           </div>
-          <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-primary-text)' }}>{entry.statusLabel}</div>
+          <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-primary-text)' }}>{late?.headline ? null : entry.statusLabel}</div>
           <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!entry.feedbackHeld && entry.displayGrade !== null} />
-          {entry.exclusionText && (
+          {entry.exclusionText && !late?.headline && (
             <p style={{ margin: '8px 0 0', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text)' }}>{entry.exclusionText}</p>
+          )}
+          {late && (
+            <p data-late-answers="" style={{ margin: '8px 0 0', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text)' }}>{late.sentence} {late.canChange}</p>
           )}
         </div>
 
@@ -344,12 +360,12 @@ export default function StudentAssignmentResult({
 
         {entry.frozen && !reviewPanel && (
           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
-            This assignment is past its final deadline, so the grade above can no longer change. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
+            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
           </p>
         )}
         {entry.frozen && reviewPanel && (
           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
-            This assignment is past its final deadline, so the grade above can no longer change. Trying it again changes nothing here — not this grade or your Google Classroom score.
+            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Trying it again changes nothing here — not this grade or your Google Classroom score.
           </p>
         )}
 
@@ -398,8 +414,8 @@ export default function StudentAssignmentResult({
               {resultTryAgainLabel(sectionLabel)}
             </button>
           )}
-          {entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && onPracticeSkill && (
-            <button type="button" data-result-practice-skill style={actionStyle(false)} onClick={() => onPracticeSkill()}>
+          {entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && practiceSkill && (
+            <button type="button" data-result-practice-skill style={actionStyle(false)} onClick={() => onPracticeSkill(practiceSkill.teksCode)}>
               {PRACTICE_SKILL_LABEL}
             </button>
           )}

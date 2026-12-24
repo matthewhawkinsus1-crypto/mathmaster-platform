@@ -186,7 +186,7 @@ test('the inline verdict code and answer-key metadata are gone from the screens'
   // The feedback reads the shared parts (an array), not an object of its own.
   const feedback = region(labCode, 'const feedbackBlock = feedback ?', '})() : null;', 'feedback');
   assert.match(feedback, /Array\.isArray\(feedback\.metadata\?\.parts\)/);
-  assert.match(feedback, /: inverseLabMissMessage\(\{\s*parts,/);
+  assert.match(feedback, /parts\.filter\(\(part\) => !part\.isCorrect\)\.map\(\(part\) => part\.id\)/);
 });
 
 test('a given input x is the question\'s own on the screen, exactly as the grader reads it', () => {

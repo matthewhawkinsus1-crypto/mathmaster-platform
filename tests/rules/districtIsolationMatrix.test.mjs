@@ -119,11 +119,12 @@ test('with the switch off the district on the sign-in changes nothing, except wh
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
   // The district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
   // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
-  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 96;
+  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 97
+  // (an assignment's update is one since a teacher changes only their own classes' lessons);
   // and the root administrator is let in wherever the district administrator of A is (no power beyond today's).
   const districtAdministrator = disagree.filter((line) => / districtAdministrator: /.test(line) && !expected.includes(line));
   districtAdministrator.forEach((line) => assert.match(line, /: A (allowed|allowedWithoutTheRecord), B refused$/, line));
-  assert.equal(districtAdministrator.length, 96, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
+  assert.equal(districtAdministrator.length, 97, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
   for (const [path, ops] of Object.entries(measured.collections)) {
     for (const op of OPERATIONS) {
       if (ops[op].districtAdministrator.districtA !== 'refused') assert.notEqual(ops[op].rootAdministrator.districtA, 'refused', `${path} ${op}: the district administrator of A, and not the root administrator`);
@@ -144,7 +145,7 @@ test('the summary: what a district B person could do to a district A record toda
 // SLICE R ADDS NOTHING IN DISTRICT B (the lead's gate, 2026-12-17). In both tables, every district-B cell of the
 // district administrator (the same sign-in carrying district B, and a different person of district B) equals the
 // existing administrator's cell for cell: the label adds nothing there. And none is more open than the teacher's, who
-// owns district A's records: the open ones (110 today, 70 with the switch on) are the teacher role's reach, which the
+// owns district A's records: the open ones (108 today, 70 with the switch on) are the teacher role's reach, which the
 // enforced rules and the rules lane close, not R's.
 test('slice R adds nothing in district B: the district administrator\'s district-B cells are the administrator\'s, and never beyond the teacher\'s', async () => {
   const RANK = { refused: 0, allowedWithoutTheRecord: 1, allowed: 2 };
@@ -163,5 +164,5 @@ test('slice R adds nothing in district B: the district administrator\'s district
       }
     }
   }
-  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 70 });
+  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 108, 'districtIsolationMatrix.enforced.expected.json': 70 });
 });

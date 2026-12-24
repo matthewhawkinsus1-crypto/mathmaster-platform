@@ -59,6 +59,8 @@
 .cr-table th, .cr-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
 .cr-table th { font-size: calc(10.5 * var(--mm-px)); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mm-text-muted); white-space: nowrap; }
 .cr-table td.cr-num { text-align: right; white-space: nowrap; }
+/* Thirteen columns: the three date headings may take two lines, so that the last column is not cut on a laptop. */
+.cr-table[data-case-grades] th:nth-child(n + 4):nth-child(-n + 6) { white-space: normal; }
 .cr-table td:first-child { min-width: 140px; }
 .cr-table tr[data-clickable='true'] { cursor: pointer; }
 .cr-table tr[data-clickable='true']:hover td { background: var(--mm-surface-muted); }

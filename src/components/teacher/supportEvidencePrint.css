@@ -14,7 +14,10 @@
 @media print {
   /* With the report open: the report and nothing else, on as many pages as it needs. */
   body:has(.se-report) * { visibility: hidden !important; }
-  .se-report, .se-report * { visibility: visible !important; }
+  /* Shown again under the same :has(), or the rule above wins and the report prints blank with the rest. */
+  body:has(.se-report) :is(.se-report, .se-report *) { visibility: visible !important; }
+  /* The screens beside it leave the layout too: hidden only, a long class list ran on as blank pages after the report. */
+  :has(> .se-report-overlay) > :not(.se-report-overlay) { display: none !important; }
   .se-report-overlay { position: static !important; overflow: visible !important; padding: 0 !important; background: none !important; }
   .se-report { position: absolute; left: 0; top: 0; width: 100% !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
   .se-report__controls, .se-report [data-screen-only] { display: none !important; }

@@ -34,7 +34,6 @@
  * property of the code rather than a hope.
  */
 import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
-import { readBlankRule, workIsBlank } from './blankWork.mjs';
 import { gradedResult, ungradedResult } from './gradingResult.mjs';
 
 const text = (value) => String(value ?? '');
@@ -53,10 +52,6 @@ export const nonGraded = (reason) => Object.freeze({ authority: GRADING_AUTHORIT
  *
  *   resolveMode(question) -> the mode the TOOL renders for this question
  *   supports(question, mode) -> { supported, reason } extra per-question gate
- *   blank                    -> what the tool's work holds before the student
- *                               enters anything (blankWork.mjs). REQUIRED: an
- *                               empty response never spends a try, and only
- *                               the tool knows which of its fields it fills
  */
 export const declareTool = (spec = {}) => {
   const modes = spec.modes && typeof spec.modes === 'object' ? spec.modes : {};
@@ -72,8 +67,6 @@ export const declareTool = (spec = {}) => {
     }
     return [name, Object.freeze({ authority, blocker: text(entry.blocker).trim() || null })];
   }));
-  const blank = readBlankRule(spec.blank);
-  if (!blank) throw new Error('A tool declaration needs `blank`: { ignore: [work keys the screen fills by itself] }, or ANY_ENTRY (blankWork.mjs).');
   const authorities = new Set(Object.values(normalized).map((entry) => entry.authority));
   return Object.freeze({
     kind: 'tool',
@@ -87,7 +80,6 @@ export const declareTool = (spec = {}) => {
     modes: Object.freeze(normalized),
     resolveMode: typeof spec.resolveMode === 'function' ? spec.resolveMode : null,
     supports: typeof spec.supports === 'function' ? spec.supports : null,
-    blank,
     note: text(spec.note).trim() || null,
   });
 };
@@ -101,14 +93,6 @@ export const resolveToolMode = (declaration, question = {}) => {
   // a screen the student never saw.
   return declaration.defaultMode;
 };
-
-/** Whether this tool's work holds nothing the student entered. */
-export const toolWorkIsBlank = (declaration, question = {}, work = null) => workIsBlank({
-  rule: declaration.blank,
-  question,
-  mode: resolveToolMode(declaration, question),
-  work,
-});
 
 /** Mode-level support for one question, from the declaration alone. */
 export const toolModeSupport = (declaration, question = {}) => {
@@ -179,14 +163,7 @@ export const bindToolGrader = (declaration, toolId, modeGraders = {}) => {
     if (!result || typeof result !== 'object') return ungradedResult('grader-returned-nothing', { mode: check.mode });
     if (result.graded === false) return { ...ungradedResult(result.reason || 'ungraded'), ...result, mode: check.mode };
     const normalized = result.graded === true && Array.isArray(result.parts) ? result : gradedResult(result);
-    // Untouched work is never finished work, so a deadline does not submit it
-    // (a graph's parameters open filled in, and read as complete). Work that
-    // is right as it stands is an answer, whatever it holds.
-    // `untouched` is a grader's own word for it, where knowing takes the
-    // question's mathematics (a data lab's starting line).
-    const { untouched = false, ...verdict } = normalized;
-    const blank = !verdict.isCorrect && (untouched === true || toolWorkIsBlank(declaration, question, work));
-    return { ...verdict, ...(blank ? { blank: true, isComplete: false } : {}), graded: true, reason: null, mode: check.mode };
+    return { ...normalized, graded: true, reason: null, mode: check.mode };
   };
 
   return Object.freeze({

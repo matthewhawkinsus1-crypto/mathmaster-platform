@@ -218,7 +218,11 @@ export const planPeriodMigration = ({
   courseProfiles = {},
   periods = DEFAULT_PERIODS,
 } = {}) => {
-  const classesToCreate = buildMigrationClasses({ periods, courseProfiles, existingClasses: classes });
+  // A class only for a period some student is in and has no class for. A school
+  // with one class used to be given one empty class, with no teacher, for every
+  // other period of the day.
+  const inUse = new Set(students.filter((student) => !student.classId).map((student) => student.classPeriod));
+  const classesToCreate = buildMigrationClasses({ periods: periods.filter((period) => inUse.has(period)), courseProfiles, existingClasses: classes });
   const allClasses = [...classes, ...classesToCreate];
   const byId = new Map(allClasses.map((entry) => [entry.classId, entry]));
   const byPeriod = new Map(allClasses.map((entry) => [entry.period, entry]));
@@ -352,7 +356,8 @@ export const studentsInClass = ({ students = [], classes = [], classId = null, c
   const record = active.find((entry) => entry?.classId === classId) || null;
   const period = record?.period || classPeriod || null;
   const periodIsAmbiguous = Boolean(period)
-    && active.filter((entry) => entry?.period === period).length > 1;
+    // `sharesPeriod`: a teacher's screens hold only their own classes (src/platform/teacher/teacherScreenClasses.js).
+    && (record?.sharesPeriod === true || active.filter((entry) => entry?.period === period).length > 1);
   return roster.filter((student) => (
     student?.classId
       ? student.classId === classId

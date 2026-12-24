@@ -199,6 +199,28 @@ export const derivedMasteryAuthorization = (evidence = {}) => ({
   authorizedTeacherEmails: Array.isArray(evidence?.authorizedTeacherEmails) ? evidence.authorizedTeacherEmails : [],
 });
 
+const hasOrigin = (record) => record?.originTeacherEmail !== undefined && record?.originTeacherEmail !== null;
+
+/**
+ * The context both documents carry: who may read is the student's class TODAY
+ * (`current`, buildAuthorizationContext read in the same transaction), never
+ * what an answer or the stored profile says. An event written before a class
+ * move names the teacher the student left, and applying it late would put that
+ * teacher back and take the present one off. An assignment answer names nobody,
+ * and copying its empty list once took the teacher off the record.
+ *
+ * Where the record came from stays history: the answer's own origin, else the
+ * stored one, else today's class.
+ */
+export const masteryAuthorizationSource = ({ evidence = null, stored = null, current = null } = {}) => {
+  const origin = [evidence, stored, current].find(hasOrigin) || null;
+  return {
+    ...current,
+    originClassId: origin?.originClassId ?? origin?.classId ?? null,
+    originTeacherEmail: origin?.originTeacherEmail ?? null,
+  };
+};
+
 /**
  * The whole studentMasteryHistory document after one mastery update.
  *

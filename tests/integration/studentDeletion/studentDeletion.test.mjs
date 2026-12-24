@@ -29,6 +29,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { projectionDigest } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
 const require = createRequire(import.meta.url);
@@ -64,18 +66,18 @@ const { collectionOf } = require(path.join(repo, 'functions/lib/dryRunWrites.js'
 /**
  * KEPT BY DEFAULT (the owner's deletion rule, 2026-12-12, group 3): records about the
  * student a district may be required to keep. A deletion keeps them and says so
- * (`keptRecords`, by collection); the district's request deletes them too (and takes
- * the student out of the audit entries); the district purge takes them at contract end.
+ * (`keptRecords`, by collection); the district's request deletes them too; the district
+ * purge takes them at contract end. The audit entries are kept and counted as well, always
+ * WITHOUT the student (the lead's ruling, 2026-12-23), so they are not among these.
  */
 export const KEPT = Object.freeze({
   parentContactLogs: 'name',
   familyMessages: 'name',
-  adminAuditLog: 'name',
   studentAccountMerges: 'name',
   disciplineIncidents: 'record',
   'studentAccountMerges/parts': 'record',
 });
-/** What `keptRecords` counts: the top-level collections of KEPT (a merge's parts go with it). */
+/** What `keptRecords` counts: the top-level collections of KEPT (a merge's parts go with it), and the audit entries. */
 const KEPT_COUNTED = Object.freeze(['adminAuditLog', 'disciplineIncidents', 'familyMessages', 'parentContactLogs', 'studentAccountMerges']);
 /** Shared documents that keep existing, with the student taken out of them: no trace may remain. */
 const SCRUBBED = Object.freeze([
@@ -416,10 +418,26 @@ const assertLeft = (left, expected) => {
 };
 
 test('a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept', async () => {
-  const { result, left } = await deleteAndRead({});
+  const { result, left, before, after } = await deleteAndRead({});
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
   assert.deepEqual(Object.keys(result.keptRecords).sort(), KEPT_COUNTED, 'the result says what was kept, by collection');
   Object.values(result.keptRecords).forEach((count) => assert.ok(count >= 1));
+  // The audit entries about them stay, each without who they were, and with everything else it said.
+  const audits = Object.entries(SEED).filter(([, { collection }]) => collection === 'adminAuditLog');
+  assert.equal(result.keptRecords.adminAuditLog, audits.length);
+  const gone = `deleted-student:${result.receipt}`;
+  for (const [place, { data }] of audits) {
+    const said = JSON.stringify(data).replaceAll('Quillon Vantress', gone).replaceAll('Quillon', gone).replaceAll('Vantress', gone).replaceAll(STUDENT, gone);
+    assert.deepEqual(after[place], JSON.parse(said), place);
+  }
+  // Every collection cleared by the student's id is in what the answer and the audit entry say was deleted, with the number that went.
+  const { STUDENT_DIRECT_COLLECTIONS, STUDENT_QUERY_COLLECTIONS } = require(path.join(repo, 'functions/lib/admin.js'));
+  const entry = Object.entries(after).find(([place]) => !Object.hasOwn(before, place))[1];
+  for (const [list, names] of Object.entries({ STUDENT_DIRECT_COLLECTIONS, STUDENT_QUERY_COLLECTIONS })) {
+    const went = Object.fromEntries(names.map((name) => [name, Object.keys(before).filter((place) => place.split('/').length === 2 && place.startsWith(`${name}/`) && !Object.hasOwn(after, place)).length]).filter(([, number]) => number));
+    assert.ok(Object.keys(went).length >= 5, `${list}: the seed fills several`);
+    for (const said of [result.deletedRecords, entry.details.deletedRecords]) assert.deepEqual(Object.fromEntries(Object.keys(went).map((name) => [name, said[name]])), went, list);
+  }
 });
 
 test('the district asks for the kept records too: they go, and the audit entries stay without the student', async () => {
@@ -471,8 +489,11 @@ test('a deletion that failed late, at the per-student collections, is finished b
 test('a deletion that failed after its audit entry is finished by running it again, with one audit entry and one receipt', async () => {
   // The first run wrote the audit entry and stopped at the identity records; the second reads the receipt back
   // from the roster row and finds the entry by it, so it writes no second one (deleteAndRead: one record written).
-  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
+  const { left, result } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
+  // The entry the first run wrote is the deletion's own: it is not one of the student's.
+  const { result: unstopped } = await deleteAndRead({});
+  assert.deepEqual(result.keptRecords, unstopped.keptRecords, 'kept, and counted, as by a deletion that never stopped');
 });
 
 /*
@@ -523,7 +544,7 @@ test('a dry run writes nothing and says what a deletion would do, collection by 
     else if (JSON.stringify(after[place]) !== JSON.stringify(before[place])) touched.wouldRewrite[name] = (touched.wouldRewrite[name] || 0) + 1;
   }
   assert.deepEqual(dry.wouldDelete, touched.wouldDelete, 'deleted, by collection, as the dry run said');
-  assert.deepEqual(Object.keys(dry.wouldRewrite).filter((name) => name !== 'adminAuditLog' && name !== 'grades').sort(), Object.keys(touched.wouldRewrite).sort(), 'rewritten in place, by collection, as the dry run said');
+  assert.deepEqual(Object.keys(dry.wouldRewrite).filter((name) => name !== 'grades').sort(), Object.keys(touched.wouldRewrite).sort(), 'rewritten in place, by collection, as the dry run said');
   assert.deepEqual(dry.keptRecords, result.keptRecords, 'kept, as the dry run said');
 });
 
@@ -600,6 +621,15 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
     assert.equal(result.deletedRecords.disciplineStatusScrubbed, own === DEFAULT_DISTRICT ? 1 : undefined, 'the shared copy, counted only when scrubbed');
   });
 }
+
+test('a status list that keeps district numbers as numbers loses the student\'s, in either form, and no longer or other one', async () => {
+  await seedWorld();
+  const [number, place] = [Number(DISTRICT_NUMBER), `districts/${DEFAULT_DISTRICT}/status/familyMessaging`];
+  const others = [String(number + 1), Number(`1${DISTRICT_NUMBER}`)];
+  await db.doc(place).set({ testDistrictIds: [number, `0${DISTRICT_NUMBER}`, ...others] });
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+  assert.deepEqual((await db.doc(place).get()).data().testDistrictIds, others);
+});
 
 /*
  * WHERE THE STUDENT IS STILL NAMED, AS A LIBRARY (functions/lib/studentTraces.js, for the purge's --verify step):
@@ -790,7 +820,7 @@ test('the batch contract: a student is reported done only once fully done, and o
     onStudentDone: async (studentId, { receipt, counts }) => {
       // Fully done: the roster row (deleted last) is gone, and the audit entry carries the receipt.
       assert.equal((await db.doc(`grades/${studentId}`).get()).exists, false, `${studentId}: the roster row is gone before it is reported`);
-      const audit = await db.collection('adminAuditLog').where('target', '==', `deleted-student:${receipt}`).get();
+      const audit = await db.collection('adminAuditLog').where('target', '==', `deleted-student:${receipt}`).where('action', '==', 'student_permanently_deleted').get();
       assert.equal(audit.size, 1, `${studentId}: its one audit entry is written before it is reported`);
       reported.push({ studentId, receipt, counts });
     },
@@ -1017,7 +1047,7 @@ test('the batch contract: the actor is recorded in each audit entry as given, a 
   const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
   const { results } = await permanentlyDeleteStudents({ db, auth, actor: { uid: 'operator-tool:purge-students' }, studentIds: [STUDENT] });
   assert.equal(results[0].status, 'done');
-  const audit = (await db.collection('adminAuditLog').where('target', '==', `deleted-student:${results[0].receipt}`).get()).docs[0].data();
+  const audit = (await db.collection('adminAuditLog').where('target', '==', `deleted-student:${results[0].receipt}`).where('action', '==', 'student_permanently_deleted').get()).docs[0].data();
   assert.equal(audit.actorUid, 'operator-tool:purge-students');
   assert.equal(audit.actorEmail, null);
 });
@@ -1030,7 +1060,7 @@ test('the fresh-start purge: a batch that deletes the kept records too leaves no
   const everyTrace = [...new Set(students.flatMap((unused, k) => TRACES.map(renameForWorld(k))))];
   const namesAStudent = (text) => everyTrace.some((trace) => String(text).toLowerCase().includes(trace.toLowerCase()));
   const seeded = await seedWorlds();
-  const keptPlaces = Object.keys(seeded).filter((place) => Object.keys(KEPT).includes(place.split('/')[0]));
+  const keptPlaces = Object.keys(seeded).filter((place) => ['adminAuditLog', ...Object.keys(KEPT)].includes(place.split('/')[0]));
   // Every kind of kept record is there for each student before: one of each per world, two audit entries.
   for (const name of ['parentContactLogs', 'familyMessages', 'disciplineIncidents', 'studentAccountMerges']) {
     assert.equal(keptPlaces.filter((place) => place.split('/').length === 2 && place.startsWith(`${name}/`)).length, WORLDS, `${name}: one per student seeded`);
@@ -1104,4 +1134,819 @@ test('the batch contract: with claimRequired on, a run started for no district i
   } finally {
     notRequired();
   }
+});
+
+/*
+ * WHAT THE PLANNED STUDENTS SHARE (the scratch rehearsal of 2026-12-23: the plan said 1 rewards job deleted and 32
+ * rewritten, the run deleted 33). A dry run previews one student at a time; the last one out decides what becomes of
+ * a shared rewards job or a copy of TEAMS's page, so the plan judges those for every planned student together.
+ */
+const OUTSIDER = 'zz-outsider-6604';
+const award = (studentId, code = 'finisher') => ({ id: `lca_${studentId}_${code}`, studentId, achievementCode: code, ruleId: code, processed: true, outcome: 'awarded' });
+const rewardsJob = (awards, studentIds = [...new Set(awards.map((entry) => entry.studentId))]) => ({ roomId: 'zz-room', classId: 'zz-class-shared', status: 'completed', awards, awardsCount: awards.length, studentIds });
+const JOBS = 'liveChallengeAchievementJobs';
+const seedStudents = async (ids, more = {}) => {
+  await clearEmulators();
+  for (const id of ids) {
+    await db.doc(`grades/${id}`).set({ classId: 'zz-class-shared', firstName: 'Made', lastName: 'Up', studentId: id, sisStudentId: `55${id.slice(-4)}`, ...(more[id] || {}) });
+    await auth.createUser({ uid: `student:${id.toUpperCase()}` });
+  }
+};
+const A = 'zz-shared-1101';
+const B = 'zz-shared-1102';
+const C = 'zz-shared-1103';
+const batchOf = (options) => require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, ...options });
+const collectionsOf = (byCollection, name) => [byCollection.deleted[name] ?? 0, byCollection.rewritten[name] ?? 0];
+/** Plan, then run, the same students on the same database: the two byCollections, and the run's is what happened. */
+const planThenRun = async (studentIds, options = {}) => {
+  const before = await everything();
+  const dry = await batchOf({ studentIds, ...options, dryRun: true });
+  assert.deepEqual(await everything(), before, 'the plan wrote nothing');
+  const real = await batchOf({ studentIds, ...options });
+  assert.deepEqual(real.results.map((result) => result.status), studentIds.map(() => 'done'));
+  assert.deepEqual(real.byCollection, measuredByCollection(before, await everything()), 'the run says what happened to the database');
+  return { dry, real };
+};
+
+test('a student deleted while their records still wait to move to a new teacher: the waiting job goes too, planned and counted, and nobody else\'s', async () => {
+  await seedStudents([A, OUTSIDER]);
+  const { accessMoveJob, runAccessMove } = require(path.join(repo, 'functions/lib/accessMoves.js'));
+  for (const id of [A, OUTSIDER]) await db.doc(`accessMoves/${id}`).set(accessMoveJob(id));
+  const { dry, real } = await planThenRun([A]);
+  assert.deepEqual(collectionsOf(real.byCollection, 'accessMoves'), [1, 0]);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  assert.equal((await db.doc(`accessMoves/${A}`).get()).exists, false);
+  assert.equal((await db.doc(`accessMoves/${OUTSIDER}`).get()).exists, true);
+  // The scheduled job that had already picked the student up finds no job and writes nothing.
+  assert.equal((await runAccessMove(db, A, { rewrite: () => assert.fail('nothing to move') })).outcome, 'none');
+});
+
+test('a rewards job several planned students share: the plan says what the run does, deleted or rewritten', async () => {
+  await seedStudents([A, B, C, OUTSIDER]);
+  await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B), award(C), award(A, 'podium1')]));
+  await db.doc(`${JOBS}/two-planned`).set(rewardsJob([award(B), award(C)]));
+  await db.doc(`${JOBS}/one-planned`).set(rewardsJob([award(A)]));
+  await db.doc(`${JOBS}/with-an-outsider`).set(rewardsJob([award(A), award(B), award(C), award(OUTSIDER)]));
+  await db.doc(`${JOBS}/names-nobody`).set(rewardsJob([]));
+  const { dry, real } = await planThenRun([A, B, C]);
+  assert.deepEqual(collectionsOf(real.byCollection, JOBS), [3, 1], 'the run: three deleted, the outsider\'s rewritten');
+  assert.deepEqual(collectionsOf(dry.byCollection, JOBS), [3, 1], 'and the plan said so');
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  // Each student's own counts stay their own: alone, each would leave the shared jobs to the others.
+  assert.deepEqual(dry.results.map((result) => [result.counts.wouldDelete[JOBS] ?? 0, result.counts.wouldRewrite[JOBS] ?? 0]), [[1, 2], [0, 3], [0, 3]]);
+});
+
+test('three share a job and one\'s preview fails: the other two are settled without them, so the job is rewritten, not deleted', async () => {
+  await seedStudents([A, B, C]);
+  await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B), award(C)]));
+  const proto = Object.getPrototypeOf(Object.getPrototypeOf(db.collection('x')));
+  const original = proto.where;
+  let failed = 0;
+  proto.where = function failing(field, op, value) {
+    if (this._queryOptions?.collectionId === 'latePassUses' && value === C) { failed += 1; throw new Error('made to fail: the database did not answer'); }
+    return original.call(this, field, op, value);
+  };
+  let dry;
+  try {
+    dry = await batchOf({ studentIds: [A, B, C], dryRun: true });
+  } finally {
+    proto.where = original;
+  }
+  assert.ok(failed > 0, 'the failure was reached, after the job was previewed');
+  assert.equal(dry.results.filter((result) => result.status === 'failed').length, 1);
+  assert.deepEqual(collectionsOf(dry.byCollection, JOBS), [0, 1], 'C\'s award is still in it');
+});
+
+test('no award of a student outside the plan is lost: the job is rewritten, and every one of theirs is kept as it was', async () => {
+  await seedStudents([A, B, OUTSIDER]);
+  const theirs = [award(OUTSIDER), award(OUTSIDER, 'podium1')];
+  const mixes = {
+    'the-outsider-first': [...theirs, award(A), award(B)],
+    'the-outsider-last': [award(A), award(B), ...theirs],
+    'the-outsider-between': [award(A), theirs[0], award(B), theirs[1]],
+    'one-planned': [award(A), ...theirs],
+  };
+  for (const [id, awards] of Object.entries(mixes)) await db.doc(`${JOBS}/${id}`).set(rewardsJob(awards));
+  // An award the outsider holds though the list does not name them (an older writer's job).
+  await db.doc(`${JOBS}/the-outsider-unlisted`).set(rewardsJob([award(A), award(B), ...theirs], [A, B]));
+  const { dry, real } = await planThenRun([A, B]);
+  for (const id of [...Object.keys(mixes), 'the-outsider-unlisted']) {
+    const left = (await db.doc(`${JOBS}/${id}`).get()).data();
+    assert.deepEqual(left?.awards, theirs, `${id}: only the outsider's, unchanged`);
+    assert.deepEqual([left.studentIds, left.awardsCount], [[OUTSIDER], 2], id);
+  }
+  assert.deepEqual(collectionsOf(dry.byCollection, JOBS), [0, 5]);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+});
+
+test('a rewards job changed while the deletion reads it: the change is kept, not written over', async () => {
+  await seedStudents([A, OUTSIDER]);
+  const ref = db.doc(`${JOBS}/changing`);
+  await ref.set(rewardsJob([award(A)]));
+  // The match's own writer stages the outsider's award after the deletion found the job and before it writes.
+  const proto = Object.getPrototypeOf(db.collection('x').where('studentIds', 'array-contains', 'x'));
+  const get = proto.get;
+  let staged = false;
+  proto.get = async function between(...args) {
+    const found = await get.apply(this, args);
+    if (!staged && this._queryOptions?.collectionId === JOBS) {
+      staged = true;
+      await ref.set(rewardsJob([award(A), award(OUTSIDER)]));
+    }
+    return found;
+  };
+  let real;
+  try {
+    real = await batchOf({ studentIds: [A] });
+  } finally {
+    proto.get = get;
+  }
+  assert.ok(staged, 'the write landed in between');
+  assert.deepEqual(real.results.map((result) => result.status), ['done']);
+  assert.deepEqual((await ref.get()).data()?.awards, [award(OUTSIDER)], 'the award staged in between is there');
+});
+
+test('a copy of TEAMS\'s page where one planned student\'s row names another: the plan says what the run does, for all three copies', async () => {
+  await seedStudents([A, B, OUTSIDER]);
+  const page = 'teamsSyncClasses/zz-class-shared';
+  await db.doc(page).set({ classId: 'zz-class-shared' });
+  const rows = [{ sis: '551101', partner: '551102' }, { sis: '551102' }, { sis: '556604', average: 91 }];
+  const stored = {
+    gradebook: { copy: JSON.stringify({ version: 1, students: rows }) },
+    reportCard: { copy: JSON.stringify({ version: 1, students: rows }) },
+    mirror: { mirror: JSON.stringify({ version: 1, lessons: [{ key: 'k', cells: [[A, '551101', B], [B, '551102', ''], [OUTSIDER, '556604', '']] }] }) },
+  };
+  for (const [name, data] of Object.entries(stored)) await db.doc(`${page}/${name}/one`).set(data);
+  // Names a planned student outside any row: deleted, whoever is planned.
+  await db.doc(`${page}/gradebook/two`).set({ copy: JSON.stringify({ version: 1, students: [{ sis: '551101' }, { sis: '556604' }], note: '551102' }) });
+  await db.doc(`${page}/gradebook/three`).set({ copy: 'not JSON 551101 551102' });
+  const { dry, real } = await planThenRun([A, B]);
+  for (const [name, expected] of Object.entries({ gradebook: [2, 1], reportCard: [0, 1], mirror: [0, 1] })) {
+    assert.deepEqual(collectionsOf(real.byCollection, `teamsSyncClasses/${name}`), expected, `the run, ${name}`);
+  }
+  assert.deepEqual(dry.byCollection, real.byCollection, 'the plan said so');
+  assert.deepEqual(JSON.parse((await db.doc(`${page}/gradebook/one`).get()).data().copy).students, [rows[2]], 'the outsider\'s row kept');
+});
+
+test('two planned students whose rows name one Google account with no directory entry: the plan counts it once, as the run deletes it once', async () => {
+  const linkedEmail = 'shared.account@student.example.test';
+  await seedStudents([A, B], { [A]: { linkedEmail }, [B]: { linkedEmail } });
+  await auth.createUser({ uid: 'g-shared-account', email: linkedEmail });
+  const { dry, real } = await planThenRun([A, B]);
+  const accounts = (answer) => answer.results.map((result) => result.deletedAuthUsers);
+  assert.deepEqual(accounts(real), [2, 1], 'the run: each their own, the shared one with the first');
+  assert.deepEqual(accounts(dry), [2, 1], 'and the plan said so');
+});
+
+test('a real run says, for each shared record it deleted, how many in it were outside the plan: numbers, no names', async () => {
+  await seedStudents([A, B, OUTSIDER]);
+  await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B)]));
+  await db.doc(`${JOBS}/with-an-outsider`).set(rewardsJob([award(A), award(OUTSIDER)]));
+  await db.doc('teamsSyncClasses/zz-class-shared').set({ classId: 'zz-class-shared' });
+  await db.doc('teamsSyncClasses/zz-class-shared/gradebook/one').set({ copy: JSON.stringify({ students: [{ sis: '551101' }, { sis: '556604' }], note: '551101' }) });
+  const { real } = await planThenRun([A, B]);
+  assert.deepEqual(real.sharedDeleted, [
+    { collection: JOBS, holders: 2, holdersOutsideThePlan: 0 },
+    { collection: 'teamsSyncClasses/gradebook', holders: 2, holdersOutsideThePlan: 1 },
+  ]);
+});
+
+test('two batches planned before either ran: the second\'s plan is short where they share a job; planned after the first ran, it is not', async () => {
+  const seedShared = async () => {
+    await seedStudents([A, B]);
+    await db.doc(`${JOBS}/across-two-plans`).set(rewardsJob([award(A), award(B)]));
+  };
+  await seedShared();
+  const early = await batchOf({ studentIds: [B], dryRun: true });
+  await batchOf({ studentIds: [A] });
+  const second = await batchOf({ studentIds: [B] });
+  assert.deepEqual([collectionsOf(early.byCollection, JOBS), collectionsOf(second.byCollection, JOBS)], [[0, 1], [1, 0]], 'the limit the contract states');
+  await seedShared();
+  await batchOf({ studentIds: [A] });
+  const { dry, real } = await planThenRun([B]);
+  assert.deepEqual(dry.byCollection, real.byCollection, 'planned after the first ran: equal');
+});
+
+/*
+ * WHAT THE SCRATCH REHEARSAL FOUND LEFT BEHIND (2026-12-23), and what the sweep after it added. A student has ONE
+ * invite, replaced by each new game, and the deletion used to clean only the game it names.
+ */
+const KEY = (id) => `pk-${id.slice(-4)}-0000`;
+const FULL_NAME = Object.freeze({ [A]: 'Quillon Vantress', [B]: 'Ormsby Kettleworth', [OUTSIDER]: 'Tamsin Wrexlow' });
+const nameParts = (id) => ({ firstName: FULL_NAME[id].split(' ')[0], lastName: FULL_NAME[id].split(' ')[1] });
+const seedNamed = () => seedStudents([A, B, OUTSIDER], Object.fromEntries([A, B, OUTSIDER].map((id) => [id, nameParts(id)])));
+/** One game that showed real names, everything a game writes about its players. `ids` played; `result`, `report`, `seats` as asked. */
+const seedGame = async (room, ids, { result = null, report = null, seats = true, mode = 'fullName', shown = FULL_NAME } = {}) => {
+  const rowOf = (id, index) => ({ alias: shown[id], playerKey: `${KEY(id)}-${room}`, rank: index + 1, position: index + 1, tied: false, participated: true, roundPoints: 100 - index, score: 100 - index });
+  const rows = ids.map(rowOf);
+  const named = ids.map((id, index) => ({ ...rowOf(id, index), studentId: id, joined: true }));
+  const recognitions = [{ id: 'steadiest', label: 'Steadiest', detail: 'Never missed two in a row', aliases: ids.map((id) => shown[id]), playerKeys: rows.map((row) => row.playerKey), classWide: false }];
+  const at = `liveChallengeRooms/${room}`;
+  await db.doc(at).set({ classId: 'zz-class-shared', teacherEmail: 'zz.teacher@district.example.test', status: 'finished', playerDisplayMode: mode, recognitions });
+  await db.doc(`${at}/rounds/0`).set({ participantCount: ids.length, standings: rows });
+  await db.doc(`${at}/hostRounds/0`).set({ participantCount: ids.length, standings: rows });
+  await db.doc(`${at}/standings/current`).set({ count: ids.length, digest: 'a', top: rows });
+  for (const [index, id] of ids.entries()) {
+    const key = rows[index].playerKey;
+    await db.doc(`${at}/players/${key}`).set({ alias: shown[id], playerKey: key, score: 100 - index, joined: true });
+    await db.doc(`${at}/diagnostics/${key}`).set({ quality: 'good' });
+    if (!seats) continue;
+    await db.doc(`${at}/playerSummaries/${id}`).set({ alias: shown[id], playerKey: key, final: { rank: index + 1 } });
+    await db.doc(`liveChallengePrivate/${room}/players/${id}`).set({ alias: shown[id], playerKey: key, joined: true });
+  }
+  if (seats) await db.doc(`liveChallengePrivate/${room}/rounds/0`).set({ standings: named });
+  if (result) await db.doc(`liveChallengeMatchResults/${room}`).set({ roomId: room, status: 'finished', standings: named, recognitions, ...result });
+  if (report) await db.doc(`liveChallengeReports/${room}`).set({ roomId: room, players: named.slice(0, 2), neverJoined: named.slice(2).map(({ studentId }) => ({ studentId })), lineGraph: { players: named, items: 4 }, ...report });
+};
+test('games with several private rounds: the student leaves every one of them, and each classmate stays in each', async () => {
+  await seedNamed();
+  // One game with a result that lists who played, and one that stopped before it had a result: a different step clears each.
+  await seedGame('game-rounds', [A, OUTSIDER], { result: { studentIds: [A, OUTSIDER] } });
+  await seedGame('game-stopped', [A, OUTSIDER]);
+  for (const room of ['game-rounds', 'game-stopped']) {
+    const first = await db.doc(`liveChallengePrivate/${room}/rounds/0`).get();
+    for (const round of ['1', '2', '3']) await db.doc(`liveChallengePrivate/${room}/rounds/${round}`).set(first.data());
+  }
+  const { real } = await planThenRun([A]);
+  assert.equal(real.results[0].status, 'done');
+  for (const room of ['game-rounds', 'game-stopped']) {
+    const rounds = (await db.collection(`liveChallengePrivate/${room}/rounds`).get()).docs;
+    assert.deepEqual(rounds.map((round) => [round.id, round.data().standings.map((row) => row.studentId)]), ['0', '1', '2', '3'].map((round) => [round, [OUTSIDER]]), room);
+  }
+  assert.equal(real.byCollection.rewritten['liveChallengePrivate/rounds'], 8);
+});
+
+/** Every document that holds any of `words` (an id, a player key's stem, a name), as it is stored now. */
+const holding = async (words) => Object.entries(await everything()).filter(([place, data]) => words.some((word) => `${place} ${JSON.stringify(data)}`.includes(word))).map(([place]) => place).sort();
+const wordsOf = (...ids) => ids.flatMap((id) => [id, KEY(id), ...FULL_NAME[id].split(' ')]);
+/** What each document says of the outsider: their rows and entries, in order. */
+const theOutsiders = async () => {
+  const out = {};
+  const walk = (value, at) => {
+    if (Array.isArray(value)) value.forEach((entry) => walk(entry, at));
+    else if (value && typeof value === 'object') {
+      if ([value.studentId, value.playerKey, value.alias].some((entry) => wordsOf(OUTSIDER).some((word) => String(entry ?? '').includes(word)))) (out[at] ??= []).push(value);
+      else Object.values(value).forEach((entry) => walk(entry, at));
+    }
+  };
+  Object.entries(await everything()).forEach(([place, data]) => walk(data, place));
+  return out;
+};
+const invite = (id, room) => db.doc(`liveChallengeInvites/${id}`).set({ roomId: room, alias: FULL_NAME[id], playerKey: `${KEY(id)}-${room}`, classId: 'zz-class-shared' });
+const TIES = Object.freeze(['players', 'playerSummaries', 'rounds']);
+const seedGames = async () => {
+  await seedNamed();
+  // Finished, with and without the lists the deletion used to query; retired with no result; the one the invite names; one nobody left played in.
+  await seedGame('game-listed', [A, OUTSIDER, B], { result: { studentIds: [A, OUTSIDER, B] }, report: { studentIds: [A, OUTSIDER, B] } });
+  await seedGame('game-unlisted', [OUTSIDER, A, B], { result: {}, report: {} });
+  await seedGame('game-cleaned-up', [B, OUTSIDER, A], { result: {}, seats: false });
+  await seedGame('game-no-result', [A, B, OUTSIDER]);
+  // One record alone still ties each player to their key: the private player, the summary, or the private round.
+  for (const tie of TIES) {
+    await seedGame(`game-only-${tie}`, [A, OUTSIDER, B]);
+    for (const [name, ids] of [['players', [A, B, OUTSIDER]], ['playerSummaries', [A, B, OUTSIDER]], ['rounds', ['0']]].filter(([other]) => other !== tie)) {
+      for (const id of ids) await db.doc(`${name === 'playerSummaries' ? 'liveChallengeRooms' : 'liveChallengePrivate'}/game-only-${tie}/${name}/${id}`).delete();
+    }
+  }
+  await seedGame('game-now', [A, B, OUTSIDER], { mode: 'codeName' });
+  await seedGame('game-of-others', [OUTSIDER], { result: { studentIds: [OUTSIDER] }, report: { studentIds: [OUTSIDER] } });
+  // What is left of a game whose room is gone: only its private players, or only its result.
+  for (const id of [A, B, OUTSIDER]) await db.doc(`liveChallengePrivate/game-room-gone/players/${id}`).set({ alias: FULL_NAME[id], playerKey: `${KEY(id)}-gone` });
+  await db.doc('liveChallengeMatchResults/game-result-only').set({ roomId: 'game-result-only', standings: [A, OUTSIDER, B].map((id) => ({ studentId: id, playerKey: `${KEY(id)}-only`, alias: FULL_NAME[id], score: 1 })) });
+  await db.doc(`${JOBS}/unlisted`).set({ ...rewardsJob([award(A), award(B), award(OUTSIDER)]), studentIds: null });
+  await db.doc(`${JOBS}/unlisted-planned-only`).set({ ...rewardsJob([award(A), award(B)]), studentIds: null });
+  for (const id of [A, B, OUTSIDER]) await invite(id, 'game-now');
+};
+
+test('every Live Challenge a student was ever in is cleaned, not only the one their invite names: ids, player keys and real names', async () => {
+  await seedGames();
+  const outsiders = await theOutsiders();
+  const others = Object.fromEntries(Object.entries(await everything()).filter(([place]) => place.includes('game-of-others')));
+  const { dry, real } = await planThenRun([A, B]);
+  assert.deepEqual(await holding(wordsOf(A, B)), [], 'nothing names either of them');
+  assert.deepEqual(dry.byCollection, real.byCollection, 'and the plan said so');
+  assert.deepEqual(await theOutsiders(), outsiders, 'every row of the student who stays is as it was');
+  assert.deepEqual(Object.fromEntries(Object.entries(await everything()).filter(([place]) => place.includes('game-of-others'))), others, 'a game neither was in is not written');
+  const table = (await db.doc('liveChallengeRooms/game-unlisted/rounds/0').get()).data();
+  assert.deepEqual([table.standings.length, table.standings.map((row) => row.roundPoints)], [3, [100, 99, 98]], 'what the class saw still adds up');
+  // The standings carry a digest of their rows: made again for the rows as they now are, and left alone in a game of others.
+  const standings = (await db.doc('liveChallengeRooms/game-unlisted/standings/current').get()).data();
+  assert.equal(standings.digest, projectionDigest(standings));
+  assert.equal(others['liveChallengeRooms/game-of-others/standings/current'].digest, 'a');
+  const recognised = (await db.doc('liveChallengeMatchResults/game-cleaned-up').get()).data().recognitions[0];
+  assert.deepEqual(recognised.aliases, ['A deleted student', FULL_NAME[OUTSIDER], 'A deleted student']);
+  assert.equal((await db.doc(`${JOBS}/unlisted-planned-only`).get()).exists, false);
+});
+
+test('one student deleted from the app leaves every game too: the same code, the same end', async () => {
+  await seedGames();
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: A, confirmation: `DELETE ${A}` }));
+  assert.deepEqual(await holding(wordsOf(A)), []);
+  assert.ok((await holding([B])).includes(`liveChallengePrivate/game-no-result/players/${B}`), 'and the classmate stays where they were');
+});
+
+test('a run that stops while a game is being cleaned is finished by running it again: the player keys are still there to be found', async () => {
+  const proto = admin.firestore.DocumentReference.prototype;
+  const original = proto.delete;
+  for (const stopAt of ['liveChallengeRooms/game-no-result/diagnostics/', 'liveChallengeRooms/game-unlisted/playerSummaries/', 'liveChallengePrivate/game-no-result/players/', ...TIES.map((tie) => `liveChallengeRooms/game-only-${tie}/diagnostics/`)]) {
+    await seedGames();
+    proto.delete = function failing(...args) {
+      if (this.path.startsWith(stopAt)) return Promise.reject(new Error('made to fail: the database did not answer'));
+      return original.apply(this, args);
+    };
+    try {
+      assert.deepEqual((await batchOf({ studentIds: [A, B] })).results.map((result) => result.status), ['failed', 'failed'], stopAt);
+    } finally {
+      proto.delete = original;
+    }
+    assert.deepEqual((await batchOf({ studentIds: [A, B] })).results.map((result) => result.status), ['done', 'done'], stopAt);
+    assert.deepEqual(await holding(wordsOf(A, B)), [], stopAt);
+  }
+});
+
+test('a row in an old game that no record ties to a student is left exactly as it is, whatever name it shows, and is counted the same before and after', async () => {
+  const { rowsTiedToNobody } = require(path.join(repo, 'functions/lib/studentLiveChallengeErasure.js'));
+  const shown = { fullName: 'Quillon Vantress', firstName: 'Quillon', firstLastInitial: 'Quillon V.', codeName: 'Swift Falcon' };
+  const moved = { classId: 'zz-class-elsewhere', assignedTeacherEmail: 'another@district.example.test' };
+  // Nobody of the same name; one in the class; one who has since moved to another class and teacher.
+  for (const namesake of [null, {}, moved]) {
+    await seedStudents([A, B, OUTSIDER], { [A]: nameParts(A), [B]: nameParts(B), [OUTSIDER]: namesake ? { ...nameParts(A), ...namesake } : nameParts(OUTSIDER) });
+    for (const [mode, name] of Object.entries(shown)) await seedGame(`old-${mode}`, [A], { seats: false, mode, shown: { [A]: name } });
+    // A game some of whose rows are known: only the unknown one is left.
+    await seedGame('old-half', [B, A], { seats: false, result: { standings: [{ studentId: B, playerKey: `${KEY(B)}-old-half`, alias: FULL_NAME[B] }], recognitions: [] } });
+    const old = async () => Object.fromEntries(Object.entries(await everything()).filter(([place]) => /\/old-(?!half)/.test(place)));
+    const before = await old();
+    assert.equal(Object.keys(before).length, 6 * Object.keys(shown).length, 'the four old games are there');
+    const counted = await rowsTiedToNobody({ db });
+    assert.deepEqual(counted, { rows: 5, games: 5 });
+    const { dry, real } = await planThenRun([A, B]);
+    assert.deepEqual(dry.byCollection, real.byCollection);
+    assert.deepEqual(await old(), before, `nobody's rows: as they were (namesake: ${JSON.stringify(namesake)})`);
+    const half = (await db.doc('liveChallengeRooms/old-half/rounds/0').get()).data().standings;
+    assert.deepEqual(half.map((row) => row.alias), ['A deleted student', FULL_NAME[A]]);
+    assert.deepEqual(await rowsTiedToNobody({ db }), counted, 'counted the same after');
+  }
+});
+
+test('the TEAMS class record: which make-up raised a grade, a pass undone and the step last sent lose the student; everyone else\'s stay', async () => {
+  await seedStudents([A, B, OUTSIDER]);
+  const lesson = 'period-3__zz-lesson__practice';
+  const lists = (ids) => ({
+    makeupRaised: { [lesson]: Object.fromEntries(ids.map((id) => [id, 85])) },
+    makeupRaisedBy: { [lesson]: Object.fromEntries(ids.map((id) => [id, ['zz-option']])), 'zz-older-lesson': ['zz-option'] },
+    passUndone: { [lesson]: Object.fromEntries(ids.map((id) => [id, '2026-12-10T15:00:00.000Z'])) },
+    issued: {
+      stepId: 4, runnerId: 'zz-runner', leaseUntil: 1,
+      ops: [
+        { opId: '4-0', op: { type: 'importScores', key: lesson, columnId: 'c1', rows: ids.map((id) => ({ studentId: id, sisStudentId: `55${id.slice(-4)}`, grade: 85 })) } },
+        { opId: '4-1', op: { type: 'clearScores', key: lesson, columnId: 'c1', sisStudentIds: ids.map((id) => `55${id.slice(-4)}`) } },
+        { opId: '4-2', op: { type: 'setWeight', key: lesson, columnId: 'c1', weight: 1 } },
+      ],
+    },
+  });
+  const rest = { classId: 'zz-class-shared', columnMap: { [lesson]: '551101' }, stepCounter: 4 };
+  await db.doc('teamsSyncClasses/zz-class-shared').set({ ...rest, ...lists([A, OUTSIDER, B]) });
+  const { dry, real } = await planThenRun([A, B]);
+  // A TEAMS column whose number happens to be a student's district number is not the student.
+  assert.deepEqual((await db.doc('teamsSyncClasses/zz-class-shared').get()).data(), { ...rest, ...lists([OUTSIDER]) });
+  assert.deepEqual(dry.byCollection, real.byCollection);
+});
+
+test('audit entries that list several students lose only the ones deleted, whether or not the kept records go too', async () => {
+  const entries = {
+    'adminAuditLog/zz-migrated': {
+      action: 'classes_migrated_from_periods', target: 'classes', actorUid: 'zz-admin',
+      details: { activeStudentsScanned: 3, unresolvedStudents: [A, OUTSIDER, B].map((id) => ({ studentId: id, reason: `No teacher for ${id}`, name: 'Made Up' })), activeStudentsMissingTeacherAfterMigration: [A, OUTSIDER] },
+    },
+    'adminAuditLog/zz-backfilled': { action: 'record_authorization_backfilled', target: 'children', details: { studentsWithNoTeacher: [OUTSIDER, B], recordsScanned: 551101 } },
+    'adminAuditLog/zz-linked': { action: 'outsideIdLinked', key: 'zz-key', recordBefore: null, recordAfter: { kind: 'student', id: A } },
+    'adminAuditLog/zz-of-others': { action: 'class_created', target: 'zz-class', details: { name: `${A}0 is a longer id` } },
+  };
+  const seedAudit = async () => {
+    await seedStudents([A, B, OUTSIDER]);
+    for (const [place, data] of Object.entries(entries)) await db.doc(place).set(data);
+  };
+  for (const deleteKeptRecords of [false, true]) {
+    await seedAudit();
+    const dry = await batchOf({ studentIds: [A, B], deleteKeptRecords, dryRun: true });
+    const real = await batchOf({ studentIds: [A, B], deleteKeptRecords });
+    assert.deepEqual(dry.byCollection, real.byCollection);
+    assert.equal(real.byCollection.rewritten.adminAuditLog, 3 + 2, 'three entries that list them, and one new entry for each deletion');
+    const mentions = deleteKeptRecords ? {} : { adminAuditLog: 2 };
+    for (const answer of [dry, real]) assert.deepEqual(answer.results.map((result) => result.keptRecords), [mentions, mentions], 'kept without them, and counted');
+    const [a, b] = real.results.map((result) => `deleted-student:${result.receipt}`);
+    const gone = (placeholder) => ({ studentId: placeholder, deletedStudent: true });
+    const stored = async (place) => (await db.doc(place).get()).data();
+    const [migrated, backfilled] = [entries['adminAuditLog/zz-migrated'], entries['adminAuditLog/zz-backfilled']];
+    assert.deepEqual(await stored('adminAuditLog/zz-migrated'), { ...migrated, details: { ...migrated.details, unresolvedStudents: [gone(a), migrated.details.unresolvedStudents[1], gone(b)], activeStudentsMissingTeacherAfterMigration: [a, OUTSIDER] } });
+    assert.deepEqual(await stored('adminAuditLog/zz-backfilled'), { ...backfilled, details: { ...backfilled.details, studentsWithNoTeacher: [OUTSIDER, b] } });
+    assert.deepEqual((await stored('adminAuditLog/zz-linked')).recordAfter, { kind: 'student', id: a });
+    assert.deepEqual(await stored('adminAuditLog/zz-of-others'), entries['adminAuditLog/zz-of-others']);
+  }
+});
+
+test('audit entries about one student alone lose who they were, an earlier name included, and nothing about anybody else', async () => {
+  const about = (target, details) => ({ action: 'student_name_set', actorEmail: 'made.up@district.example.test', target, details });
+  const details = (id, number) => ({
+    previous: { firstName: 'Earliername', lastName: 'Before', displayName: null }, next: { firstName: 'Zebedee', lastName: 'Quince' },
+    linkedEmail: 'zebedee.quince@student.example.test', sisStudentId: number, reason: `Zebedee Quince (${number}) asked; the Quincey family agreed.`, classId: 'zz-class', for: id,
+  });
+  const number = { [A]: '880011223', [OUTSIDER]: '880011224' };
+  await seedStudents([A, OUTSIDER], Object.fromEntries([A, OUTSIDER].map((id) => [id, { firstName: 'Zebedee', lastName: 'Quince', sisStudentId: number[id] }])));
+  const theirs = about(A, details(A, number[A]));
+  const another = about(OUTSIDER, details(OUTSIDER, number[OUTSIDER]));
+  await db.doc('adminAuditLog/zz-theirs').set(theirs);
+  await db.doc('adminAuditLog/zz-another').set(another);
+  const { dry, real } = await planThenRun([A]);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  assert.deepEqual(real.results[0].keptRecords, { adminAuditLog: 1 });
+  const gone = `deleted-student:${real.results[0].receipt}`;
+  assert.deepEqual((await db.doc('adminAuditLog/zz-theirs').get()).data(), {
+    ...theirs, target: gone,
+    details: {
+      previous: { firstName: gone, lastName: gone, displayName: null }, next: { firstName: gone, lastName: gone },
+      linkedEmail: gone, sisStudentId: gone, reason: `${gone} (${gone}) asked; the Quincey family agreed.`, classId: 'zz-class', for: gone,
+    },
+  });
+  assert.deepEqual((await db.doc('adminAuditLog/zz-another').get()).data(), another, 'a namesake who stays: as it was');
+});
+
+test('a student who stays and whose id holds the planned one, or is only a period or a seat, keeps every word of every audit entry', async () => {
+  const { findStudentTraces } = require(path.join(repo, 'functions/lib/studentTraces.js'));
+  const id = 'zz-probe-7731';
+  const longer = [`${id}-2`, `${id}.b`, `${id}_x`, `x-${id}`, `${id}__b`];
+  const entries = Object.fromEntries(longer.map((other, index) => [`adminAuditLog/zz-longer-${index}`, {
+    action: 'student_class_assigned', target: other, details: { studentId: other, students: [other], rows: [{ studentId: other, note: `Moved ${other}.` }], byStudent: { [other]: 1 }, note: `Moved ${other}, then ${other}`, key: `a%7C${other}%7C0` },
+  }]));
+  entries['adminAuditLog/zz-seat'] = { action: 'student_class_assigned', target: OUTSIDER, details: { classPeriod: '10', note: 'Seat 10', byPeriod: { 10: 3 }, columns: [{ id: '10' }], students: ['100'] } };
+  const theirs = { action: 'student_overrides', target: 'assignments', details: {
+    students: ['10', id, `${id}__zz-lesson`, `x-${id}`], links: [{ kind: 'student', id: '10' }], byStudent: { [id]: 1, [`${id}-2`]: 2 }, uid: `student:${id.toUpperCase()}`,
+    failures: [{ assignmentId: 'zz-lesson', reason: `No document to update: projects/p/databases/(default)/documents/grades/${id}/overrides/1, nor /documents/studentAssignmentOverrides/${id}__zz-lesson or /documents/grades/${id}-2/overrides/1` }],
+  } };
+  // Longer ids that are on no roster now (a student who left long ago): not the planned student's either.
+  entries['adminAuditLog/zz-not-here'] = { action: 'student_overrides', target: 'assignments', details: { students: [`${id}-gone`, `gone-${id}`] } };
+  await seedStudents([id, '10', OUTSIDER, ...longer]);
+  // Named only by the sign-in name, which is the id in capitals.
+  await db.doc('adminAuditLog/zz-capitals').set({ action: 'student_overrides', target: 'assignments', details: { uid: `student:${id.toUpperCase()}` } });
+  for (const [place, data] of Object.entries({ ...entries, 'adminAuditLog/zz-theirs': theirs })) await db.doc(place).set(data);
+  const { dry, real } = await planThenRun([id, '10']);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  const [a, b] = real.results.map((result) => `deleted-student:${result.receipt}`);
+  for (const [place, data] of Object.entries(entries)) assert.deepEqual((await db.doc(place).get()).data(), data, place);
+  assert.equal((await db.doc('adminAuditLog/zz-capitals').get()).data().details.uid, `student:${a}`);
+  assert.deepEqual((await db.doc('adminAuditLog/zz-theirs').get()).data().details, {
+    students: [b, a, `${a}__zz-lesson`, `x-${id}`], links: [{ kind: 'student', id: b }], byStudent: { [a]: 1, [`${id}-2`]: 2 }, uid: `student:${a}`,
+    failures: [{ assignmentId: 'zz-lesson', reason: `No document to update: projects/p/databases/(default)/documents/grades/${a}/overrides/1, nor /documents/studentAssignmentOverrides/${a}__zz-lesson or /documents/grades/${id}-2/overrides/1` }],
+  });
+  // The check cannot tell whose a longer id is when it is on no roster, so it says where one is.
+  assert.deepEqual((await findStudentTraces({ db, traces: [id] })).places, ['adminAuditLog/zz-not-here']);
+  await db.doc('adminAuditLog/zz-not-here').delete();
+  assert.deepEqual((await findStudentTraces({ db, traces: [id] })).places, [], 'the check after a purge does not take them for the planned student');
+  // A longer word that is nobody's id is still looked at.
+  await db.doc('zzLeft/one').set({ key: `${id}-9` });
+  assert.deepEqual((await findStudentTraces({ db, traces: [id] })).places, ['zzLeft/one']);
+});
+
+test('an id that is also a word, a name, a year or a class\'s id: another student\'s entries keep every word, and the check lists them to be looked at', async () => {
+  const { findStudentTraces } = require(path.join(repo, 'functions/lib/studentTraces.js'));
+  const ids = ['maria', '2026', '1200', 'algebra-1', 'practice'];
+  const entries = {
+    'adminAuditLog/zz-name': { action: 'student_name_set', target: OUTSIDER, details: { previous: { firstName: 'maria', lastName: 'Lopez', displayName: null }, next: { firstName: 'Maria', lastName: 'Lopez', displayName: 'Maria Lopez' }, studentName: 'maria', note: 'Maria asked; maria, she said.' } },
+    'adminAuditLog/zz-number': { action: 'student_account_created', target: OUTSIDER, details: { schoolYear: '2026', sisStudentId: '1200', previousSisStudentId: '2026', reason: 'gave 1200 points, 1200/2026', classPeriod: '1200', byYear: { 2026: 1 }, key: 'period-3__2026__practice', lessons: ['practice', 'period-3|maria|1'] } },
+    'adminAuditLog/zz-class': { action: 'class_created', target: 'algebra-1', details: { classId: 'algebra-1', name: 'algebra-1' } },
+    'adminAuditLog/zz-class-joined': { action: 'class_deleted', target: 'algebra-1__spring', details: { name: null } },
+    'adminAuditLog/zz-path': { action: 'student_assignment_overrides_strip', target: 'assignments', details: { failures: [{ assignmentId: 'practice', reason: 'No document to update: projects/p/databases/(default)/documents/assignments/practice' }] } },
+    'adminAuditLog/zz-turkish': { action: 'student_name_set', target: 'maria__b', details: { note: '\u0130\u0130 maria__b' } },
+  };
+  for (const deleteKeptRecords of [false, true]) {
+    await seedStudents([...ids, OUTSIDER, 'maria__b']);
+    for (const [place, data] of Object.entries(entries)) await db.doc(place).set(data);
+    await db.doc('adminAuditLog/zz-hers').set({ action: 'student_class_assigned', target: 'maria', details: { studentId: 'maria', note: '\u0130\u0130 maria moved; maria__b stays.' } });
+    const dry = await batchOf({ studentIds: ids, deleteKeptRecords, dryRun: true });
+    const real = await batchOf({ studentIds: ids, deleteKeptRecords });
+    assert.deepEqual(dry.byCollection, real.byCollection);
+    for (const [place, data] of Object.entries(entries)) assert.deepEqual((await db.doc(place).get()).data(), data, place);
+    const texts = (answer) => answer.results.map((result) => result.auditTexts);
+    assert.deepEqual(texts(real), [2, 1, 1, 2, 2], 'how many entries about somebody else still hold each id, said in the result');
+    assert.deepEqual(texts(dry), texts(real));
+    const hers = `deleted-student:${real.results[0].receipt}`;
+    const { target, details } = (await db.doc('adminAuditLog/zz-hers').get()).data();
+    assert.deepEqual([target, details], [hers, deleteKeptRecords ? { redactedForDeletion: real.results[0].receipt } : { studentId: hers, note: `\u0130\u0130 ${hers} moved; maria__b stays.` }]);
+    const found = await findStudentTraces({ db, traces: ids, ids, collections: ['adminAuditLog'] });
+    assert.deepEqual([found.places, found.textPlaces], [[], ['class', 'class-joined', 'name', 'number', 'path'].map((name) => `adminAuditLog/zz-${name}`)]);
+  }
+  // Where ids are kept, the same words are the students: found, they are not only to be looked at.
+  for (const details of [{ studentId: 'maria' }, { students: ['2026'] }, { rows: [{ studentId: '1200', note: 'x' }] }, { uid: 'student:MARIA' }]) {
+    await db.doc('adminAuditLog/zz-kept').set({ action: 'student_overrides', target: 'assignments', details });
+    assert.deepEqual((await findStudentTraces({ db, traces: ids, ids, collections: ['adminAuditLog'] })).places, ['adminAuditLog/zz-kept'], JSON.stringify(details));
+  }
+});
+
+test('two planned students, one\'s id inside the other\'s, together or one after the other: each entry gets its own receipt, kept records deleted or not', async () => {
+  const [short, long] = ['zz-probe-7731', 'zz-probe-7731__b'];
+  for (const deleteKeptRecords of [false, true]) {
+    for (const together of [true, false]) {
+      await seedStudents([short, long, OUTSIDER]);
+      for (const [name, id] of [['short', short], ['long', long]]) {
+        await db.doc(`adminAuditLog/zz-${name}`).set({ action: 'student_class_assigned', target: id, details: { classId: 'zz-class' } });
+        await db.doc(`adminAuditLog/zz-${name}-joined`).set({ action: 'support_access_changed', target: `${id}__zz-lesson`, details: {} });
+      }
+      const results = [];
+      for (const studentIds of together ? [[short, long]] : [[short], [long]]) {
+        const dry = await batchOf({ studentIds, deleteKeptRecords, dryRun: true });
+        const real = await batchOf({ studentIds, deleteKeptRecords });
+        assert.deepEqual(dry.byCollection, real.byCollection);
+        results.push(...real.results);
+      }
+      const [a, b] = results.map((result) => `deleted-student:${result.receipt}`);
+      const target = async (name) => (await db.doc(`adminAuditLog/zz-${name}`).get()).data().target;
+      const joined = (receipt) => (deleteKeptRecords ? receipt : `${receipt}__zz-lesson`);
+      assert.deepEqual([await target('short'), await target('short-joined'), await target('long'), await target('long-joined')], [a, joined(a), b, joined(b)]);
+    }
+  }
+});
+
+test('an audit entry keeps who did it, whole, when the administrator\'s address holds the same word as the student\'s id', async () => {
+  const id = 'zz-qvantress';
+  await seedStudents([id]);
+  const entry = { action: 'student_class_assigned', actorUid: `teacher:${id}`, actorEmail: `${id}@district.example.test`, target: id, details: { classId: 'zz-class', assignedTeacherEmail: `${id}@district.example.test`, note: `Moved ${id}.` } };
+  await db.doc('adminAuditLog/zz-same-word').set(entry);
+  const { findStudentTraces } = require(path.join(repo, 'functions/lib/studentTraces.js'));
+  const { real } = await planThenRun([id]);
+  const placeholder = `deleted-student:${real.results[0].receipt}`;
+  assert.deepEqual((await db.doc('adminAuditLog/zz-same-word').get()).data(), { ...entry, target: placeholder, details: { ...entry.details, note: `Moved ${placeholder}.` } });
+  assert.deepEqual((await findStudentTraces({ db, traces: [id] })).places, [], 'and the check after a purge does not take the address for the student');
+  await db.doc('adminAuditLog/zz-same-word').set(entry);
+  assert.deepEqual((await findStudentTraces({ db, traces: [id] })).places, ['adminAuditLog/zz-same-word'], 'it does find the entry that still names them');
+});
+
+test('an older account combined into the student, and a Classroom reconcile\'s hash of them, no longer lead to the student', async () => {
+  const { reconcileStudentKey } = require(path.join(repo, 'functions/lib/classroomReconcileRuns.js'));
+  await seedStudents([A, B, OUTSIDER], { [OUTSIDER]: { mergedInto: A, active: false } });
+  const counts = { sent: 2, failed: 0 };
+  const results = (ids) => ({ 'run-1': Object.fromEntries(ids.map((id) => [reconcileStudentKey('run-1', id), counts])) });
+  await db.doc('classroomReconcileRuns/zz-run').set({ runId: 'run-1', queuedStudents: 2, results: results([A, OUTSIDER]) });
+  const { dry, real } = await planThenRun([A, B]);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  const account = (await db.doc(`grades/${OUTSIDER}`).get()).data();
+  assert.deepEqual([account.mergedInto, account.active], [`deleted-student:${real.results[0].receipt}`, false], 'still a combined account, of nobody named');
+  const left = (await db.doc('classroomReconcileRuns/zz-run').get()).data().results['run-1'];
+  assert.deepEqual(Object.values(left), [counts, counts], 'the teacher\'s counts still add up');
+  assert.deepEqual([reconcileStudentKey('run-1', A), reconcileStudentKey('run-1', OUTSIDER)].map((key) => Object.hasOwn(left, key)), [false, true]);
+});
+
+test('a district number that a student who stays has too: their rows, and every row or list that holds only the number, stay as they are', async () => {
+  const { findStudentTraces } = require(path.join(repo, 'functions/lib/studentTraces.js'));
+  const number = '990077319';
+  const spelled = `00${number}`;
+  const lesson = 'period-3__zz-lesson__practice';
+  const page = (rows) => JSON.stringify({ students: rows, lessons: [{ key: lesson, cells: rows.map((row) => ({ ...row, value: '85' })) }] });
+  // `ids`: whose rows are there, each with the number.
+  const world = (ids) => {
+    const rows = ids.map((id) => ({ studentId: id, sis: number, grade: 85 }));
+    const alone = { sis: number, grade: 70 };
+    return {
+      'teamsNoticeJobs/zz-job': {
+        classId: 'zz-class-shared', state: 'sent', body: 'Hello', reason: `Sent to ${number}`, students: [...ids.map((id) => ({ studentId: id, sis: number, name: 'Someone', average: 71 })), { studentId: 'zz-shared-1102', sis: '551102', name: 'Other', average: 80 }],
+        recipients: [...ids, 'zz-shared-1102'], confirmation: { selectedAtSend: [number, '551102'], sentTo: [number], note: null },
+        skippedStudents: [], unexpectedDistrictIds: [number], history: [{ state: 'sent', reason: `Sent to ${number}` }],
+      },
+      'gradeTransferSnapshots/zz-transfer': { classId: 'zz-class-shared', rows: [...rows, alone], withheld: [], excused: rows },
+      'teamsSyncTargets/zz-target': { classId: 'zz-class-shared', target: { key: lesson, rows: [...rows, alone], withheld: rows } },
+      'teamsSyncLedger/zz-ledger': { classId: 'zz-class-shared', entry: { cells: { [number]: { value: 85 }, 551102: { value: 80 } } } },
+      'disciplineSettings/zz-settings': { principalReports: [{ studentIds: ids, students: rows }] },
+      'districts/zz-made-up/status/form': { testDistrictIds: [number, '551102'] },
+      'teamsSyncClasses/zz-class-shared': {
+        classId: 'zz-class-shared', makeupRaised: { [lesson]: Object.fromEntries(ids.map((id) => [id, 85])) }, sendRequests: rows,
+        issued: { stepId: 1, ops: [{ opId: '1', op: { type: 'importScores', rows: rows.map(({ studentId, grade }) => ({ studentId, sisStudentId: number, grade })), sisStudentIds: [number, '551102'] } }] },
+      },
+      'teamsSyncClasses/zz-class-shared/gradebook/zz-copy': { copy: page([...rows, { sis: number, name: 'As TEAMS shows it' }]) },
+    };
+  };
+  const numbered = (id, more = {}) => ({ [id]: { sisStudentId: number, district: 'zz-made-up', ...more } });
+  const cases = [
+    { name: 'a double account, combined into the one that stays', planned: 'zz-old-9', roster: { ...numbered('zz-old-9', { mergedInto: 'zz-stays-1' }), ...numbered('zz-stays-1') } },
+    { name: 'two accounts with one number', planned: 'zz-old-9', roster: { ...numbered('zz-old-9'), ...numbered('zz-stays-1') } },
+    { name: 'one number in two spellings', planned: 'zz-old-9', roster: { ...numbered('zz-old-9'), ...numbered('zz-stays-1', { sisStudentId: spelled }) } },
+    { name: 'the same the other way round', planned: 'zz-old-9', roster: { ...numbered('zz-old-9', { sisStudentId: spelled }), ...numbered('zz-stays-1', { sisStudentId: Number(number) }) } },
+    { name: 'the number is another spelling of an id that stays', planned: 'zz-old-9', roster: { ...numbered('zz-old-9'), ...numbered('zz-stays-1', { sisStudentId: '' }), [spelled]: { sisStudentId: '', district: 'zz-made-up' } } },
+    { name: 'a student whose id is the other\'s number', planned: number, roster: { [number]: { sisStudentId: '', district: 'zz-made-up' }, ...numbered('zz-stays-1') } },
+  ];
+  for (const { name, planned, roster } of cases) {
+    await seedStudents([...new Set([planned, 'zz-stays-1', B, ...Object.keys(roster)])], roster);
+    const theirs = world(['zz-stays-1']);
+    // The planned student's own rows beside them (in the third case the rows carry their id, and the other's number is not theirs).
+    const both = world([planned, 'zz-stays-1']);
+    for (const [place, data] of Object.entries(both)) await db.doc(place).set(data);
+    const before = (await db.doc('grades/zz-stays-1').get()).data();
+    const { dry, real } = await planThenRun([planned]);
+    assert.deepEqual(dry.byCollection, real.byCollection, name);
+    const now = async (place) => (await db.doc(place).get()).data();
+    const gone = `deleted-student:${real.results[0].receipt}`;
+    const lost = { studentId: gone, deletedStudent: true };
+    const job = theirs['teamsNoticeJobs/zz-job'];
+    assert.deepEqual(await now('teamsNoticeJobs/zz-job'), {
+      ...job, students: [{ studentId: gone, name: 'A deleted student', sis: '', average: null, deletedStudent: true }, ...job.students], recipients: [gone, ...job.recipients],
+    }, name);
+    const transfer = theirs['gradeTransferSnapshots/zz-transfer'];
+    assert.deepEqual(await now('gradeTransferSnapshots/zz-transfer'), { ...transfer, rows: [lost, ...transfer.rows], excused: [lost, ...transfer.excused] }, name);
+    const [report] = theirs['disciplineSettings/zz-settings'].principalReports;
+    assert.deepEqual(await now('disciplineSettings/zz-settings'), { principalReports: [{ studentIds: [gone, ...report.studentIds], students: [lost, ...report.students] }] }, name);
+    for (const place of ['teamsSyncTargets/zz-target', 'teamsSyncLedger/zz-ledger', 'districts/zz-made-up/status/form', 'teamsSyncClasses/zz-class-shared', 'teamsSyncClasses/zz-class-shared/gradebook/zz-copy']) {
+      assert.deepEqual(await now(place), theirs[place], `${name}: ${place}`);
+    }
+    assert.deepEqual(await now('grades/zz-stays-1'), before, name);
+    // An id that is the other's number: only in that student's own places, or where nobody is named, and listed apart.
+    const search = { db, traces: [planned], ids: [planned], ...(planned === number ? { numbersOfOthers: { [number]: ['zz-stays-1'] } } : {}) };
+    const found = await findStudentTraces(search);
+    assert.deepEqual(found.places, planned === number ? ['teamsNoticeJobs/zz-job'] : [], `${name}: the notice's free text is a hard trace`);
+    if (planned === number) {
+      assert.deepEqual(found.numberPlaces, ['districts/zz-made-up/status/form', 'gradeTransferSnapshots/zz-transfer', 'grades/zz-stays-1', 'disciplineSettings/zz-settings', 'teamsSyncClasses/zz-class-shared', 'teamsSyncClasses/zz-class-shared/gradebook/zz-copy', 'teamsSyncLedger/zz-ledger', 'teamsSyncTargets/zz-target'].sort());
+      // Whose number it is not, and a field of ids: hard.
+      await db.doc('teamsSyncTargets/zz-target').set({ target: { rows: [{ studentId: B, sis: number }] } });
+      await db.doc('gradeTransferSnapshots/zz-transfer').set({ rows: [{ studentId: number, sis: '' }] });
+      const hard = (await findStudentTraces(search)).places;
+      assert.deepEqual(hard, ['gradeTransferSnapshots/zz-transfer', 'teamsNoticeJobs/zz-job', 'teamsSyncTargets/zz-target']);
+    }
+  }
+  // Both planned, with one number: nobody who stays has it, so it goes, and the plan says what the run does.
+  await seedStudents(['zz-old-9', 'zz-stays-1', B], { ...numbered('zz-old-9'), ...numbered('zz-stays-1') });
+  for (const [place, data] of Object.entries(world(['zz-old-9', 'zz-stays-1']))) await db.doc(place).set(data);
+  const { dry, real } = await planThenRun(['zz-old-9', 'zz-stays-1']);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  assert.deepEqual((await findStudentTraces({ db, traces: ['zz-old-9', 'zz-stays-1', number] })).places, []);
+  // The same with the number written in two ways, and the TEAMS records in a third; then one student, whose stored number has zeros the records dropped.
+  for (const [ids, more] of [
+    [['zz-old-9', 'zz-stays-1'], { ...numbered('zz-old-9', { sisStudentId: `0${number}` }), ...numbered('zz-stays-1', { sisStudentId: spelled }) }],
+    [['zz-old-9'], numbered('zz-old-9', { sisStudentId: spelled })],
+  ]) {
+    await seedStudents([...ids, B], more);
+    const seeded = world(ids);
+    const copy = seeded['teamsSyncClasses/zz-class-shared/gradebook/zz-copy'];
+    // A copy may hold the number as a number.
+    seeded['teamsSyncClasses/zz-class-shared/gradebook/zz-digits'] = { copy: copy.copy.replaceAll(`"sis":"${number}"`, `"sis":${number}`) };
+    for (const [place, data] of Object.entries(seeded)) await db.doc(place).set(data);
+    assert.ok((await findStudentTraces({ db, traces: [number], numbers: [number] })).places.length >= 9);
+    const both = await planThenRun(ids);
+    assert.deepEqual(both.dry.byCollection, both.real.byCollection);
+    assert.deepEqual((await findStudentTraces({ db, traces: [...ids, number], numbers: [number] })).places, [], ids.join());
+    assert.deepEqual((await db.doc('districts/zz-made-up/status/form').get()).data(), { testDistrictIds: ['551102'] });
+    assert.deepEqual((await db.doc('teamsSyncLedger/zz-ledger').get()).data().entry.cells, { 551102: { value: 80 } });
+  }
+});
+
+test('an audit entry about two accounts combined loses only the one that is deleted, the kept records deleted or not; a corrected district number goes from the log', async () => {
+  const combined = {
+    action: 'student_accounts_combined', actorEmail: 'zz.admin@example.test', target: 'zz-stays-1',
+    details: { retireStudentId: 'zz-old-9', mergeId: 'zz-merge', sisStudentId: 'zz-old-9', previousSisStudentId: '880011', nameCarried: false, copiedAssignments: ['zz-lesson'] },
+  };
+  const corrected = {
+    action: 'sis_student_id_set', actorEmail: 'zz.admin@example.test', target: 'zz-old-9',
+    details: { previous: { sisStudentId: '770022', exportId: '770022' }, next: { sisStudentId: '990077319' }, classId: 'zz-class-shared' },
+  };
+  // The retired account's id is the other one's number, as ids often are, and the snapshot's text is cut in the middle of it.
+  const snapshot = {
+    format: 1, keepId: 'zz-stays-1', retireId: 'zz-old-9', districtId: 'zz-old-9', keepRootBefore: [{ path: ['grades', 'zz-lesson'], value: 70 }], keepDocsBefore: [{ id: 'zz-stays-1__zz-lesson', data: { studentId: 'zz-stays-1', at: { $type: 'timestamp', seconds: 1, nanoseconds: 0 } } }],
+    keepFieldsBefore: { sisStudentId: { value: 'zz-old-9' }, firstName: { absent: true } }, retireFieldsBefore: { assignedTeacherEmail: { value: 'maria@example.test' }, classId: { value: 'zz-class-shared' }, status: { value: 'active' } },
+  };
+  const whole = JSON.stringify(snapshot);
+  const cut = whole.indexOf('zz-old-9') + 4;
+  const mergeRecord = {
+    'studentAccountMerges/zz-merge': { keepStudentId: 'zz-stays-1', retireStudentId: 'zz-old-9', districtId: 'zz-old-9', previousKeepSisStudentId: 'zz-old-9', nameCarried: { fromStudentId: 'zz-old-9', firstName: 'maria', lastName: 'Up' }, mergedBy: 'maria@example.test', createdBy: 'maria@example.test', assignments: [{ assignmentId: 'zz-lesson', winner: 'retire' }], partCount: 2 },
+    'studentAccountMerges/zz-merge/parts/0': { index: 0, text: whole.slice(0, cut) },
+    'studentAccountMerges/zz-merge/parts/1': { index: 1, text: whole.slice(cut) },
+  };
+  const { snapshotFromParts } = await import('../../../functions/shared/studentAccountMerge.mjs');
+  const snapshotNow = async () => {
+    const parts = (await db.collection('studentAccountMerges/zz-merge/parts').get()).docs.map((part) => part.data()).sort((a, b) => a.index - b.index);
+    const count = (await db.doc('studentAccountMerges/zz-merge').get()).data()?.partCount;
+    if (count !== undefined) assert.equal(parts.length, count);
+    if (parts.length) snapshotFromParts(parts.map((part) => part.text));
+    return parts.length ? JSON.parse(parts.map((part) => part.text).join('')) : null;
+  };
+  const deletion = async (studentId, deleteKeptRecords) => {
+    await seedStudents(['zz-old-9', 'zz-stays-1'], { 'zz-old-9': { mergedInto: 'zz-stays-1', sisStudentId: '' }, 'zz-stays-1': { sisStudentId: 'zz-old-9', firstName: 'maria', lastName: 'Up' } });
+    await db.doc('adminAuditLog/zz-combined').set(combined);
+    await db.doc('adminAuditLog/zz-corrected').set(corrected);
+    for (const [place, data] of Object.entries(mergeRecord)) await db.doc(place).set(data);
+    const { dry, real } = await planThenRun([studentId], deleteKeptRecords ? { deleteKeptRecords } : {});
+    assert.deepEqual(dry.byCollection, real.byCollection);
+    const read = async (place) => (await db.doc(place).get()).data();
+    return { gone: `deleted-student:${real.results[0].receipt}`, both: await read('adminAuditLog/zz-combined'), one: await read('adminAuditLog/zz-corrected'), record: await read('studentAccountMerges/zz-merge'), snapshot: await snapshotNow() };
+  };
+  for (const kept of [false, true]) {
+    // The retired account: the staying one keeps the entry, its own id and its own numbers.
+    const retired = await deletion('zz-old-9', kept);
+    assert.deepEqual(retired.both, { ...combined, details: { ...combined.details, retireStudentId: retired.gone } });
+    assert.deepEqual(retired.one, {
+      ...corrected, target: retired.gone,
+      details: kept ? { redactedForDeletion: retired.gone.slice('deleted-student:'.length) }
+        : { ...corrected.details, previous: { sisStudentId: retired.gone, exportId: retired.gone }, next: { sisStudentId: retired.gone } },
+    });
+    const was = mergeRecord['studentAccountMerges/zz-merge'];
+    const { partCount, ...record } = retired.record;
+    if (kept) {
+      const { partCount: before, ...rest } = was;
+      assert.deepEqual(record, { ...rest, retireStudentId: retired.gone, nameCarried: { ...was.nameCarried, fromStudentId: retired.gone } });
+      assert.deepEqual(retired.snapshot, { ...snapshot, retireId: retired.gone });
+      assert.ok(partCount >= 1 && before === 2);
+    } else assert.deepEqual([retired.record, retired.snapshot], [was, snapshot], 'a kept record is kept as it is');
+    // The kept account: the retired one's id stays.
+    const stayed = await deletion('zz-stays-1', kept);
+    assert.deepEqual(stayed.both, { ...combined, target: stayed.gone, details: { ...combined.details, sisStudentId: stayed.gone, previousSisStudentId: stayed.gone } });
+    assert.deepEqual(stayed.one, corrected);
+    if (kept) {
+      const { partCount: now, ...left } = stayed.record;
+      const { partCount: before, ...rest } = was;
+      assert.deepEqual(left, { ...rest, keepStudentId: stayed.gone, districtId: stayed.gone, previousKeepSisStudentId: stayed.gone, nameCarried: { fromStudentId: 'zz-old-9', firstName: stayed.gone, lastName: stayed.gone } });
+      assert.deepEqual(stayed.snapshot, { ...snapshot, keepId: stayed.gone, districtId: stayed.gone, keepRootBefore: [], keepDocsBefore: [], keepFieldsBefore: {} });
+      assert.ok(now >= 1 && before === 2);
+    } else assert.deepEqual([stayed.record, stayed.snapshot], [was, snapshot]);
+  }
+  // Both: nobody is left whose record it is.
+  await seedStudents(['zz-old-9', 'zz-stays-1'], { 'zz-old-9': { mergedInto: 'zz-stays-1' } });
+  for (const [place, data] of Object.entries(mergeRecord)) await db.doc(place).set(data);
+  const { dry, real } = await planThenRun(['zz-old-9', 'zz-stays-1'], { deleteKeptRecords: true });
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  assert.deepEqual([(await db.collectionGroup('parts').get()).size, (await db.collection('studentAccountMerges').get()).size], [0, 0]);
+});
+
+test('a merge record whose snapshot no longer fits its one part, the receipt being longer than the id, gets another; the text reads back whole', async () => {
+  const { SNAPSHOT_PART_MAX_BYTES, snapshotFromParts } = await import('../../../functions/shared/studentAccountMerge.mjs');
+  await seedStudents(['zz-7', 'zz-stays-1'], { 'zz-7': { mergedInto: 'zz-stays-1' } });
+  const snapshot = { format: 1, keepId: 'zz-stays-1', retireId: 'zz-7', keepFieldsBefore: { note: { value: '' } }, retireFieldsBefore: { classId: { value: 'zz-class' } } };
+  snapshot.keepFieldsBefore.note.value = 'x'.repeat(SNAPSHOT_PART_MAX_BYTES - JSON.stringify(snapshot).length);
+  const text = JSON.stringify(snapshot);
+  assert.equal(text.length, SNAPSHOT_PART_MAX_BYTES, 'it fills the part');
+  await db.doc('studentAccountMerges/zz-full').set({ keepStudentId: 'zz-stays-1', retireStudentId: 'zz-7', partCount: 1 });
+  await db.doc('studentAccountMerges/zz-full/parts/0').set({ index: 0, text, district: 'zz-district' });
+  const { real } = await planThenRun(['zz-7'], { deleteKeptRecords: true });
+  const gone = `deleted-student:${real.results[0].receipt}`;
+  assert.deepEqual((await db.doc('studentAccountMerges/zz-full').get()).data(), { keepStudentId: 'zz-stays-1', retireStudentId: gone, partCount: 2 });
+  const parts = (await db.collection('studentAccountMerges/zz-full/parts').get()).docs.map((part) => ({ id: part.id, ...part.data() }));
+  assert.deepEqual(parts.map(({ id, index, district }) => [id, index, district]), [['0', 0, 'zz-district'], ['1', 1, 'zz-district']]);
+  assert.ok(parts.every((part) => part.text.length > 0 && part.text.length <= SNAPSHOT_PART_MAX_BYTES));
+  assert.deepEqual(snapshotFromParts(parts.map((part) => part.text)), { ...snapshot, retireId: gone });
+});
+
+test('two ids that differ only in capitals: the student who stays keeps the password, the alias and the sign-in they share', async () => {
+  await seedStudents(['ZZ-PAIR-7739'], {});
+  await db.doc('grades/zz-pair-7739').set({ studentId: 'zz-pair-7739', firstName: 'Other', lastName: 'One', sisStudentId: '551109' });
+  const shared = { 'studentCredentials/ZZ-PAIR-7739': { hash: 'zz' }, 'studentAliases/ZZ-PAIR-7739': { key: 'ZZ-PAIR-7739', studentId: 'zz-pair-7739' }, 'authThrottle/student_ZZ-PAIR-7739': { failures: 1 } };
+  for (const [place, data] of Object.entries(shared)) await db.doc(place).set(data);
+  await db.doc('adminAuditLog/zz-seat').set({ action: 'student_name_set', target: 'ZZ-PAIR-7739', details: { note: 'ZZ-PAIR-7739, not zz-pair-7739', uid: 'student:ZZ-PAIR-7739' } });
+  const { dry, real } = await planThenRun(['ZZ-PAIR-7739']);
+  assert.deepEqual([dry.byCollection, dry.results[0].deletedAuthUsers], [real.byCollection, 0]);
+  for (const [place, data] of Object.entries(shared)) assert.deepEqual((await db.doc(place).get()).data(), data, place);
+  await auth.getUser('student:ZZ-PAIR-7739');
+  assert.equal((await db.doc('grades/zz-pair-7739').get()).data().firstName, 'Other');
+  assert.equal((await db.doc('grades/ZZ-PAIR-7739').get()).exists, false);
+  const { note } = (await db.doc('adminAuditLog/zz-seat').get()).data().details;
+  assert.equal(note, `deleted-student:${real.results[0].receipt}, not zz-pair-7739`);
+});
+
+test('an address on the rows of a planned student and of one who stays: the sign-in goes only when the directory says it is the planned student\'s', async () => {
+  const email = 'zz.both@students.example.test';
+  for (const [names, field, goes] of [[B, 'linkedEmail', false], [B, 'googleEmail', false], [null, 'linkedEmail', false], [A, 'linkedEmail', true]]) {
+    await seedStudents([A, B], { [A]: { linkedEmail: email }, [B]: { [field]: field === 'googleEmail' ? email.toUpperCase() : email } });
+    await auth.createUser({ uid: 'zz-google', email });
+    if (names) await db.doc(`studentDirectory/${email}`).set({ studentId: names, uid: 'zz-google' });
+    const { dry, real } = await planThenRun([A]);
+    const said = `${names} ${field}`;
+    assert.deepEqual([dry.byCollection, dry.results[0].deletedAuthUsers], [real.byCollection, goes ? 2 : 1], said);
+    assert.equal(await auth.getUser('zz-google').then(() => false, () => true), goes, said);
+    assert.equal((await db.doc(`studentDirectory/${email}`).get()).exists, names === B, said);
+  }
+});
+
+test('a copy of TEAMS\'s page that holds a short id only as part of something else is not written', async () => {
+  await seedStudents(['zz-90', B]);
+  const place = 'teamsSyncClasses/zz-class-shared/gradebook/zz-copy';
+  await db.doc('teamsSyncClasses/zz-class-shared').set({ classId: 'zz-class-shared' });
+  await db.doc(place).set({ copy: JSON.stringify({ students: [{ sis: '551102', name: 'Of zz-9000' }] }) });
+  const { dry, real } = await planThenRun(['zz-90']);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  assert.deepEqual(collectionsOf(real.byCollection, 'teamsSyncClasses/gradebook'), [0, 0]);
+});
+
+test('findStudentTraces matches a whole id: not one inside a longer number, a time, a decimal or a hash', async () => {
+  await clearEmulators();
+  const at = (id) => db.doc(`zzTraces/${id}`);
+  const id = '51234';
+  const finds = {
+    [`path-${id}`]: {}, key: { byStudent: { [id]: 1 } }, 'in-a-list': { ids: ['9', id] }, text: { note: `Seen with ${id}, at noon.` }, joined: { target: `${id}__lesson` },
+    'as-a-number': { sisStudentId: 51234 }, json: { copy: `{"students":[{"sis":"${id}"}]}` },
+  };
+  const passes = {
+    longer: { a: '512345', b: '951234' }, time: { at: '2026-12-10T15:00:00.51234Z' }, hash: { sha: 'ab51234cd' }, decimal: { note: '0.51234 and 51234.5' }, 'a-score': { totalMs: 51234, points: [51234] },
+    moment: { at: new admin.firestore.Timestamp(1765451234, 51234000) },
+  };
+  for (const [name, data] of Object.entries({ ...finds, ...passes })) await at(name).set(data);
+  const found = await findStudentTraces({ db, traces: [id] });
+  assert.deepEqual(found.places, Object.keys(finds).map((name) => `zzTraces/${name}`).sort());
+  // Names are counted apart, whole and in any case.
+  await at('named').set({ rows: [{ alias: 'quillon VANTRESS' }] });
+  await at('not-named').set({ rows: [{ alias: 'Quillon Vantressa' }] });
+  const byName = await findStudentTraces({ db, traces: [id], names: ['Quillon Vantress'] });
+  assert.deepEqual([byName.places, byName.namePlaces, byName.byName], [found.places, ['zzTraces/named'], { zzTraces: 1 }]);
 });

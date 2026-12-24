@@ -8,7 +8,6 @@
  * Light by design: imported into the grading manifest. The mathematics is in
  * ../tools/complexPlaneLab.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 export default declareTool({
@@ -20,7 +19,6 @@ export default declareTool({
   //   rotation        { real, imaginary, rotation: '0'|'1'|'2'|'3' }
   //   quadraticRoots  { r1Re, r1Im, r2Re, r2Im }
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // ComplexPlaneLab.jsx: `questionData.mode || 'features'`, and any unknown
   // mode renders the Features view.
   defaultMode: 'features',

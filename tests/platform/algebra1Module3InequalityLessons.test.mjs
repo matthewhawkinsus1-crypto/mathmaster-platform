@@ -243,8 +243,8 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
       .filter((question) => GRAPH_ITEMS.some((suffix) => question.questionId === `${P}-${suffix}`))
       .flatMap((question) => (question.answerFields || []).filter((field) => field.inputProfile === 'inequality').map((field) => ({ field, prompt: question.prompt })));
     assert.ok(boxes.length >= 15, `${boxes.length} graph boxes`);
-    // What each empty box shows, asked as MultiAnswerGrader asks it.
-    const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt }).placeholder));
+    // The example above each box, or the author's own words in it, asked as MultiAnswerGrader asks it.
+    const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt })).map((box) => box.example || box.placeholder));
     assert.equal(shown.size, 1, [...shown].join(' | '));
     const [example] = shown;
     // One relation between x and y, and no longer than the platform's own
@@ -291,8 +291,10 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesso
       const key = String(field.answer);
       if (!(/x/.test(key) && /y/.test(key))) return;
       boxes += 1;
-      // What the empty box shows, asked as MultiAnswerGrader asks it.
-      const shown = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt }).placeholder || '';
+      // What the student is shown (the example above the box, or the author's
+      // own words in it), asked as MultiAnswerGrader asks it.
+      const box = describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: question.prompt });
+      const shown = box.example || box.placeholder || '';
       if (!(/x/.test(shown) && /y/.test(shown))) problems.push(`${question.questionId} ${field.id} ("${field.label}") shows "${shown}"`);
       versionsOf(question).filter((version) => version.type === 'multiAnswer').forEach((version) => {
         const part = gradeMultiAnswerResponse(version, { [field.id]: shown }).parts.find((candidate) => candidate.id === field.id);

@@ -123,10 +123,11 @@ export function useTeacherAnalytics(
       profilesByStudentId: teacherLearningProfiles,
       weeklyByStudentId,
       classSizes,
-      unplaceable: unplaceableStudents({ students: allStudents, classes })
+      unplaceable: unplaceableStudents({ students: allStudents, classes: Object.values(classesById) })
         .map((student) => ({ ...student, displayName: formatStudentName(student) })),
       weeklyProgressTruncated: weeklyPathTruncated,
-      classCount: classes.filter((entry) => entry?.status !== 'archived').length,
+      // The school's: "no classes have been created" is not "you teach none".
+      classCount: Object.values(classesById).filter((entry) => entry?.status !== 'archived').length,
       weekFraction,
       supportEvents: studentSupportEvents,
       now: queueDayStart,

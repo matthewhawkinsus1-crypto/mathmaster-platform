@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-difference-cubes-linear-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,11 +21,11 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Factor ${{m3}}x^3-{{n3}}$ using the difference-of-cubes identity. Identify the linear factor and the quadratic factor separately.",
+      "prompt": "Factor ${{m3|coef}}x^3-{{n3}}$ using the difference-of-cubes identity. Identify the linear factor and the quadratic factor separately.",
       "responseFields": [
         {
           "id": "cube-a",
-          "label": "Cube root of {{m3}}x^3",
+          "label": "Cube root of {{m3|coef}}x^3",
           "inputProfile": "expression",
           "expected": "{{m}}*x"
         },
@@ -51,11 +51,11 @@
       "solutionReview": {
         "headline": "Difference of cubes gives one linear and one quadratic factor.",
         "reasoning": [
-          "Write {{m3}}x^3=({{m}}x)^3 and {{n3}}={{n}}^3.",
+          "Write {{m3|coef}}x^3=({{m|coef}}x)^3 and {{n3}}={{n}}^3.",
           "Use a^3-b^3=(a-b)(a^2+ab+b^2).",
-          "The factors are {{m}}x-{{n}} and {{m2}}x^2+{{mn}}x+{{n2}}."
+          "The factors are {{m|coef}}x-{{n}} and {{m2|coef}}x^2{{mn|xterm}}+{{n2}}."
         ],
-        "answerSummary": "Linear: {{m}}x-{{n}}; quadratic: {{m2}}x^2+{{mn}}x+{{n2}}."
+        "answerSummary": "Linear: {{m|coef}}x-{{n}}; quadratic: {{m2|coef}}x^2{{mn|xterm}}+{{n2}}."
       },
       "attemptFeedback": [
         "Identify the two cube roots first; then apply the sign pattern of the difference-of-cubes identity."
@@ -82,7 +82,10 @@
           "n2": "n*n",
           "n3": "n*n*n",
           "mn": "m*n"
-        }
+        },
+        "constraints": [
+          "gcd(m,n)==1"
+        ]
       }
     },
     {
@@ -93,7 +96,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-sum-cubes-linear-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -102,7 +105,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Factor ${{m3}}x^3+{{n3}}$ using the sum-of-cubes identity. Give the required linear factor and quadratic factor separately.",
+      "prompt": "Factor ${{m3|coef}}x^3{{n3|term}}$ using the sum-of-cubes identity. Give the required linear factor and quadratic factor separately.",
       "stimulus": {
         "kind": "table",
         "title": "Cube identity sign pattern",
@@ -138,11 +141,11 @@
       "solutionReview": {
         "headline": "Sum of cubes uses a positive linear factor and a negative middle term in the quadratic.",
         "reasoning": [
-          "The cube roots are {{m}}x and {{n}}.",
+          "The cube roots are {{m|coef}}x and {{n}}.",
           "Use a^3+b^3=(a+b)(a^2-ab+b^2).",
           "That gives the required linear and quadratic factors."
         ],
-        "answerSummary": "Linear: {{m}}x+{{n}}; quadratic: {{m2}}x^2-{{mn}}x+{{n2}}."
+        "answerSummary": "Linear: {{m|coef}}x{{n|term}}; quadratic: {{m2|coef}}x^2-{{mn|coef}}x+{{n2}}."
       },
       "attemptFeedback": [
         "The sign in the quadratic middle term is opposite the sign between the original cubes."
@@ -169,7 +172,10 @@
           "n2": "n*n",
           "n3": "n*n*n",
           "mn": "m*n"
-        }
+        },
+        "constraints": [
+          "gcd(m,n)==1"
+        ]
       }
     },
     {
@@ -180,7 +186,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-cubic-grouping-linear-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -189,7 +195,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "Factor ${{a}}x^3+{{ac}}x^2+{{b}}x+{{bc}}$ by grouping. Show the common binomial and identify the resulting linear factor and quadratic factor.",
+      "prompt": "Factor ${{a|coef}}x^3+{{ac|coef}}x^2{{b|xterm}}{{bc|term}}$ by grouping. Show the common binomial and identify the resulting linear factor and quadratic factor.",
       "stimulus": {
         "kind": "table",
         "title": "Grouping setup",
@@ -200,11 +206,11 @@
           ],
           "rows": [
             [
-              "{{a}}x^3+{{ac}}x^2",
-              "{{a}}x^2"
+              "{{a|coef}}x^3+{{ac|coef}}x^2",
+              "{{a|coef}}x^2"
             ],
             [
-              "{{b}}x+{{bc}}",
+              "{{b|coef}}x{{bc|term}}",
               "{{b}}"
             ]
           ]
@@ -233,11 +239,11 @@
       "solutionReview": {
         "headline": "Grouping reveals a shared binomial factor.",
         "reasoning": [
-          "Factor {{a}}x^2 from the first group and {{b}} from the second.",
+          "Factor {{a|coef}}x^2 from the first group and {{b}} from the second.",
           "Both groups become multiples of x+{{c}}.",
-          "The factorization contains linear factor x+{{c}} and quadratic factor {{a}}x^2+{{b}}."
+          "The factorization contains linear factor x{{c|term}} and quadratic factor {{a|coef}}x^2+{{b}}."
         ],
-        "answerSummary": "Linear: x+{{c}}; quadratic: {{a}}x^2+{{b}}."
+        "answerSummary": "Linear: x{{c|term}}; quadratic: {{a|coef}}x^2+{{b}}."
       },
       "attemptFeedback": [
         "The two groups must reveal exactly the same binomial before you factor it out."
@@ -266,7 +272,10 @@
         "derived": {
           "ac": "a*c",
           "bc": "b*c"
-        }
+        },
+        "constraints": [
+          "gcd(a,b)==1"
+        ]
       }
     },
     {
@@ -277,7 +286,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-quartic-grouping-difference-cubes",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -286,7 +295,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "application",
-      "prompt": "Factor $x^4+{{c}}x^3-{{n3}}x-{{cn3}}$ completely. First factor the quartic by grouping, then factor the remaining difference of cubes. Report the two linear factors and the quadratic factor.",
+      "prompt": "Factor $x^4+{{c|coef}}x^3-{{n3|coef}}x-{{cn3}}$ completely. First factor the quartic by grouping, then factor the remaining difference of cubes. Report the two linear factors and the quadratic factor.",
       "responseFields": [
         {
           "id": "group-factor",
@@ -298,7 +307,11 @@
           "id": "cubic-after-grouping",
           "label": "Other factor after grouping",
           "inputProfile": "expression",
-          "expected": "x^3-{{n3}}"
+          "expected": "x^3-{{n3}}",
+          "accepted": [
+            "(x-{{n}})(x^2+{{n}}x+{{n2}})",
+            "(x^2+{{n}}x+{{n2}})(x-{{n}})"
+          ]
         },
         {
           "id": "linear-factor-1",
@@ -322,11 +335,11 @@
       "solutionReview": {
         "headline": "Grouping can expose a cubic that then uses a cube identity.",
         "reasoning": [
-          "Group x^3(x+{{c}})-{{n3}}(x+{{c}}) to get (x+{{c}})(x^3-{{n3}}).",
-          "Then x^3-{{n}}^3=(x-{{n}})(x^2+{{n}}x+{{n2}}).",
+          "Group x^3(x{{c|term}})-{{n3}}(x{{c|term}}) to get (x{{c|term}})(x^3-{{n3}}).",
+          "Then x^3-{{n}}^3={{n|xshift}}(x^2{{n|xterm}}{{n2|term}}).",
           "The quartic therefore has two linear factors and one quadratic factor."
         ],
-        "answerSummary": "Linear factors x+{{c}} and x-{{n}}; quadratic factor x^2+{{n}}x+{{n2}}."
+        "answerSummary": "Linear factors x{{c|term}} and x-{{n}}; quadratic factor x^2{{n|xterm}}+{{n2}}."
       },
       "attemptFeedback": [
         "Complete the grouping step first; then inspect the remaining cubic for a special pattern."
@@ -365,7 +378,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7E:v2-quartic-grouping-sign-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -374,7 +387,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student factors $x^4+{{c}}x^3+{{n3}}x+{{cn3}}$ by grouping but rewrites the second pair as $-{{n3}}(x+{{c}})$, changing its sign. Diagnose the grouping error, repair the grouped factorization, then factor the remaining sum of cubes and report the required linear and quadratic factors.",
+      "prompt": "A student factors $x^4+{{c|coef}}x^3{{n3|xterm}}{{cn3|term}}$ by grouping but rewrites the second pair as $-{{n3}}(x{{c|term}})$, changing its sign. Diagnose the grouping error, repair the grouped factorization, then factor the remaining sum of cubes and report the required linear and quadratic factors.",
       "stimulus": {
         "kind": "steps",
         "title": "Student grouping",
@@ -382,12 +395,12 @@
           {
             "id": "first",
             "label": "First group",
-            "work": "$x^3(x+{{c}})$"
+            "work": "$x^3(x{{c|term}})$"
           },
           {
             "id": "wrong",
             "label": "Incorrect second group",
-            "work": "$-{{n3}}(x+{{c}})$"
+            "work": "$-{{n3}}(x{{c|term}})$"
           }
         ]
       },
@@ -399,7 +412,7 @@
           "choices": [
             {
               "id": "sign",
-              "label": "The second group is positive {{n3}}(x+{{c}}); the student changed the original signs."
+              "label": "The second group is positive {{n3|coef}}(x{{c|term}}); the student changed the original signs."
             },
             {
               "id": "negative",
@@ -446,17 +459,17 @@
       "solutionReview": {
         "headline": "Preserve the original signs when extracting the common binomial.",
         "reasoning": [
-          "The second pair is +{{n3}}x+{{cn3}}, so it factors as +{{n3}}(x+{{c}}).",
-          "Grouping gives (x+{{c}})(x^3+{{n3}}).",
-          "The sum of cubes then gives x+{{n}} and x^2-{{n}}x+{{n2}}."
+          "The second pair is +{{n3|coef}}x{{cn3|term}}, so it factors as +{{n3|coef}}(x{{c|term}}).",
+          "Grouping gives (x{{c|term}})(x^3{{n3|term}}).",
+          "The sum of cubes then gives x{{n|term}} and x^2-{{n|coef}}x+{{n2}}."
         ],
-        "answerSummary": "Repair to (x+{{c}})(x^3+{{n3}}), then use the sum-of-cubes factors."
+        "answerSummary": "Repair to (x{{c|term}})(x^3{{n3|term}}), then use the sum-of-cubes factors."
       },
       "attemptFeedback": [
         "A grouping GCF cannot change the signs of the original terms."
       ],
       "supportHints": [
-        "Expand the student's second group to see whether it reproduces the original +{{n3}}x+{{cn3}}."
+        "Expand the student's second group to see whether it reproduces the original +{{n3|coef}}x+{{cn3}}."
       ],
       "generator": {
         "parameters": {
@@ -492,7 +505,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student factors $x^4+{{c}}x^3+{{n3}}x+{{cn3}}$ by grouping but changes the sign of the second group. Diagnose the sign error, repair the grouped factorization, and finish the sum-of-cubes linear and quadratic factors.",
+          "prompt": "A student factors $x^4+{{c|coef}}x^3{{n3|xterm}}{{cn3|term}}$ by grouping but changes the sign of the second group. Diagnose the sign error, repair the grouped factorization, and finish the sum-of-cubes linear and quadratic factors.",
           "generator": {
             "parameters": {
               "c": {

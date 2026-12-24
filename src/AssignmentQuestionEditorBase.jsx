@@ -3,6 +3,7 @@ import QuestionStandardsEditor from './QuestionStandardsEditor';
 import { getQuestionMetadataSummary } from './questionMetadata.js';
 import { useToast } from './ui/Toast';
 import Dialog from './ui/Dialog.jsx';
+import { noticesAboveFooter } from './ui/noticesAboveFooter.js';
 import { buildQuestionRepairRequest, parseQuestionRepairResponse } from './platform/contract/questionRepairRequest.js';
 import { buildSafeLiveRepairPackRequest } from './platform/contract/safeLiveRepairPackContract.js';
 import {
@@ -28,7 +29,7 @@ import {
   supersessionCardSummary,
   withoutSupersessionLink,
 } from './platform/assignments/questionSupersession.js';
-import { placeQuestionCopy } from './platform/assignments/questionCopyPlacement.js';
+import { placeQuestionCopy, savedSectionOf } from './platform/assignments/questionCopyPlacement.js';
 import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
 import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
 import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
@@ -98,6 +99,12 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
     () => withAppendedQuestionSections(assignment, appendedSections),
     [assignment, appendedSections],
   );
+  // The arrows move a question inside its section only: Save puts any other move back.
+  const sectionOf = useMemo(() => savedSectionOf({ assignment: candidateSource, questions }), [candidateSource, questions]);
+  const canMove = (index, direction) => {
+    const target = questions[index + direction];
+    return Boolean(target) && sectionOf.get(target) === sectionOf.get(questions[index]);
+  };
   const [repairIndex, setRepairIndex] = useState(null);
   const [metadataEditingIndex, setMetadataEditingIndex] = useState(null);
   const [repairInstruction, setRepairInstruction] = useState('');
@@ -320,7 +327,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
   const moveQuestion = (index, direction) => {
     if (hasLiveProtection) return;
     const target = index + direction;
-    if (target < 0 || target >= questions.length) return;
+    if (!canMove(index, direction)) return;
     setQuestions((current) => {
       const next = [...current];
       [next[index], next[target]] = [next[target], next[index]];
@@ -399,7 +406,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
       titleOverride: title.trim() || assignment.title,
       questions: candidateQuestions,
     });
-    const model = buildAssignmentV5PreflightModel(candidateV5);
+    // A live repair keeps the question as it was, so it cannot add a model's name.
+    const model = buildAssignmentV5PreflightModel(candidateV5, { modelNamesRequired: liveRepair ? [] : [nextQuestion.questionId] });
     if (!model.isValid) {
       throw new Error(`MathMaster rejected the AI replacement:\n${model.errors.join('\n')}`);
     }
@@ -477,15 +485,15 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
         questions: originalQuestions,
       });
       if (!navigator.clipboard?.writeText) {
-        throw new Error('This browser cannot copy the Safe Live Repair Pack prompt automatically. Use a browser with clipboard permission.');
+        throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission.');
       }
       await navigator.clipboard.writeText(request);
       toastSuccess?.(
-        'Safe Repair Pack prompt copied',
-        'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Import Safe Repair Pack.',
+        'Repair request copied',
+        'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Upload the AI’s repair.',
       );
     } catch (packError) {
-      setError(packError.message || 'MathMaster could not build the Safe Live Repair Pack prompt.');
+      setError(packError.message || 'MathMaster could not build the repair request.');
     }
   };
 
@@ -534,7 +542,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
         appendedSections,
       });
     } catch (packError) {
-      setError(packError.message || 'MathMaster could not import this Safe Live Repair Pack.');
+      setError(packError.message || 'MathMaster could not use this repair file.');
     } finally {
       setRepairBusy(false);
       setSaving(false);
@@ -690,9 +698,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                     onClick={copySafeRepairPackRequest}
                     disabled={repairBusy || saving}
                     style={{ padding: '8px 12px', border: '1px solid #81c995', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-success-text)', fontWeight: 900 }}
-                    title="Copy the exact MathMaster Safe Live Repair Pack contract plus the protected live questions for an AI."
+                    title="Copies these questions, with instructions, for an AI to repair."
                   >
-                    Copy Safe Repair Pack Prompt
+                    Copy repair request for AI
                   </button>
                   <input
                     ref={repairPackInputRef}
@@ -706,9 +714,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                     onClick={() => repairPackInputRef.current?.click()}
                     disabled={repairBusy || saving}
                     style={{ padding: '8px 12px', border: 0, borderRadius: 8, background: '#188038', color: '#fff', fontWeight: 900 }}
-                    title="Import a MathMaster Safe Live Repair Pack, validate every protected question, and save all approved repairs together."
+                    title="Checks every question in the file the AI gave you, then saves the repairs together."
                   >
-                    {repairBusy ? 'Checking Repair Pack…' : 'Import Safe Repair Pack'}
+                    {repairBusy ? 'Checking the repair…' : 'Upload the AI’s repair'}
                   </button>
                 </>
               )}
@@ -787,8 +795,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                           Suggest ×{suggestedQuestionWeight(question)}
                         </button>
                       )}
-                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || index === 0} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
-                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || index === questions.length - 1} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
+                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
+                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
                       <button type="button" onClick={() => duplicateQuestion(index)}>Duplicate</button>
                       <button
                         type="button"
@@ -902,7 +910,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
           </div>
           {error && <div style={{ marginTop: '15px', padding: '12px', borderRadius: '8px', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 800 }}>{error}</div>}
         </div>
-        <footer style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
+        <footer ref={noticesAboveFooter} style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
       </Dialog>
     </div>
   );

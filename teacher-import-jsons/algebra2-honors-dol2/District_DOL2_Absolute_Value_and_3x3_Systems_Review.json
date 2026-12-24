@@ -7,7 +7,7 @@
     "instructionalPurpose": "review",
     "gradingPurpose": "classwork",
     "essentialQuestion": "How do I show that I can analyze and transform absolute value functions, write and solve absolute value equations and inequalities, and write and solve systems of three linear equations?",
-    "teacherNotes": "Built from the DeSoto ISD Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL readiness check give each student their own version, and every Practice item offers a fresh version on “Request New Question.” Practice 11–13 are Digital SAT-style items from MathMaster’s audited CCMR bank (A2.2A, A2.6E, A2.6F), so an Honors class meets its 15% CCMR share with on-blueprint items. The DOL readiness check mixes DOL-format items (choices built from common misconceptions, griddable numbers) with the solving workspace, so a low score can be recovered after practice before the district DOL."
+    "teacherNotes": "Built from the district’s Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL readiness check give each student their own version, and every Practice item offers a fresh version on “Request New Question.” Practice 11–13 are Digital SAT-style items from MathMaster’s audited CCMR bank (A2.2A, A2.6E, A2.6F), so an Honors class meets its 15% CCMR share with on-blueprint items. The DOL readiness check mixes DOL-format items (choices built from common misconceptions, griddable numbers) with the solving workspace, so a low score can be recovered after practice before the district DOL."
   },
   "variantPolicy": {
     "mode": "personalized",
@@ -146,7 +146,7 @@
       {
         "name": "Algebra_II_Honors_DOL_2_Blueprint_SY26-27.docx.pdf",
         "role": "district assessment blueprint",
-        "notes": "DeSoto ISD Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%)."
+        "notes": "District Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%)."
       }
     ]
   },
@@ -285,7 +285,7 @@
             "yMax": 12
           },
           "hints": [
-            "x’s lie: the change inside the bars moves x. Add h to the x-coordinate.",
+            "Inside the bars, the sign is the opposite: x + 2 means h = −2. Add h to the x-coordinate.",
             "y’s tell the truth: multiply the y-coordinate by a, then add k."
           ],
           "scaffold": {
@@ -451,7 +451,8 @@
               "answer": "s={{m}}c",
               "acceptedAnswers": [
                 "s-{{m}}c=0",
-                "c=s/{{m}}"
+                "c=s/{{m}}",
+                "s/c={{m}}"
               ]
             }
           ],
@@ -910,7 +911,8 @@
               "answer": "|c-69|=1",
               "acceptedAnswers": [
                 "|69-c|=1",
-                "|-c+69|=1"
+                "|-c+69|=1",
+                "|-69+c|=1"
               ]
             },
             {
@@ -943,6 +945,7 @@
               "inputProfile": "equation",
               "answer": "|x+2|=5",
               "acceptedAnswers": [
+                "|2+x|=5",
                 "|-2-x|=5",
                 "|-x-2|=5"
               ]
@@ -1159,7 +1162,7 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "In a playoff game, the DeSoto Eagles made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.",
+          "prompt": "In a playoff game, a basketball team made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.",
           "studentActions": [
             "solveMatrixEquation"
           ],
@@ -1523,7 +1526,7 @@
               "Range on the interval: [{{mn}}, {{k}}]."
             ],
             "answerSummary": "Maximum {{k}} at x = {{h}}; minimum {{mn}} at x = {{xmn}}; range [{{mn}}, {{k}}].",
-            "commonError": "Assuming the minimum is at the left endpoint — compare both endpoints."
+            "commonError": "Taking one endpoint as the minimum without comparing: find f at both endpoints."
           },
           "questionFamily": {
             "scope": "assignment"
@@ -1779,7 +1782,8 @@
               "answer": "|w-{{W}}|={{t}}",
               "acceptedAnswers": [
                 "|{{W}}-w|={{t}}",
-                "|-w+{{W}}|={{t}}"
+                "|-w+{{W}}|={{t}}",
+                "|-{{W}}+w|={{t}}"
               ]
             },
             {
@@ -1888,7 +1892,8 @@
               "answer": "|x-{{c}}|={{d}}",
               "acceptedAnswers": [
                 "|{{c}}-x|={{d}}",
-                "|-x+{{c}}|={{d}}"
+                "|-x+{{c}}|={{d}}",
+                "|{{mc}}+x|={{d}}"
               ]
             }
           ],
@@ -2064,11 +2069,11 @@
           "solutionReview": {
             "headline": "Isolate, then let the sign of the other side decide.",
             "reasoning": [
-              "Subtract {{k}} and divide by {{a}}: |x {{mh|signed}}| = {{d}}.",
+              "Undo {{k|signed}}, then divide by {{a}}: |x {{mh|signed}}| = {{d}}.",
               "An absolute value is a distance, so it is never negative: a negative right side means no solution.",
               "A positive right side means two solutions, one on each side of {{h}} at that distance."
             ],
-            "answerSummary": "After isolating, |x {{mh|signed}}| = {{d}}; the sign of {{d}} decides the number of solutions.",
+            "answerSummary": "|x {{mh|signed}}| = {{d}}: two solutions if {{d}} is positive, none if it is negative.",
             "commonError": "Splitting |x {{mh|signed}}| equal to a negative number and reporting two “solutions” that do not check."
           },
           "questionFamily": {
@@ -2143,7 +2148,7 @@
           "solutionReview": {
             "headline": "Isolate (reversing the symbol), then write a between statement.",
             "reasoning": [
-              "Subtract {{k}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.",
+              "Undo {{k|signed}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.",
               "Divide by −{{a}} and reverse: |x {{mh|signed}}| ≤ {{d}}.",
               "Between: -{{d}} ≤ x {{mh|signed}} ≤ {{d}}, so {{lo}} ≤ x ≤ {{hi}}.",
               "Closed circles at {{lo}} and {{hi}}: [{{lo}}, {{hi}}]."
@@ -2223,7 +2228,7 @@
           "solutionReview": {
             "headline": "Isolate, then write an outside (OR) statement.",
             "reasoning": [
-              "Subtract {{k}}: |{{m}}x {{n|signed}}| > {{B}}.",
+              "Undo {{k|signed}}: |{{m}}x {{n|signed}}| > {{B}}.",
               "Outside: {{m}}x {{n|signed}} < -{{B}} or {{m}}x {{n|signed}} > {{B}}.",
               "Solve: x < {{lo}} or x > {{hi}}.",
               "Open circles and arrows pointing outward: (-∞, {{lo}}) ∪ ({{hi}}, ∞)."
@@ -2277,7 +2282,7 @@
         {
           "questionId": "dol2r-pr-11",
           "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.2A",
           "prompt": "For $p(x)=|x|$, the domain is restricted to $-{{a}}\\le x\\le {{b}}$. What is the maximum value of $p$ on this interval?",
           "studentActions": [
@@ -2360,7 +2365,7 @@
             "Use the nonlinear function's structure and the stated interval or graph information to determine the requested feature."
           ],
           "supportHints": [
-            "Identify how the function behaves on the stated inputs, then use that behavior to determine its range, extreme value, or matching representation."
+            "The graph is a V, so look at both ends of the interval. Which end is farther from zero?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2369,7 +2374,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_2A_absolute-value-interval-maximum_v21",
             "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"
@@ -2386,7 +2391,7 @@
         {
           "questionId": "dol2r-pr-12",
           "familyId": "mathmaster:sat:A2.6E:ccmr-challenge-sum-of-solutions-scaled",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.6E",
           "prompt": "The equation $|{{a}}x {{b|signed}}|={{c}}$ has two real solutions. What is the sum of the solutions?",
           "studentActions": [
@@ -2502,7 +2507,7 @@
             "Solve the equation and check the value in the original absolute-value relationship."
           ],
           "supportHints": [
-            "An absolute-value equation describes one or two values at a specified distance from a center."
+            "Write one equation for each sign of the right side. Solve both, then add."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2511,7 +2516,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6E_challenge_sum_of_solutions_scaled_v21",
             "familyId": "mathmaster:sat:A2.6E:ccmr-challenge-sum-of-solutions-scaled",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"
@@ -2528,7 +2533,7 @@
         {
           "questionId": "dol2r-pr-13",
           "familyId": "mathmaster:sat:A2.6F:tolerance-context",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.6F",
           "prompt": "A machine part is acceptable when its length $L$, in millimeters, differs from {{target}} by at most {{tol}}. What is the greatest acceptable length, in millimeters?",
           "studentActions": [
@@ -2610,7 +2615,7 @@
             "Use the absolute-value inequality to identify every value that satisfies the stated condition."
           ],
           "supportHints": [
-            "An absolute value measures distance. Translate the distance condition into the corresponding interval or pair of intervals."
+            "The length may be above or below the target. How far above it is allowed?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2619,7 +2624,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6F_tolerance_context_v21",
             "familyId": "mathmaster:sat:A2.6F:tolerance-context",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"
@@ -2765,7 +2770,8 @@
               "inputProfile": "equation",
               "answer": "y={{m}}x",
               "acceptedAnswers": [
-                "y-{{m}}x=0"
+                "y-{{m}}x=0",
+                "y/x={{m}}"
               ]
             },
             {

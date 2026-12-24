@@ -238,7 +238,7 @@ export default function ClassroomManagerV2({
       ['Connection status', connectionResult],
       ['Saved course mappings', mappingResult],
       ['Published assignments', linksResult],
-      ['Grade passback monitor', gradeResult],
+      ['Grades sent to Google Classroom', gradeResult],
     ].filter(([, result]) => result.status === 'rejected');
 
     if (failures.length) {
@@ -375,7 +375,7 @@ export default function ClassroomManagerV2({
     });
     const refreshed = await listClassroomRosterLinks({ courseId: rosterCourseId });
     setRosterLinks(refreshed.links || []);
-    setStatus(`Linked ${exact.length} exact school-email match${exact.length === 1 ? '' : 'es'} for grade passback.`);
+    setStatus(`Linked ${exact.length} student${exact.length === 1 ? '' : 's'} whose school email${exact.length === 1 ? ' matches' : 's match'}. Their grades can now be sent.`);
   });
 
   const handleLinkOne = (item) => run(async () => {
@@ -405,8 +405,8 @@ export default function ClassroomManagerV2({
     const googleLabel = item.classroomStudent.name || item.classroomStudent.email || 'this Classroom student';
     setStatus(
       result.replaced
-        ? `Changed the Classroom link for ${googleLabel} to MathMaster ID ${selectedId}. The old grade-passback route was removed.`
-        : `Linked ${googleLabel} to MathMaster ID ${selectedId}. Google name/email are now attached to that MathMaster student for identification and grade passback.`
+        ? `Changed the Classroom link for ${googleLabel} to MathMaster ID ${selectedId}. Grades no longer go to the old one.`
+        : `Linked ${googleLabel} to MathMaster ID ${selectedId}. Google name/email are now attached to that MathMaster student, and their grades are sent there.`
     );
   });
 
@@ -539,7 +539,7 @@ export default function ClassroomManagerV2({
       'FORCE NEW GOOGLE CLASSROOM POST' + (totalPosts === 1 ? '?' : 'S?') + '\n\n'
       + `MathMaster will create ${totalPosts} brand-new graded post${totalPosts === 1 ? '' : 's'} using the preview shown below, even if older posts still exist.\n\n`
       + 'Selected: ' + (selectedNames.join(', ') || selectedCourseIds.join(', ')) + '\n\n'
-      + 'Student MathMaster progress will NOT be reset. Each new post becomes the grade-passback destination for the section it represents. '
+      + 'Student MathMaster progress will NOT be reset. From now on, each new post is where its section\'s grades go. '
       + 'If Google is already showing an old post, students may see both.'
     );
     if (!confirmed) return;
@@ -574,9 +574,9 @@ export default function ClassroomManagerV2({
 
     setStatus(
       'Forced ' + created + ' new Classroom graded post' + (created === 1 ? '' : 's')
-      + ' and made each new post the grade-passback destination for its represented section. Queued '
+      + '. From now on, each new post is where its section\'s grades go. Checking '
       + queuedGrades + ' student grade record' + (queuedGrades === 1 ? '' : 's')
-      + ' for passback review.'
+      + ' to send.'
       + (failed ? ' ' + failed + ' selected post' + (failed === 1 ? '' : 's') + ' failed.' : '')
     );
     setLinks((await listPublishedAssignments()).links || []);
@@ -627,7 +627,7 @@ export default function ClassroomManagerV2({
       <div>
         <h2 style={{ margin: 0 }}>Google Classroom Manager</h2>
         <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>
-          Map classes once, link rosters once, publish organized Classroom posts, and monitor grade passback.
+          Match your classes and students once. Then post assignments, and see which grades reached Google Classroom.
         </p>
       </div>
 
@@ -636,7 +636,7 @@ export default function ClassroomManagerV2({
 
       <section style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <div>
+          <div style={{ textAlign: 'left' }}>
             <h3 style={sectionTitle}>1. Classroom connection</h3>
             <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 4 }}>
               {connection.connected ? 'Connected' : 'Not connected'}
@@ -650,7 +650,7 @@ export default function ClassroomManagerV2({
         </div>
         {connection.missingScopes?.length > 0 && (
           <p style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>
-            Reconnect once to grant the new Topics / Materials permissions used by Classroom V2.
+            Reconnect once, so MathMaster may also add topics and materials to Google Classroom.
           </p>
         )}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
@@ -715,7 +715,7 @@ export default function ClassroomManagerV2({
 
       {courses.length > 0 && (
         <section style={card}>
-          <h3 style={sectionTitle}>3. Link the Google roster for grade passback</h3>
+          <h3 style={sectionTitle}>3. Link the Google roster, so grades can be sent</h3>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end', marginTop: 12 }}>
             <div style={{ flex: '1 1 320px' }}>
               <label style={label} htmlFor="classroom-roster-course">Google Classroom course</label>
@@ -744,7 +744,7 @@ export default function ClassroomManagerV2({
                 id="classroom-identity-list"
                 value={identityText}
                 onChange={(event) => setIdentityText(event.target.value)}
-                placeholder={'123456, Jane Doe, jane.doe@district.org\n123457, John Smith'}
+                placeholder={'123456, Marlowe Exampleton, marlowe.exampleton@school.example\n123457, Briar Samplewood'}
                 rows={5}
                 style={{ ...input, resize: 'vertical', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
               />
@@ -762,7 +762,7 @@ export default function ClassroomManagerV2({
           {matchPlan.length > 0 && (
             <>
               <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>
-                Confirming a link copies the Google Classroom name and school email onto that MathMaster ID. That identity is then used for teacher/student names and the Google user ID becomes the grade-passback route.
+                Confirming a link copies the Google Classroom name and school email onto that MathMaster ID. MathMaster then shows that name, and sends that student's grades to that Google account.
               </p>
               <datalist id="mathmaster-roster-id-options">
                 {identityAugmentedStudents.map((student) => <option key={student.id} value={student.id}>{mathMasterStudentLabel(student)} · ID {student.id}</option>)}
@@ -978,7 +978,7 @@ export default function ClassroomManagerV2({
           <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, background: 'var(--mm-warning-soft)', border: '2px solid #f9ab00', color: 'var(--mm-warning-text)' }}>
             <h4 style={boxTitle}>Post missing but MathMaster says it exists?</h4>
             <div style={{ marginTop: 5, fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-              Select the exact Google Classroom course(s) and grade target(s) above. The preview below is what Force NEW post will create. This intentionally bypasses duplicate protection. Your MathMaster assignment and student progress stay intact; each newly created post becomes the grade-passback destination for the section it represents.
+              Select the exact Google Classroom course(s) and grade target(s) above. The preview below is what Force NEW post will create. This intentionally bypasses duplicate protection. Your MathMaster assignment and student progress stay intact; from now on, each new post is where its section's grades go.
             </div>
             {selectedAssignment && (
               <ClassroomForceRepublishPreview
@@ -1046,7 +1046,7 @@ export default function ClassroomManagerV2({
 
                       if (reposted > 0) {
                         setStatus(
-                          `Reposted ${reposted} missing Google Classroom assignment post${reposted === 1 ? '' : 's'} without changing the MathMaster assignment or student work. Queued ${queuedGrades} linked student grade record${queuedGrades === 1 ? '' : 's'} for passback review.`
+                          `Reposted ${reposted} missing Google Classroom assignment post${reposted === 1 ? '' : 's'} without changing the MathMaster assignment or student work. Checking ${queuedGrades} linked student grade record${queuedGrades === 1 ? '' : 's'} to send.`
                         );
                       } else if (healthy > 0 && failed === 0) {
                         setStatus(
@@ -1124,9 +1124,10 @@ export default function ClassroomManagerV2({
       )}
 
       <section style={card}>
-        <h3 style={sectionTitle}>8. Grade passback monitor</h3>
+        {/* Always here, connected or not, and not a step: no number. */}
+        <h3 style={sectionTitle}>Grades sent to Google Classroom</h3>
         <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
-          MathMaster sends progress checkpoints while students work, a due-date checkpoint, and a final grade at completion or the final cutoff. Failures stay visible instead of disappearing silently.
+          MathMaster sends grades while students work, again at the due date, and a last time when the work is finished or closes for good. A grade that did not arrive is listed here.
         </p>
         {pushQueueWaiting > 0 && (
           <div role="status" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 9, background: 'var(--mm-primary-subtle)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, lineHeight: 1.45 }}>
@@ -1136,7 +1137,7 @@ export default function ClassroomManagerV2({
         {retryableGradeSyncs.length > 0 && (
           <div style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 9, background: 'var(--mm-error-bg)', border: '1px solid var(--mm-error-border-soft)' }}>
             <h4 style={{ ...boxTitle, color: 'var(--mm-error-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>
-              {retryableGradeSyncs.length} grade passback failure{retryableGradeSyncs.length === 1 ? '' : 's'} can be retried now.
+              {retryableGradeSyncs.length} grade{retryableGradeSyncs.length === 1 ? '' : 's'} did not reach Google Classroom and can be retried now.
             </h4>
             <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>
               Rows marked Needs roster link are intentionally excluded until the student is linked to Google Classroom.
@@ -1150,7 +1151,7 @@ export default function ClassroomManagerV2({
                 // owns, and sends them a minute's worth at a time.
                 const result = await retryAllClassroomGradeSyncs();
                 applyGradeSyncResult(await listClassroomGradeSyncs());
-                setStatus(`Queued ${result.queued} student grade${result.queued === 1 ? '' : 's'} (${result.failedRows} failed passback${result.failedRows === 1 ? '' : 's'}) to send to Google Classroom again. MathMaster sends them a minute's worth at a time to stay within Google's limit, so a large batch takes several minutes.`);
+                setStatus(`Queued ${result.queued} student grade${result.queued === 1 ? '' : 's'} (${result.failedRows} had not arrived) to send to Google Classroom again. MathMaster sends them a minute's worth at a time to stay within Google's limit, so a large batch takes several minutes.`);
               })}
             >
               Retry all eligible failures
@@ -1194,7 +1195,7 @@ export default function ClassroomManagerV2({
           </div>
         )}
         {gradeSyncs.length === 0 ? (
-          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No grade-sync events yet.</div>
+          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No grades have been sent yet.</div>
         ) : (
           <div role="region" aria-label="Recent grade syncs to Google Classroom" tabIndex={0} style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}>
@@ -1263,7 +1264,7 @@ export default function ClassroomManagerV2({
       </section>
 
       <p style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(11 * var(--mm-px))', margin: 0 }}>
-        Signed-in teacher: {teacherEmail || 'teacher'}. Classroom V2 keeps each teacher's Google connection separate.
+        Signed in as {teacherEmail || 'teacher'}. Each teacher connects their own Google account.
       </p>
     </div>
   );

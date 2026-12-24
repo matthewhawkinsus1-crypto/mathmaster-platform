@@ -256,7 +256,7 @@ export const storedAssignmentToV5 = (assignment = {}, {
   const courseId = inferStoredAssignmentCourseId(assignment, sourceQuestions);
   if (!courseId) {
     throw new Error(
-      'This saved assignment does not contain enough course/TEKS information to reconstruct Assignment V5 safely. Reopen it from its original V5 source before editing, duplicating, or exporting it.',
+      'This older lesson has no course saved with it, so it cannot be edited, copied or exported here. To change it, bring in the original lesson file again.',
     );
   }
 

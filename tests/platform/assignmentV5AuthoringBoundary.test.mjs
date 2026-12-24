@@ -14,7 +14,7 @@ const currentContentExport = fs.readFileSync('src/platform/assignments/currentCo
 test('new authoring enters through Assignment V5 and reviewed Preflight', () => {
   assert.match(intake, /Paste AI Assignment/);
   assert.match(app, /const reviewedCandidate = reviewedAssignmentV5/);
-  assert.match(app, /const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate\)/);
+  assert.match(app, /const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate, \{ modelNamesRequired: assignmentPreflight\?\.authoredNow === true \}\)/);
   assert.match(app, /if \(!finalPreflight\.isValid\)/);
   assert.match(app, /const reviewedV5 = finalPreflight\.assignmentV5/);
   assert.match(app, /flattenV5Sections\(reviewedV5\)/);
@@ -93,9 +93,8 @@ test('normal question editing also stays no-code', () => {
 
 test('normal teacher creator does not expose raw JSON editing or schema jargon', () => {
   assert.doesNotMatch(intake, /Edit raw JSON|textarea[^>]+rawJson/i);
-  assert.match(intake, /NO CODE REQUIRED/);
   assert.match(intake, /Paste AI Assignment/);
-  assert.doesNotMatch(intake, /Paste V5 JSON from Clipboard|Upload V5 JSON|V5 · NO CODE REQUIRED|Assignment V5 JSON object/);
+  assert.doesNotMatch(intake, /Paste V5 JSON from Clipboard|Upload V5 JSON|NO CODE REQUIRED|Assignment V5 JSON object/);
   assert.doesNotMatch(modal, /Choose independently for each V5 section|canonical V5 output profiles|authored in the JSON/);
   assert.match(modal, /Back to Creator/);
   assert.doesNotMatch(modal, />Back to JSON</);

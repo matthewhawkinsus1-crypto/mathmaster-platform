@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
 import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
 import { collectStudentEvidence } from '../../masteryEngine.js';
@@ -103,6 +103,8 @@ const supportStatusLabel = (profile) => {
   return profile?.modifications?.length ? 'Active · MOD' : 'Active';
 };
 
+const noSubscription = () => () => {};
+
 export default function StudentsRoster({
   students = [],
   classes = [],
@@ -128,6 +130,10 @@ export default function StudentsRoster({
   onOpenAssignment = null,
   onOpenStudentWork = null,
   gradingPeriodSettings = null,
+  // The student whose record to open, asked for from outside this screen (platform/teacher/recordToOpen.js).
+  recordToOpenStore = null,
+  // Chooses the class bar's class.
+  onSelectClass = null,
 }) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('name');
@@ -181,6 +187,26 @@ export default function StudentsRoster({
     });
   }, [students, search, sort]);
   const selected = students.find((student) => student.id === selectedId) || null;
+  const recordToOpen = useSyncExternalStore(recordToOpenStore?.subscribe || noSubscription, () => recordToOpenStore?.read() || null);
+  const recordHeadingRef = useRef(null);
+  useEffect(() => {
+    if (!recordToOpen) return;
+    setSelectedId(recordToOpen.id);
+    setDetailTab('overview');
+    // `students` is the chosen class only: a student of another class is opened in their own.
+    if (!students.some((student) => student.id === recordToOpen.id)) {
+      const classId = recordToOpen.classId || null;
+      onSelectClass?.({ classId, classPeriod: classes.find((entry) => entry.classId === classId)?.period || null });
+    }
+  }, [recordToOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const askedRecordShown = Boolean(recordToOpen) && selected?.id === recordToOpen.id;
+  useEffect(() => {
+    if (!askedRecordShown) return;
+    // The button that was pressed is gone, and the list may have been scrolled far down.
+    recordHeadingRef.current?.focus({ preventScroll: true });
+    recordHeadingRef.current?.scrollIntoView({ block: 'center' });
+    recordToOpenStore.ask(null);
+  }, [askedRecordShown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ONE PROFILE PER STUDENT, AND NO NEW FIRESTORE READS.
   //
@@ -230,10 +256,11 @@ export default function StudentsRoster({
   // badge derived from another. When they disagreed, nothing on the screen said
   // which one to believe. The posture now reads the same Student Learning
   // Profile the badge does; only the class level is still a class fact.
-  const pathLabel = (student) => resolveAdaptiveRigorFromProfile({
+  const pathPosture = (student) => resolveAdaptiveRigorFromProfile({
     courseLevel: courseContextFor(student).courseLevel,
     profile: learningProfiles[student.id],
-  }).label;
+  });
+  const pathLabel = (student) => pathPosture(student).label;
 
   if (selected) {
     const mastery = masterySummary(selected);
@@ -271,12 +298,12 @@ export default function StudentsRoster({
       <div style={{ textAlign: 'left' }}>
         <button type="button" onClick={() => setSelectedId(null)} style={{ border: 0, background: 'transparent', color: 'var(--mm-primary)', fontWeight: 900, padding: 0, cursor: 'pointer' }}>← All students</button>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap', margin: '10px 0 16px' }}>
-          <div><h2 style={{ margin: 0 }}>{formatStudentName(selected)}</h2><div style={{ marginTop: 5, color: 'var(--mm-text-muted)' }}>ID {selected.id} · {classRecord?.name || selected.classPeriod || 'Unassigned'} · {classProfile.courseLabel} · <strong>{courseLevelLabel(classProfile.courseLevel)}</strong></div></div>
+          <div><h2 ref={recordHeadingRef} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(selected)}</h2><div style={{ marginTop: 5, color: 'var(--mm-text-muted)' }}>ID {selected.id} · {classRecord?.name || selected.classPeriod || 'Unassigned'} · {classProfile.courseLabel} · <strong>{courseLevelLabel(classProfile.courseLevel)}</strong></div></div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {isRootAdmin ? (
               <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Class <select value={selected.classId || ''} onChange={(event) => onChangeClassPeriod(selected.id, event.target.value || null)} style={{ marginLeft: 5, padding: '8px 9px', border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="">Unassigned</option>{classes.filter((entry) => entry?.status !== 'archived').map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}</select></label>
             ) : (
-              <button type="button" onClick={onOpenAdministration} style={{ padding: '9px 13px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800 }}>Class membership is managed in Administration</button>
+              <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Class membership is managed in Administration</span>
             )}
             <button type="button" onClick={() => onGenerateIEPReport(selected)} style={{ padding: '9px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button>
           </div>
@@ -325,7 +352,7 @@ export default function StudentsRoster({
           </div>
         )}
 
-        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected)} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} /></div></section>}
+        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected, { lastFirst: false })} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} /></div></section>}
 
         {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
 
@@ -349,7 +376,7 @@ export default function StudentsRoster({
           </select>
         </label>
       </div></div>
-      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px', whiteSpace: 'nowrap' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. */ pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
       {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
     </div>
   );

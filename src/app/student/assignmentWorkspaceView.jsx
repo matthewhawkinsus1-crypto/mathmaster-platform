@@ -10,13 +10,15 @@ import { describeDolClose, DOL_OPEN_NOTICE } from '../../platform/assessment/dol
 import { extraTimeFrom } from '../../platform/assessment/extraTimeWords.js';
 import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
 import { resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed, resolveTeacherGrantedExtraAttempts } from '../../attemptPolicy';
-import { buildQuestionDraftKey } from '../../questionDraftStorage';
+import { buildQuestionDraftKey, questionDraftRestoreGeneration } from '../../questionDraftStorage';
+import { classworkNotesFor, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
 import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
 import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
 import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
 import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
 import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
+import { saveLineWhenClosed } from '../../platform/student/saveStatusModel.js';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
 import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
@@ -75,7 +77,7 @@ export function createAssignmentWorkspaceView(
   teachAssignmentLive, endLiveTeaching, controlWalkthroughTimer, handleLoadScratchpad, handleSaveScratchpad,
   handleFamilyDelivery, handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor,
   countedQuestionKnownFor, handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
-  renderStudentWarmupBanner, renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
+  renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult,
   openStudentRecovery, startAssignment, reopenedWork,
 ) {
   const renderAssignmentWorkspace = (preview = false) => {
@@ -180,17 +182,24 @@ export function createAssignmentWorkspaceView(
       && !lifecycle.isPracticeOnly
       && currentManualSectionState.enabled
       && !currentManualSectionState.isOpen;
+    // No answer is taken here now.
+    const currentSectionClosed = !preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked);
     const assignmentFeedbackHeld = !preview && !lifecycle.isPracticeOnly && renderMemo('heldTeacherFeedback', [assignment], () => assignmentHasHeldTeacherFeedback(assignment));
     const currentFeedbackReleased = lifecycle.isPracticeOnly || assignmentFeedbackWasReleased(assignment)
       || (activeActivityPolicy.feedback === 'afterAssignmentSubmit' && ['correct', 'expired'].includes(currentRecord.status));
     const runtimeActivityRole = !preview && lifecycle.isPracticeOnly ? 'practice' : activeQuestionRole;
     const runtimeActivityPolicy = getEffectiveActivityPolicy(runtimeActivityRole, assignment);
     const currentCheckpointOutcome = preview ? null : checkpointOutcomes[currentQuestionIndex] || null;
+    const currentAnswered = questionRecordView(workingTracker?.[currentQuestionIndex]).totalAttempts > 0;
     // The DOL's lock message, open notice and close receipt: a teacher's
     // "Close now" never reads as the timer, and "when time ends" only while it is open.
     const currentDolCopy = currentIsDOL && !preview
-      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt })
+      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt, answered: currentAnswered })
       : null;
+    // A closed Warm-Up with no answer in it has no saved work to look over.
+    const closedUnansweredWarmup = !preview && currentIsWarmup && warmupState.status === 'closed' && !currentAnswered
+      ? 'The Warm-Up is closed for this class. No answer can be turned in now.'
+      : '';
     const currentQuestionBlueprint = questions[currentQuestionIndex];
     const currentReplacementAllowed = resolveQuestionReplacementAllowed({
       question: currentQuestionBlueprint,
@@ -532,7 +541,6 @@ export function createAssignmentWorkspaceView(
     const engineNextEntry = visibleQuestionEntries
       .slice(currentVisibleEntryPosition + 1)
       .find((entry) => entryIsWorkableNow(entry)) || nextQuestionEntry;
-    const nextQuestionSectionMeta = engineNextEntry ? (activitySectionMeta[engineNextEntry.role] || { label: engineNextEntry.role }) : null;
     const nextQuestionDestinationLabel = engineNextEntry ? `Question ${engineNextEntry.sectionPosition + 1} of ${navigationSections.find((section) => section.role === engineNextEntry.role)?.entries.length || 1}` : '';
     const currentNavigationSectionIndex = navigationSections.findIndex((section) => section.role === currentNavigationSection?.role);
     const laterNavigationSections = currentNavigationSectionIndex >= 0
@@ -829,6 +837,24 @@ export function createAssignmentWorkspaceView(
       </Suspense>
     ));
 
+    // Classwork's note cards (platform/notes/classworkNotes.js, CLASSWORK_NOTES):
+    // before its first question, and behind the Notes button in Classwork and
+    // Practice. Not a question: nothing that counts, grades or records work
+    // reads this. `opening` on the question they come before (a locked one shows no cards: ClassworkNotesOpening.jsx).
+    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', [
+      assignment, activeQuestionRole, runtimeActivityRole, preview, user?.id, activeAssignmentId, questionDraftRestoreGeneration(),
+      currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
+    ], () => {
+      const lines = classworkNotesFor({ assignment, sectionRole: activeQuestionRole, activityRole: runtimeActivityRole });
+      return lines && {
+        lines,
+        generation: questionDraftRestoreGeneration(),
+        opening: activeQuestionRole === 'classwork' && currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
+        // One record for the lesson, whichever question it is opened from.
+        draftKey: `${buildQuestionDraftKey({ studentId: preview ? 'teacher-preview' : user?.id || 'anonymous', assignmentId: activeAssignmentId, questionIndex: NOTES_DRAFT_INDEX, sessionMode: preview ? 'preview' : 'graded' })}:${NOTES_DRAFT_SUFFIX}`,
+      };
+    }) : null;
+
     // While the Warm-Up challenge is live it IS the screen. Rendering the
     // assignment underneath would leave a student scrolling between a timed
     // round and the work it replaced.
@@ -896,7 +922,6 @@ export function createAssignmentWorkspaceView(
             onAssignmentRefresh={fetchAssignments}
           />
         )}
-        {!preview && renderStudentWarmupBanner()}
         {!preview && shouldShowWarmupWaitingPanel({ decision: warmupChallengeDecision, invite: liveChallengeInvite }) && (
           <WarmupChallengeGate decision={warmupChallengeDecision} />
         )}
@@ -1498,9 +1523,11 @@ export function createAssignmentWorkspaceView(
               studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
               guidedNotesMode={currentGuidedNotesMode}
-              assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
+              classworkNotes={classworkNotes}
+              assignmentLocked={currentSectionClosed}
               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
                 ? currentDolCopy.lockMessage
+                : closedUnansweredWarmup ? closedUnansweredWarmup
                 : !preview && currentIsWarmup && warmupState.status === 'closed'
                   ? 'Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed.'
                   : !preview && currentIsWarmup && warmupState.status === 'ended'
@@ -1550,7 +1577,6 @@ export function createAssignmentWorkspaceView(
               assignmentId={activeAssignmentId}
               executionScope={preview ? 'teacherPreview' : lifecycle.isPracticeOnly ? 'postDuePractice' : 'student'}
               nextQuestionLabel={nextQuestionDestinationLabel}
-              nextQuestionSectionLabel={nextQuestionSectionMeta?.label || ''}
               sectionComplete={Boolean(currentNavigationSection?.complete)}
               sectionLabel={currentSectionMeta.label}
               sectionQuestionCount={currentSectionQuestionCount}
@@ -1589,7 +1615,7 @@ export function createAssignmentWorkspaceView(
                       is ever "Answer recorded", and only once the server has it
                       (RUN-11, saveStatusModel.describeRuntimeSaveLine). */}
                   {studentSaveLine
-                    ? studentSaveLine
+                    ? (currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine)
                             : studentPersistenceStatus === 'rejected'
                               ? 'This change was not accepted because the assignment is no longer available.'
                               // The device queue could not be written: the last

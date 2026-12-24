@@ -609,6 +609,7 @@ test('AX32: the lines only a later screen draws are there, and each names both r
   // The reasoning steps: the test point of the student's own, and the corners.
   const build = 'src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx';
   bothRoutes(await lines(build, /^Pick your own test point: click or tap anywhere on the graph, or focus the grid and use the arrow keys and Enter\.$/));
+  bothRoutes(await lines(build, /^Pick a solution of your own: click or tap a point on the graph, or focus the grid and use the arrow keys and Enter\.$/));
   bothRoutes(await lines(build, /Click or tap the graph again to move it, or focus the grid and use the arrow keys and Enter\.$/));
   bothRoutes(await lines(build, /^Click or tap each point where two boundary lines meet at a corner of the solution region, or focus the grid and use the arrow keys and Enter\.$/));
   // …and the line the enlarged view's header gives each of those two steps.

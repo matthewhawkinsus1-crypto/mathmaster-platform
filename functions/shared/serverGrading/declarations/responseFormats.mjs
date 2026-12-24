@@ -13,7 +13,6 @@
  * Light by design: imported into the grading manifest. Never import grading
  * logic here — that belongs in ../tools/responseFormats.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 // The views ResponseFormats.jsx routes to by exact `mode` match; anything else
@@ -29,7 +28,6 @@ export default declareTool({
   //   matchTable    { rows: [[rowId, columnId], …] }
   // Ids are values, never keys (responseFormatsModel.mjs, "PAIRS").
   contractVersion: 1,
-  blank: ANY_ENTRY,
   defaultMode: 'multiselect',
   resolveMode: (question) => (ROUTED_VIEWS.includes(question?.mode) ? question.mode : 'multiselect'),
   modes: {

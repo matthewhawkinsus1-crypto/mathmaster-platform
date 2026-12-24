@@ -10,7 +10,6 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/parabolaGeometryLab.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 // The views ParabolaGeometryLab.jsx routes to by exact `mode` match; anything
@@ -24,7 +23,6 @@ export default declareTool({
   //   fromGeometry  { h, k, p }                                         typed numbers
   //   equation      { coefficient, opening: 'up'|'down'|'left'|'right' }
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // ParabolaGeometryLab.jsx: `questionData.mode || 'features'`, then strict
   // `===` against each routed view, falling through to FeatureMode. The
   // manifest's generic fallback trims and stringifies the mode, so a padded

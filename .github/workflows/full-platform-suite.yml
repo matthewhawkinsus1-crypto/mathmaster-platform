@@ -226,13 +226,6 @@ jobs:
         timeout-minutes: 10
         run: npm run test:unverified-teacher-sign-ins:emulator
 
-      # The empty-attempt count (read only) against Firestore: what is counted,
-      # by district and activity; no id, name or answer on the screen; nothing written.
-      - name: Certify the empty-attempt count against Firestore
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:blank-attempts-count:emulator
-
   # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
   firestore-certifications-isolation:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-isolation,') }}

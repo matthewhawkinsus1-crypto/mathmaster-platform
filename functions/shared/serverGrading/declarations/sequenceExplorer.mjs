@@ -10,7 +10,6 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/sequenceExplorer.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 // The views SequenceExplorer.jsx routes to by exact `mode` match; anything
@@ -28,7 +27,6 @@ export default declareTool({
   //   compare      { relation: ''|'A'|'B'|'equal', difference,
   //                  leftPlottedPoints: [n, aₙ][], rightPlottedPoints: [n, aₙ][] }
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // SequenceExplorer.jsx: `questionData.mode || 'analyze'`, then strict `===`
   // against each routed view, falling through to AnalyzeSequence. The
   // manifest's own fallback trims and stringifies the mode, so a padded

@@ -126,6 +126,7 @@ import {
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { runSectionRecoveryAction } from '../../../functions/shared/sectionRecoveryActions.mjs';
 import { collectWeeklyPathSessions, weeklyCompletionWindow } from '../../../functions/shared/weeklyPathCompletion.mjs';
+import { freezeWeeklyPathGoalProposal, weeklySessionsForClass } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
 import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
 import {
   HELD_RECOVERY_ACTION, applyHeldRecoveryResolution, heldRecoveryActionsFor, heldRecoveryItemIds, isHeldRecoveryAction,
@@ -216,7 +217,9 @@ const writeFamilyContact = (message, logContact, nowMs) => {
 };
 // Scenario knobs: fail the next N snapshot saves; make weekly Path fail like production did.
 harness.failNextPersists = harness.failNextPersists || 0;
-harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok';
+harness.weeklyPathFails = !['ok', 'cut'].includes(new URLSearchParams(window.location.search).get('weeklyPath'));
+// `&weeklyPath=cut`: the answer was cut at its limit, so the teacher is told it is not whole.
+harness.weeklyPathCut = new URLSearchParams(window.location.search).get('weeklyPath') === 'cut';
 harness.calls = [];
 harness.unimplementedCalls = [];
 // The signed-in teacher is a teacher of record, not the root administrator.
@@ -340,6 +343,14 @@ const MIGRATION_COUNTERS = [
 ];
 
 const handlers = {
+  // The content upgrade (contentUpgradeSaidOnceJourneys.mjs): a plan with one clearer question, then its save.
+  // Only what the dialog reads; the server's own planner has its tests.
+  previewAssignmentContentUpgrade: () => ({
+    fromVersion: 1, toVersion: 2, liveAssignmentRevision: 1, targetAssignmentRevision: 1, planHash: 'harness', affectedStudentCount: 6,
+    counts: { clarificationOnly: 1 }, recovery: [],
+    changes: [{ questionId: 'q-1', classification: 'clarificationOnly', beforePrompt: 'Solve the system.', afterPrompt: 'Solve the system x + y = 5, x − y = 1.' }],
+  }),
+  commitAssignmentContentUpgrade: () => ({ contentVersion: 2, alreadyUpgraded: false }),
   // Assignment Review's Honors version (tests/browser/honorsCcmrPreflight.mjs).
   // The audited bank ships with the Functions, so the driver runs the REAL
   // server selection (functions/lib/ccmrAssignmentBank.js) in node on exactly
@@ -357,6 +368,11 @@ const handlers = {
   // only a teacher the harness is told has connected Google Classroom has one
   // (fakeAdminScreens.js, GOOGLE CLASSROOM, CONNECTED).
   listClassroomCourseMappings: () => ({ mappings: classroomCourseMappings() }),
+  // A finished game's report, as the server hands it over. The console's names are still not simulated.
+  getLiveChallengeHostRoster: ({ roomId, report } = {}) => {
+    if (report !== true) throw unimplementedCallableError('getLiveChallengeHostRoster');
+    return { roomId, report: harnessStore.get(`liveChallengeReports/${roomId}`) || null };
+  },
   advanceSectionRecovery: ({ assignmentId, section, action = 'status', payload = {} } = {}) => {
     const studentId = requireStudent();
     const context = harnessRecoveryContext({ studentId, assignmentId, section, action });
@@ -425,6 +441,23 @@ const handlers = {
     };
   },
   resolveSignedInRole: () => ({ role: 'teacher' }),
+  // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
+  applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
+    const cls = requireClassTeacher(classId);
+    if ((harnessStore.get(`grades/${studentId}`) || {}).classId !== cls) throw rejection('failed-precondition', 'This student does not currently belong to that class.');
+    if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
+    return { applied: Number.isFinite(proposedLateDueAtMs) };
+  },
+  // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
+  // asks it: every student, whoever teaches them now. The delete dialog's own
+  // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
+  getAssignmentEvidenceSummary: async ({ assignmentId, everyStudent } = {}) => {
+    if (everyStudent !== true) throw unimplementedCallableError('getAssignmentEvidenceSummary');
+    if (harness.failStudentWorkCheck) throw rejection('unavailable', 'The harness has no server.');
+    const hasStudentWork = harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
+      .some((path) => Object.keys(harnessStore.get(path)?.gradesByAssignment?.[assignmentId] || {}).length > 0);
+    return { success: true, assignmentId, everyStudent: true, hasStudentWork };
+  },
   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
@@ -686,9 +719,32 @@ const handlers = {
       students,
       classes,
       authority: { accessLevel: isRootAdmin ? 'rootAdmin' : 'teacher', isRootAdmin, email: TEACHER_EMAIL },
-      teachers: [],
+      // Every record, a revoked one too; none unless a check puts one there.
+      teachers: isRootAdmin ? collectionDocs('teacherDirectory').map(({ id, data }) => ({
+        email: id, active: data.active !== false, assignmentRepairer: data.assignmentRepairer === true,
+        accessLevel: 'teacher', hasSignedIn: Boolean(data.uid), lastSignInAt: null,
+      })) : [],
       bootstrapTeachers: [],
     };
+  },
+  // setClassStatus (functions/accountsFunctions.js): a root admin archives or
+  // restores a class, or deletes an empty one; one with students is refused in
+  // the real function's words.
+  setClassStatus: ({ classId: rawId, action = 'archive' } = {}) => {
+    if (harness.rootAdmin !== true) throw callableError('permission-denied', 'Root administrator access is required.');
+    const classId = String(rawId || '').trim();
+    if (!classId) throw callableError('invalid-argument', 'classId is required.');
+    const path = `classes/${classId}`;
+    if (!harnessStore.get(path)) throw callableError('not-found', 'That class no longer exists.');
+    const memberCount = rosterPaths().filter((where) => harnessStore.get(where).classId === classId).length;
+    if (action === 'delete') {
+      if (memberCount) throw callableError('failed-precondition', `${memberCount} student${memberCount === 1 ? ' is' : 's are'} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`);
+      harnessStore.remove(path);
+      return { classId, deleted: true, memberCount: 0 };
+    }
+    const status = action === 'restore' ? 'active' : 'archived';
+    harnessStore.update(path, { status, updatedAt: Timestamp.now() });
+    return { classId, status, memberCount };
   },
   // setStudentName (functions/index.js): the same authorization (root admin,
   // the roster teacher, or the class's teacher of record), the same field-mask
@@ -719,6 +775,17 @@ const handlers = {
       details: { previous, next }, createdAt: Timestamp.now(),
     });
     return { studentId, ...next };
+  },
+  // permanentlyDeleteStudent (functions/accountsFunctions.js): the root
+  // administrator, the typed words, and the student's row gone afterwards.
+  // Only the row is erased here; what else a deletion takes is the server's own tests'.
+  permanentlyDeleteStudent: ({ studentId: rawId, confirmation } = {}) => {
+    if (harness.rootAdmin !== true) throw callableError('permission-denied', 'Root administrator access is required.');
+    const studentId = String(rawId || '').trim();
+    if (!harnessStore.get(`grades/${studentId}`)) throw callableError('not-found', 'That student account is not present in MathMaster.');
+    if (confirmation !== `DELETE ${studentId}`) throw callableError('failed-precondition', `Permanent deletion requires the exact confirmation DELETE ${studentId}.`);
+    harnessStore.remove(`grades/${studentId}`);
+    return { success: true, studentId, auditTexts: 0 };
   },
   // The Discipline Tracker (functions/disciplineFunctions.js). The harness has
   // no Google Form: Send now marks taps sent, and nothing leaves the browser.
@@ -1320,9 +1387,57 @@ const handlers = {
       auditHistory,
     });
   },
-  getTeacherWeeklyPathCompletions: () => {
+  // Answers that arrived after the close, from the receipts, as gradingFunctions.js reviewLateAnswers lists and decides
+  // them: by the class each student is in now. One class the caller does not teach refuses the whole request; the root
+  // administrator may ask for any, and for the students in none. Counting marks the receipt; the grade is not modelled.
+  reviewLateAnswers: ({ action = 'list', classIds = [], studentIds = [], noClass = false, receiptIds = [], count } = {}) => {
+    if (noClass && harness.rootAdmin !== true) throw rejection('permission-denied', 'Only the MathMaster administrator can do this.');
+    const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
+    if (!wanted.length && !noClass) throw rejection('invalid-argument', 'Choose a class.');
+    const classNow = (receipt) => {
+      const classId = harnessStore.get(`grades/${receipt.studentId}`)?.classId || null;
+      return classId && (wanted.includes(classId) || harnessStore.get(`classes/${classId}`)?.teacherOfRecord) ? classId : null;
+    };
+    const isHere = (receipt) => (classNow(receipt) === null ? noClass : wanted.includes(classNow(receipt)));
+    if (action !== 'list') {
+      if (typeof count !== 'boolean') throw rejection('invalid-argument', 'Choose whether they count.');
+      const results = receiptIds.map((receiptId) => {
+        const path = `studentSubmissionReceipts/${receiptId}`;
+        const receipt = harnessStore.get(path);
+        if (!receipt || !isHere(receipt)) throw rejection('permission-denied', 'A student in this list is no longer in this class.');
+        if (receipt.disposition !== 'held-for-teacher') return { receiptId, disposition: 'duplicate', reason: null };
+        const disposition = count ? 'accepted' : 'permanently-invalid';
+        harnessStore.set(path, { ...receipt, disposition, reason: count ? null : 'teacher-did-not-count', teacherReview: { classId: wanted[0] || null, count } });
+        return { receiptId, disposition, reason: null };
+      });
+      return { classId: wanted[0] || null, count, results };
+    }
+    const answers = harnessStore.paths('studentSubmissionReceipts/')
+      .map((path) => ({ ...harnessStore.get(path), receiptId: path.split('/').pop() }))
+      .filter((receipt) => receipt.disposition === 'held-for-teacher' && (wanted.includes(receipt.classId) || studentIds.includes(receipt.studentId)) && isHere(receipt))
+      .map((receipt) => ({
+        receiptId: receipt.receiptId, classId: classNow(receipt), studentId: receipt.studentId, assignmentId: receipt.assignmentId,
+        questionNumber: Number(receipt.questionIndex) + 1, arrivedAt: receipt.issuedAt, deviceSaysAt: receipt.capturedAt, closedAt: receipt.closedAt,
+        fromAnotherClass: receipt.classId !== classNow(receipt),
+        assignmentTitle: receipt.classId !== classNow(receipt) ? harnessStore.get(`assignments/${receipt.assignmentId}`)?.title || null : null,
+      }));
+    return { answers, truncated: false };
+  },
+  // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
+  // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
+  getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
-    return { byStudentId: {}, goalsByStudentId: {}, truncated: false };
+    const byStudentId = {};
+    const goalsByStudentId = {};
+    const sessions = harnessStore.paths('pathSessions/').map((path) => ({ id: path.split('/').pop(), data: harnessStore.get(path) }));
+    harnessStore.paths('grades/').filter((path) => path.split('/').length === 2 && harnessStore.get(path)?.classId === classId).forEach((path) => {
+      const studentId = path.split('/').pop();
+      const own = sessions.filter((entry) => entry.data?.studentId === studentId);
+      if (own.length) byStudentId[studentId] = collectWeeklyPathSessions({ sessions: own, weekKey }).completions;
+      const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
+      if (goal) goalsByStudentId[studentId] = goal;
+    });
+    return { byStudentId, goalsByStudentId, truncated: harness.weeklyPathCut };
   },
   // A class's weekly Path auto-publish setting (functions/index.js
   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's
@@ -1453,6 +1568,30 @@ const handlers = {
     }
     return { success: true, goal: harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${key}`) || null };
   },
+  // Setting a student's week (functions/mathPathFunctions.js), only for a
+  // journey that asks for it with `weekFreeze=1`: every other journey's week
+  // stays unset, as before. The refusal and the count are the server's own
+  // (functions/shared/weeklyPathSlotAuthority.mjs).
+  ...(new URLSearchParams(window.location.search).get('weekFreeze') === '1' ? {
+    resolveWeeklyPathGoalSnapshot: ({ goal } = {}) => {
+      const studentId = requireStudent();
+      const path = `weeklyPathGoalSnapshots/${studentId}__${goal?.weekKey}`;
+      if (harnessStore.get(path)) return { success: true, goal: harnessStore.get(path) };
+      const student = harnessStore.get(`grades/${studentId}`);
+      const classRecord = harnessStore.get(`classes/${student.classId}`);
+      const config = harnessStore.get('settings/weeklyPathGoals')?.byClass?.[student.classId] || null;
+      const honors = String(classRecord?.courseLevel || '').toLowerCase() === 'honors';
+      let frozen;
+      try {
+        frozen = freezeWeeklyPathGoalProposal(goal, {
+          studentId, classId: student.classId, courseId: goal?.courseId, now: Date.now(),
+          requestedSessions: weeklySessionsForClass({ config, honors }), weekStartsOn: config?.weekStartsOn ?? 1,
+        });
+      } catch (error) { throw rejection(error.code || 'internal', error.message); }
+      harnessStore.set(path, { ...frozen, assignmentState: 'assigned' });
+      return { success: true, goal: harnessStore.get(path) };
+    },
+  } : {}),
   // A student entering a Live Challenge they were invited to (functions/index.js
   // joinLiveChallenge), as far as a lobby needs it: only the room on their own
   // invite; their row is marked joined and the invite says joined (running

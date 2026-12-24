@@ -230,11 +230,12 @@ export const watchLiveChallengeDiagnostics = (roomId, onValue, onError = console
  * is written a moment after it, so a single read when the room finished found
  * nothing until a refresh (challengeReportWatch.js). The listener closes at
  * the written report (it is written once), and the returned function closes
- * it if the room is left first. A report not written yet reads as nothing to
- * a teacher (firestore.rules). The module loads with the first watch, off the
+ * it if the room is left first. The server is asked for it, not the database:
+ * one report names the whole class, and the server leaves out a student who
+ * has another teacher now. The module loads with the first watch, off the
  * student first load (see readClassGameMemory).
  */
-export const watchChallengeReport = (roomId, onValue, onError = console.warn) => {
+export const watchChallengeReport = (roomId, onValue, onError = console.warn, askServer = getLiveChallengeHostRoster) => {
   const id = String(roomId || '').trim();
   if (!id) {
     onValue?.(null);
@@ -242,20 +243,8 @@ export const watchChallengeReport = (roomId, onValue, onError = console.warn) =>
   }
   let stop = null;
   let cancelled = false;
-  import('./challengeReportWatch.js').then(({ watchReportUntilWritten }) => {
-    if (cancelled) return;
-    stop = watchReportUntilWritten({
-      onValue,
-      onError,
-      // watchReportUntilWritten returns this unsubscribe; the cleanup below calls it.
-      listen: (next, fail) => {
-        return onSnapshot(
-          doc(db, 'liveChallengeReports', id),
-          (snapshot) => next(snapshot.exists() ? snapshot.data() : null),
-          fail,
-        );
-      },
-    });
+  import('./challengeReportWatch.js').then(({ watchGameReport }) => {
+    if (!cancelled) stop = watchGameReport(id, onValue, onError, askServer);
   }).catch(onError);
   return () => {
     cancelled = true;

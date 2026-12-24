@@ -26,8 +26,6 @@ export default declareTool({
   //   linearConnections  task 'group':        { assignments: [{ cardId, slot }] }
   //                      task 'findMismatch': { selectedId, correctionChoice }
   contractVersion: 1,
-  // A placement names its card; the slot is the choice.
-  blank: { ignore: ['cardId'] },
   // RepresentationMatch.jsx: `questionData.mode || 'completeSet'`, then strict
   // `===` against each view. Unlike most tools there is NO fallback view: any
   // other mode (unknown, mis-cased, padded, not a string) renders the shell

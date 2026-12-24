@@ -778,7 +778,7 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
                 const reasons = feedback.metadata?.missReasons || {};
                 const text = feedback.isCorrect
                   ? 'Every part of your modelling reasoning holds up.'
-                  : `Still to fix: ${missed.map((part) => reasons[part] || label[part] || part).join('; ')}.${parts.length > missed.length ? ' Everything else is right.' : ''}`;
+                  : `Still to fix: ${missed.map((part) => reasons[part] || label[part] || part).join('; ')}. Everything else is right.`;
                 return <ResultPill ok={feedback.isCorrect} message={text}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>;
               })()}
               {feedback.isCorrect || questionTerminal || answersRevealed ? (

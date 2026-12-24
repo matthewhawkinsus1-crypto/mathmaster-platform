@@ -40,8 +40,6 @@ export default declareTool({
   //   processEvidence  [{ type, ... }] — the teacher-review process trail
   //                    (most recent events, bounded); never graded
   contractVersion: 1,
-  // The log of what was tried; the table and the regression are the work.
-  blank: { ignore: ['processEvidence'] },
   defaultMode: 'data',
   resolveMode: resolveRegressionCalculatorMode,
   modes: {

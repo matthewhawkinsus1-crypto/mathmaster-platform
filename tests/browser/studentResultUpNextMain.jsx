@@ -32,6 +32,9 @@ const record = (type) => (...args) => {
   )))) });
 };
 
+// A lesson My Math Path has a skill for, so "Practice this skill" is offered.
+const TEACHES_A_SKILL = { id: 'closed', questions: [{ prompt: 'x', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] }] };
+
 const result = (id, extra = {}) => (
   <StudentAssignmentResult
     entry={screens.gradeEntryOf(id)}
@@ -48,6 +51,8 @@ const result = (id, extra = {}) => (
     {...extra}
   />
 );
+
+const threeWait = (_studentId, onCounts) => { onCounts({ closed: 3 }); return () => {}; };
 
 const SCENES = {
   center: () => (
@@ -83,9 +88,15 @@ const SCENES = {
   resultClosedReview: () => result('closed', {
     reviewPanel: <div data-test-review-panel style={{ padding: 12, border: '1px dashed var(--mm-border)' }}>Your recorded answers</div>,
   }),
+  // Late answers wait for the teacher: nothing recorded, and a recorded grade.
+  resultLateAnswers: () => result('closed', {
+    entry: { ...screens.gradeEntryOf('closed'), displayGrade: null, statusLabel: 'Closed — not counted', exclusionText: 'Not counted — this closed with no recorded work, so it is practice only now.' },
+    studentId: 'student', watchLateAnswers: threeWait,
+  }),
+  resultLateAnswersGraded: () => result('closed', { studentId: 'student', watchLateAnswers: threeWait }),
   resultExcused: () => result('excused'),
   // NAV-8 and NAV-9: opened from Home, a closed lesson that teaches a Path skill.
-  resultClosedFromHome: () => result('closed', { origin: 'home', onPracticeSkill: record('practiceSkill') }),
+  resultClosedFromHome: () => result('closed', { origin: 'home', practiceSkillFor: { assignment: TEACHES_A_SKILL }, onPracticeSkill: record('practiceSkill') }),
   // NAV-4: a start on a paused lesson landed here.
   resultPaused: () => result('closed', { origin: 'grades', onPracticeSkill: null, notice: describeOpenNotice({ kind: 'paused' }) }),
   // Review fix 3: reached from Grades' View Results — no bounced start, only the entry says it is paused.

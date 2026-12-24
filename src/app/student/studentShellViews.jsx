@@ -23,7 +23,7 @@ import { markWhatChangedSeen } from '../../platform/student/whatChangedModel.js'
 import { describeLogoutRisk } from '../../platform/student/logoutGuard.js';
 import { persistenceStatusWithUnstoredWork } from '../../platform/student/saveStatusModel.js';
 import { packUpWorkLine } from '../../platform/student/packUpLine.js';
-import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../components/student/StudentIdentityBar.jsx';
+import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET, STUDENT_IDENTITY_Z_INDEX } from '../../components/student/StudentIdentityBar.jsx';
 import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
 import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
 import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
@@ -167,33 +167,39 @@ export function createStudentShellViews(
   const renderStudentWarmupBanner = () => {
     const activeWarmup = studentActiveWarmup();
     if (!activeWarmup) return null;
+    // In an open assignment it is a row of the pinned stack (below), like the
+    // pack-up line: sticky on its own, it lay over Previous, the question list
+    // and Next once the page scrolled.
+    const inAssignment = activeView === 'assignment';
     const { assignment, state, questionIndices } = activeWarmup;
     const support = getStudentSupportPresentation(user.profile);
     const alreadyInThisWarmup = activeView === 'assignment'
       && activeAssignmentId === assignment.id
       && questionIndices.includes(currentQuestionIndex);
+    // On the Warm-Up itself its time and its warnings are in the navigator's
+    // section pill, on every width.
+    if (alreadyInThisWarmup) return null;
 
     return (
       <aside
         role="alert"
         aria-live="polite"
-        // On a phone the assignment screen hides this banner: its countdown
-        // rides in the section pill there, and a Warm-Up elsewhere in the
-        // lesson is a line in the status chip (pass 3, RUN-14).
-        className="mathmaster-warmup-banner"
+        // On a phone an open assignment hides this banner: a Warm-Up elsewhere
+        // in the lesson is a line in the status chip (pass 3, RUN-14).
+        className={`mathmaster-warmup-banner${inAssignment ? ' is-in-assignment' : ''}`}
         style={{
-          position: 'sticky',
+          position: inAssignment ? 'static' : 'sticky',
           top: `var(${STUDENT_IDENTITY_STACK_OFFSET}, 38px)`,
           zIndex: 19000,
           background: 'var(--mm-warning-soft)',
           color: 'var(--mm-warning-text)',
           borderBottom: '3px solid #f9ab00',
           boxShadow: '0 5px 18px rgba(0,0,0,0.16)',
-          padding: '10px 16px',
+          padding: inAssignment ? '4px 16px' : '10px 16px',
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          gap: 14,
+          gap: inAssignment ? '4px 14px' : 14,
           flexWrap: 'wrap',
           textAlign: 'center',
         }}
@@ -205,28 +211,32 @@ export function createStudentShellViews(
             <DOLCountdown endsAt={state.endsAt} /> remaining
           </strong>
         )}
-        {!alreadyInThisWarmup && (
-          <button
-            type="button"
-            onClick={() => {
-              setStudentDashboardMode('assignments');
-              startAssignment(assignment.id, questionIndices[0]);
-            }}
-            style={{
-              padding: '8px 13px',
-              borderRadius: 8,
-              border: 0,
-              background: '#b06000',
-              color: '#fff',
-              fontWeight: 900,
-              cursor: 'pointer',
-            }}
-          >
-            Go to Warm-Up
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setStudentDashboardMode('assignments');
+            startAssignment(assignment.id, questionIndices[0]);
+          }}
+          style={{
+            padding: '8px 13px',
+            borderRadius: 8,
+            border: 0,
+            background: '#b06000',
+            color: '#fff',
+            fontWeight: 900,
+            cursor: 'pointer',
+          }}
+        >
+          Go to Warm-Up
+        </button>
       </aside>
     );
+  };
+
+  const renderStudentPinnedNotice = () => {
+    const packUp = renderStudentPackUpNotice();
+    const warmup = activeView === 'assignment' ? renderStudentWarmupBanner() : null;
+    return packUp && warmup ? <>{packUp}{warmup}</> : packUp || warmup;
   };
 
   const renderIdleOverlay = () => {
@@ -341,13 +351,16 @@ export function createStudentShellViews(
         onLogout={preview ? null : handleLogout}
         // Unsent work still queued: Log Out asks first (logoutGuard.js).
         logoutRisk={studentShellLogoutRisk}
-        // The pack-up line rides in the pinned stack (NAV-24).
-        notice={preview ? null : renderStudentPackUpNotice()}
+        // The pack-up line rides in the pinned stack (NAV-24), and in an open
+        // assignment so does the Warm-Up's banner.
+        notice={preview ? null : renderStudentPinnedNotice()}
       />
       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.REQUESTED && (
         // Not a dialog (NAV-23): it takes no focus and blocks nothing; it is a
         // labelled region, and its arrival is said in the live region above.
-        <section aria-label="Student Spotlight request" data-spotlight-request style={{ margin: '12px auto', maxWidth: 760, padding: '16px 18px', borderRadius: 12, border: '2px solid #681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-text)' }}>
+        // Pinned under the name bar: a student further down a question never
+        // saw it, while the teacher waited in front of the class.
+        <section aria-label="Student Spotlight request" data-spotlight-request style={{ position: 'sticky', top: `calc(var(${STUDENT_IDENTITY_STACK_OFFSET}, 38px) + 8px)`, zIndex: STUDENT_IDENTITY_Z_INDEX - 2, boxShadow: '0 6px 20px rgba(0,0,0,0.25)', margin: '12px auto', maxWidth: 760, padding: '16px 18px', borderRadius: 12, border: '2px solid #681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-text)' }}>
           <strong style={{ display: 'block', fontSize: 'calc(18 * var(--mm-px))' }}>{studentSpotlightRequest.teacherLabel || 'Your teacher'} would like to show your current MathMaster work to the class.</strong>
           <div style={{ marginTop: 5, fontSize: 'calc(13 * var(--mm-px))' }}>Nothing is visible unless you choose Present Now. This does not share your Chromebook screen.</div>
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button type="button" onClick={() => respondToSpotlight(true)} style={{ padding: '9px 14px', border: 0, borderRadius: 8, background: '#681da8', color: '#fff', fontWeight: 900 }}>Present Now</button><button type="button" onClick={() => respondToSpotlight(false)} style={{ padding: '9px 14px', border: '1px solid #681da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Not Now</button></div>

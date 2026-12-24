@@ -30,14 +30,16 @@ test('m13: the DOL reminder is not shown while the student is on that DOL', () =
   assert.ok(effect.indexOf('activeKeys.add(key);') < gate);
   assert.ok(gate < effect.indexOf('dolOpenAnnouncedRef.current[key] = now;'));
   assert.ok(gate < effect.indexOf('toastWarning('));
-  const call = region(effect, 'if (!shouldShowDolOpenReminder({', '})) return;', 'the rule call');
+  // On that DOL the effect stops there, closing the reminder raised on the way in.
+  const call = region(effect, 'if (!shouldShowDolOpenReminder({', 'return;', 'the rule call');
+  assert.match(call, /\}\)\) \{\s*closeNotice\(key\);\s*$/);
   assert.match(call, /assignmentId: assignment\.id,/);
   assert.match(call, /dolQuestionIndices: dolState\.questionIndices \|\| \[dolState\.questionIndex\],/);
   assert.match(call, /activeView,/);
   assert.match(call, /activeAssignmentId,/);
   assert.match(call, /currentQuestionIndex,/);
   // The view state the rule reads re-runs the effect when it changes.
-  assert.match(effect, /\}, \[now, user, assignments, classSchedule, tracker, toastWarning, activeView, activeAssignmentId, currentQuestionIndex\]\);/);
+  assert.match(effect, /\}, \[now, user, assignments, classSchedule, tracker, toastWarning, activeView, activeAssignmentId, currentQuestionIndex, dismissToast, showsTimeLeft\]\);/);
 });
 
 test('R2-m4: a closed DOL says who closed it, and only an open one promises "when time ends"', () => {

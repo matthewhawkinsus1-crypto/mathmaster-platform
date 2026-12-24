@@ -41,8 +41,6 @@ export default declareTool({
   //   selects open unanswered — judgmentChoices.mjs OWN_CHOICES; older work
   //   has none)
   contractVersion: 1,
-  // The flag only says the choices opened unanswered.
-  blank: { ignore: ['choicesOpenUnanswered'] },
   // PolynomialWorkshop.jsx: `questionData.mode || 'factorZero'`, then strict
   // `===` against each routed view, falling through to FactorZero. The
   // manifest's generic fallback trims and stringifies the mode, so a padded

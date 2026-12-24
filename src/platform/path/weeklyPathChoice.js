@@ -46,7 +46,7 @@ const text = (value) => String(value ?? '').trim();
 // in a way a current-learning slot is not.
 const SWAP_RATIONALE = Object.freeze({
   [PURPOSE.CURRENT_LEARNING]: 'Also part of what your class is learning now.',
-  [PURPOSE.RESPONSIVE_REVIEW]: 'Another skill your recent work says is worth another look.',
+  [PURPOSE.RESPONSIVE_REVIEW]: 'Another skill from your course.',
   [PURPOSE.FOUNDATION_BRIDGE]: 'Another building block this unit leans on.',
   [PURPOSE.RETENTION]: 'Another skill you have already learned that is due for a refresh.',
   [PURPOSE.TRANSFER]: 'Another way to practise this in a college-and-career test format.',
@@ -174,7 +174,7 @@ export const chooseWeeklyAlternative = (session = null, alternativeSkillId = nul
     slot: session.slot,
     weeklySlotKey: session.weeklySlotKey,
     purpose: session.purpose,
-    purposeLabel: session.purposeLabel,
+    purposeLabel: option.purposeLabel || session.purposeLabel,
     context: session.context,
     dok: session.dok,
     difficultyBand: session.difficultyBand,

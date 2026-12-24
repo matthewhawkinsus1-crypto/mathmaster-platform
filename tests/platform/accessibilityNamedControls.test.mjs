@@ -269,17 +269,18 @@ test('the lesson review dialog starts at level 2 and goes down one level at a ti
   const modal = read('src/components/teacher/LessonPreflightModal.jsx');
   assert.equal(headingHolding(modal, "'Review assignment'"), 2, 'the dialog\'s title is level 2 under the page\'s level 1');
   assert.equal(headingHolding(modal, 'PREFLIGHT_STEPS[index]?.label'), 3, 'each step\'s heading is one below the title');
-  // The two warning panels draw their heading at the level they are given: one below the step's heading, which a
+  // These panels, all under Check, draw their heading at the level they are given: one below the step's heading, which a
   // phone does not draw, so one below the title there.
-  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel']) {
+  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel', 'RepresentationAudit']) {
     const tag = openingTags(modal, panel);
     assert.equal(tag.length, 1, `${panel} is drawn once`);
     const level = /headingLevel=\{isNarrow \? (\d) : (\d)\}/.exec(tag[0].attributes);
     assert.ok(level, `${panel} is given its heading level`);
     assert.deepEqual([Number(level[1]), Number(level[2])], [3, 4], `${panel}: level 3 on a phone (under the title), 4 on a laptop (under the step)`);
   }
-  // Two parts of the steps, drawn by components of their own (each only inside this dialog).
-  for (const file of ['src/components/teacher/RepresentationAudit.jsx', 'src/components/teacher/AdaptivePreview.jsx']) {
+  // A part of a step, drawn by a component of its own (only inside this dialog). RepresentationAudit was held here too
+  // while it was in step 1, where no heading followed it; under Check, warnings do, so it is one of the panels above.
+  for (const file of ['src/components/teacher/AdaptivePreview.jsx']) {
     const levels = headingLevels(read(file));
     assert.ok(levels.length > 0, `${file} draws a heading`);
     levels.forEach((entry) => assert.equal(entry.level, 3, `${file}:${entry.line}: a part of a step is level 3, not ${entry.level}`));
@@ -423,8 +424,17 @@ test('the small controls the target-size run found are at least 24px tall', () =
   assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
   assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
   const teks = read('src/TexasStandardsDashboard.jsx');
-  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
-  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
+  // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
+  // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
+  const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
+  for (const [pattern, selector, what] of [
+    [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
+    [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
+  ]) {
+    assert.match(teks, pattern, what);
+    const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
+    assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
+  }
   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
   assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');

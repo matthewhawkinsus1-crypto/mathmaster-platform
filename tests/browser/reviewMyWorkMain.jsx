@@ -67,6 +67,10 @@ const SCENES = {
   error: { load: () => Promise.reject(Object.assign(new Error('internal'), { code: 'functions/internal' })) },
   // A refusal in the server's own words (functions/lib/reviewMyWork.js): no retry (NAV-1).
   refused: { load: () => Promise.reject(Object.assign(new Error('Your answers and solutions appear here once this assignment has closed for your whole class.'), { code: 'functions/failed-precondition' })) },
+  // Late answers wait for the teacher: asked first, then the solutions; and what each question says.
+  lateAnswers: { load: async (_id, choice) => (choice.latePass === 'seeSolutions' ? result : { lateAnswersWaiting: 2 }) },
+  latePassAndLate: { load: async () => ({ latePassChoice: { windowEndsWords: 'Thu 12:00 pm', passesHeld: 1 }, lateAnswersWaiting: 2 }) },
+  lateRows: { load: async () => ({ ...result, questions: result.questions.map((entry, at) => (at === 4 ? { ...entry, lateAnswer: 'waiting' } : at === 2 ? row(2, algebraTemplate, { deliveredQuestion: algebraDelivered, solutionSource: 'delivered', lateAnswer: 'declined' }) : entry)) }) },
   loading: { load: () => new Promise(() => {}) },
 };
 

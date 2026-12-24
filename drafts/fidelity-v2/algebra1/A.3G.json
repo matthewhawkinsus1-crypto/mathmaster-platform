@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-pricing-estimate",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -22,7 +22,7 @@
       "representation": "context",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "Two kayak-rental pricing plans are modeled by the two lines in the workspace, where x is the number of hours and y is the total cost in dollars. Plan A charges a fee of {{b1}} plus {{m1}} per hour; Plan B charges a fee of {{b2}} plus {{m2}} per hour (all amounts in dollars). Use the GRAPH to estimate the break-even point to about the nearest tenth; classify the system and enter the intersection coordinates.",
       "context": {
         "scenario": "Two pricing plans with different starting fees and rates"
@@ -50,7 +50,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Find the point where the two lines cross. Move straight down to read the hours first."
       ],
       "generator": {
         "parameters": {
@@ -99,7 +99,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-savings-estimate",
-      "familyVersion": 4,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -110,7 +110,7 @@
       "representation": "context",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "The workspace graphs two savings models, where x is the number of weeks and y is the balance in dollars. Account A starts with a balance of {{b1}} and gets a deposit of {{m1}} each week; Account B starts with a balance of {{b2}} and gets a deposit of {{m2}} each week (all amounts in dollars). Estimate graphically when the balances are equal and what that common balance is. Enter the intersection you read from the graph.",
       "context": {
         "scenario": "Two savings strategies growing at different constant rates"
@@ -138,7 +138,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "The balances are equal where the lines cross. Read the weeks below it and the dollars beside it."
       ],
       "generator": {
         "parameters": {
@@ -206,7 +206,7 @@
             "yMax": 36
           },
           "solutionReview": {
-            "headline": "Harder graphical estimation can stay DOK 2 when the reasoning process is unchanged.",
+            "headline": "The balances are equal where the two lines cross.",
             "reasoning": [
               "The two fractional-rate models cross at approximately ({{xstar}},{{ystar}}).",
               "Read both coordinates from the crossing point to about the nearest tenth."
@@ -275,7 +275,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-transport-estimate",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -286,7 +286,7 @@
       "representation": "context",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "Two transportation options have different fixed costs and per-mile rates. Option A has a fixed fee of {{b1}} plus a charge of {{m1}} per mile; Option B has a fixed fee of {{b2}} plus a charge of {{m2}} per mile (all amounts in dollars). The workspace graphs total cost y in dollars against distance x in miles. Use their graphs—not algebra first—to estimate where the costs are equal.",
       "context": {
         "scenario": "Two transportation cost models"
@@ -314,7 +314,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Equal cost means the lines meet. From that point, go down for miles and across for dollars."
       ],
       "generator": {
         "parameters": {
@@ -363,7 +363,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-error-read-intersection",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -374,7 +374,7 @@
       "representation": "verbal",
       "type": "systemsWorkspace",
       "mode": "linear",
-      "numericTolerance": 0.12,
+      "numericTolerance": 0.2001,
       "prompt": "Two real-world models are graphed in the workspace: Model 1 has slope {{m1}} and y-intercept {{b1}}, and Model 2 has slope {{m2}} and y-intercept {{b2}}. To estimate where the models are equal, a student reads where Model 1 crosses the y-axis and reports $(0,{{b1}})$ instead of the crossing point. Use the workspace graph to correct the error and enter the actual intersection estimate.",
       "context": {
         "scenario": "Checking a student's graphical system estimate"
@@ -402,7 +402,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Equal models share one point. Is the student's point on both lines, or only on one?"
       ],
       "generator": {
         "parameters": {
@@ -451,7 +451,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-graph-then-verify",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -490,7 +490,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Read the crossing point between the grid lines. Then put your x into both equations to check it."
       ],
       "generator": {
         "parameters": {

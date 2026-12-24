@@ -247,6 +247,7 @@ test('the teacher marks the principal report sent; the record is theirs, and sav
   assert.match(record, /const students = normalizePrincipalReportStudents\(request\.data\?\.students, sentAtMs\);/, 'checked on the server, against its own clock');
   assert.match(record, /const report = \{ sentAtMs, studentIds: students\.map\(\(entry\) => entry\.studentId\), students \};/);
   assert.match(record, /\]\.slice\(-PRINCIPAL_REPORTS_KEPT\);/, 'only the newest are kept');
-  assert.match(executableSource(functionsDeclaration('getDisciplineSettings')), /principalReports: Array\.isArray\(data\.principalReports\) \? data\.principalReports\.slice\(-PRINCIPAL_REPORTS_KEPT\) : \[\],/);
+  // Which students each report still names: tests/integration/studentsTaughtNow.test.mjs.
+  assert.match(executableSource(functionsDeclaration('getDisciplineSettings')), /const reports = Array\.isArray\(data\.principalReports\) \? data\.principalReports\.slice\(-PRINCIPAL_REPORTS_KEPT\) : \[\];/);
   assert.match(readFileSync('functions/disciplineFunctions.js', 'utf8'), /const PRINCIPAL_REPORTS_KEPT = 20;/);
 });

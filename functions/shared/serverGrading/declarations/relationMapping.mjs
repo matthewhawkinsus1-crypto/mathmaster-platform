@@ -28,8 +28,6 @@ export default declareTool({
   //     fields:        [{ id, value }] one per authored analysis field
   //   }
   contractVersion: 1,
-  // The id of each field the question asks for; its `value` is the student's.
-  blank: { ignore: ['id'] },
   // RelationMapping.jsx has a single view: `ask` decides which parts appear,
   // and `question.mode` is never read — every question renders this one.
   defaultMode: 'default',

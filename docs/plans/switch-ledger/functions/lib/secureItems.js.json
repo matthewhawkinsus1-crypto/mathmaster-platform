@@ -1,5 +1,0 @@
-[
-{"key":"475c7eaec2d3651b","at":"+370,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): Corrections refuses a response with nothing in it; and, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule (off as shipped), savedWorkIsAnswer, which returns true at once while it is off"},
-{"key":"9065c41886899515","at":"+47,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): Corrections refuses a response with nothing in it; and, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule (off as shipped), savedWorkIsAnswer, which returns true at once while it is off"},
-{"key":"ef00d95cda996853","at":"+349,20","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): Corrections refuses a response with nothing in it; and, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule (off as shipped), savedWorkIsAnswer, which returns true at once while it is off"}
-]

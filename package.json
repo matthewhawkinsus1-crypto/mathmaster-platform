@@ -74,7 +74,6 @@
     "test:district-backfill:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-backfill --config tests/integration/districtBackfill/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtBackfill/*.test.mjs\"",
     "test:district-settings-copy:emulator": "firebase emulators:exec --only firestore --project demo-district-settings-copy --config tests/integration/districtSettingsCopy/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtSettingsCopy/*.test.mjs\"",
     "test:district-readiness:emulator": "firebase emulators:exec --only firestore,auth --project demo-district-readiness --config tests/integration/districtReadiness/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtReadiness/*.test.mjs\"",
-    "test:blank-attempts-count:emulator": "firebase emulators:exec --only firestore --project demo-blank-attempts-count --config tests/integration/blankAttemptsCount/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/blankAttemptsCount/*.test.mjs\"",
     "test:unverified-teacher-sign-ins:emulator": "firebase emulators:exec --only firestore,auth --project demo-unverified-teacher-sign-ins --config tests/integration/unverifiedTeacherSignIns/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/unverifiedTeacherSignIns/*.test.mjs\"",
     "test:outside-ids:emulator": "firebase emulators:exec --only firestore,auth --project demo-outside-ids --config tests/integration/outsideIds/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/outsideIds/*.test.mjs\"",
     "test:teacher-tokens:emulator": "firebase emulators:exec --only firestore --project demo-teacher-tokens --config tests/integration/teacherTokens/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/teacherTokens/*.test.mjs\"",
@@ -85,6 +84,7 @@
     "test:district-export-purge:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-district-export-purge --config tests/integration/districtExportPurge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtExportPurge/*.test.mjs\"",
     "test:account-merge:emulator": "firebase emulators:exec --only firestore,auth --project demo-account-merge --config tests/integration/studentAccountMerge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentAccountMerge/*.test.mjs\"",
     "test:two-district-rehearsal:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-two-district-rehearsal --config tests/integration/twoDistrictRehearsal/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs\"",
+    "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentLessonJourney.mjs\"",
     "test:callable-boundaries:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-boundaries --config tests/integration/callableBoundaries/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableBoundaries/*.test.mjs\"",
     "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
     "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
@@ -102,6 +102,7 @@
     "certify:dark-mode": "node tests/browser/darkModeCertification.mjs",
     "certify:accessibility": "node tests/browser/accessibilityCertification.mjs",
     "check:first-load": "node scripts/check-first-load-budget.mjs",
+    "check:writing": "node scripts/check-writing-standard.mjs",
     "budget:exact": "node scripts/first-load-exact.mjs",
     "ledger:switches": "node scripts/switch-ledger.mjs",
     "review:contrast": "node tests/browser/contrastReview.mjs"

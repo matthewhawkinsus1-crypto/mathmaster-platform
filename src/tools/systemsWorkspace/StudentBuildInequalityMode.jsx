@@ -6,7 +6,7 @@ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workVie
 import { ResultPill, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import { parseNumericAnswer } from '../shared/toolMath';
-import { SubmitText, useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
 import {
   INEQUALITY_STEP_COMPLETION_TEXT,
   REASONING_COMPLETION_TEXT,
@@ -18,6 +18,7 @@ import {
   classifyFeasibleRegion,
   explicitBooleanAnswerMatches,
   feasibleRegionPolygon as feasibleRegionPolygonGeneral,
+  isQuestionsOwnPoint,
   lineSegmentForBounds,
   feasibleRegionVertices,
   modelingEntryToCanonical,
@@ -194,7 +195,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
   const task = useMemo(() => studentBuildInequalityTask(questionData), [questionData]);
   const {
     buildConfig, hasBuildSteps, bounds, modeling, variables, sourceConstraints, expectedConstraints, constraintCount,
-    boundaryProbeEnabled, teacherTestPoint, allowStudentTestPoint,
+    boundaryProbeEnabled, teacherTestPoint, allowStudentTestPoint, studentPointMustSolve,
   } = task;
   const plan = useMemo(() => buildFlowPlan(task), [task]);
   // One inequality is not a system: its words, where the screen would say
@@ -457,7 +458,9 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
   // What the student said about a point, judged only once they check it.
   // `probeIndex`: the boundary the point's boundary questions were shown for
   // (the student's own point: studentProbeIndex).
-  const pointReport = (point, response, probeIndex = onBoundaryIndex(point)) => {
+  // `mustSolve`: the question asks for a solution of the student's own.
+  // `ownStep`: this is the student's own point, which the marked point is not.
+  const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {
     if (!point) return null;
     const boundaryIndex = onBoundaryIndex(point);
     const substitutions = substitutionsFor(point);
@@ -469,6 +472,9 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
         && (response.overall === 'yes' || response.overall === 'no')
         && (!boundaryProbeEnabled || probeIndex < 0 || (Boolean(response.onBoundary) && Boolean(response.boundaryIncluded)));
       return { done: complete, tone: 'recorded', text: completionLine(buildGate.reasoningReport({ pressed: true, complete }), REASONING_COMPLETION_TEXT) };
+    }
+    if (ownStep && isQuestionsOwnPoint(teacherTestPoint, point)) {
+      return { done: false, tone: 'revise', text: 'You already tested this point. Choose a different one.' };
     }
     // The working out comes first: a value that is missing or off is named
     // before any judgement about the point.
@@ -484,6 +490,9 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
     const boundaryProbeCorrect = !boundaryProbeEnabled || boundaryIndex < 0 || (
       (response.onBoundary === 'yes') && explicitBooleanAnswerMatches(response.boundaryIncluded, expectedMembership.every(Boolean))
     );
+    if (perInequalityCorrect && overallCorrect && boundaryProbeCorrect && mustSolve && !expectedMembership.every(Boolean)) {
+      return { done: false, tone: 'revise', text: 'Your answers about this point are right, but it is not a solution. Choose a point in the solution region.' };
+    }
     if (perInequalityCorrect && overallCorrect && boundaryProbeCorrect) return { done: true, tone: 'correct', text: 'Correct — every part of your reasoning about this point checks out.' };
     if (!perInequalityCorrect) return { done: false, tone: 'revise', text: said('At least one individual inequality is misjudged. Substitute the point into that inequality by itself and see whether the statement is true.') };
     if (!overallCorrect) return { done: false, tone: 'revise', text: said('Your individual inequality answers are right, but the system verdict is not. A point solves the system only when it satisfies every inequality at once.') };
@@ -536,7 +545,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
   // Checked with the marks as they stand — none, too: "There are no corners" (TL43).
   const verticesChecked = reasoningChecks.vertices === verticesSignature;
   const teacherReport = teacherPointChecked ? pointReport([teacherTestPoint.x, teacherTestPoint.y], teacherPointResponse) : null;
-  const studentReport = studentPointChecked ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint)) : null;
+  const studentReport = studentPointChecked ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint), studentPointMustSolve, true) : null;
   const vertexReports = verticesChecked ? vertices.map(vertexReport) : [];
   // Where outcomes are shown, the step is done only when every true corner is
   // marked, as the final check grades it; each mark's own line cannot say a
@@ -626,7 +635,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
     const report = phase === 'classify'
       ? (!buildGate.verdictsShown ? { done: Boolean(regionClassification) } : { done: Boolean(regionClassification) && regionClassification === workingClassification })
       : phase === 'teacherPoint' ? pointReport([teacherTestPoint.x, teacherTestPoint.y], teacherPointResponse)
-        : phase === 'studentPoint' ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint))
+        : phase === 'studentPoint' ? pointReport(studentTestPoint, studentPointResponse, studentProbeIndex(studentTestPoint), studentPointMustSolve, true)
           : { done: verticesStepDone(vertices.map(vertexReport), true) };
     const next = cursorAfterCheck(flowContext, phase, Boolean(report?.done));
     if (next !== phase) moveCursor(next, { focus: true });
@@ -1122,7 +1131,8 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
 
           {combined && plan.reasoningSteps.includes('studentPoint') ? phaseCard('studentPoint', STEP_LABELS.studentPoint, (
             <>
-              <p className="mm-ineq-instruction">{studentTestPoint ? `Your point: ${formatPoint(studentTestPoint[0], studentTestPoint[1])}. Click or tap the graph again to move it, or ${PLANE_KEYS}.` : `Pick your own test point: click or tap anywhere on the graph, or ${PLANE_KEYS}.`}</p>
+              <p className="mm-ineq-instruction">{studentTestPoint ? `Your point: ${formatPoint(studentTestPoint[0], studentTestPoint[1])}. Click or tap the graph again to move it, or ${PLANE_KEYS}.` : studentPointMustSolve ? `Pick a solution of your own: click or tap a point on the graph, or ${PLANE_KEYS}.` : `Pick your own test point: click or tap anywhere on the graph, or ${PLANE_KEYS}.`}</p>
+              {teacherTestPoint ? <p className="mm-ineq-instruction">{`Do not use ${formatPoint(teacherTestPoint.x, teacherTestPoint.y)}, the point the question gave you.`}</p> : null}
               {studentTestPoint ? (
                 <>
                   <TestPointQuestions
@@ -1163,7 +1173,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
             </>
           ), vertices.length ? `${vertices.length} marked` : (verticesChecked ? 'No corners' : '')) : null}
 
-          <button type="button" className="mm-ineq-submit" data-ready={flow.complete ? 'true' : 'false'} onClick={finalCheck} data-primary-answer-action="true"><SubmitText>Check my work</SubmitText></button>
+          <button type="button" className="mm-ineq-submit" data-ready={flow.complete ? 'true' : 'false'} onClick={finalCheck} data-primary-answer-action="true">{submitActionLabel}</button>
           {feedback ? <div><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div> : null}
 
           <HintPanel

@@ -8,6 +8,13 @@ import { laterScreenOn } from '../platform/district/districtLaterScreens.js';
 export const AI_BUILD_OFFERED = laterScreenOn('teacher.authoring.aiBuild');
 export const AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair');
 
+// "Build Honors Depth with MathMaster AI" is off (the owner's AI-12 of
+// 2026-12-22). Pre-Flight says so where the button was. The server has its own
+// lock, off as well (functions/lib/honorsAiBuilder.js): a page opened before
+// this change is refused there, and turning the builder on takes both.
+export const HONORS_AI_BUILDER_ON = false;
+export const HONORS_AI_BUILD_OFFERED = AI_BUILD_OFFERED && HONORS_AI_BUILDER_ON;
+
 const authorAssignment = httpsCallable(functions, 'authorAssignmentWithAI', {
   timeout: 300000,
 });
@@ -57,7 +64,7 @@ export const assignmentAiFailureMessage = (error) => {
   if (code === 'deadline-exceeded') return 'MathMaster AI timed out before it finished. Use the outside-AI import option or try again.';
   if (code === 'resource-exhausted') return 'MathMaster AI is temporarily rate-limited. Use the outside-AI import option or try again shortly.';
   if (code === 'unavailable') return 'MathMaster AI could not reach its server provider. Use the outside-AI import option while the connection is checked.';
-  if (code === 'failed-precondition') return 'MathMaster AI is not fully configured on this deployment. The outside-AI import option will still work.';
+  if (code === 'failed-precondition') return 'MathMaster AI is not set up yet. Ask your MathMaster administrator. The outside-AI import option will still work.';
   return 'MathMaster AI returned a server error. The outside-AI import option will still work while the server configuration is checked.';
 };
 

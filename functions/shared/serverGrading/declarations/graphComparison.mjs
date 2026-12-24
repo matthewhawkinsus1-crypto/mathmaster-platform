@@ -16,7 +16,6 @@ export default declareTool({
   // is a string, or — past the contract's per-string limit — its chunks
   // (toolMath/scenario/scenarioWork.mjs freeTextWork), so it is graded whole.
   contractVersion: 1,
-  blank: { ignore: ['fieldId'] },
   // GraphComparison.jsx has exactly one view (each field picks its own
   // select/textarea) and never reads question.mode.
   defaultMode: 'compare',

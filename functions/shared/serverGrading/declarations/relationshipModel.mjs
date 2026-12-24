@@ -16,7 +16,6 @@
  *
  * Light by design. The checks are in ../tools/relationshipModel.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 export default declareTool({
@@ -26,7 +25,6 @@ export default declareTool({
   // originMeaning and openText are strings, or their chunks when longer than
   // the contract's per-string limit (scenarioWork.mjs freeTextWork).
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // RelationshipModel.jsx has exactly one view and never reads question.mode.
   defaultMode: 'standalone',
   resolveMode: () => 'standalone',

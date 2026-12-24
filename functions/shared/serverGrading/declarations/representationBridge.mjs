@@ -18,8 +18,6 @@ import lmrModes from './representationBridge/lmr.mjs';
 
 export default declareTool({
   contractVersion: 1,
-  // The process log's own version and binding.
-  blank: { ignore: ['v', 'bind', 'id'] },
   defaultMode: 'linear',
   resolveMode: (question) => (question?.mode === 'linearMultipleRepresentations' ? 'linearMultipleRepresentations' : 'linear'),
   modes: {

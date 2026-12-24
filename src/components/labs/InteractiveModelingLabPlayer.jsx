@@ -1,9 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import usePersistentToolState, { TOOL_DRAFT_COALESCE_MS } from '../../tools/shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape } from '../../tools/shared/toolDraftShape.js';
 import { normalizeLabDefinition } from '../../platform/labs/labDefinitionSchema.js';
 import { submitModelingLab } from '../../services/modelingLabService.js';
 import { modelingLabResultView } from './modelingLabResultView.js';
+import { usePublishWorkViewCapabilities } from '../../platform/workView/workViewCapabilities.js';
 import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
 
 /*
@@ -90,13 +91,23 @@ export const InteractiveModelingLabPlayer = ({
     }
   };
 
+  // Work View's side list carries Submit, as it does for the other tools: here
+  // the button sits under the last box, below the screen until it is scrolled to.
+  const cannotSubmit = disabled || busy || !trialHistory.length || !justification.trim();
+  const handleSubmitRef = useRef(handleSubmit);
+  handleSubmitRef.current = handleSubmit;
+  const submitFromWorkView = useCallback(() => handleSubmitRef.current(), []);
+  usePublishWorkViewCapabilities('modeling-lab', useMemo(() => (evaluation ? null : {
+    primaryActions: [{ id: 'submit-modeling-lab', label: 'Submit Modeling Lab', onAction: submitFromWorkView, disabled: cannotSubmit }],
+  }), [evaluation, cannotSubmit, submitFromWorkView]));
+
   // What the submitted lab says about itself (modelingLabResultView.js).
   const result = modelingLabResultView({ evaluation, revealEvaluation });
 
   return (
     <section className="mathmaster-interactive-lab" style={{ width: '100%', maxWidth: 1100, margin: '0 auto', padding: 'clamp(14px, 3vw, 24px)', boxSizing: 'border-box', textAlign: 'left', background: 'var(--mm-surface)', borderRadius: 12, border: '1px solid var(--mm-border)', touchAction: 'pan-y' }}>
       <header style={{ borderBottom: '2px solid #1a73e8', paddingBottom: 14, marginBottom: 18 }}>
-        <div className="mathmaster-interactive-lab-heading" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><span style={{ background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>DOK {lab.dokLevel} · MODELING LAB</span><span style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{lab.teksAlignments.length ? `TEKS ${lab.teksAlignments.join(', ')}` : 'No TEKS alignment'}</span></div>
+        <div className="mathmaster-interactive-lab-heading" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><span style={{ background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>DOK {lab.dokLevel} · MODELING LAB</span>{/* That a lab names no standard is for its teacher's preview; a student is told nothing. */}{lab.teksAlignments.length || /^teacher/.test(executionScope) ? <span style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{lab.teksAlignments.length ? `TEKS ${lab.teksAlignments.join(', ')}` : 'No TEKS alignment'}</span> : null}</div>
         <h2 style={{ margin: '9px 0 5px' }}>{lab.title}</h2>
         <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.5 }}>{lab.scenarioDescription}</p>
       </header>

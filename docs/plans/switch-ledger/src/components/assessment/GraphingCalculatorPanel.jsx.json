@@ -1,0 +1,6 @@
+[
+{"key":"64c9d7fda9a11184","at":"+426,3","box":"a","what":"NEEDS THE OWNER'S YES, with the Escape change below. On a question the graphing calculator opens in the same drawing as the press on its button, not a moment later, so an Escape pressed next finds it open. The secure exam passes no open state, so this does nothing there. No switch."},
+{"key":"776947f77dcc49c4","at":"+1239","box":"c","what":"The panel's own Escape handler, moved unchanged into closeOnEscape above so the button can share it."},
+{"key":"afa212cfee090b39","at":"+1101,22","box":"a","what":"NEEDS THE OWNER'S YES. On a question, while the graphing calculator is open, Escape pressed on the button that opened it closes it; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). The secure exam's toolbar button is as it was. No switch."},
+{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
+]

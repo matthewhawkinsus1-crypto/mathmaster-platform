@@ -19,7 +19,7 @@ Related: [data-map.md](data-map.md) lists every kind of record the platform stor
 
 ## 2. What an export contains
 
-**Every record in every collection that belongs to a district.** Today that is 145 of the platform's 159 collections (the full list is in [data-map.md](data-map.md)). They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
+**Every record in every collection that belongs to a district.** Today that is 156 of the platform's 170 collections (the full list is in [data-map.md](data-map.md)). They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
 
 It also contains the district's own account record (its name, settings and feature switches).
 
@@ -78,7 +78,7 @@ The tool writes a deletion certificate as a readable page and as a data file: th
 
 - **The tools have not been run on the live database.** They are tested against stand-in databases and against the local emulator of the real database, including a full export, then deletion, of a made-up district sitting beside a second made-up district.
 - **Records do not yet say which district they belong to.** That labelling is being built separately. Until it is done, the tools have a mode that treats every district-owned record as belonging to the one current district. That is correct while there is one district, the export's cover sheet records that it was assumed, and the tools refuse the assumption for any other district or once a second district exists. **Before a second district goes live, the labelling must be finished.** The tools already work with labelled records and that path is tested.
-- **The district's account record has no "contract ended on" field yet.** The deletion tool requires one and refuses without it. Adding it to the record is a small change in another part of the project.
+- **The district's account record says when its contract ended** (`endedAt`, set by `scripts/mark-district-ended.mjs`). The deletion tool requires it and refuses without it.
 - **Three housekeeping gaps in the list of collections** were found while building this (one collection not yet classified, two filed under the wrong parent). No data is missed because of them, but a real export will report itself "not complete" until the unclassified one is classified. They are reported to the lead of the district work.
 
 ---

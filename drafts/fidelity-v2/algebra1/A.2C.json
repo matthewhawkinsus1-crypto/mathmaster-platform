@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-table-to-equation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -49,7 +49,10 @@
           "id": "answer",
           "label": "Linear equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -58,7 +61,7 @@
           "The slope is the constant ratio $\\Delta y/\\Delta x={{m}}$.",
           "Use any table point in $y=mx+b$ to recover the intercept $b={{b}}$."
         ],
-        "answerSummary": "$y={{m}}x{{b|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "Find the change in $y$ for one change in $x$, then determine the value when $x=0$."
@@ -109,7 +112,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-verbal-rate-start-to-equation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -118,7 +121,7 @@
       "assessedConstruct": "A.2C",
       "taskType": "modeling",
       "representation": "context",
-      "prompt": "A tank starts with {{b}} liters of water and changes by {{m}} liters each minute. Let $t$ be minutes and $W$ be liters of water. Write the linear equation relating $W$ and $t$.",
+      "prompt": "A tank starts with {{b}} liters of water and the amount changes by {{m}} liter{{m|plural}} each minute. A negative change means water drains out. Let $t$ be minutes and $W$ be liters of water. Write the linear equation relating $W$ and $t$.",
       "responseFields": [
         {
           "id": "answer",
@@ -131,9 +134,9 @@
         "headline": "A linear situation needs a starting value and a rate.",
         "reasoning": [
           "At $t=0$, the tank contains {{b}} liters, so {{b}} is the intercept.",
-          "The amount changes by {{m}} liters per minute, so {{m}} is the slope."
+          "The amount changes by {{m}} liter{{m|plural}} per minute, so {{m}} is the slope."
         ],
-        "answerSummary": "$W={{m}}t{{b|signed}}$"
+        "answerSummary": "$W={{m|coef}}t{{b|term}}$"
       },
       "attemptFeedback": [
         "Identify what the amount is at time zero and how much it changes each minute."
@@ -170,7 +173,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-points-to-equation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -212,16 +215,19 @@
           "id": "answer",
           "label": "Equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
         "headline": "Read both slope and intercept from the graph before writing the equation.",
         "reasoning": [
           "The line crosses the $y$-axis at {{b}}, so the intercept is $b={{b}}$.",
-          "Using two grid points on the line gives slope {{m}}, so the equation is $y={{m}}x{{b|signed}}$."
+          "Using two grid points on the line gives slope {{m}}, so the equation is $y={{m|coef}}x{{b|term}}$."
         ],
-        "answerSummary": "$y={{m}}x{{b|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "Use the graph to identify the $y$-intercept and the rise/run between two clear grid points."
@@ -259,7 +265,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-error-analysis-table-equation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -268,7 +274,7 @@
       "assessedConstruct": "A.2C",
       "taskType": "errorAnalysis",
       "representation": "table",
-      "prompt": "A student says the table is modeled by $y={{wrongm}}x{{b|signed}}$ because they used the change in $y$ without dividing by the change in $x$. Write the correct equation.",
+      "prompt": "A student says the table is modeled by $y={{wrongm|coef}}x{{b|term}}$ because they used the change in $y$ without dividing by the change in $x$. Write the correct equation.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -302,7 +308,7 @@
           "The student's {{wrongm}} is only $\\Delta y$. The run is {{dx}}, so the slope is ${{wrongm}}/{{dx}}={{m}}$.",
           "Using the correct slope with either table point gives the intercept {{b}}."
         ],
-        "answerSummary": "$y={{m}}x{{b|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "Check whether the student's number is a rise or a slope."
@@ -353,7 +359,7 @@
           "coverageKey": "adaptive-d3b3-table-model-cross-check",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A table is generated by one linear function. Student A uses only the change in y and proposes $y={{wrongm}}x{{b|signed}}$. Student B divides the change in y by the change in x and proposes $y={{m}}x{{b|signed}}$. Use two intervals from the table to decide which model is consistent, then verify the equation with a third row.",
+          "prompt": "A table shows one linear function. Student A uses only the change in y and proposes $y={{wrongm|coef}}x{{b|term}}$. Student B divides the change in y by the change in x and proposes $y={{m|coef}}x{{b|term}}$. Use two intervals from the table to decide which model is consistent, then verify the equation with a third row.",
           "responseFields": [
             {
               "id": "slope",
@@ -434,7 +440,7 @@
             "reasoning": [
               "Across each interval, Δx={{step}} and Δy={{dy}}.",
               "Therefore m=Δy/Δx={{m}}, not the raw change {{wrongm}}.",
-              "The equation y={{m}}x{{b|signed}} also predicts the third-row value {{y3}}."
+              "The equation y={{m|coef}}x{{b|term}} also predicts the third-row value {{y3}}."
             ],
             "answerSummary": "Student B's model is consistent with every row."
           },
@@ -455,7 +461,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-nonconsecutive-points-model",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -487,7 +493,10 @@
           "id": "answer",
           "label": "Function equation",
           "inputProfile": "equation",
-          "expected": "f(x)={{m}}x{{b|signed}}"
+          "expected": "f(x)={{m}}x{{b|signed}}",
+          "accepted": [
+            "y={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -496,7 +505,7 @@
           "The slope from the first two points is {{m}}, and the third point confirms the same rate.",
           "Substitute a point into $f(x)=mx+b$ to obtain $b={{b}}$."
         ],
-        "answerSummary": "$f(x)={{m}}x{{b|signed}}$"
+        "answerSummary": "$f(x)={{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "Use at least two points to determine the rate, then use another point as a check."
@@ -571,7 +580,10 @@
               "id": "equation",
               "label": "Correct function equation",
               "inputProfile": "equation",
-              "expected": "f(x)={{m}}x{{b|signed}}"
+              "expected": "f(x)={{m}}x{{b|signed}}",
+              "accepted": [
+                "y={{m}}x{{b|signed}}"
+              ]
             },
             {
               "id": "reported-point",
@@ -600,10 +612,10 @@
             "headline": "A single linear model must make all representations agree.",
             "reasoning": [
               "The first two points give slope {{m}} and intercept {{b}}.",
-              "That model is $f(x)={{m}}x{{b|signed}}$.",
+              "That model is $f(x)={{m|coef}}x{{b|term}}$.",
               "At x={{x3}} it gives {{y3}}, not {{wrongY3}}, so the reported third point must be repaired."
             ],
-            "answerSummary": "$f(x)={{m}}x{{b|signed}}$ and the corrected third point is $({{x3}},{{y3}})$."
+            "answerSummary": "$f(x)={{m|coef}}x{{b|term}}$ and the corrected third point is $({{x3}},{{y3}})$."
           },
           "attemptFeedback": [
             "Build the line from the reliable information before deciding whether the third representation is consistent."

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
@@ -9,6 +9,8 @@ import { OWN_CHOICES, UNANSWERED } from '../shared/judgmentChoices.js';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+import ToolExampleLine from '../shared/ToolExampleLine.jsx';
+import { partIsRight, toolBoxExample } from '../shared/toolBoxExample.js';
 import polynomialWorkshopGrader from '../../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs';
 import {
   POLYNOMIAL_WORKSHOP_DEFAULTS as DEFAULTS,
@@ -332,13 +334,19 @@ function DivisionMode({ questionData, feedback, submit, onAction }) {
   const [quotient, setQuotient] = usePersistentToolState('quotient', ''); const [remainder, setRemainder] = usePersistentToolState('remainder', '');
   useFieldUndoHistory({questionData,fields:{quotient:[quotient,setQuotient],remainder:[remainder,setRemainder]}});
   const work={quotient,remainder};
+  const ids = useId();
+  // Never the answer: "1, -2, -11" and "-12" are, to this mode's own first question.
+  const examples = useMemo(() => {
+    const isAnswer = (id) => (example) => partIsRight((typed) => gradeToolCheck(polynomialWorkshopGrader, questionData, typed), id, { quotient: '', remainder: '', [id]: example });
+    return { quotient: toolBoxExample(['1, -2, -11', '2, 5, -3'], isAnswer('quotient')), remainder: toolBoxExample(['-12', '7'], isAnswer('remainder')) };
+  }, [questionData]);
   useReportToolWork(work);
   const check=()=>{
     const result=gradeToolCheck(polynomialWorkshopGrader,questionData,work);
     submit({ isCorrect: result.isCorrect, score: result.score },work,{mode:'division',parts:result.parts});
   };
   return <ToolShell title="Polynomial Workshop" subtitle="Divide polynomials and check your result." badge="Algebra II · Division">
-    <TaskCard question={questionData} task={'Divide the polynomials and give the quotient and remainder.'} steps={['Divide the leading terms to get the first quotient term.', 'Multiply back, subtract, and bring down the next term.', 'Repeat until the remainder has a lower degree than the divisor.']} /><ToolGrid min={320}><Panel title="Divide"><p style={{fontWeight:800}}>{polynomialText(dividend)}</p><p>÷</p><p style={{fontWeight:800}}>{polynomialText(divisor)}</p><p style={{color:'var(--mm-text-muted)'}}>Enter coefficient lists from highest degree downward.</p></Panel><Panel title="Your result"><label>Quotient coefficients<input value={quotient} onChange={e=>setQuotient(e.target.value)} style={inputStyle} placeholder="1, -2, -11"/></label><label style={{display:'block',marginTop:10}}>Remainder coefficients<input value={remainder} onChange={e=>setRemainder(e.target.value)} style={inputStyle} placeholder="-12"/></label><button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button><Feedback feedback={feedback} success="Quotient and remainder reconstruct the dividend." retry="Use leading terms first, subtract, then bring down the next term."/><HintPanel hints={['Polynomial long division works exactly like numeric long division — leading term first, then subtract.', 'After subtracting, the leading term should cancel. If it does not, the multiplication step was wrong.', 'Stop when what is left has a lower degree than the divisor; that leftover is the remainder.']} onHintUsed={() => onAction?.("HINT_USED")} /></Panel></ToolGrid></ToolShell>;
+    <TaskCard question={questionData} task={'Divide the polynomials and give the quotient and remainder.'} steps={['Divide the leading terms to get the first quotient term.', 'Multiply back, subtract, and bring down the next term.', 'Repeat until the remainder has a lower degree than the divisor.']} /><ToolGrid min={320}><Panel title="Divide"><p style={{fontWeight:800}}>{polynomialText(dividend)}</p><p>÷</p><p style={{fontWeight:800}}>{polynomialText(divisor)}</p><p style={{color:'var(--mm-text-muted)'}}>Enter coefficient lists from highest degree downward.</p></Panel><Panel title="Your result"><label htmlFor={`${ids}-quotient`}>Quotient coefficients</label><ToolExampleLine id={`${ids}-quotient-example`} example={examples.quotient}/><input id={`${ids}-quotient`} aria-describedby={`${ids}-quotient-example`} value={quotient} onChange={e=>setQuotient(e.target.value)} style={inputStyle}/><label htmlFor={`${ids}-remainder`} style={{display:'block',marginTop:10}}>Remainder coefficients</label><ToolExampleLine id={`${ids}-remainder-example`} example={examples.remainder}/><input id={`${ids}-remainder`} aria-describedby={`${ids}-remainder-example`} value={remainder} onChange={e=>setRemainder(e.target.value)} style={inputStyle}/><button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button><Feedback feedback={feedback} success="Quotient and remainder reconstruct the dividend." retry="Use leading terms first, subtract, then bring down the next term."/><HintPanel hints={['Polynomial long division works exactly like numeric long division — leading term first, then subtract.', 'After subtracting, the leading term should cancel. If it does not, the multiplication step was wrong.', 'Stop when what is left has a lower degree than the divisor; that leftover is the remainder.']} onHintUsed={() => onAction?.("HINT_USED")} /></Panel></ToolGrid></ToolShell>;
 }
 
 /*

@@ -26,9 +26,6 @@ export default declareTool({
   //                                only; the grader never reads it)
   //   }
   contractVersion: 1,
-  // The builder opens on a model of its own; `hasEdited` turns true with the
-  // student's first choice.
-  blank: { ignore: ['model', 'equation'] },
   // ConstraintFunctionBuilder.jsx has a single view and never reads
   // `question.mode`: every question renders this one screen.
   defaultMode: 'default',

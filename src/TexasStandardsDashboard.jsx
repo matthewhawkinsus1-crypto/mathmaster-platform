@@ -23,6 +23,7 @@ import {
 } from './platform/mastery/serverMasteryRecord.js';
 import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
 import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
+import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksScreenCourse.js';
 import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
 import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
 
@@ -147,24 +148,20 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
     return () => { live = false; };
   }, [loadServerMastery]);
   const serverRecords = useMemo(() => serverRecordsByStudentId(serverDocuments), [serverDocuments]);
-  const [classId, setClassId] = useState('All');
+  const [pickedClassId, setClassId] = useState('All');
   const [view, setView] = useState('matrix');
   const [search, setSearch] = useState('');
   const [readinessOnly, setReadinessOnly] = useState(false);
   const [selectedStudentId, setSelectedStudentId] = useState('');
-  const [selectedCourseId, setSelectedCourseId] = useState('algebra1');
-  const initialPathwayCode = getTexasStandardsForCourse('algebra2').find((item) => item.code === 'A2.4F')?.code
-    || getTexasStandardsForCourse('algebra2')[0]?.code
-    || getTexasStandardsForCourse('algebra1')[0]?.code
-    || '';
-  const [selectedPathwayCode, setSelectedPathwayCode] = useState(initialPathwayCode);
+  // The course and the pathway's standard the teacher picked, for the classes on the screen when they picked it.
+  const [picked, setPicked] = useState(null);
 
-  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
-  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
   const classOptions = useMemo(() => (Array.isArray(classes) ? classes : [])
     .filter((entry) => entry?.status !== 'archived' && allStudents.some((student) => student?.classId === entry.classId))
     .slice()
     .sort((a, b) => String(a.name || a.period || '').localeCompare(String(b.name || b.period || ''), undefined, { numeric: true })), [classes, allStudents]);
+  // A class picked in this screen's own list counts while that class is on the screen; after the class bar moves on, no more.
+  const classId = classOptions.some((entry) => entry.classId === pickedClassId) ? pickedClassId : 'All';
   // Named students by last name, then any with no name on file (by id).
   const students = useMemo(
     () => allStudents
@@ -177,6 +174,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
   const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
+  // Until the teacher picks a course, the course of the classes shown; another class chosen, that class's course.
+  const oneClass = classOptions.filter((entry) => entry.classId === classId);
+  const shownClasses = oneClass.length ? oneClass : classOptions;
+  const shownKey = shownClasses.map((entry) => entry.classId).join('|');
+  const current = picked?.shownKey === shownKey ? picked : null;
+  if (picked && !current) setPicked(null);
+  const selectedCourseId = current?.courseId || teksCourseForClasses(shownClasses);
+  const selectedPathwayCode = current?.pathwayCode || teksPathwayStart(selectedCourseId);
+  const setSelectedPathwayCode = (pathwayCode, courseId = selectedCourseId) => setPicked({ shownKey, courseId, pathwayCode });
+  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
+  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
   const courseItemAnalytics = useMemo(
     () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
     [itemAnalytics, selectedCourseId],
@@ -219,16 +227,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   const priorPath = pathwayStandard ? getTexasVerticalPath(pathwayStandard.code, { direction: 'prior', maxDepth: 4 }) : [];
 
   const handleCourseSelect = (courseId) => {
-    setSelectedCourseId(courseId);
     setReadinessOnly(false);
-    const first = getTexasStandardsForCourse(courseId)[0];
-    if (first) setSelectedPathwayCode(first.code);
+    setSelectedPathwayCode(getTexasStandardsForCourse(courseId)[0]?.code || selectedPathwayCode, courseId);
   };
 
   const handlePathwayStandardSelect = (standard) => {
     if (!standard) return;
-    setSelectedPathwayCode(standard.code);
-    if (standard.courseId && getTexasStandardsForCourse(standard.courseId).length) setSelectedCourseId(standard.courseId);
+    setSelectedPathwayCode(standard.code, getTexasStandardsForCourse(standard.courseId).length ? standard.courseId : selectedCourseId);
   };
 
   const exportStudentTeks = () => {
@@ -334,39 +339,46 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   ];
 
   return (
-    <div style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+    <div data-screen="mastery" style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
           <h2 style={{ margin: 0 }}>Texas Math TEKS & Mastery</h2>
           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
             Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official STAAR scores.
           </p>
+          <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
+            Only questions a student answered count here. A grade also counts a question left blank as 0.
+          </p>
         </div>
         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
-          <button type="button" onClick={exportStudentTeks}>Export TEKS CSV</button>
-          <button type="button" onClick={exportMatrix}>Export Matrix</button>
-          <button type="button" onClick={exportItems}>Export Items</button>
-          <button type="button" onClick={exportFull}>Full JSON</button>
+          <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
+          <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
+          <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
+          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
         </div>
       </div>
 
       <div style={{ marginTop: '15px', padding: '12px', borderRadius: '10px', background: 'var(--mm-surface-sunken)', border: '1px solid var(--mm-border-soft)' }}>
-        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>Active Texas course registry</div>
+        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', marginBottom: '7px' }}>{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Course' : 'Active Texas course registry'}</div>
         <CourseTabs selectedCourseId={selectedCourseId} onSelect={handleCourseSelect} />
         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>
-          {selectedCourse?.label}: {selectedRegistry.length} TEKS expectations loaded
-          {selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
+          {selectedCourse?.label}: {selectedRegistry.length} TEKS{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : ' expectations loaded'}
+          {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
+        {/* A little smaller than other chips: all six stay on one line on a school laptop (1366 wide). */}
         {viewButtons.map(([key, label]) => (
-          <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
+          <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
         ))}
-        <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
-          <option value="All">All classes</option>
-          {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
-        </select>
+        {/* The class bar above already names the one class shown: a list of one choice, under "All classes", said otherwise. */}
+        {classOptions.length > 1 && (
+          <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" className="tw-select" style={{ marginLeft: 'auto' }}>
+            <option value="All">All classes</option>
+            {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
+          </select>
+        )}
       </div>
 
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
@@ -424,7 +436,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                       <td style={{ padding: '10px', textAlign: 'center', fontWeight: 900 }}>{courseProfile?.overall?.recommendedGeneratorBand || 3}</td>
                       {visibleCodes.map((code) => (
                         <td key={code} style={{ padding: '10px', textAlign: 'center' }}>
-                          {courseProfile?.teks?.[code] ? <><div style={{ fontWeight: 900 }}>{pct(courseProfile.teks[code].score)}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))' }}>{courseProfile.teks[code].performance?.shortLabel}</div></> : '—'}
+                          {courseProfile?.teks?.[code] ? courseProfile.teks[code].performance?.key === 'insufficient'
+                            // Too few questions to judge: the reason leads and the percent is quiet, or "100%, Insufficient" reads as a mistake.
+                            ? <><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseProfile.teks[code].performance.label}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{pct(courseProfile.teks[code].score)}</div></>
+                            : <><div style={{ fontWeight: 900 }}>{pct(courseProfile.teks[code].score)}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))' }}>{courseProfile.teks[code].performance?.shortLabel}</div></> : '—'}
                           {/* The server's record (F4), its own line, never combined with the assignment number above. */}
                           {serverRecordFor(serverRecords, student.id, code) && (
                             <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
@@ -516,9 +531,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                   <td style={{ padding: '10px' }}>{row.intendedDifficulty} · B{row.generatorBand}</td>
                   <td style={{ padding: '10px' }}>{row.purpose}</td>
                   <td style={{ padding: '10px' }}>{row.responseCount}</td>
-                  <td style={{ padding: '10px' }}>{pct(row.firstAttemptCorrectRate)}</td>
-                  <td style={{ padding: '10px' }}>{pct(row.eventualCorrectRate)}</td>
-                  <td style={{ padding: '10px' }}>{row.averageAttempts}</td>
+                  {/* Nobody has answered: no rate to show. A 0% there read as everyone wrong. */}
+                  <td style={{ padding: '10px' }}>{row.responseCount ? pct(row.firstAttemptCorrectRate) : '—'}</td>
+                  <td style={{ padding: '10px' }}>{row.responseCount ? pct(row.eventualCorrectRate) : '—'}</td>
+                  <td style={{ padding: '10px' }}>{row.responseCount ? row.averageAttempts : '—'}</td>
                   <td style={{ padding: '10px' }}>{row.observedDifficultyLabel}</td>
                 </tr>
               ))}

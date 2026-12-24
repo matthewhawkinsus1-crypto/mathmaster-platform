@@ -1,0 +1,21 @@
+[
+{"key":"12ce4e15c641e35b","at":"+19,12","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"14250f534bcb2324","at":"+361,13","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"304c9cf92e965c7e","at":"+310,9","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"3a8d5d3facc9357f","at":"+30,3","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"418e5682947fe4ac","at":"+135","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"43c27922d833dc11","at":"+34,3","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"5c276cfd0809b61a","at":"+396,2","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"65e9a72c61d6f531","at":"+401","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"82fd01602bc56284","at":"+248,7","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"9682f22f0374c945","at":"+306,3","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"9a7af8447ea07912","at":"+326","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"9e62e7896a28cfc3","at":"+386","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"b32b26839712fe5c","at":"+70","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"b910c8e1001e631a","at":"+74,289","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"c22984d9c0e94ed5","at":"+381,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"d2b182bd54cd54a5","at":"+59,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"e0147ff0e30a953a","at":"+303,2","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+{"key":"e0410884f408ddb4","at":"+8,4","box":"d","what":"Header: which records a deletion keeps, and how."},
+{"key":"e59f6a26f8b6bb3d","at":"+44","box":"d","what":"Fix: every audit entry that names a deleted student is kept without them; others in it, a longer id on the roster included, and who did it, stay."}
+]

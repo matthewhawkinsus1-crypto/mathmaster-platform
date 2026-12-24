@@ -31,10 +31,6 @@ export default declareTool({
   //   from a lab whose judgments open unanswered: choicesOpenUnanswered: true
   //             (judgmentChoices.mjs OWN_CHOICES); absent from older work
   contractVersion: 1,
-  // The prediction's x opens filled in, and the flag only says the judgments
-  // opened unanswered. The steppers' starting line needs the regression, so the
-  // grader recognizes that one (`untouched`) and the lab holds its button.
-  blank: { ignore: ['predictionX', 'choicesOpenUnanswered'] },
   // DataModelingLab.jsx: `questionData.mode || 'full'`. A missing mode is the
   // full lab; an unrecognised one is NOT — it renders its own reduced screen
   // (see dataModelingPlan.mjs), so it resolves to a mode of its own instead of

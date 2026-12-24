@@ -10,7 +10,7 @@ import { STUDENT_NAME_UNAVAILABLE, studentIdLabel } from '../../platform/student
 // name on file is shown with the id beside it — labelled as an id.
 const studentAlertLabel = (studentName, studentId) => (
   studentName === STUDENT_NAME_UNAVAILABLE && studentId
-    ? `${studentName} · ${studentIdLabel(String(studentId))}`
+    ? `${studentName} · ${studentIdLabel(studentId)}`
     : studentName
 );
 
@@ -69,6 +69,11 @@ const filterButton = (active) => ({
   cursor: 'pointer',
 });
 
+// Rows drawn before "Show all".
+const MAX_VISIBLE = 6;
+// Home reads who is in class, not each student's grades. The new view's words (homeModel.js).
+const NOT_CHECKED_ON_HOME = 'Students who are falling behind are not checked on Home: open Students to see them.';
+
 export default function NeedsAttentionQueue({
   queue = [],
   onOpenStudent = null,
@@ -77,7 +82,6 @@ export default function NeedsAttentionQueue({
   // the place where they decide.
   onOpenWeeklyPath = null,
   onOpenAdministration = null,
-  maxVisible = 6,
   // False while weekly completion has not been read for the selected class.
   // Silence about completion is honest; implying there is nothing to report is
   // not, so the panel says which half of the queue it is missing.
@@ -99,18 +103,18 @@ export default function NeedsAttentionQueue({
     () => filterQueue(queue, { kind, urgency, search }),
     [queue, kind, urgency, search],
   );
-  const visible = expanded ? filtered : filtered.slice(0, maxVisible);
+  const visible = expanded ? filtered : filtered.slice(0, MAX_VISIBLE);
 
   if (!queue.length) {
     return (
       <section style={{ padding: '16px 18px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', marginBottom: 22 }}>
         <h2 style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))' }}>
-          {academicCoverage ? 'Nothing needs your attention right now' : 'Live classroom ready'}
+          {academicCoverage ? 'Nothing needs your attention right now' : 'Needs your attention'}
         </h2>
         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
           {academicCoverage
-            ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold. This panel stays quiet on purpose — a queue that always has something in it stops meaning anything.</>
-            : <>Home is using the lightweight live roster so it does not keep every student&apos;s historical grade record in memory. Open Students, Weekly Path, Grades, TEKS &amp; Mastery, Analytics, or Exams when you need full academic-history analysis.</>}
+            ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold.</>
+            : `No alerts right now. ${NOT_CHECKED_ON_HOME}`}
           {!completionCoverage && ' Choose a class above to include this week’s learning-path completion.'}
         </p>
       </section>
@@ -137,8 +141,7 @@ export default function NeedsAttentionQueue({
   };
 
   const primaryFor = (alert) => {
-    const proposals = actionsForAlert({ alert, classId: alert.classId });
-    for (const proposal of proposals) {
+    for (const proposal of actionsForAlert({ alert, classId: alert.classId })) {
       const run = runnerFor(alert, proposal);
       if (run) return { label: proposal.label, run };
     }
@@ -151,7 +154,7 @@ export default function NeedsAttentionQueue({
         {(!completionCoverage || !academicCoverage) && (
           <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
             {!academicCoverage
-              ? 'Home is showing live/system information from the lightweight roster. Full academic-history findings load only on detail screens.'
+              ? NOT_CHECKED_ON_HOME
               : 'Showing academic and system items only. Choose a class above to include this week\'s learning-path completion.'}
           </p>
         )}
@@ -262,7 +265,7 @@ export default function NeedsAttentionQueue({
         })}
       </ul>
 
-      {filtered.length > maxVisible && (
+      {filtered.length > MAX_VISIBLE && (
         <button
           type="button"
           onClick={() => setExpanded((current) => !current)}

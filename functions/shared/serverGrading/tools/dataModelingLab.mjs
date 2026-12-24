@@ -306,7 +306,7 @@ const gradeMode = (mode) => (question, work, options = {}) => {
     || (!choicesAreOwn(work)
       && holdsEveryGradedInput(dataModelingStartingWork(mode, question, { xs, regression, stepperPlan, preselected: true })));
 
-  return { ...gradedResult({
+  return gradedResult({
     parts,
     // Complete: every graded input present, and not the untouched lab.
     isComplete: parts.every((part) => part.isComplete) && !untouched,
@@ -316,7 +316,7 @@ const gradeMode = (mode) => (question, work, options = {}) => {
     // work, and work that arrives half finished is still marked.
     isCorrect: correctCount === parts.length,
     score: correctCount / parts.length,
-  }), untouched };
+  });
 };
 
 const dataModelingGrader = bindToolGrader(declaration, 'dataModelingLab', Object.fromEntries(

@@ -43,12 +43,6 @@ export default declareTool({
   // `solution` at every depth as answer material, so the student's own
   // answer would arrive blank.
   contractVersion: 1,
-  // Each entry names its element or system; a calculator press is no answer.
-  blank: {
-    ignore: ['id', 'usedTechnology'],
-    // Cells an author filled in to be repaired.
-    opening: (question) => ({ A: question.startFrom?.A, B: question.startFrom?.B }),
-  },
   defaultMode: 'operate',
   modes: {
     locate: SHARED,

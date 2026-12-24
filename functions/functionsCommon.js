@@ -28,6 +28,7 @@ const mathPath = require("./lib/mathPath");
 const secureItems = require("./lib/secureItems");
 // The Test Cycle rules are shared ESM; this is the CommonJS bridge to them.
 const testCycleLib = require("./lib/testCycle");
+const { recordsAgreeWithClassList } = require("./lib/testCycleOwner");
 
 let liveChallengeClassPointsModule = null;
 async function liveChallengeClassPoints() {
@@ -182,6 +183,18 @@ const studentMatchesAssignmentAudience = ({ assignment = {}, classId = null, gra
   return studentIndividuallyAssigned(gradeData, assignmentId || assignment?.id);
 };
 
+/** A Test is not a teacher's by its class list alone: its students' records must agree (lib/testCycleOwner.js). */
+async function assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail) {
+  const assignment = assignmentSnap.data() || {};
+  if (!secureAssignmentMode(assignment)) return;
+  const { classIds } = assignmentAudience(assignment);
+  if (await recordsAgreeWithClassList(db, { assignmentId: assignmentSnap.id, classIds, teacherEmail })) return;
+  throw new HttpsError(
+    "permission-denied",
+    "This Test has the work of students in a class you do not teach. Your MathMaster administrator can open it, and can check which classes it is assigned to."
+  );
+}
+
 async function assertTeacherMayManageAssignment(request, assignmentSnap) {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
@@ -209,6 +222,7 @@ async function assertTeacherMayManageAssignment(request, assignmentSnap) {
       "Only the teacher of record for every assigned class may publish this lesson's generated resources."
     );
   }
+  await assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail);
   return { teacherUid, teacherEmail };
 }
 
@@ -1019,6 +1033,12 @@ async function loadTestCycleAssignment(db, assignmentId, { allowInvalid = false 
   };
 }
 
+/** The secure questions stored in this repository. */
+const publishedSecureSeeds = () => [
+  ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
+  ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
+];
+
 /**
  * The approved, validated families a blueprint is allowed to draw on.
  *
@@ -1044,8 +1064,7 @@ async function resolveBlueprintFamilies(db, familyIds) {
   if (missing.length) {
     const bundled = new Map();
     [...loadBuiltInStarterPathSeed(), ...loadBuiltInCoursePathSeed(),
-      ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
-      ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
+      ...publishedSecureSeeds(),
     ].forEach((item) => {
       const id = String(item?.id || "").trim();
       if (id && !bundled.has(id)) bundled.set(id, item);
@@ -1099,13 +1118,30 @@ async function testCycleFamilyIssuability(families) {
   return verdicts;
 }
 
+/*
+ * A Test whose questions are the ones stored in this repository is on hold until they have new numbers (the owner, 23 December
+ * 2026; shared/heldSecureQuestions.mjs). Asked wherever a teacher gives a Test, and wherever a student would start one.
+ */
+let publishedSecureQuestions = null;
+async function testHoldMessageFor(families) {
+  if (!families.length) return null;
+  const { publishedQuestionIndex, testHoldMessage } = await import("./shared/heldSecureQuestions.mjs");
+  publishedSecureQuestions ||= publishedQuestionIndex(publishedSecureSeeds());
+  return testHoldMessage(families, publishedSecureQuestions);
+}
+
+async function assertTestIsNotOnHold(db, blueprint) {
+  const hold = await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)));
+  if (hold) throw new HttpsError("failed-precondition", hold, { reason: "testOnHold" });
+}
+
 async function runTestCyclePreflight(db, { assignment, policy, blueprint, shared, secureReferenceResolved = false }) {
   const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint));
   const familyIssuability = await testCycleFamilyIssuability(families);
-  return {
-    families,
-    result: shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved }),
-  };
+  const result = shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved });
+  const hold = await testHoldMessageFor(families);
+  // First in the list: the callers that refuse say the first error.
+  return { families, result: hold ? { ...result, errors: [hold, ...result.errors], blocked: true } : result };
 }
 
 // Archive the LAST known state of a live presence session. Presence itself is
@@ -1379,7 +1415,10 @@ async function assertTeacherMayManageAssignmentLifecycle(request, assignmentSnap
   // the evidence check below still applies.
   if (!assignmentAudience(assignment).classIds.length) {
     const teacherUid = await requireTeacher(request);
-    return { teacherUid, teacherEmail: callerEmail(request) };
+    const teacherEmail = callerEmail(request);
+    // A Test whose classes were all taken off still holds its students' work.
+    if (!authLib.isRootAdminEmail(teacherEmail)) await assertTestRecordsAreOfTheirs(getFirestore(), assignmentSnapshot, teacherEmail);
+    return { teacherUid, teacherEmail };
   }
   return assertTeacherMayManageAssignment(request, assignmentSnapshot);
 }
@@ -1422,6 +1461,8 @@ module.exports = {
   assignmentGradeProgress,
   authoritativeStudentClassId,
   authorizationContext,
+  assertTestIsNotOnHold,
+  testHoldMessageFor,
   blueprintFamilyIds,
   callerEmail,
   classModel,

@@ -11,7 +11,6 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/intervalNumberLine.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -26,7 +25,6 @@ export default declareTool({
   //     inequality: string }                               the inequality box
   // The same object is what My Math Path's own intervalNumberLine contract reads.
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // IntervalNumberLine.jsx never reads `question.mode`: every question renders
   // the same number line, with the asked stages beside it.
   defaultMode: 'numberLine',

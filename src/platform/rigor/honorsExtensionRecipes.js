@@ -1123,9 +1123,10 @@ export const HONORS_RECIPE_REGISTRY = assertDeterministicHonorsRegistry(Object.f
  * Selection.
  * ------------------------------------------------------------------------- */
 
-const conceptLabel = (anchor) => anchor?.familyId || anchor?.conceptKey || 'this concept';
 const courseLabel = (course) => HONORS_COURSE_LABELS[course] || course;
-const LEFT_UNCHANGED = 'MathMaster did not add a substitute question, and the assignment was left unchanged.';
+const LEFT_UNCHANGED = 'Your lesson was left unchanged.';
+// A teacher reads these. They never name a question family, a recipe or a generator; `reason` keeps the audit's why.
+const NONE_YET = `MathMaster has no ready-made Honors question for this lesson yet. ${LEFT_UNCHANGED}`;
 
 const unavailable = (code, teacherMessage, extra = {}) => ({
   status: HONORS_RECIPE_STATUS.UNAVAILABLE,
@@ -1152,24 +1153,20 @@ export const selectHonorsExtensionRecipe = ({
   if (!anchor) {
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.NO_ANCHOR,
-      `MathMaster could not identify the core concept this assignment teaches, so a vetted no-AI Honors extension is not yet available for it. ${LEFT_UNCHANGED}`,
+      NONE_YET,
       { anchorFamilyId: null },
     );
   }
   const anchorFamilyId = anchor.familyId;
-  // Only for wording: the audit (honorsRecipeBacklog.js) says in plain words
-  // why this concept has no extension in this course.
-  const reasonFor = (courseId) => {
-    const reason = honorsUnavailableReason(anchorFamilyId, courseId);
-    return reason ? ` ${reason}` : '';
-  };
+  // The audit (honorsRecipeBacklog.js) says why this concept has no extension in this course.
+  const reasonFor = (courseId) => honorsUnavailableReason(anchorFamilyId, courseId);
   const wordingCourse = strictCourseId(assignmentCourseId) || (anchor.teksCourses.length === 1 ? anchor.teksCourses[0] : null);
   const forFamily = (Array.isArray(registry) ? registry : []).filter((recipe) => anchorFamilyId && recipe.anchor.familyIds.includes(anchorFamilyId));
   if (!forFamily.length) {
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE,
-      `A vetted no-AI Honors extension is not yet available for this concept (${conceptLabel(anchor)}).${reasonFor(wordingCourse)} ${LEFT_UNCHANGED} Use the MathMaster AI or outside-AI Honors repair instead.`,
-      { anchor, anchorFamilyId },
+      NONE_YET,
+      { anchor, anchorFamilyId, reason: reasonFor(wordingCourse) },
     );
   }
 
@@ -1178,14 +1175,14 @@ export const selectHonorsExtensionRecipe = ({
   if (declaredRaw && !declared) {
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.COURSE_UNKNOWN,
-      `This assignment's course ("${declaredRaw}") is not one MathMaster's no-AI Honors recipes are written for, so none was chosen. ${LEFT_UNCHANGED}`,
+      `MathMaster has no ready-made Honors questions for this lesson's course. ${LEFT_UNCHANGED}`,
       { anchor, anchorFamilyId },
     );
   }
   if (anchor.teksCourses.length > 1 || (declared && anchor.teksCourses.length === 1 && anchor.teksCourses[0] !== declared)) {
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.COURSE_CONFLICT,
-      `This assignment is set to ${declared ? courseLabel(declared) : 'a course'}, but its ${conceptLabel(anchor)} questions are aligned to ${anchor.teksCourses.map(courseLabel).join(' and ')} TEKS. MathMaster will not choose a no-AI Honors extension until the course and the TEKS agree. ${LEFT_UNCHANGED}`,
+      `${declared ? `This lesson is set to ${courseLabel(declared)}, but its` : 'This lesson’s'} questions are aligned to ${anchor.teksCourses.map(courseLabel).join(' and ')} TEKS. MathMaster can choose a ready-made Honors question once the course and the TEKS agree. ${LEFT_UNCHANGED}`,
       { anchor, anchorFamilyId, courseId: declared },
     );
   }
@@ -1193,7 +1190,7 @@ export const selectHonorsExtensionRecipe = ({
   if (!courseId) {
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.COURSE_UNKNOWN,
-      `MathMaster could not confirm this assignment's course from its settings or its TEKS, so it will not choose a no-AI Honors extension. ${LEFT_UNCHANGED}`,
+      `MathMaster cannot tell which course this lesson is for, so it cannot choose a ready-made Honors question. ${LEFT_UNCHANGED}`,
       { anchor, anchorFamilyId },
     );
   }
@@ -1204,7 +1201,7 @@ export const selectHonorsExtensionRecipe = ({
   if (competing && !competing.resolved) {
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.AMBIGUOUS,
-      `More than one vetted no-AI Honors extension claims ${conceptLabel(anchor)} for ${courseLabel(courseId)}, and none is marked as the one to use, so MathMaster chose neither. ${LEFT_UNCHANGED}`,
+      NONE_YET,
       { anchor, anchorFamilyId, courseId },
     );
   }
@@ -1212,11 +1209,10 @@ export const selectHonorsExtensionRecipe = ({
     (right.selection?.priority ?? 0) - (left.selection?.priority ?? 0) || left.id.localeCompare(right.id)
   ));
   if (!recipe) {
-    const written = [...new Set(forFamily.flatMap((candidate) => candidate.supportedCourses))].map(courseLabel).join(' or ');
     return unavailable(
       HONORS_RECIPE_UNAVAILABLE.COURSE_NOT_SUPPORTED,
-      `The vetted no-AI Honors extension for ${conceptLabel(anchor)} is written for ${written}, and this is an ${courseLabel(courseId)} assignment, so a vetted no-AI Honors extension is not yet available for it.${reasonFor(courseId)} ${LEFT_UNCHANGED}`,
-      { anchor, anchorFamilyId, courseId },
+      NONE_YET,
+      { anchor, anchorFamilyId, courseId, reason: reasonFor(courseId) },
     );
   }
   return { status: HONORS_RECIPE_STATUS.READY, code: null, teacherMessage: '', recipe, anchor, anchorFamilyId, courseId };

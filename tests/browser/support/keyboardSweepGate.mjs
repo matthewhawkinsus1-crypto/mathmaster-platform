@@ -102,6 +102,27 @@ export const sceneFailures = (entry) => GATE_CRITERIA
   .map((criterion) => ({ id: criterion.id, wcag: criterion.wcag, says: criterion.says, count: criterion.failures(entry || {}) }))
   .filter((failure) => failure.count > 0);
 
+const ms = (value) => (Number.isFinite(value) ? `${value} ms` : 'an unknown time');
+
+/**
+ * Each panel behind a scene's `cannotClose`, in words: which it was, what it was taken for, and when. The report has
+ * this too, but a red job's log is what is read first, and the report is not always at hand.
+ */
+export const openPanelLines = (entry) => {
+  const summary = entry?.summary || {};
+  const listed = (name) => (Array.isArray(summary[name]) ? summary[name] : []);
+  const stayed = new Set([...listed('escapeFailures'), ...listed('keyboardUncloseable').filter((popup) => popup.kind !== 'disclosure')]);
+  return [
+    ...[...stayed].map((popup) => {
+      const seen = [...(popup.newSurfaces || []), ...(popup.floating || [])].join('; ');
+      return `"${popup.name || '(no name)'}" (${popup.kind || 'unknown kind'}${seen ? `: ${seen}` : ''}) stayed open: seen open ${ms(popup.seenOpenMs)} after it was pressed, `
+        + `Escape at ${ms(popup.escapeMs)} with focus on ${popup.focusAtEscape || 'an unknown element'}, still open at ${ms(popup.stillOpenMs)}; `
+        + `a control ${popup.closedByKeyboardControl ? 'then closed it' : 'did not close it either'}`;
+    }),
+    ...listed('dialogFocusLeaks').map((popup) => `"${popup.name || '(no name)'}": Tab left the dialog`),
+  ];
+};
+
 /**
  * The gate's verdict on a run: ok only if it measured at least one scene and
  * none broke a criterion. `failing` names each scene that did, and `counts`
@@ -110,7 +131,7 @@ export const sceneFailures = (entry) => GATE_CRITERIA
 export const gateVerdict = (entries) => {
   const scenes = Array.isArray(entries) ? entries : [];
   const failing = scenes
-    .map((entry) => ({ scene: entry?.sceneKey || '(unnamed scene)', failures: sceneFailures(entry) }))
+    .map((entry) => ({ scene: entry?.sceneKey || '(unnamed scene)', failures: sceneFailures(entry), openPanels: openPanelLines(entry) }))
     .filter((scene) => scene.failures.length > 0);
   const counts = {};
   failing.forEach((scene) => scene.failures.forEach((failure) => { counts[failure.id] = (counts[failure.id] || 0) + failure.count; }));
@@ -128,6 +149,7 @@ export const gateLines = (verdict) => {
   });
   verdict.failing.forEach((scene) => {
     lines.push(`  ${scene.scene}: ${scene.failures.map((failure) => `${failure.id} ${failure.count}`).join(', ')}`);
+    scene.openPanels.forEach((line) => lines.push(`    ${line}`));
   });
   return lines;
 };

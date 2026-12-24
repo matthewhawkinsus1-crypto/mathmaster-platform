@@ -29,7 +29,9 @@ export const PREFLIGHT_STEPS = Object.freeze([
 
 export const PREFLIGHT_STEP_IDS = Object.freeze(PREFLIGHT_STEPS.map((step) => step.id));
 
-const blocker = (stepId, message) => ({ stepId, message });
+// `rule`: the check that stopped it. `field`: the box of the Details step it is about, so the box can say it is the
+// wrong one and read the message.
+const blocker = (stepId, message, rule = null, field = null) => ({ stepId, message, ...(rule ? { rule } : {}), ...(field ? { field } : {}) });
 
 // The check's own names (courseRigor.js), and one for a report that lists no gaps.
 const HONORS_BLOCKER_LABELS = Object.freeze({
@@ -154,7 +156,7 @@ export const collectReviewBlockers = ({
   const mode = resolveCreationMode({ assignedClassIds: assignedIds, assignedClassPeriods: assignedPeriods });
 
   if (!String(draft.title || '').trim()) {
-    blockers.push(blocker('details', 'Give the assignment a title.'));
+    blockers.push(blocker('details', 'Give the assignment a title.', 'title', 'title'));
   }
   const reusedKey = String(duplicateAssignmentKey || '').trim();
   if (reusedKey) {
@@ -164,7 +166,7 @@ export const collectReviewBlockers = ({
   // to save to the library forced teachers to invent a date and then remember
   // to fix it, which is worse than having none.
   if (mode === 'assign' && !draft.dueAt) {
-    blockers.push(blocker('details', 'Set a due date before assigning this to students.'));
+    blockers.push(blocker('details', 'Set a due date before assigning this to students.', 'dueDate', 'dueAt'));
   }
   // The late window is optional now. Without one, work after the due date is
   // practice rather than a second graded chance.
@@ -172,7 +174,7 @@ export const collectReviewBlockers = ({
     const due = parseDate(draft.dueAt);
     const late = parseDate(draft.lateDueAt);
     if (due === null || late === null || late <= due) {
-      blockers.push(blocker('details', 'The final late due date must be after the regular due date.'));
+      blockers.push(blocker('details', 'The final late due date must be after the regular due date.', 'lateDate', 'lateDueAt'));
     }
   }
   if (draft.releaseAt && draft.dueAt) {
@@ -181,7 +183,7 @@ export const collectReviewBlockers = ({
     // A release after the due date hides the assignment until it is already
     // late, which reads as "nothing appeared" to every student in the class.
     if (release !== null && due !== null && release >= due) {
-      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.'));
+      blockers.push(blocker('details', 'The release time must be before the due date, or students will never see it open.', 'releaseDate', 'releaseAt'));
     }
   }
 
@@ -189,7 +191,7 @@ export const collectReviewBlockers = ({
   // Check step says so rather than the Classes step complaining about it.
   if (honorsSelected && honorsReport && !honorsReport.isHonorsReady) {
     const gap = describeHonorsGap(honorsReport);
-    if (gap) blockers.push(blocker('classes', `An Honors class is selected. ${gap}`));
+    if (gap) blockers.push(blocker('classes', `An Honors class is selected. ${gap}`, 'honorsDepth'));
     // The source's own CCMR gap is not the question: the Honors version
     // replaces Practice with audited items, and that version is judged below.
   }
@@ -201,12 +203,50 @@ export const collectReviewBlockers = ({
   if (draft.dolEnabled === true) {
     const minutes = Number(draft.dolMinutesBeforeEnd);
     if (!Number.isFinite(minutes) || minutes < 1 || minutes > 30) {
-      blockers.push(blocker('delivery', 'The DOL window must open between 1 and 30 minutes before the period ends.'));
+      blockers.push(blocker('delivery', 'The DOL window must open between 1 and 30 minutes before the period ends.', 'dolWindow'));
     }
   }
 
   return blockers;
 };
+
+/*
+ * A REVIEW OF AN EXISTING LESSON IS HELD ONLY BY WHAT IT CHANGES.
+ *
+ * Review / Edit Setup opens on a lesson that is already saved, so a rule it
+ * broke before this review is not this review's to answer for: an Honors lesson
+ * without Honors depth could not have its due date moved, and once students
+ * have work in it its questions cannot be changed either, so it could never be
+ * saved at all. A blocker stands (is not counted) when everything its rule reads
+ * is as it was when the review opened. A blocker with no rule here always counts.
+ */
+const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+const idsOf = (value) => (Array.isArray(value) ? value : []);
+const addsNone = (opened, now) => idsOf(now).every((entry) => idsOf(opened).includes(entry));
+const noNewClass = (opened, now) => (
+  addsNone(opened.assignedClassIds, now.assignedClassIds) && addsNone(opened.assignedClassPeriods, now.assignedClassPeriods)
+);
+const sameFields = (...fields) => (opened, now) => fields.every((field) => same(opened.draft[field] ?? '', now.draft[field] ?? ''));
+
+const RULE_UNTOUCHED = Object.freeze({
+  title: sameFields('title'),
+  dueDate: (opened, now) => sameFields('dueAt')(opened, now) && noNewClass(opened.draft, now.draft),
+  lateDate: sameFields('dueAt', 'lateDueAt'),
+  releaseDate: sameFields('releaseAt', 'dueAt'),
+  // The questions may gain depth in this review, and may not lose any.
+  honorsDepth: (opened, now) => noNewClass(opened.draft, now.draft)
+    && Array.isArray(opened.honorsReport?.missing)
+    && Array.isArray(now.honorsReport?.missing)
+    && addsNone(opened.honorsReport.missing, now.honorsReport.missing),
+  dolWindow: sameFields('dolEnabled', 'dolMinutesBeforeEnd'),
+});
+
+/** The blockers this review of an existing lesson brought in. `opened` and `now` are `{ draft, honorsReport }`. */
+export const blockersFromThisReview = ({ blockers = [], opened = null, now = null } = {}) => (
+  opened?.draft && now?.draft
+    ? blockers.filter((entry) => RULE_UNTOUCHED[entry?.rule]?.(opened, now) !== true)
+    : blockers
+);
 
 /**
  * Fold the tagged blockers and the bundle validation errors into what each

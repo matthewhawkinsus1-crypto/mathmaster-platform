@@ -300,16 +300,14 @@ test('15. verdict fields in a submission are ignored wherever the server can gra
   assert.equal(regraded.partialCredit, 0);
   assert.equal(regraded.gradedBy, 'server');
 
-  // Stripping the raw work does not fall back to the claimed verdict either.
+  // With no work to read, nothing is recorded.
   await ingest(studentId, [submissionEnvelope({
     actionId: `${studentId}-q1-no-work`,
     questionIndex: 1,
     record: { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 },
     response: null,
   })]);
-  const unproven = await readRecord(studentId, 1);
-  assert.notEqual(unproven.status, 'correct', 'a claimed correct without the raw response is not credited');
-  assert.ok(Number(unproven.partialCredit) <= 90);
+  assert.deepEqual(await readRecord(studentId, 1), {});
 });
 
 /* ==========================================================================

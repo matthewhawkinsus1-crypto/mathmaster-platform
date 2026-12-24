@@ -177,12 +177,22 @@ const {
   HONORS_ASSIGNMENT_AI_SECRETS,
   readGeminiApiKey,
 } = require('./lib/config');
-const { AssignmentAiError } = require('./lib/assignmentAi');
+const { AI_NOT_SET_UP_MESSAGE, AssignmentAiError } = require('./lib/assignmentAi');
 const {
   DEFAULT_GEMINI_ASSIGNMENT_MODEL,
   callGeminiAssignmentAuthor,
 } = require('./lib/geminiAssignmentAi');
 const { requireDistrictFeature } = require('./functionsCommon');
+const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');
+const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require('./lib/assignmentAiMeter');
+const { HONORS_AI_BUILDER_OFF_MESSAGE, honorsAiBuilderOn } = require('./lib/honorsAiBuilder');
+
+/** The tokens the provider says it used, from an answer or from a failure's details. Its total also counts the thinking it bills for. */
+const honorsAiUsage = (counts) => {
+  const inputTokens = Number(counts?.inputTokens) || 0;
+  const outputTokens = Math.max(Number(counts?.outputTokens) || 0, (Number(counts?.totalTokens) || 0) - inputTokens);
+  return { inputTokens, outputTokens };
+};
 
 exports.authorHonorsAssignmentWithGemini = onCall({
   secrets: HONORS_ASSIGNMENT_AI_SECRETS,
@@ -215,9 +225,20 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   const db = getFirestore();
   const usageRef = db.collection(ASSIGNMENT_AI_USAGE_COLLECTION).doc(teacherUid);
   let reservation = null;
+  let spend = null;
   const stamp = await districtStampFor(request.auth);
 
   try {
+    // "Pause all AI" first, then this builder's own setting (off unless an operator turned it on), then the district's
+    // budget: the most the request can cost is held, and settled below to what the provider says it used. As for the
+    // other assignment AI callables, a district with no budget document is metered and not refused.
+    await assertAiAllowed(db);
+    if (!await honorsAiBuilderOn(db)) throw new HttpsError('failed-precondition', HONORS_AI_BUILDER_OFF_MESSAGE);
+    const { requestDistrict } = await import('./shared/districtTenancy.mjs');
+    spend = await reserveAiSpend({
+      db, stamp, district: requestDistrict(request.auth), uid: teacherUid, part: 'authoring',
+      maxMicros: await assignmentAiReserveMicros(prompt.length), enforce: 'whenSet',
+    });
     reservation = await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(usageRef);
       const data = snapshot.exists ? (snapshot.data() || {}) : {};
@@ -249,6 +270,10 @@ exports.authorHonorsAssignmentWithGemini = onCall({
       model: DEFAULT_GEMINI_ASSIGNMENT_MODEL,
     });
 
+    // Settled before anything else can fail: an audit write that then fails must not turn a real spend into nothing.
+    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });
+    spend = null;
+
     await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
       teacherUid,
       provider: 'gemini',
@@ -264,9 +289,18 @@ exports.authorHonorsAssignmentWithGemini = onCall({
     }));
     return result;
   } catch (error) {
+    // Whatever was held is settled: to the tokens a cut-off or refused answer still used, else to nothing.
+    if (spend) {
+      await settleAssignmentAiSpend({
+        db, stamp, spend, usage: honorsAiUsage(error instanceof AssignmentAiError ? error.details : null), model: null, outcome: 'failed',
+      });
+    }
     let translated;
     if (error instanceof HttpsError) {
       translated = error;
+    } else if (error?.name === 'AiSpendError') {
+      // The pause's and the budget's own refusals keep their code and their words.
+      translated = new HttpsError(error.code, error.message);
     } else if (error instanceof AssignmentAiError) {
       translated = new HttpsError(
         error.code || 'internal',
@@ -276,7 +310,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
     } else if (/GEMINI_API_KEY\s+is not configured/i.test(String(error?.message || error || ''))) {
       translated = new HttpsError(
         'failed-precondition',
-        'MathMaster Honors AI is not configured on this Firebase deployment. Set GEMINI_API_KEY in Firebase Secret Manager and redeploy authorHonorsAssignmentWithGemini.',
+        AI_NOT_SET_UP_MESSAGE,
       );
     } else {
       console.error('Gemini Honors Assignment AI failed:', error);

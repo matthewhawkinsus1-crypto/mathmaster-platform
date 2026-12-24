@@ -54,10 +54,6 @@ export default declareTool({
   //   construction { placements, chosenXValues, pointsLocked, strokes, sketchView, sketchLocked, markerPlacements }
   //   analysis     { selections, answers, typedPoints, noneSelections, inverseStrokes, inverseSketchView, inverseSketchLocked }
   contractVersion: 1,
-  // Where the camera stands and which stage is closed, not what was drawn.
-  blank: {
-    ignore: ['pointsLocked', 'pointsGradedAsPlaced', 'sketchLocked', 'sketchView', 'inverseSketchLocked', 'inverseSketchView'],
-  },
   defaultMode: 'construct',
   resolveMode: resolveGraphWorkspaceMode,
   modes: {

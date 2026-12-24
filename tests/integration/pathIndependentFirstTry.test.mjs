@@ -224,28 +224,6 @@ test('a hint released before the answer still marks it supported', async () => {
   assert.equal(byAttempt[3].workedExampleUsed, false, 'the review came after it');
 });
 
-test('nothing entered: Path refuses it in plain words, and the one try is still there', async () => {
-  const studentId = 'path-independence-blank-student';
-  const sessionId = 'path-independence-blank-session';
-  await resetStudent(studentId, sessionId);
-  const item = await openItem(authoredItem('blank'), 'qi-independence-blank');
-  await db.collection('pathSessions').doc(sessionId).update({ status: 'active', currentQuestion: item });
-  const { questionInstance } = await functionsIndex.issueNextQuestion.run(studentRequest(studentId, { sessionId }));
-  for (const [n, responsePayload] of [{}, { responses: {} }, { responses: { answer: '' } }, { responses: { answer: '  ' } }, { responses: { answer: '', 'answer::step': '2x = 8' } }].entries()) {
-    await assert.rejects(
-      functionsIndex.submitPathResponse.run(studentRequest(studentId, { sessionId, questionInstanceId: questionInstance.questionInstanceId, submissionId: `sub-independence-blank-${n}`, responsePayload })),
-      (error) => error.code === 'invalid-argument' && error.message === 'Nothing was entered, so no try was used. Enter an answer first.',
-      `payload ${JSON.stringify(responsePayload)}`,
-    );
-  }
-  const session = (await db.collection('pathSessions').doc(sessionId).get()).data();
-  assert.equal(Number(session.currentQuestion.attemptsUsed), 0);
-  assert.equal(session.summary.completedQuestions, 0);
-  assert.equal((await evidenceFor(studentId)).length, 0, 'no evidence of a miss');
-  const result = await answer({ studentId, sessionId, item: null, right: true });
-  assert.equal(result.grading.isCorrect, true, 'the real answer still has its try');
-});
-
 test('a review released before the answer still marks it as a worked example', async () => {
   const studentId = 'path-independence-review-student';
   const sessionId = 'path-independence-review-session';

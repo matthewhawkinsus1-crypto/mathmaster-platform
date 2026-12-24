@@ -1,0 +1,10 @@
+[
+{"key":"0b6ec545f670df02","at":"+288,6","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    if (spend) {"},
+{"key":"0f7a7aafc16820dc","at":"+183,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');"},
+{"key":"3b68df33c165fbb3","at":"+225","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +  let spend = null;"},
+{"key":"624a71cd1446b2c6","at":"+177","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+{"key":"7b1a87947343f3fa","at":"+269,4","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });"},
+{"key":"7c2ea208df14a0eb","at":"+228,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await assertAiAllowed(db);"},
+{"key":"9ae9fe9ae5e2233d","at":"+275","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"}
+]

@@ -259,6 +259,30 @@ export const resolveWarmupClose = ({ assignment, window, classId = null, todayKe
 };
 
 /**
+ * Had a teacher this class's Warm-Up open, by timer or reopen, at `atMs`?
+ *
+ * Read from the assignment alone, on that instant's school day. A manual close
+ * takes the timer away and keeps its own time, so work from before that close
+ * is still inside the window it ended.
+ *
+ * Null when it cannot be told: the teacher used the control that day and `atMs`
+ * is after its end, which a device may not have heard of yet; or they have used
+ * it on a later day, and the assignment keeps only the latest use.
+ */
+export const teacherHadWarmupOpenAt = ({ assignment, classId = null, atMs = null } = {}) => {
+  const at = Number(atMs);
+  if (!classId || !(at > 0)) return false;
+  const day = zonedDateKey(at, SCHOOL_TIME_ZONE);
+  const ends = [['autoCloseByClassId', 'closesAt'], ['closedByClassId', 'closedAt']].map(([control, key]) => {
+    const record = scopedOverride({ byClassId: assignment?.warmup?.[control], classId });
+    return { endsAtMs: overrideInstant(record, key, null), dateKey: overrideDateKey(record) };
+  }).filter((end) => end.endsAtMs !== null);
+  const thatDay = ends.filter((end) => !end.dateKey || end.dateKey === day);
+  if (thatDay.some((end) => at <= end.endsAtMs)) return true;
+  return thatDay.length || ends.some((end) => end.dateKey > day) ? null : false;
+};
+
+/**
  * The `warmup` object a teacher's live Close / Reopen / Timer writes for one
  * class. Pure: the caller supplies the clock, the date key and the end of the
  * class period, and writes the result to the assignment.

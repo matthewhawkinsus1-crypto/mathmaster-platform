@@ -91,8 +91,6 @@ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
 import { createAttemptOutcomeSlots } from './tools/shared/attemptOutcomeSlots.js';
 import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
 import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js';
-import { TOOL_GRADING_DECLARATIONS } from '../functions/shared/serverGrading/gradingManifest.mjs';
-import { toolWorkIsBlank } from '../functions/shared/serverGrading/toolGraderDefinition.mjs';
 import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
 import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
 import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
@@ -110,6 +108,8 @@ const UNCHANGED_CONFIRM_Z_INDEX = 2147483450;
 // The Notes pop-up's words (the work bar's Notes button, SupportSheet).
 const NOTES_BUTTON_LABEL = 'Notes';
 const NOTES_BUTTON_TITLE = 'Open the notes for this lesson';
+// The same button in a secure Test, where it never holds a lesson's notes.
+const TOOL_DIRECTIONS_LABEL = 'How to use this tool';
 const NOTES_NUDGE_TEXT = 'New skill: open these and write them down first';
 const NOTES_SHEET_TITLE = 'Notes for this lesson';
 const NOTES_WRITE_DOWN_TEXT = 'Write these in your own notes, then keep them next to you while you work.';
@@ -207,6 +207,10 @@ export const ShowTheStepForField = ShowTheStep;
 // card is a support beside the question, and the question stays.
 const ReferenceCards = lazy(() => import('./platform/supports/referenceCards/ReferenceCards.jsx')
   .catch(() => ({ default: () => null })));
+// Classwork's fill-in-the-word notes, behind the Notes button (before the first question: QuestionEngineGate.jsx).
+// Not in the build with the switch off (CLASSWORK_NOTES).
+const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')
+  .catch(() => ({ default: () => null }))) : null;
 const AssignmentGraphingCalculator = lazy(() => import('./components/calculator/AssignmentGraphingCalculator.jsx')
   .catch(() => ({ default: GraphingCalculatorUnavailable })));
 // A question's reference sheet (TL07) loads only for a question that names one
@@ -337,6 +341,8 @@ function QuestionEngineBody({
   studentProfile = null,
   guidedMode = false,
   guidedNotesMode = 'automatic',
+  // Classwork's note cards: { lines, draftKey, generation }, on Classwork and Practice only (classworkNotesFor), or null.
+  classworkNotes = null,
   assignmentLocked = false,
   assignmentLockedMessage = '',
   replacementWarning = '',
@@ -379,7 +385,6 @@ function QuestionEngineBody({
   showStandardBadge = true,
   onNextQuestion = null,
   nextQuestionLabel = '',
-  nextQuestionSectionLabel = '',
   sectionComplete = false,
   sectionLabel = '',
   sectionQuestionCount = 0,
@@ -477,6 +482,9 @@ function QuestionEngineBody({
   // (QuestionModuleBoundary); the failure goes to the wrapper's boundary, in
   // the host's words above. A secure Test sets it.
   moduleFailuresToHost = false,
+  // true: a secure Test. Its Notes button holds only how the tool is worked,
+  // and says that (owner decision 2026-12-22, Q194).
+  secureTest = false,
   // "Ask my teacher": (requested: boolean) → the host raises or clears the
   // help signal the teacher's live monitor reads (App.jsx → presence).
   // Null where there is no live teacher (previews, Path, post-due practice).
@@ -740,6 +748,7 @@ function QuestionEngineBody({
   }, [sectionComplete]);
   const [scratchpadDataUrl, setScratchpadDataUrl] = useState('');
   const [scratchpadPages, setScratchpadPages] = useState(null);
+  const scratchpadSavedForRef = useRef(undefined);
   const [unchangedConfirmOpen, setUnchangedConfirmOpen] = useState(false);
   // The "values have not changed" confirm: named by its heading, opens on
   // Go Back (the safe choice), Escape = Go Back, focus returns to Submit.
@@ -1008,6 +1017,8 @@ function QuestionEngineBody({
   // attempts left. A teacher DOL grant raises the effective maximum, so the
   // same preserved record becomes editable again without deleting its history.
   const isExpired = remainingAttempts <= 0 && (record.status === 'expired' || feedback?.expired);
+  // A right answer the student has come back to: nothing on this visit says it was right.
+  const cameBackRight = isCorrect && !feedback;
   const locked = Boolean(isCorrect || isExpired || assignmentLocked);
   // TEACHER SIGNALS. Facts for the teacher's "worth a conversation", raised
   // beside the attempt and never inside it (useAttemptSignals.js).
@@ -1775,23 +1786,8 @@ function QuestionEngineBody({
   const toolWorkSequenceRef = useRef(0);
   const registryToolId = missingToolDefinition?.toolId || null;
   const registryToolLabel = missingToolDefinition?.label || 'Math tool';
-  const blankRuleApplies = Boolean(registryToolId && TOOL_GRADING_DECLARATIONS[registryToolId]) && !hostSubmitLabel;
-  /*
-   * NOTHING ENTERED IS NOT AN ATTEMPT (blankWork.mjs, one rule for every
-   * tool). While the live work holds no answer the tool's Submit is closed and
-   * says so, and a press that gets here anyway records nothing. A host that
-   * names the action itself (a secure Test's "Save answer") keeps its own
-   * rule: there a student may leave a question blank and move on.
-   */
-  const toolWorkHoldsNothing = useCallback(
-    (work) => blankRuleApplies && toolWorkIsBlank(TOOL_GRADING_DECLARATIONS[registryToolId], toolWorkQuestionRef.current, work),
-    [blankRuleApplies, registryToolId],
-  );
-  const [blankToolKey, setBlankToolKey] = useState(null);
-  const blankToolQuestionKey = `${registryToolId}|${generationKey}|${questionResetVersion}`;
   const handleToolWork = useCallback((work) => {
     if (!registryToolId) return;
-    setBlankToolKey(toolWorkHoldsNothing(work) ? blankToolQuestionKey : null);
     /*
      * A SERVER-GRADED REGISTRY TOOL'S LIVE WORK IS ITS RAW RESPONSE.
      *
@@ -1831,7 +1827,7 @@ function QuestionEngineBody({
         toolResponse: result.toolResponse,
       });
     });
-  }, [registryToolId, registryToolLabel, serverGrading, toolWorkHoldsNothing, blankToolQuestionKey]);
+  }, [registryToolId, registryToolLabel, serverGrading]);
 
   const handleMissingToolAction = async (type, payload = {}) => {
     // A hint revealed inside a tool is mathematical help, exactly like a hint
@@ -1850,7 +1846,6 @@ function QuestionEngineBody({
       return;
     }
     if (type !== 'ATTEMPT_SUBMITTED' || submitting || locked || pausedByAnotherTab) return;
-    if (toolWorkHoldsNothing(payload?.response)) return;
     if (serverGrading) {
       // The registry tools already hand back the student's work in the shape
       // the contract grades. `payload.isCorrect` and `payload.score` are the
@@ -2136,7 +2131,11 @@ function QuestionEngineBody({
     if (scratchpadLoading) return;
     setScratchpadLoading(true);
     try {
-      const saved = await onLoadScratchpad?.();
+      // My Math Path and Corrections keep no pages of their own: what was saved
+      // here for this question is what opens again. The draft key names it: the
+      // same question dealt again is another one, with a clean page.
+      const saved = await onLoadScratchpad?.()
+        || (scratchpadSavedForRef.current === draftKey ? { pages: scratchpadPages } : null);
       setScratchpadDataUrl(saved?.dataUrl || '');
       // A record saved before pages existed carries only dataUrl, and the
       // overlay falls back to it. Nothing already saved needs migrating.
@@ -2156,6 +2155,7 @@ function QuestionEngineBody({
     await onSaveScratchpad?.(list, metadata);
     // Work on the scratchpad is work the teacher can open.
     if (list.length) attemptSignals.noteToolWork();
+    scratchpadSavedForRef.current = draftKey;
     setScratchpadPages(list);
     setScratchpadDataUrl(list[0] || '');
   };
@@ -2794,8 +2794,6 @@ function QuestionEngineBody({
           attemptOutcome={toolAttemptOutcome}
           attemptOutcomeSlots={toolOutcomeSlots}
           reportWork={locked ? null : handleToolWork}
-          blankSubmit={!locked && blankToolKey === blankToolQuestionKey}
-          workIsBlank={toolWorkHoldsNothing}
           submitLabel={hostSubmitLabel}
           // The tool's own final action records an attempt here: it says
           // Submit and what that costs (RUN-4, D9).
@@ -3107,7 +3105,15 @@ function QuestionEngineBody({
   // What a card says loads with the card, so a lesson whose cards name no
   // built-in card is only known once the Notes have been opened (ReferenceCards
   // onNone): the button then goes, unless there are Guided Notes to show.
-  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;
+  const classworkNotesOffered = globalThis.__CLASSWORK_NOTES__ && !dolMode && Boolean(classworkNotes);
+  const classworkNotesCards = classworkNotesOffered ? (
+    <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
+      <Suspense fallback={null}>
+        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} />
+      </Suspense>
+    </QuestionSupplementBoundary>
+  ) : null;
+  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable || classworkNotesOffered;
   // HOW THE TOOL IS WORKED IS IN THE NOTES TOO (owner decision 2026-12-03).
   // Every tool stood a "How to do this (3 steps)" fold between the task and
   // the work. The tool still writes it (ToolShell.jsx TaskCard) and hands it up
@@ -3117,6 +3123,8 @@ function QuestionEngineBody({
   // button for them.
   const [toolDirections, setToolDirections] = useState(null);
   const notesAvailable = lessonNotesAvailable || Boolean(toolDirections);
+  const directionsOnly = secureTest && !lessonNotesAvailable;
+  const notesLabel = directionsOnly ? TOOL_DIRECTIONS_LABEL : NOTES_BUTTON_LABEL;
   const [notesOpen, setNotesOpen] = useState(false);
   // The work bar's "More" menu, and a press anywhere else closes it.
   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
@@ -3339,12 +3347,12 @@ function QuestionEngineBody({
           data-notes-nudge={notesNudge ? '' : undefined}
           aria-haspopup="dialog"
           aria-expanded={notesOpen}
-          aria-label={notesNudge ? `${NOTES_BUTTON_LABEL}. ${NOTES_NUDGE_TEXT}` : NOTES_BUTTON_LABEL}
-          title={notesNudge ? NOTES_NUDGE_TEXT : NOTES_BUTTON_TITLE}
+          aria-label={notesNudge ? `${notesLabel}. ${NOTES_NUDGE_TEXT}` : notesLabel}
+          title={notesNudge ? NOTES_NUDGE_TEXT : directionsOnly ? undefined : NOTES_BUTTON_TITLE}
           onClick={openNotes}
           style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
         >
-          <span aria-hidden="true">📓</span><span className="mathmaster-action-label"> {NOTES_BUTTON_LABEL}</span>
+          <span aria-hidden="true">{directionsOnly ? '📖' : '📓'}</span><span className="mathmaster-action-label"> {notesLabel}</span>
           {notesNudge ? <span className="mm-notes-nudge-dot" aria-hidden="true" /> : null}
         </button>
       ) : null}
@@ -3645,8 +3653,8 @@ function QuestionEngineBody({
    * could be reached (the outcome sat at y=869 of an 844px screen, the worked
    * solution at y=1244); on a Chromebook it landed under the sticky action
    * bar. It renders inside the work area now, which scrolls on a phone, beside
-   * the tool rather than over it (the Correct watermark and the back-up step
-   * still cover only the tool). The element carrying the result is brought
+   * the tool rather than over it (the back-up step still covers only the
+   * tool). Nothing is drawn over the answer a student got right. The element carrying the result is brought
    * into view once per submit (attemptResultsReveal.js).
    */
   const previousMissHintOffered = Boolean(previousMiss && hintOfferedAfterMiss({ attemptNumber: Number(previousMiss.attempt) || record.attemptCount, hintsAvailable: hintState.canRevealNext, open: !locked }));
@@ -3766,8 +3774,8 @@ function QuestionEngineBody({
           messages, and the big "Next Question" card came before the worked
           solution, so Enter skipped the one thing a closed question still
           teaches. Now: the verdict once, what the student wrote, the worked
-          solution, a new problem where that is allowed — and only then the way
-          on (the card below, and Next in the action bar). A neutral panel, not
+          solution, a new problem where that is allowed. The way on is Next in the
+          action bar. A neutral panel, not
           a red box: the solution is to be read. A CLOSED QUESTION STAYS A
           QUESTION: the review renders from the question's data, outside the
           module's boundary (QuestionSupplementBoundary.jsx). */}
@@ -3842,50 +3850,11 @@ function QuestionEngineBody({
         </section>
       )}
 
-      {/* While outcome feedback is held (a quiz or test before the teacher
-          releases it), the bar says the question is closed either way: its
-          words must not carry the verdict the rest of the screen withholds. */}
-      {locked && !sectionComplete && typeof onNextQuestion === 'function' && (
-        <div role="navigation" aria-label="Continue to the next question" style={{ margin: '16px auto 6px', maxWidth: '700px', position: 'relative', zIndex: 50 }}>
-          <button
-            type="button"
-            onClick={onNextQuestion}
-            aria-keyshortcuts="Enter"
-            className="mathmaster-success-next-question"
-            style={{
-              width: '100%',
-              minHeight: '72px',
-              padding: '14px 18px',
-              border: '3px solid #0b57d0',
-              borderRadius: '14px',
-              background: '#1a73e8',
-              color: '#fff',
-              cursor: 'pointer',
-              boxShadow: '0 8px 22px rgba(26,115,232,0.30)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px',
-              textAlign: 'left',
-            }}
-          >
-            <span>
-              <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 950, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.88 }}>{isCorrect && !terminalFeedbackHidden ? 'You got it — keep going' : 'This question is closed — keep going'}</span>
-              <span style={{ display: 'block', marginTop: '3px', fontSize: 'calc(21 * var(--mm-px))', fontWeight: 950 }}>Next Question</span>
-              {(nextQuestionLabel || nextQuestionSectionLabel) && (
-                <span style={{ display: 'block', marginTop: '2px', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 750, opacity: 0.92 }}>
-                  {nextQuestionSectionLabel ? `${nextQuestionSectionLabel} · ` : ''}{nextQuestionLabel}
-                </span>
-              )}
-              <span style={{ display: 'block', marginTop: '5px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, opacity: 0.9 }}>{ENTER_TO_CONTINUE_HINT}</span>
-            </span>
-            <span aria-hidden="true" style={{ width: '44px', height: '44px', flex: '0 0 44px', display: 'grid', placeItems: 'center', borderRadius: '999px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontSize: 'calc(30 * var(--mm-px))', lineHeight: 1, fontWeight: 950 }}>→</span>
-          </button>
-        </div>
-      )}
+      {/* ONE WAY ON (polish walk, row 415): Next question is the action bar's
+          button, where Submit was. No card repeats it here. */}
 
       {/* NOTHING WORKABLE AHEAD, A QUESTION SKIPPED (RUN-12): the way back to
-          it, where the Next card would be. */}
+          it, and why. */}
       {locked && closedQuestionWayOn?.kind === 'back' && (
         <div role="navigation" aria-label="Go back to a question you skipped" style={{ margin: '16px auto 6px', maxWidth: '700px', position: 'relative', zIndex: 50 }}>
           <button
@@ -4069,8 +4038,10 @@ function QuestionEngineBody({
             (--mm-work-view-opener-space, published by EnlargeableFigure) and
             the row is at least as tall as the opener's bottom edge, so nothing
             below it starts under the button either. Still shown only once the
-            question is closed and outcome feedback is allowed. */}
-        {isExpired && showOutcomeFeedback && (
+            question is closed and outcome feedback is allowed. A right answer
+            has it once the student comes back: just after the answer, the
+            outcome below says "Correct!" itself. */}
+        {(isExpired || cameBackRight) && showOutcomeFeedback && (
           <div
             className="mathmaster-closed-verdict-row"
             style={{
@@ -4095,9 +4066,10 @@ function QuestionEngineBody({
                 color: expiredAlmost ? 'var(--mm-warning-text)' : 'var(--mm-error-text)',
                 fontWeight: 900,
                 boxShadow: '0 3px 10px rgba(0,0,0,0.12)',
+                ...(cameBackRight ? { borderColor: 'var(--mm-success-border)', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' } : {}),
               }}
             >
-              {expiredAlmost ? 'Almost' : 'Incorrect'}{reviewAvailable && feedbackOpen ? ' — review below' : ''}
+              {cameBackRight ? 'Correct' : <>{expiredAlmost ? 'Almost' : 'Incorrect'}{reviewAvailable && feedbackOpen ? ' — review below' : ''}</>}
             </div>
           </div>
         )}
@@ -4157,7 +4129,7 @@ function QuestionEngineBody({
               continue). Finished work is read-only instead (AX01): the guard
               bound here stops the keys, a screen reader's click and the
               pastes that pointer-events, which only stops the mouse, cannot. */}
-          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
+          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} data-work-closed={assignmentLocked && !isCorrect ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
             <QuestionModuleBoundary
               key={moduleBoundaryKey}
               questionType={processedQuestion?.type}
@@ -4219,20 +4191,6 @@ function QuestionEngineBody({
           </section>
         )}
 
-        {isCorrect && showOutcomeFeedback && !isToolQuestion && (
-          // The watermark only: "Correct!" is said once, by the outcome. It is
-          // drawn over a form of answers, never over a math tool: on the
-          // Transformations Lab it covered the whole grid the student had just
-          // plotted (a 340 x 882 px wash at 390 wide, FB16), and the tool says
-          // "Correct" in its own pill beside the grid.
-          <div aria-hidden="true" data-correct-watermark="" style={{ position: 'absolute', inset: 0, zIndex: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', background: 'rgba(230,244,234,0.10)' }}>
-            <div style={{ transform: 'rotate(-8deg)', textAlign: 'center', color: 'rgba(24,128,56,0.16)', textShadow: '0 2px 18px rgba(24,128,56,0.12)' }}>
-              <div style={{ fontSize: 'clamp(calc(120 * var(--mm-px)), calc(24vw * var(--mm-text-scale, 1)), calc(250 * var(--mm-px)))', fontWeight: 900, lineHeight: 0.72 }}>✓</div>
-              <div style={{ fontSize: 'clamp(calc(42 * var(--mm-px)), calc(8vw * var(--mm-text-scale, 1)), calc(92 * var(--mm-px)))', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Correct</div>
-            </div>
-          </div>
-        )}
-
       </div>
       {attemptResults}
       </EnlargeableFigure>
@@ -4281,11 +4239,9 @@ function QuestionEngineBody({
         </button>
         </>
         ) : barContinueAction ? (
-        // THE NEXT STEP GOES WHERE SUBMIT WAS. The large continuation card is
-        // rendered after the question container, which on a phone is a fixed
-        // 100dvh box with overflow hidden: after a correct answer "Next
-        // Question" sat at y=939 of an 844px screen, clipped and unreachable
-        // (live QA round 2). On desktop it sat ~100px below the fold.
+        // THE NEXT STEP GOES WHERE SUBMIT WAS, always on screen: a card after
+        // the question sat below a phone's screen, out of reach (live QA round
+        // 2), and repeated this button everywhere else (polish walk, row 415).
         <button
           ref={continueButtonRef}
           type="button"
@@ -4293,6 +4249,7 @@ function QuestionEngineBody({
           data-way-on={barContinueAction.kind}
           onClick={barContinueAction.onClick}
           aria-label={barContinueAction.label}
+          aria-keyshortcuts="Enter"
           style={{ minHeight: '44px', padding: '12px 20px', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold', border: 'none', borderRadius: '8px', background: '#1a73e8', color: 'white', cursor: 'pointer', boxShadow: '0 4px 6px rgba(26, 115, 232, 0.2)', whiteSpace: 'nowrap' }}
         >
           {barContinueAction.kind === 'back'
@@ -4372,7 +4329,7 @@ function QuestionEngineBody({
           page above the work. */}
       {notesOpen && notesAvailable ? (
         <SupportSheet
-          title={lessonNotesAvailable ? NOTES_SHEET_TITLE : DIRECTIONS_SHEET_TITLE}
+          title={lessonNotesAvailable ? NOTES_SHEET_TITLE : directionsOnly ? TOOL_DIRECTIONS_LABEL : DIRECTIONS_SHEET_TITLE}
           tone="notes"
           onClose={closeNotes}
           // Focus starts on the line at the top, whatever has loaded under it by then.
@@ -4381,6 +4338,7 @@ function QuestionEngineBody({
           footer={<button type="button" data-notes-done="" onClick={closeNotes} style={{ minHeight: 44, marginLeft: 'auto', padding: '9px 18px', borderRadius: 999, border: '2px solid var(--mm-accent-text)', background: 'var(--mm-accent-text)', color: 'var(--mm-on-primary)', fontWeight: 800, cursor: 'pointer' }}>{lessonNotesAvailable ? NOTES_DONE_LABEL : DIRECTIONS_DONE_LABEL}</button>}
         >
           <p ref={notesLeadRef} tabIndex={-1} data-notes-lead="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text-strong)' }}>{lessonNotesAvailable ? NOTES_WRITE_DOWN_TEXT : DIRECTIONS_LEAD_TEXT}</p>
+          {classworkNotesCards}
           {lessonNotesAvailable ? referenceCards : null}
           {guidedNotesAvailable ? guidedCoach : null}
           {toolDirections ? (

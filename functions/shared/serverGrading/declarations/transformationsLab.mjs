@@ -32,23 +32,6 @@ export const resolveTransformationsLabMode = (question) => {
   return TRANSFORMATIONS_LAB_MODES.includes(mode) ? mode : 'anchor';
 };
 
-/*
- * The values the parameter boxes open with (transformationsMath.mjs
- * startingValues; the blank-submit test holds the two together). A match
- * graph nobody touched is no answer — unless the target is that very graph,
- * when leaving it alone is the right answer.
- */
-const PARENT = Object.freeze({ a: 1, b: 1, h: 0, k: 0 });
-const openingParameters = (question, mode) => {
-  if (mode !== 'match' && mode !== 'identify') return null;
-  const opening = Object.fromEntries(Object.entries(PARENT)
-    .map(([key, value]) => [key, question.initial?.[key] ?? (mode === 'identify' ? '' : value)]));
-  const target = question.target || {};
-  const alreadyThere = mode === 'match' && question.target
-    && Object.entries(PARENT).every(([key, value]) => Number(opening[key]) === Number(target[key] ?? value));
-  return alreadyThere ? null : opening;
-};
-
 export default declareTool({
   // Work shape v1 — per mode, exactly the state the lab's inputs hold (text
   // boxes as their raw text, never Number()-coerced):
@@ -61,7 +44,6 @@ export default declareTool({
   //                      verticalDirection, verticalDistance }
   //   anchor           { anchorX, anchorY }
   contractVersion: 1,
-  blank: { ignore: [], opening: openingParameters },
   defaultMode: 'match',
   resolveMode: resolveTransformationsLabMode,
   modes: Object.fromEntries(TRANSFORMATIONS_LAB_MODES.map((mode) => [mode, SHARED])),

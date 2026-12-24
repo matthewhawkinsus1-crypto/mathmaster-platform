@@ -9,7 +9,6 @@
  * app's main bundle, Pre-Flight and the checkpoint writer all read. Never
  * import grading mathematics here — that belongs in ../tools/functionInvestigation2.mjs.
  */
-import { ANY_ENTRY } from '../blankWork.mjs';
 import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 
 // The views FunctionInvestigation2.jsx renders an answer panel for.
@@ -45,7 +44,6 @@ export default declareTool({
   //   behavior     { behavior }                                                  selected code
   //   compare      { comparison }                                                'left'|'right'|'equal'|'undefined'
   contractVersion: 1,
-  blank: ANY_ENTRY,
   // FunctionInvestigation2.jsx: `questionData.mode || 'features'`.
   defaultMode: 'features',
   resolveMode: resolveFunctionInvestigationMode,

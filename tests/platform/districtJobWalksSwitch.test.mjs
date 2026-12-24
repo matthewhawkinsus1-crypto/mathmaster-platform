@@ -26,9 +26,9 @@ test('as shipped the switch is off, and the rule finds nothing wrong', () => {
   assert.deepEqual(jobWalksReadiness({ activeDistricts: 2 }), { ready: true, problems: [] }, 'two districts, stamping off: nothing crosses yet');
 });
 
-test('the walked collections are the fourteen the design lists, each a top-level collection', () => {
+test('the walked collections are the fourteen the design lists and accessMoves (added 23 December 2026), each a top-level collection', () => {
   assert.deepEqual([...JOB_WALKED_COLLECTIONS].sort(), [
-    'askTeacherQuestions', 'classroomLinks', 'classroomPushQueue', 'disciplineIncidents', 'examSessions',
+    'accessMoves', 'askTeacherQuestions', 'classroomLinks', 'classroomPushQueue', 'disciplineIncidents', 'examSessions',
     'liveChallengeAchievementJobs', 'liveChallengeMatchResults', 'liveChallengePrivate', 'liveChallengeRooms',
     'liveSpotlightFrames', 'presence', 'studentResponseCheckpoints', 'teamsSyncClasses', 'weeklyPathClassroomConfig',
   ]);

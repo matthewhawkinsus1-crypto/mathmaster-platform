@@ -1,6 +1,6 @@
 # Algebra II Honors — District DOL #2 Review
 
-`District_DOL2_Absolute_Value_and_3x3_Systems_Review.json` is an Assignment V5 teacher import that prepares Algebra II Honors students for DeSoto ISD's DOL #2, taken in Eduphoria (SY26-27 blueprint, 20 items). It is the review, not the DOL: students work every blueprint standard in MathMaster before they test.
+`District_DOL2_Absolute_Value_and_3x3_Systems_Review.json` is an Assignment V5 teacher import that prepares Algebra II Honors students for the district's DOL #2, taken in Eduphoria (SY26-27 blueprint, 20 items). It is the review, not the DOL: students work every blueprint standard in MathMaster before they test.
 
 ## Before importing: deploy Hosting
 

@@ -324,27 +324,70 @@ test('an award reaches only a student still on the class roster of record', asyn
   assert.equal((await validateRosterAuthorization(fakeDb(active, null, { gradeExists: false }), 'c1', 's1')).reason, 'grade_not_found');
   assert.equal(rosterAuthorizationFromRecords({ classId: 'c1', classRecord: { status: 'active' }, gradeData: enrolled }).reason, 'missing_teacher_of_record');
   assert.equal(rosterAuthorizationFromRecords({ classId: '' }).reason, 'missing_ids');
-  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null });
+  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null, studentRecord: enrolled });
   assert.equal(context.originTeacherEmail, 'teacher@school.org');
   assert.ok(context.authorizedTeacherEmails.includes('teacher@school.org'));
 });
 
-test('removing a student from award jobs commits in batches below the write limit', async () => {
-  let batchesCreated = 0;
-  let batchesCommitted = 0;
-  const docs = Array.from({ length: 460 }, (_, index) => ({
-    ref: { id: `doc${index}` },
-    data: () => ({ status: 'pending', awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }),
-  }));
-  const db = {
-    collection: () => ({ where: () => ({ get: async () => ({ empty: false, docs }) }) }),
-    batch: () => {
-      batchesCreated += 1;
-      return { update() {}, delete() {}, commit: async () => { batchesCommitted += 1; } };
+/** Jobs a query found, and what each holds by the time its transaction reads it (null: gone). */
+const jobsDb = (found, now = found) => {
+  const written = {};
+  let widest = 0;
+  return {
+    written,
+    widest: () => widest,
+    collection: () => ({ where: () => ({ get: async () => ({ empty: false, docs: Object.keys(found).map((id) => ({ ref: { id, path: `${JOBS_COLLECTION}/${id}` }, data: () => found[id] })) }) }) }),
+    batch: () => { throw new Error('a job is written in the transaction that read it, never in a batch'); },
+    runTransaction: async (work) => {
+      const writes = [];
+      let read = false;
+      const value = await work({
+        get: async ({ id }) => { read = true; return { exists: Boolean(now[id]), data: () => now[id] }; },
+        update: ({ id }, patch) => { assert.ok(read, 'read in the same transaction'); writes.push([id, patch]); },
+        delete: ({ id }) => { assert.ok(read, 'read in the same transaction'); writes.push([id, 'deleted']); },
+      });
+      widest = Math.max(widest, writes.length);
+      writes.forEach(([id, what]) => { written[id] = what; });
+      return value;
     },
   };
+};
+
+test('removing a student from award jobs stays below the write limit however many there are: one job, one transaction', async () => {
+  const db = jobsDb(Object.fromEntries(Array.from({ length: 460 }, (_, index) => [`doc${index}`, { status: 'pending', awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }])));
   const outcome = await cleanupStudentLiveChallengeAchievements(db, 'targetStudent');
-  assert.equal(batchesCreated, 2);
-  assert.equal(batchesCommitted, 2);
+  assert.equal(Object.keys(db.written).length, 460);
+  assert.equal(db.widest(), 1);
   assert.equal(outcome.jobsUpdated, 460);
+});
+
+test('removing a student from award jobs: one job that fails is thrown, once the others under way are done', async () => {
+  const db = jobsDb(Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`doc${index}`, { awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }])));
+  const { runTransaction } = db;
+  let asked = 0;
+  db.runTransaction = async (work) => {
+    asked += 1;
+    if (asked === 4) throw new Error('the database did not answer');
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    return runTransaction(work);
+  };
+  await assert.rejects(cleanupStudentLiveChallengeAchievements(db, 'targetStudent'), /did not answer/);
+  assert.equal(Object.keys(db.written).length, 8, 'the others are written before it answers');
+  assert.ok(!db.written.doc3);
+});
+
+test('removing a student from an award job judges the job as it is when it is written, not as the query found it', async () => {
+  const mine = { id: 'a', studentId: 'targetStudent' };
+  const other = { id: 'b', studentId: 'otherStudent' };
+  const found = { gained: { awards: [mine] }, lost: { awards: [mine, other] }, gone: { awards: [mine] }, cleared: { awards: [mine] } };
+  const now = { gained: { awards: [mine, other] }, lost: { awards: [mine] }, gone: null, cleared: { awards: [other] } };
+  const db = jobsDb(found, now);
+  const told = [];
+  const outcome = await cleanupStudentLiveChallengeAchievements(db, 'targetStudent', { onJob: (job) => told.push([job.path, job.deleted]) });
+  assert.deepEqual(db.written.gained.awards, [other], 'an award staged since the query is kept');
+  assert.deepEqual([db.written.gained.studentIds, db.written.gained.awardsCount], [['otherStudent'], 1]);
+  assert.equal(db.written.lost, 'deleted');
+  assert.deepEqual(Object.keys(db.written).sort(), ['gained', 'lost']);
+  assert.deepEqual(outcome, { jobsUpdated: 1, jobsDeleted: 1 });
+  assert.deepEqual(told, [[`${JOBS_COLLECTION}/gained`, false], [`${JOBS_COLLECTION}/lost`, true]]);
 });

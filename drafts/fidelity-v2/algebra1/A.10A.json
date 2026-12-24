@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10A:v2-add-quadratics",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.10A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Add the polynomials and write the complete simplified result: $({{a1}}x^2{{b1|signed}}x{{c1|signed}})+({{a2}}x^2{{b2|signed}}x{{c2|signed}})$.",
+      "prompt": "Add the polynomials and write the complete simplified result: $({{a1|coef}}x^2{{b1|xterm}}{{c1|term}})+({{a2|coef}}x^2{{b2|xterm}}{{c2|term}})$.",
       "responseFields": [
         {
           "id": "answer",
@@ -35,7 +35,7 @@
           "Add the $x^2$ coefficients: {{a1}}+{{a2}}={{A}}, and the $x$ coefficients: {{b1}}+{{b2}}={{B}}.",
           "Add the constants: {{c1}}+{{c2}}={{C}}."
         ],
-        "answerSummary": "${{A}}x^2{{B|signed}}x{{C|signed}}$"
+        "answerSummary": "${{A|coef}}x^2{{B|xterm}}{{C|term}}$"
       },
       "attemptFeedback": [
         "Line up quadratic terms, linear terms, and constants before combining."
@@ -95,7 +95,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10A:v2-subtract-quadratics",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -104,7 +104,7 @@
       "assessedConstruct": "A.10A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Subtract and simplify completely: $({{a1}}x^2{{b1|signed}}x{{c1|signed}})-({{a2}}x^2{{b2|signed}}x{{c2|signed}})$.",
+      "prompt": "Subtract and simplify completely: $({{a1|coef}}x^2{{b1|xterm}}{{c1|term}})-({{a2|coef}}x^2{{b2|xterm}}{{c2|term}})$.",
       "responseFields": [
         {
           "id": "answer",
@@ -119,7 +119,7 @@
           "The difference in quadratic coefficients is {{a1}}-{{a2}}={{A}} and in linear coefficients is {{b1}}-{{b2}}={{B}}.",
           "The constant is {{c1}}-{{c2}}={{C}}."
         ],
-        "answerSummary": "${{A}}x^2{{B|signed}}x{{C|signed}}$"
+        "answerSummary": "${{A|coef}}x^2{{B|xterm}}{{C|term}}$"
       },
       "attemptFeedback": [
         "Distribute the subtraction sign to all three terms of the second polynomial."
@@ -249,7 +249,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10A:v2-error-analysis-subtraction",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -258,7 +258,7 @@
       "assessedConstruct": "A.10A",
       "taskType": "errorAnalysis",
       "representation": "symbolic",
-      "prompt": "A student subtracts $({{a1}}x^2+{{b1}}x+{{c1}})-({{a2}}x^2+{{b2}}x+{{c2}})$ but changes the sign of only the first term of the second polynomial. Write the correct complete result.",
+      "prompt": "A student subtracts $({{a1|coef}}x^2{{b1|xterm}}{{c1|term}})-({{a2|coef}}x^2{{b2|xterm}}{{c2|term}})$ but changes the sign of only the first term of the second polynomial. Write the correct complete result.",
       "responseFields": [
         {
           "id": "answer",
@@ -273,7 +273,7 @@
           "Each coefficient in the second polynomial must be subtracted: {{a1}}-{{a2}}, {{b1}}-{{b2}}, and {{c1}}-{{c2}}.",
           "That gives coefficients {{A}}, {{B}}, and {{C}}."
         ],
-        "answerSummary": "${{A}}x^2{{B|signed}}x{{C|signed}}$"
+        "answerSummary": "${{A|coef}}x^2{{B|xterm}}{{C|term}}$"
       },
       "attemptFeedback": [
         "Check whether all three signs in the subtracted polynomial were handled."
@@ -334,7 +334,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10A:v2-reverse-missing-polynomial",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -343,7 +343,7 @@
       "assessedConstruct": "A.10A",
       "taskType": "reverseReasoning",
       "representation": "verbal",
-      "prompt": "A polynomial $P(x)={{a1}}x^2{{b1|signed}}x{{c1|signed}}$ is added to an unknown polynomial $Q(x)$. Their sum is ${{A}}x^2{{B|signed}}x{{C|signed}}$. Write the complete polynomial $Q(x)$.",
+      "prompt": "A polynomial $P(x)={{a1|coef}}x^2{{b1|xterm}}{{c1|term}}$ is added to an unknown polynomial $Q(x)$. Their sum is ${{A|coef}}x^2{{B|xterm}}{{C|term}}$. Write the complete polynomial $Q(x)$.",
       "responseFields": [
         {
           "id": "answer",
@@ -358,7 +358,7 @@
           "Subtract the known polynomial from the sum for each degree.",
           "The missing coefficients are {{A}}-{{a1}}={{a2}}, {{B}}-{{b1}}={{b2}}, and {{C}}-{{c1}}={{c2}}."
         ],
-        "answerSummary": "$Q(x)={{a2}}x^2{{b2|signed}}x{{c2|signed}}$"
+        "answerSummary": "$Q(x)={{a2|coef}}x^2{{b2|xterm}}{{c2|term}}$"
       },
       "attemptFeedback": [
         "Treat the quadratic, linear, and constant coefficients as three linked missing-addend problems."
@@ -423,7 +423,7 @@
           "difficultyBand": 2,
           "taskType": "application",
           "representation": "context",
-          "prompt": "Two sections of a garden contribute polynomial border lengths $P(x)={{a}}x^2+{{b}}x+{{c}}$ and $Q(x)={{d}}x^2+{{e}}$. Add the polynomials and report each combined coefficient and the complete simplified total.",
+          "prompt": "Two sections of a garden contribute polynomial border lengths $P(x)={{a|coef}}x^2{{b|xterm}}{{c|term}}$ and $Q(x)={{d|coef}}x^2{{e|term}}$. Add the polynomials and report each combined coefficient and the complete simplified total.",
           "responseFields": [
             {
               "id": "x2",
@@ -457,7 +457,7 @@
               "Only P has an x-term, so its coefficient remains {{b}}.",
               "The constants combine to {{C}}."
             ],
-            "answerSummary": "${{A}}x^2+({{b}})x+({{C}})$"
+            "answerSummary": "${{A|coef}}x^2{{b|xterm}}{{C|term}}$"
           },
           "attemptFeedback": [
             "Align x², x, and constant terms before adding."
@@ -505,7 +505,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student subtracts $Q(x)={{d}}x^2+{{e}}x+{{f}}$ from $P(x)={{a}}x^2+{{b}}x+{{c}}$ but changes the sign of only the x² term of Q. Diagnose the distribution error, write the correct difference, and verify it by comparing P(1)-Q(1) with your result at x=1.",
+          "prompt": "A student subtracts $Q(x)={{d|coef}}x^2{{e|xterm}}{{f|term}}$ from $P(x)={{a|coef}}x^2{{b|xterm}}{{c|term}}$ but changes the sign of only the x² term of Q. Diagnose the distribution error, write the correct difference, and verify it by comparing P(1)-Q(1) with your result at x=1.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -598,7 +598,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A polynomial $P(x)={{a1}}x^2{{b1|signed}}x{{c1|signed}}$ is added to an unknown $Q(x)$ and the sum is ${{A}}x^2{{B|signed}}x{{C|signed}}$. A student claims $Q(x)={{a2}}x^2{{wrongB2|signed}}x{{c2|signed}}$. Analyze the claim coefficient by coefficient, identify the error, and write the correct complete $Q(x)$.",
+          "prompt": "A polynomial $P(x)={{a1|coef}}x^2{{b1|xterm}}{{c1|term}}$ is added to an unknown $Q(x)$ and the sum is ${{A|coef}}x^2{{B|xterm}}{{C|term}}$. A student claims $Q(x)={{a2|coef}}x^2{{wrongB2|xterm}}{{c2|term}}$. Analyze the claim coefficient by coefficient, identify the error, and write the correct complete $Q(x)$.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -650,7 +650,7 @@
               "The claimed linear coefficient {{wrongB2}} gives the wrong sum with {{b1}}.",
               "The correct linear coefficient is {{b2}}, because {{b1}}+{{b2}}={{B}}."
             ],
-            "answerSummary": "$Q(x)={{a2}}x^2{{b2|signed}}x{{c2|signed}}$."
+            "answerSummary": "$Q(x)={{a2|coef}}x^2{{b2|xterm}}{{c2|term}}$."
           },
           "attemptFeedback": [
             "Check the quadratic, linear, and constant columns separately before accepting a reconstructed polynomial."

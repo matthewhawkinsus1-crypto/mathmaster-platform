@@ -48,7 +48,7 @@ import {
   publicStudentLabel,
   scheduleSpotlightExpiry,
 } from '../../platform/liveSpotlight.js';
-import { activeTeacherSpotlightQueries } from '../../platform/liveSpotlightQueries.js';
+import { activeTeacherSpotlightQueries, spotlightWatchableStudents } from '../../platform/liveSpotlightQueries.js';
 import {
   SUPPORT_EVENT_KIND,
   SUPPORT_EVENT_STAGE,
@@ -246,9 +246,10 @@ function StudentTile({
         <div data-student-id-label="true" style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.idLabel}</div>
       )}
 
-      <div style={{ marginTop: 5 }}>
+      {/* Home does not load the levels: with none, nothing is said, not "Establishing Baseline" (polish walk, row 477). */}
+      {profile && <div style={{ marginTop: 5 }}>
         <StudentPerformanceBadge profile={profile} size="small" showEngagement={false} studentName={row.name} />
-      </div>
+      </div>}
 
       {classPoints && (
         <ClassPointsMiniControl
@@ -260,7 +261,7 @@ function StudentTile({
 
       {live?.assignmentId ? (
         <>
-          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
             <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>
             {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel || live.assignmentTitle || 'Working'}
           </div>
@@ -289,7 +290,7 @@ function StudentTile({
           )}
         </>
       ) : (
-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>No assignment open</div>
+        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : 'No assignment open'}</div>
       )}
 
       {suggestion && (
@@ -657,7 +658,7 @@ export default function LiveClassMonitor({
   // the requests and the presented frame emptied until the new ones answered.
   // They follow the class's roster now, and only a change in who is in it.
   const spotlightRosterKey = useMemo(() => (activeClassId ? JSON.stringify([...new Set(
-    studentsInClass({ students, classes, classId: activeClassId })
+    spotlightWatchableStudents(studentsInClass({ students, classes, classId: activeClassId }), activeClassId)
       .map((student) => String(student?.id || student?.studentId || '').trim())
       .filter(Boolean),
   )]) : '[]'), [students, classes, activeClassId]);
@@ -1254,6 +1255,7 @@ export default function LiveClassMonitor({
           attendanceByStudentId={effectiveAttendance}
           onMark={handleAttendanceMark}
           busyStudentId={attendanceBusyStudentId}
+          buttonStyle={smallButtonStyle}
         />
       )}
 

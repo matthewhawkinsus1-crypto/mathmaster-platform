@@ -56,14 +56,20 @@ export const TeacherAnalyticsDashboard = ({
     [profiles],
   );
 
+  // Each student's course is on their learning profile. Nobody's known yet: as before.
+  const courses = students.map((student) => learningProfilesByStudentId[student.id]?.courseId).filter(Boolean);
+  // A class in another course that has done Algebra I work keeps the table: its numbers are real.
+  const algebraOne = !courses.length || courses.includes('algebra1')
+    || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
+
   const groups = useMemo(
     () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId }),
     [students, learningProfilesByStudentId],
   );
 
   return (
-    <div>
-      <DistrictAnalyticsView analytics={analytics} title="Class analytics & readiness" />
+    <div style={{ textAlign: 'left' }}>
+      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} algebraOne={algebraOne} />
 
       <h2 style={{ marginTop: 30, marginBottom: 4 }}>Suggested instructional groups</h2>
       <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>

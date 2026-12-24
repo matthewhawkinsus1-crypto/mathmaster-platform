@@ -28,7 +28,7 @@ test('repair request automatically includes MathMaster blockers plus optional te
 test('pasted replacement is checked before becoming the working assignment', () => {
   assert.match(modal, /parseQuestionRepairResponse\(raw\)/);
   assert.match(modal, /replaceQuestionAtFlatIndex/);
-  assert.match(modal, /buildAssignmentV5PreflightModel\(candidate\)/);
+  assert.match(modal, /buildAssignmentV5PreflightModel\(candidate, \{ modelNamesRequired: newAssignmentRules \}\)/);
   assert.match(modal, /The replacement still has blockers/);
   assert.match(modal, /newlyIntroducedPreflightErrors/);
   assert.match(modal, /The replacement introduced a new assignment blocker/);
@@ -45,7 +45,10 @@ test('representation audit follows repaired live questions instead of stale impo
 });
 
 test('existing assignments with student evidence disable targeted question rewriting in review', () => {
-  assert.match(app, /allowQuestionRepair:\s*!allStudents\.some/);
+  // Locked as it opens; unlocked only when the server says no student has work.
+  assert.doesNotMatch(app, /allowQuestionRepair:\s*!allStudents\.some/);
+  assert.match(fs.readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /allowQuestionRepair: false,\s*questionLock: 'checking',/);
+  assert.match(fs.readFileSync('src/app/teacher/workspaceAssignmentActions.js', 'utf8'), /allowQuestionRepair: questionLock === 'open'/);
   // Passed to the Pre-Flight modal by the teacher's screen (its own module since G2).
   assert.match(fs.readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /allowQuestionRepair=\{assignmentPreflight\.allowQuestionRepair !== false\}/);
   assert.match(modal, /allowQuestionRepair = true/);
@@ -54,11 +57,11 @@ test('existing assignments with student evidence disable targeted question rewri
 });
 
 test('save handler independently blocks reviewed question-content changes after student evidence exists', () => {
-  assert.match(app, /const originalQuestionState = flattenV5Sections\(originalV5\)/);
-  assert.match(app, /const reviewedQuestionState = flattenV5Sections\(model\.assignmentV5\)/);
-  assert.match(app, /const questionContentChanged = JSON\.stringify\(originalQuestionState\) !== JSON\.stringify\(reviewedQuestionState\)/);
-  assert.match(app, /questionContentChanged \? \['question content'\] : \[\]/);
-  assert.match(app, /Duplicate the assignment for a new delivery policy or question rewrite instead/);
+  // The comparison itself is run, question by question, in setupEditGuard.test.mjs.
+  const guard = fs.readFileSync('src/platform/preflight/setupEditGuard.js', 'utf8');
+  assert.match(guard, /same\(flattenV5Sections\(untouched\), flattenV5Sections\(reviewedV5\)\) \? \[\] : \['questions'\]/);
+  assert.match(app, /reviewedV5: model\.assignmentV5,/);
+  assert.match(app, /if \(hasStudentData\) throw new Error\(setupHeldMessage\(heldChanges\)\);/);
 });
 
 console.log('assignmentReviewTargetedRepair.test.mjs: all assertions passed');

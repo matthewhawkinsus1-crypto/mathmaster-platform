@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { saysLeftOut } from './platform/contract/leftOutOfTheLesson.js';
 import {
   CONTRACT_SCHEMA_NAME,
   buildAuthoringContract,
@@ -81,10 +82,10 @@ const CREATOR_STEPS = Object.freeze([
 
 const readClipboardText = async () => {
   if (!navigator.clipboard?.readText) {
-    throw new Error('This browser will not let a page read the clipboard. Use Upload Assignment File or drag the file in instead.');
+    throw new Error('This browser does not let MathMaster see what you copied. Use Upload Assignment File, or drag the file in.');
   }
   const text = await navigator.clipboard.readText();
-  if (!String(text || '').trim()) throw new Error('The clipboard is empty. Copy the AI\'s finished assignment first, then try again.');
+  if (!String(text || '').trim()) throw new Error('Nothing has been copied yet. Copy the AI\'s finished assignment first, then try again.');
   return text;
 };
 
@@ -199,6 +200,14 @@ export default function AssignmentIntake({
 
   const acceptJson = async (text, sourceName) => {
     clearFailure();
+    // A lesson's own words, pasted where an AI's finished assignment goes. Only
+    // text with neither a brace nor a named field ("title":) is called that. Any
+    // other goes to the reader, an assignment a word processor gave curly quotes
+    // or one that lost its beginning included.
+    if (!/\{|"\s*:/.test(text)) {
+      setFailure({ sourceName, rawJson: text, errors: [], warnings: [], sourceSchemaVersion: null, compilerDefect: false, plainText: true });
+      return;
+    }
     setBusy(true);
     try {
       const result = await onJsonReady({ text, sourceName });
@@ -219,7 +228,9 @@ export default function AssignmentIntake({
         });
       } else if (result?.ok) {
         const repairCount = Array.isArray(result.repairs) ? result.repairs.length : 0;
-        toastSuccess?.(
+        const leftOut = (result.warnings || []).filter(saysLeftOut);
+        if (leftOut.length) toastError?.('Assignment read, but something is missing', leftOut.join(' '));
+        else toastSuccess?.(
           'Assignment read',
           repairCount
             ? `MathMaster repaired ${repairCount} authoring detail${repairCount === 1 ? '' : 's'} automatically. Review the assignment in Preflight.`
@@ -231,7 +242,7 @@ export default function AssignmentIntake({
           rawJson: text,
           errors: result?.errors?.length ? result.errors : ['MathMaster could not read this assignment.'],
           warnings: result?.warnings || [],
-          sourceSchemaVersion: result?.sourceSchemaVersion || (/"schemaVersion"\s*:\s*5\b/.test(String(text || '')) ? 5 : null),
+          sourceSchemaVersion: result?.sourceSchemaVersion || (/["“”]schemaVersion["“”]\s*:\s*5\b/.test(String(text || '')) ? 5 : null),
           compilerDefect: result?.compilerDefect === true,
         });
       }
@@ -241,7 +252,7 @@ export default function AssignmentIntake({
         rawJson: text,
         errors: [error.message],
         warnings: [],
-        sourceSchemaVersion: /"schemaVersion"\s*:\s*5\b/.test(String(text || '')) ? 5 : null,
+        sourceSchemaVersion: /["“”]schemaVersion["“”]\s*:\s*5\b/.test(String(text || '')) ? 5 : null,
         compilerDefect: false,
       });
     } finally {
@@ -254,14 +265,16 @@ export default function AssignmentIntake({
       const text = await readClipboardText();
       await acceptJson(text, 'Pasted from clipboard');
     } catch (error) {
-      toastError?.('Could not read the clipboard', error.message);
+      toastError?.('Could not paste the assignment', error.name === 'NotAllowedError'
+        ? 'The browser did not let MathMaster see what you copied. Choose Allow when it asks, or use Upload Assignment File.'
+        : error.message);
     }
   };
 
   const handleFile = async (file) => {
     if (!file) return;
     try {
-      if (!/\.json$/i.test(file.name || '')) throw new Error('Choose a .json file.');
+      if (!/\.json$/i.test(file.name || '')) throw new Error('That is not an assignment file. Choose the file the AI or MathMaster made; its name ends in .json.');
       if (file.size > 5 * 1024 * 1024) throw new Error('That file is larger than 5 MB.');
       const text = await file.text();
       await acceptJson(text, file.name);
@@ -332,15 +345,11 @@ export default function AssignmentIntake({
           {stepBadge(1)}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
-              <h3 aria-level={2} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>1. Lesson and purpose</h3>
-              <span style={{
-                border: '1px solid var(--mm-primary-border)', borderRadius: 999, padding: '4px 9px',
-                color: 'var(--mm-primary-text)', background: 'var(--mm-surface)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900,
-              }}>NO CODE REQUIRED</span>
+              <h3 aria-level={2} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Lesson and purpose</h3>
             </div>
             <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', lineHeight: 1.55, fontSize: 'calc(14 * var(--mm-px))' }}>
-              Choose the instructional structure here. MathMaster turns these choices into one complete AI build request,
-              including the current standards, interaction rules, CCMR fidelity requirements, and printable-output rules.
+              Say what the lesson is and what it needs. MathMaster turns your choices into a request an AI can build from,
+              with the standards and its own question rules already in it.
             </p>
 
             <div style={{
@@ -561,8 +570,8 @@ export default function AssignmentIntake({
               <div style={{ border: '1px solid var(--mm-border)', borderRadius: 11, padding: 12, background: 'var(--mm-surface-sunken)' }}>
                 <div style={{ fontWeight: 900, color: 'var(--mm-success-text)', marginBottom: 5 }}>Honors + CCMR</div>
                 <div style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
-                  No Honors checkbox is needed here. Honors is inherited from the destination class in Preflight.
-                  Honors-ready Practice keeps course TEKS, adds depth/transfer, and preserves the recent authentic CCMR target of about 15%.
+                  Nothing to tick here: an Honors class gets Honors work when you assign the lesson to it.
+                  Honors Practice keeps the course TEKS, goes deeper, and aims for about 15% real college-readiness (CCMR) questions.
                 </div>
               </div>
             </div>
@@ -614,11 +623,11 @@ export default function AssignmentIntake({
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
           {stepBadge(4)}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h3 aria-level={2} style={{ margin: '0 0 4px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>4. Review the AI result in MathMaster</h3>
+            <h3 aria-level={2} style={{ margin: '0 0 4px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Review the AI result in MathMaster</h3>
             <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', lineHeight: 1.55, fontSize: 'calc(14 * var(--mm-px))' }}>
-              “Build Assignment in MathMaster” sends your plan through the protected server AI when it is configured.
-              You can also paste or upload a finished assignment from ChatGPT, Claude, or Gemini.
-              Either route goes through the same MathMaster checks for standards, grading, mobile inputs, supports, adaptive rigor, CCMR fidelity, and PDF renderability before Assignment Review.
+              {AI_BUILD_OFFERED && '“Build Assignment in MathMaster” brings the finished lesson here for you. '}
+              If you used ChatGPT, Claude, or Gemini, paste or upload what it made.
+              MathMaster checks the standards, grading, supports, and printing, then opens it for your review.
             </p>
 
             <div
@@ -649,7 +658,7 @@ export default function AssignmentIntake({
                 onChange={(event) => { handleFile(event.target.files?.[0]); event.target.value = ''; }}
                 style={{ display: 'none' }}
               />
-              <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>or drag a .json file here</span>
+              <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>or drag the file here</span>
             </div>
           </div>
         </div>
@@ -669,16 +678,20 @@ export default function AssignmentIntake({
           </h3>
           <p style={{ margin: '0 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
             {failure.salvaged
-              ? 'Nothing was discarded. This assignment was saved to Incomplete Assignments and its Repair Center is open below. These questions are what still block publication; the rest of the assignment is already fine.'
+              ? 'Nothing was discarded. The assignment is saved under Incomplete Assignments, and its Repair Center is open below. Only the questions listed here still need fixing before you can assign it.'
               : failure.compilerDefect
-                ? 'The assignment contains enough mathematical intent, but MathMaster failed while building its renderer/runtime plumbing. This is a platform defect; do not rewrite the assignment into an older format.'
+                ? 'The assignment is fine. MathMaster itself could not draw one of its questions. Copy the report below for MathMaster support; there is nothing for you to rewrite.'
                 : Number(failure.sourceSchemaVersion) === 5
-                  ? 'MathMaster owns renderer plumbing. The remaining issue should be a genuine mathematical/content omission or a malformed assignment field.'
-                  : 'This file uses an older unsupported assignment format. Recreate the assignment with the creator above.'}
+                  ? 'Something in this assignment is missing or cannot be read. Copy the request below into the same AI conversation, then bring its corrected assignment back.'
+                  : failure.plainText
+                    ? 'This is ordinary writing, not an assignment an AI has built. To make a lesson from it, paste it under “What are students learning or practicing?” above, then build.'
+                    : 'This file is in an older format that MathMaster no longer reads. Build the assignment again with the steps above.'}
           </p>
-          <ul style={{ margin: '0 0 14px', paddingLeft: 20, color: 'var(--mm-text)', lineHeight: 1.6, fontSize: 'calc(13 * var(--mm-px))' }}>
-            {failure.errors.map((error, index) => <li key={index}>{error}</li>)}
-          </ul>
+          {failure.errors.length > 0 && (
+            <ul style={{ margin: '0 0 14px', paddingLeft: 20, color: 'var(--mm-text)', lineHeight: 1.6, fontSize: 'calc(13 * var(--mm-px))' }}>
+              {failure.errors.map((error, index) => <li key={index}>{error}</li>)}
+            </ul>
+          )}
           {failure.warnings.length > 0 && (
             <details style={{ marginBottom: 14 }}>
               <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 700, color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>
