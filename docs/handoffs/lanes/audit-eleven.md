@@ -10,10 +10,11 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher Home truth, patch 06: To review, "Not finishing enough work" (teacher view lane, at `ab9f3202e`) | `e1241f7b65fb64d3560162f33f5d028da1b0922bfe1f45d0120215a1cb82acf7` | the tree after patch 5, `c4199a2648b8` | `d6793adcc5c4` (matches) | **TAKE WITH CHANGES** (sixty-third round): a student is named for lessons the teacher archived or paused. First load, normalised: 0 / +7 / +16. The lane's full suite: 24,650 passed, 0 failed, 2 skipped |
 | LC-LANDING-4-DEMO-2-TO-9 (Live Challenge lane): demo fixes 2 to 9 in one landing file | `6332084203698181e69ebb1bb8d80880de88fd9cf2f9e53c17ab16b01b46c9e4` | #967's head `bbf6e5a73bca` (main `60a4f37aa616` with LC-DEMO-01) | `76a173d393dd` (matches) | **TAKE** (the lane's full suite on this exact tree: 22,583 tests, 22,581 pass, 0 fail, 2 skipped; first load +16 student Home, +16 teacher Home, normalised, measured by me). Its code and tests are the eight cuts I judged, line for line; only the CI-list test's neighbours differ. LC-DEMO-02's third cut read (sixty-first round). Ledger 0 against #967 and main; both drivers exit 0 (sixty-second round) |
 | LC-DEMO-02, third cut (Live Challenge lane); replaces `b4c7fc626d5b` | `ff1a9e8970cf4c0f8618fdcb3c5c4a613caf17e431673e409cf518b2a1b11865` | main `0d0883f236ff` | `01118578784a` (matches) | **TAKE when a full suite is clean.** The second cut failed one test in the lane's full suite (the font-size ratchet); I reproduced it. This cut passes it. One line in each of two files; what the screen is told is the same text as before (sixty-first round) |
 | #954 joined on #958's head (tool-sample lane; replaces `015254d46c12`) | join patch `1b11a47cbbdf` | #954 `19680aa779e2` with `660aea7dd4ea` | `497e7dd4d869` (matches) | **Join confirmed**, 14 conflicts, all ledger records. Ledger 0, lint 0. Rows 533/534 then 546 on it: `473c8494e938`, `30bc17dc06dc`. No suite run by me (sixty-first round) |
-| Teacher Home truth, five patches (teacher view lane, `slice-patches/teacher-home-truth` at `c498212f3`): 01 `7c385ee77e83…`, 02 `f8af1c321362…`, 03 `0795ffef6212…`, 04 `886e4e3514a9…`, 05 `6e2cde341464…` | as named | #958's head `660aea7dd4ea`, tree `04ea7fc6b030` | `486aabe2eda0`, `8f0a522fc0c1`, `009b01b2f08d`, `49338a4ff92c`, `c4199a2648b8` (all match) | **Each: TAKE when the lane's full suite on this base is clean, with the owner's yes** (box a). In number order, each its own merge. Three notes for the lane (sixtieth round). First load, hash names normalised: 01 0 / -107 / -816; 02 +23 on teacher Home; 03 0; 04 +3 / +1; 05 +12 / +9 |
+| Teacher Home truth, five patches (teacher view lane, `slice-patches/teacher-home-truth` at `c498212f3`): 01 `7c385ee77e83…`, 02 `f8af1c321362…`, 03 `0795ffef6212…`, 04 `886e4e3514a9…`, 05 `6e2cde341464…` | as named | #958's head `660aea7dd4ea`, tree `04ea7fc6b030` | `486aabe2eda0`, `8f0a522fc0c1`, `009b01b2f08d`, `49338a4ff92c`, `c4199a2648b8` (all match) | **Each: TAKE, with the owner's yes** (box a; the lane's full suite on this base, its run: 24,630 passed, 0 failed, 2 skipped). In number order, each its own merge. Three notes for the lane (sixtieth round). First load, hash names normalised: 01 0 / -107 / -816; 02 +23 on teacher Home; 03 0; 04 +3 / +1; 05 +12 / +9 |
 | YOUR-SCHOOL-FIRST-SLICE, third cut (screens lane); replaces `769c21a5…` and `76720684…` | `f35e11dbb74874951ee0a3bdb2d1826601ea05af7295e3a18436f50847486610` | after the skill cards, `a198ffbee4db` | `eb78a4835a08` (matches) | **TAKE when the lane's full suite is clean** (box b: it ships off). Both changes made and each red when undone; the marker's free line is pinned too. Switched off: byte for byte the base's build, 799 files, 0 bytes (fifty-ninth round) |
 | QUESTION-BENCH-LESSONS, second cut (screens lane) | `4c9d2f359a59…` | after ROW-480 on the queue's new end, `f340908c7f6e` | `9c719b949727` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (box a). Both changes made, each red when put back; first load 0 bytes normalised (fifty-eighth round) |
 | The screens lane's stack on the queue's new end `54a731990e62`: STANDARDS-TEXT `1108b6243836`, ROW-236-233 `0d8f43f95c9d`, ROW-480 `fd9525660d34`, the bench, EXAM-SKILL-CARDS-FIT `10ac62698862`, YOUR-SCHOOL `7672068470b2` | as named | each on the one before | `b0d41ace64f6`, `caf037a06414`, `f340908c7f6e`, `9c719b949727`, `a198ffbee4db`, `b20baa52c81a` (all match) | Trees confirmed, ledger 0 at each step, workflows parse. ROW-480, the cards and Your school are line for line the cuts I read, so their verdicts stand: **Your school is still TAKE WITH CHANGES**, its two changes not yet made |
@@ -4090,6 +4091,88 @@ sign-in / student Home / teacher Home):
 
 The budget is within baseline. The lane's figure on main `53bbd182c092` is the same 0 / 16 / 16. Whether the
 owner's yes (Q386, as the lane reports) names these 16 and 16 I have not seen.
+
+## Sixty-third round, 24 December: Teacher Home truth, patch 06
+
+**Patches 01 to 05 first.** The lane's full suite on their base is clean: 24,630 passed, 0 failed, 2 skipped (the
+lane's run; I ran none). The five files on its branch are the ones I read. So each of the five is **TAKE, with
+the owner's yes**; CI is the second run.
+
+**My three notes, answered by the lane.** (1) Patch 04's tie now has a test, in patch 06: with the tie removed I
+get 1 red. (2) "0 of 4 with finished sessions and no saved goal": the lane says the server refuses to start an
+assigned session with no saved week (`week-not-assigned`). I have not read that function; taken as the lane's
+word. (3) The absent look-back: older than these patches, not looked at.
+
+### Patch 06
+
+`06-to-review-unfinished-work.patch`, sha256
+`e1241f7b65fb64d3560162f33f5d028da1b0922bfe1f45d0120215a1cb82acf7`, on the tree after patch 5. Tree
+`d6793adcc5c4bae4cd3a7fcf69f15de7fea5b597`, as stated. Ledger 0, lint 0, no workflow file. New view only:
+Grading, To review gets "Not finishing enough work", naming a student who finished under half of the lessons
+already due for them, with at least three due.
+
+| Check | Result |
+| --- | --- |
+| Its tests, with patch 04's | 24 of 24 |
+| First load against patch 5, as built | +2 / +1 / +16 |
+| First load, hash names normalised | **0 / +7 / +16**; budget within baseline |
+| The lane's full suite on this tree (its run) | 24,650 passed, 0 failed, 2 skipped |
+
+**Faults put back: 12 of 13 red.**
+
+| Fault | Tests |
+| --- | --- |
+| Patch 04's tie removed | red |
+| A lesson due later still counts | red, 3 |
+| An excused lesson still counts | red, 2 |
+| A student's extension ignored | red |
+| Extra time from a support plan ignored | red |
+| Exactly half is named | red, 4 |
+| Two due lessons are enough | red, 7 |
+| A Test counted as a lesson | red |
+| A lesson a Practice Pass excused is counted | red, 2 |
+| Named before the grade records are here | red |
+| A failed read says nothing | red, 2 |
+| Excusals unread, names anyway | red |
+| The clock rounded up to the next ten minutes, not down | **green** |
+
+### The fault: archived and paused lessons are counted
+
+The lane asked: is anyone named for work not due for them? Yes. I gave the rule one student with one of four
+lessons finished, and marked the other three as the app marks them:
+
+| The three unfinished lessons are | The server's own test says | The rule says |
+| --- | --- | --- |
+| archived (`archived: true`) | archived | **named, "1 of 4 lessons already due are finished"** |
+| paused (`unpublished: true`) | paused, hidden from students | **named, 1 of 4** |
+
+A student cannot open either kind (`studentOpenGate.js` closes an archived one; a paused one is hidden from the
+student's list). The rule filters out Tests and nothing else. Other teacher code that reads the same list leaves
+archived lessons out (`teamsGradebookCopyView.js`).
+
+### Change I ask for
+
+1. Leave archived and paused lessons out of both numbers, with a test for each that is red without it.
+
+### Notes
+
+- A student whose account is switched off (`status: 'disabled'`) is named like any other: the rule takes the
+  roster as given. The server's own class reads leave such a student out. I did not find where this screen's
+  roster drops them, if it does.
+- The clock is rounded down to ten minutes "so a lesson never counts before it is due". Rounded up, all 24 tests
+  still pass.
+- A lesson due exactly now does not count until after its moment; one due a minute ago does. Right.
+
+### In a browser
+
+The harness's made-up school, new view, by keyboard at 1366 by 768 and 390 wide: Grading, To review opens, the
+section is not drawn (nobody there has three due lessons), nothing scrolls sideways, no page error. **I did not
+see the section with a name in it**; the lane says it did, also with a forced failed read.
+
+**TAKE WITH CHANGES.**
+
+**Not checked:** a full suite by me; the section with rows on a screen, its buttons' height and focus; the
+ten-minute refresh in a running page; a large school's read time; the real server.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
