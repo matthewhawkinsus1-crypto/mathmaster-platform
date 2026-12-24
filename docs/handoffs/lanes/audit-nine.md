@@ -30,9 +30,22 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Polish set A, cut for the main it lands on: the joins are right; a clean full run is still owed
+
+| Patch | sha256 | On tree | Tree after it |
+| --- | --- | --- | --- |
+| `slice-patches/after-962/A-FILES-1-TO-4.patch`, at `e0bdaa759` | `87c952e4fd9a` | `0f7be71e27d0` | `0bb41a1a240a` |
+
+The integrator's order ahead of set A is #954, #988, #990, `LATE-ANSWER-MOVES` (`7d2f2210507c`), #955, #960, #962. This file replaces the earlier set A and the one in `after-954/`. **If the main it lands on has another tree, it needs another look.**
+
+- **I built that main myself** from the pull requests, the three join patches and `7d2f2210507c`, and got the same tree at each step I could compare. On it, set A, set B, 8, 9 and patch W apply in order, with the lane's trees, ledger exit 0 each time.
+- **I merged the old set A into it with git and compared.** Outside the ledger records the new cut differs from git's own merge only where git stopped, in five source files, and in one line of one browser check, which follows new wording. Both sides are kept in all five. In the proctor monitor, set A's buttons now show by #954's rules, and Submit shows exactly when it did. "Assigned in MathMaster" now comes after "Published", like the other notices.
+- **Ran on set A's tree:** lint, build, first load and four plain checks exit 0; no workflow job lost.
+- **Still running here:** browser checks on the screens both sides changed, and the full platform suite with sets A and B, 8, 9 and W on top.
+
 ## #928 is on main, and it is the tree I audited
 
-Main is now `96734c77e`, tree `445bad634391`: byte for byte the one I ran in full. On it, polish sets A and B, patches 8 and 9, and accessibility patch W apply in that order, give the trees named below, and pass the ledger at each step. **Set A can go in now.** The others still wait for the owner's yes.
+Main is now `96734c77e`, tree `445bad634391`: byte for byte the one I ran in full. On it, polish sets A and B, patches 8 and 9, and accessibility patch W apply in that order, give the trees named below, and pass the ledger at each step. The others still wait for the owner's yes. Set A was ready to go in on that main; the integrator has since put seven others ahead of it, see above.
 
 ## Two more polish patches, 8 and 9, on top of set B: TAKE both, each with the owner's yes
 
@@ -43,7 +56,7 @@ Folder `slice-patches/after-928/next-two/` at `c133e9ac7`.
 | `8-GIVEN-QUESTIONS-COUNTED-ONCE` | `48d28bc7f750` | `ae4735062309` | TAKE, with the owner's yes |
 | `9-CASE-REVIEW-PAGES-SAY-WHOSE` | `00efe44a4a0d` | `b8ef29eb7860` | TAKE, with the owner's yes |
 
-**Owed: nothing in the code.** Neither has had a full platform run; one on `b8ef29eb7860` is going here.
+**Owed: nothing in the code.** Neither has had a full platform run yet; see the one above.
 
 - **8:** Grades → Details said "All 9 questions" over six cards, because each try was counted. It now says six. No score or stored record changes. Two events with one place in the lesson are one question on that page, so a question replaced after an edit still matches the cards. Recovery records would have been counted twice, but they are kept elsewhere and never reach this count.
 - **9:** each printed page of a case review now has the title, the student's name and ID, and "Page 2 of 5". I tried to break out of the line with quotes, backslashes, a closing style tag, a line break, an emoji and Arabic: all stay inside it. A 66-letter name fits on one line beside the title. The build puts the new dark-theme rule on its own, so a browser that cannot read it still prints as before.
