@@ -101,6 +101,20 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 06:05 UTC: every patch on main `df50a21a8c9c`** (tree `1219022437d2`, its CI not finished). Hashes and trees: the first table of `slice-patches/README.md`.
+  - **Apply, same sha256:** similar-problem, factored form with the factor box's after-#959 form, number-box words and its CI file. Ledger 0, `switchLedger` 14 of 14, own tests green. No shared file with the nine merges.
+  - **Did not apply, cut again:**
+
+    | Patch | Met | What changed in the new cut |
+    | --- | --- | --- |
+    | Live Challenge level | #956, the same four reads in `liveChallengeFunctions.js` | main's reads kept as they are, with its guard that keeps secure Test questions out of games; only the draw is mine. Every other file but the records is the same, line for line |
+    | regression | #959, the lines beside mine | the same three settings on the same four families; #959's wording kept |
+    | keys, sentence, labels | #959 | Grade 7 (M12) dropped from the patch, main's mend kept; its test stays, taught #959's sentence and fraction, and is red if the key moves. The labels family goes from version 6 to 7. The ASVAB script change is gone: main has it. The ASVAB author scripts write exactly these drafts |
+    | the ledger join | both | records only |
+
+  - **A mistake of mine found on the way:** the README said the Live Challenge patch needs no other row. It needs the labels.
+  - **Runs.** Set a's suite on `60a4f37aa616` goes on and counts. The pair's before-#959 form is no longer needed, so it is not run. Next, once, on `df50a21a8c9c`: the pair alone, tree `9cba4b091c54`.
+
 - **2026-12-24 05:37 UTC: the worked-example patch `088595b2…`, WITHDRAWN: it mends a fault no student can meet.** Counted again by me on main `60a4f37aa616`, with the marker that marks Classwork and Practice: 300 questions, 1,455 examples, 0 faults. Counted by program, not looked at on a Classwork screen.
   - **Trees that held it:** `bc35513a37fc`, `8753c47f1111`, `8596f7d28ff8`, `e1f547b727ab`, `edeeb7de0caf` and the older stacks, all finished; and `164e5152fdc8`, on main with #959, **stopped before it gave any result.** No ready row rests on any of them.
   - **Running now, without it:** the landing sets, each alone: `f94ea37b9760`, then `b2e1b95bc671`, then `7f2f14ba27da`.

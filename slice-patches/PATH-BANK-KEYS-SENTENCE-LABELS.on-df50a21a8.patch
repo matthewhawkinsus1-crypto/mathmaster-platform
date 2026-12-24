@@ -1,0 +1,803 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+index 6a87249b5..ccfe7d57c 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -23,6 +23,7 @@
+ {"key":"0a540275e464190f","at":"+3301","box":"d","what":"mm_A_2E_v2_error-copies-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0ab6f688d8e82009","at":"+17297,3","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
+ {"key":"0be55b5055dabd52","at":"+8260","box":"d","what":"mm_A_3D_v2_graph-solid-below: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
++{"key":"0c73cac4b46d8121","at":"+88","box":"d","what":"A fix (the lanes lead, 2026-12-22): the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 7. No key or prompt changes."},
+ {"key":"0cb1d63b199d395e","at":"+22914","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0d4a252a0ebcf045","at":"+9207","box":"d","what":"mm_A_3F_v2_workspace-solve: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"0d6b8a98ea8e2cdb","at":"+13823","box":"d","what":"mm_A_5C_v2_substitution-system: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -203,6 +204,7 @@
+ {"key":"2f4a219b695e0865","at":"+12347","box":"d","what":"mm_A_4C_v2_linear-regression-noisy: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"3033b126e65ad6a0","at":"+8798","box":"d","what":"mm_A_3E_v2_context-shift: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"30c4f58f405bdd62","at":"+29182","box":"d","what":"mm_A_12C_v2_error-term-number-as-value: a fix from the content review: wording a student can read. No grader changes."},
++{"key":"3173004f085c3c1d","at":"+427","box":"d","what":"A fix (the lanes lead, 2026-12-22): the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 7. No key or prompt changes."},
+ {"key":"31b14a23bbddf36b","at":"+13600","box":"d","what":"mm_A_5B_v2_error-negative-division: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"31cd115fedb2c3e1","at":"+21121","box":"d","what":"mm_A_9D_v2_construct-growth: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"31cd115fedb2c3e1#2","at":"+21243","box":"d","what":"mm_A_9D_v2_construct-decay: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -260,6 +262,7 @@
+ {"key":"473e9336d0c6b73b","at":"+21970,5","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"473e9336d0c6b73b#2","at":"+22233,5","box":"d","what":"mm_A_9E_v2_exponential-regression-decay: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"473e9336d0c6b73b#3","at":"+22494,5","box":"d","what":"mm_A_9E_v2_exponential-regression-error-linear: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"47af291a472d7e16","at":"+436","box":"d","what":"A fix (the lanes lead, 2026-12-22): the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 7. No key or prompt changes."},
+ {"key":"485767c60650a764","at":"+24012,2","box":"d","what":"mm_A_10C_v2_reverse-quotient-structure: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"493fb0136eee88e3","at":"+18245","box":"d","what":"mm_A_8A_v2_solve-square-root-property: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"4a9c973c472e2095","at":"+30269","box":"d","what":"mm_A_12E_v2_factor-target-variable: a box, option or hint used a letter the question never names; it now uses the numbers."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 2bcc349ec..10ceafda5 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -28,7 +28,7 @@
+ {"key":"08613b0b1bc3d7af","at":"+60804","box":"d","what":"mm_asvab_mk_8_4B_value_further_along_a_proportional_graph: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"087962ec17c2c7de","at":"+2820","box":"d","what":"mm_asvab_ar_6_5A_proportion_missing_entry: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"08a3018e92a85612","at":"+118903","box":"d","what":"mm_asvab_ar_8_12D_deposit_behind_a_two_year_balance: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+-{"key":"08ed97b9b445bfa4","at":"+2626","box":"d","what":"mm_asvab_ar_6_5A_model_to_real_reverse: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4","at":"+26795","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
+ {"key":"08ed97b9b445bfa4#10","at":"+8656","box":"d","what":"mm_asvab_ar_7_4B_rate_from_two_readings: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#100","at":"+53586","box":"d","what":"mm_asvab_mk_7_11B_substituting_into_a_two_step_difference: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#101","at":"+53726","box":"d","what":"mm_asvab_mk_7_11B_does_the_load_fit: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -139,7 +139,7 @@
+ {"key":"08ed97b9b445bfa4#197","at":"+99998","box":"d","what":"mm_asvab_mk_A2_7C_the_remainder_of_a_division: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#198","at":"+100148","box":"d","what":"mm_asvab_mk_A2_7C_divide_by_a_quadratic: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#199","at":"+100296","box":"d","what":"mm_asvab_mk_A2_7C_height_of_a_box_from_its_volume: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#2","at":"+2773","box":"d","what":"mm_asvab_ar_6_5A_proportion_missing_entry: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#2","at":"+149772","box":"d","what":"A fix (the integrator, 2026-12-22): familyVersion moves up by one with the corrected key, so an old copy of the question can be told from the new one."},
+ {"key":"08ed97b9b445bfa4#20","at":"+14060","box":"d","what":"mm_asvab_ar_7_13F_rebate_after_purchase: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#200","at":"+100823","box":"d","what":"mm_asvab_mk_A2_7D_the_factors_that_remain: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#201","at":"+100962","box":"d","what":"mm_asvab_mk_A2_7D_sides_of_a_crate_from_its_volume: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -1066,6 +1066,7 @@
+ {"key":"9c7cbed47927bdf3","at":"+70830","box":"d","what":"mm_asvab_mk_8_7D_distance_between_two_points: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"9d76f97e78956f3f","at":"+7686","box":"d","what":"mm_asvab_ar_6_5C_which_two_match: two printed records were the same share, so one option repeated another. The fourth option now says they all match."},
+ {"key":"9e4001cc54c10f30","at":"+64531,3","box":"d","what":"mm_asvab_mk_8_5F_steady_increase_read_as_proportional: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
++{"key":"9e8833940a5d26c0","at":"+26852","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
+ {"key":"9ec9339a1188595a","at":"+154422","box":"d","what":"mm_asvab_mk_A_2I_claim_about_a_counting_and_money_system: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"9ef70abe51d52d2a","at":"+16970","box":"d","what":"mm_asvab_ar_7_4E_mixed_units_route_total: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"9f122c81555675b1","at":"+46304","box":"d","what":"a fix from the content review. No grader changes."},
+@@ -1158,6 +1159,7 @@
+ {"key":"b461ef3abeef166c","at":"+79199","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"b4c085ef7c6f609a","at":"+21745","box":"d","what":"mm_asvab_ar_8_8B_which_equation_balances: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"b4d48ef21731df9a","at":"+160754","box":"d","what":"mm_asvab_mk_A_10E_claim_about_a_monic_factorisation: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"b4e5673daf789f99","at":"+149828,2","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
+ {"key":"b4ed846be89881be","at":"+19144","box":"d","what":"mm_asvab_ar_A_3B_rising_against_falling: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"b50234fd691a00d0","at":"+59544","box":"d","what":"mm_asvab_mk_8_3C_fraction_factor_read_as_an_enlargement: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"b5118425895e8d7f","at":"+20969","box":"d","what":"mm_asvab_ar_7_10C_hours_from_a_bill: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -1421,6 +1423,7 @@
+ {"key":"fdadb83d5bb12f48","at":"+47406","box":"d","what":"mm_asvab_mk_7_8A_halving_instead_of_thirding: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"fdbe7a25b1bfe3ed","at":"+12693","box":"d","what":"mm_asvab_ar_7_13A_which_item_carries_more_tax: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"fddf514079104047","at":"+77303","box":"d","what":"mm_asvab_mk_A_2E_which_line_is_parallel: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"fdec51f6996b262e","at":"+149837","box":"d","what":"A fix (the lanes lead, 2026-12-22): content only, the ASVAB seed built from its drafts by scripts/build-asvab-bank.mjs. 8.8C solve-across-a-bracket is keyed by the number that solves its equation (it was keyed u-w; the solution is u), and 6.2D least-of-four-negatives keys a fraction just below -a (it was just above)."},
+ {"key":"fe93e137800b5a2f","at":"+32075","box":"d","what":"mm_asvab_mk_6_7A_which_power_is_greatest: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"fec01ae157aee4ba","at":"+148235","box":"d","what":"mm_asvab_mk_8_7B_height_from_a_curved_surface: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"ff469af63c7e1409","at":"+61242","box":"d","what":"mm_asvab_mk_8_4C_what_the_starting_value_means: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md b/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md
+new file mode 100644
+index 000000000..0d156c3c6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md
+@@ -0,0 +1,13 @@
++# Path bank: the boxes of PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER
++
++Two labels in one version of one question. Every hunk under `functions/seeds/` is box **(d), a fix**; the release identity in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**.
++
++**What was wrong.** `mm_A_2A_v2_context-domain-range`, 4th of 4 versions (DOK 3): a tank fills for some minutes, "Let t be time in minutes and V be the amount of water". The domain is keyed in t and the range in V. The labels were "Reasonable domain" and "Reasonable range", with no letter, so the keypad built for the two boxes offered only x and y. The family's other versions say "Reasonable domain of h" and "Range of C".
++
++**What changes.** The labels are "Reasonable domain of t" and "Reasonable range of V". `familyVersion` goes from 6 to 7, so an old copy can be told from a new one. No prompt, key or solution changes, and the marking is the same.
++
++**How it was found.** `tests/platform/secureInequalityKeypadLetters.test.mjs` reads the version each family issues when no level is named, which was always the easiest. The Live Challenge patch makes it meet the harder ones. That test is not touched. `tests/platform/bankLettersOnKeypad.test.mjs` now reads all 7,313 versions in the banks and secure tests: only these two boxes had the gap.
++
++**Not confirmed on a phone screen.** The tests check the keys the keypad is built from. A computer keyboard was never affected.
++
++**Release.** `npm run deploy:path-admin`, then **Publish certified course Path release**. Items already issued keep their old labels.
+diff --git a/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+new file mode 100644
+index 000000000..68970a96b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-bank-keys-wrong-every-version.md
+@@ -0,0 +1,56 @@
++# Path banks: the boxes of PATH-BANK-KEYS-WRONG-EVERY-VERSION
++
++Content only: no grader, generator or other product code changes. Every hunk under `functions/seeds/` is box **(d), a fix**. The one hunk pair in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**: the release identity the build writes when the bank changes.
++
++Found by the content-quality review (rows M12, M90, M91) and confirmed by the answer-checker lane's own check: the key was wrong in every version a student could get. The proof for every version is in `tests/platform/pathBankKeysSolveTheirQuestion.test.mjs`, which draws each family through the server's own issue and grading functions and solves it again from the printed text.
++
++## The working, one version of each
++
++- **M91, solve across a bracket (ASVAB 8.8C).** 6x + 54 = 9(x - 4). Expand the bracket: 6x + 54 = 9x - 36. Add 36 and take away 6x: 90 = 3x, so **x = 30**. Check: 6(30) + 54 = 234 and 9(30 - 4) = 234. The old key was 18, which gives 162 on the left and 126 on the right.
++- **M90, least of four negatives (ASVAB 6.2D).** The fraction must be the least of the four. The old one, -689/10, is -68.9, which is above -69. The new one, -691/10, is -69.1, which is **below -69**, as the solution already said.
++- **M12, decomposition choice (Grade 7 7.9C)** is not changed here: #959 mended it in its own words. The test still solves it in every version, so the mend is held.
++
++## Release note
++
++**Family versions.** Both ASVAB families move up by one, from 2 to 3, so an old copy can be told from a corrected one.
++
++`scripts/lib/asvabAuthoring.mjs` takes the version from the family that states it, since #959. The ASVAB author scripts, run with this change, write exactly the drafts in this patch.
++
++**Copies that a release does not reach.** When a teacher prepares CCMR practice for an assignment, `hydrateAssignmentCcmr` copies an ASVAB question into it, key and all. A copy made before this release keeps the wrong key after the deploy and after **Refresh ASVAB release**, and preparing CCMR practice again leaves it alone. Only the two ASVAB questions can be there:
++
++| Question id | Old version | Old text |
++| --- | --- | --- |
++| `mm_asvab_mk_8_8C_solve_across_a_bracket` | 2 | `"answer":"u-w"` |
++| `mm_asvab_mk_6_2D_least_of_four_negatives` | 2 | `"frac":"a*d-1"` |
++
++**1. Find them.** For the owner to run. It only reads: it has no write in it, and it reads the title and the questions of each assignment, no student data. Run it in the `functions` folder, signed in to Google Cloud as for a deploy, with the project's id in place of `PROJECT_ID`:
++
++```sh
++node -e '
++const admin = require("firebase-admin");
++admin.initializeApp({ projectId: process.argv[1] });
++const ids = ["mm_asvab_mk_8_8C_solve_across_a_bracket", "mm_asvab_mk_6_2D_least_of_four_negatives"];
++const old = ["\"answer\":\"u-w\"", "\"frac\":\"a*d-1\""];
++const walk = (node, found) => {
++  if (!node || typeof node !== "object") return found;
++  const id = ids.find((entry) => entry === node.questionId || entry === (node.ccmrSource || {}).documentId);
++  if (id) found.push({ id, version: node.familyVersion, oldText: old.some((text) => JSON.stringify(node).includes(text)) });
++  else Object.values(node).forEach((value) => walk(value, found));
++  return found;
++};
++(async () => {
++  const all = await admin.firestore().collection("assignments").select("title", "sections", "questions").get();
++  let copies = 0;
++  all.forEach((doc) => walk(doc.data(), []).forEach((hit) => {
++    if (!hit.oldText && Number(hit.version) >= 3) return;
++    copies += 1;
++    console.log(doc.id, "|", doc.get("title"), "|", hit.id, "| version", hit.version, "| old key:", hit.oldText);
++  }));
++  console.log(all.size + " assignments read, " + copies + " old copies found");
++})();
++' PROJECT_ID
++```
++
++**2. Refresh them.** Nothing does it by itself. For each assignment listed, the teacher repairs that one question: **Apply Corrected Question** in the question review, with the same question and only these changes. `familyVersion` becomes 3 in both. In the first, `generator.derived.answer` becomes `u`, `generator.derived.d_forgotFinalStep` becomes `gap*u`, and the constraint `abs(gap*w-(u-w))>4` becomes `abs(gap*w-u)>4`. In the second, `generator.derived.frac` becomes `a*d+1`.
++
++If no student has worked on it, the question is replaced in place. If one has, the old question is retired and the corrected one is added after it. After a repair on an assignment students had already worked on, the search still lists the old question. That is expected: it is kept, retired, for the record. **Marks already given do not change by themselves;** whether to look at them again is the owner's decision.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index dedc88062..ca2a0a15c 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -3,8 +3,10 @@
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"a0ae04310b8f4e24","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"b7c4bec99d69b513","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"dcd95c64fd4c7301","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
++{"key":"dcd95c64fd4c7301","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
++{"key":"e9fac9c8f2c26ab2","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
+ ]
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index b837f6f17..b8321620a 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -81,7 +81,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -420,7 +420,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -429,7 +429,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 0585d478c..603eb0936 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -30167,7 +30167,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30223,8 +30223,8 @@
+      "m2": "m1+gap",
+      "c": "gap*w/(m1+gap)",
+      "b1": "gap*u-gap*w-m1*0",
+-     "answer": "u-w",
+-     "d_forgotFinalStep": "gap*(u-w)",
++     "answer": "u",
++     "d_forgotFinalStep": "gap*u",
+      "d_usedGivenValue": "gap*w",
+      "d_operationInverted": "u-2*w"
+     },
+@@ -30232,7 +30232,7 @@
+      "gap*w%(m1+gap)==0",
+      "u-2*w>2",
+      "gap*u-gap*w>0",
+-     "abs(gap*w-(u-w))>4",
++     "abs(gap*w-u)>4",
+      "u-w>7",
+      "answer!=d_forgotFinalStep",
+      "answer!=d_usedGivenValue",
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index 1eb1c1bac..e955c419b 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -1913,7 +1913,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 2,
+@@ -1970,7 +1970,7 @@
+      }
+     },
+     "derived": {
+-     "frac": "a*d-1"
++     "frac": "a*d+1"
+     },
+     "constraints": [
+      "0-a!=0-b",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index d0fc7461b..049153062 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149769,7 +149769,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149825,8 +149825,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149834,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/drafts/fidelity-v2/algebra1/A.2A.json b/drafts/fidelity-v2/algebra1/A.2A.json
+index 9624bfbe2..1380fb9b2 100644
+--- a/drafts/fidelity-v2/algebra1/A.2A.json
++++ b/drafts/fidelity-v2/algebra1/A.2A.json
+@@ -84,7 +84,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -423,7 +423,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -432,7 +432,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index f64cb07a5..08c74950e 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-c6807affc3df3cde",
+-  "contentHash": "c6807affc3df3cdef5c72ad09b2dd3f7846b661a297dc57b3185c67b69727ecb",
++  "releaseId": "course-path-v2-41d35cf1cd828c08",
++  "contentHash": "41d35cf1cd828c0895db707cde66e107e7e3b3e48ca693afd235dd81e9b7f99b",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -42,8 +42,8 @@
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "03e98864dbe50e242d613910f721417784f642ef6f210ae4ae7415ffc93728f4",
+-      "bytes": 963353
++      "sha256": "95ec9c238533d454dc26b6cfea0eec8b6c2879dee1cb242f12e1dd44df391f56",
++      "bytes": 963363
+     },
+     {
+       "courseId": "algebra2",
+@@ -2199,7 +2199,7 @@
+       "id": "mm_A_2A_v2_context-domain-range",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+       "courseId": "algebra1",
+-      "contentHash": "cd828f79f7bbf4f0956399b241e969009374659816d76863f48cc4490fd870b9",
++      "contentHash": "433d556a54c76d457693b43921d5095a6ca5b4d6e5948d22f11c79b9cf8dc070",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-24T06:00:30.069Z",
++    "builtAt": "2026-12-24T06:01:23.108Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+     "gitCommit": "df50a21a8c9c63e1d60e53d56339f216e6e459f3",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1757
++    "certificationMs": 1780
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 9065d0cc1..71fdc46ed 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -85,7 +85,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -424,7 +424,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -433,7 +433,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b..049153062 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149769,7 +149769,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149825,8 +149825,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149834,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index 8867b72e0..6b532120c 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6698,6 +6698,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
+ // Solving with the unknown on both sides.
+ 
+ mkc('8.8C', 'solve-across-a-bracket', {
++  familyVersion: 3, // 3: keyed by u, the solution (2 was keyed by u-w)
+   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
+   generator: {
+@@ -6711,15 +6712,16 @@ mkc('8.8C', 'solve-across-a-bracket', {
+       m2: 'm1+gap',
+       c: 'gap*w/(m1+gap)',
+       b1: 'gap*u-gap*w-m1*0',
+-      answer: 'u-w',
+-      // Stopped at the numerator.
+-      d_forgotFinalStep: 'gap*(u-w)',
++      // m1x + b1 = m2x - m2c, so gap*x = b1 + m2c = (gap*u - gap*w) + gap*w = gap*u.
++      answer: 'u',
++      // Stopped at the numerator, b1 + m2c.
++      d_forgotFinalStep: 'gap*u',
+       // Answered the amount inside the bracket.
+       d_usedGivenValue: 'gap*w',
+-      // Took the bracket's contribution off twice.
++      // Took the bracket's contribution off instead of adding it: (b1 - m2c)/gap.
+       d_operationInverted: 'u-2*w',
+     },
+-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
++    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index 7f6f62f27..b5d2a5b93 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -477,6 +477,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
+ });
+ 
+ mk('6.2D', 'least-of-four-negatives', {
++  familyVersion: 3, // 3: the keyed fraction is below -a (2 had it just above)
+   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
+   rankAnalysisNotApplicable: true,
+   prompt: 'Which of these negative values is the least?',
+@@ -487,7 +488,7 @@ mk('6.2D', 'least-of-four-negatives', {
+       c: { type: 'int', min: 2, max: 18 },
+       d: { type: 'choice', values: [4, 5, 10] },
+     },
+-    derived: { frac: 'a*d-1' },
++    derived: { frac: 'a*d+1' },
+     constraints: [],
+   },
+   choices: [
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 9065d0cc1..71fdc46ed 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -85,7 +85,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -424,7 +424,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -433,7 +433,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b..049153062 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -149769,7 +149769,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149825,8 +149825,8 @@
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+           "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149834,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index f411652b4..2696f89cc 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-c6807affc3df3cde",
+-  contentHash: "c6807affc3df3cdef5c72ad09b2dd3f7846b661a297dc57b3185c67b69727ecb",
++  releaseId: "course-path-v2-41d35cf1cd828c08",
++  contentHash: "41d35cf1cd828c0895db707cde66e107e7e3b3e48ca693afd235dd81e9b7f99b",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-24T06:00:30.069Z",
++  builtAt: "2026-12-24T06:01:23.108Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/bankLettersOnKeypad.test.mjs b/tests/platform/bankLettersOnKeypad.test.mjs
+new file mode 100644
+index 000000000..d6d09da8d
+--- /dev/null
++++ b/tests/platform/bankLettersOnKeypad.test.mjs
+@@ -0,0 +1,70 @@
++/*
++ * EVERY VERSION OF EVERY QUESTION: a box whose answer needs a letter offers it.
++ *
++ * secureInequalityKeypadLetters.test.mjs asks this of the version each family
++ * issues when no level is named, which was always the easiest one. A family's
++ * harder versions were never looked at, and one of them asked for a domain in t
++ * and a range in V beside a keypad with x and y only: its labels, "Reasonable
++ * domain" and "Reasonable range", named no letter. Every version is read here.
++ *
++ * The keypad is the one the secure answer field builds (secureAnswerEntry.js).
++ * This is a check of its keys, not of a phone screen.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync, readdirSync } from 'node:fs';
++import { SECURE_PROFILE_KEYS, secureAnswerEntryFor } from '../../src/platform/assessment/secureAnswerEntry.js';
++import { normalizeInteractionInputProfile } from '../../src/platform/interaction/interactionContract.js';
++import { effectivePathVariants } from '../../functions/shared/pathQuestionGeneration.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const documentsIn = (folder) => {
++  const at = new URL(`../../functions/seeds/${folder}/`, import.meta.url);
++  return readdirSync(at).filter((name) => name.endsWith('.json')).flatMap((name) => JSON.parse(readFileSync(new URL(name, at), 'utf8')).documents || []);
++};
++const shared = new Set(SECURE_PROFILE_KEYS.inequality.map((key) => key.label));
++// Words a key may hold, the same list as secureInequalityKeypadLetters.test.mjs.
++const WORDS = /\\[A-Za-z]+|\b(?:and|or|pi|inf|oo|abs|sqrt|cbrt|root|log|ln|sin|cos|tan|exp)\b/gi;
++/** The single letters a key is written in. */
++const lettersOf = (key) => [...new Set(String(key ?? '').replace(WORDS, ' ').match(/[A-Za-z]/g) || [])];
++
++test('every typed inequality box of every version offers each letter its answer needs', async () => {
++  const missing = new Set();
++  const read = { versions: 0, boxes: 0 };
++  for (const question of [...documentsIn('pathQuestionBank'), ...documentsIn('secureAssessments')].filter((entry) => entry.active !== false)) {
++    for (const { template, variantIndex } of effectivePathVariants(question)) {
++      read.versions += 1;
++      if (!(template.responseFields || []).some((field) => normalizeInteractionInputProfile(field.inputProfile) === 'inequality')) continue;
++      for (let draw = 0; draw < 3; draw += 1) {
++        const { question: issued, reason } = await mathPath.instantiateQuestion({ ...template, variants: undefined }, `letters-${draw}`);
++        assert.ok(issued, `${question.id} version ${variantIndex}: ${reason}`);
++        const sent = mathPath.buildSanitizedQuestion(issued, { questionInstanceId: 'q' });
++        sent.responseFields.forEach((field, index) => {
++          if (normalizeInteractionInputProfile(field.inputProfile) !== 'inequality') return;
++          if (field.choices?.length || (sent.responseFields.length === 1 && sent.choices.length)) return;
++          read.boxes += 1;
++          const keys = secureAnswerEntryFor(field, { prompt: sent.prompt }).keys.map((key) => key.label).filter((label) => !shared.has(label));
++          lettersOf(issued.responseFields[index].expected).filter((letter) => !keys.includes(letter))
++            .forEach((letter) => missing.add(`${question.id} version ${variantIndex} ${field.id}: ${letter} (keys ${keys.join(', ')})`));
++        });
++      }
++    }
++  }
++  assert.deepEqual([...missing], []);
++  assert.ok(read.versions >= 7313 && read.boxes >= 267, JSON.stringify(read));
++});
++
++test('the tank question names t and V on the two boxes that need them, and marks them as before', async () => {
++  const question = documentsIn('pathQuestionBank').find((entry) => entry.id === 'mm_A_2A_v2_context-domain-range');
++  const { template } = effectivePathVariants(question)[3];
++  const { question: issued } = await mathPath.instantiateQuestion({ ...template, variants: undefined }, 'tank');
++  const [domain, range] = ['domain', 'range'].map((id) => issued.responseFields.find((field) => field.id === id));
++  assert.deepEqual([domain.label, range.label], ['Reasonable domain of t', 'Reasonable range of V']);
++  const { privateGrading } = await mathPath.buildIssuePlan(issued);
++  const right = Object.fromEntries(privateGrading.fields.map((field) => [field.id, field.expected]));
++  assert.equal((await mathPath.gradeResponse(privateGrading, { responses: right })).isCorrect, true);
++  for (const [id, wrong] of [['domain', domain.expected.replaceAll('t', 'x')], ['range', range.expected.replaceAll('V', 'y')]]) {
++    assert.equal((await mathPath.gradeResponse(privateGrading, { responses: { ...right, [id]: wrong } })).isCorrect, false, `${id} in another letter`);
++  }
++});
+diff --git a/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs b/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs
+new file mode 100644
+index 000000000..326e5de64
+--- /dev/null
++++ b/tests/platform/pathBankKeysSolveTheirQuestion.test.mjs
+@@ -0,0 +1,93 @@
++// Three Path families whose key was wrong in every version a student could get
++// (the content-quality check, 2026-12-22: M12, which #959 mended, M90 and M91). Each is drawn
++// through the server's own issue and grading functions and solved again here
++// from the words and numbers the student reads, never from the template.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const documentsOf = (bank) => {
++  const parsed = require(`../../functions/seeds/pathQuestionBank/${bank}_pathQuestionBank_seed.json`);
++  return Array.isArray(parsed) ? parsed : parsed.documents || parsed.items || parsed.questions;
++};
++
++const SEEDS = 120;
++/** Every different item in SEEDS draws: { prompt, options: [{ label, right }], review }. */
++const issued = async (bank, id) => {
++  const template = documentsOf(bank).find((document) => document.id === id);
++  assert.ok(template, `${id} is in the ${bank} bank`);
++  const seen = new Map();
++  for (let seat = 0; seat < SEEDS; seat += 1) {
++    const { question } = await mathPath.instantiateQuestion(template, `seat-${seat}`);
++    assert.ok(question, `${id} draws at seat ${seat}`);
++    const plan = await mathPath.buildIssuePlan(question);
++    assert.ok(plan.issuable, `${id}: ${plan.reason}`);
++    const shown = mathPath.buildSanitizedQuestion(question, { questionInstanceId: `item-${seat}` });
++    const field = shown.responseFields[0];
++    const choices = field.choices?.length ? field.choices : shown.choices;
++    const options = [];
++    for (const choice of choices) {
++      const result = await mathPath.gradeResponse(plan.privateGrading, { responses: { [field.id]: choice.id } });
++      options.push({ label: choice.label, right: result.isCorrect === true });
++    }
++    seen.set(JSON.stringify([shown.prompt, options]), { prompt: shown.prompt, options, review: question.solutionReview });
++  }
++  const items = [...seen.values()];
++  assert.ok(items.length >= 25, `${id}: only ${items.length} different items in ${SEEDS} draws`);
++  return items;
++};
++
++/** The server accepts exactly the options `isTrue` holds for, and there is one. */
++const acceptsOnlyTheTruth = (item, isTrue) => {
++  const truths = item.options.filter((option) => isTrue(option.label)).map((option) => option.label);
++  const accepted = item.options.filter((option) => option.right).map((option) => option.label);
++  assert.equal(truths.length, 1, `exactly one true option: ${item.prompt} ${JSON.stringify(item.options)}`);
++  assert.deepEqual(accepted, truths, `the server accepts the true option: ${item.prompt}`);
++};
++
++const integer = (label) => {
++  const match = /^\$(-?\d+)\$$/.exec(label);
++  assert.ok(match, `an integer option: ${label}`);
++  return Number(match[1]);
++};
++
++test('ASVAB 8.8C, solve across a bracket: the key is the number that solves the printed equation', async () => {
++  for (const item of await issued('asvab', 'mm_asvab_mk_8_8C_solve_across_a_bracket')) {
++    const [, a, b, c, d] = /^Solve \$(\d+)x \+ (\d+) = (\d+)\(x - (\d+)\)\$\.$/.exec(item.prompt).map(Number);
++    acceptsOnlyTheTruth(item, (label) => a * integer(label) + b === c * (integer(label) - d));
++    assert.equal(new Set(item.options.map((option) => option.label)).size, 4, 'four different options');
++    // The answer the solution prints is the same number.
++    const x = (b + c * d) / (c - a);
++    assert.equal(item.review.answerSummary, `$x = ${x}$.`);
++  }
++});
++
++test('ASVAB 6.2D, least of four negatives: the key is the smallest of the four values', async () => {
++  const value = (label) => {
++    const fraction = /^\$-\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(label);
++    return fraction ? -Number(fraction[1]) / Number(fraction[2]) : integer(label);
++  };
++  for (const item of await issued('asvab', 'mm_asvab_mk_6_2D_least_of_four_negatives')) {
++    const least = Math.min(...item.options.map((option) => value(option.label)));
++    acceptsOnlyTheTruth(item, (label) => value(label) === least);
++    // "-F is a little below -a": the solution's own sentence is true.
++    const [, fraction, whole] = /^(\$-\\frac\{\d+\}\{\d+\}\$) is a little below (\$-\d+\$)\.$/.exec(item.review.reasoning[0]);
++    assert.ok(value(fraction) < value(whole), item.review.reasoning[0]);
++  }
++});
++
++test('Grade 7 7.9C, area of a composite figure: the key, read as printed, has the figure\'s area', async () => {
++  // Read exactly as a student does: "38" is thirty-eight; a product needs its sign.
++  const read = (label) => {
++    const text = label.replace(/^\$|\$$/g, '').replace(/\\cdot/g, '*').replace(/\s/g, '').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '(($1)/($2))');
++    assert.match(text, /^[\d+\-*/()]+$/, `an expression of numbers: ${label}`);
++    return Function(`return (${text});`)();
++  };
++  for (const item of await issued('grade7', 'mm_gen_7_7_9C_decomposition-choice')) {
++    const [, w, h, b, t] = /a rectangle, (\d+) by (\d+), and an attached triangle with base (\d+) and height (\d+)\./.exec(item.prompt).map(Number);
++    acceptsOnlyTheTruth(item, (label) => read(label) === w * h + (b * t) / 2);
++    assert.equal(read(item.review.answerSummary), w * h + (b * t) / 2, 'the printed answer is the expression, not an option code');
++  }
++});

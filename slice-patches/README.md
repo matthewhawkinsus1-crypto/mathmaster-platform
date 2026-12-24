@@ -1,6 +1,22 @@
 # Answer-checker survey: slice patches
 
-## The queue now, in landing order (main `c31cb695c`, 23 December)
+## The queue now, on main `df50a21a8c9c`, 24 December
+
+This table replaces the two under it, which are for older mains. Each row's tree is the row before it with this file on top. Nothing is ready yet.
+
+| | Patch | Tree after | sha256 | Waits for |
+| --- | --- | --- | --- | --- |
+| 1 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`, unchanged | `0e02b5f95318` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` | the owner's yes |
+| 2 | `PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8.patch` (M47), **cut again**. It marks more strictly: detail with the owner | `8ffd5f404fad` | `050909196caec9ed4d009f9717abe2a74fb284b744098901fa075a19917fad2a` | its audit again, the owner's yes |
+| 3 | `PATH-BANK-KEYS-SENTENCE-LABELS.on-df50a21a8.patch`, **cut again**: the two ASVAB keys (M90, M91), the release note, the two labels. M12 is gone from it: #959 mended it | `0b66c0c4b295` | `fab539dfcf4773c5bd5c3fd83d5b7476c2f44475ba0312b2cd53b81ca228e451` | an audit |
+| 4 | `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.on-df50a21a8.patch`, **cut again**: records only, and only if 1 to 3 go as one pull request | `806e573957e9` | `6eb83a544f07dbaf6aca3d63b92590e3f9827a654b537eeeea0a6ebdf4f7dec3` | an audit |
+| 5 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-df50a21a8.patch`, **cut again** on #956. **It needs the labels in row 3:** alone, `secureInequalityKeypadLetters.test.mjs` is red | `4612d65df4d0` | `09f6da0e96bdeecfe8e842cb9bd7b55a6c76f58e03beaed388625c139d562423` | its audit again, the owner's yes |
+| 6 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, unchanged, then `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, in one pull request. Need no row above: alone, tree `9cba4b091c54` | `fc11e8a717bb` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`; `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | its runs, under way |
+| 7 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`, unchanged. Needs no row above: alone, tree `c6985d5c50bc`; with its CI file `72429599cce4` | `598d52844b1c` | `6c08c163a3b5c33b63c24c4523f30a2662f242cf943669ae5c8dfbd47442146a` | the owner's yes |
+
+Ledger exit 0 and `switchLedger.test.mjs` green after every row; the patches' own tests on the last tree: 56 of 56.
+
+## Older: the queue of 23 December, main `c31cb695c`
 
 **The lanes lead's order, 23 December: regression first, then keys, sentence and labels.** Nothing here is offered yet: the whole suite and CI's browser jobs on this tree are still owed. The table further down holds the older cuts.
 
@@ -13,7 +29,7 @@ Each row goes on the one before it. The trees were made by applying these files 
 | 3 | `PATH-BANK-KEYS-SENTENCE-LABELS.on-regression.patch`: three families whose key was wrong (M12, M90, M91), the release-note sentence, two labels | `bdef5626462f` | `38b2b5816c76ebcc71a77fd8b183a93ee08430e9f916e535096a869d6332a09d` | |
 | 4 | `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.one-pull-request.patch`: ledger records only. **Only if 1 to 3 go as one pull request;** skip it if each lands alone | `dcd7a7b5cba4` | `fc6c0313e427228cecffc7cb03d15ab28262211c8edc80e1c52572f74e170d93` | |
 | ~~5~~ | ~~`WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`~~ **WITHDRAWN, 24 December. Do not take.** Audit two refused it and is right: detail with the lanes lead. The rows after it do not need it | | `088595b2b55e8341c8dddfa65d09e1604520bafebb8fa87fb1151beba92ef779` | |
-| 6 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-dc8f618d2.patch`: every changed line of code and test is the audited `3a23bf34…`; the record file of `testCycleFunctions.js` was joined, main's 16 rows kept, one added. Needs none of the rows above | `bcc9d63cf239` | `ac6b1540d6ff7a110b56ab91d78d391f8883c286e69988657e0189f0d226bd45` | the owner's yes |
+| 6 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-dc8f618d2.patch`: every changed line of code and test is the audited `3a23bf34…`; the record file of `testCycleFunctions.js` was joined, main's 16 rows kept, one added. ~~Needs none of the rows above~~ Wrong: it needs the labels | `bcc9d63cf239` | `ac6b1540d6ff7a110b56ab91d78d391f8883c286e69988657e0189f0d226bd45` | the owner's yes |
 | 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, unchanged; then `SECURE-TEST-FACTOR-BOX-KEY.patch`, **one test changed** (below) | `c0b3bc168cb4`, then see main `716113f5d` | the first in the table below; the second `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428` | audit two: **TAKE** on this file |
 | 8 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`: unchanged | `0afc3eac3ec9` | in the table below | the owner's yes |
 
