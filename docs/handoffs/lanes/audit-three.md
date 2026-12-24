@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 09:34 UTC: late answers, the double press, cut again: TAKE
+
+**Covers:** `claude/lane-review-accessibility` at `b62e6a6dbe`, `LATE-ANSWERS-DOUBLE-PRESS.patch` `6677932225af`, on main `df50a21a8c9c`. Tree from scratch `aa78cfeb9831`, the lane's. It replaces `6f173dcdaf1f`.
+
+- **My change is in,** with two small differences, both sound: the function that moves the keyboard stands outside the component, and the pause cannot make the list deaf before the first question.
+- **With the server's own decision** (real app on the emulators, rig `ea9fbd901`, no alarm): 18 double clicks at the foot of the window on classic Home sent nothing. In both views Enter twice, Enter held and Space twice sent nothing, the keyboard goes to Cancel and back, and "Yes, do not count" and "Count them" each still make one decision.
+- **The lane's browser check, run by me** on the teacher harness, block-and-log on: 288 of 288. It now has a dozen rows, another row's question open above, and the button at the window's foot.
+- **The two edited platform tests** ask the same of the new form, with the reason beside them, and more of the pause than before.
+- Ledger 0; the order test and the late-answer tests pass, 259. My breaks: the pause taken off the list, made too short, or not stopping the click, and the page's jump put back, each red. The pause starting at 0 instead of before the page began stays green; it could only matter in a page's first 0.6 seconds.
+
+**Release:** the site only. It should go out before many teachers meet this list, because the fault it cures is on main and is final.
+
+**Not run:** the double click with another row open, against the real server (my run was cut off; the 288 have it on the harness), first load, the full suite, CI's jobs. No workflow runs the browser check yet; that needs a line in `.github/`.
+
 ## 24 December 2026, 09:12 UTC: the Action Center's button to Grade Export: TAKE
 
 **Covers:** `claude/lane-demo-evidence-screens`, `ACTION-CENTER-GRADE-EXPORT-BUTTON.patch` `2e5c0ced9c7e`, on main `df50a21a8c9c`. Tree from scratch `e40d9f324e42`, the lane's.
