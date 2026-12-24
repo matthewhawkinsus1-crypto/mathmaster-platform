@@ -2,13 +2,13 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
-## 2026-12-24, 04:05 UTC: agreed with the new-teacher lane: cut 10 lands, in two parts; theirs is withdrawn. 10A needs no owner's words
+## 2026-12-24, 04:05 UTC: agreed with the new-teacher lane: cut 10 lands, in two parts; theirs is withdrawn. Both parts wait for the owner
 
-Both lanes had written to each other at once. They proposed that mine lands and `assignment-panel-presence` is withdrawn; I said yes, and split mine so that the fix does not wait for the owner. Their patch stays as the fallback until 10A has its TAKE. The old cut 10 is in `held/older-form/`.
+Both lanes had written to each other at once. They proposed that mine lands and `assignment-panel-presence` is withdrawn; I said yes, and split mine so that the fix does not wait for the two sentences. Their patch is not a fallback either: it can say a false count. **10A has no new words, but it changes the counts a teacher sees, so by the lead's rule it needs the owner's yes too.** One question for both parts goes through the lead. The old cut 10 is in `held/older-form/`.
 
 | Cut | Patch, in `slice-patches/held/` | sha256 | Base | Tree after |
 |---|---|---|---|---|
-| **10A**, a fix, no new words | `cut-10A-assignment-page-counts-its-own-class-NO-NEW-WORDS-ON-60a4f37aa.patch` | `55e367aa82dd9a44fd9031add18d36e271019e0fdb53d81047de00231581c567` | main `60a4f37aa616` alone | `71f06b941cf42316e2b0d65e55a97ce4b07f25e9` |
+| **10A**, a fix, no new words; the counts change, for the owner | `cut-10A-assignment-page-counts-its-own-class-NO-NEW-WORDS-ON-60a4f37aa.patch` | `55e367aa82dd9a44fd9031add18d36e271019e0fdb53d81047de00231581c567` | main `60a4f37aa616` alone | `71f06b941cf42316e2b0d65e55a97ce4b07f25e9` |
 | **10B**, two sentences, for the owner | `cut-10B-HELD-says-when-it-is-checking-ON-TOP-OF-CUT-10A.patch` | `57461a93a57487e703567e662dd37360bf5fb1c2e93d300a46b0ddfdaa2c44e8` | 10A | `c7850b30aa2da277c9e6d811cc869bce68af1178` |
 
 - **10A, what a teacher sees:** the true numbers from every screen. "Students · live now" is not drawn until every student has been read, nor if one cannot be read. A copy kept by the browser, or being offline, is never counted.
