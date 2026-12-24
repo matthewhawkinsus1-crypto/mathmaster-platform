@@ -1,0 +1,106 @@
+From aae84f94aa54a8a9db23d59d1c2ac59e6d8d19f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:54:29 +0000
+Subject: [PATCH] Live Class counts out of everyone present, and says who is on
+ another lesson
+
+Polish walk, rows 639 and 94. With one lesson chosen, a student in another lesson
+left both numbers and nothing said so. No tile or flag changes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../notes/live-challenge-one-room-count.md      |  5 +++++
+ .../teacher/LiveClassMonitor.jsx.json           |  1 +
+ src/components/teacher/LiveClassMonitor.jsx     |  4 +++-
+ .../newTeacherViewParityJourneys.mjs            | 17 +++++++++++++++++
+ tests/platform/newTeacherView.test.mjs          |  4 +++-
+ 5 files changed, 29 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-one-room-count.md b/docs/plans/switch-ledger/notes/live-challenge-one-room-count.md
+index 907df3d81..ac677ff6a 100644
+--- a/docs/plans/switch-ledger/notes/live-challenge-one-room-count.md
++++ b/docs/plans/switch-ledger/notes/live-challenge-one-room-count.md
+@@ -26,5 +26,10 @@ agreed with the lane that calms them.
+ **First load:** a student's pages and sign-in, nothing. The classic teacher Home, about 0.4 KB before compression.
+ For the owner's yes.
+ 
++**Rows 639 and 94, a commit of their own.** With one lesson chosen, a student in another lesson has no tile, and Live
++Class counted out of the tiles: the Room said "of 26", the Walkthrough "of 25" and lower down "26 present". Now every
++tab counts out of everyone present, and the line adds "· 1 on another lesson". Those four words are new: **for the
++owner's yes.** Who is listed and who is flagged do not change. Walk: `elsewhere`, in the same file.
++
+ Tests: `tests/platform/newTeacherView.test.mjs` (both views, minute by minute, calmed and not), the `counts`
+ journey of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, and a line in `morningAfterJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index bd78ace77..f19f36ba9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"1bd3e536816b5423","at":"+265,2","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"3ff6fe0dd602554f","at":"+990,3","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
++{"key":"49b7f079fb845c59","at":"+1181,3","box":"a","what":"NEEDS THE OWNER'S YES (new words): Live Class counts out of everyone present and says who is on another lesson (notes/live-challenge-one-room-count.md)"},
+ {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 0ae9f224e..97987c0c3 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -1178,7 +1178,9 @@ export default function LiveClassMonitor({
+       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+         <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Live Class</h2>
+         <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+-          {workingCount} of {counts.total} present students working
++          {workingCount} of {monitoredRoster.length} present students working
++          {/* With one lesson chosen, a student in another has no tile: say so, or they are in no number. */}
++          {monitoredRoster.length > counts.total && ` · ${monitoredRoster.length - counts.total} on another lesson`}
+           {absentCount > 0 && <span> · {absentCount} absent</span>}
+           {counts.helpRequests > 0 && <strong data-live-help-count="" style={{ color: 'var(--mm-danger)' }}> · {counts.helpRequests} asked for help</strong>}
+           {needLookCount > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {needLookCount} need a look</strong>}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index c8d51505b..be3472ce5 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -377,6 +377,23 @@ const JOURNEYS = [
+     await done('counts-classic');
+     if (JSON.stringify(classic) !== JSON.stringify(next)) throw new Error(`the classic view says ${JSON.stringify(classic)}, the new view ${JSON.stringify(next)}`);
+   }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],
++  ['elsewhere', 'the Live room counts out of the same students on every tab, and says who is on another lesson', async (page, done) => {
++    await page.goto(page.url().replace(/#.*/, ''), { waitUntil: 'domcontentloaded' });
++    await page.locator('.tn-now button', { hasText: 'Live room' }).first().click();
++    const line = page.getByText(/\d+ of \d+ present students working/).first();
++    await page.waitForFunction(() => /[1-9]\d* of \d+ present students working/.test(document.body.innerText), null, { timeout: WAIT });
++    const out = async () => Number(/of (\d+) present/.exec(await line.innerText())[1]);
++    const room = await out();
++    if (/on another lesson/.test(await line.innerText())) throw new Error('the Room shows every lesson, so nobody is on another');
++    await page.getByRole('tab', { name: /^Walkthrough/ }).click();
++    const monitored = page.getByText(/\d+ present students monitored/).first();
++    await monitored.waitFor({ timeout: WAIT });
++    const said = await line.innerText();
++    await done('elsewhere');
++    const there = Number(/^\d+/.exec((await monitored.innerText()).trim())[0]);
++    if (await out() !== room || there !== room) throw new Error(`the Room is out of ${room}, the Walkthrough out of ${await out()}, and it monitors ${there}`);
++    if (!/· [1-9]\d* on another lesson/.test(said)) throw new Error(`the student on another lesson is not said: ${said}`);
++  }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],
+   ['taps', 'on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24', async (page) => {
+     if (page.viewportSize().width >= 500) return;
+     // [place, tabs]: the screens whose own buttons were 21 to 31 px high.
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index 94682569f..8f917f600 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -251,7 +251,9 @@ test('the classic Live Class shows those counts, with the bell of the class show
+   const monitor = executableSource(read('src/components/teacher/LiveClassMonitor.jsx'));
+   assert.match(monitor, /working: workingCount, needsYou: needLookCount \} = liveRoomCounts\(rows, timerContext && classSchedule && getPeriodWindow\(classSchedule, timerContext\.classPeriod, nowValue\), nowValue\)/);
+   assert.match(monitor, /return classPeriod !== 'all' \? \{ classId: null, classPeriod \} : null;/, 'all periods together: no class, so no bell');
+-  assert.match(monitor, /\{workingCount\} of /);
++  // Rows 639 and 94: out of everyone present, and a student in another lesson is said, not dropped.
++  assert.match(monitor, /\{workingCount\} of \{monitoredRoster\.length\} present students working/);
++  assert.match(monitor, /monitoredRoster\.length > counts\.total && ` · \$\{monitoredRoster\.length - counts\.total\} on another lesson`/);
+   assert.equal(monitor.match(/\bneedLookCount\b/g).length, 5, 'named once, and read by the line and by the Attention tab');
+   assert.doesNotMatch(monitor, /counts\.needsAttention|counts\.online/, 'no second count');
+ });
+-- 
+2.43.0
+

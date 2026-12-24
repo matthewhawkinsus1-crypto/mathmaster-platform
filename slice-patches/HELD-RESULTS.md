@@ -17,11 +17,13 @@ What it does, what is there while it is off, and the order to turn it on: `docs/
 - 12 planted faults, one at a time: all caught.
 - The whole rules suite: 484 pass.
 - The emulator suites for district records, backfill, student deletion and purge, combined accounts, export, callable isolation and boundaries, jobs, Warm-Up reopening and the two-district rehearsal: all pass.
-- The whole integration folder (`test:challenge-finish`) on the earlier cut: 769 pass, 1 fail, a count of records that had to include the new collection. Fixed; that file now passes 16 of 16, and the folder is running again on this cut.
+- The whole integration folder (`test:challenge-finish`): 770 pass, 0 fail.
 - Switch ledger and lint: exit 0.
 - The website built with the switch off: 803 files before and after. Two grow, by 53 and 84 bytes; the others differ only in the build's own stamp. No page names the new collection.
 
 The first full suite run found 7 failures, on an earlier cut. Six were lists and counts that had to name the new collection, trigger or file. One was how the trigger fetched the district stamp. All seven are fixed in this cut, and the full suite is running again on it.
+
+On the firm base `62ee00308b54` the patch applies unchanged and gives tree `cf554b3baf5b`: ledger 0, lint 0, and 657 related tests pass there.
 
 ## Not done
 
