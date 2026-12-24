@@ -1,6 +1,6 @@
 # Landing set: the look of six teacher screens
 
-> **`01-SCREEN-LOOKS.patch` (`8b30c9c8d812`): DO NOT USE** (24 December, 15:11 UTC). Polish set A, in the firm base `0ebb7031917e`, already carries ten of its thirteen fixes and the test of an eleventh is all that was missing there. What was left is **`02-WHAT-SET-A-LEAVES.patch`**, `4742643ce7ab0498f5772e0c901b199359a95258ecc6678caf8c98a7b82e4ecd`, cut on that commit, tree `251cd946ba07`. The rest of this page is about the old set.
+> **`01-SCREEN-LOOKS.patch` (`8b30c9c8d812`): DO NOT USE** (24 December, 15:11 UTC). Polish set A, in the firm base `0ebb7031917e`, already carries ten of its thirteen patches. Three were not there: the fold of a Test's passed checks, the Action Center's row 401, and a test. What was left is **`02-WHAT-SET-A-LEAVES.patch`**, `4742643ce7ab0498f5772e0c901b199359a95258ecc6678caf8c98a7b82e4ecd`, cut on that commit, tree `251cd946ba07`. The rest of this page is about the old set.
 
 Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client only: no server function, rule, index or package changes.
 
