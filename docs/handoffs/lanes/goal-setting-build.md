@@ -40,6 +40,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 03:09 UTC: the owner's yes to row 417 (Q388); its first half is cut to follow row 437 and queued; its second half would not be true today, so it is not cut
+
+Q388, as recorded: "the empty Weekly Path choice is removed ("You cannot pick the sessions here yet. For now, MathMaster picks them for this class.") and "Your picks first, then MathMaster" points to Curriculum Pacing."
+
+**First half: ready to run.** `slice-patches/weekly-path-settings/WEEKLY-PATH-NO-EMPTY-CHOICE-after-437.patch`, sha256 `cc3e8a2cb0be0e73595c018b82cb02b5ee44e9cb346ce67026497ad044a9759d`. Main `60a4f37aa616`, then 437 (tree `fc0df94e6c4a`), then this: tree `3b41dbabdc315cf4d2f98d29f96324c0875bb893`. Same code, test and note as `838bdd7160d9`; the ledger record is joined with 437's, in key order. Ledger 0 against main and against 437; `switchLedger.test.mjs` and the weekly path tests: 282 pass. Queued behind row 437's jobs, on that exact tree: first load, the 61 commands, the 12 browser jobs. This takes the place of the queued run of 417 and 26 joined; 26 runs when it has its yes.
+
+**Second half: held, because a teacher's picks in Curriculum Pacing do not reach a student's week today.**
+- `src/App.jsx:2287` is the only call of `fetchPathSettings`, and it is in the teacher's sign-in. It is what loads the class pacing, the skill overrides and the weekly goals (`src/App.jsx:1709`). A student's app starts with an empty list (`:608`) and plans its week with it (`:1782`).
+- The planner itself would use them. Tried on main's own code with made-up students, "Recommend" on one skill at a time puts it in the week for 43 of 45 Algebra I skills and 34 of 44 Algebra II skills not already there (`picks/does-a-pick-change-the-week.mjs`). So only the loading is missing.
+- The server reads the picks only when it plans a week itself, to judge a short week.
+- What works today is a teacher's recommendation to ONE student (`studentPathInterventions`): the student's app reads it.
+- This is polish row 501's fault, seen from another screen. Its cure is the whole-bank checker lane's design, waiting for the integrator.
+- Read in the code, not driven from a teacher's screen to a student's.
+
+**Asked of the lanes lead:** land the first half now, and the pointer with or after row 501's cure. Proposed words for the pointer, under the choice when it is chosen: "Make your picks in Curriculum Pacing. MathMaster picks the rest."
+
+**Row 196 (Q399)** is out of the polish set and gets other words, so row 437 need not wait for it; whoever cuts row 196 again cuts it on 437.
+
 ## 2026-12-24 02:51 UTC: row 437 alone passes all 61 commands
 
 - **WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS `55ed974b8c05`, alone, main `498674247c56`, tree `99a0b0536e98`:** all 61 commands of `full-platform-suite.yml` exit 0, 01:26 to 02:50 UTC. tests/platform: 22,553 tests, 22,551 pass, 0 fail, 2 skipped. Its 12 browser jobs started 02:50.
