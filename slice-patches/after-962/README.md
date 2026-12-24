@@ -43,7 +43,7 @@ One browser check follows #960's words: `publishedComesFirstJourneys.mjs`. The o
 
 ## If the owner says no to `HOME-SAYS-LATE-ANSWERS-WAIT`
 
-Main is then tree `0f7be71e27d07814895e4fc5bca54792e5da2abd`, and `if-home-line-is-refused/A-FILES-1-TO-4.patch` lands in place of the file above: sha256 `87c952e4fd9aa05a0b65a0526a855ecaa30c23751c56c1fdd408660a5d09274b`, tree after it `0bb41a1a240abd7840345475c0ad6806a577bd48`. B, 8 and 9 go on top as they are: `83391452c8ff`, `59201a6ef3ff`, `b3ee4b4e176d`. The ledger is clean and 19 browser checks pass on it. Full platform run: 23,247 tests, 23,245 pass, 0 fail, 2 skipped; tool tests 2,051 of 2,051. `newTeacherViewParityJourneys.mjs` has no finished run on this cut. Audit nine read its joins and found them right.
+Main is then tree `0f7be71e27d07814895e4fc5bca54792e5da2abd`, and `if-home-line-is-refused/A-FILES-1-TO-4.patch` lands in place of the file above: sha256 `87c952e4fd9aa05a0b65a0526a855ecaa30c23751c56c1fdd408660a5d09274b`, tree after it `0bb41a1a240abd7840345475c0ad6806a577bd48`. B, 8 and 9 go on top as they are: `83391452c8ff`, `59201a6ef3ff`, `b3ee4b4e176d`. The ledger is clean and 20 browser checks pass on it. Full platform run: 23,247 tests, 23,245 pass, 0 fail, 2 skipped; tool tests 2,051 of 2,051. `newTeacherViewParityJourneys.mjs`: 104 journeys, 0 findings. Audit nine read its joins and found them right.
 
 ## Audit nine, 24 December 2026
 
