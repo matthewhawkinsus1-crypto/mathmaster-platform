@@ -40,6 +40,11 @@ Found by playing the games as a teacher from another district would, with 3 stud
 - The nine apply in order on top of `LC-LANDING-1` and `LC-LANDING-2` on main `c31cb695c453` (tried here; ledger and lint pass). **The product code never clashes.** The switch ledger's files do, from patch 4 on, because two patches add lines side by side: keep both sides' lines.
 - On the landing files, run one ledger refresh at the end (`node scripts/switch-ledger.mjs --write-pending --prune`).
 
+## Which have the owner's yes
+
+- **Patch 1: yes** (Q347, 24 December; row 536 of the polish list). It may merge once its checks are clean. This is not a release. The patch the owner saw is this one, and it goes onto main `5083a3cd6aac` with no line changed: tree `a268cf0c98d8`, ledger and lint pass, 995 of 995 game and Solver Race tests pass. Its full suite there is running.
+- **Patches 2 to 9: not yet.** They must not go in the same landing file as patch 1.
+
 ## Dropped, by the integrator's ruling of 23 December
 
 - **10, whole letters, and 11, the tied medal:** the top twenty lane's `projector-whole-letters` and `tied-medal` mend the same faults, and the owner has said yes to those. 10 changes the same three places and 11 the same medal; neither fixes anything more. The two files stay here for the record. **Do not land them.**
