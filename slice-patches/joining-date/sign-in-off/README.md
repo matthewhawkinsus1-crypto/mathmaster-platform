@@ -8,12 +8,12 @@ The owner said yes to building this on 24 December 2026. **Each merge and releas
 
 | Order | File | sha256 (first 16) | Goes on | Tree after | Live when |
 |---|---|---|---|---|---|
-| 1 | `1-server.patch` | `6a27bb1791a76cbe` | `970b418ca9c1` with joining-date steps 1 and 2a (`0edb4dccc201`) | `569f950939e6` | a functions release |
-| | | | the same with Home 1 to 8 and 2b (`70e40f474b73`) | `d71be781ade1` | |
-| 2 | `2-screen.patch` | `0363be7da5d42d8d` | `d71be781ade1` | `20fd83c646dd` | the site, after 1 and 3 are live. Box (a) |
-| any time before 2 | `3-rules.patch` | `db00024e29e2c387` | main with `../rules-only-the-server-writes-past-classes.patch` | `a010c60ecfca` on `e27e20318380` | a rules release |
+| 1 | `1-server.patch` | `6a27bb1791a76cbe` | the landing base with steps 1 and 2a (`094f3b060d20`) | `f4f6d6eb2742` | a functions release; the lead: the same one as steps 1 and 2a, if it is read in time |
+| | | | the same with Home 1 to 8 and 2b (`7fe2294e8746`) | `836740ff2329` | |
+| 2 | `2-screen.patch` | `0363be7da5d42d8d` | `836740ff2329` | `672e143011d4` | the site, after 1 and 3 are live. Box (a) |
+| any time before 2 | `3-rules.patch` | `db00024e29e2c387` | the landing base with `../rules-only-the-server-writes-past-classes.patch` (`800d0ceabd19`) | `3c40449d7268` | a rules release |
 
-`1-server.patch` needs #990 and #991 first: on main as it is now, one ledger record clashes.
+The landing base is main after polish set A, tree `c8c7f3daa0b0` (see [../after-set-a/](../after-set-a/README.md)).
 
 ## What is stored
 

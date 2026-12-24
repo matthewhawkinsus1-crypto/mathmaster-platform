@@ -18,32 +18,35 @@ index 000000000..ee9ae3bc9
 +
 +Held by `tests/platform/teacherHomePathLine.test.mjs` and `tests/platform/feedbackReleaseHold.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index eb03153bd..0767c1a89 100644
+index c2751b674..fc4769afc 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -13,6 +13,7 @@
- {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -14,6 +14,7 @@
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
 +{"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-index 2c772808d..19afab2f3 100644
+index 0d530fe47..c056abaa4 100644
 --- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-@@ -1,7 +1,9 @@
- [
+@@ -3,10 +3,12 @@
+ {"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
 +{"key":"2bfe97eadd25e642","at":"+36","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
  {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
  {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"5f4eeb42060f94b5","at":"+194","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"6355fb2f90cb0744","at":"+2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"},
- {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
-@@ -9,5 +11,6 @@
+@@ -18,5 +20,6 @@
  {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b78f66b63ed0c65a","at":"+258,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
@@ -52,35 +55,36 @@ index 2c772808d..19afab2f3 100644
 +{"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index c0e4dcfc1..e58324565 100644
+index a803ed35d..c3622d149 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -19,6 +19,7 @@
- {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -27,6 +27,7 @@
+ {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
 +{"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
  {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
-@@ -34,6 +35,7 @@
+@@ -44,6 +45,7 @@
  {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"9916619111849b2a","at":"+1046","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
 +{"key":"9bec48488d60d298","at":"+707,5","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
  {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
- {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
-index c72fb15a5..d88652efc 100644
+index 435ff6a55..5630d01f1 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
-@@ -1,4 +1,5 @@
- [
- {"key":"61024bffd66e2fb7","at":"+32","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
--{"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"}
-+{"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
-+{"key":"9c1a422cedaf4300","at":"+24,9","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"}
+@@ -5,6 +5,7 @@
+ {"key":"792e0d6c5659d365","at":"+208","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"792e0d6c5659d365#2","at":"+260","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
++{"key":"9c1a422cedaf4300","at":"+24,9","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
+ {"key":"db507a5cc80b4b06","at":"+376","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"fc17f9cf64253afc","at":"+13","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseKit.js.json b/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseKit.js.json
 new file mode 100644
@@ -136,23 +140,21 @@ index 000000000..5f5e3f355
 +{"key":"62c4e57754f86b32","at":"+54,3","box":"a","what":"PROPOSED, Q349: a student whose learning profile was not read gets no badge, instead of 'Establishing Baseline'. A profile with too little work still says it"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
-index bab00e346..387306033 100644
+index a519dc978..365b6cd7f 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
-@@ -2,7 +2,12 @@
- {"key":"0331496f0eee4175","at":"+13","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+@@ -4,8 +4,11 @@
+ {"key":"0bfc1bf146861ae6","at":"+115,2","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
  {"key":"0e315d654bf491f5","at":"+82,0","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
  {"key":"1101f99719515b6c","at":"+104","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
-+{"key":"2caff7a03676db35","at":"+114","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
-+{"key":"479282bc49b36565","at":"+93,2","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
-+{"key":"7bd5420cfea31098","at":"+119","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
++{"key":"479282bc49b36565","at":"+93,2","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"784dde88ae4ced58","at":"+111","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"b5f45ef796701b76","at":"+157","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
  {"key":"bf73a677b1e0f9c9","at":"+142","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"c5fc4989f52a5bf6","at":"+119","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"cfc87a7ba49f2240","at":"+157","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
  {"key":"d3ab3a183dd0e843","at":"+266","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
--{"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"}
-+{"key":"e438991bb50f655d","at":"+157","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
-+{"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
-+{"key":"f32e7e4d78bed89c","at":"+72,2","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"}
- ]
+ {"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 new file mode 100644
 index 000000000..15217f300
@@ -164,10 +166,10 @@ index 000000000..15217f300
 +{"key":"a6d12cd997f92399","at":"+49,2","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-index 9ccbd8cf7..e5973406e 100644
+index 43f29e551..9aa86a5b0 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-@@ -7,6 +7,7 @@
+@@ -8,6 +8,7 @@
  {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
  {"key":"34ab9b2aefba41ec","at":"+122","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
@@ -175,14 +177,14 @@ index 9ccbd8cf7..e5973406e 100644
  {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"551607a41f8eb59d","at":"+355,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
-@@ -20,6 +21,7 @@
+@@ -22,6 +23,7 @@
  {"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 +{"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
  {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
- {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json b/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
 new file mode 100644
 index 000000000..5bbe99a20
@@ -193,7 +195,7 @@ index 000000000..5bbe99a20
 +{"key":"dc92cc89b4025054","at":"+95,27","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index 3562b5fce..bc6a71b22 100644
+index ad790b419..ac89e3a27 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -3726,8 +3726,8 @@ function App() {
@@ -208,10 +210,10 @@ index 3562b5fce..bc6a71b22 100644
  
    /*
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index b9f274e80..d859249aa 100644
+index c879bf6bd..b35e23db1 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
-@@ -33,7 +33,7 @@ const greetingFor = (date) => {
+@@ -34,7 +34,7 @@ const greetingFor = (date) => {
  // Landing tab for teachers: today's classes at a glance, so a period's
  // status and roster are one click away instead of hunting through the
  // class-period dropdown on Grades or scrolling the full Classes grid.
@@ -220,15 +222,15 @@ index b9f274e80..d859249aa 100644
    const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
    const [recoveryClassId, setRecoveryClassId] = useState('');
    // The live tiles are on the projector (LiveClassMonitor's Large room tiles).
-@@ -191,6 +191,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
-       queue={needsAttention}
-       completionCoverage={needsAttentionCompletionCoverage}
+@@ -196,6 +196,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+       // With no class of their own there is no path completion to wait for, and no class to choose.
+       completionCoverage={needsAttentionCompletionCoverage || noClassOfTheirs}
        academicCoverage={needsAttentionAcademicCoverage}
 +      weeklyLine={needsAttentionWeeklyLine}
        onOpenStudent={onOpenStudent}
        onOpenWeeklyPath={onOpenWeeklyPath}
        onOpenAdministration={onOpenAdministration}
-@@ -371,6 +372,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+@@ -376,6 +377,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
            students={supportRoster}
            profilesByStudentId={learningProfilesByStudentId}
            needsAttention={needsAttention}
@@ -237,7 +239,7 @@ index b9f274e80..d859249aa 100644
            sessionSummaries={studentSessionSummaries}
            classId={classIdInSession}
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index d383f91fa..882cad396 100644
+index 8cf7d2151..0896d4fa1 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -15,6 +15,7 @@
@@ -248,7 +250,7 @@ index d383f91fa..882cad396 100644
  import { Suspense, use, useEffect, useState } from 'react';
  // Shared with App so the sheets form their own chunk that links before App.css.
  import '../shell/leadingStyles.js';
-@@ -711,6 +712,11 @@ export default function TeacherWorkspace({
+@@ -717,6 +718,11 @@ export default function TeacherWorkspace({
        onSelectPeriod={handleGoToClassFromHome}
        needsAttention={needsAttentionQueue}
        needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
@@ -261,10 +263,10 @@ index d383f91fa..882cad396 100644
        learningProfilesByStudentId={teacherLearningProfiles}
        activeClassId={activeClass.classId}
 diff --git a/src/app/teacher/controls/dolClassControls.js b/src/app/teacher/controls/dolClassControls.js
-index 094e55c7b..33a77d1bb 100644
+index d3ef6a6f2..dab2b118d 100644
 --- a/src/app/teacher/controls/dolClassControls.js
 +++ b/src/app/teacher/controls/dolClassControls.js
-@@ -21,8 +21,15 @@ export function createDolClassControls(
+@@ -22,8 +22,15 @@ export function createDolClassControls(
      // One release opens worked solutions in EVERY class this is assigned to:
      // name everyone who has not finished, by class, before it goes
      // (app/teacher/feedbackReleaseHold.js; coordinator QA M3). Only a teacher
@@ -503,19 +505,10 @@ index d03f62d85..c2a7b910a 100644
    const band = profile.instructionalBand;
    const projection = profile.performanceProjection;
 diff --git a/src/components/teacher/NeedsAttentionQueue.jsx b/src/components/teacher/NeedsAttentionQueue.jsx
-index 9c287c994..23fc9d970 100644
+index 0cd56b015..f301afe9f 100644
 --- a/src/components/teacher/NeedsAttentionQueue.jsx
 +++ b/src/components/teacher/NeedsAttentionQueue.jsx
-@@ -69,6 +69,8 @@ const filterButton = (active) => ({
-   cursor: 'pointer',
- });
- 
-+const GRADES_NOT_READ = 'Home does not read students’ grades. Open Students to see who is falling behind.';
-+
- // Rows drawn before "Show all".
- const MAX_VISIBLE = 6;
- 
-@@ -88,6 +90,8 @@ export default function NeedsAttentionQueue({
+@@ -90,6 +90,8 @@ export default function NeedsAttentionQueue({
    // student's complete assignment history. False means academic-history
    // findings are intentionally not loaded on this surface.
    academicCoverage = true,
@@ -524,30 +517,24 @@ index 9c287c994..23fc9d970 100644
  }) {
    const [kind, setKind] = useState(null);
    const [urgency, setUrgency] = useState(null);
-@@ -107,13 +111,12 @@ export default function NeedsAttentionQueue({
-     return (
-       <section style={{ padding: '16px 18px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', marginBottom: 22 }}>
-         <h2 style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))' }}>
--          {academicCoverage ? 'Nothing needs your attention right now' : 'Live classroom ready'}
-+          {academicCoverage ? 'Nothing needs your attention right now' : 'Students who may need you'}
-         </h2>
+@@ -114,8 +116,7 @@ export default function NeedsAttentionQueue({
          <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
            {academicCoverage
-             ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold. This panel stays quiet on purpose — a queue that always has something in it stops meaning anything.</>
--            : <>Home is using the lightweight live roster so it does not keep every student&apos;s historical grade record in memory. Open Students, Weekly Path, Grades, TEKS &amp; Mastery, Analytics, or Exams when you need full academic-history analysis.</>}
+             ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold.</>
+-            : `No alerts right now. ${NOT_CHECKED_ON_HOME}`}
 -          {!completionCoverage && ' Choose a class above to include this week’s learning-path completion.'}
-+            : `${GRADES_NOT_READ} ${weeklyLine}`}
++            : `No alerts right now. ${NOT_CHECKED_ON_HOME} ${weeklyLine}`}
          </p>
        </section>
      );
-@@ -151,9 +154,7 @@ export default function NeedsAttentionQueue({
+@@ -153,9 +154,7 @@ export default function NeedsAttentionQueue({
        <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
          {(!completionCoverage || !academicCoverage) && (
            <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
 -            {!academicCoverage
--              ? 'Home is showing live/system information from the lightweight roster. Full academic-history findings load only on detail screens.'
+-              ? NOT_CHECKED_ON_HOME
 -              : 'Showing academic and system items only. Choose a class above to include this week\'s learning-path completion.'}
-+            {`${academicCoverage ? '' : GRADES_NOT_READ} ${completionCoverage ? '' : weeklyLine}`.trim()}
++            {`${academicCoverage ? '' : NOT_CHECKED_ON_HOME} ${completionCoverage ? '' : weeklyLine}`.trim()}
            </p>
          )}
          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
@@ -574,19 +561,19 @@ index 3a7039d97..49880643d 100644
  
          <div style={cardStyle}>
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index 2d83caed0..cb315f12f 100644
+index 1e69d3338..51cf60adb 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
-@@ -64,7 +64,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -65,7 +65,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
    const {
      allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
-     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], studentSessionSummaries = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
 -    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
 +    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage, needsAttentionWeeklyLine,
      onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
      warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
    } = homeProps;
-@@ -378,6 +378,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -379,6 +379,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
                      queue={attentionRows(needsAttention)}
                      completionCoverage={needsAttentionCompletionCoverage}
                      academicCoverage={needsAttentionAcademicCoverage}
@@ -632,19 +619,6 @@ index beadb9883..b1507ccd3 100644
  const list = (value) => (Array.isArray(value) ? value : []);
  const pct = (value) => `${Math.round((Number(value) || 0) * 100)}%`;
  
-diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
-index ae2d792b1..0690f55a6 100644
---- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
-+++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
-@@ -325,7 +325,7 @@ const expectStoredNameIsNotAnId = (journey, where, record, studentId) => {
- const journeys = {
-   async N1(page) {
-     const J = 'N1';
--    expect(J, /lightweight live roster/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
-+    expect(J, /Home does not read students’ grades/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
-     await chooseLab(page);
-     const live = page.locator('#home-live-class');
-     await live.waitFor();
 diff --git a/tests/platform/feedbackReleaseHold.test.mjs b/tests/platform/feedbackReleaseHold.test.mjs
 index 1de4719af..e13c91e91 100644
 --- a/tests/platform/feedbackReleaseHold.test.mjs
@@ -714,7 +688,7 @@ index 1742bb96b..3562cb992 100644
    test(`${path.basename(file)} is not in the first load: ${why}`, () => {
 diff --git a/tests/platform/teacherHomePathLine.test.mjs b/tests/platform/teacherHomePathLine.test.mjs
 new file mode 100644
-index 000000000..460baee53
+index 000000000..bc082be2b
 --- /dev/null
 +++ b/tests/platform/teacherHomePathLine.test.mjs
 @@ -0,0 +1,140 @@
@@ -831,7 +805,7 @@ index 000000000..460baee53
 +test('an empty list says what Home does not read, then the line', async () => {
 +  const NeedsAttentionQueue = (await load('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
 +  const said = words(mount(NeedsAttentionQueue, { queue: [], academicCoverage: false, completionCoverage: false, weeklyLine: 'THE LINE.' }).output);
-+  assert.equal(said, 'Students who may need youHome does not read students’ grades. Open Students to see who is falling behind. THE LINE.');
++  assert.equal(said, 'Needs your attentionNo alerts right now. Students who are falling behind are not checked on Home: open Students to see them. THE LINE.');
 +});
 +
 +test('a list with rows never adds "no one is behind" above them', async () => {

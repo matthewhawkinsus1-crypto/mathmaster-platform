@@ -37,3 +37,14 @@ The same fault in lines the table did not list. Each is about the student now:
 - On main after #988 (`e27e20318380`) with Home 1 to 4 (`36797d3c2ce8`) it applies unchanged and gives `cb209f66fd18`. Not run there.
 
 Pictures in `built/`. By script, for the pictures only: the week's sessions were readable, and practice counted as ready.
+
+## On the main it lands on: after polish set A
+
+**Use `my-path-teacher-words-after-set-a.patch`**, sha256 `1ddc35a7e7009d0b`. After Home 1 to 4 (`c35e72687a08`) it gives `8b5bd235a17c`; after all eight (`115d11c809a5`), `7612acd605ea`.
+
+Two source files met set A, and both sides are kept:
+
+- `WeeklyPathGoalPanel.jsx`: set A tells the student "Practice for this skill is being prepared. Your teacher can see when it is ready." and draws no Start. That line speaks to the student, so on a teacher's screen it now stands under "What the student reads", as every other reason does. This is new since the approved table.
+- `StudentsRoster.jsx`: set A's way of writing the name, and this patch's link to the Path Simulator.
+
+The tests that go through every screen now also have a week, a Path tab and a topic list with practice being prepared. Ledger 0, lint 0, 344 related tests passed. The full suite of everything together is queued.

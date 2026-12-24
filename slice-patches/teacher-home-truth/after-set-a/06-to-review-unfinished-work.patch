@@ -13,7 +13,7 @@ index 000000000..7cc225cb8
 +- Nobody in a class is named until the grade records, the students' excusals and extensions, and the class's Practice Passes have all been read. When excused work or Practice Passes cannot be read, the class names nobody and the section says "Not checked: excused work could not be read."
 +- The count runs in short turns, when the screen opens, when its class or an excusal changes, and every ten minutes.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 0767c1a89..b93177d8a 100644
+index fc4769afc..8813f1039 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -4,6 +4,7 @@
@@ -25,7 +25,7 @@ index 0767c1a89..b93177d8a 100644
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index e58324565..519658070 100644
+index c3622d149..535156658 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -1,4 +1,5 @@
@@ -34,14 +34,14 @@ index e58324565..519658070 100644
  {"key":"05927625cabe362d","at":"+499,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
-@@ -25,6 +26,7 @@
- {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+@@ -34,6 +35,7 @@
+ {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
 +{"key":"8471baa521c25d94","at":"+275","box":"a","what":"For Grading, To review only: the workspace hands those records to the new view's screens. Nothing is drawn from it in Classic"},
+ {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
- {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
 index 0dae0d551..6522f842b 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
@@ -106,7 +106,7 @@ index 000000000..78b7280ff
 +{"key":"cf11fd778dd627d0","at":"+1,104 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index bc6a71b22..8b35f88cc 100644
+index ac89e3a27..897b407ea 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -4227,6 +4227,7 @@ function App() {
@@ -118,10 +118,10 @@ index bc6a71b22..8b35f88cc 100644
          teacherMasteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
          teacherStudentDataMode={teacherStudentDataMode}
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 882cad396..9c3d30c8d 100644
+index 0896d4fa1..d9a42ddaf 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -273,6 +273,7 @@ export default function TeacherWorkspace({
+@@ -275,6 +275,7 @@ export default function TeacherWorkspace({
    teacherActionItems,
    teacherActionOpenCount,
    teacherAnalyticsStudents,
@@ -129,7 +129,7 @@ index 882cad396..9c3d30c8d 100644
    teacherLearningProfiles,
    teacherMasteryProfilesByStudentId,
    teacherStudentDataMode,
-@@ -765,7 +766,7 @@ export default function TeacherWorkspace({
+@@ -771,7 +772,7 @@ export default function TeacherWorkspace({
    // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
    const nv = newView.on ? {
      view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,

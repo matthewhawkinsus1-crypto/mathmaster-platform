@@ -1,0 +1,159 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+new file mode 100644
+index 000000000..580e5e775
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"24fb4a189da83d82","at":"+14","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
++{"key":"31ab3ee67313acf2","at":"+22,4","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
++{"key":"714a99252cd0f242","at":"+49","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
++{"key":"84df8dd16eaafba1","at":"+8","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
++{"key":"af0e4f75790becf4","at":"+35,9","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"}
++]
+diff --git a/src/components/teacher/FullAssignmentAudit.jsx b/src/components/teacher/FullAssignmentAudit.jsx
+index 83c9a8d4a..085aae57f 100644
+--- a/src/components/teacher/FullAssignmentAudit.jsx
++++ b/src/components/teacher/FullAssignmentAudit.jsx
+@@ -5,11 +5,12 @@ import {
+   parseFullAssignmentRepairResponse,
+   summarizeFullAssignmentAudit,
+ } from '../../platform/contract/fullAssignmentRepairPacket.js';
++import { askEveryStudentForWork } from '../../services/assessmentLifecycleService.js';
+ import { answerFormKeyErrors, ensurePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ 
+-export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, assignmentId, baseRevision, authorized, activityStatus = 'unavailable' }) {
++export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, assignmentId, baseRevision, authorized, activityStatus: activityOnThePage = 'unavailable', askForWork = askEveryStudentForWork }) {
+   const fileRef = useRef(null);
+   const [step, setStep] = useState('idle');
+   const [response, setResponse] = useState(null);
+@@ -17,6 +18,10 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
+   const [filter, setFilter] = useState('All');
+   const [message, setMessage] = useState('');
+   const [creatingVersion, setCreatingVersion] = useState(false);
++  // The page that opens this holds no grades, so whether students have worked here is asked of the server, once the
++  // audit's answer is open. Until it answers, and if it cannot, the status stays "unavailable".
++  const [asked, setAsked] = useState(null);
++  const activityStatus = activityOnThePage === 'unavailable' && asked?.assignmentId === assignmentId ? asked.status : activityOnThePage;
+   const questionIds = useMemo(() => (assignmentV5?.sections || []).flatMap((section) => section.questions || []).map((question) => clean(question.questionId)), [assignmentV5]);
+   if (!authorized) return null;
+ 
+@@ -27,12 +32,22 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
+       setStep('handoff'); setMessage(`Full audit package copied for all ${questionIds.length} questions.`);
+     } catch (error) { setMessage(error.message); }
+   };
++  const askWhoWorked = async () => {
++    if (activityOnThePage !== 'unavailable') return;
++    try {
++      const answer = await askForWork({ assignmentId });
++      // An answer that does not say it looked at every student (an older server's) is no answer, as in setupEditGuard.js.
++      if (answer?.everyStudent !== true || typeof answer.hasStudentWork !== 'boolean') return;
++      setAsked({ assignmentId, status: answer.hasStudentWork ? 'present' : 'none' });
++    } catch (error) { console.warn('Could not check whether students have worked on the audited assignment:', error); }
++  };
+   const importResult = async (event) => {
+     const file = event.target.files?.[0]; event.target.value = '';
+     if (!file) return;
+     try {
+       const parsed = parseFullAssignmentRepairResponse(await file.text(), { expectedAssignmentId: assignmentId, expectedBaseRevision: baseRevision, currentQuestionIds: questionIds });
+       setResponse(parsed); setSelected(new Set(parsed.replacements.map((entry) => entry.questionId))); setStep('review'); setMessage('Audit imported. Review and select repairs; nothing has changed.');
++      askWhoWorked();
+     } catch (error) { setMessage(error.message); }
+   };
+   const summary = response ? summarizeFullAssignmentAudit(response) : null;
+diff --git a/tests/platform/fullAuditStudentWork.test.mjs b/tests/platform/fullAuditStudentWork.test.mjs
+new file mode 100644
+index 000000000..fe288028d
+--- /dev/null
++++ b/tests/platform/fullAuditStudentWork.test.mjs
+@@ -0,0 +1,88 @@
++/*
++ * THE FULL AUDIT ASKS WHETHER STUDENTS HAVE WORKED ON THE LESSON.
++ *
++ * Its page holds the short roster, with no grades in it, so the audit always
++ * said "Student activity status unavailable", also for a lesson seven students
++ * had worked on. It asks the server now, once its answer is open.
++ */
++import assert from 'node:assert/strict';
++import test, { after, before } from 'node:test';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Audit;
++const realNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++before(async () => {
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async () => {} } } });
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Audit = (await loader.ssrLoadModule('/src/components/teacher/FullAssignmentAudit.jsx')).default;
++});
++after(async () => {
++  if (realNavigator) Object.defineProperty(globalThis, 'navigator', realNavigator);
++  await loader?.close();
++});
++
++const words = (node) => {
++  if (node === null || node === undefined || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(words).join('');
++  if (typeof node === 'object') return words(node.props?.children);
++  return String(node);
++};
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 10); });
++const WORKED = /Students have already worked on this assignment/;
++const UNKNOWN = /Student activity status unavailable/;
++const REPLY = {
++  repairPacketVersion: 2, repairScope: 'fullAssignmentAudit', assignmentId: 'a1', baseRevision: 7, replacements: [],
++  auditResults: [{ questionId: 'q1', classification: 'passed', reason: 'ok' }],
++};
++
++/** The audit with its answer imported; `ask` answers for the server (every test gives one: the real call never runs). */
++const reviewed = async (ask, props = {}) => {
++  const asked = [];
++  const view = mount(Audit, {
++    assignmentV5: { sections: [{ questions: [{ questionId: 'q1' }] }] }, assignmentId: 'a1', baseRevision: 7, authorized: true,
++    askForWork: (input) => { asked.push(input); return ask(input); }, ...props,
++  });
++  const press = (label) => findElement(view.output, (node) => node.type === 'button' && words(node).startsWith(label)).props.onClick();
++  press('Full Assignment Audit');
++  // It copies the audit package first.
++  await press('Continue to Full Audit');
++  assert.deepEqual(asked, [], 'nothing is asked before there is an answer to review');
++  await findElement(view.output, (node) => node.type === 'input' && node.props.type === 'file')
++    .props.onChange({ target: { files: [{ text: async () => JSON.stringify(REPLY) }], value: 'x' } });
++  await settle();
++  assert.match(words(view.output), /1 audited/);
++  return { said: words(view.output), asked };
++};
++
++test('the server says students have worked: the audit says so', async () => {
++  const { said, asked } = await reviewed(async () => ({ everyStudent: true, hasStudentWork: true }));
++  assert.deepEqual(asked, [{ assignmentId: 'a1' }], 'one question');
++  assert.match(said, WORKED);
++  assert.doesNotMatch(said, UNKNOWN);
++});
++
++test('the server says no student has: neither warning', async () => {
++  const { said } = await reviewed(async () => ({ everyStudent: true, hasStudentWork: false }));
++  assert.doesNotMatch(said, WORKED);
++  assert.doesNotMatch(said, UNKNOWN);
++});
++
++test('refused, failed, still asking, or an answer about some students only: the caution stays', async () => {
++  for (const ask of [
++    async () => { throw Object.assign(new Error('no'), { code: 'functions/permission-denied' }); },
++    () => new Promise(() => {}),
++    async () => ({ hasStudentWork: false }),
++  ]) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.match((await reviewed(ask)).said, UNKNOWN);
++  }
++});
++
++test('a page that already holds the grades is an answer: nothing is asked', async () => {
++  const { said, asked } = await reviewed(async () => { throw new Error('not needed'); }, { activityStatus: 'present' });
++  assert.deepEqual(asked, []);
++  assert.match(said, WORKED);
++});
