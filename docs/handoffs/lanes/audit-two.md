@@ -4,12 +4,14 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| APPROVED-TEN-TOGETHER `f0f5f3fb4e6b…`, on `df50a21a8c9c`, in APPROVED-ELEVEN-TOGETHER's place | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. It is the eleven without row 156 |
+| PACING-THREE-PHRASES `2bce98107427…` (row 156 cut down), on `df50a21a8c9c` | **TAKE**, once its platform suite and browser jobs are in. It goes no further than the page the owner said yes to |
+| LIVE-CHALLENGE-LEVEL-NOT-ASKED `a5fe6f5cbc20…`, on the labels patch | **CONFIRMED: TAKE**, once the owner says yes; deploy only with no round open. The note is put right. Replaces `09f6da0e96bd…` |
 | WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL `beb6662cdcdd…`, on ASVAB-WATER-LEVEL and the secure Test pair | **CONFIRMED: TAKE**, in that order only. The cut to use |
 | TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED `679743dd0540…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes and CI's browser jobs are in |
-| APPROVED-ELEVEN-TOGETHER `40cd9ac99504…` and EDITOR-TWO-TOGETHER `bdf9e138bb0c…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, each, once the lane's platform suite, first load and CI's browser jobs are in. It is exactly the eleven audited files. Two of the eleven say or do more than the page the owner said yes to |
+| APPROVED-ELEVEN-TOGETHER `40cd9ac99504…` and EDITOR-TWO-TOGETHER `bdf9e138bb0c…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, each, once the lane's platform suite, first load and CI's browser jobs are in. It is exactly the eleven audited files. One of the eleven (row 156) says more than the page the owner said yes to. The eleven are replaced by the ten |
 | PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8 `050909196cae…`, on SIMILAR-PROBLEM | **TAKE**, once the owner says yes (stricter marking). One paragraph of its note must be put right |
 | PATH-BANK-DOMAIN-RANGE-LABELS.on-df50a21a8 `d62fd23b6659…` | **TAKE**, once the owner says yes to the two labels |
-| LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-df50a21a8 `09f6da0e96bd…`, on the labels patch | **TAKE**, once the owner says yes. One paragraph of its note must be put right; deploy only with no round open |
 | ASVAB-WATER-LEVEL `44d725914052…` | **TAKE**, once the owner says yes to the words |
 | ASVAB-2, 3, 5 and 6 AFTER-959 (`bcfeaf10e2fd…`, `fae0d470b3e6…`, `0a7d24806d8b…`, `8db7c0394dbc…`), in order on ASVAB-1 `81a3d17c6556…` | **CONFIRMED**, each; the owner's yes as before |
 | The worked-example patch `088595b2b55e…` | **DO NOT TAKE.** The reasons are with the lead |
@@ -127,6 +129,38 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
 
+## The approved ten in one file (24 December)
+
+**Covers.** Branch `claude/lane-polish-fixes-assignments-library` at `2c0731d42`, APPROVED-TEN-TOGETHER, sha256 `f0f5f3fb4e6ba2f86f9d2b85f6b434169116320f9e6db1e6fd9fcd9d36c29b4f`. Base main `df50a21a8c9c`. My tree is the lane's, `f3a60ee99bc3`; ledger clean; its tests with the ledger's, 96 pass.
+
+**Verdict: CONFIRMED, take it**, once the lane's platform suite and CI's browser jobs are in.
+
+- **It is the eleven without row 156, and nothing else.** Set line by line against APPROVED-ELEVEN-TOGETHER `40cd9ac99504`, ledger records aside, the one difference is PACING-PLAIN-WORDS taken out: its note, its screen and its test. Twenty commits.
+- **First load by content,** student home and teacher home: 4 bytes smaller packed, one file changed. Sign-in: nothing changes.
+- **A correction of mine on row 547.** I wrote that no page mentions the tool label or the box that asks before Remove. **That was wrong.** The long list the eight-groups page links to names both, in the row's own words. The yes covers them, and all ten are covered.
+
+## Row 156 cut down to the owner's three phrases (24 December)
+
+**Covers.** Branch `claude/lane-polish-fixes-assignments-library` at `2c0731d42`, PACING-THREE-PHRASES, sha256 `2bce981074278025fadd9556832eecb5bae4fea33cae4f0d58f2a504e339199c`. Base main `df50a21a8c9c`. My trees are the lane's: `cfccccbae4ac` alone, `349dc550abc1` on APPROVED-TEN-TOGETHER. Ledger clean.
+
+**Verdict: TAKE**, once the lane's platform suite and CI's browser jobs are in. It is to be used in place of PACING-PLAIN-WORDS `dcaa79376df0`.
+
+**No further than the page?** Right. The page gives "Parts in the course", "How far ahead, in parts" and "Your own numbers are saved, but not in use." Those three are the only new words. Beside them it takes one sentence away: "Students still route autonomously…; this class position only changes the timing window", and only for a class with its own numbers while the calendar is in use. Left there it would contradict the new line above it, so I count it as part of the third phrase. None of the longer cut's other new sentences is in it.
+
+**On the screen,** Curriculum pacing in both teacher views (classic: Pacing in the menu; new: Plan, then Pacing), 1366 by 768, my sealed rig, no real host tried. Nothing saved: the two new names, and "Automatic pacing is active" as before. After typing a number: "Your own numbers are saved, but not in use.", with Return to automatic beside it. Main says there "Manual pacing override is active."
+
+**Is it true?** Yes. My earlier sweep found the numbers change no timing while the calendar is in use. With no calendar in use, main's words stay; the test holds both.
+
+**Broken on purpose:** seven faults of mine, all red. **First load:** no file's content changes. **Known and left:** the rest of the page still says "window", as the owner's page allows.
+
+**Not run by me:** the whole platform suite, and CI's browser jobs.
+
+## LIVE-CHALLENGE-LEVEL-NOT-ASKED, its note put right (24 December)
+
+**Covers.** Branch `claude/lane-answer-checker-survey` at `51df57035`, sha256 `a5fe6f5cbc20666db5ee5a2d5a8599fadedf8702613938dbbebcfe66a2038679`. Base main `df50a21a8c9c`, then the labels patch `d62fd23b6659`. My tree is the lane's, `9473ba41d603`; ledger clean; its tests with the ledger's, 45 pass.
+
+**Verdict: CONFIRMED.** Only one bullet of the note differs from `09f6da0e96bd`. It now says that the server mixes the order inside a box, and that this patch does not change it. That is right, and it was the paragraph I asked for. The owner's yes, and no round open at the deploy, still stand.
+
 ## The whole-bank checker, cut again after the water level (24 December)
 
 **Covers.** WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL, sha256 `beb6662cdcddf3eca62ed4433881b2b8de917c9168114592f0da2c56ac7d15e2`. Base main `df50a21a8c9c`, then ASVAB-WATER-LEVEL `44d725914052`, FACTORED-FORM-ACCEPTED `ddd534692132` and SECURE-TEST-FACTOR-BOX-KEY `619a18daa34b`. My trees are the lane's: `094504a6c268` before it, `409a7d90bcb3` with it. Ledger clean.
@@ -177,9 +211,9 @@ The student detail journey passes at both its sizes, the student's own page incl
 
 **EDITOR-TWO** is the first four commits of EDITOR-THREE-TOGETHER `c5e46b44e995`, unchanged: rows 547 and 342.
 
-**Against the pages the owner said yes to.** Nine of the eleven are covered: the words in the patch are the words on the page. Four were shown there from an older cut that behaves the same. Two go further than the page:
+**Against the pages the owner said yes to.** Ten of the eleven are covered (I first wrote nine; see row 547). Four were shown there from an older cut that behaves the same. The two I questioned:
 
-- **Row 547.** The page speaks of "the review before assigning" showing `Solve {{equation}}`. The change is in the **question editor** (a later question does name the editor). It also renames the tool label there, for example "stepAlgebra" to "Step-by-step algebra workspace", and changes the words of the box that asks before a question is removed. No page mentions those two.
+- **Row 547.** The page speaks of "the review before assigning" showing `Solve {{equation}}`. The change is in the **question editor** (a later question does name the editor). It also renames the tool label there, for example "stepAlgebra" to "Step-by-step algebra workspace", and changes the words of the box that asks before a question is removed. ~~No page mentions those two.~~ **Corrected the same day:** the long list the page links to names both, so the yes covers them.
 - **Row 156.** The page quotes three phrases. The patch rewords more of the Curriculum Pacing page, in the same spirit. Its new lines say that the part a teacher chooses changes the timing of students' work. Today it does not, because a student's app never reads that choice (see my correction on Curriculum Pacing). Main's words claim the same, so this is no worse, but it is now said more plainly.
 
 **Clashes, as the lane says:** #928 with REVIEW-ASKS-FIRST in `LessonPreflightModal.jsx`; #954 in three ledger records only.
