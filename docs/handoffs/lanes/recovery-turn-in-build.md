@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 10:48 UTC: the landing stack passes its whole list on `df50a21a8c9c`; audit one CONFIRMS cuts 2, 4 and 5 on `96734c77e0d3`
+
+- **Landing stack** (cut 6, joined 1 on 6, joined 10 new form, 2, 4, 5, the test-only patch) on `df50a21a8c9c`, tree `25a5a62e8dc2`: **69 of 69 commands exit 0.** Platform 22,948 tests, 22,946 pass, 0 fail, 2 skipped; tools 2,035; the emulator commands 1,904, 0 fail. No red, no re-run. This is cuts 2, 4 and 5 in their older form, with the same words; it is not a run of any one cut alone.
+- **First load, that stack against `df50a21a8c9c`:** nothing added. Sign-in 431,862 to 431,823 bytes, student Home 2,170,769 to 2,170,701, teacher Home 2,519,832 to 2,519,733, uncompressed; smaller compressed too.
+- **Audit one: cuts 2, 4 and 5 CONFIRMED** (`fa8d4672eeb8`, `bab98b18fb02`, `8eb244cd166e`): three pull requests in that order; 5 does not go without 2 and 4. It rendered the filter with #928's sentence: "Showing 3 students: not finished." on a closed lesson, "in progress" on an open one. 177 of 177 nearest tests; no browser.
+- **Cut 6 alone on `96734c77e0d3`, tree `e81bc9def0be`, rig `ea9fbd901`, alarm proved first:** `teacher-case-review` passes, and **`teams-family-emails` passes**, so my one student red was the old rig's. `teacher` and `pass3-student-journeys` were cut off by the two-hour limit and run again now.
+- **Next in the same run, `96734c77e0d3`:** cut 10's 12 browser jobs; for cuts 2, 4 and 5 (tree `25892b56a018`) the five that open the gradebook, #928's `accessibilityFixes` among them; then cut 10's 69 commands.
+
 ## 2026-12-24, 10:13 UTC: the empty-list trap is closed in my scripts
 
 The lanes lead's rule: `node --test` with an empty list runs every test file, emulator suites included. **None of my runs did this.** The two lists I build by command held files in every run I still keep (15 and 42 emulator tests ran, not all). Three things could have, and are changed:
