@@ -18,5 +18,5 @@
 | 506 | Worksheets with the lane's patches: 18 student pages lack their picture. | worksheet lane | through the integrator |
 | 416 | My Math Path on a phone: two rows of buttons and two of tabs, so the week starts half way down. | polish student screens lane | through the integrator |
 | 508 | A student's Learning Profile on a phone runs off the right side. The first half is only behind a switch. | coordinator reports lane | through the integrator |
-| N1 | New teacher view: Grading, Families and Plan still hold old pages, beyond patches P4, P10 and P20. | teacher view lane | by message |
+| N1 | New teacher view: Grading, Families and Plan still hold old pages, beyond patches P4, P10 and P20. | teacher view lane | by message. **Taken** at 00:27 UTC. It starts when #926 and #958 are on `main` |
 | 37 | TEKS & Mastery says every student "Meets"; Analytics says "Not enough evidence". | demo evidence lane | no lane yet: the owner must first say which page is right |
