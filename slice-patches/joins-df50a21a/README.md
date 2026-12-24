@@ -34,7 +34,7 @@ Any. Once each is joined to this main, they merge one after another with no furt
 - Outside the ledger, each pull request adds and removes the same lines as before its join.
 - First load with the three, downloaded: student Home 707,184 (2,443 left), teacher Home 822,202 (6,474 left).
 - Audit eleven: all four joins and the seven recuts below them confirmed, trees rebuilt, no ledger record of either side lost. Each still waits on its full suite. Row 459 has been sent to it.
-- Full platform suite on the three together, `9383d3fe02d7`: running.
+- Full platform suite on the three together, `9383d3fe02d7`: clean. Numbers at the end.
 
 ## This lane's other patches, on top of the three
 
@@ -52,3 +52,9 @@ In this order. Each applies on the one above it.
 | `ROW-459-morning-after-a-lesson.patch` (waits for the owner's yes) | `c11f62e07a88` | `74b56d01578f` |
 
 On the "Your school" tree: every ledger 0, lint 0, 507 related tests pass. The Question bench walk, the "Your school" walk, the College and Career check and row 494's scratchpad check pass. With "Your school" off, the build is byte for byte the one before it.
+
+## Result, 24 December 07:58 UTC
+
+- **Full platform suite on `9383d3fe02d7` (#955, #960 and #962 together):** 22,914 tests, 22,912 pass, 0 fail, 2 skipped. This replaces any line above that says it : done, see the result at the end.
+- **Drivers:** all seven pass. secureResults (386), secureExamNavigation (661) and honorsCcmrJourneys were rerun in a copy with its own `node_modules`.
+- **The joins are on the pull requests.** The heads in the table are the ones before the join. The heads now are #955 `8909d185fdb6`, #960 `a62ff0553c1a`, #962 `82f8ed19f3b1` and #961 `ec3dded0d59d`. Each has main `df50a21a8` in it and the tree expected above, and the first three together still make `9383d3fe02d7`. #961 was not in the suite.
