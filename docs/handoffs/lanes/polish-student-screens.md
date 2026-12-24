@@ -2,6 +2,37 @@
 
 Lane of the lanes lead. Branch `claude/lane-polish-student-screens`. Rules: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`. Every patch here changes what a student sees, so every one is HELD for the owner's yes.
 
+## The owner's yes of 24 December (Q347), read against the 26 (01:00 UTC)
+
+Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/lane-polish-walk` at `dd806fbbd`; the yes itself on `claude/district-platform-phase2`, `owner-decisions.md`. It is a yes to merge once checks are clean and an audit's TAKE stands. **Nothing lands before the last list ends and the lanes lead writes the ready row.**
+
+**Covered: 9 of the 26.** Three show something the page does not say; those words need the owner's yes.
+
+| Row | Patch | Same as the page? | Old, new, not on the page |
+| --- | --- | --- | --- |
+| 23 | ROW-23-ONE-CONTINUE | **No: one more sentence** | A section with one question: "You completed all 1 Warm-Up question." becomes "You finished the Warm-Up question." |
+| 24 | ROW-24-YOUR-ANSWER | **Almost** | Where the question names no letter, the box's "type your answer" becomes "Type your answer" |
+| 55 | ROW-55-DUE-TODAY-ONCE | Yes | |
+| 168 | ROW-168-ASSIGNMENTS-OPENS-ON-WORK | Yes | |
+| 235 | ROW-235-PATH-COULD-NOT | **No: its first sentence, and one ending** | "The secure My Math Path service could not (do that)." becomes "My Math Path could not (do that)." With no number to give, it ends "If it keeps happening, tell your teacher." |
+| 246 | ROW-246-RADICAL-FACTORS | Yes | To stay on one line, the boxes may be a little narrower on a phone |
+| 368 | ROW-368-PATH-SAYS-NOT-CORRECT | Yes | With no try left, it says "Not correct" or "Partly right" and no count |
+| 416, part | PATH-MENU-AT-THE-LEFT | Yes | |
+| 435 | INTERVAL-KEEPS-BOTH-ENDS | Yes | Teachers see it too: one shared maths display |
+
+**Not covered: 17 of the 26.**
+
+| Patches | Why |
+| --- | --- |
+| ROW-180-WAITING-BUTTONS, ROW-109-LIVE-NOT-CORRECT, ROW-210-ROUND-NOT-DRAWN, ROW-212-PRACTICE-SPELLING, ROW-266-TEST-NOT-TAKEN, FOCUS-ON-ONE-BOX (297), WORDS-START-AT-THE-LEFT (215), PHONE-TASK-FRACTION (259), HISTORY-NO-ANSWERS-YET (479) | On the long list, still to answer |
+| GRADES-BOXES-APART, F57-TAB-WHILE-LOADING, BLANK-POWER-RAISED, HINT-LINES-AT-THE-LEFT, REWARDS-WAITING-BUTTON | I found no line for them on either page |
+| LABEL-BY-ITS-BOX (414) | **Withdrawn** by the lead's pick of 23 December, 10:32 UTC: LABEL-BESIDE-ITS-BOX `7cef6ad5f5bb` lands. This lane read it only now |
+| TIED-MEDAL (36), SHARES-ADD-TO-100 (339) | The owner has said yes to the top twenty lane's `c691bf14dc09` and `b64f3f00d937` for the same two rows. This lane asks to withdraw its own |
+
+**What follows.** The 26 stacked hold three patches that should not land, so `ALL-26-STACKED.patch` is not for landing as it is. ROW-24 needs a cut on top of `7cef6ad5f5bb`. The results below were taken with all 26 on.
+
+**Row 416, the rest** (two rows of buttons and two of tabs on a phone): this lane takes it. What it changes comes back for its own yes.
+
 ## Batch 4, 23 December: five patches from a second walk of the student's day, each HELD for the owner's yes
 
 Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-4/`. Each stands alone on that main.
