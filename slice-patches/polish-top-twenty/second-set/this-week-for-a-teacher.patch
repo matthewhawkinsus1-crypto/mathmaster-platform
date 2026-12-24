@@ -1,25 +1,6 @@
-From b2d431fc6227892ce714be993a0ba2b2b3025fb5 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:42:43 +0000
-Subject: [PATCH] This week, said to the teacher
-
-Notes written to the student stood on a panel only the teacher reads, beside the planner's own names for its reasons.
-From row 321. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
----
- ...lish-top-twenty-this-week-for-a-teacher.md | 29 +++++++++++++
- .../StudentLearningProfileView.jsx.json       |  5 +++
- .../teacher/StudentLearningProfileView.jsx    | 31 ++++++++++++-
- tests/platform/thisWeekForATeacher.test.mjs   | 43 +++++++++++++++++++
- 4 files changed, 106 insertions(+), 2 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
- create mode 100644 tests/platform/thisWeekForATeacher.test.mjs
-
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md b/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
 new file mode 100644
-index 000000000..01242457f
+index 000000000..46ecccd1c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
 @@ -0,0 +1,29 @@
@@ -27,7 +8,7 @@ index 000000000..01242457f
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 321.
 +
-+**Where:** Students, a student, This week.
++**Where:** Students, a student, the list of planned sessions (headed "This week" until #964, "Planned from today's evidence" since).
 +
 +**What was wrong:** Notes written to the student stood on a panel only the teacher reads, beside the planner's own names for its reasons.
 +
@@ -53,18 +34,20 @@ index 000000000..01242457f
 +
 +**For the owner to know:** today's sentence names the test that is coming up or that the student is preparing for. The proposed one says "a test" and does not name it. The line above it still shows the test's code name beside the level of depth.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-new file mode 100644
-index 000000000..d751d5ed3
---- /dev/null
+index 316fbdd93..524b6fc40 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
-+{"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+@@ -1,4 +1,7 @@
+ [
++{"key":"015cf093b4fe87e0","at":"+124","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+-{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
++{"key":"5bb3f04a96451811","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
 +{"key":"b4cac5a0020a217a","at":"+81,27","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"}
-+]
+ ]
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 0d8bf594f..66f5da44a 100644
+index c18a3871b..6a4714f25 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
 @@ -78,6 +78,33 @@ function DokTable({ dokProfile }) {
@@ -163,6 +146,3 @@ index 000000000..86f7130e2
 +  for (const targetReason of reasons) assert.ok(!(await row({ purpose: 'retention', targetReason })).includes(targetReason.replace(/_/g, ' ')), targetReason);
 +  assert.match(await row({ purpose: 'retention', targetReason: 'something_new' }), /something new/);
 +});
--- 
-2.43.0
-

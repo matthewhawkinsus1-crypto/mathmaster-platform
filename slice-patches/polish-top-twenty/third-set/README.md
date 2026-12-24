@@ -1,8 +1,8 @@
 # Polish top twenty, third set: Math Tools Lab (row 162)
 
-`math-tools-opens-on-its-list.ON-TOP-OF-P18.patch`. **Waits for the owner's yes, and for P18.** Whether it is delivered is said in `docs/handoffs/lanes/polish-top-twenty.md`.
+`math-tools-opens-on-its-list.patch`, sha256 `adde2fbbddea841a91a1bd60530372569087e8eb76555f2de230b96ab11ec43f`, base main `498674247c56`, tree after `359329141b8d3e8202330fbc3528b6676696998b`. Its state is in `docs/handoffs/lanes/polish-top-twenty.md`.
 
-**What it goes on:** main `06dfdc16382a` with the `src/dev/MathToolsLab.jsx` part of `P18-math-tools` (teacher view lane) already in. It does not apply to main alone. P18 opens the page on its list in the new teacher view only; this does the same in today's view, and folds the program code under "Technical details".
+**What it goes on:** main alone, since #926 brought the teacher view lane's P18. (The cut before this one, `b3b610b65dee`, had P18 under it and no longer applies.) On main the page opens on its list in the new teacher view only; this does the same in today's view, and folds the program code under "Technical details".
 
 **The accessibility certification:** it met the Transformations Lab only because that tool opened by itself. Its driver now chooses the tool, so no tool loses its check, and an existing test holds that it does. The scene also opens the fold, so the words folded away keep their check. `tests/browser/workViewOpenerCover.mjs` relied on the same thing and now chooses the tool too.
 

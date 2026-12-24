@@ -16,16 +16,19 @@ index 000000000..527e079fd
 +
 +**What does not change:** When it is off, its words, and what it does.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-new file mode 100644
-index 000000000..2be6be398
---- /dev/null
+index 501a75bca..8c509effe 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"b113d07a93a426f0","at":"+509","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"}
-+]
+@@ -1,6 +1,7 @@
+ [
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
++{"key":"b113d07a93a426f0","at":"+509","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"}
+ ]
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index 3ce290287..ec6fe419f 100644
+index 3501dd757..784c2d571 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
 @@ -506,7 +506,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden

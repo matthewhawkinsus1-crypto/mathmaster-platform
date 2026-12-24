@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
 new file mode 100644
-index 000000000..fc03b94c8
+index 000000000..41c7d870d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
 @@ -0,0 +1,14 @@
@@ -17,39 +17,51 @@ index 000000000..fc03b94c8
 +| The page opens straight into a full-screen tool | The page opens on the list of tools: "Choose a tool from the list to try it." |
 +| "Capability Contract" (program code) and "Attempt Event Preview" in view | Both under "Technical details", closed |
 +
-+**What does not change:** Every tool, its sample question, and who can open the page. It goes on top of P18-math-tools, which does the first half for the new teacher view only. The accessibility certification met the Transformations Lab only because it opened itself; its driver now chooses it, so no tool loses its check. The folded words are no longer in view for that check. **The owner's other choice (form B), not built:** show this tab only to the platform administrator; that needs `src/TeacherSidebar.jsx` and `src/app/teacher/TeacherWorkspace.jsx`.
++**What does not change:** Every tool, its sample question, and who can open the page. The new teacher view already opens on the list (on main since #926); this does it in the usual view too. The accessibility certification met the Transformations Lab only because it opened itself; its driver now chooses it, so no tool loses its check. The folded words are no longer in view for that check. **The owner's other choice (form B), not built:** show this tab only to the platform administrator; that needs `src/TeacherSidebar.jsx` and `src/app/teacher/TeacherWorkspace.jsx`.
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-index 94d5ea354..f0c1d47fa 100644
+index 85c5daaf5..488495cf0 100644
 --- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-@@ -1,6 +1,9 @@
+@@ -1,6 +1,10 @@
  [
  {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
  {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
 +{"key":"0b63df613140684f","at":"+147,4","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"},
 +{"key":"40daba11790eb4d1","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"},
- {"key":"4277050f0712aace","at":"+112,3","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
-+{"key":"728e357d61e0df52","at":"+112,3","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"},
- {"key":"9d7df6c67bb728e4","at":"+135","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"}
++{"key":"4d92dc558c162a26","at":"+112,3","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"},
+ {"key":"5156fe1925711dd5","at":"+136","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
+-{"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"}
++{"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
++{"key":"dd2bd5433850e39b","at":"+135","box":"a","what":"NEEDS THE OWNER'S YES: Math Tools Lab opens on its list (row 162)"}
  ]
 diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
-index f79429cb9..38be64e4b 100644
+index 5280c4cd3..38be64e4b 100644
 --- a/src/dev/MathToolsLab.jsx
 +++ b/src/dev/MathToolsLab.jsx
-@@ -109,9 +109,9 @@ export const SAMPLE_SPECS = {
+@@ -109,10 +109,9 @@ export const SAMPLE_SPECS = {
  export default function MathToolsLab() {
    const tools = useMemo(() => listTools(), []);
    const [toolId, setToolId] = useState('transformationsLab');
 -  // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
 -  // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
--  const [chosen, setChosen] = useState(() => typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new');
+-  const [picked, setPicked] = useState(false);
+-  const chosen = picked || typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new';
 +  // It opens on the list: the first tool opens itself full screen, over the menu, before anyone asked for one
 +  // (first-hour review, row 40; polish walk, row 162).
 +  const [chosen, setChosen] = useState(false);
    const [eventLog, setEventLog] = useState([]);
    const definition = getToolDefinition(toolId);
    const Tool = definition.component;
-@@ -144,10 +144,14 @@ export default function MathToolsLab() {
+@@ -133,7 +132,7 @@ export default function MathToolsLab() {
+     <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
+       <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
+         <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
+-        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setPicked(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
++        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setChosen(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
+       </aside>
+       {/* The tool and what the bench says about it: the accessibility certification audits each tool here
+           (tests/browser/accessibilityTeacherScreens.mjs, the Lab's other tools). */}
+@@ -145,10 +144,14 @@ export default function MathToolsLab() {
          <ToolRuntimeProvider showImmediateFeedback revealAnswers>
            <Tool questionData={SAMPLE_SPECS[toolId] || {}} onAction={onAction} attemptRecord={{isCorrect:false,attemptNumber:2,score:.5,response:{sample:'student response'}}} />
          </ToolRuntimeProvider>
@@ -66,7 +78,7 @@ index f79429cb9..38be64e4b 100644
      </div>
    </div>;
 diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
-index 0941d2f9c..dff4dc0d1 100644
+index 538b7d9b8..22a27ed71 100644
 --- a/tests/browser/accessibilityTeacherScreens.mjs
 +++ b/tests/browser/accessibilityTeacherScreens.mjs
 @@ -378,16 +378,23 @@ const openDestination = (title, heading) => async (page) => {

@@ -2,11 +2,47 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 01:05 UTC: main is now `498674247c56`: twelve patches unchanged, three cut again
+
+Main took #964, #925 and #926. **None of these patches is on main.** P18, which row 162 waited for, is there now, in a newer form.
+
+| Row | Patch, cut again | sha256 before | sha256 now | What changed in it |
+| --- | --- | --- | --- | --- |
+| 162 | `third-set/math-tools-opens-on-its-list` | `b3b610b65dee` | `adde2fbbddea841a91a1bd60530372569087e8eb76555f2de230b96ab11ec43f` | Goes on main alone, so its name lost "ON-TOP-OF-P18". It replaces main's newer line for the new view. One sentence of its note, and its ledger record. The screen and the tests are as before |
+| 321 | `second-set/this-week-for-a-teacher` | `f58546d7bf9d` | `b8caddb4652215ee2db6c5b175c03752352f47bc17d30b64c7a52b6417e743cb` | The ledger record beside main's two, and one line of its note: main now heads this list "Planned from today's evidence", not "This week". The code and the test are as before |
+| 471 | `administration/reset-pin-looks-off` | `f060207cb96b` | `049fb35d42727a03bc2f6eebdf3ce15afbb1ed861e38cd3d8bfec1967604e318` | Only the ledger record, beside main's four |
+
+**These three go back to audit three.** For each: applies to main, ledger exit 0, its own platform tests pass (row 162: 28 tests, row 321: 3, row 471: 1), and with the fix taken out they are red (2, 3 and 1 fail). With row 162's fold left open its test is red too.
+
+| Patch, alone on `498674247c56` | sha256 | Tree |
+| --- | --- | --- |
+| `administration/ai-check-plain-words` | same | `76270c99d3baaa8d77605deb307cda584af65565` |
+| `administration/course-table-says-what-it-does` | same | `ad6dcab9582eba9f319970fd0a73416164694ae4` |
+| `administration/reset-pin-looks-off` | **new cut** | `4a99ba1f9a884a3051d6af9dcf0d16a18b165f9e` |
+| `integrity-box-aligned` | same | `5b4ee59328c5eee85c4273a90a6a1e7859f33265` |
+| `no-skip-link-on-paper` | same | `e7022faa97dfe9d3f1af0c38cfa83f2cf0837ad7` |
+| `projector-whole-letters` | same | `3b3fa0d0fbf7a388a75378751780cf22bcf14ab1` |
+| `second-set/classes-before-repairs` | same | `d0dbdeeaf9305f6f8c48e43c2103cb2ba301cd67` |
+| `second-set/demo-plain-words` | same | `fa6e7926819add211eabdce1d772ba0f6f71d168` |
+| `second-set/graded-means-finished` | same | `845a5f92baeff8cfa199167afc512420332654e1` |
+| `second-set/path-coverage-words` | same | `c1d2e45c4d11f38a5ea87b53d3c15bd7f19411d6` |
+| `second-set/this-week-for-a-teacher` | **new cut** | `34bba226a7420f84c35ca7111955fccfa121dce6` |
+| `section-shares-add-up` | same | `83f79c4049ce49f0ecba033a3b247e651dafecc7` |
+| `sign-in/google-sign-in-blocked` | same | `e1c7b960cbbf7b72b6795ccbe501f5db902c41ab` |
+| `third-set/math-tools-opens-on-its-list` | **new cut** | `359329141b8d3e8202330fbc3528b6676696998b` |
+| `tied-medal` | same | `6cfdb6a0256c97bb2a5e3ae50d05948d42904ed1` |
+
+Each alone: ledger exit 0, its own changed platform tests exit 0. **The whole stack, all fifteen, now stands on main itself:** tree `7fc1e433a66dfa07acdd6660c08d619439080e50`, ledger exit 0. The 48 platform and tool test files that name a changed screen or browser check of the three: 509 of 509 pass.
+
+**The second browser group stays on `5083a3cd6aac`** until it ends. **Owed once on `498674247c56`, after it:** the platform suite, `tests/tools`, the plain checks, the emulator suites, first-load bytes, and the browser jobs that hold these patches' own checks or open a screen they change, the new ones among them. Main's own CI on this commit had not finished. The risk: a job not run again here is last seen on an older main; CI on the pull request is the last word.
+
+**Landing file 01 of the polish fixes lane** carries row 321 at the old hash, so it meets the same ledger record there.
+
 ## 2026-12-24, 00:47 UTC: the owner's yes, read against these patches
 
 Read at the source: `owner-decisions.md` on `claude/district-platform-phase2` (Q347, 24 December 00:37 UTC, and the entry of 23 December about 05:25 UTC, "Yes to polish 1-5 and 7-9"), and the two pages it answers, on `claude/lane-polish-walk`. A yes is to the merge, once checks are clean and an audit's TAKE stands. The integrator merges. The words "waits for the owner's yes" inside a patch's own note are older than this.
 
-All fifteen patches of the stack, plus the held draft. The verdicts are audit three's.
+The hashes here are from before the three new cuts above. All fifteen patches of the stack, plus the held draft. The verdicts are audit three's.
 
 | Row | Patch | sha256 | Owner's yes | Audit three |
 | --- | --- | --- | --- | --- |
