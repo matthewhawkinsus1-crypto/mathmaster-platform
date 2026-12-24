@@ -4,6 +4,24 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Every tree on main `96734c77e0d3`, 2026-12-24, 09:50 UTC
+
+Main moved by #928, accessibility group 1, 44 files. **Every current patch applies with the same file; none shares a file with it; every verdict carries over.** Ledger 0 against the step before, and the order test green, at each.
+
+| In this order | Tree |
+| --- | --- |
+| 167 A `2f34fc6f…`, B, Bell Schedule | `6540599af783`, `55a21775e102`, `8059a3aae4ce` |
+| the label patch with its two lists joined, set one | `343eb741ad68`, `a84d2fe533e8` |
+| then 167 A `69da9a6a…`, B, Bell Schedule | `539039f20756`, `ab8a75e32463`, `370a5bbf05a4` |
+| or, on set one, ROW-416 | `7f8680f724c8` |
+| ROW-109; ROW-212, each alone | `ecc7ba2efb7e`; `46f9373a6ecb` |
+| the bar patch alone | `9bff609cbf6a` |
+| 167 A then L; 167 A then C | `e7ed2148cedd`; `5b728a6a3d12` |
+| the four sheets, the strip, TEST-TOOLS | `3fdac78a79f2`, `d70dbddf798d`, `41922f37e85c` |
+| older Safari, its notice | `a0a793697ca2`, `791d61002792` |
+
+Still waiting for a new cut: form 2, and the older ones named below. Run on these trees: the patches' own platform test files only.
+
 ### Student screens: ROW-109 and ROW-212 cut again, and ROW-416, 2026-12-24, 09:15 UTC
 
 None has the owner's answer yet. Main `df50a21a8c9c`, which is green. Every browser run here: rig ea9fbd901, no alarm.
