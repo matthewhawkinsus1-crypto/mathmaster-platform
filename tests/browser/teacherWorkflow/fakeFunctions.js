@@ -1344,18 +1344,39 @@ const handlers = {
       auditHistory,
     });
   },
-  // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
-  // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
-  // is not modelled here.
-  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
+  // Answers that arrived after the close, from the receipts, as gradingFunctions.js reviewLateAnswers lists and decides
+  // them: by the class each student is in now. One class the caller does not teach refuses the whole request; the root
+  // administrator may ask for any, and for the students in none. Counting marks the receipt; the grade is not modelled.
+  reviewLateAnswers: ({ action = 'list', classIds = [], studentIds = [], noClass = false, receiptIds = [], count } = {}) => {
+    if (noClass && harness.rootAdmin !== true) throw rejection('permission-denied', 'Only the MathMaster administrator can do this.');
     const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
-    if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
-    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
+    if (!wanted.length && !noClass) throw rejection('invalid-argument', 'Choose a class.');
+    const classNow = (receipt) => {
+      const classId = harnessStore.get(`grades/${receipt.studentId}`)?.classId || null;
+      return classId && (wanted.includes(classId) || harnessStore.get(`classes/${classId}`)?.teacherOfRecord) ? classId : null;
+    };
+    const isHere = (receipt) => (classNow(receipt) === null ? noClass : wanted.includes(classNow(receipt)));
+    if (action !== 'list') {
+      if (typeof count !== 'boolean') throw rejection('invalid-argument', 'Choose whether they count.');
+      const results = receiptIds.map((receiptId) => {
+        const path = `studentSubmissionReceipts/${receiptId}`;
+        const receipt = harnessStore.get(path);
+        if (!receipt || !isHere(receipt)) throw rejection('permission-denied', 'A student in this list is no longer in this class.');
+        if (receipt.disposition !== 'held-for-teacher') return { receiptId, disposition: 'duplicate', reason: null };
+        const disposition = count ? 'accepted' : 'permanently-invalid';
+        harnessStore.set(path, { ...receipt, disposition, reason: count ? null : 'teacher-did-not-count', teacherReview: { classId: wanted[0] || null, count } });
+        return { receiptId, disposition, reason: null };
+      });
+      return { classId: wanted[0] || null, count, results };
+    }
     const answers = harnessStore.paths('studentSubmissionReceipts/')
       .map((path) => ({ ...harnessStore.get(path), receiptId: path.split('/').pop() }))
-      .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
-      .map(({ receiptId, classId, studentId, assignmentId, questionIndex, issuedAt, capturedAt, closedAt }) => ({
-        receiptId, classId, studentId, assignmentId, questionNumber: Number(questionIndex) + 1, arrivedAt: issuedAt, deviceSaysAt: capturedAt, closedAt,
+      .filter((receipt) => receipt.disposition === 'held-for-teacher' && (wanted.includes(receipt.classId) || studentIds.includes(receipt.studentId)) && isHere(receipt))
+      .map((receipt) => ({
+        receiptId: receipt.receiptId, classId: classNow(receipt), studentId: receipt.studentId, assignmentId: receipt.assignmentId,
+        questionNumber: Number(receipt.questionIndex) + 1, arrivedAt: receipt.issuedAt, deviceSaysAt: receipt.capturedAt, closedAt: receipt.closedAt,
+        fromAnotherClass: receipt.classId !== classNow(receipt),
+        assignmentTitle: receipt.classId !== classNow(receipt) ? harnessStore.get(`assignments/${receipt.assignmentId}`)?.title || null : null,
       }));
     return { answers, truncated: false };
   },

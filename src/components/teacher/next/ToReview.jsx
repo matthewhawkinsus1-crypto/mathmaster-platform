@@ -105,7 +105,7 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
   // Restore work: the classes this teacher may recover for, as the classic Home lists them.
   const ownClassIds = new Set(classIdsForTeacher(classes, teacherEmail));
   const recoveryClasses = classes.filter((entry) => entry?.classId && entry.status !== 'archived' && (isRootAdmin || ownClassIds.has(entry.classId)));
-  // Late answers: the class in the top bar, or every class of this teacher's own.
+  // Late answers: the class in the top bar, or every class of this teacher's own and, for the administrator, the students in none.
   const lateClassIds = classRecord ? [classRecord.classId] : recoveryClasses.filter((entry) => ownClassIds.has(entry.classId)).map((entry) => entry.classId).slice(0, 30);
   const recoveryClass = recoveryClasses.find((entry) => entry.classId === recoveryClassId) || null;
   const recoveryAssignments = recoveryClass
@@ -173,7 +173,7 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
         </section>
       )}
 
-      <LateAnswersPanel classIds={lateClassIds} identityIndex={identityIndex} assignments={assignments} />
+      <LateAnswersPanel classIds={lateClassIds} noClass={isRootAdmin && !classRecord} students={allStudents} classes={classes} identityIndex={identityIndex} assignments={assignments} />
 
       <section aria-labelledby="tn-review-questions" className="tn-needs">
         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>

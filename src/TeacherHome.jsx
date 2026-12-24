@@ -255,9 +255,10 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
       />
 
       {/* Answers that arrived after their assignment closed, for this teacher's
-          own classes: drawn only when some wait, and never to the room. */}
-      {!teachingNow && !roomProjected && lateClassIds.length > 0 && (
-        <LateAnswersPanel quiet classIds={lateClassIds} identityIndex={identityIndex} assignments={assignments} />
+          own classes (and the administrator's students in no class): drawn only
+          when some wait, and never to the room. */}
+      {!teachingNow && !roomProjected && (lateClassIds.length > 0 || isRootAdmin) && (
+        <LateAnswersPanel quiet classIds={lateClassIds} noClass={isRootAdmin} students={allStudents} classes={classes} identityIndex={identityIndex} assignments={assignments} />
       )}
 
       {currentClass ? (
