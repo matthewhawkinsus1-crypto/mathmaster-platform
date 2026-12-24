@@ -84,6 +84,28 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Thirty-sixth gather, 05:05 UTC on 2026-12-24: 4 rows since the thirty-fifth gather
+
+### lane-goal-setting-build @ `81cafa245` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, My Math Path, a new student who has done nothing yet: the reason under session 1 | "Review, after how your recent work on this went." There is no recent work: the page above it says 0 of 4 done | yes | student, visitor | `src/platform/path/recommendationV2.js:62` (main `60a4f37aa616`). Not claimed by this lane | made-up school on the emulators, in the browser |
+
+
+### lane-checker-findings-build @ `1234b0cb3` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher, "View as Student" on a phone (seen in the harness at 390 by 844, classic and new view, light and dark: Assignments, a lesson's menu, "View as Student", any question) | The blue "Teacher review" button lies over Submit, so the teacher can hardly press Submit when trying a question | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844`; no patch of this lane touches it; a run on main alone is queued | the harness's made-up teacher and lesson |
+
+### by message, on no lane page (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A lesson question of the equation kind that has no formula (student, in a lesson) | An empty grey box above the answer box. Main's own; seen by the student-polish audit. | yes | student | src/LiteralGrader.jsx | a made-up lesson |
+| Students screen and a student's own page (teacher) | They build their own mastery and still count work that was started and not submitted, where TEKS and Mastery would not once TEKS-COUNTS-SUBMITTED-WORK lands; the two would then disagree. Read only, by audit three. | no | teacher | not known | none |
+
 ## Thirty-fifth gather, 04:06 UTC on 2026-12-24: new rows since the thirty-fourth gather
 
 ### lane-whole-bank-checker @ `0a02fe59b` (1 new)
