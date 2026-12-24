@@ -579,6 +579,42 @@ Everything lower on this page that names a tree or a test result was measured on
 
 Every existing test or CI check that any of the 26 patches edits, with old and new expectation and the exit code of main's own copy: [edited-checks.md](polish-student-screens/edited-checks.md).
 
+## Set two, so that a yes to some of the fourteen can land (24 December, 09:28 UTC)
+
+All on main `df50a21a8c9c`. **Each of the fourteen applies alone on main, and none needs another.** Alone, each gives ledger 0 and `switchLedger` 14 of 14. Files: `slice-patches/student-screens/set-two/alone-on-df50a21a/`.
+
+| Patch | sha256 begins | Tree, alone on main | Its own platform tests |
+| --- | --- | --- | --- |
+| ROW-180-WAITING-BUTTONS | `c8644e357d894118` | `277ee0639aaf` | browser check only |
+| ROW-109-LIVE-NOT-CORRECT | `713566990a650a3c` | `402c4a37735e` | 8 pass, 0 fail |
+| ROW-266-TEST-NOT-TAKEN | `74e09b6e55379baf` | `9730d5a40a11` | 14 pass, 0 fail |
+| ROW-210-ROUND-NOT-DRAWN | `8890af0278247966` | `32d84ec8f6e3` | 10 pass, 0 fail |
+| FOCUS-ON-ONE-BOX | `982cec5afca5b4f1` | `77477cff0c5b` | 19 pass, 0 fail |
+| ROW-212-PRACTICE-SPELLING | `4f3ae57e3adf6025` | `7de8dbd44521` | 114 pass, 0 fail |
+| PHONE-TASK-FRACTION | `da50cbf9746b895b` | `a22bbd703c44` | 4 pass, 0 fail |
+| GRADES-BOXES-APART | `74da28d671f46539` | `7fbf523d284b` | 19 pass, 0 fail |
+| WORDS-START-AT-THE-LEFT | `e58bafc98762f189` | `6929dd79b9f5` | browser check only |
+| F57-TAB-WHILE-LOADING | `48d8d8abd227bf43` | `815ac54bfbaf` | 16 pass, 0 fail |
+| BLANK-POWER-RAISED | `1b405074d6461c59` | `95f411eca67d` | 13 pass, 0 fail |
+| HISTORY-NO-ANSWERS-YET | `72c1f0e9cbb2595e` | `77cca1ec4c93` | browser check only |
+| HINT-LINES-AT-THE-LEFT | `af0b8277cd9b0d79` | `dfbc01d78d6c` | browser check only |
+| REWARDS-WAITING-BUTTON | `ac2ffb1cb4962296` | `4513d43c85df` | browser check only |
+
+**Any mix of them goes on in the order above. Only ledger records ever clash, never code.** Where one does, use the joined file in place of the plain one (`set-two/joins-df50a21a/`); each has the same code and test lines, ledger 0, 14 of 14.
+
+| Joined file | sha256 begins |
+| --- | --- |
+| BLANK-POWER-RAISED-AFTER-SET-ONE | `9cbee11dfac8ffd4` |
+| FOCUS-ON-ONE-BOX-AFTER-SET-ONE | `4d1ed57e35f4374a` |
+| HINT-LINES-AT-THE-LEFT-AFTER-SET-ONE | `843ce8bcd24bb4b0` |
+| ROW-180-WAITING-BUTTONS-AFTER-SET-ONE | `a3e5a2450d3bc7d7` |
+| ROW-210-ROUND-NOT-DRAWN-AFTER-ROW-180-WAITING-BUTTONS | `3cd342ec77f8b3d6` |
+| WORDS-START-AT-THE-LEFT-AFTER-ROW-212-PRACTICE-SPELLING | `4516768c5d5d755b` |
+
+- **On main, without set one:** use ROW-210's joined file if ROW-180 goes too, and WORDS-START's if ROW-212 goes too. Tried: all 91 pairs, and all fourteen in order (tree `4d75c8db33a8`).
+- **After set one, as nine or as eight:** use the four AFTER-SET-ONE files, and the same two joins. Tried: each alone and all fourteen in order, on both (trees `629e87a2c6f7` and `d2eab570c561`). The four AFTER-SET-ONE files have ledger 0 and 14 of 14 on the nine; on the eight they were only applied.
+- **Running on `629e87a2c6f7`, the fourteen on set one's nine on this main:** the full platform suite, then twenty browser jobs whose drivers open their screens, rig `ea9fbd901`. Not chosen: the sweeps (large text, contrast, keyboard, forced colours, the teacher and work-view matrices), which are CI's on the pull request.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

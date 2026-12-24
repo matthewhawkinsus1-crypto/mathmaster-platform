@@ -1,0 +1,134 @@
+From ec9416a99143cb2ebdcfa5b403d792e6ee1c2b91 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:27:22 +0000
+Subject: [PATCH] Home and Assignments: the line under a heading starts at the
+ left
+
+The same patch, its ledger record joined with SET-ONE's. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-hint-lines-left.md       | 11 +++++++++++
+ .../components/student/AssignmentGroup.jsx.json    |  3 +++
+ .../student/StudentAssignmentsCenter.jsx.json      |  3 ++-
+ src/components/student/AssignmentGroup.jsx         |  2 +-
+ .../student/StudentAssignmentsCenter.jsx           |  2 +-
+ tests/browser/teacherWorkflow/findWorkJourneys.mjs | 14 ++++++++++++--
+ 6 files changed, 30 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-hint-lines-left.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-hint-lines-left.md b/docs/plans/switch-ledger/notes/student-screens-hint-lines-left.md
+new file mode 100644
+index 000000000..f2e578a9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-hint-lines-left.md
+@@ -0,0 +1,11 @@
++# Home and Assignments: the line under a heading starts at the left (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** Home, under "Past due" ("Late work is still open and still counts.") and the other groups; Assignments, under the tabs ("Active work: started, due today…").
++
++**Today:** that one line is centred on a page where everything else starts at the left. **Proposed:** it starts at the left. No words change.
++
++**What does not change:** everything else on both screens.
++
++Held by `tests/browser/teacherWorkflow/findWorkJourneys.mjs` (`ONLY=glance`).
+diff --git a/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json b/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
+new file mode 100644
+index 000000000..c7a24e243
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1f936eb65e19c0f2","at":"+87","box":"a","what":"NEEDS THE OWNER'S YES: one centred line starts at the left (notes/student-screens-hint-lines-left.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+index eab93e127..a29a8c17f 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"4be33c822c6d7c2f","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"}
++{"key":"4be33c822c6d7c2f","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"},
++{"key":"787bd6ae1be04b41","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES: one centred line starts at the left (notes/student-screens-hint-lines-left.md)"}
+ ]
+diff --git a/src/components/student/AssignmentGroup.jsx b/src/components/student/AssignmentGroup.jsx
+index 2c8d02da1..9d92116c6 100644
+--- a/src/components/student/AssignmentGroup.jsx
++++ b/src/components/student/AssignmentGroup.jsx
+@@ -84,7 +84,7 @@ export default function AssignmentGroup({
+       </h2>
+ 
+       {hint && open && (
+-        <p style={{ margin: '0 0 10px 23px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
++        <p style={{ margin: '0 0 10px 23px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5, textAlign: 'left' }}>
+           {hint}
+         </p>
+       )}
+diff --git a/src/components/student/StudentAssignmentsCenter.jsx b/src/components/student/StudentAssignmentsCenter.jsx
+index 8bd2257fa..c0ac045a6 100644
+--- a/src/components/student/StudentAssignmentsCenter.jsx
++++ b/src/components/student/StudentAssignmentsCenter.jsx
+@@ -458,7 +458,7 @@ export default function StudentAssignmentsCenter({
+           aria-labelledby={isSearching || attentionShown ? undefined : assignmentsTabId(activeCategory)}
+         >
+         {!isSearching && !attentionShown && activeGroup?.hint && (
+-          <p style={{ margin: '0 0 12px', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>{activeGroup.hint}</p>
++          <p style={{ margin: '0 0 12px', textAlign: 'left', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>{activeGroup.hint}</p>
+         )}
+ 
+         {visibleEntries.length === 0 ? (
+diff --git a/tests/browser/teacherWorkflow/findWorkJourneys.mjs b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+index 59dd50fdf..76e1221e1 100644
+--- a/tests/browser/teacherWorkflow/findWorkJourneys.mjs
++++ b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+@@ -76,11 +76,11 @@ const flat = (text) => String(text || '').replace(/\s+/g, ' ').trim();
+ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+ 
+ /** Signs the student in on a fresh school and waits for Home. */
+-const openHome = async (device, { teamsGrades = '1', colorScheme = 'light' } = {}) => {
++const openHome = async (device, { teamsGrades = '1', colorScheme = 'light', params = {} } = {}) => {
+   const context = await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch, colorScheme });
+   const page = await context.newPage();
+   page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
+-  const search = new URLSearchParams({ reset: '1', as: 'student', studentId: STUDENT, questions: 'real', teamsGrades });
++  const search = new URLSearchParams({ reset: '1', as: 'student', studentId: STUDENT, questions: 'real', teamsGrades, ...params });
+   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${search}`, { timeout: 180000 });
+   await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
+   await page.locator('#what-now-heading').waitFor({ timeout: 60000 });
+@@ -138,6 +138,8 @@ if (wanted('glance')) {
+     const next = flat(await page.locator('[aria-labelledby=what-now-heading]').innerText());
+     check(/Reopened: earn up to 50 until [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2} Continue$/.test(next) && !/Late work accepted until/.test(next), `${device.name}: the next action says what its reopened work can still earn`, next.slice(-110));
+ 
++    const lineSide = (start) => page.getByText(start).first().evaluate((line) => getComputedStyle(line).textAlign).catch(() => 'not found');
++
+     // The navigation's mark is the same number, and is in the link's name.
+     const link = page.getByRole('link', { name: 'Assignments 2 late or missing', exact: true });
+     check(await link.count() === 1 && flat(await page.locator('[data-nav-attention]').innerText()) === '2', `${device.name}: the Assignments link says "2 late or missing"`);
+@@ -147,6 +149,12 @@ if (wanted('glance')) {
+       check(tops.length >= 4 && Math.max(...tops) - Math.min(...tops) < 12, `${device.name}: and the navigation is still one row`, JSON.stringify(tops));
+     }
+ 
++    // Home's line under "Past due", for a student who has something there.
++    const other = await openHome(device, { params: { studentId: '910975', recovery: 'p0', innerScreens: '1' } });
++    const homeSide = await other.page.getByText(/^Late work is still open and/).first().evaluate((line) => getComputedStyle(line).textAlign, null, { timeout: 8000 }).catch(() => 'not found');
++    check(/^(left|start)$/.test(homeSide), `${device.name}: Home, the line under "Past due" starts at the left`, homeSide);
++    await other.context.close();
++
+     // One press: Assignments, on exactly the rows it counted.
+     await openFilter(page, 'lateOrMissing');
+     let shown = await rows(page);
+@@ -167,6 +175,8 @@ if (wanted('glance')) {
+     await page.locator('[data-attention-clear]').click();
+     await page.waitForTimeout(400);
+     check(same(await pressed(page), []) && await page.getByRole('tab').count() === 4 && (await rows(page)).length > 0, `${device.name}: "Show everything" brings the tabs back`);
++    const tabSide = await lineSide(/^Active work: /);
++    check(/^(left|start)$/.test(tabSide), `${device.name}: the line under the tabs starts at the left`, tabSide);
+     await context.close();
+   }
+ }
+-- 
+2.43.0
+

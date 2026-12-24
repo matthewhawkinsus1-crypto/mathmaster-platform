@@ -1,0 +1,158 @@
+From 8183c40eaac57c1b630e4abba98885bf5a083b93 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:25:59 +0000
+Subject: [PATCH] My Math Path and Tests & Exams: words start at the left
+
+The same patch, its ledger record joined with ROW-212-PRACTICE-SPELLING's. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-one-side.md         | 11 +++++++
+ .../StudentSecureExamDashboard.jsx.json       |  3 ++
+ .../student/WeeklyPathGoalPanel.jsx.json      |  2 ++
+ .../assessment/StudentSecureExamDashboard.jsx |  2 +-
+ .../student/WeeklyPathGoalPanel.jsx           |  4 +--
+ .../innerScreenBackJourneys.mjs               | 32 ++++++++++++++++++-
+ 6 files changed, 50 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-one-side.md
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-one-side.md b/docs/plans/switch-ledger/notes/student-screens-one-side.md
+new file mode 100644
+index 000000000..279051cb0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-one-side.md
+@@ -0,0 +1,11 @@
++# My Math Path and Tests & Exams: words start at the left (lane: polish student screens)
++
++Box **a**: a fix students see, with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, the week and "Do this next"; Tests & Exams, the headings and their lines. Every size.
++
++**Today:** some lines are centred and some start at the left, in the same card. **Proposed:** every line starts at the left, as on Home and Grades. On Tests & Exams there are also 18px between the line under the title and "My Course Tests", which touched. No words change.
++
++**What does not change:** a Test itself, and every button.
++
++Held by `tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs` (`ONLY=sides`).
+diff --git a/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
+new file mode 100644
+index 000000000..eca2f692b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"09c4e5d1ef61007c","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES: My Math Path and Tests & Exams: headings and lines start at the left, not centred"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+index 46ac5f97a..7e1b4c804 100644
+--- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0dcdc925449d86a3","at":"+404","box":"a","what":"NEEDS THE OWNER'S YES: My Math Path and Tests & Exams: headings and lines start at the left, not centred"},
+ {"key":"1d0e0618ba1a211b","at":"+536","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"2dd0b994be6a3e77","at":"+466,5","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"33d4d73bcc49e201","at":"+301","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+@@ -9,6 +10,7 @@
+ {"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7bd17ab3881795d8","at":"+447","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7c47a7be5c711b95","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"822101d788dccdd8","at":"+21","box":"a","what":"NEEDS THE OWNER'S YES: My Math Path and Tests & Exams: headings and lines start at the left, not centred"},
+ {"key":"86def3c2f7b313af","at":"+438","box":"a","what":"NEEDS THE OWNER'S YES: American spelling (notes/student-screens-american-spelling.md)"},
+ {"key":"9f82976c0e4918b5","at":"+390","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"a04fe75b680ddb3e","at":"+351,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+diff --git a/src/components/assessment/StudentSecureExamDashboard.jsx b/src/components/assessment/StudentSecureExamDashboard.jsx
+index 030d82dc2..690c5cff4 100644
+--- a/src/components/assessment/StudentSecureExamDashboard.jsx
++++ b/src/components/assessment/StudentSecureExamDashboard.jsx
+@@ -149,7 +149,7 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
+         </header>
+         {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+         {loading ? <p>Loading…</p> : (
+-          <div style={{ display: 'grid', gap: 26 }}>
++          <div style={{ display: 'grid', gap: 26, marginTop: 18, textAlign: 'left' }}>
+             {[
+               { id: 'courseTests', title: 'My Course Tests', hint: 'Secure Tests and Retests your teacher assigned. These count toward your grade.', rows: sessions.filter(isCourseTest), assigned: assignedTests },
+               { id: 'simulations', title: 'College & Career Practice Tests', hint: 'SAT, ACT, TSIA2 and ASVAB practice under real test conditions.', rows: withOpenTestFirst(sessions.filter((session) => !isCourseTest(session)), reopenSession?.examSessionId), assigned: [] },
+diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
+index 1b4308fc5..c4039f94d 100644
+--- a/src/components/student/WeeklyPathGoalPanel.jsx
++++ b/src/components/student/WeeklyPathGoalPanel.jsx
+@@ -18,7 +18,7 @@ const PURPOSE_TONE = {
+   [PURPOSE.EXTENSION]: { bg: 'var(--mm-success-subtle)', fg: 'var(--mm-success-text)', border: 'var(--mm-success-border)' },
+ };
+ 
+-const CARD = { border: '1px solid var(--mm-border-soft)', borderRadius: 16, background: 'var(--mm-surface)', padding: 18 };
++const CARD = { textAlign: 'left', border: '1px solid var(--mm-border-soft)', borderRadius: 16, background: 'var(--mm-surface)', padding: 18 };
+ const MUTED = { color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 };
+ 
+ const weeklyPurposeLabel = (session = {}) => {
+@@ -425,7 +425,7 @@ export default function WeeklyPathGoalPanel({
+   }
+ 
+   return (
+-    <section style={{ display: 'grid', gap: 14 }}>
++    <section style={{ display: 'grid', gap: 14, textAlign: 'left' }}>
+       <header style={{
+         ...CARD,
+         display: 'grid',
+diff --git a/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs b/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+index 2529ed344..4df06c690 100644
+--- a/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++++ b/tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+@@ -7,7 +7,8 @@
+ //    TEACHER_HARNESS_ORIGIN=<origin> if not http://127.0.0.1:5188;
+ //    PLAYWRIGHT_MODULE=<path to playwright/index.mjs> and CHROMIUM_PATH=<chrome>
+ //    when the defaults are not installed; VIEWPORTS=1366x768,390x844 —
+-//    Chromebook, phone; ONLY=recovery,home,practice,corrections,review,tests.)
++//    Chromebook, phone; ONLY=recovery,home,practice,corrections,review,tests,
++//    sides.)
+ //
+ // The real App.jsx with `firebase/*` replaced by the in-memory fakes, opened
+ // at the harness origin's own paths (as appUrlJourneys.mjs does), so a reload
+@@ -39,6 +40,9 @@
+ //                its group and its Resume focused — and nothing resumed by
+ //                itself: no full screen, no test. Enter opens it again.
+ //
++//   sides        Tests & Exams and My Math Path: every line of words starts at
++//                the left, beside its heading; no centred lines among them.
++//
+ // Every journey: no page errors, no callable the harness lacks, nothing
+ // scrolls sideways. Exit code 1 on any failure. Screenshots in
+ // tests/browser/artifacts/innerScreenBack/ (git-ignored).
+@@ -352,6 +356,32 @@ const journeys = {
+     check(where, (await screen(page)).headings.includes(INNER_SCREENS_SAT_TITLE), 'Enter on it opens the test\'s start screen, where the student resumes it');
+     await closeDevice(device);
+   },
++
++  async sides(viewport) {
++    const device = await openDevice(`sides ${viewport.width}x${viewport.height}`, viewport, '/tests');
++    const { where, page } = device;
++    // Words set centred (a button's own label is not a line of the page).
++    const centred = (root) => root.evaluate((element) => [...element.querySelectorAll('h1, h2, h3, h4, p, div, span, strong')]
++      .filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) && node.getClientRects().length && !node.closest('button, a') && getComputedStyle(node).textAlign === 'center')
++      .map((node) => node.textContent.trim().slice(0, 40)));
++    const tests = page.locator('main').filter({ has: page.locator('section[aria-labelledby="exam-group-simulations"]') }).last();
++    await settle(page, tests.locator('article'));
++    const testsCentred = await centred(tests);
++    check(where, testsCentred.length === 0, 'Tests & Exams: every line starts at the left', testsCentred.join(' | '));
++    await shot(page, 'sides-tests');
++    // On a phone the Path is under More.
++    const path = page.getByRole('link', { name: 'My Math Path', exact: true }).first();
++    if (!(await path.isVisible())) await page.getByRole('button', { name: /^More/ }).first().click();
++    await path.click();
++    const week = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Your Weekly Math Path' }) }).last();
++    await settle(page, week);
++    const weekCentred = await centred(week);
++    check(where, weekCentred.length === 0, 'My Math Path, the week: every line starts at the left', weekCentred.join(' | '));
++    await shot(page, 'sides-path');
++    // The harness has no fake for this one (a background call here too), and the Path says so in the console.
++    device.errors = device.errors.filter((text) => !/no fake for the callable "resolveWeeklyPathGoalSnapshot"/.test(text));
++    await closeDevice(device);
++  },
+ };
+ 
+ try {
+-- 
+2.43.0
+
