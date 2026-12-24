@@ -17,6 +17,10 @@ For main after #928, #954, #988, then #955, #960 and #962: tree `7af5218d1f9b945
 
 **What changed from the cuts in `slice-patches/`:** only the ledger's lists, where #928, #954 and #988 wrote beside ours. Checked for the first nine by comparing the changed lines without the ledger's records: the same. Four files are byte for byte the old ones (row 405, the standards' wording, the Question bench, the skill cards). If #988 does not land, use the old cuts; row 663 and 664's old cut goes on row 480.
 
+**Order:** Test tiles changes lines row 459 adds, so its pull request is opened once row 459 is on main; before that the ledger, measured from main, fails.
+
+**Audit eleven** rebuilt all ten: trees match, and its verdicts carry over. It takes rows 663 and 664's second cut, once the full suite is clean and the owner has said yes.
+
 ## Checks
 
 - Each file was applied to the tree above it and gave its own tree. Ledger 0 at each step. Lint 0 at the top.
