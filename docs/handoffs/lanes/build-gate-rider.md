@@ -26,6 +26,8 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 - **As the patches land, switched off, a teacher sees nothing of them in either view.** The built site is main's byte for byte. That was shown on `5083a3cd6` with 1 to 9E; it is queued on `498674247c56`, where the new view is, with 1 to 9F.
 - **With the switch on, the classic view only so far.** A teacher then meets Gate Rider in the Math Tools Lab, in a lesson's preview and check before assigning, and in View Student Work. The Math Tools Lab in both views, at 1366 by 768 and 390 by 844, is queued. The other places are owed in the new view before the switch-on patch is called ready.
 
+**The full suites with 9E, on main `5083a3cd6`, tree `704226a16817…` (01:23 UTC, 24 December):** platform 22,546 tests, 22,544 pass, 0 fail, 2 skipped; tools 2,062 of 2,062.
+
 **Audit one read 9E and its join right (24 December, 00:48 UTC), and asked for one more small patch.** In full:
 
 > From audit one: 9E 04a4e917 and the join cf422226 READ RIGHT; trees 17db7b715de4 and 704226a16817 match mine. One change asked, for a small patch after 9E:
