@@ -64,7 +64,7 @@ index 0000000000000000000000000000000000000000..68e8a8f5d0ee30bce50b49fb0bfef8d3
 +{"key":"fdd68b70293435be","at":"+491","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-index 75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a..0ed6a9148cddc5fe6de4f266f2daa3a183d5b116 100644
+index 75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a..cd07f505144eba732b5121a17df3f574d51c8680 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 @@ -1,3 +1,11 @@
@@ -72,10 +72,10 @@ index 75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a..0ed6a9148cddc5fe6de4f266f2daa3a1
 -{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
 +{"key":"2844acab48add891","at":"+385","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"3561210073c516e5","at":"+389","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-+{"key":"4200d53c9f94bb78","at":"+337","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
 +{"key":"593f6630480654c6","at":"+193,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"69e71a6890efb797","at":"+179,7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"78011f3b1714e32a","at":"+549,6","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
@@ -257,7 +257,7 @@ index 1cd8700a86665f033ab6a5bb44d571c26e057a8e..29543c860dcdbb80eefadfce31c1a7e6
            ))
          )}
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index 0af4d14087d85874f48181079bc16ba19716d856..5c8aa1416b5d42be7c3889a0a4af005c9c5b3c0b 100644
+index 0af4d14087d85874f48181079bc16ba19716d856..31921e77fb72f19836905f0d4ce8e79bcd52df08 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
 @@ -39,6 +39,8 @@ import { scrollMotion } from '../../motionPreference.js';
@@ -293,15 +293,16 @@ index 0af4d14087d85874f48181079bc16ba19716d856..5c8aa1416b5d42be7c3889a0a4af005c
    // The workspace's own numbering ("Classwork Question 2"), the same address
    // the question's URL carries — not its position in storage.
    const resumeQuestionLabel = questionAddressLabel(resumeQuestionAddress) || `Question ${(resumeQuestionIndex ?? 0) + 1}`;
-@@ -322,6 +334,7 @@ export default function StudentDashboardView({
+@@ -322,6 +334,8 @@ export default function StudentDashboardView({
      const waiting = !finished && !actionable;
      const isRecovery = actionable && entry.action === 'recovery';
      const late = !finished && Boolean(lifecycle.isLate);
-+    const lateAnswers = waitingWords?.studentId === studentId ? waitingWords.words[assignment.id] : null;
++    // Only for this student, and only while the part that keeps them current is here.
++    const lateAnswers = hasClosedWork && waitingWords?.studentId === studentId ? waitingWords.words[assignment.id] : null;
  
      const status = excused
        ? { border: 'var(--mm-border)', bg: 'var(--mm-surface-control)', color: 'var(--mm-text)', label: 'Excused' }
-@@ -369,11 +382,11 @@ export default function StudentDashboardView({
+@@ -369,11 +383,11 @@ export default function StudentDashboardView({
      );
  
      return (
@@ -315,7 +316,7 @@ index 0af4d14087d85874f48181079bc16ba19716d856..5c8aa1416b5d42be7c3889a0a4af005c
            </div>
            <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={showGrade && !feedbackHeld} />
            {sections.length > 0 && (
-@@ -394,6 +407,7 @@ export default function StudentDashboardView({
+@@ -394,6 +408,7 @@ export default function StudentDashboardView({
              {!finished && <>{dates.dueLine}{dates.finalLine ? ` · ${dates.finalLine}` : ''}</>}
              {!finished && entry.dueTodayInProgress && <strong data-due-today="" style={{ color: 'var(--mm-text)' }}> · Due today</strong>}
              {finished && !excused && dates.dueLine}
@@ -323,7 +324,7 @@ index 0af4d14087d85874f48181079bc16ba19716d856..5c8aa1416b5d42be7c3889a0a4af005c
              {reopenedLine && <><br /><strong data-reopened-work style={{ color: 'var(--mm-success-text)' }}>{reopenedLine}.</strong></>}
              {late && !reopenedLine && <><br /><strong style={{ color: 'var(--mm-warning-text)' }}>Late work is still open for {formatRemainingTime(lifecycle.millisecondsRemaining)}.</strong></>}
              {dolOpensAt && !waitLine && <><br />{EXIT_TICKET} opens at {dolOpensAt}.</>}
-@@ -532,6 +546,12 @@ export default function StudentDashboardView({
+@@ -532,6 +547,12 @@ export default function StudentDashboardView({
            </p>
          )}
  
@@ -638,7 +639,7 @@ index cca9c9890434b8edfcf85285944b9f7fd49018d6..05fbfe3531d0fc194326f10f7b20a153
    // "Today" rule as the Assignments Center.
    grades: () => (
 diff --git a/tests/platform/lateAnswersOnResults.test.mjs b/tests/platform/lateAnswersOnResults.test.mjs
-index 2d3de238af6d75325350583708f9a0e9ede09639..ac0387c68aa3744ac4ea2dfd44c97cd909258b4b 100644
+index 2d3de238af6d75325350583708f9a0e9ede09639..79c4b34346c773e4c45c73d6ded316b80596e47f 100644
 --- a/tests/platform/lateAnswersOnResults.test.mjs
 +++ b/tests/platform/lateAnswersOnResults.test.mjs
 @@ -15,7 +15,9 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
@@ -667,7 +668,7 @@ index 2d3de238af6d75325350583708f9a0e9ede09639..ac0387c68aa3744ac4ea2dfd44c97cd9
      assert.ok(drawn.length > 0, screen);
      for (const props of drawn) assert.match(props, /^ +studentId=\{user\.id\}$/m, screen);
    }
-@@ -315,3 +318,139 @@ test('the Late Pass question also says that the waiting answers can still count'
+@@ -315,3 +318,162 @@ test('the Late Pass question also says that the waiting answers can still count'
      assert.equal(container.textContent.includes(STILL_COUNT), false);
    });
  });
@@ -726,6 +727,29 @@ index 2d3de238af6d75325350583708f9a0e9ede09639..ac0387c68aa3744ac4ea2dfd44c97cd9
 +  assert.equal(words({ ...untouched, lifecycle: { ...untouched.lifecycle, isPracticeOnly: false } }).headline, null, 'open again: its own label stays');
 +  for (const entry of [{ ...untouched, excused: true }, { ...untouched, testCycle: { key: 'complete' } }]) assert.equal(words(entry), undefined);
 +  assert.deepEqual(homeLateAnswerWords({ groups: null, waiting: {} }), {});
++});
++
++test('Home forgets the words when its last closed work opens again, and never keeps them for anyone else', async () => {
++  const { dashboard, untouched } = await lists();
++  const only = (entry) => ({ ...dashboard, groups: { practice: [entry] } });
++  const watch = (studentId, onCounts) => { if (studentId === STUDENT_ID) onCounts({ untouched: 3 }); return () => {}; };
++  const props = { dashboard: only(untouched), student: { id: STUDENT_ID }, studentId: STUDENT_ID, watchLateAnswers: watch };
++  const opened = { ...untouched, lifecycle: { ...untouched.lifecycle, isPracticeOnly: false } };
++  for (const next of [
++    { ...props, dashboard: only(opened) },
++    // The next student's listener has not answered; then nobody signed in.
++    { ...props, student: { id: 'the-next-student' }, studentId: 'the-next-student' },
++    { ...props, studentId: null },
++  ]) {
++    await mounted('StudentDashboardView', props, async ({ container, redraw }) => {
++      await openHomeClosed(container);
++      const card = () => holding(container, 'data-assignment-card', 'untouched');
++      assert.equal(card().getAttribute('data-card-status'), 'Waiting for your teacher');
++      await redraw(next);
++      assert.notEqual(card().getAttribute('data-card-status'), 'Waiting for your teacher');
++      assert.doesNotMatch(card().textContent, NOT_HERE);
++    });
++  }
 +});
 +
 +test('when the teacher set the whole grade, Home keeps "Closed", as Grades keeps the grade', async () => {

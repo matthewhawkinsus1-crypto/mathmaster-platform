@@ -13,7 +13,7 @@ index 753eb719eabaad2a6eb399bb7f831412c356ac14..a2d6fcaa71007ae1a599ce66491e5f56
  {"key":"d4866b99f9e300f5","at":"+780","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"e0776a6acd465c86","at":"+368","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
 diff --git a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
-index 658540e9819538b4ad1df5683151cafe51ebe948..cdbedfefbcd8616acdf40c11ecc506feb9a068ac 100644
+index 658540e9819538b4ad1df5683151cafe51ebe948..99c4a32ef8d9ae74407394f3b3420ed5419a6a26 100644
 --- a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
 @@ -1,4 +1,5 @@
@@ -21,7 +21,7 @@ index 658540e9819538b4ad1df5683151cafe51ebe948..cdbedfefbcd8616acdf40c11ecc506fe
  {"key":"24b357f4923e4fe6","at":"+135","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
 -{"key":"8b71e52310eb501f","at":"+289","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
 +{"key":"8b71e52310eb501f","at":"+289","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
-+{"key":"dfbe25aeddb1ad1e","at":"+567,18","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"}
++{"key":"b8ce16a52485df9f","at":"+567,21","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/practice-while-late-answers-wait.md b/docs/plans/switch-ledger/notes/practice-while-late-answers-wait.md
 new file mode 100644
@@ -104,10 +104,10 @@ index 81613970da69bcabf9ac7affe390cc4fdea479bc..7c67d5b474ef2ccaa0db9ef3971546a3
 +  lateAnswersBeforePractice,
  };
 diff --git a/functions/rewardsFunctions.js b/functions/rewardsFunctions.js
-index 65dabb1b605fff991f70df5566f3d26d793a35d3..0067a907353d9c972bd771eae36cea44b2e25c94 100644
+index 65dabb1b605fff991f70df5566f3d26d793a35d3..57f549d6e379a3a4ef2e027d5d9094144dce9b2c 100644
 --- a/functions/rewardsFunctions.js
 +++ b/functions/rewardsFunctions.js
-@@ -568,8 +568,24 @@ async function runLatePass(request, { check }) {
+@@ -568,8 +568,27 @@ async function runLatePass(request, { check }) {
    }
  }
  
@@ -126,7 +126,10 @@ index 65dabb1b605fff991f70df5566f3d26d793a35d3..0067a907353d9c972bd771eae36cea44
 +    runLatePass(request, { check: true }),
 +    require("./lib/reviewMyWork").lateAnswersBeforePractice({
 +      db: getFirestore(), studentId, assignmentId: String(request.data?.assignmentId || "").trim().slice(0, 200),
-+    }).catch(() => 0),
++    }).catch((error) => {
++      console.warn("checkLatePassUse: the late answers that wait could not be counted", { code: error?.code || error?.name || "unknown" });
++      return 0;
++    }),
 +  ]);
 +  return lateAnswersWaiting > 0 ? { ...answer, lateAnswersWaiting } : answer;
 +}
@@ -342,7 +345,7 @@ index a780503b1a406e30ee7d5fd9009dd72299e5f244..f37488d0c46e290a7d1e4358f042fca6
    assert.deepEqual(await send('opens', answer('opens')), HELD, 'sent again: it still waits');
    const rows = await waiting('opens');
 diff --git a/tests/platform/lateAnswersOnResults.test.mjs b/tests/platform/lateAnswersOnResults.test.mjs
-index ac0387c68aa3744ac4ea2dfd44c97cd909258b4b..9aba6ef22197a8d4f856ffff5221a45b3e449e72 100644
+index 79c4b34346c773e4c45c73d6ded316b80596e47f..5f9e3f6fee8591fcab12fe3c6693d04a3942de53 100644
 --- a/tests/platform/lateAnswersOnResults.test.mjs
 +++ b/tests/platform/lateAnswersOnResults.test.mjs
 @@ -15,7 +15,7 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
@@ -354,7 +357,7 @@ index ac0387c68aa3744ac4ea2dfd44c97cd909258b4b..9aba6ef22197a8d4f856ffff5221a45b
  import { homeLateAnswerWords } from '../../src/platform/student/homeLateAnswers.js';
  import { lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
  
-@@ -454,3 +454,99 @@ test("the new view's Assignments list says it in the row's chip, in place of Mis
+@@ -477,3 +477,100 @@ test("the new view's Assignments list says it in the row's chip, in place of Mis
      assert.doesNotMatch(row(), /Missing/);
    });
  });
@@ -386,7 +389,8 @@ index ac0387c68aa3744ac4ea2dfd44c97cd909258b4b..9aba6ef22197a8d4f856ffff5221a45b
 +  assert.match(body, /lateAnswersBeforePractice\(\{/);
 +  // Who asks is the token's student, settled before either read starts.
 +  assert.match(body, /^async function checkLatePass\(request\) \{\s*const \{ studentId \} = requireStudent\(request\);/);
-+  assert.match(body, /\.catch\(\(\) => 0\)/);
++  // A failed count is logged, by its code only, and the pass's answer stands alone.
++  assert.match(body, /\.catch\(\(error\) => \{\s*console\.warn\("[^"]+", \{ code: error\?\.code \|\| error\?\.name \|\| "unknown" \}\);\s*return 0;\s*\}\)/);
 +  assert.match(body, /return lateAnswersWaiting > 0 \? \{ \.\.\.answer, lateAnswersWaiting \} : answer;/);
 +  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", checkLatePass\)\);/);
 +});

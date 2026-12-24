@@ -3,9 +3,9 @@
 The same accepted words (Q471) as the results page, on the screens a student meets first. It comes after
 [LATE-ANSWERS-ON-RESULTS](LATE-ANSWERS-ON-RESULTS.md). Not released.
 
-- Patch: `LATE-ANSWERS-ON-LISTS.patch`, sha256 `c8732b1ceb621da693e970c764b9501ec2cb503fa159f2042184ec3ad5adefda`
-- Base: the firm base, commit `0ebb7031917e`, tree `62ee00308b54`. Tree after: `1930e99c9777`.
-- Second cut, after audit seven. The first was `8e8959e6b774`.
+- Patch: `LATE-ANSWERS-ON-LISTS.patch`, sha256 `f3089eb0178fae125a53395fbc7032145727186e13042c2a949fea4f243c93aa`
+- Base: the firm base, commit `0ebb7031917e`, tree `62ee00308b54`. Tree after: `6523f5d8a6ef`.
+- Third cut, after audit seven. Before it: `8e8959e6b774`, `c8732b1ceb62`.
 
 ## What a student sees while late answers wait
 
@@ -34,7 +34,7 @@ While nothing waits, all three read as before. Excused work and tests say nothin
 
 ## Checks
 
-- `tests/platform/lateAnswersOnResults.test.mjs`: 26 tests. Nineteen faults planted over the two cuts, each one red.
+- `tests/platform/lateAnswersOnResults.test.mjs`: 27 tests. Twenty-one faults planted over the three cuts, each one red.
 - Browser: studentHomeToday and studentResultUpNext, each with a new scene, newStudentViewScreens, gradeCenterMobile and recoveryDiscovery pass.
-- First load, compressed: student Home 249 bytes larger (it was 1.1 KB in the first cut), sign-in 2 larger, teacher Home 246 larger.
-- Switch ledger clean. The 124 nearest platform test files, run with PRACTICE-WHILE-LATE-ANSWERS-WAIT on top: 1,425 pass. No full run was made.
+- First load, compressed: student Home 249 bytes larger (it was 1.1 KB in the first cut; measured on the second), sign-in 2 larger, teacher Home 246 larger.
+- Switch ledger clean. The nearest platform tests, run with PRACTICE-WHILE-LATE-ANSWERS-WAIT on top: 1,819 pass. Of the browser checks, studentHomeToday was run again on this cut. No full run was made.

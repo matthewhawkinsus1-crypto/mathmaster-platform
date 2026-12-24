@@ -2,8 +2,8 @@
 
 The owner accepted the words (Q494) on 24 December 2026. Not released. It does not hold the release.
 
-- Patch: `PRACTICE-WHILE-LATE-ANSWERS-WAIT.patch`, sha256 `315022d919e9c698858481267b21c774c8cdb69c4959318af4d88c8ee814335a`
-- Base: the firm base with [LATE-ANSWERS-ON-LISTS](LATE-ANSWERS-ON-LISTS.md), tree `1930e99c9777`. Tree after: `8e2bd0dc183b`.
+- Patch: `PRACTICE-WHILE-LATE-ANSWERS-WAIT.patch`, sha256 `7477af866fc3721e75b727633e8d163497a00bec219c22e2c739f9299a6782b7`
+- Base: the firm base with [LATE-ANSWERS-ON-LISTS](LATE-ANSWERS-ON-LISTS.md), tree `6523f5d8a6ef`. Tree after: `e7ccc596b76e`.
 
 ## What a student sees
 
@@ -25,6 +25,7 @@ button, which asks again. While nothing waits, the screen does as before.
 
 - An answer still on its way cannot be warned about, as on the results page.
 - If the check cannot be made, the practice copy opens as before: a failed request never keeps a student from practice.
+  When only the count of late answers fails, the server logs it by its error code.
 
 ## How it works
 
@@ -38,4 +39,5 @@ button, which asks again. While nothing waits, the screen does as before.
 - `latePassStore.test.mjs` and `latePassWoven.test.mjs` pinned the old shape of two lines; they pin the new one.
 - Callable emulator tests 152 pass, with the check called by a student who holds no pass. The isolation suite passes.
 - Browser: `reviewMyWork` with two new scenes, on a laptop and a phone, and by keyboard.
-- The 124 nearest platform test files: 1,425 pass. Switch ledger clean. No full run was made.
+- The nearest platform tests: 1,819 pass. The emulator, isolation and browser checks above ran on the cut before this one, which differs only by
+  the logged failure and the patch below it. Switch ledger clean. No full run was made.
