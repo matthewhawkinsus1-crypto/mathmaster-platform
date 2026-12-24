@@ -4,6 +4,33 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Second forms on main `498674247c56`, 2026-12-24, 01:25 UTC
+
+**Row 408, older Safari,** at `bd9423b3e` on `claude/lane-safari-firefox-walk`:
+
+| Patch | Tree, ledger | Verdict |
+| --- | --- | --- |
+| `open-on-older-safari.patch` `ee7f4fb78406…` | `66f27f737e51`, 0 | the app's files are the ones I read; one test line more, for "sticky", red when that is broken. **Read right, checks owed,** as below |
+| `device-too-old-notice.patch` `2b702b345527…` | `4e2dc712ea52`, 0 with both | my three lines as written, and a test for them: red with the lines out, and with the `Object.hasOwn` condition out. **TAKE once the owner has written its words and a reader other than me has read those three lines** |
+
+Done again on this main in the real old JavaScriptCore: all 697 built files are read; no look-behind left as a literal; 5,068,440 calls, 0 differences. Both test files 16 of 16. First load by content +114 on student and teacher Home. The lead's trees for the first forms, `2794564aedc8` and `efabb50eb4f6`, are confirmed; my change applies on the second, `ee3f11549493`. The full suite and the browser jobs are still owed.
+
+The seven walk steps that fail on plain main too: the lane says its walk needs one fixed demo-school checkout, which I did not use. That fits; neither of us has proved it.
+
+**Student screens, set one, and row 167 on top.** Rebuilt here from the parts, one by one and stacked:
+
+| Step | Tree | Ledger against the step before |
+| --- | --- | --- |
+| LABEL-BESIDE-ITS-BOX `7cef6ad5f5bb`, with the lane's two joined lists | `32f8985554d1` | |
+| set one, `5e4c7c4c6870…` | `344495a4528b` | 0 |
+| 167 A `69da9a6ad96c…`, B, Bell Schedule | `d627fc2d9c7c` | 0 |
+
+- **167 A after ROW-23, `69da9a6ad96c…`:** every changed line is that of `2f34fc6f…`. TAKE carries over.
+- **ROW-23 `de313d828628…` and PATH-MENU `3517b32ef530…`:** only ledger records moved. TAKE carries over.
+- **ROW-24 `9a4e192bd170…`, on the label patch:** the same words, the line now inside the label's box. By reading the same; its own browser check on this cut is still owed.
+- **The other order clashes:** with row 167 landed first, set one stops at one ledger record, `QuestionEngine.jsx.json`. So set one first, or one more cut.
+- LABEL-BESIDE-ITS-BOX is another lane's; I have not audited it. Set one's trees hold only if the integrator joins the two lists the same way.
+
 ### Main `498674247c56`, 2026-12-24, 01:30 UTC: what still applies
 
 Main moved by three merges, 245 files. **None of the patches on this page is on main yet.**
