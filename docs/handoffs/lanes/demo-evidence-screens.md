@@ -2,6 +2,38 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 02:40 UTC: `main` moved to `60a4f37aa616`; rows 37 and 53 by themselves
+
+`main` is `60a4f37aa6169f4d318b66ae6d9a402c39324525` (pull requests 965 and 966), 54 files from `498674247c56`. **All twelve apply with the same sha256.** None of their files moved. They do not touch the calculator, the sign-in screens or the deletion words, so what runs on `498674247c56` counts and is not run again; its own CI finished green, by the lanes lead's reading (102 success, 0 failed, 3 skipped).
+
+| Patch | sha256 | Tree after, on `60a4f37aa616` |
+| --- | --- | --- |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | `ed6fc9b09496` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `47da8ddd9271` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `75afe086bf8e` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `de9f87217d0b` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `58382d9e16e9` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `7ee0d60c5045` |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `6c5bd5ad6457` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `04a732819a55` | `c928d60195a8` |
+| `QUESTION-BENCH-READS-SECTIONS` | `156fedfe668d` | `1273739425af` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `af92b432e522` | `9800fad52feb` |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `d03c3fdaf7cc` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `bb1d91826154` |
+
+Rows 37 and 53 together on `60a4f37aa616`: tree `64e15deb58df8640a8dea017d3c98c01997e36aa`, ledger 0.
+
+**Rows 37 and 53 by themselves on `498674247c56`,** tree `744645f5a4cbf5e338743a50abb94569ec5f2488`:
+
+| Check | Result |
+| --- | --- |
+| CI's plain checks, lint, both builds, first-load report (24 commands) | Exit 0 for each |
+| Tool tests; the ledger's own test; the platform tests that moved and these patches' own | 2,031 of 2,031; 14 of 14; 298 of 298 |
+| First load by content, names held still, against `main` `498674247c56` | 0 at sign-in, 0 at student Home, 0 at teacher Home (135,429; 696,351; 807,325) |
+| Build against `main` alone | Only three files of code differ: the Action Center screen, its rows, and the TEKS & Mastery screen. The 19 browser jobs were chosen for those screens; no more are needed |
+| Full platform suite, alone | Running. Shards 1, 2 and 3 of 4: exit 0 (16,961 run, 16,959 pass, 2 skipped) |
+| 19 browser jobs, then the 38 emulator suites | Not started |
+
 ## 24 December 2026, 01:26 UTC: every patch in both teacher views
 
 Checked on `498674247c56`: **classic and new, all twelve.** Rows 37 and 53 on their own tree `744645f5a4cb`, at 1366 and 390 wide; the ten held ones with all twelve on together, at 1366 only. The real app on the repository's in-memory teacher harness, with made-up people. A call to a real Firebase host was refused and logged before any page of the app was opened; after that no page asked for another host, and there were no page errors. Words were compared by program. This was not run in CI's fonts, so it says nothing about layout there.
@@ -129,7 +161,7 @@ Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's cla
 | The test files these patches add or edit, and the platform tests that moved | 78 run, 78 pass, exit 0 |
 | First load by content, names held still, against `main` `5083a3cd6aac` | 0 at sign-in; +3 bytes at each Home (696,176 to 696,179; 807,182 to 807,185), from the CCMR patch as before |
 | Full platform suite, alone, four shards | 22,533 run, 22,531 pass, 0 fail, 2 skipped; exit 0 for each shard |
-| Browser jobs, in CI's fonts | At 01:35 UTC, 24 December, 68 of 81 finished: 63 pass, 5 exit 1, each the known result on this machine and nothing else: `teams-family-emails` (`teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`; `teamsFailureNotices.mjs` exit 0) and the four forced-colours jobs (`forcedColorsSelfTest.mjs`, the one case `math-fixed-colour` in light; `forcedColorsCertification.mjs` exit 0). The two-hour limit stopped the list a third time; started again |
+| Browser jobs, in CI's fonts | **81 of 81 finished: 76 pass, 5 exit 1,** each the known result on this machine and nothing else: `teams-family-emails` (`teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`; `teamsFailureNotices.mjs` exit 0) and the four forced-colours jobs (`forcedColorsSelfTest.mjs`, the one case `math-fixed-colour` in light; `forcedColorsCertification.mjs` exit 0) |
 | Emulator suites | Not run on this `main`. They run on `498674247c56`, on the tree of rows 37 and 53 |
 
 Four browser jobs stay on `716113f5d045`, and passed there: graph feature rush, graph the line, systems rush screens, `response-formats`.
