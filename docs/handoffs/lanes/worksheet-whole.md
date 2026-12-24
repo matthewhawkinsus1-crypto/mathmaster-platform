@@ -4,7 +4,9 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 ## 2026-12-24 (UTC): `main` is `45f9341d7e24`
 
-#954. It shares no file with this lane's patches 1 to 4D. Every patch file of this lane applies with the same sha256; whole-stack ledger 0 with each of the seven joins; the ledger-order test and the sheet's own tests pass after 4D (tree `0599b0276a6c`). **The choice-shuffle lane's first patch does not apply there** and is that lane's to cut again; 4B, 4C and 22 stand after it in the order, so their trees on this `main` wait. The trees in `slice-patches/README.md` are on `96734c77e0d3` until then.
+#954. It shares no file with this lane's own patches. Every patch file applies with the same sha256: whole-stack ledger 0 with each of the seven joins, ledger 0 for 4B, 4C and 22 each on its parent, the ledger-order test passes, and the sheet's own tests pass after 22: 139 of 139 (tree `e595cd87967f`). New trees are in `slice-patches/README.md`.
+
+The choice-shuffle lane cut its pair again for this `main`: patch 1 `4047cd73c22c`, 2C `1ff2c000f49f`. 4B, 4C and 22 stand on those. The whole suite was not run again here; the run below, on `96734c77e0d3`, had the pair's cuts before these.
 
 ## 2026-12-24 (UTC): `main` is `96734c77e0d3`
 
