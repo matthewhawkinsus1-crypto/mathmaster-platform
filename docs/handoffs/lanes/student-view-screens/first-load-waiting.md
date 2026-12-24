@@ -1,5 +1,7 @@
 # First load of student Home and teacher Home: what is waiting
 
+**For main after #988, read `slice-patches/after-988/README.md`: it has the newer sizes.** The table here is for main `df50a21a8`.
+
 ## The queue now
 
 Measured 24 December, 06:20 UTC, with the measure CI uses (gzip 9). Main is `df50a21a8`. #954, #934 and #961 are still open and are not in it. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**

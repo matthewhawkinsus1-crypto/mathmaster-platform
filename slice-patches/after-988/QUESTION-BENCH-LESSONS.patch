@@ -1,0 +1,403 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index a3caa972e0a90435615e9fe292c3c056e543c061..8dcdbbfcdeb13097538680f4eaa6e42b0ca79186 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -410,6 +410,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
++      - name: The Question bench opens today's lessons
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/questionBenchJourneys.mjs
+       - name: Held Recovery — a question MathMaster could not grade
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/question-bench-lessons.md b/docs/plans/switch-ledger/notes/question-bench-lessons.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..49d9b7fbb38b9787d0669890ca23415a28f3e91c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-bench-lessons.md
+@@ -0,0 +1,13 @@
++# The Path Simulator's Question bench opens lessons
++
++Box **a**, a visible change with no switch. The owner's yes: Q397, 24 December 2026.
++
++**What was wrong, for a teacher:** Path Simulator, Question bench said "No classroom assignment exists yet" in a school full of lessons. It read an assignment's flat question list; a lesson keeps its questions in its sections. And an answer typed on the bench was never counted for the simulated student, though the screen says it is.
++
++**What changes:** the bench lists the teacher's lessons and the questions of the one chosen, and an answer typed there counts for the simulated student. The search for exam skills, further down the same screen, can be reached again.
++
++**What it never opens:** a Test Cycle, an assignment marked secure in any of the ways the server reads, a question marked secure, a Test, Retest or Corrections section's question in another assignment, or a question the teacher took out.
++
++**What does not change:** the other two tabs. Student experience still opens on My Math Path: handed a lesson, it would have opened on "Nothing assigned yet". Nothing is read that was not, nothing is saved, and no real student's record is touched.
++
++Held by `tests/platform/questionBenchAssignments.test.mjs` and `tests/browser/teacherWorkflow/questionBenchJourneys.mjs` (CI: `student-teacher-journeys.yml`).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+index 9eb454e23ff38e3b9cd6d22969cd76c2320d9fb2..69f33e704863d4102093202fe4e387855a0f9899 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"}
++{"key":"02c4677fc9593b63","at":"+14","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
++{"key":"c319729fe3be64f3","at":"+111","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"f72d1063b9ae3140","at":"+705","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"f8b1d392ea29b312","at":"+916,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"fe8aefbe9b445a3b","at":"+203,6","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json b/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..14d146fd77f539fbc01e1b663208e98f8f2b3fec
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ba03d74e36b74600","at":"+1,44 (added)","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
++]
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index e3c7b8ac1e431d7fa2ef855715bd44707c7e917b..82d541f9bcc6fa68d1fddb9133f3808c89dab5b3 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -11,6 +11,7 @@ import { buildMasteryBySkillForStudent } from '../../platform/path/masteryAdapte
+ import { getSkillGraph, teksSkillId } from '../../platform/path/skillGraph';
+ import { staticMapProvider } from '../../platform/path/curriculumPacing';
+ import { explainLock, listPrerequisiteChoices, simulateInstantMastery } from '../../platform/path/graphInspection';
++import { benchAssignments, benchQuestionIndices } from '../../platform/simulation/benchAssignments.js';
+ import { REMEDIATION_ACTION, describeBranchImpact, planRemediation } from '../../platform/path/remediationPlan';
+ import { getStudentPathOptions } from '../../platform/path/recommendationEngine';
+ import WeeklyPathExplainer from './WeeklyPathExplainer.jsx';
+@@ -107,13 +108,10 @@ const DECISION_COLOR = {
+ };
+ 
+ export default function PathSimulator({ assignments = [], teacherId = 'teacher', onCopyText }) {
+-  const runnableAssignments = useMemo(
+-    () => assignments.filter((assignment) => Array.isArray(assignment?.questions) && assignment.questions.length),
+-    [assignments],
+-  );
++  const runnableAssignments = useMemo(() => benchAssignments(assignments), [assignments]);
+ 
+   const [assignmentId, setAssignmentId] = useState(() => runnableAssignments[0]?.id || '');
+-  const [questionIndex, setQuestionIndex] = useState(0);
++  const [chosenQuestionIndex, setQuestionIndex] = useState(0);
+   const [simulationCourseId, setSimulationCourseId] = useState('algebra1');
+   const courseWheelTeks = useMemo(() => getWheelTeksForCourse(simulationCourseId), [simulationCourseId]);
+   const [simulationTargetTeks, setSimulationTargetTeks] = useState(() => getWheelTeksForCourse('algebra1')[0] || '');
+@@ -170,6 +168,8 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+   }, [courseWheelTeks, simulationTargetTeks]);
+ 
+   const assignment = runnableAssignments.find((item) => item.id === assignmentId) || null;
++  const benchIndices = useMemo(() => benchQuestionIndices(assignment), [assignment]);
++  const questionIndex = benchIndices.includes(chosenQuestionIndex) ? chosenQuestionIndex : benchIndices[0] ?? 0;
+   const question = assignment?.questions?.[questionIndex] || null;
+   const teksCodes = useMemo(() => getQuestionPrimaryTeksCodes(question), [question]);
+ 
+@@ -200,7 +200,12 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+   const simulationAssignments = useMemo(() => (
+     session ? [...(session.extraAssignments || []), ...(assignment ? [assignment] : [])] : []
+   ), [session, assignment]);
+-  const simulationVisibleAssignments = useMemo(() => (assignment ? [assignment] : []), [assignment]);
++  // Student experience keeps to an older, flat assignment: given a lesson from the
++  // bench it would open on "Nothing assigned yet" in place of My Math Path.
++  const simulationVisibleAssignments = useMemo(() => {
++    const flat = assignments.filter((item) => Array.isArray(item?.questions) && item.questions.length);
++    return flat.length ? [flat.find((item) => item.id === assignmentId) || flat[0]] : [];
++  }, [assignments, assignmentId]);
+ 
+   const evaluated = useMemo(() => (
+     session ? evaluateSimulation({ learner: session.learner, assignments: simulationAssignments, question, courseId: simulationCourseId, retentionSchedulesByTEKS: session.retentionSchedulesByTEKS || {} }) : null
+@@ -697,7 +702,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+                 <p style={{ margin: '0 0 6px', fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))' }}>Force an outcome</p>
+                 <p style={{ margin: '0 0 8px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>
+                   {assignment && question
+-                    ? `Question Bench: ${assignment.title || 'selected assignment'}, question ${questionIndex + 1}${teksCodes.length ? ` · ${teksCodes.join(', ')}` : ''}.`
++                    ? `Question Bench: ${assignment.title || 'selected assignment'}, question ${benchIndices.indexOf(questionIndex) + 1}${teksCodes.length ? ` · ${teksCodes.join(', ')}` : ''}.`
+                     : `Path-only simulation · ${simulationTargetTeks || 'choose a starting skill'}. Whole-skill force controls remain available without an assignment.`}
+                 </p>
+                 {!teksCodes.length && !simulationTargetTeks && (
+@@ -908,8 +913,8 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+           </label>
+           <label style={{ fontWeight: 800 }}>Question
+             <select value={questionIndex} onChange={(event) => setQuestionIndex(Number(event.target.value))} style={input}>
+-              {(assignment?.questions || []).map((item, index) => (
+-                <option key={index} value={index}>{index + 1}. {String(item?.prompt || item?.type || '').slice(0, 60)}</option>
++              {benchIndices.map((index, at) => (
++                <option key={index} value={index}>{at + 1}. {String(assignment.questions[index].prompt || assignment.questions[index].type || '').slice(0, 60)}</option>
+               ))}
+             </select>
+           </label>
+@@ -962,7 +967,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+                       learner: session.learner,
+                       assignmentId: assignment.id,
+                       questionIndex,
+-                      outcomeId: isCorrect ? 'correct' : 'incorrect',
++                      outcomeId: isCorrect ? 'forceCorrect' : 'forceIncorrect',
+                       questionDetails: String(questionDetails || '').slice(0, 160),
+                     });
+                     setSession((current) => ({
+diff --git a/src/platform/simulation/benchAssignments.js b/src/platform/simulation/benchAssignments.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..298cec237075464edd3c8c5e814fc10784574f3e
+--- /dev/null
++++ b/src/platform/simulation/benchAssignments.js
+@@ -0,0 +1,44 @@
++/*
++ * WHAT THE PATH SIMULATOR'S QUESTION BENCH MAY OPEN.
++ *
++ * The bench, and the engines behind it, read an assignment's flat `questions`
++ * list. A lesson keeps its questions in its sections, so each is handed over with
++ * them read into one (getStoredAssignmentQuestions), in the order its grades are
++ * stored: a question's place in the list is its place there.
++ *
++ * A secure Test is never opened here: not a Test Cycle, not an assignment marked
++ * secure (as the server's retest rule reads it), not a Test section's question in
++ * another assignment, and not a question marked secure itself. "View as
++ * Student" is where a teacher sees a Test Cycle.
++ */
++import { questionIsIncluded } from '../../assignmentLifecycle.js';
++import { isTestCycleAssignment } from '../assessment/testCycle.js';
++import { getStoredAssignmentQuestions } from '../contract/storedAssignmentV5.js';
++
++const TEST_ROLES = new Set(['test', 'retest', 'corrections']);
++const isTestRole = (role) => TEST_ROLES.has(String(role ?? '').trim().toLowerCase());
++
++// The same answer as functions/shared/recoveryContentPlan.mjs assignmentHasOwnRetest, held equal by
++// tests/platform/questionBenchAssignments.test.mjs: importing it here adds to every Home's first load.
++const isSecureAssignment = (assignment) => assignment.secure === true
++  || String(assignment.secureMode || assignment.assessmentMode || '').trim().toLowerCase() === 'secure'
++  || isTestCycleAssignment(assignment);
++
++/** The places, in the list, of the questions the bench offers. */
++export const benchQuestionIndices = (assignment) => {
++  // The section each place in the list came from: a question may name another role for itself.
++  const sectionRoles = Number(assignment?.schemaVersion) === 5
++    ? (assignment.sections || []).flatMap((section) => (section?.questions || []).map(() => section.role))
++    : [];
++  return (assignment?.questions || []).flatMap((question, index) => (
++    questionIsIncluded(question) && question?.secure !== true && !isTestRole(question?.activityRole) && !isTestRole(sectionRoles[index]) ? [index] : []
++  ));
++};
++
++/** The assignments the bench lists, each with its questions in one list. */
++export const benchAssignments = (assignments) => (Array.isArray(assignments) ? assignments : [])
++  .filter((assignment) => assignment && !isSecureAssignment(assignment))
++  .map((assignment) => (Number(assignment.schemaVersion) === 5
++    ? { ...assignment, questions: getStoredAssignmentQuestions(assignment) }
++    : assignment))
++  .filter((assignment) => benchQuestionIndices(assignment).length);
+diff --git a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d727cb89163808844a4a4de34553c4b3cd37b7d
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
+@@ -0,0 +1,111 @@
++// THE PATH SIMULATOR'S QUESTION BENCH OPENS TODAY'S LESSONS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/questionBenchJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// It said "No classroom assignment exists yet" in a school full of lessons: it
++// read an assignment's flat question list, and a lesson keeps its questions in
++// its sections. On a laptop and a phone, in light and dark:
++//
++//   - the lessons are listed, and each question of the one chosen;
++//   - a Test Cycle is not, nor a Test section's question in another lesson;
++//   - a question opens, is answered, and the answer reaches the simulated student;
++//   - the search for exam skills, which is on this screen, can be reached;
++//   - the page does not scroll sideways;
++//   - Student experience still opens on My Math Path, not on "Nothing assigned yet".
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const TEST_CYCLE = 'Unit 4 Test — Linear Functions';
++const LESSON = 'Slope Foundations';
++const TEST_PROMPT = 'A Test question nobody may see here';
++
++for (const device of [
++  { name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 },
++  { name: 'laptop, dark', width: 1366, height: 768, dark: true }, { name: 'phone, dark', width: 390, height: 844, dark: true },
++]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height }, colorScheme: device.dark ? 'dark' : 'light', deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.setDefaultTimeout(30000);
++  page.on('pageerror', (error) => check(false, `${device.name}: no page error`, error.message));
++  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${device.name.replace(', ', '-')}-${name}.png`) }); };
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&innerScreens=1&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 90000 });
++    // One lesson has a Test section beside its own, whose question calls itself practice (only its section says Test), and a standard on its first question.
++    await page.evaluate(({ title, prompt }) => {
++      const store = window.__mmHarnessStore;
++      const at = store.paths('assignments/').find((entry) => store.get(entry).title === title);
++      const lesson = store.get(at);
++      store.set(at, { ...lesson, sections: [...lesson.sections.map((section, at) => (at ? section : { ...section, questions: section.questions.map((question) => ({ ...question, standards: { primary: ['A.5A'] } })) })), { id: 'unit-test', role: 'test', title: 'Test', questions: [{ questionId: 'unit-test-1', activityRole: 'practice', type: 'literal', prompt, solveFor: 'x', acceptedAnswers: ['4'] }] }] });
++    }, { title: LESSON, prompt: TEST_PROMPT });
++    await page.goto(`${ORIGIN}/teacher/simulator?innerScreens=1&questions=real`, { waitUntil: 'domcontentloaded' });
++    await page.getByRole('group', { name: 'Simulator mode' }).getByRole('button', { name: 'Question bench', exact: true }).click();
++    const lessons = page.locator('label', { hasText: /^Assignment/ }).locator('select');
++    await lessons.waitFor({ timeout: 15000 }).catch(() => {});
++    const listed = await lessons.locator('option').allInnerTexts();
++    check(listed.includes(LESSON), `${device.name}: the lessons are listed`, listed.join(' | ') || 'no list at all');
++    if (!listed.length) { await shot('empty'); await context.close(); continue; }
++    check(!listed.includes(TEST_CYCLE), `${device.name}: a Test Cycle is not`);
++    await lessons.selectOption({ label: LESSON });
++    const questions = page.locator('label', { hasText: /^Question/ }).locator('select');
++    const offered = await questions.locator('option').allInnerTexts();
++    check(offered.length === 6 && offered.every((text, at) => text.startsWith(`${at + 1}. `)), `${device.name}: its six questions are listed`, offered.join(' | '));
++    check(!offered.some((text) => text.includes(TEST_PROMPT)), `${device.name}: the Test section's question is not`);
++    await page.getByRole('button', { name: 'Start simulation', exact: true }).click();
++    // The first question: 2y = 10.
++    await page.getByRole('heading', { name: /One question, in the real renderer/ }).waitFor();
++    await page.waitForTimeout(2500);
++    await shot('question');
++    const why = page.locator('dt', { hasText: 'Performance' }).locator('xpath=following-sibling::dd[1]');
++    check(/from 0 items/.test(await why.innerText()), `${device.name}: the simulated student starts with no evidence`, await why.innerText());
++    const field = page.locator('math-field:visible').first();
++    await field.click();
++    await page.keyboard.type('5');
++    await page.waitForTimeout(400);
++    await page.getByRole('button', { name: /^Submit/ }).first().click();
++    await page.waitForTimeout(1500);
++    check(/from 1 item$/.test(await why.innerText()), `${device.name}: an answer typed here reaches the simulated student`, await why.innerText());
++    await shot('answered');
++    const search = page.getByLabel(/Search CCMR standards/);
++    await search.fill('ASVAB MK');
++    await page.waitForTimeout(500);
++    check(await search.locator('xpath=ancestor::label/..').getByRole('button').count() > 0, `${device.name}: the exam skill search can be reached and finds something`);
++    check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${device.name}: no sideways scroll`);
++    for (let at = 1; at < offered.length; at += 1) {
++      await questions.selectOption({ index: at });
++      await page.waitForTimeout(600);
++      check(!(await page.getByText('No question selected.').count()), `${device.name}: question ${at + 1} opens`);
++    }
++    await page.getByRole('group', { name: 'Simulator mode' }).getByRole('button', { name: 'Student experience', exact: true }).click();
++    await page.getByText('Your Weekly Math Path').first().waitFor({ timeout: 20000 }).catch(() => {});
++    check(await page.getByText('Your Weekly Math Path').count() > 0 && !(await page.getByText('Nothing assigned yet').count()), `${device.name}: Student experience still opens on My Math Path`);
++  } catch (error) {
++    check(false, `${device.name}: the walk ran to the end`, error.message.split('\n')[0]);
++    await shot('stopped');
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe Question bench opens today\'s lessons, and no Test.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 986fde46546d3a606c27b8c7b5f46fc67b82c6e9..08cdf910028b871549d61f391bde827b93f52938 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -92,6 +92,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
+   // Create and Assign speaks to a teacher, first try included.
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
++  // The Path Simulator's Question bench opens lessons, and no Test.
++  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/questionBenchJourneys']],
+   // The Google Classroom page counts its steps in order.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+diff --git a/tests/platform/questionBenchAssignments.test.mjs b/tests/platform/questionBenchAssignments.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e25c1e994539e01e8d00b08265c1b28c54490fd5
+--- /dev/null
++++ b/tests/platform/questionBenchAssignments.test.mjs
+@@ -0,0 +1,76 @@
++// The Path Simulator's Question bench opens today's lessons, whose questions are
++// in their sections, and never a secure Test's.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { assignmentHasOwnRetest } from '../../functions/shared/recoveryContentPlan.mjs';
++import { benchAssignments, benchQuestionIndices } from '../../src/platform/simulation/benchAssignments.js';
++import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++import { applySimulationOutcome, createSimulatedLearner, evaluateSimulation } from '../../src/platform/simulation/simulatedLearner.js';
++
++const question = (id, extra = {}) => ({ questionId: id, type: 'freeResponse', prompt: `Prompt ${id}`, expected: '4', ...extra });
++const section = (role, questions) => ({ id: role, role, title: role, questions });
++const lesson = (id, sections, extra = {}) => ({ id, title: id, schemaVersion: 5, sections, ...extra });
++const LESSON = lesson('lesson', [section('warmup', [question('w1')]), section('classwork', [question('c1', { teacherExcluded: true }), question('c2')])]);
++
++test('a lesson with its questions in sections opens, each question at the place its grade is stored', () => {
++  const [opened] = benchAssignments([LESSON]);
++  assert.equal(opened?.id, 'lesson');
++  assert.deepEqual(opened.questions, getStoredAssignmentQuestions(LESSON));
++  assert.deepEqual(benchQuestionIndices(opened), [0, 2], 'a question the teacher took out is not offered, and the next keeps its place');
++  assert.equal(LESSON.questions, undefined, 'the lesson itself is not changed');
++});
++
++test('an older flat assignment still opens, and one with nothing to show does not', () => {
++  const flat = { id: 'flat', title: 'Flat', questions: [question('f1')] };
++  assert.deepEqual(benchAssignments([flat]).map((item) => item.id), ['flat']);
++  assert.deepEqual(benchAssignments([lesson('empty', []), lesson('allOut', [section('practice', [question('x', { teacherExcluded: true })])]), null, {}]), []);
++  assert.deepEqual(benchAssignments(null), []);
++});
++
++test('no secure Test question is offered', () => {
++  const review = section('review', [question('r1')]);
++  const cycle = lesson('cycle', [review], { assessmentPolicy: { mode: 'testCycle' } });
++  const earlierCycle = lesson('earlierCycle', [review, section('test', [question('t0')])], { assignment: { gradingPurpose: 'test' }, deliveryPolicy: { sectionGating: 'rolePolicy' } });
++  const secure = lesson('secure', [section('practice', [question('s1')])], { secure: true });
++  const onlyTest = lesson('onlyTest', [section('test', [question('t1')])]);
++  assert.deepEqual(benchAssignments([cycle, earlierCycle, secure, onlyTest]), []);
++  ['test', 'retest', 'corrections', 'Test', ' test '].forEach((role) => {
++    const [mixed] = benchAssignments([lesson('mixed', [section('practice', [question('p1')]), section(role, [question('t2')])])]);
++    assert.deepEqual(benchQuestionIndices(mixed).map((index) => mixed.questions[index].questionId), ['p1'], role);
++  });
++  // The role on the question itself counts as well as its section's.
++  const [own] = benchAssignments([lesson('own', [section('practice', [question('p1'), question('t3', { activityRole: 'test' })])])]);
++  assert.deepEqual(benchQuestionIndices(own), [0]);
++  // A question that says it is something else is still in the Test's section.
++  assert.deepEqual(benchAssignments([lesson('disguised', [section('test', [question('t4', { activityRole: 'practice' })])])]), []);
++});
++
++test('no question the server treats as secure is offered, however it is marked', () => {
++  const practice = [section('practice', [question('p1')])];
++  // The assignment's own mode, as the server's retest rule reads it (functions/shared/recoveryContentPlan.mjs).
++  [{ secureMode: 'secure' }, { assessmentMode: 'secure' }, { secureMode: ' Secure ' }].forEach((mode) => {
++    assert.deepEqual(benchAssignments([lesson('marked', practice, mode)]), [], JSON.stringify(mode));
++    assert.deepEqual(benchAssignments([{ id: 'flat', title: 'Flat', questions: [question('f1')], ...mode }]), [], `flat ${JSON.stringify(mode)}`);
++  });
++  // Every mark there is, together and apart: the bench lists exactly what the server's rule does not call secure.
++  for (const secure of [undefined, false, true]) for (const secureMode of [undefined, '', 'secure', 'SECURE ', 'open']) for (const assessmentMode of [undefined, 'secure', 'practice']) for (const assessmentPolicy of [undefined, { mode: 'testCycle' }, { mode: 'standard' }]) {
++    const marks = { secure, secureMode, assessmentMode, assessmentPolicy };
++    const assignment = lesson('marks', practice, marks);
++    assert.equal(benchAssignments([assignment]).length === 1, !assignmentHasOwnRetest(assignment), JSON.stringify(marks));
++  }
++  // One question marked secure, which the server refuses to grade as ordinary work.
++  const marked = [question('s1', { secure: true }), question('p1')];
++  const [opened] = benchAssignments([lesson('oneSecure', [section('practice', marked)])]);
++  assert.deepEqual(benchQuestionIndices(opened), [1]);
++  assert.deepEqual(benchQuestionIndices(benchAssignments([{ id: 'flat', title: 'Flat', questions: marked }])[0]), [1]);
++});
++
++test('an answer on such a lesson reaches the simulated student', () => {
++  const [opened] = benchAssignments([lesson('graded', [section('practice', [question('p1', { standards: ['A.5A'] })])])]);
++  const { learner } = createSimulatedLearner({ profileId: 'fresh', teksCodes: [] });
++  const before = evaluateSimulation({ learner, assignments: [opened], question: opened.questions[0] });
++  const applied = applySimulationOutcome({ learner, assignmentId: opened.id, questionIndex: 0, outcomeId: 'forceCorrect' });
++  const after = evaluateSimulation({ learner: applied.learner, assignments: [opened], question: opened.questions[0] });
++  assert.notDeepEqual(after.profile, before.profile);
++});

@@ -44,4 +44,4 @@ All three: `7af5218d1f9b9456e7d816174f20002a4f5337bd`, the same in both orders. 
 
 **Do not use `JOIN-PR960.diff` there.** It applies without an error, but gives tree `c0de2ee03ea2`, which has lost seven ledger records of `TestCycleControls.jsx`, and the ledger check fails.
 
-`src/components/teacher/TestCycleControls.jsx` is changed by both #988 (who is still testing, in the release question) and #960 (the "on hold" notice). Git merges it with no clash, in different places. 524 tests that name it, the Recovery page or the ledger pass on `7af5218d1f9b`. The full suite and the drivers have not run on that tree.
+`src/components/teacher/TestCycleControls.jsx` is changed by both #988 (who is still testing, in the release question) and #960 (the "on hold" notice). Git merges it with no clash, in different places. 524 tests that name it, the Recovery page or the ledger pass on `7af5218d1f9b`. **The full suite is clean on that tree** (23,052 tests, 23,050 pass, 0 fail, 2 skipped, 24 December, 08:20 to 09:23 UTC), and ten browser drivers pass. Audit eleven confirmed the joins.
