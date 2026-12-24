@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-ROW-600-WINNERS-NAMES, the winners have names on a teacher's phone (Live Challenge lane, at `e927b834e`) | `09b6686e9d4ceaca229779e42238dcb63cfa861fab2835963c9d9d020c08fe44` | landing file 3, tree `632704307531` | `a50dcb18a110` (matches) | **TAKE WITH ONE CHANGE**: a test that holds the class screen's and students' rows as they were; making their new wrapper a box of its own leaves every test green. Then TAKE when the lane's full suite is clean. 0 bytes. Four of five faults red. Class-screen and student rows pixel-identical before and after, 32 of 32 pictures (seventy-fifth round) |
 | Teacher Home truth, patches 01 to 08 on main as it will be after #928; new files for 01 and 06 (teacher view lane, at `c7ae39955`) | 01 `94a41b7595ec4bfe`, 06 `434eb8dd31500c4c`, the rest as before | main `df50a21a8c9c` plus #928, tree `445bad634391` | `802f0e400cc3`, `adfbdccc31d7`, `f41a967336a3`, `9358f910ceef`, `2c278f91975a`, `77a0f9b11e03`, `cd283ed5b487`, `bb585a15f934` (all match) | **Trees confirmed**, ledger 0 each, lint 0. Patches 1 and 6 change the same lines outside the ledger as the cuts I read; the joined record loses nothing. Verdicts stand, each waiting on a full suite on this base. **One figure does not match:** the joining-date step after patch 8 gives `6ee71367496f` here, not the README's `886d5fc06fa9` (seventy-fourth round) |
 | #954 joined on main as it will be after #928 (tool-sample lane, at `31e118c0fdbd`) | join patch `a02fdbaa62f3` | #954 `c523bda27902` with main `df50a21a8c9c` plus #928 `6dd58cbcab9e` (tree `445bad634391`) | `91a552ff0ea1` (matches) | **Join confirmed**, for use only once #928 is on main with that tree. One ledger-record conflict, 14 entries, none lost. Three source files joined by git, each exactly both sides. Ledger 0, lint 0. No full suite by me (seventy-third round) |
 | ROW-459, second cut: the rule moved into `liveAttendance.js`, time objects read, the tile button 25px (screens lane, at `d4a00685a`) | `c11f62e07a88139bfbf5e8b93dfa850f78e809e07a5d4c1f21c5f1d7e411c6ae` | tree `8acaf4d3a547` | `74b56d01578f` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes.** Replaces `8adb03727faf`. Bytes now: sign-in 0, student Home **+2**, teacher Home **+280** (as built +1 / -9 / +282). Five faults red (seventy-second round) |
@@ -4812,6 +4813,67 @@ The lane says no patch file made `886d5fc06fa9`: it had cherry-picked only the s
 real file it gets my trees, and its README (branch at `d44621323`) now gives them. **Joining-date step 1,
 second cut, on main after #928: `14218f5f2241` alone and `6ee71367496f` after patch 8, both confirmed**, ledger
 0 on the base alone by me, on both by the lane. The patch file is unchanged.
+
+## Seventy-fifth round, 24 December: LC-ROW-600, the winners have names on a teacher's phone
+
+Live Challenge lane, branch at `e927b834e`. Sha256
+`09b6686e9d4ceaca229779e42238dcb63cfa861fab2835963c9d9d020c08fe44`, two commits, by `git am` on landing file 3
+(tree `632704307531`). The lane's full suite has not run.
+
+| Check | Result |
+| --- | --- |
+| Tree | `a50dcb18a110ea22d840d34a90f6bf3cf5ed469c`, as stated |
+| Ledger on file 3 | 0; records box (d) |
+| Lint | 0 |
+| Workflow | `student-teacher-journeys.yml` parses, 25 jobs, none lost, steps 169 to 170 |
+| The new browser check, CI fonts | 58 of 58, exit 0 |
+| Live Challenge platform tests and the driver list | 1,143 of 1,143 |
+| First load, names normalised, against file 3 | **0 / 0 / 0** (as built +1 / -3 / -24); budget within baseline |
+
+**What it does.** On the teacher's finished screen a winner's reward tag would not shrink, so on a phone the
+game name beside it had no width. One program file changes, `ChallengeShellParts.jsx`, in `StandingsBoard`: for
+the teacher's list only (`look="console"`) the row is a wrapping flex row, names wrap and are never cut, the
+reward can go under the name, and the count and score sit together and can take their own line. For the class
+screen and students the count and score now sit in a wrapper drawn as `display: contents`, so their grid is
+meant to be untouched.
+
+**The place the lane asked me to look hardest: the class screen and the students' rows.** I drew the board
+with a page of my own (not kept) in the projector look and the student look, at 1366, 820, 390 and 320 wide,
+with and without students' names, usual and compact: 16 pictures each, before the patch and after. **All 32
+are identical, pixel for pixel**, and every piece of text sits in the same box. The grid's four columns measure
+the same. (My first set of "after" pictures was taken as the server started and matched nothing, not even its
+own retake; I threw it away and say so.) Those pictures had movement arrows and a "you" row, but no reward
+tags.
+
+**The teacher's list, seen.** With the lane's page, 360 wide with students' names: every game name and
+student name whole, each winner's "Practice Pass" under or beside the name, count and score on their own line
+where there is no room. At 1366 each row is one line, as before.
+
+### Faults put back
+
+| Fault | Browser check | Fast tests |
+| --- | --- | --- |
+| Names cut again | red, 19 | red |
+| The teacher's row a grid again | red, 4 | red |
+| The reward cannot go under the name | red, 3 | red |
+| The class screen's row made a flex row | green | red |
+| **The new wrapper a box of its own for the class screen and students** (`display: flex` for `contents`) | **green** | **green** |
+
+### Verdict
+
+**TAKE WITH ONE CHANGE**, then TAKE when the lane's full suite on `a50dcb18a110` is clean.
+
+1. **A test that holds the other rows.** The lane's fast test checks those rows are a grid with one-line names.
+   It does not check that the wrapper is `display: contents`. With the wrapper made a box, the grid has three
+   children in four columns and the class screen's row changes, and nothing goes red. A fast assertion on the
+   wrapper's style, or one projector row measured in the browser check, would do.
+
+**For the polish lane:** on a phone the rows of the teacher's list do not arrange themselves alike: a short
+game name can break in two ("Bright Eagle / 36") with the numbers beside it, while the row above keeps its
+name on one line with the numbers underneath.
+
+**Not checked:** a full suite; a whole game on the emulator (the lane played one); dark mode; a screen reader;
+the board during a game rather than at its end.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
