@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| My Math Path in a teacher's words (Q459), on Home patches 1 to 4 on today's main (teacher view lane) | `my-path-teacher-words-after-928-and-home-5.patch`, `e397e37edc44e545…` | Home patch 4 on main after #954, tree `b65b12182ff8` | `9c35b680a30c` (rebuilt here) | **TAKE**, on the lane's full run there: 25,077 passed, 0 failed, 2 skipped; lint and five journeys exit 0. Its run. The merge is the owner's question; a teacher no longer sees "Level 1", which is beyond the approved table |
 | Joining date steps 1 and 2a on today's main (teacher view lane) | `step-1.patch` `67594157fa9749d5…`, then `step-2a.patch` `c37f3d42e281743c…` | main `45f9341d7e24`, tree `91a552ff0ea1` | `c7e22a6e199e` then `a41c7066f9b5` | **TAKE.** The condition is met by the lane's full suite on `a41c7066f9b5`: 25,065 passed, 0 failed, 2 skipped; lint 0. Its run, not mine; CI is the second run. Both steps in one functions release; the rules line live before step 2b |
 | Live Challenge clocks, the join for main after #988 (Live Challenge lane) | `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3` | main after #928, #954, #988 with the demo file | `7c5a80d62ff8` | **TAKE.** The condition is met by the lane's full suite on this tree: 23,117 tests, 23,115 pass, 0 fail, 2 skipped. Its run, not mine; CI is the second run |
 | The ten waiting screens patches, cut for main after #988 and the three joins (screens lane, at `3383130c3`, `slice-patches/after-988/`) | ten, each as the lane's table gives it (eighty-sixth round) | `7af5218d1f9b` | top `2d69b869aa0d`; all ten match | **Trees confirmed; outside the ledger every patch carries the lines of the cut I judged, 0 differing, ten times.** Each verdict stands and carries over to these files. One thing to know: Test tiles must be opened after row 459 is on main, not stacked on it in one branch (eighty-sixth round) |
@@ -5631,6 +5632,13 @@ today's main): 25,065 passed, 0 failed, 2 skipped; lint 0. **TAKE** for the two 
 without #988. For a main with #988, the one-file cut `9e8b34ec12fd19f6…` gives `dfd38c80f9e3` on
 `e27e20318380`, the tree I got myself; the lane's full suite on that tree is still running, so on that base
 it stays TAKE when the run is clean.
+
+## My Math Path (Q459): TAKE recorded, 24 December
+
+The teacher view lane reports its full run on `9c35b680a30c`: 25,077 passed, 0 failed, 2 skipped; lint and
+five browser journeys exit 0. I rebuilt that tree earlier today. **TAKE** there. With #988 underneath, the
+same file on Home patch 4 (`36797d3c2ce8`) gives `cb209f66fd18`, rebuilt here and as the lane says; no run
+there.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
