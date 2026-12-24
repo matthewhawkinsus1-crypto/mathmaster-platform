@@ -1764,6 +1764,21 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 
 **F60 is still in the new teacher view on this main** (audit three asked, 01:14 UTC). `ClassAttendance.jsx:214` still switches the mark buttons off while a mark saves, and for every student, not only the one marked; lines 151, 219 and 220 do the same. Read in the code on `498674247c56`, not driven again; F60 was seen on screen on an earlier main. The file is the integrator's, so there is no patch from this lane. The two attendance patches here mend the screens teachers use today.
 
+## Classic view, new view: where each teacher patch shows (01:17 UTC)
+
+**From the code on `498674247c56` only. Nothing in this table has been driven in both views yet;** the check is written and runs when the browser list ends. No patch is called ready before its row says "seen".
+
+| Patch | Classic view | New view | Seen in |
+|---|---|---|---|
+| ATTENDANCE-FIRST-MARK-WORDS (469) | Attendance History | Class, Attendance: another screen, the same handler and message | not yet |
+| ADD-A-REWARD-NOT-IN-ERROR (N78), REWARD-SUGGESTION | Classes, the class page | Families, Points & passes: the same editor | not yet |
+| The three TEKS patches | TEKS & Mastery | Grading, Mastery: the same screen | not yet |
+| The three Discipline patches | Discipline Tracker | Class, Conduct: the same screen. On a phone the new view gives every button there a least height, the hidden Undo too | not yet |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | Attendance History | **does not reach it:** the new screen has its own buttons and the same fault (F60) | not yet |
+| LIVE-ATTENDANCE-KEEPS-PLACE | Live Classroom | Live room: the same panel | not yet |
+| The two early-press patches (510) | every "Are you sure?" and the Test questions | the same dialog | not yet |
+| The two message patches (521) | attendance messages | the same messages, from its own screen | not yet |
+
 ## The STAAR answer box: which patch owns which line (rows 491 and 226)
 
 **Agreed with the question-screen lane, 24 December, 01:04 UTC, as written below.** Row 491's `STAAR-ANSWER-BOX-COLOURS` goes first. Its file on this main is `0f2e8ab1ca89`, tree `6b2a7ad2112a` (it was `3c7a8f2ddc20`; that lane says the product lines are the same). Row 226 is cut once on top of it, after the owner has answered on both looks.
