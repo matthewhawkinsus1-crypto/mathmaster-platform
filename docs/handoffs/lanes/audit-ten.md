@@ -49,6 +49,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
 | CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off. Final: the lane's full run on tree `efe880429a42` is clean, 22,835 tests, 0 failed, 2 skipped |
+| GRADES-6-8-6-drawn-pictures `b9c68b8ad7f2…`, 18 drafts | **TAKE** (keys and server), once its full run is clean |
+| GRADES-6-8-7-pictures `1e732d3dc485…`, 24 drafts and five kinds of picture | **TAKE WITH CHANGES**: one rounding slip and one gap in the allowlist. The keys are right |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -1309,6 +1311,22 @@ On `96ae078d0775`, tree `c20a65d43b1d`; #954's head now has that tree. The real 
 | Pause hard to read | red, in the new scene only |
 | Pause offered on a test not started | screen check green, `proctorMonitorButtons.test.mjs` red |
 | Refresh does nothing | green: the monitor reloads itself every 10 seconds. Nothing tested it before either |
+
+## GRADES-6-8-6 (`b9c68b8ad7f2…`): TAKE. GRADES-6-8-7 (`1e732d3dc485…`): TAKE WITH CHANGES
+
+Keys and server only; screens and words are audit eight's. Built with `git am` on main `d542afea7b2f` through patches 1, 2, 3 and 5: trees `af7808b964df` and `abe3b92dc572`, as stated.
+
+**The keys.** A solver of mine worked out each answer from what the student is sent: 8,174 different draws of the 42 questions, every key the same. No wrong choice is right. A number off by 0.001 (decimals) or 0.01 is wrong. `.37`, `37/100`, `5.0`, `+5` and a pasted minus are right. Every value to read off a graph is on a tick. In 12,600 draws the explanation names the keyed answer. Variants with different keys are followed.
+
+**Owed on 7.**
+1. `points_touch` compares with `step / 2` and no slack. 8.2 less 7.7 is a hair under a half to the computer, so `8_2B_number-line-order` was refused in 12 of 6,000 draws. The student would get another question; nothing is marked wrong. Allow `1e-9`, as `onStep` does, and test 7.7 with 8.2.
+2. The note says a key the picture does not use never reaches the browser. That holds only for names on no list. A triangle's unknown square given `value: 144`, or `median: 144`, is issued and sent. No draft does this. Send, or accept, only the names each kind uses, and test it with a name another kind uses.
+
+**Also run.** 208 of 208 nearby tests, lint 0, ledger 0 for each patch alone. Switch off: no picture is issued, and the build is patch 5's but for the build's time and commit. Broken pictures of ten kinds: none issued, none throws.
+
+**Ten faults of mine: eight red.** Green: a variant that carries another variant's explanation (please add a check), and a screen reader told where the point is on the unnumbered line (a suggestion).
+
+**Not run by me:** the full suite, the emulator suites, any screen.
 
 ## HONORS-CHECKS-ON-A-PHONE (`b6160d809124…`): TAKE
 
