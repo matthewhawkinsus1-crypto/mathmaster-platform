@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 10:18 UTC: the solver support set on the new main: CONFIRMED
+
+**Covers:** `claude/lane-solver-anywhere-design` at `26826879e`, `slice-patches/restack-96734c77`, on main `96734c77e0d3`, rebuilt from scratch in the order of `ROWS.txt`. All thirteen trees are the lane's; the last is `644884d9e7ba`, and `a1d4e9529b48` with the alternative ledger records. Every sha256 is as written.
+
+**The one new cut, `SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch`, `5b7220896893`** (was `145b720223d9`): no line it adds or takes away has changed, only the lines around its two ledger records. Main's own records in that file are all kept. In `LessonPreflightModal.jsx` it is still one import and one line, clear of what #928 changed there. My verdicts and what they wait for stand.
+
+**Run by me on this main:** the ledger exits 0 at each step, and for the alternative against main; the order test 14 of 14 each time. 925 tests in 78 files, the set's own and all that name the preflight screen or the setting: all pass, none skipped. First load by content, names held still: 0 on sign-in, student Home and teacher Home, no file changed.
+
+**Not run by me on this main:** the browser, the emulator suites, the tool job, the full suite. The lane has them queued.
+
 ## 24 December 2026, 10:12 UTC: status: a test run of mine that was outside the block
 
 **What happened.** On 24 December, from about 09:58 to 10:00 UTC, a command meant for one test file was given none, and `node --test` with no file runs every test it finds. It did so in a scratch tree, on main `df50a21a8c9c` with one patch. I stopped it after two minutes. It was outside the network block and is in no log of the block.
