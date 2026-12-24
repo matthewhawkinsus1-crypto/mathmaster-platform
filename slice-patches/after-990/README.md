@@ -16,6 +16,8 @@ The steps and files of `slice-patches/joins-91a552ff/README.md`, with `JOIN-PR96
 
 **The clean suite on `7af5218d1f9b` does not count for this main. A full suite on `2ce0d630789f` is running.**
 
+**If the owner refuses HOME-SAYS-LATE-ANSWERS-WAIT:** main before the joins is `3ba4f7794bd6`, and the three joins on it give `0f7be71e27d07814895e4fc5bca54792e5da2abd`. No full suite has run on that tree. It differs from `7af5218d1f9b` in 20 product files, so that clean run does not count for it.
+
 ## The waiting patches, in order
 
 | Patch (`slice-patches/after-990/`) | sha256 | Tree after it | The owner's yes |
@@ -54,3 +56,4 @@ Row 480's suite is clean on the main without the late-answer patches and #990 (`
 | Test tiles | 700,508 | 816,555 |
 | Rows 663 and 664 | 700,528 | 816,577 |
 
+File names change with every build and move these by some tens of bytes. With the names taken out, on Teacher Home: row 459 **+277**, Test tiles **+315**, rows 663 and 664 **-10**.
