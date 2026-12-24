@@ -1,5 +1,7 @@
 # Gate Rider: fourteen patches
 
+**The change that turns the switch on is written and held:** `held/HELD-GATE-RIDER-SWITCH-ON.patch`, with its note and questions beside it. It is in no landing order and is applied only on the owner's yes. What follows, on what that change must carry, is how it was found.
+
 **On main `df50a21a8c9c`, the newest at 06:12 UTC, 24 December: the same patches, in the same order, as for `498674247c56` below.** Tree after 9F `1d9110b6ce98953b9b3b3c42af7f0a0bf06a7dad`; the whole stack with the join `306c7644460667b9daa467ccbca5eee8438438e1`; ledger 0, and `switchLedger.test.mjs` 14 of 14 after every patch; 178 of 178 nearby tests.
 
 **On main `60a4f37aa616`: the same patches, in the same order, as the next lines say for `498674247c56`.** Tree after 9F `e729c7b72473a8dcdec6d16a308864bcc66648fa`; the whole stack with the join `0cdec2e51396bb11040f0bcf7e323d3eb80e3bc0`; ledger 0; 176 of 176 nearby tests.
