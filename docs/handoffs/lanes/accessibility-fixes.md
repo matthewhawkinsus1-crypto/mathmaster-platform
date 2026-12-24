@@ -10,6 +10,7 @@
 | "Assign to class" (W), `slice-patches/after-group-3/` | new cut, full run clean. Audit nine: TAKE, with the owner's yes, still to be asked |
 
 M and N go in one release. R goes with M, O and Q, or after them.
+The list for the owner's yes: [`accessibility-fixes/owner-list-2026-12-24.md`](accessibility-fixes/owner-list-2026-12-24.md).
 The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
 
 **The owner has answered** (22 December 2026): Q183 yes, patch P; Q184 yes, the three sentences, patch R; Q191 yes, the recommended list, patch Q. Q220 yes, to opening these as pull requests once audited; Q221 yes, to the sentence for a new record of high contrast, and Q227 yes, to the first-load bytes: sign-in 395, a student's Home 1,384, a teacher's Home 1,656, as downloaded. Those are ceilings. None of these is a yes to a merge.
