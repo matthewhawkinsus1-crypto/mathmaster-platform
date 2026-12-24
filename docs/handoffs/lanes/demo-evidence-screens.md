@@ -12,7 +12,7 @@ Pull request 954, 218 files. Its own CI has not finished, so it is not known gre
 | --- | --- | --- | --- | --- | --- |
 | `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37, the owner's yes) | `04a732819a55` | `f29288115706392c7d649c8d7ac70607ed25f3beec5f742e75a1d717cac42a73` | `06a76bd0309b2770831d4d9c2784bf4bfca7fa37` | 16 of 16 | Three |
 | `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `9a8b7253a7fbac0a3772ede3bdf7aac9a9bd8b8f4b6e6d4f51fd0eca53c75748` | `cf5b4880c7489575f4e02c11248cca3120baf159` | 24 of 24 | One |
-| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `8ad88ecd6b0a7b61e0c5abe2c1695ead61dc28ae67cb0f7ee70318843142973a` | `89d03c1c9ca9273c8c74e8602e015a7f0047a2da` | 36 of 36 | Two |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `8ad88ecd6b0a7b61e0c5abe2c1695ead61dc28ae67cb0f7ee70318843142973a` | `89d03c1c9ca9273c8c74e8602e015a7f0047a2da` | 36 of 36 | Two, 11:28 UTC: **CONFIRMED** |
 
 **Thirteen apply with the same sha256.** For each: ledger exit 0, the ledger's own test green, own tests as below.
 
