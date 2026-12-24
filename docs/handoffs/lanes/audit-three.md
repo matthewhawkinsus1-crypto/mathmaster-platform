@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:27 UTC: one patch per lane in the new teacher view; TEKS & Mastery counts submitted work: CONFIRMED in both views
+
+**Covers:** `TEKS-COUNTS-SUBMITTED-WORK` `5516218384f9`, `claude/lane-demo-evidence-screens`, on main `498674247c56`. Tree `dc81092adf22`, same as the lane's; ledger 0; its 10 tests pass. Audit one read the patch and holds its verdict. This entry is the screen, which nobody had seen.
+
+Local made-up school, 1366 by 768, every address outside this machine refused and logged, none asked for. Two students on a one-question, three-step lesson: one submitted it right, the other has done one right step and not pressed Submit. Classic view: TEKS & Mastery. New view: Grading, Mastery. **Both views show the same:**
+
+| | Main | With the patch |
+| --- | --- | --- |
+| Student Matrix, the student who only started | 33% | — |
+| Item Analysis for the question: responses, right in the end, average tries | 2, 50%, 0.5 | 1, 100%, 1 |
+| Both students, once the second has submitted right | 100%; 2, 100%, 1 | the same |
+
+**Outside this patch, by reading only:** the Students screen and a student's page build their own mastery from the same records and are not changed, as the note says for everything outside TEKS & Mastery. Where they read such a question they still count it.
+
+**The new view, one teacher-facing patch per lane, seen by me on this main:**
+
+| Lane | Patch | In the new view |
+| --- | --- | --- |
+| Demo evidence screens | `5516218384f9` | Works as in classic |
+| Teacher data | the look set `2fa89781c472` | Two looks lost without three lines of `teacherNext.css` |
+| Assignments and Library | `b33371b554ee` | Works; the notice fits the new filter boxes |
+| Accessibility | `a6896fb24a24` | Works on Attendance and in the live room |
+| Top twenty | `adde2fbbddea` | Works as in classic |
+| First hour | `300ac8f14405` | Made for the new view; works |
+
+**Correction to the entry on row 521:** the lanes lead tells me `ATTENDANCE-FIRST-MARK-WORDS` (row 469) has the owner's yes, Q347. Nothing waits on him there.
+
 ## 24 December 2026, 02:20 UTC: totals the lanes sent for patches I had already read
 
 These are the lanes' own runs, on their word. I did not repeat them. No verdict changes.
