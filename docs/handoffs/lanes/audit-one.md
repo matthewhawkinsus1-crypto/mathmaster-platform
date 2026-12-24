@@ -2,6 +2,16 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 02:53 UTC: CHECKER FINDINGS A1 to B6 with both joins: TAKE, on the owner's yes. The browser list is in
+
+My words at 17:43 on 23 December were "read right; TAKE when the lane's full CI browser list is in and the owner says yes". The first half is met.
+- Covers: claude/lane-checker-findings-build. A1 bcf1c87c, A2 72868ca1, A3 b426ca80, A4 6a3ab12f, B1 33e8f188, B2 8e4ed6da, B3 7097dfb9, B4 7bb3c659, B5 a182e541, B6 ae999711, join A1 to B6 132f2c2b, join B1 to B6 ac6cf3b2. The same files I read.
+- THE LIST. I asked the shared runner myself what CI would run for this tree, with no filter: 70 browser jobs, the lane's number. The lane reports 65 passed, 5 red, 0 not run, on main 5083a3cd6aac, tree 6c7196092922, which I rebuilt.
+- THE FIVE REDS are not the patches'. Four are one case of forcedColorsSelfTest.mjs, "math-fixed-colour", light. I ran it here: red the same way, and only there, on main 5083a3cd6aac alone and with the ten. The fifth is teams-family-emails, where the runner's own block misreads two drivers that answer an address inside the browser. I ran both drivers behind my block, on main alone and with the ten: exit 0 each time, every check ok. I did not rerun its third driver, which the lane reports at exit 0.
+- ON MAIN 60a4f37aa616: the same files apply. Tree after B6 caad5addd312, with the first join 47751a763eb4. Ledger 0 for each patch and for the whole.
+- STILL OWED before it lands: the owner's yes, and the lane's platform and emulator suites on the newest main, which it says are running. If the ten land together, use join A1 to B6; if A is on main first, join B1 to B6.
+- For the owner, as before: there is no switch, so this changes live marking when it is released. With B4, 9+16=25 is wrong for the key 3^2+4^2=5^2.
+
 ## 2026-12-24 02:00 UTC: MAIN 498674247c56: Gate Rider 9F READ RIGHT; six second forms CONFIRMED; Recovery cut 3 ON HOLD
 
 Every tree below was rebuilt by me on main 498674247c56. The ledger is 0 for each patch on the one before it, except where said, and switchLedger.test.mjs passes after each.
