@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 15:07 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 17:29 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **The firm base** is commit `0ebb7031917e` (tree `62ee00308b54`: `main` `0949942742b6` with polish set A). The cheap check there, 24 December, 15:07 UTC; nothing was cut, and no patch here is already inside it:
@@ -8,11 +8,41 @@ applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answ
 | Patch | On the firm base |
 |---|---|
 | `TEST-TIME-WARNING-WORDS` (Q215) `5ab63357e475` | Applies, same sha256; tree `79d70f96f3f3`; ledger 0; 20 of 20 |
-| `PATH-KEEPS-TYPED-ANSWER` (O40) `a916fb11e5f8` | **Needs a new cut, code.** Set A adds lines at the same place in `PathSessionPlayer.jsx` and `MyMathPathProductionContainer.jsx`. By reading: set A's right or wrong mark looks only at answers typed since the page opened, so an answer this patch brought back and the student checked untouched would carry no mark. One line more joins them |
+| `PATH-KEEPS-TYPED-ANSWER` (O40) | **Cut again:** `on-0ebb7031/PATH-KEEPS-TYPED-ANSWER.patch` `89b29cc28fb6`, tree `a1d2b00218a6`; replaces `a916fb11e5f8`. Ledger 0; 956 of 956. Results below |
 | `on-45f9341d/WARMUP-CLOSED-WORDS` (Q217) `21437f2af273` | Needs a new cut. Set A brings #955's sentence for a closed Warm-Up with no answer beside it; the one this patch changes is still there. Its own lines merge as they are |
 | `on-45f9341d/HELD-OWN-NUMBERS-KEEP-THE-ANSWER` `df2ac5f6a0f2` (HELD) | Needs a new cut, ledger rows of `QuestionEngine.jsx` only |
 | Late answers, slice 1 `ac03985b0a86` | Applies, same sha256; tree `ad642d2914f8`; ledger 0; 48 of 48 |
 | Late answers, slices 2 to 4, and the retry (held) | Need a new cut, ledger rows only |
+
+**`PATH-KEEPS-TYPED-ANSWER` `89b29cc28fb6` on the firm base: every check asked for has run.** It waits for the owner's yes (O40), and it goes after set A. No full suite was run on this cut.
+
+- **Audit three: TAKE** once the owner says yes.
+- **Its one new line, mutation-checked:** without it, 4 of 56 checks fail in the browser (a wrong choice that was kept, then checked untouched, still showed a tick); with it, 56 of 56.
+- **Own drive, `rig/journeys/pathKeeps.mjs`:** today's view 7 of 7, the new view 7 of 7. The new view's first run stopped on a wrong step in the drive itself, since corrected; the 7 of 7 is the full run after that.
+- **CI's browser commands that open these screens: 33 runs asked for, 33 ran, 32 passed, 1 failed.** Nothing reached an outside address.
+
+| CI job | Runs | Passed |
+|---|---|---|
+| student-runtime-3 | 1 | 1 |
+| student-runtime-4 | 1 | 1 |
+| pass3-student-screens-2 | 5 | 5 |
+| app-urls | 9 | 9 |
+| student-teaching | 1 | 1 |
+| browser-accessibility-contrast-and-targets | 1 | 1 |
+| browser-accessibility-keyboard-and-names | 5 | 4 |
+| browser-large-text, 3 shards | 3 | 3 |
+| browser-focus-not-obscured | 1 | 1 |
+| browser-readability | 1 | 1 |
+| forced-colours, desktop and phone | 2 | 2 |
+| forced-colours-lab, desktop and phone | 2 | 2 |
+| work-view-opener-cover | 1 | 1 |
+
+**The one failure is set A's, not this patch's:** `tests/browser/myMathPathLandmarks.mjs`, 8 checks (4 on desktop, the same 4 on phone).
+
+- The firm base without this patch fails the same 8, in 2 runs of 2.
+- With only `WeeklyPathGoalPanel.jsx` put back as it is on `0949942742b6`, the test passes (1 run).
+- By reading: set A no longer offers Start where a session's practice is not published, which is what it means to do. The test still looks for "Start session 1 of 4" on a screen whose sample data has no published practice. The repair belongs with set A: give that screen published practice, and keep the checks as they are.
+- Set A's pull request will fail this job until then.
 
 **`main` is `0949942742b6`** (#990 to #993; from `git ls-remote`).
 
