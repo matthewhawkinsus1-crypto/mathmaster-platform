@@ -268,6 +268,26 @@ Nothing went from wrong to right.
 - **Not mended:** 200% on 1280 by 600. Only 71 pixels are left between the pinned bars, less than the box is tall.
 - **Held by:** `answerBoxClearOfTheBar.test.mjs` (2), which reads the style sheet, not the screen.
 
+## The same small-value fault in seven more tools (nothing built)
+
+Run through each tool's own server grader on main `91a552ff0ea1`:
+
+| Tool | Allowed now | Value | "0" is |
+| --- | --- | --- | --- |
+| Polynomial workshop | 0.01 | P(r) = 0.008 | right |
+| Function investigation | 0.01 | vertex x = 0.008 | right |
+| Complex plane | 0.01 | 1/125 | right |
+| Parabola lab | 0.01 | focus y = 0.008 | right |
+| Transformations lab | 0.01 | shift 0.008 | right |
+| Inverse and composition | 0.02 | 0.008 | right, and so is 0.02 |
+| Systems workspace | 0.05 | x = 0.04 | right, and so is 0.08 |
+
+- **Not run yet:** the sign and solution analyzer (0.01 when a candidate is checked). By reading, the same.
+- **Not faults:** step algebra (its solver keeps exact values, so no rounded number is typed) and representation match (the student picks a row).
+- **The systems workspace is different.** 5% there would also change ordinary values: for x = 1/3, 0.3 and 0.37 are right today and would be wrong. That is a choice for the owner, not a small-value fix.
+- **Seen there too:** for x = 1/2, 0.45 is right and 0.55 is wrong, though both are 0.05 off: the machine's rounding.
+- **Size:** each patch may add bytes to a student's Home, which has about 30 left once rows 40 and 573 and this lane's rows are in.
+
 ## Waiting on the owner: does an unfinished answer use a try?
 
 On main, a try is used when one box is empty (or "2/") and the rest are filled, in: composition, inverse, function investigation, transformations (match and anchor), the inequality's own point, and the function builder. Found by audit ten, given to this lane (December 24). The Geometry and new courses lanes have the same question for the new tools, so one answer covers all. The new courses lane is making the list. **No code until the owner answers.**
