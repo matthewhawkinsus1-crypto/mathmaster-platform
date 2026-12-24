@@ -2,6 +2,65 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 16:10 UTC: the graphing calculator on a phone held sideways, on the firm base: TAKE WITH CHANGES
+
+**Covers:** `GRAPHING-CALCULATOR-NO-ROOM`, `claude/lane-review-accessibility` at `3cea952c32`, sha256 `684b6edb9c72`, on `0ebb7031917e`, tree `62ee00308b54` (not main). My tree is the lane's, `ab909673689c`. Ledger 0; order test and own tests 19 of 19.
+
+**The fault is real and the crash is gone.** On the base, y=x typed in a Test at 667x375, 640x360 or 568x320 takes the whole page; so does typing upright and turning. With the patch the page stays, the line is kept and nothing throws. The lane's browser check: 72 of 72.
+
+**What is wrong: after the turn the graph is often drawn for another size.** I typed y=x, turned the phone and turned it back, at seven phone sizes, in a Test and in a lesson, and compared the drawing's size with its box and the line's slope on the screen. **44 of 89 looks were wrong with the patch.** In a Test at 667x375, turned upright, half the graph is blank, no line shows, and the numbers up the side read 0, 0, 0. Turned again, y=x is drawn 12 times too steep. The lane's checks count a line in the page, not one that can be seen, so they pass. The note's words "on the same part of the plane" are not true there.
+
+**Two causes.** (1) JSXGraph's own watch on its size takes the first size it hears and drops any that come in the next tenth of a second; turning a phone gives two within that time. (2) While there is no room, the panel forgets the last size it had, and with it the scale.
+
+**Main has the first cause today, without the patch:** in a lesson after a turn at all seven phone sizes, and **on a Chromebook, 1366 by 768: after dragging the calculator's corner, the graph was drawn for a different size in 5 of 8 drags** (by up to 36 px), and after four of six changes of the window's size.
+
+**The change, in `src/components/assessment/GraphingCalculatorPanel.jsx`, tried as below:**
+
+```diff
+@@ -591,7 +591,7 @@ export default function GraphingCalculatorPanel({
+         pan: { enabled: true, needShift: false, needTwoFingers: false },
+         zoom: { enabled: true, wheel: true, needShift: false, pinch: true, min: 0.0005, max: 5000 },
+         keyboard: { enabled: false },
+-        resize: { enabled: true, throttle: 100 },
++        resize: { enabled: false },
+       });
+       ['x', 'y'].forEach((key) => {
+         markPlanePart(board.defaultAxes?.[key], 'axis');
+@@ -668,7 +668,7 @@ export default function GraphingCalculatorPanel({
+     const box = boardBoxRef.current;
+     if (!board || graphState !== 'ready' || !hasRoom(box)) return null;
+     // The graph has its size back before JSXGraph has seen it (its own watch is throttled): the board is still flat.
+-    if (!(board.canvasWidth > 0) || !(board.canvasHeight > 0)) {
++    if (board.canvasWidth !== box.clientWidth || board.canvasHeight !== box.clientHeight) {
+       board.resizeContainer(box.clientWidth, box.clientHeight, true, true);
+       board.setBoundingBox(viewRef.current, false);
+     }
+@@ -811,8 +811,9 @@ export default function GraphingCalculatorPanel({
+   // scale when the graph changes size (the list hidden, the keys opened).
+   useEffect(() => {
+     const before = sizeRef.current;
+-    sizeRef.current = boardSize;
+     if (!(boardSize.width > 0) || !(boardSize.height > 0)) return;
++    sizeRef.current = boardSize;
++    boardToDraw();
+     if (atHomeRef.current) applyView(homeViewport(boardSize));
+     else if (before.width > 0 && before.height > 0) applyView(resizeViewport(viewRef.current, before, boardSize));
+   // Only when the size changes: moving the view is not a reason to reset it.
+```
+
+With it: **0 of 89 wrong on phones, 0 of 15 at 1366 by 768** (main: 9 of 15; the patch as cut: 11 of 15). The lane's check stays 72 of 72, `assignmentGraphingCalculator.mjs` and `graphingCalculatorDesmos.mjs` pass, and 373 platform tests that name the calculator pass, none skipped.
+
+**The new cut also needs:**
+1. A check that the drawing is the size of its box and that y=x is as steep as it should be after a turn, in `graphingCalculatorNoRoom.mjs` and in the new step of `secureExamNavigation.mjs`; and one corner drag at 1366 by 768. Each red without the change.
+2. The comment above the size test in `boardToDraw`, and the note, saying what is now true: the board follows the panel's own measure, at every size, on every screen. The line "What does not change: a calculator whose graph has any height" must go.
+3. Ledger records for the moved hunks.
+
+**The lane's three questions.** (1) The rename is right: the words on the page go by the board, as before. (2) No other call reaches a flat board: the graph's buttons and Settings are covered by the keypad then and a finger cannot press them. (3) With my change in, taking out the look at the size at the moment of drawing gives 4 findings in the browser check, so that weak spot closes.
+
+**My breaks**, with the change in: always ready, 7 findings; the view set on a flat board, 4; no look at the size when drawing, 4; the platform test is red for each.
+
+**Not run:** first load, `secureExamNavigation.mjs` whole, CI's two calculator jobs, Safari and Firefox. All but the last are for the new cut. The second patch (`f53f7a09d16c`, held for the owner) sits on this one; I read it on the new cut.
+
 ## 24 December 2026, 15:30 UTC: My Math Path keeps a typed answer, on the firm base: TAKE once the owner says yes
 
 **Covers:** `PATH-KEEPS-TYPED-ANSWER`, `claude/lane-review-student-chromebook-day` at `c0df509be3`, `slice-patches/on-0ebb7031/`, sha256 `89b29cc28fb6`, on `0ebb7031917e`, tree `62ee00308b54` (not main). My tree is the lane's, `a1d2b00218a6`. Read as a new patch; it replaces `a916fb11e5f8`.
