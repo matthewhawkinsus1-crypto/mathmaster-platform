@@ -105,6 +105,10 @@
               "Draw the line through both points."
             ],
             "commonError": "Starting at the slope on the y-axis instead of at the y-intercept."
+          },
+          "constructionPolicy": {
+            "strategy": "formAware",
+            "requiredAnchor": "yIntercept"
           }
         },
         {
@@ -2122,7 +2126,7 @@
             },
             {
               "id": "b2",
-              "label": "y-intercept of 6x − 2y = −4",
+              "label": "y-intercept, b, of 6x − 2y = −4",
               "answer": "2"
             },
             {

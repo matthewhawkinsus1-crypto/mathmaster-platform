@@ -81,7 +81,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-nonpower-exponential-log-solve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -122,7 +122,18 @@
           "id": "exact",
           "label": "Exact solution for x",
           "inputProfile": "expression",
-          "expected": "ln({{ratio}})/ln(2)"
+          "expected": "ln({{ratio}})/ln(2)",
+          "accepted": [
+            "log_2({{ratio}})",
+            "log_{2}({{ratio}})",
+            "log({{ratio}})/log(2)",
+            "\\frac{\\ln {{ratio}}}{\\ln 2}",
+            "\\frac{\\ln({{ratio}})}{\\ln(2)}",
+            "\\frac{\\ln({{ratio}})}{\\ln2}",
+            "\\frac{\\log {{ratio}}}{\\log 2}",
+            "\\frac{\\log({{ratio}})}{\\log(2)}",
+            "\\log_{2}\\left({{ratio}}\\right)"
+          ]
         }
       ],
       "solutionReview": {
@@ -329,7 +340,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-context-noninteger-time",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -350,7 +361,18 @@
           "id": "exact",
           "label": "Exact time t",
           "inputProfile": "expression",
-          "expected": "ln(3)/ln(2)"
+          "expected": "ln(3)/ln(2)",
+          "accepted": [
+            "log_2(3)",
+            "log_{2}(3)",
+            "log(3)/log(2)",
+            "\\frac{\\ln 3}{\\ln 2}",
+            "\\frac{\\ln(3)}{\\ln(2)}",
+            "\\frac{\\ln(3)}{\\ln2}",
+            "\\frac{\\log 3}{\\log 2}",
+            "\\frac{\\log(3)}{\\log(2)}",
+            "\\log_{2}\\left(3\\right)"
+          ]
         },
         {
           "id": "time",
@@ -398,7 +420,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-exponential-error-complete-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -455,7 +477,18 @@
           "id": "exact",
           "label": "Correct exact x",
           "inputProfile": "expression",
-          "expected": "ln({{ratio}})/ln(2)"
+          "expected": "ln({{ratio}})/ln(2)",
+          "accepted": [
+            "log_2({{ratio}})",
+            "log_{2}({{ratio}})",
+            "log({{ratio}})/log(2)",
+            "\\frac{\\ln {{ratio}}}{\\ln 2}",
+            "\\frac{\\ln({{ratio}})}{\\ln(2)}",
+            "\\frac{\\ln({{ratio}})}{\\ln2}",
+            "\\frac{\\log {{ratio}}}{\\log 2}",
+            "\\frac{\\log({{ratio}})}{\\log(2)}",
+            "\\log_{2}\\left({{ratio}}\\right)"
+          ]
         }
       ],
       "solutionReview": {
@@ -535,7 +568,18 @@
               "id": "exact",
               "label": "Correct exact x",
               "inputProfile": "expression",
-              "expected": "ln(3)/ln(2)"
+              "expected": "ln(3)/ln(2)",
+              "accepted": [
+                "log_2(3)",
+                "log_{2}(3)",
+                "log(3)/log(2)",
+                "\\frac{\\ln 3}{\\ln 2}",
+                "\\frac{\\ln(3)}{\\ln(2)}",
+                "\\frac{\\ln(3)}{\\ln2}",
+                "\\frac{\\log 3}{\\log 2}",
+                "\\frac{\\log(3)}{\\log(2)}",
+                "\\log_{2}\\left(3\\right)"
+              ]
             }
           ],
           "solutionReview": {

@@ -541,13 +541,13 @@ export const openStudentDetailView = (label) => async (page) => {
   await page.waitForTimeout(1500);
 };
 
-// Assignments -> Create and Assign, opened: the assignment creator's form (steps 1 to 3) and the paste
-// and upload of step 4. Closed, as the screen opens once a teacher has assignments, it is a summary line.
+// Assignments -> Create and Assign, opened: the assignment creator's form and the paste
+// and upload below it. Closed, as the screen opens once a teacher has assignments, it is a summary line.
 const openCreateAndAssign = async (page) => {
   await closePopups(page);
   const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
   if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.evaluate((summary) => summary.click());
-  await page.getByRole('heading', { name: '1. Lesson and purpose' }).waitFor({ timeout: 30_000 });
+  await page.getByRole('heading', { name: 'Lesson and purpose', exact: true }).waitFor({ timeout: 30_000 });
   await page.waitForTimeout(900);
 };
 

@@ -1142,9 +1142,9 @@ const practiceHonors = (P) => [
     prompt: 'Honors extension — Emma’s corners. Add x ≥ 0 and y ≥ 0 to Emma’s system, x + y ≤ 45 and 6.9x + 10.4y ≥ 400, so that the region is bounded. Find its corners algebraically, to the nearest hundredth, and the least whole number of vigorous minutes that works when she does no light effort.',
     directionSteps: ['Find where the calorie boundary crosses the y-axis.', 'Find where the time and calorie boundaries meet.', 'Find the least whole number of vigorous minutes with no light minutes.'],
     responses: [
-      number('yCal', 'The calorie boundary crosses the y-axis at y =', '38.46', { numericTolerance: 0.01 }),
-      number('xMeet', 'The time and calorie boundaries meet at x =', '19.43', { numericTolerance: 0.01 }),
-      number('yMeet', '…and y =', '25.57', { numericTolerance: 0.01 }),
+      number('yCal', 'The calorie boundary crosses the y-axis at y =', '38.46', { numericTolerance: 0.005 }),
+      number('xMeet', 'The time and calorie boundaries meet at x =', '19.43', { numericTolerance: 0.005 }),
+      number('yMeet', '…and y =', '25.57', { numericTolerance: 0.005 }),
       number('least', 'Least whole number of vigorous minutes with no light minutes', '39'),
     ],
     hints: ['Where the calorie boundary crosses the y-axis, what is x? What equation does that leave?', 'On the time line, y = 45 − x. What equation in x do you get when you substitute that into 6.9x + 10.4y = 400?', 'Solve 10.4y = 400 for the y-axis corner, and 6.9x + 10.4(45 − x) = 400 for x. With no light minutes she needs 10.4y to be at least 400, in whole minutes.'],

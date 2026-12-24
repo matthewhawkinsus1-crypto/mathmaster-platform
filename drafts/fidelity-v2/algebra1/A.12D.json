@@ -110,7 +110,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-geometric-table-to-formula",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -119,7 +119,7 @@
       "assessedConstruct": "A.12D",
       "taskType": "representationTranslation",
       "representation": "table",
-      "prompt": "The table shows a geometric sequence. The term number $n$ is the input (domain). Write an explicit formula for the $n$th term. Enter the right-hand side of $g(n)$ only.",
+      "prompt": "The table shows a geometric sequence. The term number $n$ is the input (domain). Write an explicit formula for the $n$th term in the form $a(r)^{n-1}$. Enter the right-hand side of $g(n)$ only.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -201,7 +201,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-geometric-decay-terms-to-formula",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -210,7 +210,7 @@
       "assessedConstruct": "A.12D",
       "taskType": "representationTranslation",
       "representation": "verbal",
-      "prompt": "A geometric sequence begins ${{a}}, {{t2}}, {{t3}}, {{t4}}, \\ldots$. Write an explicit formula for the $n$th term. Enter the right-hand side only.",
+      "prompt": "A geometric sequence begins ${{a}}, {{t2}}, {{t3}}, {{t4}}, \\ldots$. Write an explicit formula for the $n$th term in the form $a(r)^{n-1}$. Enter the right-hand side only.",
       "responseFields": [
         {
           "id": "formula",
@@ -354,7 +354,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-nonconsecutive-terms-to-formula",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -481,7 +481,8 @@
               "inputProfile": "expression",
               "expected": "{{a}}+({{d}})*(n-1)",
               "accepted": [
-                "({{d}})*(n-1)+{{a}}"
+                "({{d}})*(n-1)+{{a}}",
+                "{{d}}n {{b|signed}}"
               ]
             },
             {
@@ -531,7 +532,8 @@
             "derived": {
               "t2": "a+d",
               "t3": "a+2*d",
-              "t4": "a+3*d"
+              "t4": "a+3*d",
+              "b": "a-d"
             }
           }
         },
@@ -581,7 +583,8 @@
               "inputProfile": "expression",
               "expected": "{{a}} {{d|signed}}(n-1)",
               "accepted": [
-                "{{d}}(n-1) {{a|signed}}"
+                "{{d}}(n-1) {{a|signed}}",
+                "{{d}}n {{b|signed}}"
               ]
             },
             {

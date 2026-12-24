@@ -20,12 +20,14 @@
  *                       out-of-order attempt. Retire it.
  *   PERMANENTLY_INVALID proven, from the capture-time evidence, that this work
  *                       was never eligible for credit. Retire it.
+ *   HELD_FOR_TEACHER    the server has it, whole and ungraded, for the
+ *                       teacher to count or not (lateArrivals.mjs). Retire it.
  *   NEEDS_REVIEW        cannot be proven either way and retrying will not
  *                       change that. KEEP it, as teacher-reviewable evidence.
  *   RETRYABLE           might still succeed. KEEP it and try again.
  *
- * Only DUPLICATE, SUPERSEDED and PERMANENTLY_INVALID may retire academic work,
- * and even then the retired envelope is kept as recovery evidence rather than
+ * Only DUPLICATE, SUPERSEDED, PERMANENTLY_INVALID and HELD_FOR_TEACHER may
+ * retire academic work, and even then the retired envelope is kept as recovery evidence rather than
  * erased. Everything else stays queued. That is the whole safety property.
  */
 
@@ -34,6 +36,7 @@ export const SUBMISSION_DISPOSITION = Object.freeze({
   DUPLICATE: 'duplicate',
   SUPERSEDED: 'superseded',
   PERMANENTLY_INVALID: 'permanently-invalid',
+  HELD_FOR_TEACHER: 'held-for-teacher',
   NEEDS_REVIEW: 'needs-review',
   RETRYABLE: 'retryable',
 });
@@ -44,6 +47,7 @@ export const TERMINAL_DISPOSITIONS = Object.freeze([
   SUBMISSION_DISPOSITION.DUPLICATE,
   SUBMISSION_DISPOSITION.SUPERSEDED,
   SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+  SUBMISSION_DISPOSITION.HELD_FOR_TEACHER,
 ]);
 
 /**
@@ -57,6 +61,7 @@ export const RETIRING_DISPOSITIONS = Object.freeze([
   SUBMISSION_DISPOSITION.DUPLICATE,
   SUBMISSION_DISPOSITION.SUPERSEDED,
   SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+  SUBMISSION_DISPOSITION.HELD_FOR_TEACHER,
 ]);
 
 export const isTerminalDisposition = (disposition) => TERMINAL_DISPOSITIONS.includes(String(disposition || ''));
@@ -204,8 +209,12 @@ export const classifyCapturedSubmission = ({
    * makes the work ineligible, and that is a proof — so it retires.
    *
    * A Warm-Up the teacher had reopened is a live credit window even when the
-   * assignment's own cutoff has passed, which is why it overrides.
+   * assignment's own cutoff has passed, which is why it overrides. Null is a
+   * reopen the assignment no longer keeps the time of: the work is kept.
    */
+  if (assignmentClosedAtCapture === true && teacherReopenedWarmupAtCapture === null) {
+    return outcome(SUBMISSION_DISPOSITION.NEEDS_REVIEW, 'section-close-time-unknown');
+  }
   if (assignmentClosedAtCapture === true && teacherReopenedWarmupAtCapture !== true) {
     return outcome(SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, 'assignment-closed-at-capture');
   }

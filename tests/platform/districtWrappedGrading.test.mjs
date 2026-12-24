@@ -114,6 +114,7 @@ const TABLES = {
   sweepStudentResponseCheckpoints: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   getStudentPersistenceRecoveryReport: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   applyWorkspaceDraftRecovery: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+  reviewLateAnswers: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
   // With CALCULATOR_TECHNIQUES on (SWITCHED_ON below): the class's teacher and the root administrator are answered.
   listClassTechniqueStages: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
   listGradeTransferState: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U P P A A A A A A P P' },
@@ -158,8 +159,8 @@ const withSwitchOn = async (name, run) => {
   try { return await run(); } finally { delete globalThis[flag]; }
 };
 
-test('gradingFunctions: the forty-two callables, wrapped, behave exactly as before', async () => {
-  assert.equal(GRADING_CALLABLES.length, 42);
+test('gradingFunctions: the forty-three callables, wrapped, behave exactly as before', async () => {
+  assert.equal(GRADING_CALLABLES.length, 43);
   const tables = {};
   for (const name of GRADING_CALLABLES) {
     const inputs = inputsOf(name) ?? OWN_INPUTS[name];
@@ -170,7 +171,7 @@ test('gradingFunctions: the forty-two callables, wrapped, behave exactly as befo
     tables[name] = tableOf(inputs, await withSwitchOn(name, () => proveIdentical(GRADING, name, inputs, () => documentDb(seed), { extraCallers: STUDENTS })), STUDENTS);
   }
   if (process.env.PRINT_TABLES) console.log(JSON.stringify(tables));
-  assert.equal(Object.keys(tables).length, 42);
+  assert.equal(Object.keys(tables).length, 43);
   assert.deepEqual(tables, TABLES);
   // Every callable but requestMyTeamsSend answered its own caller here (that one is driven below).
   GRADING_CALLABLES.filter((name) => name !== 'requestMyTeamsSend')
@@ -372,6 +373,17 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
     }, TEACHER_OF_RECORD, draftPreview.seed, 'commit'),
     (answer) => answer?.committed);
 
+  // Ada's answer from Wednesday reaches the server today, after the close: it
+  // is kept for the teacher, who counts it.
+  const arrived = await step(GRADING, 'ingestStudentSubmissions', { submissions: [{
+    kind: 'ordinarySubmission', actionId: 'grading-proof-late', assignmentId: A.lateAssignment, questionIndex: 0, questionId: 'c1', activityRole: 'classwork',
+    variantIndex: 0, previousTotalAttempts: 0, capturedAt: WEDNESDAY - 1000, response: { kind: 'scalar', type: 'literal', value: '3/4' },
+  }] }, ADA, BASE);
+  assert.equal(arrived.answered.receipts[0].disposition, 'held-for-teacher');
+  record('reviewLateAnswers', 'the teacher counts the late answer',
+    await drive(GRADING, 'reviewLateAnswers', { action: 'decide', classIds: [A.class], receiptIds: [arrived.answered.receipts[0].receiptId], count: true }, TEACHER_OF_RECORD, arrived.seed, 'count'),
+    (answer) => answer?.results?.[0]?.disposition);
+
   // Ada practises for her Warm-Up Recovery: the teacher upgraded the lesson's
   // Recovery content (authoringFunctions.js) and taught its Warm-Up yesterday;
   // her browser deals the next Practice item, by its own code, and she gives it up.
@@ -403,6 +415,7 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
     ['reviewRetroactiveAccommodation', 'the teacher approves the previewed row', 'applied', 'wrote'],
     ['reconcileAssignmentActivityProjection', 'her classwork complete', 100, 'wrote'],
     ['applyWorkspaceDraftRecovery', 'the teacher recovers the previewed answer', true, 'wrote'],
+    ['reviewLateAnswers', 'the teacher counts the late answer', 'accepted', 'wrote'],
     ['advanceSectionRecovery', 'Ada gives up a Practice item', 'practicing', 'wrote'],
   ]);
 });
@@ -419,5 +432,5 @@ test('gradingFunctions: which functions reached a write in this proof, and why t
   ];
   if (process.env.PRINT_TABLES) console.log(JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() }));
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
-  assert.equal(RAN.size, 45);
+  assert.equal(RAN.size, 46);
 });

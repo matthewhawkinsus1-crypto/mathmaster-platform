@@ -789,7 +789,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.2C:gen-context-product",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -802,7 +802,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A sensor records ${{c}}\\times10^{{e}}$ particles each second for {{t}} seconds. How many particles are recorded?",
+      "prompt": "A sensor records ${{c}}\\times10^{{e}}$ particles each second for {{t}} seconds. How many particles are recorded? Write the number without an exponent.",
       "responseFields": [
         {
           "id": "answer",
@@ -2654,7 +2654,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4A:gen-ramp-context",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -2667,7 +2667,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A ramp rises {{rise}} inches over a horizontal run of {{run}} inches. What is its slope?",
+      "prompt": "A ramp rises {{rise}} inches over a horizontal run of {{run}} inches. What is its slope? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -3602,7 +3602,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.4C:gen-reverse-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -3615,13 +3615,16 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A line has rate of change {{m}} and $y$-intercept {{b}}. Write its equation.",
+      "prompt": "A line has rate of change {{m}} and $y$-intercept {{b}}. Write its equation in the form $y=mx+b$.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "equation",
-          "expected": "y={{m}}x+{{b}}"
+          "expected": "y={{m}}x+{{b}}",
+          "accepted": [
+            "f(x)={{m}}x+{{b}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -3825,7 +3828,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5A:gen-context-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3838,7 +3841,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A service delivers {{k}} boxes per hour from a starting count of zero. Write $y$ in terms of hours $x$.",
+      "prompt": "A service delivers {{k}} boxes per hour from a starting count of zero. Write an equation for the number of boxes $y$ after $x$ hours.",
       "responseFields": [
         {
           "id": "answer",
@@ -4163,7 +4166,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5B:gen-table-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4176,7 +4179,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Use the table, whose output at $x=0$ is {{b}}, to write the non-proportional linear equation.",
+      "prompt": "Use the table, whose output at $x=0$ is {{b}}, to write the non-proportional linear equation in the form $y=mx+b$.",
       "stimulus": {
         "table": {
           "headers": [
@@ -4204,7 +4207,10 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "equation",
-          "expected": "y={{m}}x+{{b}}"
+          "expected": "y={{m}}x+{{b}}",
+          "accepted": [
+            "f(x)={{m}}x+{{b}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -5690,7 +5696,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5F:gen-table-intercept",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5703,7 +5709,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A linear table has output {{b}} when $x=0$. What is that $y$-intercept?",
+      "prompt": "The table shows points on a line. What is the $y$-intercept of the line?",
       "stimulus": {
         "table": {
           "headers": [
@@ -5712,12 +5718,20 @@
           ],
           "rows": [
             [
+              "-2",
+              "{{yb}}"
+            ],
+            [
               "0",
               "{{b}}"
             ],
             [
               "{{x}}",
               "{{y}}"
+            ],
+            [
+              "{{x2}}",
+              "{{y2}}"
             ]
           ]
         }
@@ -5763,7 +5777,10 @@
           }
         },
         "derived": {
-          "y": "m*x+b"
+          "y": "m*x+b",
+          "yb": "b-m*2",
+          "x2": "x+1",
+          "y2": "m*(x+1)+b"
         }
       }
     },
@@ -6458,7 +6475,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5H:gen-table-classify",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6471,7 +6488,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "The table has a constant rate {{m}} and output {{b}} at $x=0$. Enter the starting value.",
+      "prompt": "The table shows a function with a constant rate. What is its starting value, the output when $x=0$?",
       "stimulus": {
         "table": {
           "headers": [
@@ -6486,6 +6503,10 @@
             [
               "{{x}}",
               "{{y}}"
+            ],
+            [
+              "{{x2}}",
+              "{{y2}}"
             ]
           ]
         }
@@ -6531,7 +6552,9 @@
           }
         },
         "derived": {
-          "y": "m*x+b"
+          "y": "m*x+b",
+          "x2": "x+1",
+          "y2": "m*(x+1)+b"
         }
       }
     },
@@ -6543,7 +6566,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5H:gen-reverse-nonprop",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6556,13 +6579,16 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A non-proportional function has the same rate {{m}} as $y={{m}}x$ and starts at {{b}}. Write its equation.",
+      "prompt": "A non-proportional function has the same rate {{m}} as $y={{m}}x$ and starts at {{b}}. Write its equation in the form $y=mx+b$.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "equation",
-          "expected": "y={{m}}x+{{b}}"
+          "expected": "y={{m}}x+{{b}}",
+          "accepted": [
+            "f(x)={{m}}x+{{b}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -6679,7 +6705,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5I:gen-from-words",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -6692,7 +6718,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A tank starts with {{b}} liters and fills at {{m}} liters per minute. Write its linear equation.",
+      "prompt": "A tank starts with {{b}} liters and fills at {{m}} liters per minute. Let $x$ be the minutes and $y$ the liters. Write the linear equation.",
       "responseFields": [
         {
           "id": "answer",
@@ -8211,7 +8237,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7A:gen-cone-volume",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8224,13 +8250,14 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Use $\\pi\\approx3.14$. A cone has radius {{r}} and height {{h}}. Approximate its volume.",
+      "prompt": "Use $\\pi\\approx3.14$. A cone has radius {{r}} and height {{h}}. Approximate its volume. Round to the nearest hundredth.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{V}}"
+          "expected": "{{V}}",
+          "numericTolerance": 0.005
         }
       ],
       "solutionReview": {
@@ -8273,7 +8300,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.7A:gen-sphere-volume",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8286,13 +8313,14 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Use $\\pi\\approx3.14$. A sphere has radius {{r}}. Approximate its volume using $V=4\\pi r^3/3$.",
+      "prompt": "Use $\\pi\\approx3.14$. A sphere has radius {{r}}. Approximate its volume using $V=4\\pi r^3/3$. Round to the nearest hundredth.",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{V}}"
+          "expected": "{{V}}",
+          "numericTolerance": 0.005
         }
       ],
       "solutionReview": {
@@ -9839,7 +9867,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8A:gen-reverse-solution",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9852,7 +9880,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Write the constant {{c}} in ${{m1}}x+{{b1}}={{m2}}x+c$ so that $x={{v}}$ is a solution.",
+      "prompt": "Find the constant $c$ in ${{m1}}x+{{b1}}={{m2}}x+c$ so that $x={{v}}$ is a solution.",
       "responseFields": [
         {
           "id": "answer",
@@ -10556,7 +10584,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8C:gen-table-check",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10569,7 +10597,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "The table evaluates both sides of an equation at generated value $x={{v}}$. At which value do the sides match?",
+      "prompt": "The table gives the value of each side of an equation at three values of $x$. At which value of $x$ are the two sides equal?",
       "stimulus": {
         "table": {
           "headers": [
@@ -10579,9 +10607,19 @@
           ],
           "rows": [
             [
-              "{{v}}",
-              "{{left}}",
-              "{{right}}"
+              "{{x0}}",
+              "{{l0}}",
+              "{{r0}}"
+            ],
+            [
+              "{{x1}}",
+              "{{l1}}",
+              "{{r1}}"
+            ],
+            [
+              "{{x2}}",
+              "{{l2}}",
+              "{{r2}}"
             ]
           ]
         }
@@ -10629,12 +10667,26 @@
             "type": "int",
             "min": -8,
             "max": 8
+          },
+          "lead": {
+            "type": "int",
+            "min": 0,
+            "max": 2
           }
         },
         "derived": {
           "b2": "m1*v+b1-m2*v",
           "left": "m1*v+b1",
-          "right": "m2*v+b2"
+          "right": "m2*v+b2",
+          "x0": "v-lead",
+          "l0": "m1*(v-lead)+b1",
+          "r0": "m2*(v-lead)+b2",
+          "x1": "v-lead+1",
+          "l1": "m1*(v-lead+1)+b1",
+          "r1": "m2*(v-lead+1)+b2",
+          "x2": "v-lead+2",
+          "l2": "m1*(v-lead+2)+b1",
+          "r2": "m2*(v-lead+2)+b2"
         }
       }
     },
@@ -11277,7 +11329,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.9:gen-table-intersection",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11290,7 +11342,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "The table shows outputs from two lines at generated input $x={{x}}$. At what $x$ do they intersect?",
+      "prompt": "The table shows outputs of two lines at three values of $x$. At which value of $x$ do the lines intersect?",
       "stimulus": {
         "table": {
           "headers": [
@@ -11300,9 +11352,19 @@
           ],
           "rows": [
             [
-              "{{x}}",
-              "{{y}}",
-              "{{y}}"
+              "{{t0}}",
+              "{{p0}}",
+              "{{q0}}"
+            ],
+            [
+              "{{t1}}",
+              "{{p1}}",
+              "{{q1}}"
+            ],
+            [
+              "{{t2}}",
+              "{{p2}}",
+              "{{q2}}"
             ]
           ]
         }
@@ -11350,11 +11412,25 @@
             "type": "int",
             "min": -5,
             "max": -1
+          },
+          "lead": {
+            "type": "int",
+            "min": 0,
+            "max": 2
           }
         },
         "derived": {
           "b1": "y-m1*x",
-          "b2": "y-m2*x"
+          "b2": "y-m2*x",
+          "t0": "x-lead",
+          "p0": "m1*(x-lead)+b1",
+          "q0": "m2*(x-lead)+b2",
+          "t1": "x-lead+1",
+          "p1": "m1*(x-lead+1)+b1",
+          "q1": "m2*(x-lead+1)+b2",
+          "t2": "x-lead+2",
+          "p2": "m1*(x-lead+2)+b1",
+          "q2": "m2*(x-lead+2)+b2"
         }
       }
     },
@@ -11747,7 +11823,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10A:gen-reverse-translation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11760,7 +11836,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A point $({{x}},{{y}})$ becomes $({{xp}},{{yp}})$ after a translation. What horizontal translation occurred?",
+      "prompt": "A point $({{x}},{{y}})$ becomes $({{xp}},{{yp}})$ after a translation. What number was added to the $x$-coordinate? Use a negative number for a move left.",
       "responseFields": [
         {
           "id": "answer",
@@ -12480,7 +12556,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.10C:gen-reverse-rule",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12493,22 +12569,23 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Point $({{x}},{{y}})$ maps to $({{nx}},{{y}})$. What coordinate operation occurred to $x$?",
+      "prompt": "Point $({{x}},{{y}})$ maps to $({{nx}},{{y}})$. By what number was the $x$-coordinate multiplied?",
       "responseFields": [
         {
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{nx}}"
+          "expected": "-1"
         }
       ],
       "solutionReview": {
         "headline": "Comparing original and image coordinates reveals the algebraic rule.",
         "reasoning": [
           "The $y$-coordinate is unchanged.",
-          "The $x$-coordinate changes sign from {{x}} to {{nx}}."
+          "The $x$-coordinate goes from {{x}} to {{nx}}, its opposite.",
+          "Multiplying by $-1$ gives the opposite."
         ],
-        "answerSummary": "{{nx}}"
+        "answerSummary": "-1"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -13309,7 +13386,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11B:gen-mad-symmetric",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -13322,7 +13399,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "The data are {{mminus}}, {{m}}, and {{mplus}}. Find the mean absolute deviation.",
+      "prompt": "The data are {{mminus}}, {{m}}, and {{mplus}}. Find the mean absolute deviation. Give the exact value: write a fraction if it is not a whole number.",
       "responseFields": [
         {
           "id": "answer",
@@ -13373,7 +13450,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11B:gen-context-mad",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13386,7 +13463,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Three daily measurements are {{mminus}}, {{m}}, and {{mplus}}. What is their MAD?",
+      "prompt": "Three daily measurements are {{mminus}}, {{m}}, and {{mplus}}. What is their MAD? Give the exact value: write a fraction if it is not a whole number.",
       "responseFields": [
         {
           "id": "answer",
@@ -13437,7 +13514,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.11B:gen-table-deviation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13450,7 +13527,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A table lists absolute deviations {{d}}, 0, and {{d}} from the mean. Find the MAD.",
+      "prompt": "A table lists absolute deviations {{d}}, 0, and {{d}} from the mean. Find the MAD. Give the exact value: write a fraction if it is not a whole number.",
       "stimulus": {
         "table": {
           "headers": [

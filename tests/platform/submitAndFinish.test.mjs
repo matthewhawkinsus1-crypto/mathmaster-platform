@@ -298,7 +298,7 @@ test('App wires the save line: the model it imports, an answer marked as sent on
   const region2 = region(workspace, '{!preview && (\n              <span role="status" aria-live="polite" data-save-line-announcement=""', '</span>', 'the save announcement');
   assert.match(region2, /\{studentSaveLineAnnouncement\}/);
   const said = region(app, 'const studentSaveLineAnnouncement = ', ";\n", 'what is said');
-  assert.match(said, /\['offline', 'needs-review'\]\.includes\(studentPersistenceStatus\) \? studentSaveLine \|\| '' : ''/);
+  assert.match(said, /\['offline', 'needs-review', 'held'\]\.includes\(studentPersistenceStatus\) \? studentSaveLine \|\| '' : ''/);
   assert.doesNotMatch(said, /volatile/, 'not stored: the question\'s alert says it already');
 });
 

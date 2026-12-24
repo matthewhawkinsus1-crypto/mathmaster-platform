@@ -1122,7 +1122,7 @@
               "label": "Length after 7 cuts (feet, nearest thousandth)",
               "answer": "0.078125",
               "inputProfile": "number",
-              "numericTolerance": 0.001
+              "numericTolerance": 0.0005
             },
             {
               "id": "kind",
@@ -1506,7 +1506,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept (write only the number)",
               "answer": "{{a}}",
               "inputProfile": "number"
             }

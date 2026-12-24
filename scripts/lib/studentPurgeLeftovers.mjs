@@ -31,6 +31,8 @@ export const LEFTOVER_ACCOUNTS_FILE = 'student-purge-leftover-accounts.json';
 
 const lower = (value) => String(value ?? '').trim().toLowerCase();
 const keyOf = (studentId) => String(studentId ?? '').trim().toUpperCase();
+/** Whom a combined record names once that student is deleted (functions/lib/studentSharedRecordScrub.js), as keyOf reads it. */
+const DELETED_STUDENT = 'DELETED-STUDENT:';
 const STAFF_ROLES = new Set(['teacher', 'admin', 'districtAdmin', 'platformAdmin', 'rootAdmin']);
 
 const everyAccount = async (auth) => {
@@ -67,6 +69,8 @@ export const findLeftoverAccounts = async ({ db, auth, district, plannedIds, rec
     const seen = new Set([key]);
     let next = keyOf(rows.get(key)?.mergedInto);
     while (next && !seen.has(next)) {
+      // The deletion takes the id of a deleted student out of the record that was combined into them, and leaves this.
+      if (next.startsWith(DELETED_STUDENT)) return DELETED_STUDENT;
       if (planned.has(next)) return planned.get(next);
       seen.add(next);
       next = keyOf(rows.get(next)?.mergedInto);
@@ -144,7 +148,10 @@ export const findLeftoverAccounts = async ({ db, auth, district, plannedIds, rec
     const ownKey = user.uid.startsWith('student:') ? user.uid.slice('student:'.length) : null;
     const retiredKey = [...owners].find((key) => retired.has(key));
     const plannedKey = [...owners].find((key) => planned.has(key));
-    if (retiredKey) tied.push({ uid: user.uid, kind: 'combinedRecord', studentId: retired.get(retiredKey) });
+    if (retiredKey && retired.get(retiredKey) === DELETED_STUDENT) {
+      // Whose it was is no longer written there: this plan's when the plan tied it, else another deletion's.
+      if (before.has(user.uid)) tied.push(before.get(user.uid));
+    } else if (retiredKey) tied.push({ uid: user.uid, kind: 'combinedRecord', studentId: retired.get(retiredKey) });
     else if (ownKey !== null && planned.has(ownKey)) tied.push({ uid: user.uid, kind: 'ownSignIn', studentId: planned.get(ownKey) });
     else if (claimed && planned.has(claimed)) tied.push({ uid: user.uid, kind: 'label', studentId: planned.get(claimed) });
     else if (plannedKey) tied.push({ uid: user.uid, kind: 'rosterAddress', studentId: planned.get(plannedKey) });

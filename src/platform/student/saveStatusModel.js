@@ -11,6 +11,8 @@
  *   durable       recorded by the server
  *   submitted     recorded by the server, nothing left to send
  *   rejected      not accepted — the assignment is no longer available
+ *   held          MathMaster has it, and it waits for the teacher: it arrived
+ *                 after the assignment closed
  *   volatile      the device queue could not be written; the work is only on
  *                 screen, so the tab must stay open
  *
@@ -32,6 +34,7 @@ export const SAVE_STATUS_TEXT = Object.freeze({
   offline: 'Offline — your work is saved on this device and will send when you reconnect',
   attention: 'Some work needs attention — keep this tab open',
   rejected: 'Some work could not be saved because the assignment has closed',
+  held: 'Your answer arrived after the assignment closed. Your teacher will decide if it counts.',
 });
 
 const count = (value) => (Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0);
@@ -89,8 +92,8 @@ export const describeSaveStatus = ({
   if (status === 'volatile' || status === 'needs-review') {
     return { tone: SAVE_TONE.ATTENTION, text: attentionText({ status, needsReviewTitles }) };
   }
-  if (status === 'rejected') {
-    return { tone: SAVE_TONE.ATTENTION, text: SAVE_STATUS_TEXT.rejected };
+  if (status === 'rejected' || status === 'held') {
+    return { tone: SAVE_TONE.ATTENTION, text: SAVE_STATUS_TEXT[status] };
   }
   if (draftsUnsaved) {
     return { tone: SAVE_TONE.ATTENTION, text: attentionText({ draftsUnsaved, unsavedDraftTitles }) };
@@ -166,6 +169,7 @@ export const persistenceStatusAfterDrain = ({
   if (current === 'volatile' && (owed || !refused)) return 'volatile';
   if (owed) return count(tally?.needsReview) ? 'needs-review' : (online ? 'syncing' : 'offline');
   if (refused) return 'rejected';
+  if (count(tally?.heldForTeacher) > 0) return 'held';
   if (drainDelivered(tally) > 0 || WAITING_ON_THE_QUEUE.has(current)) return successStatus;
   return current;
 };
@@ -198,7 +202,7 @@ export const persistenceStatusAfterDrain = ({
  * refusing work ('rejected') is not kept: that work was retired, and nothing
  * the student does now stores it.
  */
-const ABOUT_ONE_SAVE = new Set(['durable', 'submitted', 'volatile', 'rejected']);
+const ABOUT_ONE_SAVE = new Set(['durable', 'submitted', 'volatile', 'rejected', 'held']);
 
 export const persistenceStatusOnAssignmentChange = (status) => {
   const current = String(status || 'idle');
@@ -272,7 +276,7 @@ export const nextSaveSubject = (state = initialSaveSubject(), event = {}) => {
   if (status === 'durable' || status === 'submitted') {
     return { pendingAnswer: false, lastRecorded: current.pendingAnswer ? SAVE_SUBJECT.ANSWER : SAVE_SUBJECT.DRAFT, status };
   }
-  if (status === 'volatile' || status === 'rejected') return { ...current, pendingAnswer: false, status };
+  if (status === 'volatile' || status === 'rejected' || status === 'held') return { ...current, pendingAnswer: false, status };
   return { ...current, status };
 };
 
@@ -303,6 +307,8 @@ export const describeRuntimeSaveLine = ({
         : 'Draft saved on this device. It will sync when you are back online.';
     case 'needs-review':
       return `Needs review · ${plural(owed || 1, 'saved item has', 'saved items have')} not been recorded yet. You may keep working.`;
+    case 'held':
+      return SAVE_STATUS_TEXT.held;
     case 'durable':
     case 'submitted':
       return subject?.lastRecorded === SAVE_SUBJECT.ANSWER ? 'Answer recorded by MathMaster.' : 'Draft saved.';

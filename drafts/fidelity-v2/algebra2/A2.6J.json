@@ -536,7 +536,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6J:v2-rounded-residual-tolerance",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -556,16 +556,16 @@
         },
         {
           "id": "left-value",
-          "label": "Left-side value at x={{candidate}}",
+          "label": "Left-side value at x={{candidate}} (round to the nearest ten-thousandth)",
           "inputProfile": "number",
-          "numericTolerance": 0.002,
+          "numericTolerance": 6e-05,
           "expected": "{{lhs}}"
         },
         {
           "id": "residual",
-          "label": "Absolute residual |left side - {{r}}|",
+          "label": "Absolute residual |left side - {{r}}| (round to the nearest ten-thousandth)",
           "inputProfile": "number",
-          "numericTolerance": 0.002,
+          "numericTolerance": 6e-05,
           "expected": "{{residual}}"
         },
         {

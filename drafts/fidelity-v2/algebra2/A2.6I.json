@@ -197,7 +197,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6I:v2-two-denominator-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -236,7 +236,11 @@
           "id": "lcd",
           "label": "Least common denominator",
           "inputProfile": "expression",
-          "expected": "x*(x-3)"
+          "expected": "x*(x-3)",
+          "accepted": [
+            "x^2-3x",
+            "(x-3)*x"
+          ]
         },
         {
           "id": "cleared",

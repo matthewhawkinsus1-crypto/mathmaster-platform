@@ -17,6 +17,7 @@ import {
 import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
 import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
 import { PASTED_LIST_ROSTERING } from './platform/admin/pastedRosterSwitch.js';
+import { wordsLeftInTheLog } from './platform/admin/deletionWords.js';
 import Dialog from './ui/Dialog.jsx';
 
 // Root administrator only, and rarely: loaded when it is opened.
@@ -206,7 +207,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
     const result = await runAction(
       `delete:${studentId}`,
       () => teacherAdmin.permanentlyDeleteStudent(studentId, deleteConfirmation),
-      `${formatStudentLabel(deleteTarget, { includeId: true })} and their MathMaster data were permanently deleted.`,
+      (deleted) => `${formatStudentLabel(deleteTarget, { includeId: true })} and their MathMaster data were permanently deleted.${wordsLeftInTheLog(deleted, studentId)}`,
     );
     if (result) {
       setDeleteTarget(null);
@@ -285,7 +286,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
 
   return (
     <div>
-      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : 'Student Access'}</h2>
+      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
         {adminMode
           ? 'Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what.'
@@ -293,7 +294,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
       </p>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
         Each student has a <strong>MathMaster ID</strong> — they sign in with it, and all of their work stays attached to it — and a{' '}
-        <strong>district ID</strong>, the only number grade exports to TEAMS use. They are usually the same. If a district ID is wrong,
+        <strong>district ID</strong>, the only number grade exports use. They are usually the same. If a district ID is wrong,
         use <em>Edit district ID</em> on the student&apos;s row: it changes only the number grade exports use.
       </p>
 
@@ -323,8 +324,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           ).then((result) => { if (result) setNewStudent({ studentId: '', firstName: '', lastName: '', classId: '' }); });
         }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={newStudent.studentId} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value.replace(/\D/g, '').slice(0, 20) }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
-          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Matthew" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
-          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Hawkins" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Marlowe" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Exampleton" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
           <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
         </form>
@@ -403,7 +404,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         {!loading && noDistrictIdCount > 0 && (
           <p data-district-id-diagnostic style={{ margin: '0 0 12px', padding: '9px 12px', borderRadius: '8px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
             <strong>{noDistrictIdCount} student{noDistrictIdCount === 1 ? ' has' : 's have'} no usable district ID on file.</strong>{' '}
-            Their grades cannot be exported to TEAMS until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
+            Their grades cannot be exported until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
           </p>
         )}
 
