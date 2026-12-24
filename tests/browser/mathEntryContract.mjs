@@ -128,6 +128,74 @@ const ANSWER_CASES = [
   ['cbrt(x^12)/3', '\\frac{\\sqrt[3]{\\left(x^{12}\\right)}}{3}'],
   ['1/x^10+1', '\\frac{1}{x^{10}+1}'],
   ['x^10/2', '\\frac{x^{10}}{2}'],
+  // A list in brackets keeps what is typed after a space (typedSetEntry.js).
+  ['(3, 1/2)', '\\left(3,\\frac12\\right)'],
+  ['(x + 1/2)', '\\left(x+\\frac12\\right)'],
+  // A space after a finished item still closes a bracket nobody closes.
+  ['(1,2 ,(3,4', '\\left(1,2\\right),\\left(3,4\\right)'],
+  ['(1, 2 , (3, 4', '\\left(1,2\\right),\\left(3,4\\right)'],
+  ['(-3,1 U (2,5', '\\left(-3,1\\right)U\\left(2,5\\right)'],
+  // Absolute value bars typed with spaces (audit ten, 2026-12-23): the space
+  // after the x left them, and the closing bar opened an empty pair.
+  ['y = 2|x - 3| + 4', 'y=2\\left|x-3\\right|+4'],
+  ['|T - 37| = 3', '\\left|T-37\\right|=3'],
+  ['| x + 1 |', '\\left|x+1\\right|'],
+  ['|x- 3|^2', '\\left|x-3\\right|^2'],
+  ['|x - 1/2|', '\\left|x-\\frac12\\right|'],
+  ['|x - y| - |z + 1|', '\\left|x-y\\right|-\\left|z+1\\right|'],
+  ['(| x - 3 |, 1)', '\\left(\\left|x-3\\right|,1\\right)'],
+  ['|x + 1| |x - 2|', '\\left|x+1\\right|\\left|x-2\\right|'],
+  // One bar more, straight after an item: the space had closed the first pair.
+  ['|x + 2|y|', '\\left|x\\right|+2\\left|y\\right|'],
+  ['2|x + 3|y| = 6', '2\\left|x\\right|+3\\left|y\\right|=6'],
+  ['|x + (2|y|)', '\\left|x\\right|+\\left(2\\left|y\\right|\\right)'],
+  // But not after an operator or a power: these are two whole absolute values.
+  ['3|x + 1| - 2|y - 4|', '3\\left|x+1\\right|-2\\left|y-4\\right|'],
+  ['|x + 1|^2|y|', '\\left|x+1\\right|^2\\left|y\\right|'],
+  // Bars left with a space on purpose, and never closed, stay left.
+  ['|x +3', '\\left|x\\right|+3'],
+  ['|x + |y - 2|', '\\left|x\\right|+\\left|y-2\\right|'],
+];
+
+// A set typed the way the box shows it, with spaces and with fractions, powers
+// and roots in it, is held as one set and marked right; a set with a wrong
+// member stays wrong (polish row 533). [key, typed, latex held, right? or null]
+const SET_ANSWERS = [
+  ['{3,1/2,-2}', '{3, 1/2, -2}', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3,1/2,-2}', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3, -2, 1/2}', '\\left\\lbrace3,-2,\\frac12\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3,-2,1/2}', '\\left\\lbrace3,-2,\\frac12\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{ 3 , 1/2 , -2 }', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3, 1/2, 2}', '\\left\\lbrace3,\\frac12,2\\right\\rbrace', false],
+  ['{3,1/2,-2}', '{3, 12, -2}', '\\left\\lbrace3,12,-2\\right\\rbrace', false],
+  ['{1/2}', '{1/2}', '\\left\\lbrace\\frac12\\right\\rbrace', true],
+  ['{3,-2,1}', '{3, -2, 1}', '\\left\\lbrace3,-2,1\\right\\rbrace', true],
+  ['{1,1/x}', '{1, 1/x}', '\\left\\lbrace1,\\frac{1}{x}\\right\\rbrace', true],
+  ['{1,sqrt(2)}', '{1, sqrt 2}', '\\left\\lbrace1,\\sqrt2\\right\\rbrace', true],
+  // An absolute value in a set, and the bar of a rule, which is not one.
+  ['{1,|x+1|}', '{1, |x+1|}', '\\left\\lbrace1,\\left|x+1\\right|\\right\\rbrace', true],
+  ['{1,|x+1|}', '{1,|x + 1|}', '\\left\\lbrace1,\\left|x+1\\right|\\right\\rbrace', true],
+  ['{2|x|,1}', '{2|x|, 1}', '\\left\\lbrace2\\left|x\\right|,1\\right\\rbrace', true],
+  ['{x|x|,2}', '{x |x|, 2}', '\\left\\lbrace x\\left|x\\right|,2\\right\\rbrace', true],
+  ['{1,x}', '{x | x > 3|x|}', '\\left\\lbrace x\\,\\middle{\\vert}\\,x>3\\left|x\\right|\\right\\rbrace', false],
+  ['{1,x}', '{(x,2)|x>1}', '\\left\\lbrace\\left(x,2\\right)\\,\\middle{\\vert}\\,x>1\\right\\rbrace', false],
+  ['{1,x}', '{x | 2|x| > 3}', '\\left\\lbrace x\\,\\middle{\\vert}\\,2\\left|x\\right|>3\\right\\rbrace', false],
+  ['{1,x}', '{n | n in Z|}', '\\left\\lbrace n\\,\\middle{\\vert}\\,n\\in Z\\,\\middle{\\vert}\\,\\right\\rbrace', false],
+  ['{1,x}', '{x^2|x>1}', '\\left\\lbrace x^2\\,\\middle{\\vert}\\,x>1\\right\\rbrace', false],
+  ['{1,x}', '{x+1|x>3}', '\\left\\lbrace x+1\\,\\middle{\\vert}\\,x>3\\right\\rbrace', false],
+  ['{1,x}', '{x | |x| > 3}', '\\left\\lbrace x\\,\\middle{\\vert}\\,\\left|x\\right|>3\\right\\rbrace', false],
+  // A mixed number in a set is one number (GR33), not 31/2. What the box holds:
+  // the set's marking does not read a mixed number yet.
+  ['{3 1/2,1}', '{3 1/2, 1}', '\\left\\lbrace3\\frac12,1\\right\\rbrace', null],
+  ['{3 1/2,1}', '{1, 3 1/2}', '\\left\\lbrace1,3\\frac12\\right\\rbrace', null],
+  // Brackets inside a set, with spaces, and points left open by a space
+  // (audit ten, 2026-12-23).
+  ['{2(x+1),3}', '{3, 2(x +1)}', '\\left\\lbrace3,2\\left(x+1\\right)\\right\\rbrace', true],
+  ['{2(x+1),3}', '{3, 2(x + 1)}', '\\left\\lbrace3,2\\left(x+1\\right)\\right\\rbrace', true],
+  ['{(1,2),(3,4)}', '{(1, 2), (3, 4)}', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
+  ['{(1,2),(3,4)}', '{ ( 1 , 2 ) , ( 3 , 4 ) }', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
+  ['{(1,2),(3,4)}', '{(1,2 ,(3,4 }', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
+  ['{(1+sqrt(5))/2,(1-sqrt(5))/2}', '{(1 + sqrt(5))/2, (1 - sqrt(5))/2}', '\\left\\lbrace\\frac{\\left(1+\\sqrt{\\left(5\\right)}\\right)}{2},\\frac{\\left(1-\\sqrt{\\left(5\\right)}\\right)}{2}\\right\\rbrace', true],
 ];
 
 // An ordered pair types its brackets as characters (no smart fences): the
@@ -258,8 +326,10 @@ const typeInto = async (selector, text) => {
   await page.evaluate((sel) => { document.querySelector(sel).value = ''; }, selector);
   await page.click(selector);
   await page.waitForTimeout(120);
-  for (const part of text.split(/(\{[A-Za-z]+\})/).filter(Boolean)) {
-    if (/^\{[A-Za-z]+\}$/.test(part)) await page.keyboard.press(part.slice(1, -1));
+  for (const part of text.split(/(\{[A-Za-z]{2,}\}|\|)/).filter(Boolean)) {
+    // A bar is typed with Shift: without it MathLive reads the key as `\`.
+    if (part === '|') await page.keyboard.press('Shift+Backslash');
+    else if (/^\{[A-Za-z]{2,}\}$/.test(part)) await page.keyboard.press(part.slice(1, -1));
     else await page.keyboard.type(part, { delay: 15 });
   }
   await page.waitForTimeout(80);
@@ -303,6 +373,37 @@ for (const [key, inputProfile, typed, expected] of SPELLING_ANSWERS) {
   if (verdict !== expected) failures.push(`spelling "${typed}" for the key ${key} is held as ${held} and graded ${verdict ? 'right' : 'wrong'}`);
   console.log(`${verdict === expected ? 'ok  ' : 'FAIL'} spelling    ${typed.padEnd(14)} -> ${held}  (key ${key}: ${verdict ? 'right' : 'wrong'})`);
 }
+
+for (const [key, typed, expected, right] of SET_ANSWERS) {
+  await typeInto('[data-entry="set"] math-field', typed);
+  const held = await page.evaluate(() => document.querySelector('[data-entry="set"] math-field').value);
+  const field = { id: 'answer', label: 'Solution set', answer: key, type: 'set', toolProfile: 'set' };
+  const verdict = gradeMultiAnswerResponse({ ...spellingQuestion(key, 'set'), answerFields: [field] }, { answer: held }).parts[0].isCorrect === true;
+  if (held !== expected || (right !== null && verdict !== right)) failures.push(`set "${typed}" for the key ${key}: held as ${held} (expected ${expected}), graded ${verdict ? 'right' : 'wrong'}`);
+  console.log(`${held === expected && (right === null || verdict === right) ? 'ok  ' : 'FAIL'} set         ${typed.padEnd(14)} -> ${held}  (key ${key}: ${verdict ? 'right' : 'wrong'})`);
+}
+
+// The on-screen keypad's braces, with a typed fraction before the closing one.
+const setBox = page.locator('[data-entry="set"]');
+await setBox.getByRole('button', { name: 'Show math tools' }).click();
+for (const [open, expected] of [['keypad', '\\lbrace3,\\frac12\\rbrace'], ['typed', '\\left\\lbrace3,\\frac12\\right\\rbrace']]) {
+  await typeInto('[data-entry="set"] math-field', open === 'typed' ? '{' : '');
+  if (open === 'keypad') await setBox.getByRole('button', { name: 'Insert opening set brace' }).click();
+  await page.keyboard.type('3,1/2', { delay: 15 });
+  await setBox.getByRole('button', { name: 'Insert closing set brace' }).click();
+  const held = await page.evaluate(() => document.querySelector('[data-entry="set"] math-field').value);
+  const field = { id: 'answer', label: 'Solution set', answer: '{3,1/2}', type: 'set', toolProfile: 'set' };
+  const right = gradeMultiAnswerResponse({ ...spellingQuestion('{3,1/2}', 'set'), answerFields: [field] }, { answer: held }).parts[0].isCorrect === true;
+  if (held !== expected || !right) failures.push(`set, ${open} opening brace and keypad closing brace: held as ${held}, graded ${right ? 'right' : 'wrong'}`);
+  console.log(`${held === expected && right ? 'ok  ' : 'FAIL'} keypad set  ${open.padEnd(14)} -> ${held}`);
+}
+
+// The empty box shows its example as it must be typed, braces and all (row 534).
+await page.evaluate(() => { document.querySelector('[data-entry="set"] math-field').value = ''; });
+await page.waitForTimeout(150);
+const shown = await page.evaluate(() => document.querySelector('[data-entry="set"] math-field').shadowRoot.querySelector('.ML__content-placeholder')?.textContent);
+if (shown !== '{1, 2, 3}') failures.push(`the empty set box shows "${shown}", not "{1, 2, 3}"`);
+console.log(`${shown === '{1, 2, 3}' ? 'ok  ' : 'FAIL'} placeholder ${shown}`);
 
 // The parent receives what the field holds (the value a grader reads).
 await typeInto('[data-entry="answer"] math-field', 'y=-2/3x+4');
