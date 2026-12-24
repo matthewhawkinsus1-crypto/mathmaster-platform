@@ -12,7 +12,11 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **`DEMO-BUILD-KEEPS-OUT-TEST` `4580b721a413d2ddf0c594b3071f5a04425416f5ef8e212829263d6b9fd3a20f`: TAKE.** A test that the preview's build keeps what it must out of its page files. Directly after `DEMO-PRACTICE-TESTS`: tree `3ab6e8428e54134682f35ac2c7f0133b3c47f7ae`. Top of the whole set on `770b4fa5a3aa`: `1c0b277a54dde69346f619b33f3ef1cee99021df`.
 
-**`main` moved to `498674247c56`** (#925, #926, #964; 245 files). Joined with the preview it clashes in 18 files: 14 ledger records, `student-teacher-journeys.yml`, `TeacherTopBar.jsx`, `fakeFunctions.js`, `fixture.js`. The same 18 without the set, and none of the set's lines is inside a clash. The set shares three files with that `main` (`fakeFunctions.js`, `fixture.js`, `vite.config.mjs`). The demo tests are running on a scratch join, tree `24a883d109ec56e56ddf74a0defe24c8a3172a25` (the preview's side in every clash; for testing only).
+**`main` moved to `498674247c56`** (#925, #926, #964; 245 files). Joined with the preview it clashes in 18 files: 14 ledger records, `student-teacher-journeys.yml`, `TeacherTopBar.jsx`, `fakeFunctions.js`, `fixture.js`. The same 18 without the set, and none of the set's lines is inside a clash. The set shares three files with that `main` (`fakeFunctions.js`, `fixture.js`, `vite.config.mjs`). On a scratch join, for testing only (the preview's side in every clash), all 24 patches apply in order with the same bytes and end at tree `24a883d109ec56e56ddf74a0defe24c8a3172a25`. **The demo tests there: 94 of 94.** No patch is on this `main` already, none is cut again. CI's list there is the same 84 jobs.
+
+**For the integrator, at the clash in `student-teacher-journeys.yml`:** keep `main`'s step for `calculatorKeypadJourneys.mjs`. Taking the preview's side, as my scratch join does, leaves it out.
+
+**Not run on this `main`:** `ledger:switches` (the 14 records are joined by a rule of thumb, so its answer would mean nothing), the suites, any browser job. By the lanes lead's word of 01:10 UTC the teacher-side jobs and the two final suites wait for the integrator's new preview head.
 
 ### 24 December 2026, 00:28 UTC: `DEMO-PEOPLE` cut again, and which browser jobs run again. Read this one
 
