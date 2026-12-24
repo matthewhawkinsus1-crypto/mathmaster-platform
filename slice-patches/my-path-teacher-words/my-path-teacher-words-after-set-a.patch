@@ -1210,10 +1210,10 @@ index ec6b16a25..28b396826 100644
      };
 diff --git a/tests/platform/teacherReadsTheStudentsPath.test.mjs b/tests/platform/teacherReadsTheStudentsPath.test.mjs
 new file mode 100644
-index 000000000..0a90a33c5
+index 000000000..20702d29a
 --- /dev/null
 +++ b/tests/platform/teacherReadsTheStudentsPath.test.mjs
-@@ -0,0 +1,231 @@
+@@ -0,0 +1,248 @@
 +// A TEACHER READING A STUDENT'S MY MATH PATH (Students → a student → My Math Path). Q459.
 +//
 +// The panel is the student's own, read-only. It drew full-colour Start buttons that a teacher's press
@@ -1367,6 +1367,23 @@ index 000000000..0a90a33c5
 +      for (const sentence of sentences) assert.ok(words(theirs).includes(sentence), `${name}: the student reads "${sentence}"`);
 +    }
 +  }
++});
++
++test('a session whose practice is being prepared: both are told so, neither is offered it, and the teacher sees it as the student\'s line', () => {
++  const PREPARED = 'Practice for this skill is being prepared. Your teacher can see when it is ready.';
++  const one = (over) => weekProps({ completedSlots: [], progress: { required: 1, completed: 0, remaining: 1 }, goal: { ...weekProps().goal, goalSessions: 1, sessions: [{ ...slot(1), ...over }] } });
++  // With a reason saved for the session, and with none.
++  for (const over of [{}, { studentExplanation: undefined }]) {
++    const student = html(c.Week, one({ ...over, practiceReady: false }));
++    assert.ok(words(student).includes(PREPARED));
++    assert.ok(!words(student).includes(slot(1).studentExplanation), 'not why it was chosen: it cannot be done yet');
++    assert.deepEqual(buttons(student).filter((label) => STARTS.test(label)), [], 'no Start for the student');
++    const teacher = parts(html(c.Week, { ...one({ ...over, practiceReady: false }), teacherView: true }));
++    assert.equal(teacher.student.filter((part) => words(part) === `What the student reads ${PREPARED}`).length, 1);
++    assert.ok(!said(teacher.rest).includes(PREPARED), 'said nowhere else');
++  }
++  // Ready: the student is offered it.
++  assert.equal(buttons(html(c.Week, one({ practiceReady: true }))).filter((label) => STARTS.test(label)).length, 1);
 +});
 +
 +test('the headings and notes are the approved ones, and the student\'s are as they were', () => {

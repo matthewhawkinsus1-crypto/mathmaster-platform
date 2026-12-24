@@ -28,4 +28,4 @@ Set A and patch 1 both replaced the same old sentence in Home's alerts box, each
 
 In code: `NeedsAttentionQueue.jsx` as above; `NewTeacherHome.jsx` reads both new settings. `studentNameJourneys.mjs` keeps main's line. Patch 1's own test of the sentence expects the joined words.
 
-Ledger 0 after each. The full suite with browser journeys is running on the tree after 08.
+Ledger 0 after each. The full suite with browser journeys is running on the tree after 08. **Audit eleven: take, when it is clean and the owner has answered the wording.**

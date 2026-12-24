@@ -40,11 +40,11 @@ Pictures in `built/`. By script, for the pictures only: the week's sessions were
 
 ## On the main it lands on: after polish set A
 
-**Use `my-path-teacher-words-after-set-a.patch`**, sha256 `1ddc35a7e7009d0b`. After Home 1 to 4 (`c35e72687a08`) it gives `8b5bd235a17c`; after all eight (`115d11c809a5`), `7612acd605ea`.
+**Use `my-path-teacher-words-after-set-a.patch`**, sha256 `d7fc7f7e65fc0c48`. After Home 1 to 4 (`c35e72687a08`) it gives `98887c113a00`; after all eight (`115d11c809a5`), `4870a51ffca3`.
 
 Two source files met set A, and both sides are kept:
 
 - `WeeklyPathGoalPanel.jsx`: set A tells the student "Practice for this skill is being prepared. Your teacher can see when it is ready." and draws no Start. That line speaks to the student, so on a teacher's screen it now stands under "What the student reads", as every other reason does. This is new since the approved table.
 - `StudentsRoster.jsx`: set A's way of writing the name, and this patch's link to the Path Simulator.
 
-The tests that go through every screen now also have a week, a Path tab and a topic list with practice being prepared. Ledger 0, lint 0, 344 related tests passed. The full suite of everything together is queued.
+The tests that go through every screen now also have a week, a Path tab and a topic list with practice being prepared. **Audit eleven: the join is right; take, with one change:** nothing held the new lines. A test now does, and each of their three faults turns it red. No screen changed with it. Ledger 0, lint 0, 344 related tests passed. The full suite of everything together is queued.
