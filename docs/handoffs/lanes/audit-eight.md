@@ -227,6 +227,26 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### Found on main: on a secure Test, typing in "First, show the step" can change the graded answer
+
+**A fault on main `60a4f37aa`, not in any patch here. It can turn a right answer into a wrong one.** Found by following the one failure of the secure driver ("rise -2" recorded as "-1") that the question frame lane saw once, and that is in my own earlier log too. That check is not flaky: it was seeing this.
+
+- **What happens.** The answer box opens as soon as the step is complete, and takes the cursor at that moment, even while the student is still typing in Rise or Run. What they type next goes into the answer box. If the step becomes incomplete (a number cleared, or only "-" typed) the box closes, and it takes the cursor again when it reopens.
+- **Seen, 4 of 4 times:** the student has answered slope -2, which is right. They go back to Rise, clear it and type -12. The step is saved with rise -1, and **the answer is saved as -22.**
+- **Seen in 23 of 24 runs:** a first Run of 12 is saved as run 1, and the 2 goes into the empty answer box. With 40, 150 and 400 ms between keys, at 1366 and at 390 wide.
+- **Where.** `RichQuestionRuntime.jsx:494`: `autoFocus` is true for the open part while `walk.focus === 0`, and the box is mounted new each time the step opens it. A box that opens because of the step should not take the cursor.
+- **Who can meet it.** A secure Test question whose part has a `checkpoint`. A teacher's imported lesson may carry them. In the repository, only one question in a teacher import file does. Whether any class has one in a Test, I cannot see from here.
+- **By reading only:** the pair of numbers and the table row steps open the box the same way. The DOL screen (`MultiAnswerGrader.jsx`) moves the cursor only when the student changes part, so it should be safe. My Math Path opens the box from the "Check my step" button. None of these three was tried.
+
+### The follow-up: resuming a Test while the student is away (`SECURE-ONE-SLIP-2`)
+
+sha256 `62ff6d40b65a`, on `SECURE-ONE-SLIP`, tree `217d5f1a1e6e`. **TAKE, nothing owed.** One line of code, and the tests I asked for.
+
+- **Real keys, a paused Test resumed by the teacher while the student is in a new tab, then the student comes back:** without the patch, 2 of 3 runs counted a new slip and paused again at once. With it, 0 of 3.
+- My fault from last time (a copy from the menu close to a slip not counted) now goes red: eight of eleven. The other three change next to nothing a student could do.
+- 1,699 tests in the 145 files about secure Tests pass; ledger 0, lint 0, workflow files parse. The full suite is the lane's: 22,562 pass, 0 fail, 2 skipped. I did not run the whole secure driver on this one.
+- The 750 ms rule stays as it is, by the owner's answer (Q424).
+
 ### One slip in a secure Test is one warning (`SECURE-ONE-SLIP`, no switch)
 
 sha256 `cc273bb1642f`, on main `60a4f37aa`, tree `5cdca29054b5`. The owner's yes: Q403. **TAKE.** One test line is asked for, and does not hold the merge.
