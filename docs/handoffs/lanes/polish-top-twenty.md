@@ -2,6 +2,33 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 02:45 UTC: main is now `60a4f37aa616`: fourteen patches unchanged, row 471 cut again
+
+Main took #966 and #965. None of these patches is on main. **Fourteen apply with the same sha256;** each alone: ledger exit 0, its own platform tests exit 0.
+
+**`administration/reset-pin-looks-off` (row 471) no longer applied and is cut again:** sha256 `4b275051ff927f9e581b29ef97c382b8ac6973da90d85c8e021ca0662f16653c` (was `049fb35d4272`, which audit three confirmed), tree after `b6afc9eecdbfd9a4528dec7552ee28435107c6af`. Main put two records into the same ledger file, one of them beside this one. **Only the place of the ledger record and its line number differ; code, test and note are the same, line for line.** Ledger exit 0; its test passes, and is red with the fix taken out. It needs audit three's word again. It has no yes from the owner yet.
+
+| Patch, alone on `60a4f37aa616` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `0a3fe0c86c51285bfba2a01e85ed934d787ac115` |
+| `administration/course-table-says-what-it-does` | `047653cb68def9aea596ed206a4d25118dd875ac` |
+| `integrity-box-aligned` | `3de54f9ce893ad4d9536c01a06b90933db8d5a65` |
+| `no-skip-link-on-paper` | `7bfd8314ca750867625fd929238bf0a488cf0304` |
+| `projector-whole-letters` | `1e92b10aa4c3ff07be385902ebe251b22a3d11de` |
+| `second-set/classes-before-repairs` | `d83829538729749142f1fb9ea82386c3cefdc9b3` |
+| `second-set/demo-plain-words` | `9ce2873c53e6e690bbd1817f18a31d5589a95cd9` |
+| `second-set/graded-means-finished` | `9de2885760daece8ffa6fc9d09396aeca60a6e59` |
+| `second-set/path-coverage-words` | `bbacd020d977731b94a0535b1b3464f6e7fa54be` |
+| `second-set/this-week-for-a-teacher` | `1cbc1163282337833bd57dc993870cf292f7fd9c` |
+| `section-shares-add-up` | `1fe7196f215edc09ef48f37847f4bb16fd8eb11a` |
+| `sign-in/google-sign-in-blocked` | `cc4c1e55160e6d4e4d4182aaf394953843957f49` |
+| `third-set/math-tools-opens-on-its-list` | `f4bdac8cdc8005a3c1b781991dd0da45d51e7b6d` |
+| `tied-medal` | `22b17f95f870c6053086bef463fd7d88dcf4cf6d` |
+
+The whole stack: tree `f881474d9cf105e8af53cb629e1f440f65ea1c33`, ledger exit 0. The 44 platform test files that main changed or that name a changed sign-in file: 449 of 449 pass.
+
+Main `498674247c56` is green by the lead's reading (run 51477178190: 102 success, 0 failed, 3 skipped). The 24 browser jobs stay on it: 16 done so far, exit 0 each. **Owed on `60a4f37aa616` after them:** the full suite once, and for row 471 and the sign-in patch (473), which open screens main changed, the browser jobs that open those screens.
+
 ## 2026-12-24, 01:40 UTC: each patch in both teacher views
 
 Checked **both** views, classic and new, on main `498674247c56` with the whole stack (tree `7fc1e433a66d`), 1366 by 768, CI's fonts, made-up people, requests to other hosts seen refused first. Check: `slice-patches/polish-top-twenty/checks/views.mjs`. **No patch leaves its fault in the new view, and none is overridden there.** Not checked: a phone in the new view.

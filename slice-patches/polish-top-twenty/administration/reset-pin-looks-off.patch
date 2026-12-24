@@ -16,22 +16,22 @@ index 000000000..527e079fd
 +
 +**What does not change:** When it is off, its words, and what it does.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 501a75bca..8c509effe 100644
+index c858c0784..f73750f43 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -1,6 +1,7 @@
- [
+@@ -2,6 +2,7 @@
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
  {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
-+{"key":"b113d07a93a426f0","at":"+509","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
++{"key":"b113d07a93a426f0","at":"+510","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
- {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"}
- ]
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index 3501dd757..784c2d571 100644
+index 3860a41b1..0456f2099 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
-@@ -506,7 +506,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -507,7 +507,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
  
                    <button
                      type="button"

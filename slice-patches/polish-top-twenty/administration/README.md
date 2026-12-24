@@ -4,6 +4,6 @@ On main `44403d0d1fe9`. Each waits for the owner's yes. The rows, hashes and wha
 
 - `ai-check-plain-words` (AD-1)
 - `course-table-says-what-it-does` (AD-2)
-- `reset-pin-looks-off` (AD-8), on main `498674247c56`
+- `reset-pin-looks-off` (AD-8), on main `60a4f37aa616`
 
 Pictures: before above, after below. In the AI picture the red sentence about a harness is the test school's own.
