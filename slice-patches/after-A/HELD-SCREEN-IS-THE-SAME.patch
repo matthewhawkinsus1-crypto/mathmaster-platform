@@ -1,0 +1,24 @@
+From 1251d034e6375a8488d3957ba590c3bdf624abbc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 14:55:28 +0000
+Subject: [PATCH] A held result leaves the same whole screen, right or wrong
+
+The test compared only the button; a verdict elsewhere on the screen would have passed (audit nine).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ tests/platform/heldFeedbackNextBar.test.mjs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tests/platform/heldFeedbackNextBar.test.mjs b/tests/platform/heldFeedbackNextBar.test.mjs
+index 7327fb2bd..38b689a90 100644
+--- a/tests/platform/heldFeedbackNextBar.test.mjs
++++ b/tests/platform/heldFeedbackNextBar.test.mjs
+@@ -27,6 +27,7 @@ test('feedback held: a right and a wrong answer leave the same one way on, with
+   const wrong = await closed('expired', false);
+   assert.equal(wayOn(right).length, 1);
+   assert.deepEqual(wayOn(wrong), wayOn(right), 'the button carries no verdict');
++  assert.equal(wrong, right, 'the whole held screen is the same');
+   for (const html of [right, wrong]) assert.doesNotMatch(html, /You got it|keep going/);
+ });
+ 

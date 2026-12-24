@@ -86,3 +86,9 @@ It and files 5 to 11 apply in either order, to one tree, `072c03c444b4bb902da243
 | Test names removed | None |
 | `liveTileMathJourneys.mjs`, laptop and phone, both views | Pass; all 18 checks fail on the old code |
 | Full platform run | Running |
+
+# HELD-SCREEN-IS-THE-SAME, tests only
+
+Audit nine, 24 December 2026: files 5 to 11 (`ef8d3cc98643`) TAKE, nothing owed; its TAKE on set A stands after reading the seven test names. It asked for one more line in `heldFeedbackNextBar.test.mjs`: with feedback held, the whole screen is the same after a right and a wrong answer, not only the button. The program already does this. The new line fails when the hold is taken out.
+
+`HELD-SCREEN-IS-THE-SAME.patch`, sha256 `e171181cd66fecae6e328f3f76c1e178e7c7255b37e0fddddb22938b99bdcf44`, 1 commit, on the firm base. Meant to go in with files 5 to 11, in either order.
