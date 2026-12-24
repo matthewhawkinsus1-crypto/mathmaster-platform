@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| COMBINED-NINETEEN `d2a546340d01…` and ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…` | **TAKE stands**, once the owner says yes to the look and the last 45 browser jobs on `5083a3cd6aac` are green. Four red so far, red on main alone too; they must be green in GitHub's CI on the pull request |
 | LETTER-ALONE-FINISHES `7dcef7d59c60…` and its words `6cda862d4f9a…`, cut with both my changes, on `5083a3cd6aac` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in. **The only cut of the pair to use** |
-| COMBINED-NINETEEN `d2a546340d01…` and ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…` | **TAKE**, once the owner says yes to the look and the 70 browser jobs still to run on `5083a3cd6aac` are green |
 | LETTER-ALONE-FINISHES `3f9f5fec53fa…` and its words `66224dc54f1a…`, new cut on `5083a3cd6aac` | **TAKE WITH CHANGES**, two, both tried here. The marking rule is as confirmed. The owner's yes and CI's browser jobs still stand |
 | REVIEW-ASKS-FIRST `bc55a033d922…`, REVIEW-TITLE-ONCE `43c23a6a2379…`, re-cut on `5083a3cd6aac`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…` unchanged | **CONFIRMED: TAKE, each**, once the owner says yes to the look |
 | SECURE-TEST-FACTOR-BOX-KEY, re-cut `98497a891cb6…` | **TAKE**; the owner has said yes to the fix (Q204, by the lane's note) |
@@ -107,6 +107,23 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## COMBINED-NINETEEN: four of the 70 browser jobs are red here, on main too. The TAKE stands
+
+**Covers:** COMBINED-NINETEEN `d2a546340d01…`, unchanged, on `5083a3cd6aac`; tree `713b72e7a251`, rebuilt here.
+
+The lane reports 25 of the 70 jobs done: 21 green, and four red at one single case. The jobs are the forced-colours ones, desktop and phone, with and without the lab. The step is "The forced-colours walk finds each planted defect", the case `math-fixed-colour`, light: the walk finds nothing where a fault is planted.
+
+**What I checked, not taking the lane's word:**
+- **I ran that step on both trees in the sealed browser.** Main alone and main with the patch fail at the same one case, and their whole output is the same, line for line.
+- **GitHub's own CI passed all four jobs on this main** (run 51418936180), and its log shows this case finding the planted fault.
+- **The patch changes none of the files the step reads:** the step itself, the walk, its judge and `forcedColors.css` are main's, byte for byte.
+
+So the red is not the patch's. The browser here is newer than CI's, which is the likely reason; I have not proved that.
+
+**What the red hides, and why it does not matter for this patch.** In this browser the walk cannot see a formula that keeps a fixed colour under a contrast theme. So I read every formula the patch adds or moves. There are two: the formula in `src/LiteralGrader.jsx`, and a point's label in `src/InteractiveGraphWorkspace.jsx`. Both stand in words of the theme's own colour (`--mm-primary`, `--mm-text-strong`), not a fixed one. That is the case the same step calls `math-theme-colour`, which passes in CI's browser. This is read from the code, not seen on those two screens in CI's browser.
+
+**Still to come:** the other 45 jobs, from the lane, and these four green in GitHub's CI on the pull request itself. If they are red there, the TAKE is off until that is read.
 
 ## LETTER-ALONE-FINISHES and its words, with both changes: CONFIRMED, TAKE once the owner says yes and CI's browser jobs are in
 
