@@ -60,7 +60,7 @@ The first contradicts the page's words on small phones. The other three are left
 | Patch | What a teacher sees | Checked in |
 | --- | --- | --- |
 | `TEST-SCRATCHPAD-KEEPS-DRAWING` | nothing new: a teacher's preview keeps no drawing, and a test holds that | not needed, student only |
-| the four sheets | the same sheet a student gets, when a teacher opens one from a question they are reviewing | **neither view yet.** By reading only: the new view restyles buttons inside its screens, and that might reach the sheet's. **Owed on `498674247c56`, classic and new, before the four are ready** |
+| the four sheets | the same sheet a student gets, when a teacher opens one from a question they are reviewing | **neither view yet.** By reading only, no difference is expected: the new view restyles buttons on its Tests and Mastery screens, and the sheet is drawn outside every screen. **Owed on `498674247c56`, classic and new, before the four are ready** |
 
 **The risk left:** three pull requests moved main under most of that run (`QuestionEngine.jsx`, `RichQuestionRuntime.jsx`, `App.css` and `tokens.css` among them). Only the browser jobs that open a secure Test or the reference sheet run again here; CI on the pull request has the last word on the rest.
 
