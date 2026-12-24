@@ -5,7 +5,8 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 ## 2026-12-24 (UTC): `main` is `df50a21a8c9c`, with 42 lessons changed; 20 is cut again
 
 - **`main`** brought nine pull requests, among them new words in 42 built-in lessons (#959), which is what a sheet prints. Every patch from 1 to 4D applies, same files. Laid out again on the changed lessons, all 171 sheets: the same page counts, no sheet fails, nothing over a page's foot, and all 1,729 questions have an answer on the key after 2 with 2B.
-- **4B and 4C** wait for the shuffle lane's first patch to fit there: one ledger record of `MultiAnswerGrader.jsx`, no source line.
+- **4B and 4C** apply there too, same files, on the shuffle lane's new first patch (`623f969fb0f8`) and its 2C (`05b4de48d6f4`): ledger 0 at each on its parent, the sheet's tests 0 fail. The suite on the whole order runs once more.
+- **First load** on `df50a21a8c9c`, by content: 0 bytes for the trees after 2B, 3, 20, 21, 17, 13 and 4D.
 - **20.R2.** The audit laid out a long made-up question with two graphs: a page named the wrong graph, or said nothing. Mended, with its question as a test. Ten ways of breaking it all go red. 21, 17, 13 and 4D are cut again above it, same code.
 - **The platform suite on the whole order after 4C,** `1a0b6e6661d2` on `60a4f37aa616`, with 20 as first cut: 22,690 tests, 0 fail, 2 skipped; `tests/tools` 2,031 pass; plain checks and ledger exit 0.
 - **Emulators on the same tree after 4C:** all 39 node-side commands exit 0.

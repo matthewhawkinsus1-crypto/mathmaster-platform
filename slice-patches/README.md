@@ -4,7 +4,7 @@
 
 **Still owed:** CI's own run on each pull request; on the newest `main`, the platform suite and the emulator commands on the top of the order; P's word from the integrator; the audit's word on 20 and 21, and on 17, 13, 4D, 4B and 4C as cut again (records only, same code).
 
-Laid in this order on `main` `df50a21a8c9c`; each tree was made again from these files, strictly, and matches. 4B and 4C are given on `60a4f37aa616`: a ledger record of the shuffle lane's first patch, which they stand on, meets one `main` now has. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
+Laid in this order on `main` `df50a21a8c9c`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
 
 ## First: these need no build change
 
@@ -53,8 +53,8 @@ The order proposed: **1 to 21, then 17, 13, 4D, 4B, 4C, one on another.** 4 to 2
 | 17 | `WORKSHEET-17-FRACTIONS-APART.ON-21.R7.HELD.patch` | **The owner's to take or leave.** On 21. The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `af329e5ed4634a317889216a0e955de87208aade` | `9f960e7b18f3acd0c6d2d3ad6fdb299fd16fc6be9b239d5e6df8c43e69761e7c` |
 | 13 | `WORKSHEET-13-WRITING-LINES.ON-17.R14.HELD.patch` | Lines in the work boxes: **the owner's to decide.** On 17 | `bb04be83b866eb0a464ccb1326f3a8d079448dd1` | `0871ca45c11158310bf84c6036a18b4e9ead272a4e4e1c5c9cfe50932d47c09e` |
 | 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-13.R12.HELD.patch` | "[0, ∞)" prints with both ends. On 13 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `5d53e88e2d04`), never before it | `4de66f3d0501835afc1e1f4fa5af7d82313ba00f` | `b9a824463c3334367c28b93052a30d58b137c576ea40bbf4aeb89ec32dedbcb2` |
-| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R11.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`aeeedf96…`) and `-2C-NOTHING-ADDED` (`05b4de48…`), tree `7c3ea7f0eeac`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. `2C-MIN` is withdrawn; the same file served both | `817296b6e08ef22282312ef419b45ccbaf0fa6eb` | `2f1757586c42ac783a590e437b655cb3640835f6668c598988940f905a6dd35a` |
-| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R8.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `18c3d145d9f9381cc26b33b864db72fb6eb0929a` | `2c46698ab6289ebda20218d3f018ebbe10674c5e7a301d81f28115f131e55fd7` |
+| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R11.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`623f969f…`) and `-2C-NOTHING-ADDED` (`05b4de48…`), tree `9aa9e52bfec4`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. `2C-MIN` is withdrawn; the same file served both | `bdf41d87e633531776c5bb0c561b1cb69edf0273` | `2f1757586c42ac783a590e437b655cb3640835f6668c598988940f905a6dd35a` |
+| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R8.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `57b73bf2569d100393d7ae2ed7f02b196f884dd8` | `2c46698ab6289ebda20218d3f018ebbe10674c5e7a301d81f28115f131e55fd7` |
 
 4B edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays. The code of all five is what the audit read on 16; their names say what they stand on now.
 
