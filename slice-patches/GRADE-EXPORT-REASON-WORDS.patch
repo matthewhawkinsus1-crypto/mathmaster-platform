@@ -1,4 +1,4 @@
-From 311710b06e3cf6018f0bb1a7d576f00525c5d62b Mon Sep 17 00:00:00 2001
+From b720ddd7e5f8a44c4c35fa73348265ea37dd3071 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:07:56 +0000
 Subject: [PATCH 1/2] Grade Export says a student has no final grade yet
@@ -36,18 +36,18 @@ index 000000000..3389ceed3
 +
 +Nothing but the words on the screen changes. Held by `tests/platform/gradeExportReasonWords.test.mjs`.
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index 7e2734801..ddbac1b7a 100644
+index fcf4ef6d7..037742a74 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
-@@ -52,6 +52,7 @@ import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelMode
- import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
- import useGradeTransferUnits from './useGradeTransferUnits.js';
+@@ -54,6 +54,7 @@ import useGradeTransferUnits from './useGradeTransferUnits.js';
+ import { lessonsSynced, lessonsToRelabel, syncedWords } from '../../platform/teacher/nextView/filesModel.js';
+ import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
  import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 +import { transferReasonWords } from '../../platform/gradeTransfer/transferReasonWords.js';
  import './teacherWorkspace.css';
  import './gradeExport.css';
  
-@@ -153,7 +154,7 @@ const ExportRow = memo(function ExportRow({
+@@ -159,7 +160,7 @@ const ExportRow = memo(function ExportRow({
            <details style={{ marginTop: 4 }}>
              <summary className="tw-small tw-link" style={{ display: 'inline' }}>Held back, excused or needing review ({people.length})</summary>
              <ul className="tw-small" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
@@ -136,30 +136,39 @@ index be7c2bf51..2abbf7ba7 100644
 2.43.0
 
 
-From b70277ed9f8ba01eaaf7d7b83fc2e99f6e2b991d Mon Sep 17 00:00:00 2001
+From cce34000638b00c2d88d7b51bed2f95352eb0e3c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:07:56 +0000
+Date: Thu, 24 Dec 2026 01:01:40 +0000
 Subject: [PATCH 2/2] Ledger: Grade Export says a student has no final grade
  yet
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../src/components/teacher/GradeTransferCenter.jsx.json       | 4 ++++
- .../src/platform/gradeTransfer/transferReasonWords.js.json    | 3 +++
- 2 files changed, 7 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+ .../src/components/teacher/GradeTransferCenter.jsx.json        | 2 ++
+ .../src/platform/gradeTransfer/transferReasonWords.js.json     | 3 +++
+ 2 files changed, 5 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-new file mode 100644
-index 000000000..fcc9b04b3
---- /dev/null
+index eb6ea0cbf..510062e73 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"54ed43809816c463","at":"+157","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
-+{"key":"a582fab7866467be","at":"+55","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"}
-+]
+@@ -6,6 +6,7 @@
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"54ed43809816c463","at":"+163","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+@@ -13,6 +14,7 @@
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"a582fab7866467be","at":"+57","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json
 new file mode 100644
 index 000000000..cfc478a8c

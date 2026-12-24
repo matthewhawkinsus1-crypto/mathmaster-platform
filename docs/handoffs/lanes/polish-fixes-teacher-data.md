@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 2026-12-24, 01:10 UTC: every patch tried on main `498674247c56`
+
+**Order, lanes lead, marked 00:55 UTC, to every lane, in short:** try every patch on main `498674247c56` and write the result here; drop what is now on main; cut again once what no longer applies, and send it to its audit; stop nothing that is running; what has not started runs once on this main, with, of the browser jobs, only those that hold a patch's own checks or open a screen it changes, and any of the new ones (`student-teacher-journeys/teacher-new-view`, `supportReportPrintJourneys`, `createAndAssignWordsJourneys`, `classroomStepsJourneys`, `fullStudentRecordJourneys`, `calculatorKeypadJourneys`) that opens such a screen; CI on the pull request is the last word for the rest; no READY on a tree whose suite did not run on the exact cut. Main's own CI on it (run 51477178190) had not finished.
+
+**None of this lane's patches is on main.** The hashes are the same as before but for the two in the last table.
+
+| On `498674247c56` alone | Patches |
+| --- | --- |
+| In the landing set now, which replaces them | `TEKS-ROW-4-BOTH`, `TEKS-PATHWAY-TEST`, `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO`, `STUDENTS-LIST-READS-CLEAR`, `ANALYTICS-FITS-THE-CLASS`, `GRADES-DETAILS-QUESTION-TEXT`, `ACTION-CENTER-TABLE`, `-NAMES-THE-LESSON`, `-EMPTY-WORDS`, `-STILL-CHECKING`, `PARENT-CONTACTS-FORM`, `TEST-CHECKS-FOLD`, `SECURE-EXAMS-BUTTONS` |
+| Apply, and apply after the set | `CASE-REVIEW-WORDS`, `FAILURE-NOTICES-NOT-READ`, `GRADE-EXPORT-NEEDS-REVIEW-WORDS`, `NOT-ENOUGH-WORK-YET-WORDS`, `RESPONSE-HISTORY-TIMES`, `STUDENT-ASSIGNMENTS-OPENS` |
+| Applies after the set only | `PROCTOR-MONITOR-WORDS-AFTER-SECURE-EXAMS-BUTTONS` (L's form to use) |
+| Wait for the one cut of the words | `TEKS-WORDS`, `GRADES-DETAILS-WORDS`, `TEST-CHECKS-WORDS`, `ANALYTICS-WORDS`, `PARENT-CONTACTS-WORDS`, `ACTION-CENTER-WORDS`, `STUDENTS-INTRO-WORDS`, `PRACTICE-TEST-MESSAGE-WORDS`, and `STUDENT-PROFILE-WORDS`, which #964 met in one ledger record |
+| No use any more, once the set lands | `TEKS-SCREEN-BUTTONS`, `TEKS-OPENS-ON-CLASS-COURSE`, `SECURE-EXAMS-BUTTONS-AFTER-PROCTOR-MONITOR-WORDS`, both `AFTER-GROUP-4` forms, `ACTION-CENTER-WORDS-AFTER-TABLE`, `TEKS-WORDS-AFTER-ROW-4-BOTH` |
+
+**So `STUDENT-PROFILE-WORDS` (row 41) does not land by itself any more.** It joins the words' one cut, which is then nine patches.
+
+**Cut again, for audit three.** #926 changed `GradeTransferCenter.jsx`. The added and removed lines of code and tests are the same; only main's rows around the ledger records moved.
+
+| Patch | sha256, new (was) | Tree on `498674247c56` | Its tests | Ledger |
+| --- | --- | --- | --- | --- |
+| `GRADE-EXPORT-REASON-WORDS` (row 197) | `d1e626d9b1e32d613efed0237e64835e757c7e0909e03db6a859e16c42deae35` (`a0e649c3ebc6`) | `e58ae1ddc161baf234b90ff8bfe0a18578364a30` | 29 of 29 | 0 |
+| `GRADE-EXPORT-OPEN-GRADES-NAMES` | `5d2b48a6a66c17ad2eaf46d1e5567487a1024b4831b8cedb72b49e84af5de23e` (`5b5abcc081f2`) | `b11c43af84ae9c8704377e91a4eaff4c689f1247` | 2 of 2 | 0 |
+
+They still meet each other: the second to land is cut again.
+
+**Risk, in one line:** browser jobs that open none of these screens are not run by this lane on the new main; CI on the pull request is the first to run them with the set.
+
 ## 2026-12-24, 01:05 UTC: the look fixes are cut as one landing set on the new main; the new teacher view needs three lines
 
 **Task, lanes lead, marked 00:59 UTC, in full:** "YES, cut the look fixes as one landing set with the joins made, for audit three. Three conditions. 1. ONLY WHAT Q347 NAMES FOR YOU: rows 4, 38, 319, 10, 42, 41, 47, 147, 151, 154, 155, 158, 169, 227, 401, 407, 468. So from your thirteen: 1, 3, 4, 5, 6, 7, 8, 10, 11, 12, and 2 if it is a test only and stands without anything unapproved. LEFT OUT unless you can show me the owner's yes by page and line: 9 (row 379) and 13 (row 150, the Secure Exams look is still a question with him). Row 372 rides inside patch 1: tell me whether what it shows a person was approved anywhere; if not, say exactly what a person sees from it and I put it to him. 2. BASE: main 498674247c56 alone (see my notice: #925 and #926 changed StudentsRoster, TeacherWorkspace, TexasStandardsDashboard, NeedsAttentionQueue, TeacherAnalyticsDashboard, TeacherSecureExamDashboard). I cannot name a place in the integrator's queue: its page has not answered me. Say on your page that the set is cut on main alone and what it would meet in landing-five-to-twelve. 3. Tested as it would land: after your running lists, the platform suite, tools and plain checks, 38 emulator suites and first-load bytes on the set's own tree, and the browser jobs whose drivers open the screens it changes. Agreed on the count: 407 and 468 are the two free now; 41, 47 and 227 held for the owner's answer on their words. The eight word patches stay one set, cut once after this."

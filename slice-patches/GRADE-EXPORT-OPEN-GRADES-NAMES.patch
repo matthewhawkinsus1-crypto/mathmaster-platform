@@ -1,4 +1,4 @@
-From cce361450d19fcd891e4bfd35f7a894c5c9d511e Mon Sep 17 00:00:00 2001
+From 7141da393a8b8fbc84ed15b2a1e37a8f67c9b2f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:51:17 +0000
 Subject: [PATCH 1/2] Grade Export: each Open grades button names its lesson to
@@ -37,10 +37,10 @@ index 000000000..df79b9c99
 +
 +Held by `tests/platform/gradeExportOpenGradesNames.test.mjs`.
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index 7e2734801..0a2b4a518 100644
+index fcf4ef6d7..79999ebfb 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
-@@ -191,7 +191,7 @@ const ExportRow = memo(function ExportRow({
+@@ -197,7 +197,7 @@ const ExportRow = memo(function ExportRow({
            </button>
          )}
          {opensGrades && (
@@ -83,27 +83,29 @@ index 000000000..18cd6365c
 2.43.0
 
 
-From a127861ea53c104f0fd43f9a947e1f4297412626 Mon Sep 17 00:00:00 2001
+From c25da2be6d9b469e10ccda49c97686bae82499b3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:51:18 +0000
+Date: Thu, 24 Dec 2026 01:01:46 +0000
 Subject: [PATCH 2/2] Ledger: Grade Export: each Open grades button names its
  lesson to a screen reader
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../src/components/teacher/GradeTransferCenter.jsx.json        | 3 +++
- 1 file changed, 3 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+ .../src/components/teacher/GradeTransferCenter.jsx.json          | 1 +
+ 1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-new file mode 100644
-index 000000000..779b7ef11
---- /dev/null
+index eb6ea0cbf..993442943 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"69e0d410ca39a6c7","at":"+194","box":"a","what":"Grade Export: each Open grades button names its lesson to a screen reader, for the owner's yes (notes/grade-export-open-grades-names.md)"}
-+]
+@@ -7,6 +7,7 @@
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"69e0d410ca39a6c7","at":"+200","box":"a","what":"Grade Export: each Open grades button names its lesson to a screen reader, for the owner's yes (notes/grade-export-open-grades-names.md)"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
 -- 
 2.43.0
 
