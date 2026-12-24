@@ -165,9 +165,9 @@ index 1ca098946..393b9785e 100644
 2.43.0
 
 
-From fa4909f5d48df295b86dfaf8fb6ad8a09ebb0334 Mon Sep 17 00:00:00 2001
+From 2af6ac8f8b2fb5745abd949228210ddfc8b252dd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:01:34 +0000
+Date: Thu, 24 Dec 2026 02:44:20 +0000
 Subject: [PATCH 2/2] Ledger: STAAR view: an answer box takes the student's
  colour choice, box a
 
@@ -177,14 +177,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-index b3cc908f1..accb32e77 100644
+index b3cc908f1..3a5136a50 100644
 --- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 @@ -1,3 +1,5 @@
  [
 -{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"}
-+{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
 +{"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
++{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
 +{"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
  ]
 -- 

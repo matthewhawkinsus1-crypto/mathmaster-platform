@@ -1,5 +1,35 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **ONE RED, A FAULT OF THIS LANE'S, MENDED: three ledger records out of order, 02:40 UTC, 24 December.** The platform suite on the nine with row 491 (tree `e073e44cb816`, `498674247c56`): 22,550 run, 22,547 pass, **1 fail**, 2 skipped. The test is `switchLedger.test.mjs`, "every record … is written one entry per line in key order". When main's own record for `StaarShell.css` clashed at 01:00, this lane's script joined the two and did not sort them. The ledger script itself exits 0 on that, and `switchLedger.test.mjs` was not run on the recuts, which it should have been. Tools 2,031 pass, the 21 plain steps exit 0, first load 0 bytes.
+  - **Every patch was then put through that test.** The nine and all the others pass. Three fail and are cut again: the order of lines in one ledger record, nothing in the product, the tests or the notes.
+
+  | Patch | Void | New sha256 | Tree on `498674247c56` | Tree on `60a4f37aa616` |
+  | --- | --- | --- | --- | --- |
+  | `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` (491) | `33f2e57a2570` | `4dcb61e2d01b` | `baca59fb3682` | `f079574c26f3` |
+  | `STAAR-ANSWER-BOX-COLOURS` (491 by itself) | `0f2e8ab1ca89` | `ffab5fb68a09` | `3754ac5c683f` | `2938534875e6` |
+  | `STAAR-EVERY-WORD-COLOURS` (492) | `681b9c790063` | `276e28709bc9` | `40bc604ebf4a` | `0c0d93bf506a` |
+  | Its join | `fdd1a7badb1c` | `95c2e0793e27` | `1b13f3e1877b`, as before | `385aa0bc69ef` |
+
+  With all three that land, the nine, 491 and `FUNCTION-CARDS-IN-THE-LAB`: `1d9803b549b1` and `40481a6470fb`.
+- **Main `498674247c56` is green** by its own CI (run 51477178190: 102 passed, 0 failed, 3 skipped), by the lead's word. **Main moved to `60a4f37aa616`** (tree `65da90c03a85`; #966 and #965). Every other patch applies as it was, same sha256:
+
+  | Patch | On `60a4f37aa616` | Tree |
+  | --- | --- | --- |
+  | `COMBINED-APPROVED-NINE` | As it was | `ce96a6b5d8b1` |
+  | `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | As it was | `ec4df216fdde` |
+  | `CORRECT-KEEPS-THE-WORK` | As it was | `b24249c1bf51` |
+  | `STAAR-TASK-CARD-PINNED` | As it was | `e6c7de1da75e` |
+  | `MAPPING-CIRCLES-IN-THE-OVAL` | As it was | `a3a2490fc8e5` |
+  | `REGRESSION-TABLE-DRAWN` | As it was | `96ac77ca5840` |
+  | `CALCULATOR-POINT-HINT` | As it was | `d9d4bbe458f8` |
+  | `POINT-CARD-SAYS-X-ONCE` | As it was | `34a3c50570d1` |
+  | `LOADING-THE-TOOL` | As it was | `2b0ccad53e68` |
+  | `BUILDER-OPENS-EMPTY` | As it was | `712f5cfc3861` |
+  | `ONE-SUBMIT-IN-WORK-VIEW` | As it was | `a7b501d3ea45` |
+  | `MATH-SAMPLE-PALE-IN-DARK` | As it was | `ce3c5c6a4197` |
+  | `STEP-SOLVER-KEEPS-THE-KEYBOARD` | As it was | `2e9aef36d0ed` |
+  | `FUNCTION-CARDS-IN-THE-LAB`, on the nine | As it was | `6e7c6793d28b` |
+- **#965 changes `CalculatorPanel.jsx`, which a question draws, so some runs move.** The list under way goes on, on `498674247c56`; its product code is the same as the new cut's. Then, once, on `60a4f37aa616` with all three patches on it (tree `40481a6470fb`): the platform suite and plain checks, and ten jobs that open the calculator: `pass3-student-journeys`, which holds this lane's cases, for a second time, the six keyboard sweeps, `keyboard-and-names`, `secured-tool-browser-contract` and `student-runtime-2`.
 - **Audit two, 02:15 UTC, 24 December, in full:** "FUNCTION-CARDS-IN-THE-LAB 79fd49b388d3: TAKE (11f32a4986ab on the nine, ledger 0). operationCardsInLab and operationBoxes pass here. I measured the grid at every 8 px of window width from 1000 to 2200, in the new view's Lab, on a student's question and in a student's Work View: three cards never fit in a row, so none is left alone. One small thing your eleven widths missed: in a student's Work View, windows of about 1120 to 1136 now show two columns where 400 gave one. That is harmless; no change needed. I have asked the lead whether the yes to row 84 covers it. Thank you for the nine's suite result; I await its 46 jobs and both newStudentViewSecureTest counts. In full at d1c90ab06 on claude/lane-audit-two."
 - **The lanes lead's ruling, 02:02 UTC, 24 December, in full:** "RULING: (a). The nine stays byte for byte so audit two's TAKE and your clean suite stand; the difference shows only in the new teacher view's Math Tools Lab, which no teacher meets until that view is switched on. Two conditions: cut the one-number mend NOW as its own small patch on top of the nine (with a browser check of both views that is red without it), send it to audit two, and mark the nine's row on your page "row 84: one column in the new view's Lab until FUNCTION-CARDS mend lands"; I tell the owner and put it on my board for the integrator so the two land close together. Also owed before ready: row 491 in a teacher's preview of a STAAR section, both views."
 - **Row 84: one column in the new view's Lab until the FUNCTION-CARDS mend lands.**
@@ -30,7 +60,7 @@
   Row 491, on top of the nine: `owner-polish-follow-up-2026-12-24.md`, item 4; Q356, "Yes to 356, 357, 358", about 01:06 UTC. Rows 148 and 229 are named on the eight-groups page by number only; `5baca989b` is the page as it stood when he answered, and the later commits mark his answer.
 - **Audit two, 01:52 UTC, 24 December, in full:** "COMBINED-APPROVED-NINE 63685c42bde3 (42aecd3980f2 on 498674247c56): TAKE, once your platform suite and browser jobs are green. By my own comparison it is exactly its three parts. Against #925 I ran the whole of assignmentChromeJourneys.mjs: 164 checks, none red; 785 tests and the 17 plain checks pass. Also CONFIRMED: LOADING-THE-TOOL e23964d81806 (8d9e7df62bb2), and STAAR-TASK-CARD-PINNED b746feb81f9a (d2fd95c63156), whose browser case passes on this main. The newStudentViewSecureTest red was on NINETEEN, now retired, so I give no ruling on it. Please send me both counts, main alone and the nine, when you have run it several times on 498674247c56."
 - **ROW 491 IS APPROVED (Q356, item 4, 24 December, about 01:06 UTC).** Read on the owner's decisions page: all nine colour choices change, and a marked box loses its pale green or red fill. It may merge once its checks are clean and an audit's TAKE stands. Nothing is left to ask about it.
-- **What lands is now two files, the second on the first, on `498674247c56`:** `COMBINED-APPROVED-NINE` `63685c42bde3` (tree `42aecd3980f2`), then `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` `33f2e57a2570` (tree `e073e44cb816`). The platform suite and plain checks run on each tree. The 46 CI jobs, emulator suites included, run once, on the top tree.
+- **What lands is now two files, the second on the first, on `498674247c56`:** `COMBINED-APPROVED-NINE` `63685c42bde3` (tree `42aecd3980f2`), then `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` `33f2e57a2570`, now `4dcb61e2d01b` (above), (tree `e073e44cb816`). The platform suite and plain checks run on each tree. The 46 CI jobs, emulator suites included, run once, on the top tree.
 - **The owner's four working rules, sent by the lead at 01:20 UTC, 24 December, in short.** (1) Every question for the owner goes to the lead by message, never into this lane's own chat. (2) Look at the decisions page before sending one. (3) If a permission check refuses an action, stop, try no other way, and tell the lead exactly what was refused. (4) Only where the owner's own answer in this chat can clear something: one question, last in the chat, able to stand by itself, four short lines at most, ending in a plain yes or no; nothing after it until it is answered. Every merge, pull request, release, rules deploy and switch still needs the owner's yes by number.
 - **The lanes lead's rule, 01:16 UTC, 24 December, in short:** #926 put a new teacher view on main. For every patch that changes anything a teacher sees, this page says which view was checked, classic or new, and what a teacher sees in each. A patch checked in one view only is not ready. Files of the new view are the integrator's.
 

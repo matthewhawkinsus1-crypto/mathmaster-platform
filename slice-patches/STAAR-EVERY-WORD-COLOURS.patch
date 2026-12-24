@@ -1,4 +1,4 @@
-From e60bb9b0237b9c7c0b069621c2948df72126d30f Mon Sep 17 00:00:00 2001
+From 87e7e3d66b41ccb1814d681344b936cc794eff2d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 21:20:10 +0000
 Subject: [PATCH 1/2] STAAR view: every word takes the student's colour choice
@@ -342,7 +342,7 @@ index 393b9785e..4c6c97784 100644
 2.43.0
 
 
-From 1d5a3351b772888bd146d24f4ce8efb2f8d448ef Mon Sep 17 00:00:00 2001
+From 66677b45d93b35d158a5875c00e2ddff9e62d5b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 20:01:57 +0000
 Subject: [PATCH 2/2] Ledger: STAAR view: every word takes the student's colour
@@ -354,15 +354,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 4 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-index accb32e77..778efe091 100644
+index 3a5136a50..7e2b6113b 100644
 --- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 @@ -1,5 +1,9 @@
  [
- {"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
 +{"key":"1d26268d4ab52802","at":"+69","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
  {"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
 +{"key":"3c3b8e1c6e4b2767","at":"+90,62","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
+ {"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
 +{"key":"6bb4daa2cd2f5527","at":"+161,9","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
 +{"key":"818e66cb63d20d41","at":"+176,6","box":"a","what":"In STAAR view every word takes the student's colour choice, and right and wrong are told by words and marks (held, waits for the owner's yes) (notes/staar-every-word-in-the-choice.md)"},
  {"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
