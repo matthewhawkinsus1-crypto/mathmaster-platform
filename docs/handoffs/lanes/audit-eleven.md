@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-ROW-600-WINNERS-NAMES second cut on main `df50a21a8c9c`, the lane's full suite | `d778ae8626f7…` | landing file 3 | `346597f52cbb` | **TAKE.** The lane's run: 22,983 tests, 22,981 pass, 0 fail, 2 skipped; 0 bytes (seventy-sixth round) |
 | ROWS-663-664-STANDARDS-PAGE, the standards page shows the chosen class, whole (screens lane, at `ce31a1804`) | `5acf177c9f122f4a88d938e67050af0d1dbb8bef7c719cf71ce38afb36413458` | row 480, tree `475cbe368ab9` | `fb8c09d04dfe` (matches) | **TAKE WITH TWO CHANGES**: (1) decide "one class" from the class the teacher chose, not from the students' class ids: where no student has a class id, every unanswered lesson is dropped with every class chosen; (2) a test for the Full JSON export, which nothing holds. Then TAKE when the lane's full suite is clean, with the owner's yes. The edited test is a fair change, not a loosened one. 0 bytes. Six of seven faults red (eighty-first round) |
 | LC-LANDING-3-TABLE-UPKEEP on main `df50a21a8c9c`, the lane's full suite | `aeb9eb9de170…` | the clocks file | `632704307531` | **TAKE, with the owner's yes (Q452).** The lane's run: 22,980 tests, 22,978 pass, 0 fail, 2 skipped (sixty-eighth round) |
 | TEST-IN-CLASS-TILES, second cut (screens lane, at `79096d568`; Q456) | `4b5fb5fcc90c7056c8d073fc3a7551af9642a9011b24a6b1d48b5458c8bc31fd` | row 459 second cut, tree `74b56d01578f` | `34149c90d915` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes for +313 bytes on teacher Home** (0 / 0 elsewhere). Both my changes are made and their faults are red. Replaces `50aad9c336c8` (eightieth round) |
@@ -5355,6 +5356,13 @@ line and the arrow keys working where it does slide.
 **Not checked:** the page driven by my own hand (I ran the lane's walk and broke it seven ways); a class with
 many standards; "Export Items"; a screen reader; dark colours; a full suite; this patch together with the two
 others from the same lane that change this file.
+
+### Added to the seventy-sixth round: the lane's full suite on row 600
+
+The Live Challenge lane reports its full suite on tree `346597f52cbb` (LC-ROW-600 second cut, `d778ae8626f7`),
+the tree I confirmed: 22,983 tests, 22,981 pass, 0 fail, 2 skipped. The lane's run, not mine. **TAKE.** This
+is for main `df50a21a8c9c`; on main after #928, #954 and #988 it applies unchanged (tree `96adc3fd69ed`) and
+no full suite has run there.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
