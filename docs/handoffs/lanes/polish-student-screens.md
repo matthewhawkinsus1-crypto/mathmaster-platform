@@ -660,6 +660,23 @@ No new cut. No file is changed by both #928 and a patch of this lane, and none o
 - **One red in set two's browser jobs, explained: main's own fault, not a patch of this lane** (tree `1537431e1635`, main `96734c77e0d3`, rig `ea9fbd901`): `pass3-secure-screens`, `secureExamNavigation.mjs`, the step journey, "the record keeps the points beside the answers". The journey ran ten times more on each, two at once: **on this lane's tree one red in ten, on main `96734c77e0d3` alone one red in ten**, the same line with the same values. When a step is complete the answer box opens and takes the cursor, so what is typed next goes there and the step keeps its old number. The review-teacher-first-hour lane traced it first, on main alone, one in 43; pull request #961 (row 522) cures it and is still open. No check was changed. F57 is not the cause.
 - **Set two's twenty browser jobs: the queue was stopped at 12:03 UTC by this lane's own two-hour limit**, with 16 passed, that one red and three not finished: `student-teaching`, `pass3-student-journeys`, `work-view-opener-cover`. Those three run again now, and `pass3-secure-screens` once more.
 
+### Main moved to `8397800f19fe` (#988, 13:08 UTC): every patch applies, same sha256
+
+No new cut. #988 changes no file that a patch here changes. That main's own CI had only started.
+
+| On `8397800f19fe` | Tree | Ledger, `switchLedger` | Own platform tests |
+| --- | --- | --- | --- |
+| Row 414's label patch, as this lane joined it | `8e40ce5139f4` | | |
+| Set one, nine | `fccefaa7016672b2d6f51b235d9ff4c1a3caca13` | 0, 14 of 14 after each | 95 of 95 |
+| Set one, eight without ROW-235 | `9c7a6f0e9a2d0882782e2cd507fdd534ea5c951e` | 0, 14 of 14 after each | 75 of 75 |
+| Set two, each of the fourteen alone on main | one each | 0, 14 of 14 | all pass |
+| The fourteen on main, on the nine, on the eight | `979c82c93984`, `82445941d9da`, `827c500780ad` | 0, 14 of 14 | 217 of 217 on each |
+| ROW-416-PATH-TABS-ONE-ROW on the nine | `7fbe327a8a46` | 0, 14 of 14 | |
+
+- **The audit, 12:45 UTC: its TAKE carries over to all the new cuts made on `45f9341d7e24`** (they are the ones to use here too): ROW-23 `a56d6a4004e5`, ROW-55 `e4c29963408f`, FOCUS `0cb36922a47c` and after set one `99ffe364ad78`, GRADES-BOXES-APART `2f63877cdf7b`; the last three once the owner says yes.
+- **This container restarted twice** (12:25 to 12:45 and before 13:11 UTC) and cut off the last browser jobs each time. `student-teaching` had passed first, so set two's jobs on `1537431e1635` stand at 17 passed, one red explained above, and two not finished: `pass3-student-journeys`, `work-view-opener-cover`.
+- **Running on `82445941d9da`, this main, rig `ea9fbd901`:** those two and `pass3-secure-screens` again, a look at the closed question and Grades, then one full platform suite.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
