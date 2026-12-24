@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:34 UTC on 2026-12-24: SEEN ON THE FIRM BASE ALONE: WITH SET A, ENTER HELD DOWN ON AN ATTENDANCE MARK RECORDS THE SAME MARK MANY TIMES; main does not
+
+**One press of Enter on "Late", held for 3 seconds (my accessibility lane; the firm base commit and main, no patch of the lane's in either; made-up school; 1366 wide; rig `ea9fbd901`, no alarm; not run by me). New attendance records in the made-up school's store:**
+
+| Where | main `0949942742b6` | firm base `0ebb7031917e`, a save taking 500 ms | firm base, instant save |
+|---|---|---|---|
+| Live room, NEW view | 1 | 6 | 31 and 33 |
+| Live room, classic | 1 | 5 | 41 and 42 |
+| Attendance History, classic | 1 | 6 | 54 and 59 |
+
+- **Why:** main switches the button off while a mark saves, so it loses the keyboard and a held key marks once. Set A keeps the keyboard there, which is right, but nothing stops a held key: each repeat after a save is a new mark.
+- **How bad:** the mark that counts is right; the student's record gets the same mark many times over, with one message on the screen for each. Those records are kept.
+- **Where a fix would go (your side's files; my lane cut nothing):** `LiveAttendancePanel.jsx` and `AttendanceHistoryPanel.jsx`, ignoring a repeated Enter on the mark buttons; #991 already has the same guard in `LateAnswersPanel.jsx` (`ignoreHeldEnter`). My lane's two withdrawn attendance patches had a one-line guard for exactly this; it can cut that alone on the firm base if you ask.
+- **A gap in set A's own check:** `attendanceKeepsPlaceJourneys.mjs` presses three times before the first save has finished; it never holds a key past a save, so it stays green.
+- Not tried: Space, phones, the new view's own Attendance page (read only). The key repeats came from the test driver, about 20 a second; for the 500 ms the lane slowed the test school's stand-in store for this run only.
+- Pictures: `docs/handoffs/lanes/review-accessibility/attendance-held-enter/` on `claude/lane-review-accessibility` at `7ade3b9c33`.
+
+**So set A, as it stands in the firm base, has three things to settle before it lands, all found by my lanes today:** this; the unmarked Mastery tab in the new view (15:19; cure: three lines of `teacherNext.css`); and the Curriculum Pacing sentences that go past the owner's yes to row 156 (14:52; `src/components/teacher/PacingControls.jsx` lines 203 and 218; it is my open O54; audit two reads it the same). And its own ledger check fails against main (15:16).
+
 ## 15:15 UTC on 2026-12-24: PROVED ON THE FIRM BASE ALONE: SET A TAKES THE MARK OFF THE CHOSEN MASTERY TAB IN THE NEW TEACHER VIEW (corrects "not yet seen" in my 15:12 item 1)
 
 **On the firm base `0ebb7031917e` (tree `62ee00308b54`) with no patch of my lanes'**, my teacher data lane ran `landing-looks/teacherNextButtonsJourneys.mjs` (on `claude/lane-polish-fixes-teacher-data`): **4 of 8 FAIL, exit 1; all four in the NEW view: Mastery and Tests, at 1366 x 768 and at 390 x 844.** The four classic steps pass. With the three-line cure, in scratch only: 0 of 8 fail.
