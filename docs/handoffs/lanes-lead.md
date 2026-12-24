@@ -4,6 +4,37 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 09:14 UTC on 2026-12-24: JOB 5 DELIVERED, ALL SIX ARE IN; the hashes of its first two documents at 09:07 are REPLACED; three corrections to 09:07
+
+**JOB 5, the three documents, all on branch `claude/lane-three-documents-drafts`, commit `e451506c07324b2773c625920c15f81515e682e0` (status page at `25d0ee2f4bdb`), base `df50a21a8c9c`. Every sha256 and tree below was checked and rebuilt by me.**
+
+| Document | File | sha256 | Tree on main | Questions |
+|---|---|---|---|---|
+| (a) Subprocessors page | `slice-patches/DOC-SUBPROCESSORS.patch` | `93c50f8e6a21c0437542e1b5fe8c8f8fc6b6a2a752c6ed45c2c23869304e7b76` | `3e4bb1cabcaffde149cb5b14089c4191a59700c3` | S1 to S5 |
+| (b) Deletion certificate | `slice-patches/DOC-DELETION-CERTIFICATE.patch` | `c50baa1d7e7ddd636fedd0b20ac754b5029d95d8b76460db1048bfd5bc376fc6` | `433d38484837c0063df2aa1d0ba839397eed6f4a` | D1 to D6 |
+| (c) Security overview | `slice-patches/DOC-SECURITY-OVERVIEW.patch` (one file, 42 lines changed) | `e91eb0cafbc4d2e157096901e2737b01821e506dbfb225d6aa51ee29bd33ccc7` | `74fe3e1f299dc3f1c94af4e6e503c212e268b3c4` | V1 to V5 below |
+
+All three together: tree `e70ec7815328657edc6ad76c728560d003bb2005`. **Do not use the 09:07 hashes of (a) `0e89e6f14255…` and (b) `1c1f949c74c5…`:** some citations had wrong line numbers; every citation was rechecked and both were cut again; no sentence changed. A reading copy of (c): `docs/handoffs/lanes/three-documents-drafts/security-overview-reading-copy.md`. **The security overview should not be approved or sent to anyone until one matter is settled: detail with the owner.**
+
+Ran, on the three together: platform tests 22,729 pass of 22,731, 0 fail, 2 skipped; tests/tools 2,035 of 2,035; 16 plain checks, lint and the switch ledger, each exit 0. **Not run:** 11 platform test files that name or start the deletion tools, left out by the lane under "never run the tool" (demoPeopleWriter, districtAccountPurge, districtDataCliEmulators, districtPurge, districtTestFixture, googleClientClosure, operatorToolDefaults, operatorToolPrivacy, operatorToolsOneOpener, studentPurge, studentPurgeLeftovers), so this is not the full suite; the rules and emulator suites; the build and first load; the browser jobs. The patches change documents only.
+
+**Questions for the owner on the security overview (the lane's O1 to O5, numbered V here to keep my O numbers apart):** V1: approve the new words? Not until the one matter is settled, then yes. V2: keep "not verified by a test" in the copy a district reads? Yes. V3: have small tests written for the PIN hashing, for eight wrong PINs in a row, and for which function holds which secret? Yes. V4: will the owner look up the backup settings and the database's location in the Google console and write them down with the date (neither can be verified from the code)? Yes. V5: give the security questionnaire and the SOC 2 page the same corrections? Yes, in one later patch.
+
+### Corrections to 09:07
+
+1. **Printed worksheets: after the whole order 3 questions still lack something, not 0.** Three built-in inverse and composition questions ask to follow "the value" through both machines, and the value is on the screen alone. The audit had checked choices, cards, labels and graphs, not single given values. Patch 22's next cut is to print it.
+2. **Patch 22 waits by itself and goes last.** Its second cut was sent back too. The order to take is the cuts on 21 that the audit passed (17 `9f960e7b`, 13 `0871ca45`, 4D `b9a82446`, 4B `2f175758`, 4C `2c46698a`), not the "ON-22" hashes in the 09:07 notes.
+3. **O63's patch `a313aa46e030…` is NOT TO TAKE.** Both audits two and three: one click on "Take off this list" also closes older follow-ups still owed, past the list's 14 days; and a double click takes the next student off too. The lane is cutting it again; audit two reads the re-cut. O63 also gains a sentence the owner has not seen: offline, "This device is offline. The list shows when it is back online."
+
+### New for you since 09:07
+
+- **On main today, "Mark contacted" on the Parent Follow-Up card:** a double click marks the next student's family as contacted and hides that student for a week (audit three, both views). My polish lane is cutting the guard as its own patch, apart from row 6.
+- **"Grade Export" in the classic Action Center: two forms, land one, never both.** Button only: `slice-patches/ACTION-CENTER-GRADE-EXPORT-BUTTON.patch` on `claude/lane-demo-evidence-screens`, sha256 `2e5c0ced9c7e695cc730d94591d24071dd91ace0c0b39a0d9f6e69aa0c0140bf`, tree `e40d9f324e42` (the lane's; not rebuilt by me); audit three: TAKE; Q347 covers it (row 53 in part). Full form `6e6012fd32a1` also changes the sentence above to "Finalized grades are ready in Grade Export.", which the owner did not read: **O64, I recommend yes.** With the button alone the row reads "ready in Grade Transfer" beside "Open Grade Export": I would wait for O64.
+- **Row 10 (O62):** audit two also says TAKE once the owner says yes; both together with row 6 the teacher Home is 8 bytes smaller.
+- **The whole-bank checker's full run on `df50a21a8c9c`,** tree `90ffcedafcf2`: platform 22,966 pass, 2 skipped, 1 fail, the expected one (the checker on the question #959 brought, which the water level patch mends; O41); emulator suites 38 of 38; 7 of 7 browser jobs, rig `c37cab0f2`; first load 0. It gives STORED-RECORDS-FIT its owed full suite.
+
+Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O64, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
 ## 09:07 UTC on 2026-12-24: JOB 2 DELIVERED (both browser checks pass on main); JOB 5 TWO OF THREE; NEW READY: the assignments lane's ten, and the secure Test scratchpad; CORRECTION: Recovery's cut 10 has a new form, the old one is withdrawn; a count of what printed worksheets leave out
 
 **main is still `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, green (run 51521541943, read by me at 08:12).** Decisions page as at 09:04: still `3721b7f24`, through Q466. No new words from the owner in this chat since about 07:33.
