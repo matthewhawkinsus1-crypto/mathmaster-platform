@@ -669,6 +669,12 @@ Read at 00:47 UTC on `docs/commercial/owner-decisions.md` (`claude/district-plat
 - **Trees:** the six sign-in patches together `e1137dd2e240`; with 438, 451, the assignment panel and the cursor, ten in all, `93f41b6e27af`. `ledger:switches` 0 on main and on each join; lint and build 0.
 - **On `93f41b6e27af`:** the plain checks, `tests/tools` and the full unit suite are clean (top of this page). The browser list goes on beside it on `5083a3cd6aac`, one job at a time so that no more than two things run; 47 of 79 PASS there, none red.
 
+### Main moved to `60a4f37aa616` (#965, #966), 02:41 UTC 24 December
+
+- **One re-cut, its ledger record only:** `teacher-form-after-failed-sign-in-over-966` (`7e5fa3c950f3`). #966 changed `src/auth/authService.js` in other lines: a longer wait for deleting a student. **Every other patch applies with the same sha256.**
+- **Trees:** the six sign-in patches `0b3ab71eb609`; the ten `502e8787573a`; with form F, the class bar, the Weekly Path words and the focus patch, fourteen, `310b6c04cf3a`. `ledger:switches` 0 on main and for the six; the 642 unit tests near the six pass there.
+- **To run there:** the sign-in journeys on a built site, for the six. The rest stands on `498674247c56`, which is green: CI run 51477178190, 102 success, 0 failed, 3 skipped, as the lead read it.
+
 ## CI's browser checks, on main and with the patches
 
 Asked for on 23 December. "journeys" in this lane's gates has always meant one file, `tests/browser/teacherWorkflow/journeys.mjs`; `student-teacher-journeys.yml` runs about 75 steps. So every earlier "journeys 0" on this page covers that one file only.
