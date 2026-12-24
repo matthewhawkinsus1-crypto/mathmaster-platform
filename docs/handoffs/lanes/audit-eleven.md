@@ -5616,6 +5616,13 @@ the head I used, `36cde31e2180`, it adds one line (`classNameOf,`) to
 **Every tree on this page stated on `1429c922c794`, or on `7af5218d1f9b` above it, shifts by that one line.**
 The verdicts do not change. I did not judge the new commit; audit seven did.
 
+## #954 is on main, 24 December
+
+Main is `45f9341d7e24`, tree `91a552ff0ea1`: fetched and read here, and it is the tree I rebuilt beforehand
+(seventy-eighth round). Every tree on this page stated "after #928 and #954" stands on today's main as
+written. The integrator's order now also names #990's cut, LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT
+ahead of #955; none of those three has been offered to me and I have not judged them.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
