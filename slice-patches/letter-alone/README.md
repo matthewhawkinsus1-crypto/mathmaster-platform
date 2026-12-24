@@ -1,5 +1,7 @@
 # LETTER-ALONE-FINISHES (fix B)
 
+> **On main `45f9341d7e24` (#954, 24 December) the words file is cut again: `7dd52be29e406175a2f2bfea00798aa568a59b039c68c06ccc5ed1d5f3b9977d`** (it replaces `6cda862d4f9a`). #954 added a record to the same ledger file; ours are joined to it, and no line of code or test changed. `LETTER-ALONE-FINISHES` is the same file, `7dcef7d59c60`. Trees: on main `b6f50354927a`, `c91e8d8ea06b`; on the thirteen `18bb93b3faf9`, `6fd1187bf8a2`. Ledger exit 0. Runs: `../restack-45f9341d/README.md`. The table below is the cut before.
+
 > **On main `498674247c56` (24 December) both files apply as they are,** same sha256, ledger exit 0: trees `c2b9f034c277`, `730f290e9853`; on the thirteen there `74219741aee1`, `cbb352b3b558`. Their long runs are on that main: `../restack-49867424/README.md`.
 
 > **BOTH FILES CUT AGAIN, 23 December, on main `5083a3cd6aac`, for audit two's two changes** (its verdict on the 20:24 cut: TAKE WITH CHANGES). `3f9f5fec53fa` and `66224dc54f1a` are dead. The marking rule is not touched. **Audit two CONFIRMED both files, TAKE, 21:48 UTC,** once the owner says yes to the wider rule and the browser list, emulators and platform suite are green. Its own click-through on this cut passes. It did not rebuild the two trees on the thirteen.

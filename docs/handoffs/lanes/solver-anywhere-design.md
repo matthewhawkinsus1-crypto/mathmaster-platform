@@ -11,7 +11,13 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## NEWEST MAIN: `96734c77e0d3` (#928; 24 Dec, 09:42 UTC). The chain to use: `slice-patches/restack-96734c77/`
+## NEWEST MAIN: `45f9341d7e24` (#954; 24 Dec, 11:18 UTC). The chain to use: `slice-patches/restack-45f9341d/`
+
+- **5C (`214bb89110b6`), 5D (`422182334d22`) and the letter pair's words file (`7dd52be29e40`) are cut again:** a join in one ledger file each, no line of code or test changed; they go to audit three and audit two. All else applies as the same files, ledger 0. Trees: thirteen `fd582116cbdd`, alternative `e77dabc30a7a`, letter pair on main `c91e8d8ea06b`, on the thirteen `6fd1187bf8a2`.
+- **Near tests green (11:43):** thirteen 5,309 tests in 470 files, letter pair 1,703 in 165, 0 fail, 0 skipped.
+- **The queue is `$S/ci/chain17.sh`, log `$S/ci/chain17.progress`** (run it again to resume); what runs where is in that folder's README. The thirteen's 38 emulator suites are done on `96734c77e0d3`: 38 of 38 (11:28).
+
+## BEFORE THAT: `96734c77e0d3` (#928; 24 Dec, 09:42 UTC): `slice-patches/restack-96734c77/`
 
 - **4 is cut again (`5b7220896893`):** a join in one ledger file, no line of code or test changed. **Audit three has CONFIRMED it and the whole set (10:18); no patch waits for an audit.** All else, the letter pair too, applies as the same files, ledger 0. Trees: thirteen `644884d9e7ba`, alternative `a1d4e9529b48`, letter pair on main `fe30277d2d3f`, on the thirteen `caeb8de95d3e`.
 - **Near tests green (10:09):** thirteen 4,971 tests in 428 files, letter pair 1,254 in 116, 0 fail, 0 skipped. **Three browser jobs on `df50a21a8c9c`, rig `ea9fbd901`: 3 of 3 pass** (`teacher-case-review`, `teacher-new-view`, `pass3-student-journeys`), no alarm.

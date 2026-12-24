@@ -1,0 +1,14 @@
+0-DISTRICT-SWITCH | applies exit 0 | tree beaf529a7c65565226d99074d790cc881ff1f941 | ledger exit 0 | same file as restack-96734c77 | sha256 2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb
+1-RESOLVER | applies exit 0 | tree df1562ea0a09ce431e453b5a6faea64cf817864f | ledger exit 0 | same file as restack-96734c77 | sha256 8228b719998c5509ed3b0e7f1b9fec633c1fa98329a0359f29564729f15719a3
+2-SETUP-CHECK | applies exit 0 | tree e312f14ea772cb3c10b01fdb3005a143117881f3 | ledger exit 0 | same file as restack-96734c77 | sha256 848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db
+3A-RECORD | applies exit 0 | tree da860c4a92ad9331402fe4fb9e12a5422d5bae96 | ledger exit 0 | same file as restack-96734c77 | sha256 a6f885a95177bed562e2de3dcc278872827a949c260a9904f203518c9ed7447a
+3B-CALLER | applies exit 0 | tree 28f14b5afc890bfda622faa6db2f54a335164b1f | ledger exit 0 | same file as restack-96734c77 | sha256 b83b483a3edc14177260f5fe84879a3fba5ebb9c21a20cc5fbd594a745711237
+4-PREFLIGHT-SETTING | applies exit 0 | tree 8dfba390cbbfd3f89aa9446a249dd21d02eeb21d | ledger exit 0 | same file as restack-96734c77 | sha256 5b7220896893b36bf5f182bbd23303ca16617ce5a0c8c062c99d57ff3a33a51e
+1B-V5-QUESTIONS | applies exit 0 | tree 245611e0c2bcc26f315f05535c8a521ef42ff010 | ledger exit 0 | same file as restack-96734c77 | sha256 3bb429c71d9857ab06f3c2a7fd567270ebb3dc82177c93cc4288f1c27e87eb52
+5A-THE-16-QUESTIONS | applies exit 0 | tree f93467ce8680bd08b7b522a2df507e13dfc31a87 | ledger exit 0 | same file as restack-96734c77 | sha256 6a3774464b95b107bcc330e1e802f8ab1fbbff105384190fa89873c66ca28bd9
+5B-PANEL | applies exit 0 | tree 9f4a5e52fe1d87455fa55cdfccae24be65003ff6 | ledger exit 0 | same file as restack-96734c77 | sha256 aef2911184404f432fed3950bdc4628e2363025a77867780e93927816e6938ba
+5C-BUTTON | applies exit 0 | tree cd14cab862c5302add8b748fba6321e8808024cf | ledger exit 0 | NEW (a join in one ledger file) | sha256 214bb89110b61b11404e612d8dcc22e609c0908f989729289593cec3f2d614a7
+5D-STUDENT-LESSON | applies exit 0 | tree 800ee6ab02ea0d57db3ba73099ae2775029c6401 | ledger exit 0 | NEW (a join in one ledger file) | sha256 422182334d22498932e97e4cd01e6b6079d8068f9b4f2e610b5a4e2af276eae4
+5E-PREVIEW | applies exit 0 | tree 6933d2f9ed0da573d086033ce79946de33cc5694 | ledger exit 0 | same file as restack-96734c77 | sha256 d5b665f1393cf3fe58726da3b479de10d55e12284ed8b5ab376d4dfa8e7f8ab5
+5F-PANEL-AFTER-THE-WALK | applies exit 0 | tree fd582116cbdd92ace0857c1978441c42956c32de | ledger exit 0 | same file as restack-96734c77 | sha256 a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed
+ALTERNATIVE (against main) | applies exit 0 | tree e77dabc30a7a856bbdda6a05140139f29be69072 | ledger exit 0 | same file as restack-96734c77 | sha256 6ce5c1f8fdf61558f3b9f5cae2cf532a06c27167610ac40ac1d22ff7f258ff6e

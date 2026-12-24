@@ -1,5 +1,7 @@
 # The thirteen on main `96734c77e0d3` (#928, accessibility group 1; 24 December): THE CHAIN TO USE
 
+**Superseded by `../restack-45f9341d/` (11:30 UTC, 24 December): #954 meets 5C and 5D in one ledger file each.**
+
 Main tree `445bad634391`. Green on its own CI (run 51557320966: 102 success, 0 failed, 3 skipped, as the lead read it at 10:44).
 
 **One new file: 4.** The other twelve, the alternative records and both letter files are the same as before (`../restack-df50a21a/`, `../letter-alone/`). Hashes and trees: `ROWS.txt`. Thirteen `644884d9e7ba`; with the alternative records `a1d4e9529b48`; letter pair on main `841e862343b7`, `fe30277d2d3f`, on the thirteen `b99f6473d210`, `caeb8de95d3e`. Ledger exit 0 at every step, the alternative form against main too; `switchLedger.test.mjs` 14 of 14 on 4, 5F, the alternative form, and the letter pair on main and on the thirteen.
