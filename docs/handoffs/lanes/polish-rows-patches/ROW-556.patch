@@ -382,16 +382,19 @@ index 0000000000000000000000000000000000000000..2f280a2f8854f760167958f4ef554808
 +{"key":"f550bf6a9a5c2ab7","at":"+235","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..69d5ebb47c72008ce384428585d53e6e352c8448
---- /dev/null
+index 9d179f033883354f4e9f9f8e7f343a3e44f6fb7d..c5000f9538f130750172777710178b849eb8429b 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
 +++ b/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,6 +1,9 @@
+ [
+ {"key":"235892d7244edeeb","at":"+81","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"39030d11433a7ddc","at":"+1120","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
 +{"key":"50481b9ef7a83a8b","at":"+188","box":"d","what":"a comment: the boxes now also take fractions"},
 +{"key":"66f81434c94effd2","at":"+154","box":"d","what":"a comment: the boxes now also take fractions"},
-+{"key":"9f5d54189f23e341","at":"+207","box":"d","what":"a comment: the boxes now also take fractions"}
-+]
++{"key":"9f5d54189f23e341","at":"+207","box":"d","what":"a comment: the boxes now also take fractions"},
+ {"key":"b2a959b7485e980a","at":"+1119,2","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"e71fbdf660650723","at":"+1126","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json b/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..097c388bf22f43886b52b168fa703c1eddbf357f
@@ -420,12 +423,11 @@ index 0000000000000000000000000000000000000000..d0b848f55f2894bdd84a9a54d32a2ec1
 +{"key":"e3de8b6bb60b21a6","at":"+9","box":"d","what":"the import of the shared number reader or the fraction box"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..011548dae8e5c9f2f471b5d8df5ee32a89c2e990
---- /dev/null
+index f07915e206c50733fb0d095547df58f34f3ff797..5ba409b70d2144de02688119de28e21a4d90a5d5 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
-@@ -0,0 +1,10 @@
-+[
+@@ -1,3 +1,11 @@
+ [
 +{"key":"03fb0ca58af60fa1","at":"+37","box":"d","what":"the import of the shared number reader or the fraction box"},
 +{"key":"0d203b077c014425","at":"+483,2","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"1eb02b44624b8af7","at":"+895,3","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
@@ -433,8 +435,9 @@ index 0000000000000000000000000000000000000000..011548dae8e5c9f2f471b5d8df5ee32a
 +{"key":"28b52bb65db69e41","at":"+666,2","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"73d981150c71be70","at":"+679","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"8ce0a07efce8dc02","at":"+452,2","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
-+{"key":"8fb48c63beb60d2f","at":"+748,2","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
-+]
++{"key":"8fb48c63beb60d2f","at":"+748,2","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..4a8c914722443b7e0e6f5b09498b5b17144a82a3
@@ -445,12 +448,11 @@ index 0000000000000000000000000000000000000000..4a8c914722443b7e0e6f5b09498b5b17
 +{"key":"f190c2b81a626a68","at":"+149,3","box":"d","what":"says why which box has the cursor is not saved; what was typed is"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..24329539b0dfdf47976734b220027c0f49e696ad
---- /dev/null
+index 19c7b20104ac1380ee4dd320bd55ae5e2f178acc..1d91072f1e6216a6689ef06ed1a939b3ad65ffec 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-@@ -0,0 +1,12 @@
-+[
+@@ -1,7 +1,17 @@
+ [
 +{"key":"0da6922fa8c16b59","at":"+419","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"11995d3ca52b9b5b","at":"+422","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"16eb97b95609b473","at":"+281","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
@@ -459,9 +461,14 @@ index 0000000000000000000000000000000000000000..24329539b0dfdf47976734b220027c0f
 +{"key":"4df46a365045c19c","at":"+424","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"4f31b96492e60bf1","at":"+360","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
 +{"key":"5bcce5702f1e6283","at":"+82","box":"a","what":"the number box takes a fraction, a mixed number or a negative and shows what was typed (2/3 no longer becomes 23); on a phone the keypad has / and a space; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
+ {"key":"61bcefa491a5038d","at":"+404","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"64a87d5fbf73042b","at":"+233,3","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
 +{"key":"8a457455ed1ca6a6","at":"+15","box":"d","what":"the import of the shared number reader or the fraction box"},
-+{"key":"a227eab6836e4a09","at":"+29","box":"d","what":"the import of the shared number reader or the fraction box"}
-+]
++{"key":"a227eab6836e4a09","at":"+29","box":"d","what":"the import of the shared number reader or the fraction box"},
+ {"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
+ ]
 diff --git a/functions/shared/misconceptionClassifiers.mjs b/functions/shared/misconceptionClassifiers.mjs
 index af28e521e3a8e914f2095cf9661c252f44037ea7..22a18ee4822bb35292d2f220b19bbd1b374fc7c1 100644
 --- a/functions/shared/misconceptionClassifiers.mjs
@@ -1662,10 +1669,10 @@ index 07174bcd47250b8c6935c96863219af74c0cf7b8..9221deff2d7632e9882f357535ebded7
                Apply to both sides
              </FocusSafeButton>
 diff --git a/src/tools/shared/reviews/systemsWorkspaceReview.js b/src/tools/shared/reviews/systemsWorkspaceReview.js
-index bd6ff587843fa4fc3d890a803c36ff1ba51cf7c2..926f99483e2d2c21b8d3a049643937aae1650699 100644
+index 6c5fdd233b50af8761b895c17cd83dc3a589f04c..ded3644dbff61c654264208daf6c1553dfbb0666 100644
 --- a/src/tools/shared/reviews/systemsWorkspaceReview.js
 +++ b/src/tools/shared/reviews/systemsWorkspaceReview.js
-@@ -151,7 +151,7 @@ const fractionParts = (value, maxDenominator = 10000) => {
+@@ -152,7 +152,7 @@ const fractionParts = (value, maxDenominator = 10000) => {
  
  /*
   * How a non-whole number is written. The graphical modes take decimals in
@@ -1674,7 +1681,7 @@ index bd6ff587843fa4fc3d890a803c36ff1ba51cf7c2..926f99483e2d2c21b8d3a049643937aa
   * exactly (Step Algebra), so its reviews write 5/2. Set for the duration of
   * one synchronous build only (see buildSystemsWorkspaceReview), never kept.
   */
-@@ -185,7 +185,7 @@ const stated = (value) => {
+@@ -186,7 +186,7 @@ const stated = (value) => {
  const approx = (value, places = 2) => signed(String(clean(Number(Number(value).toFixed(places)))));
  // Display only: exact where it can be, otherwise marked as rounded.
  const shown = (value) => exactOrNull(value) ?? `≈ ${approx(value)}`;
@@ -1683,7 +1690,7 @@ index bd6ff587843fa4fc3d890a803c36ff1ba51cf7c2..926f99483e2d2c21b8d3a049643937aa
  // decimal places, otherwise rounded to two (inside every tolerance it is used with).
  const typed = (value) => {
    const tidy = clean(value);
-@@ -204,7 +204,7 @@ const pointText = (coordinates) => {
+@@ -205,7 +205,7 @@ const pointText = (coordinates) => {
    return `(${(fractions ? coordinates.map((value) => exactOrNull(value, { fractions: true }) ?? exact(value)) : plain).join(', ')})`;
  };
  /**
@@ -1791,7 +1798,7 @@ index 915eaee9e924b769c645b5707576659832353caa..e324d3eb9450663ee64eb2f761d92640
      </fieldset>
    ));
 diff --git a/src/tools/systemsWorkspace/SystemsWorkspace.jsx b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
-index 665408d75623eeb00faa351bb1d6cd8f0d381ebd..ae089a8229d8a494ae1b1c3e95f8278a63a873ea 100644
+index 846042b5ebea608d1ba7e0eaef601acf4a75e1ba..17461391329abf985b06415e160c72923bc1a4a0 100644
 --- a/src/tools/systemsWorkspace/SystemsWorkspace.jsx
 +++ b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
 @@ -34,6 +34,7 @@ import { resolveSystemsWorkspaceMode } from './systemsWorkspaceMode.js';
@@ -1833,7 +1840,7 @@ index 665408d75623eeb00faa351bb1d6cd8f0d381ebd..ae089a8229d8a494ae1b1c3e95f8278a
            </div>
          </fieldset>
        ) : null}
-@@ -662,8 +663,8 @@ function LinearConstructMode({ questionData, onAction }) {
+@@ -663,8 +664,8 @@ function LinearConstructMode({ questionData, onAction }) {
                return (
                  <div key={which} className="mm-ineq-point-row" role="group" aria-label={`Equation ${index + 1}, point ${which}`} data-next={waiting ? 'true' : undefined}>
                    <span className="mm-ineq-point-name" aria-hidden="true">Point {which}</span>
@@ -1844,7 +1851,7 @@ index 665408d75623eeb00faa351bb1d6cd8f0d381ebd..ae089a8229d8a494ae1b1c3e95f8278a
                    {entered ? (
                      <button type="button" className="mm-ineq-chip-remove" aria-label={`Clear point ${which} of equation ${index + 1}`} onClick={() => setPoint(index, which, '', '')}>×</button>
                    ) : waiting ? <span className="mm-ineq-note">or plot it on the graph</span> : null}
-@@ -675,7 +676,7 @@ function LinearConstructMode({ questionData, onAction }) {
+@@ -676,7 +677,7 @@ function LinearConstructMode({ questionData, onAction }) {
        ))}
        {plotNotice ? <p className="mm-ineq-note" role="status">{plotNotice}</p> : null}
        <Field label="How many solutions does this system have?"><select value={classification} onChange={(e)=>setClassification(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="one">Exactly one solution</option><option value="none">No solution</option><option value="infinite">Infinitely many solutions</option></select></Field>
@@ -1853,7 +1860,7 @@ index 665408d75623eeb00faa351bb1d6cd8f0d381ebd..ae089a8229d8a494ae1b1c3e95f8278a
        <div className="mm-ineq-actions">
          <button type="button" className="mm-ineq-action" onClick={check} disabled={!ready}>{checkSystemLabel}</button>
        </div>
-@@ -744,8 +745,8 @@ function LinearQuadraticMode({ questionData, onAction }) {
+@@ -745,8 +746,8 @@ function LinearQuadraticMode({ questionData, onAction }) {
      </Panel>
      <Panel title="Solve the nonlinear system">
        <Field label="How many real intersections are there?"><select value={count} onChange={(e)=>setCount(e.target.value)} style={inputStyle}><option value="">Choose…</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></Field>
@@ -1864,7 +1871,7 @@ index 665408d75623eeb00faa351bb1d6cd8f0d381ebd..ae089a8229d8a494ae1b1c3e95f8278a
        <button data-mm-enter-action="submit" type="button" onClick={check} disabled={count === ''} style={{ ...actionStyle, opacity: count === '' ? 0.5 : 1 }}>{checkIntersectionsLabel}</button>
        {feedback ? <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={message()}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div> : null}
        <HintPanel
-@@ -891,9 +892,9 @@ function MatrixMode({ questionData, onAction }) {
+@@ -892,9 +893,9 @@ function MatrixMode({ questionData, onAction }) {
          </select>
        </Field>
        {classification==='one'?<div style={{display:'grid',gridTemplateColumns:`repeat(${isMatrix3?3:2},1fr)`,gap:10,marginTop:12}}>
@@ -1893,18 +1900,18 @@ index 0b2ee119e1da26b4d87f57bb1c11d526d458e3d6..44595f0d2644c16a2ad46eabbb60437c
      selectedRows: 'Which rows are currently picked up before a comparison is recorded. Selection, not committed evidence.',
      editingEvidenceIndex: 'Which already-recorded interval is open in the edit controls. Editor selection only; the committed evidence stays draft-backed until Save changes.',
 diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
-index a76eea88212f51a4278c73774d2eb579ee93c864..cf6b32bd24534336352bc26411f45ff10a7c08c1 100644
+index 389d6b8c66848fdfa14c6e0b951a743215fb5ccc..acfd310f8edd702b366d627aff1bd2e026eb873e 100644
 --- a/src/tools/transformations/TransformationsLab.jsx
 +++ b/src/tools/transformations/TransformationsLab.jsx
-@@ -12,6 +12,7 @@ import useReportToolWork from '../shared/useReportToolWork.js';
- import { useMethodWithheld } from '../shared/ToolRuntimeContext';
+@@ -13,6 +13,7 @@ import { useMethodWithheld } from '../shared/ToolRuntimeContext';
  import { gradeToolCheck } from '../shared/sharedToolGrading.js';
  import transformationsGrader from '../../../functions/shared/serverGrading/tools/transformationsLab.mjs';
+ import { equalUnitBox, planeFrameStyle } from './labPlaneShape.js';
 +import { typedNumber } from '../shared/toolMath';
  import { plotTransformFallbackMessage, plotTransformMissMessage } from './plotTransformFeedback.js';
  import {
    TRANSFORMATION_FAMILY_LABELS,
-@@ -25,6 +26,7 @@ import { SubmitText, useSubmitActionName } from '../shared/ToolRuntimeContext';
+@@ -26,6 +27,7 @@ import { SubmitText, useSubmitActionName } from '../shared/ToolRuntimeContext';
  import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
  import { labGuidanceFor, labTaskFor, parameterKeysFor, parameterMissMessage } from './transformationsGuidance.js';
  import { START_OVER } from '../../platform/student/studentWords.js';
@@ -1912,7 +1919,7 @@ index a76eea88212f51a4278c73774d2eb579ee93c864..cf6b32bd24534336352bc26411f45ff1
  
  const inputStyle = { width: '100%', padding: 9, marginTop: 5, border: '1px solid var(--mm-tint-border)', borderRadius: 8 };
  const buttonStyle = { padding: '11px 18px', background: '#1a73e8', color: '#fff', border: 0, borderRadius: 9, fontWeight: 800, cursor: 'pointer', minHeight: 44 };
-@@ -77,7 +79,7 @@ export const BRIDGE_IN_HELP_ONLY = Object.freeze(['pointMap', 'plotTransform']);
+@@ -78,7 +80,7 @@ export const BRIDGE_IN_HELP_ONLY = Object.freeze(['pointMap', 'plotTransform']);
  
  const parameterFields = (values, setters, keys) => (
    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 10 }}>
@@ -1921,7 +1928,7 @@ index a76eea88212f51a4278c73774d2eb579ee93c864..cf6b32bd24534336352bc26411f45ff1
    </div>
  );
  
-@@ -276,7 +278,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+@@ -279,7 +281,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
    // Check waits until every box holds a number, as the plot waits for its
    // points, so a blank box is never sent as an answer.
    const identifyIncomplete = mode === 'identify'
@@ -1930,7 +1937,7 @@ index a76eea88212f51a4278c73774d2eb579ee93c864..cf6b32bd24534336352bc26411f45ff1
    // One Check for every mode: the shared grader resolves the mode exactly as
    // this chain does (an unrecognised mode is the defining-feature check).
    const primaryAction = mode === 'match'
-@@ -355,7 +357,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+@@ -358,7 +360,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
          {mode === 'pointMap' ? <>
            <p>Map the parent-function point <strong>({parentPoint[0]}, {parentPoint[1]})</strong> through the transformation.</p>
            {graph([x => evaluateParentFunction(family, x, investigationSpec.base), ...(showTransformedGraph ? [x => evaluateTransformedFunction(investigationSpec, x)] : [])], [{ x: parentPoint[0], y: parentPoint[1], label: 'parent' }])}
@@ -1939,7 +1946,7 @@ index a76eea88212f51a4278c73774d2eb579ee93c864..cf6b32bd24534336352bc26411f45ff1
            <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...buttonStyle, marginTop: 12 }}><SubmitText>Check mapped point</SubmitText></button>
          </> : null}
  
-@@ -414,21 +416,21 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+@@ -420,21 +422,21 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
            <p style={{ color: 'var(--mm-text-muted)' }}>Describe what changed from the parent function.</p>
            <label style={{ display: 'block', marginTop: 10 }}>Reflection across the x-axis?<select value={reflection} onChange={(event) => setReflection(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
            <label style={{ display: 'block', marginTop: 10 }}>Vertical scale<select value={scaleKind} onChange={(event) => setScaleKind(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="stretch">Stretch</option><option value="compression">Compression</option><option value="unchanged">Unchanged</option></select></label>

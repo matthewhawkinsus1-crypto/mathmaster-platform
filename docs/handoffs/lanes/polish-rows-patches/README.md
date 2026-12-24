@@ -190,7 +190,7 @@ Nothing went from wrong to right.
 
 ## Row 556 (Q335): a tool's number box takes a fraction
 
-`ROW-556.patch` (`a499653ec383`), its own patch, on #954's join (tree `015254d46c12`): tree `3ff7cdf64932`; after rows 533, 534, 546, 549, 554 and 555, `b3da69414fe0`. **Audit ten: TAKE, once the full run is clean (not run yet).** **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
+`ROW-556.patch` (`1983d2f0f7fa`), its own patch, on #954's join (tree `015254d46c12`): tree `3ff7cdf64932`; after rows 533, 534, 546, 549, 554 and 555, `b3da69414fe0`. **Audit ten: TAKE, once the full run is clean (not run yet).** **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
 
 - **Before:** "2/3" in a tool's number box became 23, was saved as 23 and used a try. Now the box shows 2/3, 1 1/2 or -2/3 as typed.
 - **Tools changed:** Graphing Lines, point meaning, relationship model, axis set-up, interactive graph, function investigation, inverse and composition, inverse derivation, step algebra, inequality building, systems, transformations, constraint function builder.

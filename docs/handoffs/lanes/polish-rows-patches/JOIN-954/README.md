@@ -22,7 +22,7 @@ One source file is changed on both sides, `src/MultiAnswerGrader.jsx`; git joine
 | ROW-BRIDGE-SMALL-VALUES | – | `a8ee29dbad54` |
 | ROW-SEQUENCE-SMALL-VALUES, on the bridge | – | `2caf0b963b43` |
 
-**ROW-556 no longer applies**: main has its own entries in three of the same ledger files. It is being cut again.
+**ROW-556 is cut again** (`1983d2f0f7fa`, replaces `a499653ec383`): `be3b135faebb` after ROW-555, `1f479142503b` alone. Main now writes in three of the same ledger files and beside one import line of the Transformations tool; both sides are kept. The lines it adds and removes in source and tests are the same as in the cut audit ten read.
 
 # Before: joined with main after #925, #926 and #958 (pushed)
 
