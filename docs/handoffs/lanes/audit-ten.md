@@ -638,6 +638,18 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
 
+## The built-in AI lane's 21 patches on the new main after set A: the TAKEs stand
+
+TEST-QUESTIONS-APART-2, -3 and -4, then the eighteen AI patches, on tree `3641bbfb520f`. Order, files and trees: `slice-patches/after-set-a/README.md` on the lane's branch. I put all 21 on; every sha256 and tree is as stated, ending at `987c43dcb341`.
+
+- **Sixteen are the files I took.** Five are cut again: `f9d05a6d0751…`, `a390cf10a5cc…`, `bf9d317e89d4…` (TEST-QUESTIONS-APART), PROVIDER-MOVE `dae9e8423e8b…`, LESSON-LINKS `6afb6e236266…`.
+- **PROVIDER-MOVE and LESSON-LINKS:** nothing outside the ledger differs from the cuts I took.
+- **TEST-QUESTIONS-APART-3 is not a change in records only.** Against the cut I took (`c9351909dc35…`) it has one more program line, in `functions/lib/studentKeptRecords.js`: the log entry for clearing old Test questions names the question bank, never a student, so a student's deletion passes it by. It came after my TAKE, to follow a rule #988 brought. It is right: the one place that writes the entry names the bank, and `studentAuditTargets.test.mjs` goes red without the line. A count of functions in one test also moved by one.
+- **Test names removed:** none by the eighteen. TEST-QUESTIONS-APART-2 rewords four, from two collections to three.
+- **Checks on the last tree:** ledger 0 after each, counted from the base and from `5c68f777e7c5`; lint 0; build 0; no workflow job or step lost; 312 of 312 nearby tests; student deletion 78 of 78 and My Math Path 53 of 53 on the emulator; callable isolation 5 of 5. Student Home 707,649 bytes, teacher Home 823,624.
+- **With my ten other cuts:** the six graders join without a clash. The four empty-answer patches share one ledger record with TEST-QUESTIONS-APART-2, `functions/mathPathFunctions.js.json`: keep both sides' rows. No code clashes.
+- **Left:** a clean full run of the lane's on `987c43dcb341`. It takes the place of the one on `82e3aee420d8`.
+
 ## The landing order changed (24 December, 14:00 UTC): my cuts on the new main after set A
 
 Two things now go in after #991, so main after polish set A is tree `3641bbfb520f`, not `c8c7f3daa0b0`. I rebuilt it from its parts and got the same tree. **Every cut goes on unchanged; no hand join; my TAKEs stand.** The first four start from that base, the next six start from it again, and each tree is on the one above it in its set.
