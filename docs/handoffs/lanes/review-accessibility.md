@@ -1848,11 +1848,11 @@ The lanes lead's ruling, 02:23 UTC: one tree with all four, one run of the full 
 | 4 | `ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK.patch` | 521 | `e7651b238a60` | `a6896fb24a24` | `fda76566f4ca` |
 | 5 | `records-joins/FIRST-MARK+ONE-MESSAGE.patch` | the records of 1 and 4 together | `629657519a40` | `dac01e5fb5c1` | `9fa8830cb6f4` |
 
-**Why three hashes changed:** their notes and ledger records said "waits for the owner's yes". They now name the yes. No line of code or of a test changed. It was done before the suites, so that what is tested is what lands. Audit three is asked to confirm it.
+**Why three hashes changed:** their notes and ledger records said "waits for the owner's yes". They now name the yes. No line of code or of a test changed. It was done before the suites, so that what is tested is what lands. **Audit three CONFIRMED all five, 24 December, 02:28 UTC** (its page at `f9909a1cc`), every tree the same.
 
 **One risk, for the owner:** row 521 does one thing the owner has not read. If the keyboard is on a message, the last mark's message stays and the next is added. If the answer to that is no, the other three need a run of their own.
 
-**The run, on this exact tree, one thing at a time:** both teacher views; the platform suite alone; tools and plain checks; first-load bytes; the 16 browser jobs that open attendance, rewards, or the teacher screens; the 38 emulator suites. Results go here as they come. **Not ready until they are in.** The other browser jobs are left to CI on the pull request.
+**The run, on this exact tree, one thing at a time:** both teacher views; the platform suite alone; tools and plain checks; first-load bytes; the 16 browser jobs that open attendance, rewards, or the teacher screens; the 38 emulator suites. Results go here as they come. **Not ready until they are in.** Both teacher views, 02:27 UTC: exit 0 at 1366 and 390 for marks, live room, rewards and standards, no difference between the views. The other browser jobs are left to CI on the pull request.
 
 # Comparison, all parts
 
