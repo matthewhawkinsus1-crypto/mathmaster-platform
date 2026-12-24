@@ -7,10 +7,15 @@ owner's own yes before it merges: Submit is closed until something is entered
 
 **LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT are pull request #991.** The owner said yes to its merge (Q479, Q484).
 
-**First now: [LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS.md)** (Q471, Q472), cut on main with #990 and #991.
-After it: [LATE-ANSWERS-ON-LISTS](../../../slice-patches/LATE-ANSWERS-ON-LISTS.md), the same words on Home and the Assignments lists; then [PRACTICE-WHILE-LATE-ANSWERS-WAIT](../../../slice-patches/PRACTICE-WHILE-LATE-ANSWERS-WAIT.md) (Q494).
-Also ready for audit: [OWN-LESSON-EXAMPLES](../../../slice-patches/OWN-LESSON-EXAMPLES.md).
-It rides in the same release. Its full run and its audit are under way.
+**The firm base for waiting cuts** is commit `0ebb7031917e`: [how to use it](../../../slice-patches/after-992/README.md).
+
+[LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS.md) (Q471, Q472, Q486) is pull request #994: audited, full run clean.
+
+With their auditors now, none released:
+
+- [LATE-ANSWERS-ON-LISTS](../../../slice-patches/LATE-ANSWERS-ON-LISTS.md), the same words on Home and the Assignments lists.
+- [PRACTICE-WHILE-LATE-ANSWERS-WAIT](../../../slice-patches/PRACTICE-WHILE-LATE-ANSWERS-WAIT.md) (Q494), on top of it.
+- [OWN-LESSON-EXAMPLES](../../../slice-patches/OWN-LESSON-EXAMPLES.md), on top of OWN-LESSON-QUESTIONS.
 
 **The four patches are cut for the end of the landing order**, after polish set A:
 [base, trees, hashes and checks](../../../slice-patches/after-polish-set-a/README.md). The owner said the first goes first
