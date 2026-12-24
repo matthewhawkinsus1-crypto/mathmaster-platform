@@ -3871,6 +3871,14 @@ round). The result not returned: 125 red.
 where landing on a whole panel matters most: I saw where focus goes, not what is announced; dark theme by my own
 eye; the bell note of the fifty-seventh round stands, unchanged.
 
+### LC-DEMO-01 alone on current main, 24 December
+
+The Live Challenge lane says the owner said yes to LC-DEMO-01 only (Q347, as the lane reports; not seen by me),
+so it lands alone. My held copy, sha256 starting `b8d556ac158c`, applied on main `498674247c56`: tree
+`edeea1c9bcba`, as the lane states; ledger 0. My TAKE stands. The full suite is the lane's, on the older main
+`5083a3cd6aac` (tree `a268cf0c98d8`): 22,488 tests, 22,486 pass, 0 fail, 2 skipped. On current main the lane ran
+995 game and Solver Race tests, not the full suite; I ran neither.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
