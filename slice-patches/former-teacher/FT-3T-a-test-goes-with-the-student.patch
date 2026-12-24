@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
-index 02bd67d19bb6b318d1c40c84028ca0b5db931663..67d6262ab13b3af7e5e53540f82a147d0b1a8d10 100644
+index af822f7aceca3f0a0d59833dd0478b7a853bd5ad..dc25b43e19ea57d3082fbe085f1e83c742a1c8ca 100644
 --- a/docs/plans/2026-12-11-touched-before-refusing.md
 +++ b/docs/plans/2026-12-11-touched-before-refusing.md
 @@ -106,7 +106,7 @@ None.
@@ -29,7 +29,7 @@ index 02bd67d19bb6b318d1c40c84028ca0b5db931663..67d6262ab13b3af7e5e53540f82a147d
  | publishAssignmentToClassroom | district B's teacher | 2/0/0 | get assignments/{id}, get classroomCourseMappings/{id} |
  | publishAssignmentToClassroom | the administrator (district B) | 2/0/0 | get assignments/{id}, get classroomCourseMappings/{id} |
  | publishLiveChallengeStandings | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
-@@ -238,7 +238,7 @@ None.
+@@ -239,7 +239,7 @@ None.
  | setTeamsSyncRoute | district B's teacher | 1/0/0 | get classes/{id} |
  | setTeamsSyncSections | district B's teacher | 1/0/0 | get classes/{id} |
  | setTeamsSyncSelection | district B's teacher | 1/0/0 | get classes/{id} |
@@ -38,7 +38,7 @@ index 02bd67d19bb6b318d1c40c84028ca0b5db931663..67d6262ab13b3af7e5e53540f82a147d
  | setWeeklyPathClassroomSync | district B's teacher | 1/0/0 | get classes/{id} |
  | startLiveChallenge | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
  | startSecureExamSession | district B's student | 1/0/0 | get examSessions/{id} |
-@@ -251,7 +251,7 @@ None.
+@@ -252,7 +252,7 @@ None.
  | submitTestCycleCorrectionResponse | district B's student | 2/0/0 | get assignments/{id}, get testCycleCorrectionPlans/{id} |
  | swapChallengeDryRunRound | district B's teacher | 1/0/0 | get liveChallengeDryRuns/{id} |
  | sweepStudentResponseCheckpoints | district B's teacher | 1/0/0 | get classes/{id} |
@@ -47,7 +47,7 @@ index 02bd67d19bb6b318d1c40c84028ca0b5db931663..67d6262ab13b3af7e5e53540f82a147d
  | teamsNoticeOutbox | district B's teacher | 1/0/0 | get teamsNoticeJobs/{id} |
  | teamsNoticeOutbox | the administrator (district B) | 1/0/0 | get teamsNoticeJobs/{id} |
  | teamsSyncStep | district B's teacher | 1/0/0 | get classes/{id} |
-@@ -472,14 +472,14 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+@@ -474,14 +474,14 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
  
  | callable | for | signed out | district B's teacher | district B's student | the administrator (district B) | district A's teacher | district A's student |
  |---|---|---|---|---|---|---|---|
@@ -64,7 +64,7 @@ index 02bd67d19bb6b318d1c40c84028ca0b5db931663..67d6262ab13b3af7e5e53540f82a147d
  | getTestCycleOperation | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
  | gradeTestCyclePreviewItem | teacher | 0/0/0* | 2/0/0 | 0/0/0* | 2/0/0 |  | 0/0/0* |
  | issueSecureExamQuestion | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
-@@ -493,11 +493,11 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+@@ -495,11 +495,11 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
  | releaseTestCycleResults | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
  | runTestCycleBulkAction | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
  | saveSecureExamDraft | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
@@ -88,17 +88,24 @@ index 0000000000000000000000000000000000000000..ae5527fa94b3f33d1f2bee1ba09dd348
 +{"key":"03972e06452d0979","at":"+1,52 (added)","box":"a","what":"which students of a Test are this teacher's: those they teach now, and one the administrator added from another teacher's class (tests/integration/studentMovedTest.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..02cb76f8e32ab86049ea054c97f3057cd161e54f
---- /dev/null
+index fb2e8410c309c4d5da40df8d20dadfb08292a86d..46adb397748309201161d39f08a7b4b2162fdcb0 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,9 +1,13 @@
+ [
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"b51c90f01285ca9d","at":"+16","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b9f32663bd863767","at":"+181,11","box":"d","what":"Secure Test questions stay out of practice and live games"},
+-{"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"}
++{"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"ec11bcf1536c59d3","at":"+2973","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 index 051697091a2a31f9fde91e2461d2600bab2bf6f0..61a34fdb6922a65fd402abbcbd9d4d4471b91d3b 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
@@ -237,18 +244,18 @@ index 0000000000000000000000000000000000000000..2e7d759d7f9df0e08a2d307c6c01337f
 +
 +module.exports = { testStudentsFor };
 diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
-index 1f4b0a74875fb07f811dc9d3421c797eb10e3153..951b918ab2a1c17eb9e7e2f4e73698bf28964c94 100644
+index 837aa09d18f1ca5bd6a6b4709a5af54ba5152eda..6d6c29e663665801f5f58e543dc07878ddcd9e7e 100644
 --- a/functions/liveChallengeFunctions.js
 +++ b/functions/liveChallengeFunctions.js
-@@ -15,6 +15,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
- const logger = require("firebase-functions/logger");
+@@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
  const challengeSampling = require("./lib/challengeSampling");
+ const { isTestOnlyQuestion } = require("./lib/testOnlyQuestions");
  const authLib = require("./lib/auth");
 +const { studentsTaughtNow } = require("./lib/currentTeacher");
  const mathPath = require("./lib/mathPath");
  const {
    LIVE_CHALLENGE_INVITES,
-@@ -2986,7 +2987,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
+@@ -2998,7 +2999,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
    const roomId = String(request.data?.roomId || "").trim();
    if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
    const db = getFirestore();
@@ -257,7 +264,7 @@ index 1f4b0a74875fb07f811dc9d3421c797eb10e3153..951b918ab2a1c17eb9e7e2f4e73698bf
    let players = await loadPrivateChallengePlayers(db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId));
    if (!players.length) {
      const result = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId).get();
-@@ -3001,6 +3002,11 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
+@@ -3013,6 +3014,11 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
    // after a keyless record with the next student's.
    players = players.filter((player) => player.playerKey && player.studentId);
    if (!players.length) return { roomId, players: [] };
@@ -269,7 +276,7 @@ index 1f4b0a74875fb07f811dc9d3421c797eb10e3153..951b918ab2a1c17eb9e7e2f4e73698bf
    const { experience } = await liveChallengeEngine();
    const identity = await studentIdentity();
    // Names only: the field mask keeps every player's attempt history out of
-@@ -3014,7 +3020,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
+@@ -3026,7 +3032,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
      players: players
        .map((player, index) => ({
          playerKey: String(player.playerKey),
@@ -824,7 +831,7 @@ index 51e3097cd63255f05b773395e12e8c9dd6244d7d..385256b87054092d00792ffc3963c3dd
  }));
  
 diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
-index b159849efc715b455766106c7e3bb59b3843f80f..23da991a0082b8f6b82e3a625d21e2266e2b4543 100644
+index b838b141d3f75257255f1e5257169732399beda8..13de25bddbda6347e3563ad3a890b9bf5e315ad5 100644
 --- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
 +++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
 @@ -16,12 +16,14 @@
@@ -873,7 +880,7 @@ index b159849efc715b455766106c7e3bb59b3843f80f..23da991a0082b8f6b82e3a625d21e226
            ]
          },
          "student": {
-@@ -6153,12 +6157,14 @@
+@@ -6193,12 +6197,14 @@
          "teacher": {
            "outcome": "refused: permission-denied",
            "kind": "relationship",
@@ -890,7 +897,7 @@ index b159849efc715b455766106c7e3bb59b3843f80f..23da991a0082b8f6b82e3a625d21e226
            ]
          },
          "student": {
-@@ -6753,12 +6759,14 @@
+@@ -6793,12 +6799,14 @@
          "teacher": {
            "outcome": "refused: permission-denied",
            "kind": "relationship",

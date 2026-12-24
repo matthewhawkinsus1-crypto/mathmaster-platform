@@ -54,25 +54,30 @@ index 8b67efff7109431063f0527a80149c4e6cfc35c5..7d56046611ea45880916edb919655f4f
  {"key":"ea6750161aa270cd","at":"+258","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"ed99e4009c5e1f88","at":"+241","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 82acd25ee3bf356c4dd721ad07fb6ee81ea1256f..5290f5a6c37ef070353fe0689d0eb45c33fb11a3 100644
+index 9748f8a462f0bd70009526d961054fa942b2f9e1..57e81a498f3ce2eb18e80a9e9db0e8c1c3e10512 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -2,12 +2,15 @@
- {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
- {"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+@@ -8,10 +8,12 @@
  {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
 +{"key":"56651d05c29be048","at":"+2230","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
  {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
+ {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
- {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
- {"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
- {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+@@ -23,6 +25,7 @@
+ {"key":"b08fe185966e9144","at":"+3618,2","box":"c","what":"comment: what the late-answers list returns"},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
  {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
- {"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
- {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"}
+ {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"d05b811bef658839","at":"+3659,5","box":"a","what":"the late-answers list asks who teaches each student now (tests/integration/callableBoundaries/lateArrivals.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
 index 2c03426eafcbe0d082901be345f14a04ae355f64..8436d02c095fae66724694d25cd24e35fa514e74 100644
 --- a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
@@ -184,15 +189,16 @@ index e4bc10f4eadc2314dce30bad3db3dbc8cc3d15c8..43cb13dfe773389aefab78f4a39f4c78
  {"key":"558a91898b36e833","at":"+216","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus asks districtOfRun for the district it was handed: null when none was named, and then nothing is checked; the stamp line below it is main's own, untouched"},
  {"key":"695285ce9617081e","at":"+53","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a second import from districtTenancy.mjs (accountDistrictId, districtProfileOf, requestDistrict) for the lines below; loading the names changes nothing, and the stamp's own import line stays as it was"},
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..19ad65204e2be5b9500b88274145515fd0336740
---- /dev/null
+index 219f0a08850ab79dbc39434cc13360e4748182ce..2d042f1641e43c7f8eb1c5fa857136c2df6ec818 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,4 +1,6 @@
+ [
 +{"key":"29a1c712406e7978","at":"+574","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
-+{"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
-+]
++{"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"bda489cba4228e53","at":"+1161","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
+ {"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
 index 89a906f225e8bd2e689f85ff3dd36a42c1e1804f..4d7e7251d5dc790e0ab5244bf3c68332c1e6d22b 100644
 --- a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
@@ -270,10 +276,10 @@ index a8a64c0af70505947ebf1805ccc8ae77cb9ef2e9..b7a6d4fae93f2069912d74682d6285c4
    logger.info("Discipline forms sent now", { by: callerEmail(request), submitted: summary.submitted.length, unknown: summary.unknown.length, failed: summary.failed.length });
    return summary;
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index b18107b3cf201433972235e9fbc2256d296b8286..411c3fe250079264f081df8d0ff42bd2cb7db4b0 100644
+index 45ecff4c28ed4690083d31b3c04764a2cac3bba6..a65bdf6ac8720aac09b0536961301e1989cddee9 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -2236,6 +2236,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
+@@ -2305,6 +2305,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
    const nowIso = new Date().toISOString();
    const identity = await studentIdentity();
    const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
@@ -281,7 +287,7 @@ index b18107b3cf201433972235e9fbc2256d296b8286..411c3fe250079264f081df8d0ff42bd2
    const stamp = await districtStampFor(request.auth);
  
    let answerHistoryOverride = null;
-@@ -2249,6 +2250,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
+@@ -2318,6 +2319,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
      if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
        throw new HttpsError("permission-denied", "Only this student's teacher of record may change this assignment grade.");
      }
@@ -289,7 +295,7 @@ index b18107b3cf201433972235e9fbc2256d296b8286..411c3fe250079264f081df8d0ff42bd2
      const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
      if (!authLib.isRootAdminEmail(teacherEmail) && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null })) {
        throw new HttpsError("permission-denied", "This assignment is not assigned to the student's current class.");
-@@ -2309,7 +2311,8 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
+@@ -2378,7 +2380,8 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
          studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)),
          classId: gradeData.classId || null, assignmentId, assignmentTitle: assignment.title || null,
          originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
@@ -526,10 +532,10 @@ index b7648c45221fa9c23b45794045530d3ec4b07df8..95980d76b1747753a58d5f3e327910a8
      const entry = {
        schemaVersion: CLASS_POINTS_SCHEMA_VERSION,
 diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
-index fb48924d57889d8b1235153a542b621cf701489c..2d4259eeca10bca8fdda8edab614478e48882fb7 100644
+index 0e65b06d2f396492c8cd0b141e2040894806f72a..264ae71375d1452393d78e0d1b2fa23150270bf5 100644
 --- a/functions/shared/latePassStore.mjs
 +++ b/functions/shared/latePassStore.mjs
-@@ -573,7 +573,7 @@ export async function spendLatePass(db, {
+@@ -574,7 +574,7 @@ export async function spendLatePass(db, {
        nowMs,
        storageMode: resolveOverrideStorageMode(storageSnap.exists ? storageSnap.data() : null),
      });
@@ -538,7 +544,7 @@ index fb48924d57889d8b1235153a542b621cf701489c..2d4259eeca10bca8fdda8edab614478e
      const reopenedIndices = decision.reopens.flatMap((role) => indicesByRole[role] || []);
      const use = {
        schemaVersion: LATE_PASS_USE_SCHEMA_VERSION,
-@@ -729,7 +729,7 @@ export async function undoLatePassUse(db, {
+@@ -730,7 +730,7 @@ export async function undoLatePassUse(db, {
      const cycle = Array.isArray(use.previousUses) ? use.previousUses.length : 0;
      const spent = spentSnap?.exists ? spentSnap.data() : null;
      const restoredId = restoredLatePassGrantId(id, cycle);

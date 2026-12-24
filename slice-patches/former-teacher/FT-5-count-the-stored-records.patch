@@ -285,10 +285,10 @@ index 379127cdcd3a5af400394618cdf6b5a7409d069e..6681746bad99b4465e7d2e4ada7eea95
    'firestore.rules': /^\s*match \/classReward(?:Catalogs|Requests)\/\{\w+\} \{$|function classRewardClass(?:Teacher|Student)\(|classRewardClass(?:Teacher|Student)\(/,
  };
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 89f79a4bfa08d6039683442f01e1a1aac496e2d1..7fd5597ee5c16db3622a4fa2606bfc4cd9ea3c7a 100644
+index fced029a7172b74fda5b032d4e96749ca6ff60b7..198f0862e493e4c55bb26a172974dc0b1c297be9 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
-@@ -67,6 +67,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+@@ -68,6 +68,7 @@ export const OPERATOR_TOOLS = Object.freeze({
    'scripts/report-ordered-pair-text-keys.mjs': 'refuses',
    'scripts/report-path-choice-id-regrade.mjs': 'refuses',
    'scripts/report-practice-pass-teams-changes.mjs': 'refuses',

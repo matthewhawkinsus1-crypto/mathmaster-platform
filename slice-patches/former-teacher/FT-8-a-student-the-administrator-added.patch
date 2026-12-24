@@ -1,5 +1,5 @@
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index 3cbe72c2e0aac0c39652d95b479fd7fc3fa9d8de..a21fdad45a9b69cde7f2ec4db8816f5ab4f2088f 100644
+index c347486c594b6de7f7d4aafca60c91adf0d35082..8754b907d20de9fa7703c6d90a50d94623575ff9 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -22,7 +22,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -460,7 +460,7 @@ index ea2bce669d2d37fafa478c31b4e82f9c5656f3fb..5c72fca6d43af717927e1044185a2010
            };
          },
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index cb43975a0b1cbada5294286304c409418b7cc4dd..f68920138aff6fee1868f5673515d2ac0a86114f 100644
+index cd528e933e66807ee05eec3b36945d6dc121f9b3..6bfe5a046b67376caa8c6dba9ada2802129b209d 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -51,7 +51,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({

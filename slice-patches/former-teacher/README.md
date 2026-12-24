@@ -16,22 +16,26 @@ Each merge, each release and each rules deploy needs the owner's yes of its own.
 
 ## Apply in this order
 
-Base: `main` `60a4f37aa6169f4d318b66ae6d9a402c39324525`. Check each with `sha256sum`, then `git apply --index`, then `git write-tree`.
-This replaces every earlier cut. Since the last one, 1, 3, 3T, 4 and 5 are the same files; 2, 6 and 7 changed only in ledger records
-and one line of the data map beside theirs, for #966. 8 and 9 were cut once more for the two things audit seven owed.
+Base: `main` `df50a21a8c9c63e1d60e53d56339f216e6e459f3`. Check each with `sha256sum`, then `git apply --index`, then `git write-tree`.
+This replaces every earlier cut.
+
+**What changed beyond the move to this `main`: one thing, in patch 4.** The list of answers waiting for the teacher after the close
+(`reviewLateAnswers`, action `list`, in `functions/gradingFunctions.js`), new on `main`, names only students the caller teaches now. Its
+test is the last lines of "only the class's own teacher sees or decides them" in `tests/integration/callableBoundaries/lateArrivals.test.mjs`.
+Every other added or removed line in the ten files is the same as in the cut before; only the switch-ledger records were joined again.
 
 | # | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| 1 | `FT-1-who-teaches-a-student-now.patch` | `20a33b16fd06d1bb571d6c26a4b32a8530968a9c61dd4f82380847d53b6e6174` | `6d7b03f44945d175f0c90a292b9a5848a32a4aa9` |
-| 2 | `FT-2-a-change-of-teacher-finishes.patch` | `0350a0aec4cf3593638c66585b11082ae6bedc0f5a419088b84763d15e793236` | `70ecadecfca3644be7abc2a55f2a9118efb6c3b0` |
-| 3 | `FT-3-the-server-asks-first.patch` | `7c4e65dc5bf60c4abf57de86429dc5ee83186dce4b7396f52b8d1cce9e9974dd` | `35662a8ab5209a86e4e3c5a84291450ab75f7e3b` |
-| 3T | `FT-3T-a-test-goes-with-the-student.patch` | `1dc6d1a31d32afc30d26d561586533159e74d9ae4be6a8b7a5a2e9bce2cd00c2` | `a87079a87473745733e9a04b7f6031d02f2d8e0e` |
-| 4 | `FT-4-records-that-name-a-class.patch` | `02227ab75202dd0b48426fdbe6686fdf33a19a848cb270d247dcc0363b6a5b30` | `09f2ec62a29afa947e967ebba6477f1a2960e6d5` |
-| 5 | `FT-5-count-the-stored-records.patch` | `ad73056fd8dcedb5cf28f7d42b26ce0b189fce7f6c04832f2ebaf712404feabd` | `45371dfe36f987407eb34e76c5eb2164a439d66b` |
-| 6 | `FT-6-put-stored-records-right.patch` | `bf7dceb22dfaf47cb3bb4195b2d008e3726f72408ef8c570e1cc6bb83f258c74` | `6606c3abd1ffcac7bbf75729cc4d5b396030162a` |
-| 7 | `FT-7-what-the-audit-found.patch` | `13c0e0d81a70c1be5c73fb4b70919c824336fc6803b93252006b3a3c7ec4af2f` | `841265ff61fd620fde7b370b5f0c5be7f8466da3` |
-| 8 | `FT-8-a-student-the-administrator-added.patch` | `ddbff4353d3c185e0433d71a4288cbf655283765b6ae5185e70396c83d33488f` | `48fa114d851f76c4f972f7bd0e741b2882b3320d` |
-| 9 | `FT-9-records-for-one-pull-request.patch` | `0b6da0873576e58333da043c3034d4b6a66713576bcbaab96ec0053ff45ef5fd` | `687a044985b0ccaaabe8b0e3a8aef851f5da5a20` |
+| 1 | `FT-1-who-teaches-a-student-now.patch` | `80ab07568499a373d5b0ab7a779392e991abe5ed53f489c69fa0176937c1eb5c` | `39ab78b584532f83a40e1965738d914e41914d9f` |
+| 2 | `FT-2-a-change-of-teacher-finishes.patch` | `3a1f2c58118f40bbce5c10c284ff5daec438b6d8ad32ab10935459d6da596c97` | `27ff325c8e612e9f98f78056b2370a48b1ebcd12` |
+| 3 | `FT-3-the-server-asks-first.patch` | `e94a3598cbc8af9c7fd343870ccb025869b3e42ce7673dc3996b0186afe92aaa` | `a62ec3b8665079a00b1500654653989369e60510` |
+| 3T | `FT-3T-a-test-goes-with-the-student.patch` | `35548d79039e151e4b9b684e5dc9b70317468546adf1e1ba589e76d77111cbc0` | `b30073d290a907f0b1e462f178a35474971b5909` |
+| 4 | `FT-4-records-that-name-a-class.patch` | `616da53a8c92ed67a124d44c9efe4fe3d0918657ba5a39d636ef88ac5671357e` | `e92b9bcf21475be0e9957c997b135576766abc4f` |
+| 5 | `FT-5-count-the-stored-records.patch` | `f393a655b5bdf63be1054b197f96c2ccbdc91d58f5085aba9816491339767066` | `ebd149be0364dd9875b9841f76ccaf3807096611` |
+| 6 | `FT-6-put-stored-records-right.patch` | `d6dbbc45d7e8b59cb08c25cb3d034d83f4ab1366f92af0e392f34df4ac8db667` | `48801c22871460b354b5b2129bd509f8f9494e5f` |
+| 7 | `FT-7-what-the-audit-found.patch` | `60f1372737d86996deadd49638b47a222104a53008ed729b8de28ee6f817b9d6` | `baa6f41d886813516c58eb85cf5f787f312313d9` |
+| 8 | `FT-8-a-student-the-administrator-added.patch` | `ad0411f3805e3277733531838dc262e8131a8a61bb7130ff9ccf5fd5e378a139` | `bb828af1758d5c137c249500fe9edb0245341c30` |
+| 9 | `FT-9-records-for-one-pull-request.patch` | `4197b3a38577f1d1e84746316ea44beb0b4e10b8068c8997e88c747b1518951f` | `b679dce0442ea0dcedff12937fe07627dc487624` |
 
 **Joined by hand:** in 3T, `updateTestCycleAvailability` in `functions/testCycleFunctions.js` keeps `main`'s refusal to open
 a Test that is on hold beside the patch's own check of who the student's teacher is. Every other patch's code is the same as before the
@@ -63,17 +67,15 @@ An archived class behaves exactly as today; the one place that would change is m
 ## Checked
 
 **On this cut:** each patch applies in order and gives the tree above; the ledger exits 0 for the whole change; lint 0; the **full platform
-suite: 22,590 tests, 22,588 passed, 0 failed, 2 skipped**. The two emulator files of the last change, 30 tests, pass.
+suite: 22,930 tests, 22,928 passed, 0 failed, 2 skipped**. Emulator suites, all passed: integration 753, rules 481, student deletion 76,
+purge 49, account merge 15, callable boundaries 132, callable isolation 5, district jobs 15, Classroom push 6, My Path 36.
+If `main` moves before the merge, the full run is done again.
 
-**The cut before it**, which differs only in how `commitRosterMove` is told the teacher and in one test, run by audit seven: integration
-753, rules 481, student deletion 76, purge 49, account merge 15, callable boundaries 113, callable isolation 5, district jobs 15, Classroom
-push 6, My Path 12, all passed. If `main` moves before the merge, the full run is done again.
-
-Planted faults: 16, 25 and 34 on patches 1 to 3, 12 on patch 6, 19 on patch 7 and 16 on patch 8, all caught. Emulator and made-up people
+Planted faults: 16, 25 and 34 on patches 1 to 3, 12 on patch 6, 19 on patch 7 and 16 on patch 8, and 1 on the late-answers list, all caught. Emulator and made-up people
 only; no live data was read.
 
-First load of the whole stack, as written / as downloaded, in bytes, before to after: sign-in 431,838 / 137,019 to 431,838 / 137,016;
-student home 2,169,887 / 706,569 to 2,169,882 / 706,528; teacher home 2,518,584 / 821,140 to 2,518,625 / 821,101.
+First load of the whole stack, as written / as downloaded, in bytes, before to after: sign-in 431,876 / 137,039 to 431,876 / 137,039;
+student home 2,170,790 / 707,027 to 2,170,785 / 707,007; teacher home 2,519,860 / 821,721 to 2,519,901 / 821,724.
 
-**Audit seven:** nothing owed on 1 to 7, 20 of 20 of its own planted faults caught. On 8 it owed two things, a failing guard test and a fault no
-test caught; both are put right in this cut, which it has not read yet. This is not a take.
+**Audit seven,** on the cut before: nothing owed; 20 of 20 of its own planted faults caught on 1 to 7 and 15 of 15 on 8. It has not read
+this cut yet, so this is not a take.

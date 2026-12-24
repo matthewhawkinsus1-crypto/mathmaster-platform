@@ -214,20 +214,25 @@ index fdd64cb33b1ea1cc7752bae2fa25070f16a56f2a..98cf52c5db47224063dfcaa9a7e63c9a
 +{"key":"9f6cba76d6da113b","at":"+1,52 (added)","box":"a","what":"which students of a Test are this teacher's (tests/integration/studentMovedTest.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-index d0e8b9868c1098d3aef56eb35d9ee8005c457692..62a408a1ec290baf09912e7df8da0bfcd2bcb708 100644
+index 54c16679cc1b0186e2cb4c284d914542ddb56cda..62b7badc0378018227e140eb00ebc4daccae971d 100644
 --- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-@@ -1,9 +1,8 @@
+@@ -1,5 +1,4 @@
  [
 -{"key":"189596288eafda2d","at":"+2991","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+@@ -9,8 +8,8 @@
+ {"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"b51c90f01285ca9d","at":"+16","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
-+{"key":"bf556f4fa8eeb4f5","at":"+2990,2","box":"a","what":"a game's report names only the students the teacher teaches now"},
+ {"key":"b9f32663bd863767","at":"+181,11","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"bf556f4fa8eeb4f5","at":"+3002,2","box":"a","what":"a game's report names only the students the teacher teaches now"},
  {"key":"cd4126d9b542bfed","at":"+2980,5","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
--{"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
 -{"key":"ec11bcf1536c59d3","at":"+2973","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"}
-+{"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"}
++{"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
 index 1688d3bd83cc3525cbd910c7efcae03078083876..1e47fb07bddd8066b11b4262517067e820a37c3f 100644

@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
-index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..02bd67d19bb6b318d1c40c84028ca0b5db931663 100644
+index 253311f0df684e0e7b2a1505efa2a596a3b2c866..af822f7aceca3f0a0d59833dd0478b7a853bd5ad 100644
 --- a/docs/plans/2026-12-11-touched-before-refusing.md
 +++ b/docs/plans/2026-12-11-touched-before-refusing.md
 @@ -205,7 +205,7 @@ None.
@@ -11,7 +11,7 @@ index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..02bd67d19bb6b318d1c40c84028ca0b5
  | resolveDisciplineFormState | district B's teacher | 2/0/0 | get classes/{id}, get disciplineIncidents/{id} |
  | resolveFamilyMessage | district B's teacher | 1/0/0 | get familyMessages/{id} |
  | resolveFamilyMessage | the administrator (district B) | 1/0/0 | get familyMessages/{id} |
-@@ -459,7 +459,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+@@ -461,7 +461,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
  | getLatePassClassSummary | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
  | getStudentRewards | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
  | redeemPracticePass | student | 0/0/0* | 0/0/0* | 11/0/0 | 0/0/0* | 0/0/0* |  |
@@ -62,24 +62,40 @@ index 0000000000000000000000000000000000000000..8b67efff7109431063f0527a80149c4e
 +{"key":"fa61845d9ab15d4f","at":"+341,5","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 2433417acbc3ba3c3d5e226cbce14e57334a8a25..82acd25ee3bf356c4dd721ad07fb6ee81ea1256f 100644
+index c15826b160bf38935b23a21676a987524ab59c10..de3f6849bd9b412fe66735032ba95a6324ac4ef2 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -1,6 +1,14 @@
+@@ -1,23 +1,31 @@
  [
  {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
 +{"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
+ {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
--{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
+ {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-+{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-+{"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"}
+ {"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
 index 6be235fc7f72e2e27400bdbb8e449120c05f0bd3..2c03426eafcbe0d082901be345f14a04ae355f64 100644
@@ -182,11 +198,12 @@ index 116687f78bb1a702484f57fb483d0efe8147435a..02e9ac9ac4c983db7b84e57727912e8c
 +{"key":"edd9d3abf25935a0","at":"+466","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index ae3b32360a7cdb49a0571536603a82c8d475693b..ef8fe995f211b597d5de90544065cefcfa1725a4 100644
+index 0ac2d064f421bb13a6ae43ee87f2fa83ef990581..e61b7eab4e96f54787b514637570d7ff542ce9cb 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
+ {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"48af91e110e758ff","at":"+1867,9","box":"a","what":"weekly Path grades use the course mapping of the class's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
  {"key":"5cb75f027bcd4ebc","at":"+3700,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
@@ -468,7 +485,7 @@ index a54ca3ef5b3c94815c250f4e154bf29c90a21e7a..a8a64c0af70505947ebf1805ccc8ae77
  }));
  
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 71405ea9b9aaceaf382b54038041515c48e37a47..b18107b3cf201433972235e9fbc2256d296b8286 100644
+index 4cbf1e353d40062026c8dfb311832954f72d58f6..3bf50fcd88a360df4531b8846bded81be6dd0fca 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
@@ -479,7 +496,7 @@ index 71405ea9b9aaceaf382b54038041515c48e37a47..b18107b3cf201433972235e9fbc2256d
  const mathPath = require("./lib/mathPath");
  /* =========================================================================
   * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
-@@ -3879,20 +3880,32 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+@@ -4060,20 +4061,32 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
      Promise.all(classIds.map((classId) => db.collection("classPointRewardRedemptions").where("classId", "==", classId).get())),
    ]);
  
@@ -516,7 +533,7 @@ index 71405ea9b9aaceaf382b54038041515c48e37a47..b18107b3cf201433972235e9fbc2256d
  
    return { snapshots, practicePassKeys };
  }));
-@@ -4341,6 +4354,13 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+@@ -4522,6 +4535,13 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
        teamsGradebookCopyDoc(classRef, authority.classId, entry.sectionRef),
      ]))
      : [];
@@ -530,7 +547,7 @@ index 71405ea9b9aaceaf382b54038041515c48e37a47..b18107b3cf201433972235e9fbc2256d
    return {
      classId: authority.classId,
      selection: module.teamsSelectionState(classState.selection),
-@@ -4363,14 +4383,14 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+@@ -4544,14 +4564,14 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
          readAt: stored?.readAt || null,
          preview: stored?.preview === true,
          tooLarge: stored?.tooLarge === true,
@@ -1067,10 +1084,10 @@ index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f59
  }
  
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index 448e9cd1745a341f2ca76c18e92976417a85cd68..e9a4ca8944817d5f5a063ccae27172af8d932f3c 100644
+index cfbfb81e218959088853f0352c05b0b6c4afa71c..7f0ddee934627375b9a2e6a67ffba20f4e8711a4 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
-@@ -1876,8 +1876,15 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
+@@ -1879,8 +1879,15 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
    const enabled = config?.enabled === true;
    const maxPoints = Number(config?.maxPoints) || WEEKLY_PATH_DEFAULT_MAX_POINTS;
  
@@ -1318,7 +1335,7 @@ index 2845e4bb2856fbaaaa270eed9e22d0f5f1f58379..744c8428529dcfb144e115d86c0e9e8e
 +  return names;
 +}
 diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
-index f567b40c1ba70ff319033834168ffbb9ece0eb67..b159849efc715b455766106c7e3bb59b3843f80f 100644
+index 31adcefd9c78b5a55a2a4de5c043636b3ca0ac33..b838b141d3f75257255f1e5257169732399beda8 100644
 --- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
 +++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
 @@ -4583,7 +4583,7 @@

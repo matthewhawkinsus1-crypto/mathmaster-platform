@@ -1,5 +1,5 @@
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index ef31258a13f725221d0c8021e80af556161d09c6..3cbe72c2e0aac0c39652d95b479fd7fc3fa9d8de 100644
+index 469079ae5ed121f8fd1ec01bec5601f316f22c9d..c347486c594b6de7f7d4aafca60c91adf0d35082 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -817,7 +817,7 @@ index f415dafae9b04dd9633c18babc0bcd8eb4c0736d..8dfc54e87c648711c14ea63f04996f76
  
  /**
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index accb4fa9679777ae99603ea0db64f20bc5b155ce..cb43975a0b1cbada5294286304c409418b7cc4dd 100644
+index 8e1ebd3fd9314eff7a6275d67ab48e7d30515f70..cd528e933e66807ee05eec3b36945d6dc121f9b3 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -31,6 +31,7 @@ export const STUDENT_DATA_KINDS = Object.freeze(['name', 'ids', 'work', 'grades'
@@ -1093,7 +1093,7 @@ index 0000000000000000000000000000000000000000..9cb658157a930580675ec0865a16f157
 +  }
 +});
 diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
-index 9ee2579359b4b34ca66eb45ce7038151aa3d6c65..ab616a1c37bdda4975a59d8929ee3e4cc2a6ce38 100644
+index e9641d2ea5350a54ec2b2988b8cade5ac05da17d..2451c66d2fce1ee516ec27f763ecbd85a3eee4e2 100644
 --- a/tests/integration/callableIsolation/callableIsolationCases.mjs
 +++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
 @@ -48,6 +48,9 @@ const lastWeek = (nowMs) => disciplineDateKey(nowMs - 7 * 86400000);
@@ -1407,7 +1407,7 @@ index 6914e9c77f7f47f544bdc07ed090d3c7f2561a39..d80c587fcc64c7e7bcd9f83b95d6c7e4
      'liveSpotlightFrames', 'presence', 'studentResponseCheckpoints', 'teamsSyncClasses', 'weeklyPathClassroomConfig',
    ]);
 diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
-index 38be7cf75ef76309a99c3ccb3efb885b095e8022..8529487510de4428359eb7307b6898f2aee6e170 100644
+index 0c76a8d8b2e747b5c3eea913c2fd1738c682fba4..172d5b9d8714ac5a2a5884461b6573537ca6b851 100644
 --- a/tests/platform/districtRequestCoverage.test.mjs
 +++ b/tests/platform/districtRequestCoverage.test.mjs
 @@ -71,6 +71,7 @@ export const WRAPPED = Object.freeze([
@@ -1420,7 +1420,7 @@ index 38be7cf75ef76309a99c3ccb3efb885b095e8022..8529487510de4428359eb7307b6898f2
    'resetPreproductionTestData', 'resetStudentPasscode', 'resolveSignedInRole', 'saveClass', 'setAssignmentOverrideStorage',
 @@ -190,7 +191,7 @@ test('every deployed function, its kind, and whether it runs under the request w
    assert.deepEqual(byKind, {
-     callable: { functions: 252, wrapped: 252 },
+     callable: { functions: 253, wrapped: 253 },
      event: { functions: 9, wrapped: 8 },
 -    schedule: { functions: 16, wrapped: 16 },
 +    schedule: { functions: 17, wrapped: 17 },
@@ -1477,7 +1477,7 @@ index 26b268cede8ac60051507b8f9025f0648d5fc39c..64d840116fe77f4a7d4130bf652f3125
    ]);
  });
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
-index 24fd6c7ce23c3ea593bf5b9d65f3dbb4fbddbb30..b4c1626ec49971069dc0146718c879d4d56cccef 100644
+index 3baa50151dea5fd94de24681ca7792ef7c437011..da46934f656b2fb2377d60e25924fb142914a650 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
 +++ b/tests/platform/tenancy/tenancyInventory.mjs
 @@ -54,6 +54,7 @@ export const TENANCY_SCOPES = Object.freeze({

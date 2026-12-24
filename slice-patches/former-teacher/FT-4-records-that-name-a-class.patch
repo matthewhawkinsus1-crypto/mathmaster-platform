@@ -1,15 +1,43 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index de3f6849bd9b412fe66735032ba95a6324ac4ef2..9748f8a462f0bd70009526d961054fa942b2f9e1 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"04c6cffcb26b3423","at":"+3666","box":"a","what":"a student who has moved leaves the late-answers list of the teacher they had (tests/integration/callableBoundaries/lateArrivals.test.mjs)"},
+ {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+@@ -19,10 +20,12 @@
+ {"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
++{"key":"b08fe185966e9144","at":"+3618,2","box":"c","what":"comment: what the late-answers list returns"},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"d05b811bef658839","at":"+3659,5","box":"a","what":"the late-answers list asks who teaches each student now (tests/integration/callableBoundaries/lateArrivals.test.mjs)"},
+ {"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-index 02cb76f8e32ab86049ea054c97f3057cd161e54f..d0e8b9868c1098d3aef56eb35d9ee8005c457692 100644
+index 46adb397748309201161d39f08a7b4b2162fdcb0..54c16679cc1b0186e2cb4c284d914542ddb56cda 100644
 --- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-@@ -1,6 +1,9 @@
+@@ -1,4 +1,5 @@
  [
 +{"key":"189596288eafda2d","at":"+2991","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
- {"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+@@ -8,6 +9,8 @@
+ {"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"b51c90f01285ca9d","at":"+16","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b9f32663bd863767","at":"+181,11","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"cd4126d9b542bfed","at":"+2980,5","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"ec11bcf1536c59d3","at":"+2973","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
@@ -140,11 +168,42 @@ index 0000000000000000000000000000000000000000..a9c256d1014ff9c3f50b4a1ea9933efc
 +{"key":"9e9c209e0e549c07","at":"+164,3","box":"a","what":"sends back the number the confirm gave, only when there is one (tests/platform/secureResultsWiring.test.mjs)"},
 +{"key":"b48f02e05c3d55bf","at":"+168","box":"a","what":"sends back the number the confirm gave, only when there is one (tests/platform/secureResultsWiring.test.mjs)"}
 +]
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 3bf50fcd88a360df4531b8846bded81be6dd0fca..45ecff4c28ed4690083d31b3c04764a2cac3bba6 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -3627,8 +3627,8 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+ /*
+  * ANSWERS THAT ARRIVED AFTER THE CLOSE: THE TEACHER'S LIST, AND THEIR DECISION.
+  *
+- * Only classes the caller teaches. `list` returns what waits in them (question
+- * numbers and times, never a response). `decide` counts one class's named
++ * Only classes the caller teaches, and only students they teach now. `list`
++ * returns what waits in them (question numbers and times, never a response). `decide` counts one class's named
+  * answers or does not.
+  * Counting runs each through the ordinary path, in the order the student gave
+  * them, so attempts, credit and a newer answer are judged as for any
+@@ -3668,9 +3668,14 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
+     const snapshots = await Promise.all(classIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
+       .where("classId", "==", id).where("disposition", "==", HELD)
+       .limit(LATE_ANSWERS_LIST_LIMIT + 1).get()));
++    const waiting = snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT));
++    // An answer names the class its student was in when it arrived; they may have another teacher now.
++    const taught = authLib.isRootAdminEmail(email)
++      ? null
++      : await studentsTaughtNow(db, email, waiting.map((entry) => entry.data().studentId));
+     return {
+       truncated: snapshots.some((snapshot) => snapshot.size > LATE_ANSWERS_LIST_LIMIT),
+-      answers: snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT)).map((entry) => {
++      answers: waiting.filter((entry) => !taught || taught.has(String(entry.data().studentId).trim())).map((entry) => {
+         const data = entry.data() || {};
+         return {
+           receiptId: entry.id,
 diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
-index 951b918ab2a1c17eb9e7e2f4e73698bf28964c94..f67e536fc48f72d1c0176edaf31240c1c0bf387f 100644
+index 6d6c29e663665801f5f58e543dc07878ddcd9e7e..9a834654c04f2fbd0fab31e20af24b75dae3c605 100644
 --- a/functions/liveChallengeFunctions.js
 +++ b/functions/liveChallengeFunctions.js
-@@ -2967,6 +2967,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
+@@ -2979,6 +2979,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
    return { serverAt };
  }));
  
@@ -163,7 +222,7 @@ index 951b918ab2a1c17eb9e7e2f4e73698bf28964c94..f67e536fc48f72d1c0176edaf31240c1
  /*
   * THE TEACHER'S ROSTER FOR A ROOM: player key -> student name.
   *
-@@ -2982,12 +2994,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
+@@ -2994,12 +3006,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
   * and a refresh lost the names for good. The durable match result (server-only,
   * written in the finishing transaction) still knows who played under which
   * key, so the roster is read from it then.
@@ -542,7 +601,7 @@ index f859fde0cedb8101b5b975959a521a7773517f96..75b14e9fd0b0e2531ebd6e66258deeb8
  export const watchLiveChallengeRound = counted('round', service.watchLiveChallengeRound);
  // The student's own place (playerSummaries/{studentId}): changes only at a
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index de659cff2aac097277a528428087849ac94a18f5..1ba4d0504aa9d10485c1c5ccae4324dbc6c6ba75 100644
+index 471782aaeab2f654376b45f44d6056db643dfea9..dcd84954dc4ef587ffb17a96bf9df1a7841fc8bb 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
 @@ -359,6 +359,11 @@ const handlers = {
@@ -557,6 +616,19 @@ index de659cff2aac097277a528428087849ac94a18f5..1ba4d0504aa9d10485c1c5ccae4324db
    advanceSectionRecovery: ({ assignmentId, section, action = 'status', payload = {} } = {}) => {
      const studentId = requireStudent();
      const context = harnessRecoveryContext({ studentId, assignmentId, section, action });
+diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+index eb9ffd5aa22dd2a6bff3cb71720c99001f3d96a2..1efe0545627484d5cf5196c951f5c6cef6c10110 100644
+--- a/tests/integration/callableBoundaries/lateArrivals.test.mjs
++++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+@@ -194,6 +194,8 @@ test("only the class's own teacher sees or decides them, and only for a student
+   await refused(people.teacher.call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: [rows[0].receiptId] }), 'invalid-argument');
+   await db.collection('grades').doc(idOf('moved')).update({ classId: OTHER_CLASS_ID });
+   await refused(decide('moved', rows, true), 'permission-denied');
++  assert.equal(rows.length, 1);
++  assert.deepEqual(await waiting('moved'), [], 'their answer leaves the list of the teacher they had');
+   assert.equal(await recordOf('moved'), undefined);
+ });
+ 
 diff --git a/tests/integration/secureExamNavigation.test.mjs b/tests/integration/secureExamNavigation.test.mjs
 index 484541d007a1bdc0c0f3a50bbbe55bd107b31755..e3320712db33251d7496e97f07c826195ffebdeb 100644
 --- a/tests/integration/secureExamNavigation.test.mjs

@@ -529,10 +529,10 @@ index 4d1e8cc1bb113d517afb505eaf06c40834b01fd2..4032377f477561112f8c798264ecf4da
  };
  
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 7fd5597ee5c16db3622a4fa2606bfc4cd9ea3c7a..5697928dde816e9536367e47ad72212020b6b46d 100644
+index 198f0862e493e4c55bb26a172974dc0b1c297be9..2a6441ed40226196c2bfcbc360c3e290585b3d71 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
-@@ -73,6 +73,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+@@ -74,6 +74,7 @@ export const OPERATOR_TOOLS = Object.freeze({
    'scripts/report-step-key-credit-changes.mjs': 'refuses',
    'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
    'scripts/report-unverified-teacher-sign-ins.mjs': 'refuses',

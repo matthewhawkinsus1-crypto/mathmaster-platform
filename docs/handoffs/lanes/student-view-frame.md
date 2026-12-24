@@ -10,7 +10,7 @@ today's students see, and the owner said yes to it.
 ## Also in this lane, 23 December
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
-- **A former teacher keeps access to some of a student's records:** ten files in `slice-patches/former-teacher/`, on `main` 60a4f37aa. `main` has moved since; the next cut is in its full run. Nothing is merged or released.
+- **A former teacher keeps access to some of a student's records:** ten files in `slice-patches/former-teacher/`, on `main` df50a21a8, for the audit. Full platform and emulator suites 0 failed. Nothing is merged or released.
 - **The browser uses the server's answer for Administration:** audited, take, moved to `main` df50a21a8. File 1 in `slice-patches/administrator-address/`; pull request #974. Not merged.
 - **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
 
