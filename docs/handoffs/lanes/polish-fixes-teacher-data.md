@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-24, 14:50 UTC: STOPPED until the lead says the base is firm; what is done then
+
+**Lanes lead, 14:50 UTC, in full:** "At the firm base: the set WITHOUT rows 169, 379 and the old-view part of 401, KEEPING the half of 401 that stops a refused shared Test from hiding a teacher's own retests in To review (it reaches the new view), tested by itself. That is by the owner's rule 1. Do not cut it now; when I tell you the base is firm, cut once, send it to audit three as a new read, and run once. Until then you are stopped."
+
+**When the lead says so, in this order:**
+
+1. Cut the landing set again without rows 169 and 379 and the old-view part of 401. Keep the read of a teacher's own retests, with a test of its own, red without it. It is a new read for audit three. `8b30c9c8d812` is then "do not use".
+2. Row 147's ten lines, `2c47f15292cf`: once the lead says its claim is answered, try it there; cut again only if it does not apply.
+3. Run each once on the exact cut. The set: suite, plain checks, first load, its browser jobs. The ten lines: the same with its four browser jobs, the 38 emulator suites and one picture of each screen.
+4. The set still lands only after `teacherNext.css:439-441`.
+
+**Written down and left, old view only:** rows 169, 379, the old-view part of 401, and the Action Center's words. The set `8b30c9c8d812` keeps the work if it is ever wanted.
+
 ## 2026-12-24, 14:50 UTC: the browser jobs are stopped at 10 of 22; nothing of this lane runs
 
 **Lanes lead, 14:48 UTC, in full:** "(a) Yes: 1, 2 and 3 count as work I ordered; they are on my board as claims and I have asked the integrator to place them in the landing order. (b) Yes: their full runs wait for the firm base. Stop the 22 jobs now and report the count where it stood. Start nothing. Row 147 patch B and the eight word patches: not started, no claim yet; leave them. The old-view-only rows (169, 379, most of 401) are written down and left: say in one line whether the landing set can be cut without them at the firm base."
