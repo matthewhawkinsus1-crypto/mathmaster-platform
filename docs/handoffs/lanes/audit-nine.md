@@ -42,7 +42,9 @@ The integrator's order ahead of set A is #954, #988, #990, `LATE-ANSWER-MOVES` (
 - **I merged the old set A into it with git and compared.** Outside the ledger records the new cut differs from git's own merge only where git stopped, in five source files, and in one line of one browser check, which follows new wording. Both sides are kept in all five. In the proctor monitor, set A's buttons now show by #954's rules, and Submit shows exactly when it did. "Assigned in MathMaster" now comes after "Published", like the other notices.
 - **When the Home patch was put ahead of it,** set A's program and test lines did not change. Both change `NewTeacherHome.jsx` and `homeModel.js`, in different places. That Home patch is a fourth cut; audit seven reads it, not me.
 - **Ran on the cut before this one** (`0bb41a1a240a`): lint, build, first load and four plain checks exit 0; no workflow job lost.
-- **Still running here:** browser checks on the screens both sides changed, and the full platform suite, both on `07b80a7735ff`: sets A and B, 8, 9 and W together.
+- **Browser checks, all of them pass** on `07b80a7735ff`, sets A and B, 8, 9 and W together: 17 journeys, among them the 108 that compare the new and classic teacher views, the case review, its printed pages, the proctor monitor and the gradebook table; and all 29 accessibility cases. Lint, build, first load and four plain checks exit 0 there too.
+- **Still running here:** the full platform suite on the same tree.
+- **The trees will move by one line.** #988 gained one line in `tests/browser/classRewardsQaClientStub.js`, a browser test's stand-in, after I built these. No patch here touches that file, so none needs a new cut.
 
 ## #928 is on main, and it is the tree I audited
 
