@@ -5586,7 +5586,7 @@ index 4105fd96c131cd23933bfd7b57939b20fe74df44..9bf84c7cadc9e1ecf110d4dd38dd11fb
 +  assert.equal(writesMathematics('(x + 2)(x − 2) = x² − 4: like terms can cancel.', cardsOf('polyops-pr-3')), true);
  });
 diff --git a/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs b/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs
-index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384efaad03173 100644
+index 9718b14ba50a2d7ee60b73a472291ad345187dec..21b75c491106faf2af0cc70c4e07f0e947525b2f 100644
 --- a/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs
 +++ b/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs
 @@ -1,11 +1,9 @@
@@ -5810,7 +5810,7 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
    };
    for (const [id, typed] of Object.entries(unsimplified)) {
      const [questionId, fieldId] = id.split('.');
-@@ -219,8 +219,8 @@ test('simplest form is required: the right value, distributed and left uncombine
+@@ -219,33 +219,68 @@ test('simplest form is required: the right value, distributed and left uncombine
    }
  });
  
@@ -5821,7 +5821,44 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
      const question = compiled(id);
      const [stage] = question.workflow;
      assert.equal(gradeWorkflow({ stages: question.workflow, grading: question.grading, responses: { sort: buildFigureMatchResponse(stage, question.grading.sort.match) } }).isCorrect, true, id);
-@@ -230,22 +230,22 @@ test('the vocabulary and always–sometimes–never sorts grade their own key',
+   }
+ });
+ 
++// Worked out here from the words on each card, not read from the lesson's key.
++const SORT_GROUPS = {
++  'polyops-cw-1': {
++    '5 − 2g³': 'bi', '√(g + 6)': 'none', '√7 · g²': 'mono',
++    'g² − 6gp + p²': 'tri', '3/g + g²': 'none', '12': 'mono',
++    'g⁻² + 4g − 7': 'none', 'g/4 − 9g²': 'bi', '2g⁵ + g³ − 8g': 'tri',
++  },
++  'polyops-pr-3': {
++    'Subtracting two polynomials in the opposite order gives the same answer.': 'sometimes',
++    'The sum of a polynomial and its opposite is 0.': 'always',
++    'The square of a binomial has exactly two terms.': 'never',
++    'The product of two nonzero polynomials has a degree equal to the sum of their degrees.': 'always',
++    'The product of two binomials has four terms.': 'sometimes',
++    'The difference of two polynomials of degree 3 has degree 4.': 'never',
++    'A nonzero polynomial and its opposite have the same degree.': 'always',
++    'If two polynomials each have a negative coefficient, so does their product.': 'sometimes',
++    'A nonzero monomial times a trinomial is a binomial.': 'never',
++  },
++};
++test('every card of the two sorts is graded in its own group, and in no other', () => {
++  for (const [id, groups] of Object.entries(SORT_GROUPS)) {
++    const question = compiled(id);
++    const [stage] = question.workflow;
++    const cards = question.figures ?? LESSON.raw.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === id).figures;
++    assert.deepEqual(cards.map((card) => card.text).sort(), Object.keys(groups).sort(), `${id}: the list names every card`);
++    const mine = Object.fromEntries(cards.map((card) => [card.id, groups[card.text]]));
++    const right = (match) => gradeWorkflow({ stages: question.workflow, grading: question.grading, responses: { sort: buildFigureMatchResponse(stage, match) } }).isCorrect;
++    assert.equal(right(mine), true, `${id}: these groups are the key`);
++    for (const card of cards) {
++      const other = Object.values(groups).find((group) => group !== mine[card.id]);
++      assert.equal(right({ ...mine, [card.id]: other }), false, `${id}: "${card.text}" in another group`);
++    }
++  }
++});
++
  /* --------------------------------------------- the DOL shows the work */
  
  test('DOL Q1: every opposite and every column is graded, so a pasted answer earns only its share', () => {
@@ -5851,7 +5888,7 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
    assert.equal(workshop(question, full).isCorrect, true);
    const pasted = workshop(question, { terms: [], product: full.product });
    assert.equal(pasted.isCorrect, false);
-@@ -254,15 +254,15 @@ test('DOL Q2: every cell of the area model is graded, so a pasted product earns
+@@ -254,15 +289,15 @@ test('DOL Q2: every cell of the area model is graded, so a pasted product earns
  
  /*
   * Live classwork, 2026-11-02: a correct answer in simplest form, pasted into
@@ -5872,7 +5909,7 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
    };
    for (const [id, responses] of Object.entries(pasted)) {
      const question = compiled(id);
-@@ -270,13 +270,14 @@ test('a correct answer pasted as plain text is accepted on CW 6, CW 8 and the CW
+@@ -270,13 +305,14 @@ test('a correct answer pasted as plain text is accepted on CW 6, CW 8 and the CW
      const server = gradeServerResponse({ question, response: fieldsResponse(responses) });
      assert.equal(server.isCorrect, true, `${id} on the server`);
    }
@@ -5891,7 +5928,7 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
    assert.deepEqual(uncombined.parts.filter((part) => !part.isCorrect).map((part) => part.id), ['product']);
  });
  
-@@ -289,13 +290,13 @@ test('a correct answer pasted as plain text is accepted on CW 6, CW 8 and the CW
+@@ -289,13 +325,13 @@ test('a correct answer pasted as plain text is accepted on CW 6, CW 8 and the CW
  // letter for the rest of the line; "a + b + c = 2 + (−3) + 6" names a value,
  // so where some sides are bare numbers, a side with a free letter is not an
  // identity and is left out.
@@ -5909,7 +5946,7 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
    // A power is parenthesized: JavaScript refuses -x**2.
    return text.replace(/([a-z]|\d+(?:\.\d+)?|\([^()]*\))\^\(([^()]*)\)/g, '($1**($2))')
      .replace(/(\d|\))(?=[a-z(])/g, '$1*').replace(/([a-z])(?=[a-z(\d])/g, '$1*');
-@@ -308,7 +309,7 @@ const longestSide = (words, fromEnd) => {
+@@ -308,7 +344,7 @@ const longestSide = (words, fromEnd) => {
    return null;
  };
  const stepChains = (line) => {
@@ -5918,7 +5955,7 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
      .map((clause) => clause.replace(/\s(dollars|cubic units)$/, ''));
    const bound = {};
    clauses.forEach((clause) => {
-@@ -342,10 +343,7 @@ test('every practice-like item walks through steps after the last try, and every
+@@ -342,10 +378,7 @@ test('every practice-like item walks through steps after the last try, and every
      if (!review) continue;
      assert.ok(review.headline && review.commonError && review.reasoning.length >= 2, `${raw.questionId} has a headline, steps and the mistake it catches`);
      const chains = review.reasoning.flatMap(stepChains);
@@ -5930,7 +5967,7 @@ index 9718b14ba50a2d7ee60b73a472291ad345187dec..f04ddded96e88fc2f2395517b8e384ef
      chains.forEach((chain) => assert.ok(holdsEverywhere(chain), `${raw.questionId}: ${chain.sides.join(' = ')} holds`));
      checked += chains.length;
    }
-@@ -353,8 +351,8 @@ test('every practice-like item walks through steps after the last try, and every
+@@ -353,8 +386,8 @@ test('every practice-like item walks through steps after the last try, and every
  });
  
  test('the DOL prompts do not print what they grade', () => {

@@ -6,8 +6,8 @@ test questions. No student or teacher screen changes. **Its merge needs the owne
 | | |
 | --- | --- |
 | Base | main `df50a21a8c9c`, tree `1219022437d2` |
-| Tree after it | `c09c24314c967ec4ac18ed65a6847975073bf306` |
-| sha256 | `5989db774cd6200b771186ffbfb985fdc04858254f9de6ecaa7cb370637cf656` |
+| Tree after it | `4db7302ec45f0e335c86a42454956ad2ebfc948c` |
+| sha256 | `da32f97e0e21eb39abab637bbcefa8076e243d25adecdb3b2311728f56cfe2f4` |
 | Files | 84 in the patch, and two deleted by command |
 | Switch ledger | 7 hunks, all box (c), wording only (`notes/own-lesson-questions.md`) |
 
@@ -18,9 +18,8 @@ git apply --index slice-patches/OWN-LESSON-QUESTIONS.patch
 git rm teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json
 ```
 
-It applies unchanged at the end of the landing order too (#954, #988, #990, LATE-ANSWER-MOVES, HOME-SAYS-LATE-ANSWERS-WAIT,
-#955, #960, #962, polish set A; tree `c8c7f3daa0b0`) and gives `27d85d3801de40c369654cd5d449cdf031dfff3c`. No test was
-run on that tree.
+It also applies on main `8397800f1` (tree `c6d1206d1f27` after it) and at the end of the landing order (tree `c8c7f3daa0b0`,
+`c169c798bb48` after it). No test was run on those two trees.
 
 ## What it does
 
@@ -40,6 +39,10 @@ run on that tree.
 The two files are replaced with our own. A separate writer wrote the questions from A2.7B and A2.7C.
 
 ## Checks
+
+Audit six read the cut before this one and asked for one test: each of the 18 cards in the lesson's two sorts is held
+to its own group. It is in this cut (`algebra2OperationsOnPolynomialsLesson.test.mjs`) and goes red when one card moves.
+Nothing else changed, so the runs below, from that cut, were not repeated.
 
 On this tree, unless a line says otherwise:
 
