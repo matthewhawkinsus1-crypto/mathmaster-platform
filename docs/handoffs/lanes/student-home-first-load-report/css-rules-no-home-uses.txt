@@ -1,0 +1,523 @@
+App.css	.hero
+App.css	.hero .base,.hero .framework,.hero .vite
+App.css	.hero .base
+App.css	.hero .framework,.hero .vite
+App.css	.hero .framework
+App.css	.hero .vite
+App.css	#next-steps
+App.css	#next-steps>div
+App.css	#next-steps>div
+App.css	#next-steps .icon
+App.css	#next-steps
+App.css	#next-steps ul
+App.css	#next-steps ul .logo
+App.css	#next-steps ul a
+App.css	#next-steps ul a:hover
+App.css	#next-steps ul a .button-icon
+App.css	#next-steps ul
+App.css	#next-steps ul li
+App.css	#next-steps ul a
+App.css	#spacer
+App.css	#spacer
+App.css	.ticks
+App.css	.ticks:before,.ticks:after
+App.css	.ticks:before
+App.css	.ticks:after
+App.css	.algebra-shake
+App.css	.algebra-mirror-chip
+App.css	.algebra-operation-grid
+App.css	.algebra-rail
+App.css	.algebra-rail-tile
+App.css	.algebra-expression-fit-viewport
+App.css	.algebra-equation-stage
+App.css	.algebra-equation-box
+App.css	.mathmaster-snap-curve
+App.css	.mathmaster-endpoint-pulse
+App.css	.algebra-cancel-fade
+App.css	.algebra-mirror-arrive
+App.css	.algebra-term-pop
+App.css	.algebra-factor-tentative
+App.css	.algebra-factor-tentative.algebra-factor-armed
+App.css	.algebra-factor-value
+App.css	.algebra-paren-inner
+App.css	.algebra-div-num
+App.css	.algebra-div-den
+App.css	.mm-dashboard-content table
+App.css	.mm-dashboard-content .mm-table-scroll
+App.css	.mm-dashboard-shell
+App.css	.mm-dashboard-nav
+App.css	.mm-dashboard-nav button
+App.css	.mm-dashboard-nav .mm-nav-group
+App.css	.mm-dashboard-nav .mm-nav-group>div:first-child
+App.css	.mm-dashboard-nav .mm-nav-collapse
+App.css	.mm-dashboard-nav>[data-mathmaster-build]
+App.css	.mm-dashboard-content
+App.css	.mm-dashboard-content .mm-tools-lab-list
+App.css	.mm-admin-tabs
+App.css	.mm-admin-tabs>[role=tab]
+App.css	.mm-admin-tabs
+App.css	.mm-admin-tabs>[role=tab]
+App.css	.mm-bulkbar
+App.css	.mm-dashboard-shell :is(button,a,input,select,textarea):focus-visible
+App.css	.mathmaster-tool-split
+App.css	.mathmaster-tool-split
+App.css	.mathmaster-steady-text
+App.css	.mathmaster-steady-text>*,.mathmaster-steady-text:before,.mathmaster-steady-text:after
+App.css	.mathmaster-steady-text:before
+App.css	.mathmaster-steady-text:after
+App.css	.mathmaster-responsive-canvas
+App.css	.mathmaster-enlarged-figure .mathmaster-responsive-canvas
+App.css	.mathmaster-responsive-canvas:focus-visible
+App.css	.mathmaster-responsive-canvas:focus:not(:focus-visible)
+App.css	.mathmaster-enlarged-graph-equation
+App.css	[data-enlarged=true] .mathmaster-enlarged-graph-equation
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid>.mathmaster-function-workspace-graph
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid.mathmaster-domain-range-only
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid.mathmaster-domain-range-only.mathmaster-interval-answers
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid.mathmaster-domain-range-only>.mathmaster-function-workspace-sidebar
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid.mathmaster-domain-range-only>.mathmaster-function-workspace-graph
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid.mathmaster-domain-range-only .mathmaster-analysis-title
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid.mathmaster-domain-range-only .mathmaster-analysis-part-domain
+App.css	[data-enlarged=true] .mathmaster-function-workspace-grid.mathmaster-domain-range-only .mathmaster-analysis-part-range
+App.css	.mathmaster-tool-shell :is(button,select,input,textarea,[role=button])
+App.css	.mathmaster-tool-shell :is(input,select,textarea)
+App.css	.mathmaster-tool-shell :is(button,a,input,select,textarea):focus-visible
+App.css	.mathmaster-tool-shell :is(ol,ul):not([class]):not([style*="list-style: none"])
+App.css	.algebra-term-highlight
+App.css	.algebra-strike-lock
+App.css	.algebra-term-collapse
+App.css	.algebra-reflow
+App.css	.algebra-balance-pulse
+App.css	.algebra-shake,.algebra-term-pop,.algebra-mirror-chip,.algebra-mirror-arrive,.algebra-cancel-fade,.algebra-term-highlight,.algebra-strike-lock,.algebra-term-collapse,.algebra-reflow,.algebra-balance-pulse
+App.css	.algebra-shake
+App.css	.mm-simulator-split
+App.css	.mm-simulator-split>aside
+App.css	.mathmaster-desktop-question-content .mathmaster-desktop-question-anchor
+App.css	.mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed)
+App.css	.staar-shell .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed)
+App.css	.mathmaster-desktop-question-content .mathmaster-desktop-question-anchor .mathmaster-question-prompt
+App.css	.mathmaster-desktop-question-content .mathmaster-desktop-question-anchor .mathmaster-current-question
+App.css	.mathmaster-desktop-question-content [data-work-view-focus=true]
+App.css	.mathmaster-desktop-question-content math-field,.mathmaster-desktop-question-content input,.mathmaster-desktop-question-content select,.mathmaster-desktop-question-content textarea
+App.css	.mathmaster-desktop-task-toggle-row
+App.css	.mathmaster-desktop-task-toggle-row button
+App.css	.mathmaster-desktop-question-anchor:not(.is-collapsed) .mathmaster-desktop-task-toggle-row
+App.css	.mathmaster-desktop-question-anchor:not(.is-collapsed) .mathmaster-desktop-task-toggle-row span
+App.css	.mathmaster-desktop-question-anchor:not(.is-collapsed) .mathmaster-desktop-task-toggle-row button
+App.css	.mathmaster-desktop-question-anchor:not(.is-collapsed)>.mathmaster-question-prompt
+App.css	.mathmaster-desktop-question-anchor.is-collapsed
+App.css	.mathmaster-desktop-question-anchor.is-collapsed .mathmaster-desktop-task-toggle-row
+App.css	.mathmaster-desktop-question-anchor.is-collapsed .mathmaster-desktop-task-toggle-row span
+App.css	.mathmaster-desktop-question-anchor.is-collapsed .mathmaster-desktop-task-toggle-row button
+App.css	.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current
+App.css	.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current strong
+App.css	.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current>span
+App.css	.mathmaster-assignment-compact-nav .mathmaster-compact-nav-alert
+App.css	.mathmaster-assignment-compact-nav .mathmaster-compact-nav-back
+App.css	.mathmaster-assignment-screen
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-shell
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-header,.mathmaster-assignment-screen .mathmaster-question-navigation,.mathmaster-assignment-screen .mathmaster-current-section-banner,.mathmaster-assignment-screen .mathmaster-assignment-banner
+App.css	.mathmaster-assignment-screen .mathmaster-narrow-support-tools
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-compact-nav
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-compact-nav button,.mathmaster-assignment-screen .mathmaster-assignment-compact-nav select
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-compact-nav button span
+App.css	.mathmaster-assignment-screen .mathmaster-compact-nav-current strong
+App.css	.mathmaster-assignment-screen .mathmaster-compact-nav-current>span
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage>*
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage>.mathmaster-question-engine
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage>.mathmaster-question-stage-status
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage-status>:first-child
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage-status>[data-save-line-routine]
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage-status>[data-save-line-routine]:first-child+*
+App.css	.mathmaster-assignment-screen .mathmaster-question-container.mode-portrait>.question-prompt-panel
+App.css	.mathmaster-assignment-screen .mathmaster-question-engine,.mathmaster-assignment-screen .mathmaster-question-container
+App.css	.mathmaster-open-sort-layout
+App.css	.mathmaster-assignment-overview-toggle
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-overview-toggle
+App.css	.mathmaster-assignment-unified-top,.mathmaster-assignment-unified-bottom
+App.css	.mathmaster-assignment-unified-top
+App.css	.mathmaster-narrow-support-tools
+App.css	.mathmaster-unified-nav-back,.mathmaster-overview-button,.mathmaster-focus-view-button,.mathmaster-unified-question-controls button,.mathmaster-unified-question-controls select
+App.css	.mathmaster-unified-nav-back,.mathmaster-overview-button,.mathmaster-focus-view-button,.mathmaster-unified-question-controls button
+App.css	.mathmaster-unified-nav-back
+App.css	.mathmaster-overview-button
+App.css	.mathmaster-focus-view-button
+App.css	.mathmaster-collapsed-current-location
+App.css	.mathmaster-collapsed-current-location strong
+App.css	.mathmaster-collapsed-current-location span
+App.css	.mathmaster-assignment-unified-nav.is-collapsed
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-unified-nav-back,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls button,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls select
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-unified-nav-back
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls button
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls select
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button
+App.css	.mathmaster-section-tabs
+App.css	.mathmaster-section-tab
+App.css	.mathmaster-section-tab span
+App.css	.mathmaster-section-tab small
+App.css	.mathmaster-section-tab.is-active
+App.css	.mathmaster-section-tab.is-complete
+App.css	.mathmaster-section-tab.is-read-only
+App.css	.mathmaster-section-tab.is-locked,.mathmaster-section-tab:disabled
+App.css	.mathmaster-section-tab.has-door
+App.css	.mathmaster-assignment-unified-bottom
+App.css	.mathmaster-current-section-inline
+App.css	.mathmaster-current-section-summary
+App.css	.mathmaster-current-section-summary strong
+App.css	.mathmaster-current-section-summary span
+App.css	.mathmaster-current-section-summary small
+App.css	.mathmaster-question-number-strip
+App.css	.mathmaster-question-number
+App.css	.mathmaster-question-number.is-current
+App.css	.mathmaster-question-number.is-correct
+App.css	.mathmaster-question-number.is-tryAgain
+App.css	.mathmaster-question-number.is-closed
+App.css	.mathmaster-question-number.is-submitted
+App.css	.mathmaster-question-number.is-pending
+App.css	.mathmaster-question-number.is-locked,.mathmaster-question-number:disabled
+App.css	.mathmaster-unified-question-controls
+App.css	.mathmaster-unified-question-controls button
+App.css	.mathmaster-unified-question-controls button:disabled
+App.css	.mathmaster-unified-question-controls select
+App.css	.mathmaster-unified-nav-alert
+App.css	.mathmaster-assignment-unified-bottom
+App.css	.mathmaster-current-section-inline,.mathmaster-unified-question-controls
+App.css	.mathmaster-unified-question-controls
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-top
+App.css	.mathmaster-assignment-screen .mathmaster-section-tabs
+App.css	.mathmaster-assignment-screen .mathmaster-section-tabs::-webkit-scrollbar
+App.css	.mathmaster-assignment-screen .mathmaster-section-tab
+App.css	.mathmaster-assignment-screen .mathmaster-section-tab small
+App.css	.mathmaster-assignment-screen .mathmaster-overview-button
+App.css	.mathmaster-assignment-screen .mathmaster-focus-view-button
+App.css	.mathmaster-assignment-screen .mathmaster-collapsed-current-location
+App.css	.mathmaster-assignment-screen .mathmaster-collapsed-current-location strong
+App.css	.mathmaster-assignment-screen .mathmaster-collapsed-current-location span
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location span
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls button,.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls select
+App.css	.mathmaster-assignment-screen .mathmaster-unified-nav-back
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-bottom
+App.css	.mathmaster-assignment-screen .mathmaster-current-section-inline
+App.css	.mathmaster-assignment-screen .mathmaster-current-section-summary
+App.css	.mathmaster-assignment-screen .mathmaster-current-section-summary strong
+App.css	.mathmaster-assignment-screen .mathmaster-current-section-summary span
+App.css	.mathmaster-assignment-screen .mathmaster-current-section-summary small
+App.css	.mathmaster-assignment-screen .mathmaster-question-number-strip
+App.css	.mathmaster-assignment-screen .mathmaster-question-number
+App.css	.mathmaster-assignment-screen .mathmaster-unified-question-controls button,.mathmaster-assignment-screen .mathmaster-unified-question-controls select
+App.css	.mathmaster-assignment-screen .mathmaster-unified-question-controls button span
+App.css	.mathmaster-location-short
+App.css	.mathmaster-section-lock-note
+App.css	.mathmaster-section-lock-note button
+App.css	.mathmaster-section-time-left
+App.css	.mathmaster-section-time-left-line
+App.css	.mathmaster-section-time-left.is-urgent strong
+App.css	.mathmaster-unified-nav-alert:has(.is-urgent)
+App.css	.mathmaster-unified-nav-alert:has(.is-urgent)
+App.css	.mathmaster-assignment-unified-top>.mathmaster-section-time-left
+App.css	.mathmaster-assignment-status-chip,.mathmaster-assignment-status-panel
+App.css	.mathmaster-assignment-status-chip
+App.css	.mathmaster-assignment-status-chip.is-live,.mathmaster-assignment-status-chip.is-dol
+App.css	.mathmaster-assignment-status-chip.is-more
+App.css	.mathmaster-assignment-status-chip.is-recovery
+App.css	.mathmaster-assignment-status-chip.is-practice,.mathmaster-assignment-status-line.is-grade
+App.css	.mathmaster-assignment-status-chip.is-reopened
+App.css	.mathmaster-assignment-status-panel
+App.css	.mathmaster-assignment-status-close
+App.css	.mathmaster-assignment-status-line
+App.css	.mathmaster-assignment-status-line button
+App.css	body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-status-chip
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-status-panel
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top
+App.css	.mathmaster-assignment-screen .mathmaster-unified-nav-back,.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-unified-nav-back
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location
+App.css	.mathmaster-assignment-screen .mathmaster-collapsed-current-location strong,.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location strong
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location .mathmaster-location-short
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location .mathmaster-location-long
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls select
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls button,.mathmaster-assignment-screen .mathmaster-unified-question-controls button,.mathmaster-assignment-screen .mathmaster-unified-question-controls select
+App.css	.mathmaster-assignment-screen .mathmaster-unified-question-controls select
+App.css	.mathmaster-assignment-screen .mathmaster-focus-view-button,.mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-status-chip:not(.is-more):not(.is-late):not(.is-practice)
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-more,.mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-late,.mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-practice
+App.css	.mathmaster-assignment-screen .mathmaster-section-tabs
+App.css	.mathmaster-assignment-screen .mathmaster-section-tab
+App.css	.mathmaster-assignment-screen .mathmaster-section-tab small,.mathmaster-assignment-screen .mathmaster-section-tab.is-complete small
+App.css	.mathmaster-assignment-screen .mathmaster-current-section-summary strong
+App.css	.mathmaster-assignment-screen .mathmaster-current-section-summary span
+App.css	.mathmaster-assignment-screen .mathmaster-question-number-strip
+App.css	.mathmaster-assignment-screen .mathmaster-question-number
+App.css	.mathmaster-assignment-screen .mathmaster-unified-nav-alert,.mathmaster-assignment-screen .mathmaster-section-lock-note
+App.css	body:has(.mathmaster-assignment-screen) .mm-toast-viewport
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav:not(.is-collapsed) .mathmaster-assignment-unified-top
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav:not(.is-collapsed) .mathmaster-section-tabs
+App.css	.mathmaster-assignment-screen:has(.mathmaster-assignment-unified-nav:not(.is-collapsed))
+App.css	.mathmaster-assignment-screen:has(.mathmaster-assignment-unified-nav:not(.is-collapsed)) .mathmaster-assignment-shell
+App.css	.mathmaster-assignment-screen:has(>.mathmaster-assignment-shell)
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-shell
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-shell .mathmaster-question-stage
+App.css	.mathmaster-assignment-screen .mathmaster-question-stage .mathmaster-question-container.mode-portrait .mathmaster-question-context-panel
+App.css	.mathmaster-section-tab-copy
+App.css	.mathmaster-section-tab-label
+App.css	.mathmaster-section-complete-medallion
+App.css	.mathmaster-section-tab.is-complete
+App.css	.mathmaster-section-tab.is-complete small
+App.css	.mathmaster-section-tab.is-complete.is-active
+App.css	.mathmaster-current-section-inline.is-complete .mathmaster-current-section-summary
+App.css	.mathmaster-current-section-inline.is-complete .mathmaster-current-section-summary strong,.mathmaster-current-section-inline.is-complete .mathmaster-current-section-summary span
+App.css	.mathmaster-section-completion-card
+App.css	.mathmaster-section-completion-card.is-celebrating
+App.css	.mathmaster-section-completion-icon
+App.css	.mathmaster-section-completion-copy
+App.css	.mathmaster-section-completion-copy>span
+App.css	.mathmaster-section-completion-copy strong
+App.css	.mathmaster-section-completion-copy small
+App.css	.mathmaster-section-completion-continue
+App.css	.mathmaster-section-completion-continue span:last-child
+App.css	.mathmaster-section-completion-done
+App.css	.mathmaster-section-tab.is-complete
+App.css	.mathmaster-section-tab-copy
+App.css	.mathmaster-section-completion-card
+App.css	.mathmaster-section-completion-icon
+App.css	.mathmaster-section-completion-copy strong
+App.css	.mathmaster-section-completion-continue,.mathmaster-section-completion-done
+App.css	.mathmaster-section-completion-actions
+App.css	.mathmaster-section-completion-card.is-celebrating
+App.css	.mm-dashboard-shell>div>header
+App.css	.mm-dashboard-content
+App.css	.mm-dashboard-nav
+App.css	.mm-dashboard-content :is(button,select,a[role=button]),.mm-dashboard-content input:not([type=checkbox]):not([type=radio])
+App.css	.mm-dashboard-content input[type=checkbox],.mm-dashboard-content input[type=radio]
+App.css	.mm-dashboard-content td,.mm-dashboard-content th
+App.css	.mm-dashboard-content :is(.se-option,.tw-export-row) input[type=checkbox]
+App.css	.mm-dashboard-content .se-table :is(td,th)
+App.css	.mm-dashboard-content
+App.css	.mm-dashboard-content h2
+App.css	.mm-dashboard-content h3
+App.css	.mm-dashboard-content .se-report h2
+App.css	.mm-dashboard-content .se-report h3
+App.css	.mm-dashboard-content :is(button,select,input)
+App.css	.mm-dashboard-content table
+App.css	.mm-dashboard-shell
+App.css	body:has([data-secure-exam-surface]) *
+App.css	.mm-dashboard-nav,.mm-dashboard-shell>div>header
+App.css	.mm-dashboard-shell
+App.css	.mm-dashboard-content table
+App.css	.mathmaster-assignment-screen math-field
+App.css	.mathmaster-desktop-action-bar-tools
+App.css	.mathmaster-desktop-action-bar-primary
+App.css	.mathmaster-desktop-action-bar-primary>*
+App.css	#root:has(.mathmaster-tool-shell[data-width-profile=wide])
+App.css	.mathmaster-assignment-shell:has(.mathmaster-tool-shell[data-width-profile=wide])
+App.css	.mathmaster-assignment-shell:has(.mathmaster-tool-shell[data-width-profile=wide]) .mathmaster-desktop-question-anchor
+App.css	.mathmaster-question-attempt-strip
+App.css	.mathmaster-question-attempt-strip .mathmaster-attempt-detail
+App.css	.mathmaster-desktop-task-extras
+App.css	.mathmaster-desktop-task-extras>*
+App.css	.mathmaster-desktop-question-content .mathmaster-question-context-panel:has(>*)
+App.css	.mathmaster-desktop-question-content .mathmaster-question-context-panel>*
+App.css	.mathmaster-desktop-question-content .mathmaster-question-context-panel>.mathmaster-question-attempt-strip,.mathmaster-desktop-question-content .mathmaster-question-context-panel>[data-grade-weight]
+App.css	.mathmaster-tool-shell-badge
+App.css	.mathmaster-tool-task-card
+App.css	.mathmaster-tool-task-card .mathmaster-tool-task-eyebrow
+App.css	.mathmaster-tool-task-card>:first-child
+App.css	.mathmaster-tool-task-card>:last-child:not(:first-child)
+App.css	.mathmaster-tool-shell-badge-echo
+App.css	.mathmaster-tool-shell-header .mathmaster-quiet-disclosure[data-open=true]
+App.css	.mathmaster-tool-shell-about[data-merged=true],.mathmaster-work-view-host[data-open=true] .mathmaster-tool-shell-about
+App.css	.mathmaster-tool-task-card
+App.css	.mathmaster-tool-task-card
+App.css	.mathmaster-tool-task-card .mathmaster-tool-task-eyebrow
+App.css	.mathmaster-tool-task-card
+App.css	.mathmaster-tool-task-card>:first-child
+App.css	.mathmaster-tool-task-card>:last-child:not(:first-child)
+App.css	.mathmaster-assignment-screen
+App.css	html:has(.mathmaster-assignment-screen)
+App.css	body:has(.mathmaster-assignment-screen)
+App.css	.mathmaster-assignment-screen .mathmaster-assignment-unified-nav,.mathmaster-desktop-question-content .mathmaster-desktop-question-anchor
+App.css	.mathmaster-assignment-unified-top,.mathmaster-assignment-unified-bottom,.mathmaster-section-tabs
+App.css	.mathmaster-section-tab
+App.css	.mathmaster-unified-nav-back,.mathmaster-overview-button,.mathmaster-focus-view-button,.mathmaster-unified-question-controls button,.mathmaster-unified-question-controls select
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-unified-nav-back,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls button,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls select
+App.css	.mathmaster-desktop-question-content .mathmaster-desktop-question-anchor
+App.css	.mathmaster-desktop-question-content .mathmaster-desktop-question-anchor .mathmaster-current-question
+App.css	.mathmaster-desktop-question-anchor:not(.is-collapsed) .mathmaster-desktop-task-toggle-row
+App.css	.mathmaster-assignment-screen
+App.css	.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-unified-nav-back,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls button,.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls select
+App.css	[data-directions-in-notes=true] .mathmaster-tool-task-card>.mathmaster-quiet-disclosure,[data-directions-in-notes=true] .mathmaster-tool-shell-about
+App.css	[data-directions-in-notes=true] .mathmaster-tool-task-card:not(:has(.mathmaster-tool-task-prompt))
+App.css	.mathmaster-question-engine .mathmaster-work-view-host[data-open=false] .mathmaster-tool-shell-header.mathmaster-tool-shell-header.mathmaster-tool-shell-header
+App.css	.mathmaster-question-engine .mathmaster-work-view-host[data-open=false] .mathmaster-tool-shell-header .mathmaster-tool-shell-aboutMobileInteractionFoundation-xPEMVAR_	.mathmaster-mobile-interaction-root,.mathmaster-mobile-interaction-root *
+MobileInteractionFoundation.css	.mathmaster-mobile-interaction-root
+MobileInteractionFoundation.css	.mathmaster-mobile-interaction-root :is(button,[role=button],input,select,textarea,math-field)
+MobileInteractionFoundation.css	.mathmaster-mobile-local-scroll
+MobileInteractionFoundation.css	.mathmaster-mobile-action-sheet-backdrop
+MobileInteractionFoundation.css	.mathmaster-mobile-action-sheet
+MobileInteractionFoundation.css	.mathmaster-viewport-safe-popover
+MobileInteractionFoundation.css	.mathmaster-question-container .mathmaster-math-input,.mathmaster-question-container .mathmaster-math-input math-field
+MobileInteractionFoundation.css	.mathmaster-no-mobile-drag
+MobileInteractionFoundation.css	.mathmaster-tap-placement-readyindex-Dmh--OAW	[data-mm-progress-step]
+index.css	[data-mm-progress-step=done]
+index.css	[data-mm-progress-step=current]
+index.css	[data-question-state]
+index.css	[data-mm-swatch]
+index.css	.algebra-balance-beam
+index.css	.regression-expression-row input
+index.css	[data-mm-arena-stage]
+index.css	[data-mm-status-dot],[data-mm-start-lights]>*
+index.css	[data-mm-start-lights]>:not([data-on])
+index.css	.mm-gp-flagged:before,.mm-gp-checker
+index.css	.mm-rush-shell
+index.css	.mm-line-shell
+index.css	[data-mm-plane],[data-mm-drawing=""]
+index.css	[data-mm-plane] text,[data-mm-drawing] text
+index.css	[data-mm-plane] [data-quadrant-label]
+index.css	[data-mm-plane] marker>*,[data-mm-drawing] marker>*
+index.css	[data-mm-plane-part=paper]
+index.css	[data-mm-plane-part=paper][stroke]
+index.css	[data-mm-plane-part=grid]
+index.css	[data-mm-plane-part=grid-minor]
+index.css	[data-mm-plane-part=axis]
+index.css	[data-mm-plane-part=line]
+index.css	[data-mm-plane-part=point]
+index.css	[data-mm-plane-part=closed]
+index.css	[data-mm-plane-part=open]
+index.css	[data-mm-plane-part=ring]
+index.css	[data-mm-plane-part=halo]
+index.css	[data-mm-plane-part=plate]
+index.css	[data-mm-plane-part=chip]
+index.css	[data-mm-plane-part=held]
+index.css	[data-mm-plane-part=held-open]
+index.css	[data-mm-plane-part=cursor]
+index.css	[data-mm-plane-part=glow]
+index.css	[data-mm-plane-part=shade]
+index.css	[data-mm-plane-part=shade]:nth-child(2n of [data-mm-plane-part=shade])
+index.css	[data-mm-plane-part=band]
+index.css	[data-mm-plane-key] :is(line,path)
+index.css	[data-mm-plane-part=muted]
+index.css	[data-mm-drawing] [data-mm-plane-part=held-text]
+index.css	[data-mm-plane-part=solid]
+index.css	[data-mm-plane-part=hatch-rise]
+index.css	[data-mm-plane-part=hatch-fall]
+index.css	[data-mm-plane-part=hatch-cross]
+index.css	[data-mm-plane-part=hatch-level]
+index.css	polygon[data-mm-plane-part=hatch-rise]
+index.css	polygon[data-mm-plane-part=hatch-fall]
+index.css	polygon[data-mm-plane-part=hatch-level]
+index.css	[data-mm-drawing=overlay] *
+index.css	[data-mm-swatch=solid]
+index.css	[data-mm-swatch=hatch-rise]
+index.css	[data-mm-swatch=hatch-fall]
+index.css	[data-mm-swatch=hatch-cross]
+index.css	[data-mm-swatch=hatch-level]
+index.css	[data-mm-swatch=open]
+index.css	[data-mm-swatch=muted]
+index.css	[data-mm-swatch=point],[data-mm-swatch=ring]
+index.css	.mathmaster-theme-certification-fixtures
+index.css	.mathmaster-theme-certification-fixtures label
+index.css	.mathmaster-theme-certification-fixtures table
+index.css	.mathmaster-theme-certification-fixtures :is(th,td)
+index.css	.mm-feedback-success
+index.css	.mm-feedback-error
+index.css	.question-prompt-heading>button
+index.css	:root[data-theme=dark] .mathmaster-success-next-question
+index.css	:root[data-theme=dark] #root .mathmaster-tool-panel label
+index.css	:root[data-theme=dark] #root .mathmaster-tool-panel :is(p,figcaption)
+index.css	.mathmaster-question-engine-has-anchor .mathmaster-question-tool-workspace .mathmaster-question-prompt-prominent
+index.css	.mathmaster-success-next-question
+index.css	.mathmaster-success-next-question:hover
+index.css	.mathmaster-success-next-question:focus-visible
+index.css	.mathmaster-reference-info-card
+index.css	.mathmaster-question-task-context
+index.css	.mathmaster-question-task-context .mathmaster-reference-info-card
+index.css	.mathmaster-question-task-context .mathmaster-reference-info-kicker
+index.css	.mathmaster-question-task-context .mathmaster-reference-info-title
+index.css	.mathmaster-question-task-context .mathmaster-reference-info-statements
+index.css	.mathmaster-question-task-context .mathmaster-reference-statement,.mathmaster-question-task-context .mathmaster-reference-statement.is-emphasis
+index.css	.mathmaster-reference-info-kicker
+index.css	.mathmaster-reference-info-title
+index.css	.mathmaster-reference-info-statements
+index.css	.mathmaster-reference-statement
+index.css	.mathmaster-reference-statement.is-emphasis
+index.css	.mathmaster-reference-statement-label
+index.css	.mathmaster-reference-info-card
+index.css	.mathmaster-reference-statement,.mathmaster-reference-statement.is-emphasis
+index.css	.mm-assignments-filters__toggle
+index.css	.mm-assignments-filters__toggle
+index.css	.mm-assignments-filters[data-open=false]
+index.css	.mm-login__optional
+index.css	.mm-auth-splash
+index.css	:root[data-theme=dark] .mm-auth-splash
+index.css	.mm-auth-splash__spinner
+index.css	.mm-auth-splash__spinnerrewards-DEr0mYjX	.rw-page
+rewards.css	.rw-page__inner
+rewards.css	.rw-header
+rewards.css	.rw-header h1
+rewards.css	.rw-header p
+rewards.css	.rw-card--points
+rewards.css	.rw-grid
+rewards.css	.rw-grid--two
+rewards.css	.rw-reward-head
+rewards.css	.rw-reward-icon
+rewards.css	.rw-count
+rewards.css	.rw-count--points
+rewards.css	.rw-count small
+rewards.css	.rw-chip--pass
+rewards.css	.rw-chip--bad
+rewards.css	.rw-button--quiet
+rewards.css	.rw-button--danger
+rewards.css	.rw-button--small
+rewards.css	.rw-disclosure
+rewards.css	.rw-disclosure>summary,.rw-summary
+rewards.css	.rw-disclosure>summary::-webkit-details-marker
+rewards.css	.rw-summary::-webkit-details-marker
+rewards.css	.rw-disclosure>summary:before,.rw-summary:before
+rewards.css	.rw-disclosure[open]>summary:before,details[open]>.rw-summary:before
+rewards.css	.rw-feedback
+rewards.css	.rw-feedback--ok
+rewards.css	.rw-feedback--bad
+rewards.css	.rw-feedback--info
+rewards.css	.rw-overlay
+rewards.css	.rw-dialog
+rewards.css	.rw-dialog h2
+rewards.css	.rw-overlay
+rewards.css	.rw-dialog
+rewards.css	.rw-choice
+rewards.css	.rw-choice input
+rewards.css	.rw-choice--selected
+rewards.css	.rw-steps
+rewards.css	.rw-input
+rewards.css	.rw-label
+rewards.css	.rw-sr-onlystudentScreenPrefetch-BbHi_IrL	body:has(.se-report) *
+studentScreenPrefetch.css	body:has(.se-report) :is(.se-report,.se-report *)
+studentScreenPrefetch.css	:has(>.se-report-overlay)>:not(.se-report-overlay)
+studentScreenPrefetch.css	.se-report-overlay
+studentScreenPrefetch.css	.se-report
+studentScreenPrefetch.css	.se-report__controls,.se-report [data-screen-only]
+studentScreenPrefetch.css	.se-report,.se-report *
+studentScreenPrefetch.css	.se-tag[data-kind=modification]uiKit-CAMmZhS0	.mm-btn--secondary
+uiKit.css	.mm-btn--secondary:hover:not(:disabled)
+uiKit.css	.mm-btn--sm
+uiKit.css	.mm-badge
+uiKit.css	.mm-badge[data-tone=primary]
+uiKit.css	.mm-badge[data-tone=success]
+uiKit.css	.mm-badge[data-tone=danger]
+uiKit.css	.mm-badge[data-tone=warning]
+uiKit.css	.mm-badge[data-tone=accent]
+uiKit.css	.mm-bulkbar
+uiKit.css	.mm-bulkbar__count
+uiKit.css	.mm-bulkbar__spacer
+uiKit.css	.mm-bulkbar .mm-btn
+uiKit.css	.mm-bulkbar .mm-btn:hover:not(:disabled)
+uiKit.css	.mm-sr-only

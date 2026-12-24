@@ -1,0 +1,37 @@
+what was taken out	bytes as written saved	gzip 9 saved	brotli 11 saved	files in the first load after
+1 Test Cycle rules and lesson-writing checks	56956	18220	16175	190
+  Test Cycle rules alone	31834	10346	9135	191
+  lesson-writing checks alone	13985	4570	4196	194
+2 the assignment page	57743	15903	12454	196
+4 weekly Path builder	24541	8366	7377	194
+5 support records	18007	7272	6331	193
+6 nine half-used files	10225	4850	4230	189
+  pathCoverageService.js alone	2421	1116	1031	192
+  assignmentAvailability.js alone	1558	874	646	192
+  pathStore.js alone	1172	728	762	193
+  themeColorRoles.js alone	738	505	458	192
+  masteryRule.mjs alone	1414	475	449	193
+  assignmentFolders.js alone	858	450	325	192
+  buildInfo.js alone	1055	343	221	193
+  liveSpotlightQueries.js alone	727	241	237	193
+  studentName.js alone	302	153	194	193
+7 four grade files	8808	4213	3901	191
+  studentGradeCenterModel.js alone	2182	1434	1461	193
+  gradeEvidence.js alone	2374	1187	1030	192
+  masteryEngine.js alone	2279	979	1032	192
+  canonicalGradeProjection.js alone	1801	325	360	194
+8 teacher screen list	8537	3138	3455	193
+9 Recovery rules	7099	2824	2556	192
+10 live class view	6198	2766	2505	192
+11 reward words	3716	1810	1666	192
+12 Live Challenge calls	4685	1743	1489	192
+13 class points	3711	1367	1283	192
+14 school-day rules	3503	1153	1088	192
+15 MathLive helpers	1864	1005	907	192
+16 small teacher files	-824	400	387	193
+ALL OF THESE IN ONE BUILD	211692	74734	64932	177
+THE THREE BEST IN ONE BUILD (1, 2, 4)	139247	42700	36180	192
+not sure: teacher hooks (overlaps 4, 14, 16)	26728	7799	6191	200
+not sure: grade 6 to 8 standards	39280	5836	4818	193
+must stay, for size only: the translation check used when an answer is saved	8210	3737	3508	191
+the first load itself: bytes, gzip, brotli, files	2170790	707027	613178	193
