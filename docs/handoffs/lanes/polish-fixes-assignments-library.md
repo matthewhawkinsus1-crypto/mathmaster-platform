@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, 15:27 UTC: EDITOR-TWO-TOGETHER is proved on the firm base; stopped
+
+**Audit three, 15:19 UTC, in full:** "EDITOR-TWO-TOGETHER bd043224ca1d on the firm base is CONFIRMED, tree cf50f2fe72f7 the same as yours. Lines, keys, boxes and reasons are the same as in the set I confirmed. First load and the two browser jobs are yours to report."
+
+- **First load by content, against the firm base:** 0 on all three pages, no file changed. The budget check passes.
+- **Browser jobs, rig `ea9fbd901`, alarm proved, no alarm:** 2 asked for, 2 ran, 2 pass: `student-teacher-journeys/question-editor` and `teacher-new-view`.
+- With the 2,471 tests of the section below, this patch owes nothing here. **Not run:** the full platform suite (by the rule), the rest of the browser list, the emulator suites (nothing of theirs changes). CI has not run on the firm base that I have read.
+- **Nothing is running and nothing is being built.** The table of what waits, two sections down, stands but for this patch, which now waits for its turn to land.
+
 ## 2026-12-24, 15:17 UTC: the firm base; EDITOR-TWO-TOGETHER is cut on it
 
 **The lead, 15:03 UTC, in short:** the firm base is commit `0ebb7031917e` (tree `62ee00308b54`): main `0949942742b6` with polish set A on top; not main, and with no CI run read. One cheap check there of every audited patch that waits, one message. Cut only what is named: from this lane EDITOR-TWO-TOGETHER (rows 547, 342) alone. Then to its audit, then only what proves it, once, with job names and counts. First look whether the change is already in the base.
