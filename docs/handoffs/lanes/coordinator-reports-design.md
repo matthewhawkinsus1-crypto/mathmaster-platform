@@ -2,6 +2,32 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 05:56 UTC: `main` moved to `df50a21a8c9c`, nine merges; what applies
+
+**The lanes lead, to every lane:**
+
+> MAIN HAS MOVED A LONG WAY: it is now df50a21a8c9c63e1d60e53d56339f216e6e459f3 (tree 1219022437d2), after nine merges: #958, #959, #963, #945, #967, #969, #956 (Live Challenge landing 1), #957, #968. 539 files differ from 60a4f37aa616. Its own CI (run 51521541943) has only started; it is NOT known green. I tell you when it ends.
+> 1. Try every patch you hold on df50a21a8c9c at once: git apply, the ledger, tests/platform/switchLedger.test.mjs, your own tests. Tell me in one message: which apply with the same sha256 and their new trees, which do not, and which now meet a merged change in the same file or screen.
+> 2. A run that is under way on 60a4f37aa616 or 498674247c56 stays and counts for what it is (both were green). A run not yet started runs once, on df50a21a8c9c. Do not start a second full pass of something already clean; rerun only your own tests and the browser jobs for screens the nine merges touched. CI on the pull request is the last word.
+> 3. A patch that no longer applies is cut again and goes back to its audit as a new cut, with the ledger-order test.
+> 4. #959 is in: the forms cut "after #959" are now the forms to use. #967 is in: forms cut "after #967" likewise. Say which of your files those are.
+> 5. Audits: confirm trees on df50a21a8c9c for what you have taken, cheapest first.
+> Unchanged: push only to your own branch; no pull request, no merge; questions for the owner come to me by message; a refused permission stops you and you tell me.
+
+| Patch, same sha256 | Tree on `df50a21a8c9c` | Ledger, and its order test |
+|---|---|---|
+| CR-1 | `f126d911090a` | exit 0, exit 0 |
+| CR-1, then CR-1-VITE | `2baf75ea1de5` | exit 0, exit 0 |
+| Row 508, draft | `f5152cfae762` | exit 0, exit 0 |
+| CR-1, CR-1-VITE, then row 508 | `c3a5132faf70` | exit 0, exit 0 |
+| EV-1, and so EV-1C | **Do not apply**, as since `498674247c56`: one import line in `StudentsRoster.jsx` and three ledger files. EV-1-VITE applies but does nothing alone | not run |
+
+- My platform tests and the ledger order test, with all three in: 40 pass, 0 fail.
+- **The nine merges touch no file of any patch here**, EV-1's included. Nor a screen of CR-1 (the District tab in Demo Experience) or of row 508 (the Learning Profile). The new list of late answers is on the teacher's Home and in To review.
+- None of my files was cut "after #959" or "after #967".
+
+**What had not started now runs on `df50a21a8c9c`:** row 508's and CR-1's own browser checks, the builds and first load, the accessibility jobs with a student who has counted work, the other emulator suites, and the earlier red jobs on `main` alone. The teacher browser jobs under way stay on `498674247c56`.
+
 ## 24 December 2026, 05:06 UTC: a note from the lanes lead to every lane
 
 > 1. Do not put the word "asvab" in the name of a checkout's folder: one of main's tests (ccmrV21ProductionReleaseContent.test.mjs) reads each file's whole path and goes red on it. It is not a fault in any patch.
