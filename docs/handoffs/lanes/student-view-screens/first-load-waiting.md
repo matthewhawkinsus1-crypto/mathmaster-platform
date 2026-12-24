@@ -2,7 +2,7 @@
 
 ## The queue now
 
-Measured 24 December, 06:45 UTC, with the measure CI uses (gzip 9). Main is `df50a21a8`. #954, #934 and #961 are still open and are not in it. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**
+Measured 24 December, 06:20 UTC, with the measure CI uses (gzip 9). Main is `df50a21a8`. #954, #934 and #961 are still open and are not in it. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**
 
 | After | Student Home | Left | Teacher Home | Left |
 | --- | --- | --- | --- | --- |
