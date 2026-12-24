@@ -1872,6 +1872,17 @@ The lanes lead's ruling, 02:23 UTC: one tree with all four, one run of the full 
 
 **Row 226, when it is cut:** it changes how the keypad calculator looks on the STAAR screen, and #965 changed `CalculatorPanel.jsx`. So it is cut on the newest main, and its runs include the calculator's own browser jobs.
 
+**Results so far, tree `9fa8830cb6f4` on main `498674247c56`, 04:24 UTC. Nothing is red; it is not ready yet.**
+
+- **Platform suite, run alone:** 22,565 tests, 22,563 passed, 0 failed, 2 skipped. The two are the real-callable tests that need an emulator.
+- **Tools and plain checks:** all exit 0, both builds and lint among them.
+- **First load against that main, by content with file names held still:** sign-in 0, student Home 0, teacher Home 10 bytes less. As built: +1, +15, +10, from file names only.
+- **Browser jobs:** 8 passed of the 16; the rest are going.
+- **Emulator suites:** not started. They come after the browser jobs.
+- This lane's runner stopped at its two-hour limit at 04:24 UTC. It was started again on the same tree. Finished stages are kept, and the two jobs it cut off run again from their start.
+
+`switchLedger.test.mjs` also passes on the five trees with a join, on `60a4f37aa616`.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
