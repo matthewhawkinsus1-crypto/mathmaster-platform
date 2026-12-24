@@ -7,6 +7,7 @@ Owner's yes to build it: Q343, 23 December. Its merge and its switch are their o
 - It replaces `769c21a5`, cut before row 480 and the bench. Audit eleven took that cut **with two changes**, both made here:
   - A button pressed with Enter dropped the focus to the top of the page. The focus now goes to the screen it opened. With that taken out, 16 checks fail.
   - The check that a plain teacher cannot open the page could not fail. It now looks for the way in on their Home as well as the address. With the gate opened on purpose, both of its checks fail on every screen size.
+- **Audit eleven on this cut: take, when the full suite on its tree is clean.** Not checked: what a screen reader says on landing, and a real server.
 - Pictures: `YOUR-SCHOOL-shots/`. Design: `docs/plans/2026-12-23-school-page-design.md`
 
 ## With the switch off (as shipped)
