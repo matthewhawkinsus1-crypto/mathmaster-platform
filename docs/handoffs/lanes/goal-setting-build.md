@@ -40,6 +40,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 01:26 UTC: browser part two is done; each patch checked in both teacher views; row 437's own checks are running
+
+**Browser part two** (six joined, main `5083a3cd6aac`, tree `dedb059ef303`) ended 01:25 UTC: 44 of 48 pass. The four `forced-colours` jobs are red by their known local row and nothing else; the screen walk in each passes. With part one: 75 of 80 jobs pass, 5 red by known rows. (The two lists were said to be 49 here before; it is 48.)
+
+**Row 437's first load, main `498674247c56` against 437 alone:** no first-load file changes in content (0 bytes with names held still, on sign-in, student home and teacher home). As built it is +4, +22 and +31 bytes, from the letters in file names.
+
+**Both teacher views**, on main `498674247c56` with the three patches joined, in the real app in memory, sealed, at 1366 and 390 wide, in CI's fonts. No page error and no outside request. Scripts and pictures: `slice-patches/weekly-path-settings/both-views/`.
+
+| Row and patch | View checked | What a teacher sees |
+| --- | --- | --- |
+| 437, settings stay with their class | **both** | The same in each. On main alone the fault is in both: Intervention mode turned on for one class shows as on for the next, and is saved to it by the next press. With the patch the next class shows its own settings, only the pressed one changes, and the first class still shows its own on return |
+| 417, no empty choice | **both** | The same in each: two choices for most classes. A class already saved with the third still shows it, with "You cannot pick the sessions here yet. For now, MathMaster picks them for this class." Same colour and size |
+| 26, practice exists | **both** for the Learning Profile: "A2.8A — no practice yet" in the held-back list, the same in each. **Neither yet** for the Weekly Path sentence and the Path Simulator: my first two drives did not reach them | The third drive is queued behind row 437's suite, not beside it |
+
+**Differences between the views:** none found so far in what these patches show. No file of the new view was edited.
+
+**Running now on 437 alone** (main `498674247c56`, tree `99a0b0536e98`): the 61 commands, then the 12 browser jobs.
+
 ## 2026-12-24 01:01 UTC: main moved to `498674247c56`; three of the six are on main; row 437 applies as it is and gets its last checks there
 
 **On main now, through #964, and dropped from this lane's set:** WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK, TEACHER-IS-NOT-GREETED-AS-THE-STUDENT, PLANNED-IS-NOT-THE-GIVEN-WEEK.
