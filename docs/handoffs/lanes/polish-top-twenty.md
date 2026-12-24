@@ -8,8 +8,8 @@ Base `df50a21a8c9c`, rig `ea9fbd901`. README in `slice-patches/polish-top-twenty
 
 | Order | Patch | sha256 | Tree after it | Waits for |
 | --- | --- | --- | --- | --- |
-| 1 | `mark-contacted-once`, new | `3ca14b47114b42ec4c3ef4b4b85f926f5cf010a2d4dc2ae09ea2c77ed8d1e64a` | `085ef92ff7f4` | audit two. A fault on main; no new word |
-| 2 | `take-off-the-follow-up-list` (row 6), fourth cut | `fb8a449a61f5390d621fc7ea9b89cf56c07ea3f763ec98bc0f020e8381312605` | `c04b5e34bff7` | audit two, then the owner's yes |
+| 1 | `mark-contacted-once`, new | `3ca14b47114b42ec4c3ef4b4b85f926f5cf010a2d4dc2ae09ea2c77ed8d1e64a` | `085ef92ff7f4` | audit three. A fault on main; no new word |
+| 2 | `take-off-the-follow-up-list` (row 6), fourth cut | `fb8a449a61f5390d621fc7ea9b89cf56c07ea3f763ec98bc0f020e8381312605` | `c04b5e34bff7` | audit three, then the owner's yes |
 | 3 | `gradebook-keeps-its-lesson` (row 10) | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `732aecaa137a` | the owner's yes; both audits: TAKE |
 | 4 | `contact-closes-its-follow-up` | `f7fbff3d1e2129c01e9a0e8a369532347dac6b55b9f3e8a03d9f285f9060d4c1` | `a9a181a3c50d` | audit three, then the owner's yes |
 
