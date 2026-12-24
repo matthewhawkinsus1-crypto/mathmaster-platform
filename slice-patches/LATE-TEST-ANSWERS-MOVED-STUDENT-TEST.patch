@@ -1,0 +1,33 @@
+LATE-TEST-ANSWERS-MOVED-STUDENT-TEST, tests only, after late-answer slices 1 to 4: a student who has another teacher now is not shown, with their late answer, to the Test's teacher (#988). Base: main 8397800f19fe. Resulting tree: d08b966a2a17.
+
+diff --git a/tests/integration/lateTestAnswer.test.mjs b/tests/integration/lateTestAnswer.test.mjs
+index b6dbe314e..8748f36e6 100644
+--- a/tests/integration/lateTestAnswer.test.mjs
++++ b/tests/integration/lateTestAnswer.test.mjs
+@@ -14,7 +14,7 @@
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { certAssignment, certFamilies, certAnswerFromPrompt } from '../fixtures/testCycleCertificationFixture.mjs';
+-import { TEACHER_EMAIL, db, fns, readRecord, readSession, refusal, studentRequest, teacherRequest } from './testCycleCertificationHarness.mjs';
++import { OTHER_TEACHER_EMAIL, TEACHER_EMAIL, db, fns, readRecord, readSession, refusal, studentRequest, teacherRequest } from './testCycleCertificationHarness.mjs';
+ import { START_REPLY_ADDS } from '../fixtures/lateTestAnswerReplies.mjs';
+ import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
+ 
+@@ -209,3 +209,17 @@ test('a teacher\'s pause after the time ran out does not move the end: 3 days la
+     assert.equal(Math.floor((arrivedAt - endedAt) / DAY), 3);
+   });
+ });
++
++test('a student who has another teacher now takes their late answer with them: the Test\'s teacher is not shown it', async () => {
++  const listing = () => fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: ASSIGNMENT }));
++  const theirs = db.collection('classes').doc('late-answer-other-class');
++  await on(async () => {
++    assert.equal((await listing()).rows.find((row) => row.studentId === GUS).lateAnswers.length, 1, 'shown while they are this teacher\'s');
++    await theirs.set({ name: 'Other', course: 'algebra1', period: 'Period 2', teacherOfRecord: OTHER_TEACHER_EMAIL, status: 'active' });
++    await db.collection('grades').doc(GUS).set({ classId: theirs.id, assignedTeacherEmail: OTHER_TEACHER_EMAIL }, { merge: true });
++    const after = await listing();
++    assert.equal(after.rows.some((row) => row.studentId === GUS || 'lateAnswers' in row), false);
++    assert.equal(JSON.stringify(after).includes(GUS), false, 'not named anywhere');
++  });
++  await theirs.delete();
++});

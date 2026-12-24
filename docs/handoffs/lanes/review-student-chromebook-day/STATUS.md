@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 13:17 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 14:23 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `8397800f19fe`** (tree `e27e20318380`; #988, who teaches a student now; from `git ls-remote`). Not green yet: its own CI, run 51591620183, had only started (the lead, 13:12 UTC). It changes the server file and the teacher panel that late-answer slices 1 to 3 also change, in other places.
@@ -10,7 +10,9 @@ applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answ
   - `LATE-TEST-ANSWERS-3-DEVICE-COPY` `2bf24731263780a0f0991a23e9e3b0f3f99f1b995fb3aa81e65da62d2696ba7d` (only lines around it moved)
 - **The same sha256:** slice 4, the on-hold test, Q215, Warm-Up, own numbers, both retry forms and their join, `PATH-KEEPS-TYPED-ANSWER`. The bell words are withdrawn, do not apply, and are not cut again before the owner's answer.
 - **Trees:** slices 1 to 4 in order `dc6f2b533df9`, `d1d44fcc8096`, `b9506cb053fc`, `13e0f9a61b49`; with the on-hold test `426851b54beb`; slices with the retry and its join `89020222e1a0`; own numbers `acfa1e936243`; retry alone, filled in, `55210c385467`; Q215 `e88a7bfe9bba`; Warm-Up `48a1a8705e83`; Path `a4607e84b745`; **everything but the bell words `5cb65d794658`**. Ledger 0 against `main` for each. `switchLedger.test.mjs` with each patch's own platform tests exit 0; on everything, those and every platform test naming the Test Cycle or secure Test files: 666 of 666.
-- **Still to run here, once:** on everything, four emulator suites that reach the Test functions, the full suite, the browser commands; first load; then the full suite of each cut alone.
+- **On everything (`5cb65d794658`), the four emulator suites that reach the Test functions: exit 0.** `test:challenge-finish` 760 of 760, `test:callable-isolation:emulator` 5, `test:test-cycle-certification` 41, `test:secure-exam-navigation` 26.
+- **New, tests only: `LATE-TEST-ANSWERS-MOVED-STUDENT-TEST.patch`.** After slices 1 to 4: a student who has another teacher now is not on the former teacher's list, nor is their late answer. The same check passed in a first form (759 of 759); the file as cut and its mutation check are queued, so it is not offered yet.
+- **Still to run here, once:** on everything, the full suite (running) and the browser commands; first load; then the full suite of each cut alone.
 
 **`main` was `45f9341d7e24`** (tree `91a552ff0ea1`; #954; from `git ls-remote`). Green by its own CI, run 51573339698 (read by the lead, 11:56 UTC). #954 changes three code files this lane's patches also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `secureExamNavigationModel.js`), in other places.
 - **Cut again, `slice-patches/on-45f9341d/`, ledger rows only; every added and removed line of code, test and note is the same.** **Audit three: all CONFIRMED** (24 December, by message 11:34 UTC), with slices 1 to 3, the on-hold test and the Path patch as they are; Q215's tree not checked by it:
@@ -25,7 +27,7 @@ applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answ
   - On `45f9341d7e24` (tree `928d08d99e87`): ledger 0, `switchLedger.test.mjs` and its own tests exit 0; `rig/journeys/pathKeeps.mjs` on the emulators with the real app, rules and functions (this lane's own rig): **7 of 7 with the patch; on `main` the first two are red**, the answer gone after a refresh and after leaving and coming back, and the drive cannot go on from there.
   - Its full suite alone has not run on `45f9341d7e24`; it is inside the suite of everything together, green (below).
 - **On `45f9341d7e24`, everything but the bell words (`9ec688ebdae7`):** tests/tools 2,051 of 2,051 and the 21 other plain checks exit 0. The two teacher views again the same, words and styles (`603f0beddfea`).
-- **The full suite of everything: exit 0**, 23,042 tests, 23,040 pass, 0 fail, 2 skipped (12:35 UTC). Its emulator suites began here and finish here; what had not begun runs on `8397800f19fe`.
+- **The full suite of everything: exit 0**, 23,042 tests, 23,040 pass, 0 fail, 2 skipped (12:35 UTC). **All 42 emulator suites on it: exit 0** (13:51 UTC). What had not begun runs on `8397800f19fe`.
 
 **`main` was `96734c77e0d3`** (tree `445bad634391`; #928; from `git ls-remote`). Green by its own CI, run 51557320966 (read by the lead, 10:39 UTC). **Every patch applies with the same sha256** and none shares a file with #928. Ledger 0 against `main` for each and for all together; `switchLedger.test.mjs` exit 0 on each tree.
 - **Trees:** slices 1 to 4 in order `54b07987e59d`, `ac681ca464f5`, `509d9f1e4893`, `c618349e1c2c`; with the on-hold test `9ce848456c81`; own numbers `1ffce26bc2d7`; retry alone, filled in, `2e4d801dc5cd`; Q215 `07aa2bfd145b`; Warm-Up `81628d392eca`; bell (withdrawn) `9d0c8c68f6a1`; `PATH-KEEPS-TYPED-ANSWER` `899d18dc39f7`; whole stack `3e142006d26c`, with the Warm-Up and bell words `e03dada548f7`.
