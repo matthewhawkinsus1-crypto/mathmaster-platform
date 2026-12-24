@@ -1,19 +1,22 @@
 # A fix for group 1, group 1 on top of #926, and patch W
 
-## 0. The finished merge of #928, for main `498674247`
+## 0. The finished merge of #928, for main `53bbd182c`
 
-`FINISHED-MERGE-928-ON-MAIN-498674247.patch`, sha256 `855e701f4c4ae83722448da6071d0da23c0e1d998fa4e6e17588b6948e4b2a39`. Put it on main `498674247c569b94e9da6727ccc016f237c7aba6`: tree `c2a032c0dfef819ff634ea3f24c92eea8ed932d6`. **Good for that main only.** It holds group 1, its fix (1), and the two test changes (2a, 2a-2). It does not hold 2b, which waits for the owner. The fix's 14 and 114 bytes also wait for the owner.
+`FINISHED-MERGE-928-ON-MAIN-53bbd182c.patch`, sha256 `855e701f4c4ae83722448da6071d0da23c0e1d998fa4e6e17588b6948e4b2a39`. Put it on main `53bbd182c0922e29fd13f9cacd68f9dfe6523de5`: tree `6f27f0a6d610f375b171f947b1033e66e96989c2`. **Good for that main only.** It is the same file, byte for byte, as the one audit nine took on main `498674247` (tree `c2a032c0dfef`); #966, the one merge between the two, shares no file with it.
 
-To make the merge commit on #928's branch: parents `14ba2d47c` and `498674247`, with that tree.
+It holds group 1, its fix (1), and the two test changes (2a, 2a-2). It does not hold 2b, which waits for the owner. The fix's 14 and 114 bytes also wait for the owner (Q390).
 
-**Against the join that audits read (2):** the product code adds and removes the same lines, but for `preflightSteps.js`, joined as the table below says. The title line has its fourth argument; without it F15b failed here. Every ledger row of main is kept as it was; eight of ours have new keys.
+To make the merge commit on #928's branch: parents `14ba2d47c` and `53bbd182c`, with that tree.
 
-| Check | Result |
-| --- | --- |
-| Ledger | exit 0 |
-| `accessibilityFixes.mjs` | 23 of 24, then F15b passed once the title line was put right; the whole set runs again |
-| `preflightSteps` and `setupReviewStandingBlockers` | 25 pass, 0 fail |
-| The commands of CI's "Tool tests, audits, builds and lint" job, five teacher journeys, the full platform suite | running |
+**Against the join that audits read (2):** the product code adds and removes the same lines, but for `preflightSteps.js`, joined as the table below says. The title line has its fourth argument; without it F15b failed here. Every ledger row of main is kept as it was.
+
+| Check | On `498674247` | On `53bbd182c` |
+| --- | --- | --- |
+| Ledger, lint, build and first load | exit 0 | exit 0 |
+| `accessibilityFixes.mjs` | 24 of 24 | 24 of 24 |
+| Held Recovery, setup guard, plain district walk, new teacher view parity, inner-screen Back | all pass | not run |
+| The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | all exit 0 | not run whole |
+| Full platform suite, audit nine's run | 22,547 pass, 0 fail, 2 skipped | not run |
 
 ## 1. `A11Y-GROUP-1-FIX.patch`: #928 must not merge without it
 
