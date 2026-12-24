@@ -4,6 +4,22 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Row 167: Bell Schedule and L cut again for main `45f9341d7e24`, 2026-12-24, 12:00 UTC
+
+| Patch | Tree | Verdict |
+| --- | --- | --- |
+| Bell Schedule `d73b96b07468…` | alone `a8631470c53d` | **The TAKE it had from the row 167 audit carries over,** and I found no fault. Approved (Q347) |
+| L `4dcfbd5cd9c4…` | on A `d0510b4b103a` | **TAKE once the owner says yes,** carries over |
+| A `2f34fc6f…`, B, Bell Schedule together | `4899edbb7a15` | the three approved ones |
+
+Every changed line of code, tests and notes is the same as in the old cuts; only ledger records are joined. Ledger 0, the order test and their own platform tests green.
+
+**On the screen, tree `4899edbb7a15`, rig ea9fbd901, no alarm:** the bell schedule check passed at all seven; the closed verdict 142; submit and finish 51; feedback 154.
+
+**Bell Schedule with #954's new refusal,** classic view, at 390, at 360 with 200% text, and at 1366: a period with a start and no end is refused with "Not saved. Period 1 has no end time on A Day. Fix this, then save again." The words are whole, nothing runs sideways, and they go away once the time is filled in; Save then works.
+
+**Not run by me on this main:** L in a browser, the new teacher view (the lane reports both views), the full suite, the emulator suites.
+
 ### What applies on main `45f9341d7e24`, 2026-12-24, 11:30 UTC
 
 Main moved by #954, 218 files; its CI is queued. **Six of the patches here stop applying, each in a ledger record only. The code, tests and notes of all six still go on.** Each needs one new cut, records only.
