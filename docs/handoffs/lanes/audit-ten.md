@@ -48,6 +48,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-556, second cut `a499653ec383…`, every tool's number box takes a fraction | **TAKE**, once the lane's full run is clean. Replaces `b9c07f97e65c…`. Functions with or before Hosting |
 | HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
+| PRECALCULUS-F4-WAVES `1bc180aabe42…`, sine and cosine graphs | **TAKE**, switch `NEW_COURSES` off; the lane's full run is clean |
 | CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off. Final: the lane's full run on tree `efe880429a42` is clean, 22,835 tests, 0 failed, 2 skipped |
 | GRADES-6-8-6-drawn-pictures `b9c68b8ad7f2…`, 18 drafts | **TAKE** (keys and server); the lane's full run is clean (22,209 tests, 22,207 passed, 2 skipped) |
 | GRADES-6-8-7-pictures, third cut `0a67ab4b7f89…` (first cut `1e732d3dc485…`), 24 drafts and five kinds of picture | **TAKE** (keys and server); my full run is clean. Both points owed on the first cut are fixed |
@@ -1434,6 +1435,19 @@ On #954's head `d7198e8d83ab`, tree `cf9e11401097`, as stated. Two test files, n
 | A phone says "Ready to create" while things are left | red on the phone, "Create waits" | green: it has no error case, and had none |
 
 Not weaker: laptop and Chromebook read the bar as before, and the phone now reads it on the step where the words are shown.
+
+## PRECALCULUS-F4-WAVES (`1bc180aabe42…`, tree `cb3c5e562299`): TAKE, switch off
+
+- **Its base** cannot be fetched, so I built it again from the BLANK-SUBMIT-NEW-COURSES tree with the thirteen patches between. Every tree and sha256 matches the notes.
+- **The mark.** 37,419 random drawings on random waves, against a judge I wrote that compares the two curves with plain sine and cosine at 41 places. The server and My Math Path gave its verdict every time; 2,580 were right. The equation shown for each wave matched it too.
+- **Odd input:** 16 kinds, among them text for numbers, places off the grid, half steps, missing points, a claimed score. None became right that was not, and none was slow.
+- **What the browser is sent** holds no part of the wave: 12,000 made items, and the grid is the same for all of them.
+- **The ten questions for teachers:** each prompt fits its key, the Ferris wheel included.
+- **Switch off:** the server marks nothing, and the built files are the base's but for the build's stamp.
+- **Checks:** 202 of 202 nearby tests, lint 0, build 0, ledger 0 from main `32a5b9bb4`, its browser check passes all four ways, and the changed workflow keeps both jobs. The piecewise case I asked for is in.
+- **Nine faults:** eight red. The green one is the `waveGraph` term in `newCourseItemIsOff`. It matters only for a question that names both Shapes on the Plane and this tool, with only the Shapes switch on, and even then nothing is marked. Raised, not owed.
+- **Before `NEW_COURSES` goes on:** the lane's own note says the first load is over its limit (695.9 KB against 693.0 for a student) until the stack stands on a main with #937.
+- **Not run by me:** the full suite (the lane's: 22,350 tests, 0 fail, 2 skipped) and the paper copy.
 
 ## PRECALCULUS-F5-PIECEWISE (`be5370a07b51…`): TAKE, switch off
 
