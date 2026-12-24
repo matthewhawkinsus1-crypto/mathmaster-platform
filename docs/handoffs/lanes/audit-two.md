@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE `7dd52be29e40…`, on LETTER-ALONE-FINISHES `7dcef7d59c60`, `45f9341d7e24` | **CONFIRMED**, records only; the pair still waits for the owner's yes to the wider rule. Replaces `6cda862d4f9a` |
 | EXAMPLE-ABOVE-IS-HEARD `048ac7e23ac1…`, on `45f9341d7e24` | **TAKE**, once the owner says yes to what is heard and the lane's platform suite and CI's browser jobs are in. It replaces ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97` |
 | COMBINED-APPROVED-NINE `d77224b31055…`, and all four `fbcf20095369`, on `45f9341d7e24` | **CONFIRMED: my TAKE carries**, once the lane's suite and browser jobs are in. The nine replace `63685c42bde3` |
 | POINT-CARD-SAYS-X-ONCE `0572cfccd758…`, on `45f9341d7e24` | **CONFIRMED**, records only; its conditions stand |
@@ -143,6 +144,12 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The words of LETTER-ALONE, cut again after #954 (24 December)
+
+**Covers.** The solver lane's commit `d8afd1dd9`, `slice-patches/letter-alone/SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE.patch`, sha256 `7dd52be29e406175a2f2bfea00798aa568a59b039c68c06ccc5ed1d5f3b9977d`, on LETTER-ALONE-FINISHES `7dcef7d59c60`, unchanged. Base main `45f9341d7e24`. My trees are the lane's: `b6f50354927a`, then `c91e8d8ea06b`. Ledger clean; their tests with the ledger's pass.
+
+**Verdict: CONFIRMED.** Outside the ledger's records every added and removed line is that of `6cda862d4f9a`. The record #954 added is kept, and the lane's stand beside it. The conditions of the pair's earlier verdict still stand: the owner's yes to the wider rule, and the long runs the lane has queued.
 
 ## Four cuts after #954 (24 December)
 
