@@ -33,7 +33,7 @@ It reads the list Classes & rosters already reads, once, and keeps only the coun
 
 ## Checks
 
-- Ledger 0 (box b), lint 0. 3,232 related platform tests pass. **The full suite has not been run on this cut.**
+- Ledger 0 (box b), lint 0. 3,232 related platform tests pass. **Full platform suite on this cut, tree `eb78a4835a08`: 22,731 tests, 22,729 pass, 0 fail, 2 skipped.** Main has moved since, so it is cut and run again on the final queue end.
 - New: eight platform tests. Thirteen deliberate faults: twelve turned a test red at once. The thirteenth, periods left out of time order, did after the test was given such a day.
 - New browser walk, `yourSchoolJourneys.mjs`, in CI: 104 checks pass on a laptop and a phone, light and dark. They cover the keyboard, axe, 44px buttons, sideways scroll, each button's screen and where the focus lands, a failed read and Try again, and the demo school. No student's name or ID from the made-up roster is on the page, and no email. A teacher who is not the administrator does not get the page.
 - The administrator tabs' keyboard check and the accessibility check of the administrator and access screens pass with the switch off.

@@ -20,7 +20,7 @@ It lands after both. It needs the owner's own yes.
 | Related tests | 273 pass, 0 fail |
 | Ledger, lint | exit 0, exit 0 |
 | First load, downloaded bytes: sign-in, student Home, teacher Home | +12, +2, +8; as written, 0 on all three |
-| Full platform suite | not run yet |
+| Full platform suite, with "Your school" on top, tree `eb78a4835a08` | 22,731 tests, 22,729 pass, 0 fail, 2 skipped. Not run on this patch's own tree. It is cut and run again on the final queue end |
 
 ## Not checked
 
