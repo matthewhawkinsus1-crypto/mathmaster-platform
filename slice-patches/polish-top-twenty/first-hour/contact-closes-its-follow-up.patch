@@ -1,0 +1,168 @@
+From 441c0f87c7b238ab08fa67f2e05680dae625c749 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:01:53 +0000
+Subject: [PATCH] A contact recorded for a parent follow-up closes it
+
+A teacher opened a follow-up, saved the contact, was told it was recorded, and
+the follow-up stayed owed: which one it answers was handed over in fields the
+support log does not save. A contact for another student closes nothing.
+Waits for the owner's yes. Nothing stored is repaired.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...top-twenty-contact-closes-its-follow-up.md | 20 +++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  2 +
+ src/app/teacher/TeacherWorkspace.jsx          |  5 +-
+ tests/platform/contactClosesFollowUp.test.mjs | 73 +++++++++++++++++++
+ 4 files changed, 98 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
+ create mode 100644 tests/platform/contactClosesFollowUp.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
+new file mode 100644
+index 000000000..02aee37d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
+@@ -0,0 +1,20 @@
++# A contact recorded for a parent follow-up closes it (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Found while looking at row 6 of the coordinator's first hour.
++
++**Where:** Parent Contacts, opened from a follow-up: in the Action Center, or in the new view from To review or Families.
++
++**What was wrong:** A teacher opens the follow-up, saves the contact, and is told it was recorded. The follow-up stays on the list as owed, and saving again does not help.
++
++| Today | Proposed |
++| --- | --- |
++| The follow-up stays open | It is completed, and leaves the list |
++| Opened for one student, saved for another chosen in the form: that other student's history says "Parent follow-up completed by recorded parent contact." | Nothing is said about a follow-up, and the first student's stays open |
++
++**The file:** `src/app/teacher/TeacherWorkspace.jsx`, one place. The support log saves the field `evidence`, not the two fields used before.
++
++**What it saves:** the same document as today in `studentSupportEvents`, with `evidence.resolvesEventId` filled in. No rule, index or server function changes.
++
++**Nothing stored is repaired:** a follow-up answered before this stays open until a contact is saved for it again.
++
++**What does not change:** every word and button, and the contact itself. A follow-up that is a date on an earlier contact still asks first, or has "Mark complete".
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 0a97f9adc..63bdfcc47 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"16a392c77d22b12c","at":"+1430","box":"a","what":"NEEDS THE OWNER'S YES: a contact recorded for a parent follow-up closes it"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+@@ -13,6 +14,7 @@
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"5b49eef1d8114b9d","at":"+1424,2","box":"a","what":"NEEDS THE OWNER'S YES: a contact recorded for a parent follow-up closes it"},
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 32f5bba28..97bf6c33a 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1421,12 +1421,13 @@ export default function TeacherWorkspace({
+               sourceAction={parentContactSourceAction}
+               onRecordContact={async (contact) => {
+                 const recorded = await parentContactStore().then((store) => store.recordParentContact({ db, teacherEmail: user.email, contact }));
+-                if (contact.sourceEventId) {
++                // Only the student it was opened for: the follow-up of one is not answered by a contact for another.
++                if (contact.sourceEventId && contact.studentId === parentContactSourceAction?.studentId) {
+                   await handleRecordStudentSupportEvent({
+                     kind: SUPPORT_EVENT_KIND.RESOLVED, stage: SUPPORT_EVENT_STAGE.RESOLVED,
+                     studentId: contact.studentId, studentName: contact.studentName,
+                     classId: contact.classId, classPeriod: contact.classPeriod,
+-                    sourceEventId: contact.sourceEventId, resolvesEventId: contact.sourceEventId,
++                    evidence: { resolvesEventId: contact.sourceEventId },
+                     summary: 'Parent follow-up completed by recorded parent contact.',
+                   });
+                   setParentContactSourceAction(null);
+diff --git a/tests/platform/contactClosesFollowUp.test.mjs b/tests/platform/contactClosesFollowUp.test.mjs
+new file mode 100644
+index 000000000..2a57ef8e3
+--- /dev/null
++++ b/tests/platform/contactClosesFollowUp.test.mjs
+@@ -0,0 +1,73 @@
++/*
++ * A CONTACT RECORDED FOR A PARENT FOLLOW-UP CLOSES IT.
++ *
++ * A teacher opened a follow-up from the Action Center, saved the contact, was
++ * told it was recorded, and the follow-up stayed owed: which follow-up the
++ * contact answers was handed over in fields the support log does not save.
++ * These run the page's own save (cut from TeacherWorkspace.jsx) over the real
++ * support log (studentSupportStore.js), with the last step, the write, caught.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { register } from 'node:module';
++
++const written = (globalThis.__written = []);
++const firestore = `data:text/javascript,${encodeURIComponent(`
++  export const addDoc = async (place, document) => { globalThis.__written.push(document); return { id: 'r' + globalThis.__written.length }; };
++  export const collection = () => ({}); export const serverTimestamp = () => null;
++  const unused = () => { throw new Error('not used here'); };
++  export { unused as getDocs, unused as getDocsFromServer, unused as limit, unused as onSnapshot, unused as orderBy, unused as query, unused as where };`)}`;
++register(`data:text/javascript,${encodeURIComponent(`export const resolve = (name, context, next) => (name === 'firebase/firestore' ? { url: ${JSON.stringify(firestore)}, shortCircuit: true } : next(name, context));`)}`);
++
++const { recordStudentSupportEvent } = await import('../../src/platform/teacher/studentSupportStore.js');
++const { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } = await import('../../src/platform/teacher/supportEventKinds.js');
++const { buildTeacherActionItems } = await import('../../src/platform/teacher/teacherActionCenter.js');
++const { WAITING_EVENT_KINDS } = await import('../../src/platform/teacher/nextView/waitingReads.js');
++
++const workspace = readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8');
++const save = workspace.match(/onRecordContact=\{(async \(contact\) => \{[\s\S]+?\n {14}\})\}\n/)[1];
++
++const followUp = { id: 'f-1', kind: 'parentFollowUp', stage: 'teacherConfirmed', studentId: 's-1', classId: 'c-1', createdAt: '2026-12-08T17:00:00Z' };
++const item = (events) => buildTeacherActionItems({ students: [{ id: 's-1' }, { id: 's-2' }], classes: [{ classId: 'c-1' }], supportEvents: events, now: Date.parse('2026-12-09T17:00:00Z') })
++  .find((entry) => entry.kind === 'parentFollowUp' && entry.studentId === 's-1');
++
++/** Saves a contact as the form does, opened from `sourceAction`; what the support log then holds. */
++const saveContact = async (studentId, sourceAction) => {
++  written.length = 0; const cleared = [];
++  const names = {
++    parentContactStore: async () => ({ recordParentContact: async ({ contact }) => contact }), db: {}, user: { email: 'pat@example.org' },
++    handleRecordStudentSupportEvent: (event) => recordStudentSupportEvent({ db: {}, teacherEmail: 'pat@example.org', event }),
++    SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE, parentContactSourceAction: sourceAction, setParentContactSourceAction: (value) => cleared.push(value),
++  };
++  await new Function(...Object.keys(names), `return ${save}`)(...Object.values(names))({ studentId, classId: 'c-1', sourceEventId: sourceAction?.sourceId || null });
++  return { events: written.map((event, index) => ({ id: `r${index + 1}`, ...event })), cleared };
++};
++
++test('the follow-up it was opened from is closed, by what is really saved', async () => {
++  const opened = item([followUp]);
++  assert.equal(opened.status, 'open');
++  const { events, cleared } = await saveContact('s-1', opened);
++  assert.equal(events.length, 1);
++  assert.ok(WAITING_EVENT_KINDS.includes(events[0].kind), 'a kind the new view asks the server for');
++  assert.equal(item([...events, followUp]).status, 'completed');
++  assert.deepEqual(cleared, [null]);
++});
++
++test('a second follow-up for the same student stays owed', async () => {
++  const { events } = await saveContact('s-1', item([followUp]));
++  const second = { ...followUp, id: 'f-2' };
++  const all = buildTeacherActionItems({ students: [{ id: 's-1' }], classes: [{ classId: 'c-1' }], supportEvents: [...events, second, followUp] }).filter((entry) => entry.kind === 'parentFollowUp');
++  assert.deepEqual(all.map((entry) => [entry.sourceId, entry.status]).sort(), [['f-1', 'completed'], ['f-2', 'open']]);
++});
++
++test('a contact for another student, chosen in the form, closes nothing', async () => {
++  const { events, cleared } = await saveContact('s-2', item([followUp]));
++  assert.deepEqual(events, []);
++  assert.equal(item([...events, followUp]).status, 'open');
++  assert.deepEqual(cleared, [], 'the follow-up is still the one the form was opened for');
++});
++
++test('a contact with no follow-up behind it writes nothing to the support log', async () => {
++  assert.deepEqual((await saveContact('s-1', null)).events, []);
++});
+-- 
+2.43.0
+

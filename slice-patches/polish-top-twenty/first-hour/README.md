@@ -67,8 +67,15 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 
 Pictures, before and after: `pictures/row-10-*`, `pictures/row-6-*`.
 
-## A contact saved for a follow-up leaves the follow-up open: reproduced, no patch
+## A contact saved for a follow-up leaves the follow-up open
 
-Main `df50a21a8c9c`, both views, `contactCloses.mjs`. A teacher opens the follow-up from the Action Center (new view: To review, Open Contact). The form comes filled in: the student, and "Parent contact completed." They press Save contact. The notice says "Student support note recorded". **The follow-up is still there, open and owed:** in the Action Center, in To review and in Families. Saving again does not close it.
+Reproduced on main `df50a21a8c9c`, both views. A teacher opens the follow-up from the Action Center (new view: To review, Open Contact). The form comes filled in: the student, and "Parent contact completed." They press Save contact. The notice says "Student support note recorded". **The follow-up is still there, open and owed:** in the Action Center, in To review and in Families. Saving again does not close it. Pictures: `pictures/contact-saved-still-open-*`.
 
-Why: the workspace says which follow-up the contact answers (`TeacherWorkspace.jsx:1429`), and `recordStudentSupportEvent` (`studentSupportStore.js`) does not save that field. Row 6's button, on a student listed by one press, does close it. Pictures: `pictures/contact-saved-still-open-*`.
+**Held draft, by the lead's order: `contact-closes-its-follow-up.patch`**, sha256 `d3f19787fe3c4c484abff75c6f8331a325a6ac3085209195bcaf988692adb871`, tree `ca66d3bb45d5557e31c5d941a98b09288b54f1a8`. **It changes one file of the app: `src/app/teacher/TeacherWorkspace.jsx`,** where the contact form's save is. No rule, index or server function. Nothing stored is repaired.
+
+**Question for the owner:** *A teacher opens a parent follow-up, records the contact, and the follow-up stays on the list as if nothing was done. May it be marked completed when the contact is saved? Follow-ups already answered stay as they are. Yes or no.*
+
+- **A second fault in the same place, mended with it:** opened for one student and saved for another chosen in the form, today it writes "Parent follow-up completed by recorded parent contact." in the other student's history. Then the first student's follow-up would have been closed too. Now it does neither.
+- Its test runs the page's own save over the real support log: 4 of 4; on main 3 red; without the student check 1 red; without the link 2 red. Ledger exit 0, `switchLedger.test.mjs` 14 of 14.
+- Its code goes on #928 with polish fixes' two sets, and on rows 10 and 6, unchanged; the ledger record `TeacherWorkspace.jsx.json` must be joined.
+- **Not done yet:** the byte count and the browser check (`contactCloses.mjs`). They wait for the full suite, which runs alone. **Not ready for audit until they are here.**

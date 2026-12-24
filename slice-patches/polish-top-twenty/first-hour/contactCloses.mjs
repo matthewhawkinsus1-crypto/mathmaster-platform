@@ -1,32 +1,42 @@
-// Does recording the contact close the parent follow-up it was opened from? Made-up school, classic view. Run as firstHour.mjs is.
+// A contact saved for a parent follow-up closes it: both teacher views, the repository's own made-up school.
+// Run as firstHour.mjs is. Exit 1 on main, 0 with contact-closes-its-follow-up.patch.
 import path from 'node:path';
-const TREE = process.env.RIG_TREE; const { newSchoolContext } = await import(path.join(TREE, 'tests/browser/teacherWorkflow/schoolClock.mjs'));
+import { mkdirSync } from 'node:fs';
+const { newSchoolContext } = await import(path.join(process.env.RIG_TREE, 'tests/browser/teacherWorkflow/schoolClock.mjs'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
+const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const browser = await chromium.launch();
-const page = await (await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2, serviceWorkers: 'block' })).newPage(); page.setDefaultTimeout(25_000);
-const shot = (name) => process.env.SHOTS && page.screenshot({ path: path.join(process.env.SHOTS, `contact-${name}.png`) });
-const menu = async (name) => { await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: new RegExp(`${name}( \\(\\d+\\))?$`) }).first().click(); await page.waitForTimeout(3000); };
-await page.goto('http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&conduct=1&p3StartMin=20');
-await page.getByRole('button', { name: 'Parent follow-up', exact: true }).first().click(); await page.waitForTimeout(1500);
-const row = page.locator('main tr, article, li').filter({ hasText: 'Arden Fernhill' }).filter({ hasText: /parent follow-up/i });
-await menu('Action Center'); console.log('owed after the press:', await row.count(), '|', (await row.first().innerText()).replace(/\s+/g, ' '));
-await row.first().scrollIntoViewIfNeeded(); await shot('1-owed');
-await row.first().getByRole('button', { name: 'Open Parent Contacts' }).click(); await page.waitForTimeout(2500);
-const outcome = page.locator('form textarea').last(); console.log('the form came filled in: student', await page.locator('form select').first().evaluate((e) => e.selectedOptions[0].textContent), '| outcome', await outcome.inputValue());
-await page.getByRole('button', { name: 'Save contact' }).click(); await page.waitForTimeout(2500);
-console.log('notices:', (await page.locator('.mm-toast, [role="status"], [role="alert"]').allInnerTexts()).filter(Boolean).join(' | ').replace(/\s+/g, ' ')); await shot('2-saved');
-await menu('Action Center'); const left = await row.count(); console.log('owed after the contact is saved:', left); if (left) await row.first().scrollIntoViewIfNeeded(); await shot('3-after');
-// The new view, the same way: To review, Families' contact form, To review.
-await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: /Home$/ }).first().click(); await page.waitForTimeout(1500);
-await page.getByRole('button', { name: /try the new teacher view/i }).click(); await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ state: 'attached' }); await page.waitForTimeout(1500);
-const toReview = async () => { await page.locator('nav[aria-label="Teacher places"] [data-place="grading"]').locator('visible=true').first().click(); await page.waitForTimeout(700); await page.locator('nav[aria-label$=" screens"] button').filter({ hasText: /^To review$/ }).first().click(); await page.waitForTimeout(3000); return (await page.locator('main').first().innerText()).match(/\d+ family follow-ups?[^\n]*/)?.[0] || 'no family follow-up'; };
-console.log('new view, To review:', await toReview());
-const open = page.locator('.tn-needs__row').filter({ hasText: /family follow-up/ }).getByRole('button').first(); console.log('its button:', await open.innerText()); await open.click(); await page.waitForTimeout(2500);
-await shot('4-new-families'); console.log('it opens:', (await page.locator('main').first().innerText()).replace(/\s+/g, ' ').slice(0, 420));
-const families = async () => (await page.locator('main').first().innerText()).replace(/\s+/g, ' ').match(/Families to contact ?(\(\d+\))?.{0,150}/)?.[0];
-await page.locator('main').getByRole('button', { name: 'Record contact' }).first().click(); await page.waitForTimeout(1000);
-console.log('its form: student', await page.locator('form select').first().evaluate((e) => e.selectedOptions[0].textContent), '| outcome', await page.locator('form textarea').last().inputValue());
-if (!await page.locator('form textarea').last().inputValue()) await page.locator('form textarea').last().fill('Spoke with the family.');
-await page.getByRole('button', { name: 'Save contact' }).click(); await page.waitForTimeout(3000);
-console.log('new view, after the contact is saved, Families:', await families()); await shot('5-new-after'); console.log('To review:', await toReview());
-await browser.close(); process.exit(left ? 1 : 0);
+let wrong = 0;
+const say = (ok, words) => { if (!ok) wrong += 1; console.log(`${ok ? 'ok   ' : 'WRONG'} ${words}`); };
+const place = async (page, name, tab) => {
+  await page.locator(`nav[aria-label="Teacher places"] [data-place="${name}"]`).locator('visible=true').first().click(); await page.waitForTimeout(700);
+  if (tab) await page.locator('nav[aria-label$=" screens"] button').filter({ hasText: new RegExp(`^${tab}$`) }).first().click();
+  await page.waitForTimeout(3000);
+};
+for (const view of ['classic', 'new']) {
+  const page = await (await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2, serviceWorkers: 'block' })).newPage(); page.setDefaultTimeout(25_000);
+  await page.goto('http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&conduct=1&p3StartMin=20');
+  await page.getByRole('button', { name: 'Parent follow-up', exact: true }).first().click(); await page.waitForTimeout(1500);
+  const text = async () => (await page.locator('main').first().innerText()).replace(/\s+/g, ' ');
+  const row = page.locator('main tr, article, li').filter({ hasText: 'Arden Fernhill' }).filter({ hasText: /parent follow-up/i });
+  let owed, open;
+  if (view === 'classic') {
+    owed = async () => { await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: /Action Center( \(\d+\))?$/ }).first().click(); await page.waitForTimeout(3000); return row.count(); };
+    open = () => row.first().getByRole('button', { name: 'Open Parent Contacts' }).click();
+  } else {
+    await page.getByRole('button', { name: /try the new teacher view/i }).click(); await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ state: 'attached' }); await page.waitForTimeout(1500);
+    owed = async () => { await place(page, 'grading', 'To review'); return Number((await text()).match(/(\d+) family follow-ups?/)?.[1] || 0); };
+    open = async () => { await place(page, 'families'); await page.locator('main').getByRole('button', { name: 'Record contact' }).first().click(); };
+  }
+  const before = await owed(); if (before !== 1) throw new Error(`${view}: ${before} owed after the press: nothing is tested`);
+  await open(); await page.waitForTimeout(2500);
+  const student = await page.locator('form select').first().evaluate((e) => e.selectedOptions[0].textContent);
+  if (!/Fernhill/.test(student)) throw new Error(`the form came for ${student}`);
+  await page.getByRole('button', { name: 'Save contact' }).click(); await page.waitForTimeout(3000);
+  if (view === 'new') { const said = (await text()).match(/Families to contact \((\d+)\)/)?.[1]; say(said === '0', `new: the contact is saved, Families says ${said} to contact`); }
+  const after = await owed(); say(after === 0, `${view}: the contact is saved, ${after} still owed`);
+  if (view === 'classic' && after) await row.first().scrollIntoViewIfNeeded();
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `contact-${view}.png`) });
+  await page.context().close();
+}
+await browser.close(); console.log(`\n${wrong} wrong`); process.exit(wrong ? 1 : 0);
