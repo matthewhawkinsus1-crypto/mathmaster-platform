@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 18:12 UTC: the late answers list keeps the teacher's place, cut again on the firm base: TAKE once the owner says yes (O83)
+
+**Covers:** `LATE-ANSWERS-KEEP-PLACE`, `claude/lane-review-accessibility` at `e8515488a7`, sha256 `d384a0c86f62`, on `0ebb7031917e`, tree `62ee00308b54`. My tree is the lane's, `619cf999fe20`. Replaces `7db8990c877d`. The lane's tree on main `d459c897bad7` I did not rebuild. Read as new code: the lane wrote its own change in place of mine.
+
+- **A slow second click no longer decides another student.** In my own drive, 16 students waiting, I counted a row and clicked once more at the same spot, six times over: 0 wrong in the new view and the classic view, at 1366 by 768 and 390 by 844. The page did not move. In the new view at 1366 some of those clicks were below the window, so I ran it again from the first row: 0 of 4. (Before: 5 of 6.)
+- **The lane is right about my change:** placing lines by number would have put one a row off after a refused save tried again. Its own way, by each row's key in a remembered order, does not; its platform test holds that case.
+- **Another class** starts with nothing said, and coming back shows the rows still waiting and no old lines: driven. A class change during a slow save I read in the code and did not drive; the lane did.
+- **The journeys** `late`, `lateAdmin` and `lateHome`: 12 of 12, both sizes, light and dark, no accessibility finding. The new step is added at the end; the steps before it are unchanged.
+- **My breaks:** older lines dropped, red in the journey only, as the lane says; lines put at the end, red in both; lines kept for another class, red in the platform test.
+- **Tests:** 106 pass in the files that name this, none skipped. Ledger 0, order test and own tests 18 of 18, every record box a with a true reason.
+- **First load by content:** 0 bytes on sign-in, student Home and teacher Home; no file there changed.
+
+**For the owner:** in the list of late answers, may the page stay where it is after each decision, with one line left in place of each student decided ("Name: 1 answer counted.") until the teacher changes class or leaves the page? There is no switch.
+
+**Not run by me:** CI's job (the lane's run, 1 of 1), the whole suite, Safari and Firefox, a screen reader. No one has run the last three.
+
 ## 24 December 2026, 17:39 UTC: the late answers list keeps the teacher's place, on the firm base: TAKE WITH CHANGES, once the owner says yes
 
 **Covers:** `LATE-ANSWERS-KEEP-PLACE`, `claude/lane-review-accessibility`, sha256 `7db8990c877d`, on `0ebb7031917e`, tree `62ee00308b54`. My tree is the lane's, `412c27d13786`. The lane's tree on main `d459c897bad7` I did not rebuild. Ledger 0; order test and own test 17 of 17.
