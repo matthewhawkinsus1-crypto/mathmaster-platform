@@ -250,12 +250,14 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Seen in 23 of 24 runs:** a first Run of 12 is saved as run 1, and the 2 goes into the empty answer box. With 40, 150 and 400 ms between keys, at 1366 and at 390 wide.
 - **Where.** `RichQuestionRuntime.jsx:494`: `autoFocus` is true for the open part while `walk.focus === 0`, and the box is mounted new each time the step opens it. A box that opens because of the step should not take the cursor.
 - **Who can meet it.** A secure Test question whose part has a `checkpoint`. A teacher's imported lesson may carry them. In the repository, only one question in a teacher import file does. Whether any class has one in a Test, I cannot see from here.
-- **The question frame lane found the same fault by itself.** With its steps (Rise -20, Run 10, real keys at 180 ms) I saw it 6 of 6 times: Run keeps 1 and the 0 is saved as the answer. Its fix is on the way.
+- **The question frame lane found the same fault by itself.** With its steps (Rise -20, Run 10, real keys at 180 ms) I saw it 6 of 6 times: Run keeps 1 and the 0 is saved as the answer. Its fix is in its full run. The lane reports that on main the pair of numbers and the table row also lose their last digit into the answer; I have not tried those two yet.
 - **By reading only:** the pair of numbers and the table row steps open the box the same way. The DOL screen (`MultiAnswerGrader.jsx`) moves the cursor only when the student changes part, so it should be safe. My Math Path opens the box from the "Check my step" button. None of these three was tried.
 
 ### The follow-up: resuming a Test while the student is away (`SECURE-ONE-SLIP-2`)
 
 sha256 `62ff6d40b65a`, on `SECURE-ONE-SLIP`, tree `217d5f1a1e6e`. **TAKE, nothing owed.** One line of code, and the tests I asked for.
+
+**Cut again, words only: `0fedc7699972`. The TAKE stands.** The ledger's record and one line of its note now name the owner's yes (Q447); the code and the test are the same. On main `df50a21a8`, after #978's patch, the tree is `30825102b2a8`, as the lane says; ledger 0, its 7 tests pass.
 
 - **Real keys, a paused Test resumed by the teacher while the student is in a new tab, then the student comes back:** without the patch, 2 of 3 runs counted a new slip and paused again at once. With it, 0 of 3.
 - My fault from last time (a copy from the menu close to a slip not counted) now goes red: eight of eleven. The other three change next to nothing a student could do.
