@@ -1,10 +1,10 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 08:50 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 08:54 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `df50a21a8c9c`** (tree `1219022437d2`; nine merges, #956 to #959, #963, #967 to #969, #945; from `git ls-remote`). Green by its own CI, run 51521541943 (read by the lead, 08:12 UTC).
-- **Slice 1 is cut again:** `on-df50a21a/LATE-TEST-ANSWERS-1-CALLABLE.patch`, `23ed250f260928021e3d3fa69806648b98a53c5b926b52497796104243ffc7f3`. #958 added a callable beside this one, so a count in one test is 253 to 254 (was 252 to 253) and a name sits on another line in two tests. No other line differs. It goes back to audit three.
+- **Slice 1 is cut again:** `on-df50a21a/LATE-TEST-ANSWERS-1-CALLABLE.patch`, `23ed250f260928021e3d3fa69806648b98a53c5b926b52497796104243ffc7f3`. #958 added a callable beside this one, so a count in one test is 253 to 254 (was 252 to 253) and a name sits on another line in two tests. No other line differs. **Audit three: CONFIRMED** (24 December, 06:27 UTC), with slices 2, 3 and 4 on top of it.
 - **Every other patch applies with the same sha256.** Ledger 0 against `main` for each and for all together; `switchLedger.test.mjs` exit 0 on each tree; the platform tests the patches add or change pass on each tree (75 of 75 with everything together).
 - **Trees:** slices 1 to 4 in order `1432ee1282d7`, `5a46b8676d25`, `34e0626dba6a`, `711292d81ff7`; with the on-hold test `3f372eef3988`; own numbers `6a58a5aad1fc`; retry alone, filled in, `f1bcd469e6f2`; Q215 `b8ba8ce4963c`; Warm-Up `279ca8f4447f`; bell `a263037f0793`, with its new test `6a0c19fcece9`; whole stack `99d3463c40a5`, with the Warm-Up and bell words `191505309327`.
 - **`BELL-OFFLINE-ANSWER-WORDS` is WITHDRAWN from ready: its open sentence is no longer true.** It says an answer you pressed Submit for "is sure to count". Since #958 (Q278) a submitted answer that reaches MathMaster more than 10 minutes after the assignment's final close waits for the teacher, unless the server already held the same answer. The closed sentence is still true. New words are with the lead for the owner; the patch is cut again when they are chosen.
@@ -40,7 +40,7 @@ stack `efd3311ba98f`, with the Warm-Up and bell words `875d41672eb1`. `main` cha
 rewrites lines an earlier one has a record for. "Ledger 0 for each" on this page means against `main`. The retry, if it lands after them, goes in the same pull request, with the join.
 
 **`on-49867424/BELL-DRAWN-AGAIN-ONLINE-TEST.patch`**, a test only, on top of the bell words, for a gap audit three found: with the line that remembers the close taken out, every check stayed green, because none draws the question again
-once the connection is back. This one does. Tree `c85e01bc5536`, ledger 0. **Not run yet;** it runs as cut and with that line taken out, after the reruns.
+once the connection is back. This one does. Tree `c85e01bc5536`, ledger 0. **Run on `df50a21a8c9c`** (tree `6a0c19fcece9`, rig `ea9fbd901`, no alarm): exit 0 as cut; with that line taken out, exit 1 at both sizes on one check only, "closes-offline: the same once the connection is back". It goes with the bell words when they are cut again.
 
 **Which teacher view was checked.** Only `LATE-TEST-ANSWERS-2-TEACHER-ROW` changes what a teacher sees (behind `lateTestAnswers`, off for every district).
 - **Classic:** checked before. A line under the student's Test or Retest, "1 late answer, in Actions"; in Actions, the panel "arrived after time ran out" (`shots/late-answers-teacher-row.png`).
