@@ -73,13 +73,17 @@ The first contradicts the page's words on small phones. The other three are left
 
 | Ran | Main, tree | Result |
 | --- | --- | --- |
+| **Full suite, tools, plain checks: the approved set, no strip** (24 December, 04:20 UTC) | `60a4f37aa616`, `7e549d0f5bfa` | 22,565 tests, 22,563 passed, 0 failed, 2 skipped, four shards at exit 0; 2,031 of 2,031; 21 of 21 |
+| **Emulator commands, 38: the approved set, no strip** | `60a4f37aa616`, `7e549d0f5bfa` | all exit 0 |
 | Full suite, tools, plain checks: the four **and the strip** | `c31cb695c453`, `5327278cb4ca` | 22,490 run, 0 failed, 2 skipped; 2,031; 21 of 21 |
 | Emulator commands, 38: the same | `7ce89961f5ce`, `1d73a31df128` | all exit 0 |
 | Browser jobs, 30: the same | `7ce89961f5ce`, `1d73a31df128` | all pass |
 | Browser jobs, 56: the same | `5083a3cd6aac`, `f65920f80845` | running; the first 20 pass |
 | Full suite: the scratchpad patch alone | `e9327740ce0d`, `32c8e67a1d85` | 22,163 run, 0 failed, 2 skipped |
 
-**Owed, on the approved set without the strip, on the newest main:** one full suite with the tools tests and plain checks, the emulator commands, the browser jobs that load a file the strip or the scratchpad patch changes, `secureExamNavigation` as CI runs it and with the still window (main alone too), and first-load bytes.
+**The scratchpad patch's full suite on this main ran with the four on top, not alone.**
+
+**Still owed, on the approved set without the strip, on the newest main** (the full suite, tools, plain checks and emulator commands are done): the browser jobs that load a file the strip or the scratchpad patch changes, `secureExamNavigation` as CI runs it and with the still window (main alone too), and first-load bytes.
 
 **The 27 browser jobs to repeat on the approved set,** decided by following each check's imports to the three files that differ (`AssignmentReferenceSheet.jsx`, `SecureExamContainer.jsx`, `RichQuestionRuntime.jsx`). A job is in if its page loads the scratchpad files at once, or if it opens a secure Test or the STAAR screen, which load one of the files when opened:
 - every `accessibility-certification` job but the keyboard sweeps and the teacher accessibility sweeps
