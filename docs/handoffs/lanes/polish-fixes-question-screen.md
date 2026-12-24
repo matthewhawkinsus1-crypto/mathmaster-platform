@@ -1,5 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **`COMBINED-APPROVED-NINE` `63685c42bde3` on `498674247c56`, tree `42aecd3980f2`, 01:53 UTC, 24 December: the exact cut is clean.** `tests/platform` 22,549 run, 22,547 pass, 0 fail, 2 skipped. `tests/tools` 2,031 pass. 21 of CI's plain steps exit 0, lint, both builds and the first-load budget among them. Switch ledger and `ledger:switches` exit 0. First load 0 bytes on sign-in and both Homes, by content. Not run yet: the 46 CI jobs with the emulator suites, on the top tree with row 491, and the look in both teacher views.
 - **THE OWNER'S YES FOR EACH ROW IN `COMBINED-APPROVED-NINE`, asked by the lead at 01:53 UTC, 24 December.** Every row has its line; none comes out. Pages are on `claude/lane-polish-walk`; his words are in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, read at `5048050ea`.
 
   | Row | Patch | Page he answered | Line | His yes |
