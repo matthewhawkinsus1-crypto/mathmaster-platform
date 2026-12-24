@@ -17,7 +17,7 @@ What it does, what is there while it is off, and the order to turn it on: `docs/
 - 12 planted faults, one at a time: all caught.
 - The whole rules suite: 484 pass.
 - The emulator suites for district records, backfill, student deletion and purge, combined accounts, export, callable isolation and boundaries, jobs, Warm-Up reopening and the two-district rehearsal: all pass.
-- The other integration files that load the changed functions: all pass but `liveChallengeLifecycle.test.mjs`. It fails 6 of 10 the same way without this patch, and no script in `package.json` names it.
+- The whole integration folder (`test:challenge-finish`) on the earlier cut: 769 pass, 1 fail, a count of records that had to include the new collection. Fixed; that file now passes 16 of 16, and the folder is running again on this cut.
 - Switch ledger and lint: exit 0.
 - The website built with the switch off: 803 files before and after. Two grow, by 53 and 84 bytes; the others differ only in the build's own stamp. No page names the new collection.
 
