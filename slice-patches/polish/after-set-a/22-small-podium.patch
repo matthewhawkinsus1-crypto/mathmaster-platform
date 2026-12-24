@@ -1,0 +1,143 @@
+diff --git a/docs/plans/switch-ledger/notes/polish-row-22-small-podium.md b/docs/plans/switch-ledger/notes/polish-row-22-small-podium.md
+new file mode 100644
+index 000000000..2115dca3e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-row-22-small-podium.md
+@@ -0,0 +1,7 @@
++# Polish walk row 22: the end of a small or tied game
++
++The projector called every ending "Final Podium", also when the privacy rule
++(nobody is ever shown as last) left one step, two or none. The title now says
++what is shown: "Challenge Winner", "Top Two" or "Final Podium", with the steps in
++the middle; with none it reads "Great work, everyone!" in the middle of the
++screen and no longer claims a ranking. Which names may be shown is unchanged.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index 36f9a5882..e670c5157 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -1,7 +1,15 @@
+ [
+ {"key":"030e02b5bc4ca9ba","at":"+501","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
++{"key":"200d21d68cf01e57","at":"+471","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"6c6ef5c433e6de23","at":"+464,2","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"78984d433d5ef50c","at":"+439,5","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"79d1a11f0a856889","at":"+312,0","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"7cd201f4bf499720","at":"+467","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"8d508fde8e3f5f33","at":"+452","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"9c7b26a4d2397698","at":"+504,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
++{"key":"a3c14a4015760a34","at":"+456","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"b4deac53c4f6078a","at":"+521,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
++{"key":"d150faf7e9040078","at":"+458","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"d6f1b76c63b80f37","at":"+1133","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+ {"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"}
+ ]
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 9e73bd1e1..6af3fe3bd 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -310,7 +310,6 @@ const PODIUM_RANKS = Object.freeze({
+ });
+ 
+ function PodiumPlace({ row, place, height, revealDelay, presentation, rewards = null }) {
+-  if (!row) return <div />;
+   // The step's height and position come from its place; the medal, title and
+   // number come from the player's rank, which tied players share.
+   const rank = Math.max(1, Math.min(3, Number(row.rank) || place));
+@@ -437,6 +436,11 @@ function FinalPodium({ room = null, leaderboard = [], presentation, rewardsByKey
+   const remaining = board.rows;
+   const podium = board.podium;
+   const hasPodium = Boolean(podium.first);
++  // Fewer than six players (or a tie) leave steps out, never to be guessed from an empty one: the title
++  // names what is shown, the steps that are left stand in the middle, and with none the screen thanks
++  // everyone instead of announcing a podium.
++  const steps = [podium.first, podium.second, podium.third].filter(Boolean).length;
++  const title = ['Great work, everyone!', 'Challenge Winner', 'Top Two', 'Final Podium'][steps];
+   const boardRef = useRef(null);
+   const fit = useRowsThatFit(boardRef, remaining.length);
+   const shownBelow = fit.room ? remaining.slice(0, fit.rows) : [];
+@@ -445,26 +449,26 @@ function FinalPodium({ room = null, leaderboard = [], presentation, rewardsByKey
+   const lines = rewardSummaryLines(rewardSummary);
+   const hasRecognitions = podiumRecognitionRows(room).length > 0;
+   return (
+-    <div className="mm-arena-finish" style={{ display: 'grid', gridTemplateRows: hasRecognitions ? 'auto auto auto minmax(0,1fr)' : 'auto auto minmax(0,1fr)', gap: 'clamp(10px, 1.8vh, 20px)', minHeight: 0, height: '100%' }}>
++    <div className="mm-arena-finish" style={{ display: 'grid', ...(hasPodium ? { gridTemplateRows: hasRecognitions ? 'auto auto auto minmax(0,1fr)' : 'auto auto minmax(0,1fr)' } : { alignContent: 'center' }), gap: hasPodium ? 'clamp(10px, 1.8vh, 20px)' : 'clamp(18px, 4vh, 40px)', minHeight: 0, height: '100%' }}>
+       <div style={{ textAlign: 'center' }}>
+         <div style={labelStyle}>Challenge Complete</div>
+         {/* Its own colour: the global h2 rule (index.css) would paint it dark on the arena. */}
+-        <h2 style={{ margin: '4px 0 0', fontSize: 'clamp(calc(32 * var(--mm-px)), calc(6vh * var(--mm-text-scale, 1)), calc(58 * var(--mm-px)))', lineHeight: 1, letterSpacing: '-.025em', color: '#f7f9ff', fontWeight: 1000 }}>Final Podium</h2>
++        <h2 style={{ margin: '4px 0 0', fontSize: 'clamp(calc(32 * var(--mm-px)), calc(6vh * var(--mm-text-scale, 1)), calc(58 * var(--mm-px)))', lineHeight: 1, letterSpacing: '-.025em', color: '#f7f9ff', fontWeight: 1000 }}>{title}</h2>
+         <div style={{ marginTop: 6, color: 'rgba(236,241,255,.72)', fontWeight: 800, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))' }}>
+-          {presentation.placementPoints ? 'Ranked by championship points.' : `Ranked by ${presentation.total.long}.`}{lines.length ? ` Rewards: ${lines.join(' · ')}.` : ''}
++          {hasPodium && (presentation.placementPoints ? 'Ranked by championship points.' : `Ranked by ${presentation.total.long}.`)}{lines.length ? ` Rewards: ${lines.join(' · ')}.` : ''}
+           {/* No room under the podium (a small or zoomed projector): the note moves up here. */}
+           {hasPodium && !fit.room && someoneUnseen && <span data-mm-final-more="header"> Everyone sees their own final place on their device.</span>}
+         </div>
+       </div>
+       {hasPodium ? (
+-        <div style={{ maxWidth: 940, width: '100%', margin: '0 auto', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr)', gap: 14, alignItems: 'end' }}>
+-          <PodiumPlace row={podium.second} place={2} height="clamp(44px, 8vh, 72px)" revealDelay={80} presentation={presentation} rewards={rewardsByKey?.get(podium.second?.playerKey) || null} />
++        <div style={{ maxWidth: [0, 400, 660, 940][steps], width: '100%', margin: '0 auto', display: 'grid', gridTemplateColumns: ['', 'minmax(0,1fr)', 'minmax(0,1fr) minmax(0,1.12fr)', 'minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr)'][steps], gap: 14, alignItems: 'end' }}>
++          {podium.second && <PodiumPlace row={podium.second} place={2} height="clamp(44px, 8vh, 72px)" revealDelay={80} presentation={presentation} rewards={rewardsByKey?.get(podium.second.playerKey) || null} />}
+           <PodiumPlace row={podium.first} place={1} height="clamp(70px, 12vh, 112px)" revealDelay={620} presentation={presentation} rewards={rewardsByKey?.get(podium.first?.playerKey) || null} />
+-          <PodiumPlace row={podium.third} place={3} height="clamp(32px, 6vh, 52px)" revealDelay={350} presentation={presentation} rewards={rewardsByKey?.get(podium.third?.playerKey) || null} />
++          {podium.third && <PodiumPlace row={podium.third} place={3} height="clamp(32px, 6vh, 52px)" revealDelay={350} presentation={presentation} rewards={rewardsByKey?.get(podium.third.playerKey) || null} />}
+         </div>
+       ) : (
+         // No place may be projected (two players, or everyone tied): no ranking at all.
+-        <section data-mm-podium-none={board.totalCount} style={{ ...glassPanel, padding: 'clamp(14px, 2.4vh, 26px)', maxWidth: 860, width: '100%', margin: '0 auto', textAlign: 'center', color: '#f7f9ff', fontWeight: 900, fontSize: 'clamp(calc(18 * var(--mm-px)), calc(2.2vw * var(--mm-text-scale, 1)), calc(28 * var(--mm-px)))' }}>
++        <section data-mm-podium-none={board.totalCount} style={{ ...glassPanel, padding: 'clamp(14px, 2.4vh, 26px)', maxWidth: 860, width: '100%', margin: '0 auto', textAlign: 'center', color: '#f7f9ff', fontWeight: 900, lineHeight: 1.35, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(2.8vw * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' }}>
+           {board.totalCount === 1 ? '1 player finished.' : `${board.totalCount} players finished.`} Everyone sees their own final place on their device.
+         </section>
+       )}
+diff --git a/tests/platform/podiumWithFewPlayers.test.mjs b/tests/platform/podiumWithFewPlayers.test.mjs
+new file mode 100644
+index 000000000..22c6f0223
+--- /dev/null
++++ b/tests/platform/podiumWithFewPlayers.test.mjs
+@@ -0,0 +1,46 @@
++// How a game ends on the projector when few places may be shown (polish walk row 22). Nobody is ever
++// shown as last, so a small or tied game has one, two or no steps: the screen says what it shows.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const NAMES = ['Nova Panther', 'Comet Otter', 'Solar Fox', 'Lunar Wolf', 'Pixel Bear', 'Orbit Hawk', 'Echo Lynx'];
++const players = (count, tied = false) => NAMES.slice(0, count).map((alias, index) => ({ playerKey: `p${index}`, alias, rank: tied ? 1 : index + 1, totalPoints: tied ? 0 : 1000 - index * 100 }));
++const finish = async (leaderboard, room = {}) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  const { default: Projector } = await vite.ssrLoadModule('/src/components/liveChallenge/LiveChallengeArenaProjector.jsx');
++  const markup = renderToStaticMarkup(React.createElement(Projector, { room: { roomId: 'r1', status: 'finished', roundCount: 3, currentRound: 3, ...room }, leaderboard, joinedCount: leaderboard.length }));
++  const start = markup.indexOf('class="mm-arena-finish"');
++  assert.ok(start > 0, 'the finish is drawn');
++  const body = markup.slice(start);
++  return { title: body.match(/<h2[^>]*>(.*?)<\/h2>/)[1], steps: [...body.matchAll(/data-mm-podium="(\d)"/g)].map(([, place]) => Number(place)), text: body.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' '), body };
++};
++
++test('the title says what is shown, and no step stands empty', async () => {
++  for (const [count, tied, title, steps] of [
++    [2, false, 'Great work, everyone!', []], [3, false, 'Great work, everyone!', []], [4, true, 'Great work, everyone!', []],
++    [4, false, 'Challenge Winner', [1]], [5, false, 'Top Two', [2, 1]], [6, false, 'Final Podium', [2, 1, 3]],
++  ]) {
++    const seen = await finish(players(count, tied));
++    assert.deepEqual([seen.title, seen.steps], [title, steps], `${count} players${tied ? ', tied' : ''}`);
++    const grid = seen.body.match(/grid-template-columns:([^;"]*)[^>]*><div class="mm-arena-podium-place"/);
++    if (steps.length) assert.equal(grid[1].split('minmax').length - 1, steps.length, 'one column for each step');
++  }
++});
++
++test('with no place shown it names nobody, ranks by nothing, and says where each place is', async () => {
++  const { text } = await finish(players(3));
++  for (const name of NAMES) assert.ok(!text.includes(name), name);
++  assert.doesNotMatch(text, /Ranked by|Podium/);
++  assert.match(text, /3 players finished\.\s+Everyone sees their own final place on their device\./);
++});
++
++test('with places shown the ranking is still explained and the rest are still only counted', async () => {
++  const { text } = await finish(players(4));
++  assert.match(text, /Ranked by/);
++  assert.ok(text.includes(NAMES[0]) && !NAMES.slice(1).some((name) => text.includes(name)));
++});
