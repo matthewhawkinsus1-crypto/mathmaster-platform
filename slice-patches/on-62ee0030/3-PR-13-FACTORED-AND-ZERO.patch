@@ -1,0 +1,649 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+index 5a4d43609..280bcca17 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -23,6 +23,7 @@
+ {"key":"0a540275e464190f","at":"+3301","box":"d","what":"mm_A_2E_v2_error-copies-intercept: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0ab6f688d8e82009","at":"+17297,3","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
+ {"key":"0be55b5055dabd52","at":"+8260","box":"d","what":"mm_A_3D_v2_graph-solid-below: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
++{"key":"0c19babe7c11fc2b","at":"+13722,4","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"0c73cac4b46d8121","at":"+12659","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"0c86011cb79d68ed","at":"+20708,5","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"0cb1d63b199d395e","at":"+22914","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -662,7 +663,7 @@
+ {"key":"d1da41bac452cf64","at":"+23942,2","box":"d","what":"mm_A_10C_v2_error-divide-every-term: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"d304323e2189df0c","at":"+17293","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
+ {"key":"d351f1bc54b47cf3","at":"+23149","box":"d","what":"mm_A_10B_v2_binomial-product: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+-{"key":"d379da127d301d8c","at":"+17362","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"d379da127d301d8c","at":"+13566","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"d379da127d301d8c#2","at":"+28424","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"d379da127d301d8c#3","at":"+8863","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"d379da127d301d8c#4","at":"+9193","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+index 64cc8f09d..f7167cb90 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+@@ -704,6 +704,7 @@
+ {"key":"aa7dacbc94e85a4f","at":"+805","box":"d","what":"mm_A2_2A_v2_reciprocal-graph-attributes: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"aaf26fca0969a2b8","at":"+8373","box":"d","what":"mm_A2_3F_v2_union-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"ab24d23a99016dea","at":"+22359","box":"d","what":"mm_A2_6E_v2_zero-distance-one-solution: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"ab2bfb477a0a9371","at":"+13487,4","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"aba1717645c4cc37","at":"+963","box":"d","what":"mm_A2_2A_v2_exponential-graph-attributes: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"abceed6f5fef95f3","at":"+30289","box":"d","what":"mm_A2_7D_v2_cubic-integer-roots-synthetic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"abdedbc9274f026a","at":"+13728","box":"d","what":"mm_A2_4F_v2_isolation-error-repair: a fix from the content review: wording a student can read. No grader changes."},
+@@ -982,7 +983,7 @@
+ {"key":"e4824b794746656b","at":"+19911","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"e4a0f198e5f04974","at":"+27793","box":"d","what":"mm_A2_6L_v2_direct-variation-error-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"e4a25048479d490a","at":"+22068","box":"d","what":"mm_A2_6E_v2_two-case-complete: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+-{"key":"e4f42e0ec645f6dc","at":"+16325","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"e4f42e0ec645f6dc","at":"+13302","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"e4f42e0ec645f6dc#10","at":"+23792","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"e4f42e0ec645f6dc#11","at":"+23916","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"e4f42e0ec645f6dc#12","at":"+24367","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -1116,7 +1117,7 @@
+ {"key":"e9d3bf3f5b90b7f2","at":"+25659","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: the label states the rounding and the tolerance is that place."},
+ {"key":"e9d3bf3f5b90b7f2#2","at":"+25666","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: the label states the rounding and the tolerance is that place."},
+ {"key":"ea832f5bbfd76e8e","at":"+23324,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+-{"key":"eb0dee4afbfc686d","at":"+20393,4","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"eb0dee4afbfc686d","at":"+13395,4","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"eb9cf7399701f3bc","at":"+14930","box":"d","what":"mm_A2_4H_v2_downward-opening-strict-between: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"ebca586d61cd5a6f","at":"+7629","box":"d","what":"mm_A2_3E_v2_region-description-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"ebe18d7b0c03e87a","at":"+2623","box":"d","what":"mm_A2_2C_v2_left-quadratic-branch: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+index 34d19f8c5..014b37591 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+@@ -49,6 +49,8 @@
+ {"key":"27e6cfe114c126b5","at":"+5622","box":"d","what":"mm_gen_6_6_4G_fraction-money: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"27e6cfe114c126b5#2","at":"+14223","box":"d","what":"mm_gen_6_6_12D_relative-frequency: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"2958ee2eae28b44c","at":"+14514","box":"d","what":"mm_gen_6_6_13A_dotplot-mode: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
++{"key":"356e7c0af3eb6a12","at":"+9085","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
++{"key":"356e7c0af3eb6a12#2","at":"+9293","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"3a0a89a31f9d0260","at":"+864","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"3a0a89a31f9d0260#2","at":"+1296","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"3a0a89a31f9d0260#3","at":"+5594","box":"d","what":"a fix from the content review. No grader changes."},
+@@ -82,6 +84,7 @@
+ {"key":"b1ddc15768e40ca9#2","at":"+3037,4","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"b1ddc15768e40ca9#3","at":"+3045,4","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"bba5d1bab1490e48","at":"+16069","box":"d","what":"mm_gen_6_6_9A_which-operation-undoes-it: a fix from the content review: tags match the standard asked. No grader changes."},
++{"key":"bd6696098b7d524b","at":"+9315,3","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"bdaabfa53032409b","at":"+8676,4","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"be1e617e4d129032","at":"+9523","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
+ {"key":"c20721d7dab4fa60","at":"+1321","box":"d","what":"mm_gen_6_6_2D_middle-value: a fix from the content review: explanations that match the question. No grader changes."},
+@@ -94,6 +97,7 @@
+ {"key":"d3a83caf2255b6ee","at":"+9496","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
+ {"key":"d7761999f1939999","at":"+1252","box":"d","what":"mm_gen_6_6_2D_order-decimals: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"d778d74b434c5b0f","at":"+6655,2","box":"d","what":"mm_gen_6_6_5B_discount: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
++{"key":"da2ef6dcc9596197","at":"+9107,3","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+ {"key":"dd06597a41edb019","at":"+5288","box":"d","what":"mm_gen_6_6_4F_fifty-percent: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"de960b3ad1c236a4","at":"+8651","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e2730ccf1ac99765","at":"+15021","box":"d","what":"mm_gen_6_6_13B_deterministic-vs-data: two activities could give data with no variability; the prompt now asks which would."},
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index ee6b9363d..dad76d265 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -3,10 +3,12 @@
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"80b551822f08e9a0","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"89537f998af34511","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"a61fc6e0a91b9f7b","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"abc09f042c15aec9","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"bf47a3957465504d","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"fbd5fb8b46dcf8e1","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ ]
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index dd7812a17..2be248ce4 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -13559,7 +13559,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5B:v2-error-negative-division",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -13715,7 +13715,10 @@
+               "rhs": "b+isolatedRhs",
+               "test": "bound+step",
+               "testLeft": "-g*test+b"
+-            }
++            },
++            "constraints": [
++              "b!=0"
++            ]
+           }
+         },
+         {
+diff --git a/drafts/algebra2.json b/drafts/algebra2.json
+index 7bf0f8211..beb51ee63 100644
+--- a/drafts/algebra2.json
++++ b/drafts/algebra2.json
+@@ -13295,7 +13295,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -13388,7 +13388,10 @@
+           "t2": "t*t",
+           "b": "t*t-m*x",
+           "r": "c+t"
+-        }
++        },
++        "constraints": [
++          "c!=0"
++        ]
+       },
+       "variants": [
+         {
+@@ -13477,7 +13480,10 @@
+               "b": "t*t-m*x",
+               "qt": "q*t",
+               "r": "c+q*t"
+-            }
++            },
++            "constraints": [
++              "c!=0"
++            ]
+           }
+         }
+       ]
+diff --git a/drafts/fidelity-v2/algebra1/A.5B.json b/drafts/fidelity-v2/algebra1/A.5B.json
+index 7f66a7bb7..469dbc5aa 100644
+--- a/drafts/fidelity-v2/algebra1/A.5B.json
++++ b/drafts/fidelity-v2/algebra1/A.5B.json
+@@ -381,7 +381,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5B:v2-error-negative-division",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -537,7 +537,10 @@
+               "rhs": "b+isolatedRhs",
+               "test": "bound+step",
+               "testLeft": "-g*test+b"
+-            }
++            },
++            "constraints": [
++              "b!=0"
++            ]
+           }
+         },
+         {
+diff --git a/drafts/fidelity-v2/algebra2/A2.4F.json b/drafts/fidelity-v2/algebra2/A2.4F.json
+index 72c7940fd..47677bb2a 100644
+--- a/drafts/fidelity-v2/algebra2/A2.4F.json
++++ b/drafts/fidelity-v2/algebra2/A2.4F.json
+@@ -212,7 +212,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -305,7 +305,10 @@
+           "t2": "t*t",
+           "b": "t*t-m*x",
+           "r": "c+t"
+-        }
++        },
++        "constraints": [
++          "c!=0"
++        ]
+       },
+       "variants": [
+         {
+@@ -394,7 +397,10 @@
+               "b": "t*t-m*x",
+               "qt": "q*t",
+               "r": "c+q*t"
+-            }
++            },
++            "constraints": [
++              "c!=0"
++            ]
+           }
+         }
+       ]
+diff --git a/drafts/grade6.json b/drafts/grade6.json
+index 8b33b9222..3612763e2 100644
+--- a/drafts/grade6.json
++++ b/drafts/grade6.json
+@@ -9078,7 +9078,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7C:gen-reverse-factor",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -9100,9 +9100,9 @@
+           "expected": "{{a}}(x+{{b}})",
+           "accepted": [
+             "(x+{{b}}){{a}}",
+-            "(x+{{b}})*{{a}}",
+-            "{{a}}({{b}}+x)"
+-          ]
++            "(x+{{b}})*{{a}}"
++          ],
++          "equivalence": "factoredForm"
+         }
+       ],
+       "solutionReview": {
+@@ -9286,7 +9286,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7D:gen-factor-gcf",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -9308,9 +9308,9 @@
+           "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
+           "accepted": [
+             "({{xcoef|coef}}x+{{b}}){{a}}",
+-            "({{xcoef|coef}}x+{{b}})*{{a}}",
+-            "{{a}}({{b}}+{{xcoef|coef}}x)"
+-          ]
++            "({{xcoef|coef}}x+{{b}})*{{a}}"
++          ],
++          "equivalence": "factoredForm"
+         }
+       ],
+       "solutionReview": {
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index c8556e9ee..c033c8ead 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-191a6bbc1134f601",
+-  "contentHash": "191a6bbc1134f601a86c4e7154a17a53ad5aac916be893b01fcf96685b4d6818",
++  "releaseId": "course-path-v2-dab758e3c4fe0fbd",
++  "contentHash": "dab758e3c4fe0fbdfb079d8ee294324ad1f1907c1a7f86e5b828f5e4bfe6dd9c",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -24,8 +24,8 @@
+     {
+       "courseId": "grade6",
+       "file": "grade6_pathQuestionBank_seed.json",
+-      "sha256": "39bbf14dbc4b0a1b88e886beb854eae85a3402f9111dbdb54c96ddd54879cf5c",
+-      "bytes": 471456
++      "sha256": "6c47873217834c7d14b492b0fd9835a822b4ec937f947534f7fa575c1d1b24f5",
++      "bytes": 471464
+     },
+     {
+       "courseId": "grade7",
+@@ -42,14 +42,14 @@
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "c368f912e839016a099c054d8e4b563dd9f28287aa2f1a00a20ba92727aa2c17",
+-      "bytes": 964648
++      "sha256": "78aed0a9514c0bef339d5c7cb48a255a14a0d6e42f1775e58bcfd43a66ded55b",
++      "bytes": 964713
+     },
+     {
+       "courseId": "algebra2",
+       "file": "algebra2_pathQuestionBank_seed.json",
+-      "sha256": "ebedbf04d9d63453c3fa0e22e3ca7c806a26930c7e0438a852c0a9dc252012c8",
+-      "bytes": 1190332
++      "sha256": "b572af52ef64af67f1beb08915a2acac2c5e8c3aca0217835286d52340a898fc",
++      "bytes": 1190450
+     }
+   ],
+   "documents": [
+@@ -645,7 +645,7 @@
+       "id": "mm_A2_4F_v2_multistep-square-root",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+       "courseId": "algebra2",
+-      "contentHash": "1b870babc9fb85826489de508fcb959690c81e7c18bf9469a4198ab887ff739f",
++      "contentHash": "3aa2c583c352d34c5c9a5ba7e947940d073fa42c7a48dc023ba4bd4f7b144631",
+       "samples": 12
+     },
+     {
+@@ -2941,7 +2941,7 @@
+       "id": "mm_A_5B_v2_error-negative-division",
+       "familyId": "mathmaster:A.5B:v2-error-negative-division",
+       "courseId": "algebra1",
+-      "contentHash": "8341a20411b96d28d925fde5822bd7fc37bc7a37f1cce640dcbbada23520f808",
++      "contentHash": "42da51ffd8bc3213d5858c81167e39e1be6c4f7c7e7bdaee0245073ddf3beca9",
+       "samples": 12
+     },
+     {
+@@ -4796,7 +4796,7 @@
+       "id": "mm_gen_6_6_7C_reverse-factor",
+       "familyId": "mathmaster:6.7C:gen-reverse-factor",
+       "courseId": "grade6",
+-      "contentHash": "5142773350d5d55404084221d9092dd5f009e1d36f62d4d47221a0513c9c1089",
++      "contentHash": "f7be1185e62b9a6b8831a14bc84e45281f3981e89018cf165a78eeae45bdfafc",
+       "samples": 12
+     },
+     {
+@@ -4838,7 +4838,7 @@
+       "id": "mm_gen_6_6_7D_factor-gcf",
+       "familyId": "mathmaster:6.7D:gen-factor-gcf",
+       "courseId": "grade6",
+-      "contentHash": "fa8e2e25d8bd618362c48bf769911b6fbd133a32778d6986a49e776b0b30c695",
++      "contentHash": "2ca6473ed754493df23fd37099f03930dd18169bb637adf2204721139057f7b5",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-24T01:21:44.301Z",
++    "builtAt": "2026-12-24T14:39:54.714Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "7beed2c4544c6128adc549df257f24c49535a5e8",
++    "gitCommit": "8ea1d9c51c8a7954fef64c6f39f80fc4eb3f1d46",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1528
++    "certificationMs": 1158
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 2cf8e2f4e..c69f6d924 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -13563,7 +13563,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5B:v2-error-negative-division",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -13719,7 +13719,10 @@
+               "rhs": "b+isolatedRhs",
+               "test": "bound+step",
+               "testLeft": "-g*test+b"
+-            }
++            },
++            "constraints": [
++              "b!=0"
++            ]
+           }
+         },
+         {
+diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index b3a8e68e2..a0569db51 100644
+--- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -13299,7 +13299,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -13392,7 +13392,10 @@
+           "t2": "t*t",
+           "b": "t*t-m*x",
+           "r": "c+t"
+-        }
++        },
++        "constraints": [
++          "c!=0"
++        ]
+       },
+       "variants": [
+         {
+@@ -13481,7 +13484,10 @@
+               "b": "t*t-m*x",
+               "qt": "q*t",
+               "r": "c+q*t"
+-            }
++            },
++            "constraints": [
++              "c!=0"
++            ]
+           }
+         }
+       ]
+diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index 57ee18406..f92e01940 100644
+--- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -9082,7 +9082,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7C:gen-reverse-factor",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -9104,9 +9104,9 @@
+           "expected": "{{a}}(x+{{b}})",
+           "accepted": [
+             "(x+{{b}}){{a}}",
+-            "(x+{{b}})*{{a}}",
+-            "{{a}}({{b}}+x)"
+-          ]
++            "(x+{{b}})*{{a}}"
++          ],
++          "equivalence": "factoredForm"
+         }
+       ],
+       "solutionReview": {
+@@ -9290,7 +9290,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7D:gen-factor-gcf",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -9312,9 +9312,9 @@
+           "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
+           "accepted": [
+             "({{xcoef|coef}}x+{{b}}){{a}}",
+-            "({{xcoef|coef}}x+{{b}})*{{a}}",
+-            "{{a}}({{b}}+{{xcoef|coef}}x)"
+-          ]
++            "({{xcoef|coef}}x+{{b}})*{{a}}"
++          ],
++          "equivalence": "factoredForm"
+         }
+       ],
+       "solutionReview": {
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 2cf8e2f4e..c69f6d924 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -13563,7 +13563,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.5B:v2-error-negative-division",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -13719,7 +13719,10 @@
+               "rhs": "b+isolatedRhs",
+               "test": "bound+step",
+               "testLeft": "-g*test+b"
+-            }
++            },
++            "constraints": [
++              "b!=0"
++            ]
+           }
+         },
+         {
+diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index b3a8e68e2..a0569db51 100644
+--- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -13299,7 +13299,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -13392,7 +13392,10 @@
+           "t2": "t*t",
+           "b": "t*t-m*x",
+           "r": "c+t"
+-        }
++        },
++        "constraints": [
++          "c!=0"
++        ]
+       },
+       "variants": [
+         {
+@@ -13481,7 +13484,10 @@
+               "b": "t*t-m*x",
+               "qt": "q*t",
+               "r": "c+q*t"
+-            }
++            },
++            "constraints": [
++              "c!=0"
++            ]
+           }
+         }
+       ]
+diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index 57ee18406..f92e01940 100644
+--- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -9082,7 +9082,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7C:gen-reverse-factor",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -9104,9 +9104,9 @@
+           "expected": "{{a}}(x+{{b}})",
+           "accepted": [
+             "(x+{{b}}){{a}}",
+-            "(x+{{b}})*{{a}}",
+-            "{{a}}({{b}}+x)"
+-          ]
++            "(x+{{b}})*{{a}}"
++          ],
++          "equivalence": "factoredForm"
+         }
+       ],
+       "solutionReview": {
+@@ -9290,7 +9290,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.7D:gen-factor-gcf",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -9312,9 +9312,9 @@
+           "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
+           "accepted": [
+             "({{xcoef|coef}}x+{{b}}){{a}}",
+-            "({{xcoef|coef}}x+{{b}})*{{a}}",
+-            "{{a}}({{b}}+{{xcoef|coef}}x)"
+-          ]
++            "({{xcoef|coef}}x+{{b}})*{{a}}"
++          ],
++          "equivalence": "factoredForm"
+         }
+       ],
+       "solutionReview": {
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 57b81b076..db750aaab 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-191a6bbc1134f601",
+-  contentHash: "191a6bbc1134f601a86c4e7154a17a53ad5aac916be893b01fcf96685b4d6818",
++  releaseId: "course-path-v2-dab758e3c4fe0fbd",
++  contentHash: "dab758e3c4fe0fbdfb079d8ee294324ad1f1907c1a7f86e5b828f5e4bfe6dd9c",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-24T01:21:44.301Z",
++  builtAt: "2026-12-24T14:39:54.714Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/contentFixesPathMarking.test.mjs b/tests/platform/contentFixesPathMarking.test.mjs
+index 673e9ca05..200b93759 100644
+--- a/tests/platform/contentFixesPathMarking.test.mjs
++++ b/tests/platform/contentFixesPathMarking.test.mjs
+@@ -39,10 +39,18 @@ const numbers = (text) => (String(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Num
+ const tight = (text) => String(text).replace(/\s+/g, '');
+ const swap = (key) => { const [a, b] = tight(key).match(/\([^()]*\)/g); return [a, b]; };
+ 
++// 4(3x+5) with its bracket the other way round, 4(5+3x): still factored.
++const factored = (key) => { const [, a, m, b] = tight(key).match(/^(\d+)\((\d*)x\+(\d+)\)$/); return [Number(a), Number(m || 1), Number(b)]; };
++const term = (m) => `${m === 1 ? '' : m}x`;
++const turned = (key) => { const [a, m, b] = factored(key); return [`${a}(${b}+${term(m)})`, `(${b}+${term(m)})${a}`, `(${b}+${term(m)})*${a}`, `${a}(${b}+x*${m})`]; };
++// The question typed back, 12x+20, is not factored. It was marked right before.
++// Nor is half of it, nor a bracket with 1 in front, nor half the common factor.
++const multipliedOut = (key) => { const [a, m, b] = factored(key); return [`${term(a * m)}+${a * b}`, `${a * b}+${term(a * m)}`, `${a}*${term(m)}+${a}*${b}`, `1(${term(a * m)}+${a * b})`, `1/2*${a}(${term(2 * m)}+${2 * b})`]; };
++
+ // [bank, id, variant, box, right answers, wrong answers]
+ const ROWS = [
+-  ['grade6', 'mm_gen_6_6_7D_factor-gcf', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`]; }, (k) => ['1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
+-  ['grade6', 'mm_gen_6_6_7C_reverse-factor', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`]; }, (k) => ['1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
++  ['grade6', 'mm_gen_6_6_7D_factor-gcf', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, ...turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
++  ['grade6', 'mm_gen_6_6_7C_reverse-factor', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, ...turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
+   ['grade6', 'mm_gen_6_6_4C_ratio-from-total', 0, 'answer', (k) => [k.replace('/', ':'), k.replace('/', ' to ')], (k) => [k.split('/').reverse().join(':'), k.split('/').reverse().join('/'), '1']],
+   ['grade7', 'mm_gen_7_7_6G_part-to-part', 0, 'answer', (k) => [k.replace('/', ':'), k.replace('/', ' to ')], (k) => [k.split('/').reverse().join(':'), k.split('/').reverse().join('/'), '1']],
+   ['grade8', 'mm_gen_8_8_10C_reverse-rule', 0, 'answer', () => ['-1'], () => ['1', '0', '-2']],
+@@ -249,3 +257,17 @@ test('an estimate read off a graph is right within 0.2, and wrong from 0.21 on',
+     }
+   }
+ });
++
++// "0 + √(5x - 6) = 3", with nothing to move, and "Inequality after subtracting 0".
++test('a step that asks a student to move a number never draws 0 for it', () => {
++  for (const [bank, id] of [['algebra2', 'mm_A2_4F_v2_multistep-square-root'], ['algebra1', 'mm_A_5B_v2_error-negative-division']]) {
++    const document = documentOf(bank, id);
++    generation.effectivePathVariants(document).forEach((_, variant) => {
++      for (let index = 0; index < 200; index += 1) {
++        const question = draw(document, variant, index);
++        assert.ok(question, `${id} variant ${variant} draw ${index}`);
++        assert.doesNotMatch([question.prompt, ...question.responseFields.map(({ label }) => label)].join(' # '), /\$0\s*[+-]|(subtracting|adding) \$?0\$?(?![.\d])/, `${id} variant ${variant}`);
++      }
++    });
++  }
++});

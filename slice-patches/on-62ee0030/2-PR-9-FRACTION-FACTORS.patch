@@ -1,0 +1,1619 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+index e66daa4e3..5a4d43609 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -24,6 +24,7 @@
+ {"key":"0ab6f688d8e82009","at":"+17297,3","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
+ {"key":"0be55b5055dabd52","at":"+8260","box":"d","what":"mm_A_3D_v2_graph-solid-below: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"0c73cac4b46d8121","at":"+12659","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"0c86011cb79d68ed","at":"+20708,5","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"0cb1d63b199d395e","at":"+22914","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0d4a252a0ebcf045","at":"+9207","box":"d","what":"mm_A_3F_v2_workspace-solve: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"0d6b8a98ea8e2cdb","at":"+13823","box":"d","what":"mm_A_5C_v2_substitution-system: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -656,6 +657,7 @@
+ {"key":"cea90fd8ed991c3d","at":"+11195,5","box":"d","what":"mm_A_4A_v2_correlation-scattered: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"cec9e8ec44f09a81","at":"+24097,2","box":"d","what":"mm_A_10C_v2_reverse-quotient-structure: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"d02e3a6d1d4d7e83","at":"+6500","box":"d","what":"mm_A_3A_v2_point-slope-read: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"d04905f4878979d5","at":"+20788,5","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"d0f44a6e209eecad","at":"+18855","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"d1da41bac452cf64","at":"+23942,2","box":"d","what":"mm_A_10C_v2_error-divide-every-term: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"d304323e2189df0c","at":"+17293","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
+@@ -774,6 +776,8 @@
+ {"key":"dfb97663918d4b0e","at":"+10535,2","box":"d","what":"mm_A_3H_v2_system-dashed-overlap: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"e0da243f06fb1a79","at":"+22422","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"e109039f80b8cc57","at":"+27158","box":"d","what":"mm_A_11B_v2_error-power-of-power-rational: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"e196169834c9d337","at":"+20750,10","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"e196169834c9d337#2","at":"+20831,10","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"e1f0e4ecce9302b2","at":"+30268","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"e20e5561addac8b9","at":"+28499","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"e28afe32862d95de","at":"+19827","box":"d","what":"mm_A_9A_v2_reflected-range-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -797,7 +801,7 @@
+ {"key":"eb6f4e1c2f411a63","at":"+11513,4","box":"d","what":"mm_A_4B_v2_confounder-season: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"eb8069272f03b0fb","at":"+19775,3","box":"d","what":"mm_A_9A_v2_reflected-range-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"ebb633bd83519a92","at":"+8134","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+-{"key":"ebd0af8d00112422","at":"+6502","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"ebd0af8d00112422","at":"+20691","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"ebd0af8d00112422#10","at":"+10348","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"ebd0af8d00112422#11","at":"+10716","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"ebd0af8d00112422#12","at":"+10806","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -808,7 +812,7 @@
+ {"key":"ebd0af8d00112422#17","at":"+12223","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"ebd0af8d00112422#18","at":"+12398","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"ebd0af8d00112422#19","at":"+12570","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+-{"key":"ebd0af8d00112422#2","at":"+7357","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
++{"key":"ebd0af8d00112422#2","at":"+20771","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"ebd0af8d00112422#20","at":"+12722","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"ebd0af8d00112422#3","at":"+8091","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"ebd0af8d00112422#4","at":"+8166","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+index aae33abc4..64cc8f09d 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+@@ -117,6 +117,7 @@
+ {"key":"214b6a4e2029bc37","at":"+12451","box":"d","what":"mm_A2_4E_v2_quadratic-regression-table: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"216a36010257ecbe","at":"+32547","box":"d","what":"mm_A2_7F_v2_quotient-restriction-error-full-repair: the box says it takes set-builder notation and shows an example."},
+ {"key":"222838ac6a6f798c","at":"+14211","box":"d","what":"mm_A2_4G_v2_domain-is-not-enough: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"2290f859305fadf7","at":"+16653,10","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"23a67cee1bf8a331","at":"+22365,2","box":"d","what":"mm_A2_6F_v2_negative-outside-and-interval: the same distance with its terms in another order is right too."},
+ {"key":"23a67cee1bf8a331#2","at":"+22460,2","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: the same distance with its terms in another order is right too."},
+ {"key":"243db26aa4fff6d5","at":"+25264","box":"d","what":"mm_A2_6I_v2_lcd-error-complete-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -124,6 +125,7 @@
+ {"key":"24547bc39355617e","at":"+12114,2","box":"d","what":"mm_A2_4D_v2_coefficient-table-to-attributes: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"2496a52e22085cf0","at":"+24677,4","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"25b8ad9417f54868","at":"+30699","box":"d","what":"mm_A2_7D_v2_cubic-noninteger-rational-root: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
++{"key":"262328f8f8aa9635","at":"+16468,9","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"26896bb99f595e32","at":"+28556","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"26d94e8aef05c813","at":"+33596,10","box":"d","what":"mm_A2_7H_v2_no-real-two-thirds-negative: an empty solution set in words is right too."},
+ {"key":"26d9c2ea2a28f5db","at":"+24441,5","box":"d","what":"mm_A2_6H_v2_opposing-rates-error-repair: the same equation with its sums added, its terms in another order or its rate as a fraction is right too."},
+@@ -351,8 +353,8 @@
+ {"key":"587a102428ef7082","at":"+30816","box":"d","what":"mm_A2_7D_v2_quartic-repeated-root-multiplicity: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"597e5a8d18fbc77d","at":"+14985","box":"d","what":"mm_A2_4H_v2_number-line-exterior-inclusive: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"5986edd1e01f0ce2","at":"+26658","box":"d","what":"mm_A2_6K_v2_two-vertical-asymptotes-domain: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+-{"key":"5a2a7fce5a9afacc","at":"+20304","box":"d","what":"a fix from the content review. No grader changes."},
+-{"key":"5a2a7fce5a9afacc#2","at":"+28203","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"5a2a7fce5a9afacc","at":"+16443","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"5a2a7fce5a9afacc#2","at":"+16906","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"5a2a7fce5a9afacc#3","at":"+28424","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"5a2a7fce5a9afacc#4","at":"+36569","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"5a79e68b51092ada","at":"+22765","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -362,6 +364,7 @@
+ {"key":"5b21d1c2421eb059","at":"+36224,2","box":"d","what":"mm_A2_8B_v2_exponential-regression-growth-noisy: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"5b76acb87478aa6d","at":"+12510","box":"d","what":"mm_A2_4E_v2_quadratic-regression-table: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"5c4752f456341e1c","at":"+31682","box":"d","what":"mm_A2_7F_v2_sum-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"5c50a66199eccbc9","at":"+16581,9","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"5c65a898b5790da6","at":"+2156","box":"d","what":"mm_A2_2B_v2_square-root-to-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"5c77f8dcb95bbdc2","at":"+23203,2","box":"d","what":"mm_A2_6F_v2_context-linear-tolerance: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"5c7f76618b2140ee","at":"+3580,4","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
+@@ -552,6 +555,7 @@
+ {"key":"81cc279eef74082c#3","at":"+11739,5","box":"d","what":"mm_A2_4D_v2_coefficient-table-to-attributes: the same function named y, or its bare expression, is right too."},
+ {"key":"81cc279eef74082c#4","at":"+11989,5","box":"d","what":"mm_A2_4D_v2_factoring-error-repair: the same function named y, or its bare expression, is right too."},
+ {"key":"81f98b5d820067c7","at":"+28700,6","box":"d","what":"mm_A2_7A_v2_i-square-error-full-repair: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"82ad83d55f731672","at":"+16607,7","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"82af0d2ae94fd434","at":"+26171,3","box":"d","what":"a fix from the content review. No grader changes."},
+ {"key":"82d41ecfae04ab71","at":"+1270","box":"d","what":"mm_A2_2A_v2_logarithmic-graph-attributes: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"82e2e905e08e7c2c","at":"+29841","box":"d","what":"mm_A2_7D_v2_cubic-integer-roots-synthetic: a later label printed an earlier answer."},
+@@ -640,6 +644,8 @@
+ {"key":"9af0271011fab6be#2","at":"+16579,2","box":"d","what":"mm_A2_5B_v2_growth-factor-error-repair: the same model with function names, 1 + rate, or the next-term step is right too."},
+ {"key":"9b505e9d43f46ae0","at":"+362","box":"d","what":"mm_A2_2A_v2_symmetry-family-graph: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"9b505e9d43f46ae0#2","at":"+494","box":"d","what":"mm_A2_2A_v2_symmetry-family-graph: a fix from the content review: wording a student can read. No grader changes."},
++{"key":"9c32b26a78afecf6","at":"+16376,7","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"9c32b26a78afecf6#2","at":"+16993,7","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"9c4b7ce918088199","at":"+7498","box":"d","what":"mm_A2_3E_v2_table-half-plane-system: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"9c6e764eb8b9b74c","at":"+29672","box":"d","what":"mm_A2_7C_v2_cubic-quadratic-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"9c95067eb41bb4ff","at":"+28822","box":"d","what":"mm_A2_7B_v2_add-sparse-quartic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -877,6 +883,7 @@
+ {"key":"cd790e43cfbff243","at":"+32700","box":"d","what":"mm_A2_7F_v2_quotient-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"cd88538fe97c8694","at":"+28581","box":"d","what":"mm_A2_7A_v2_i-square-error-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"ce532f1ad39cd1ba","at":"+28433","box":"d","what":"mm_A2_7A_v2_conjugate-product-minus-real-pure-real: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"ce6ccb1f1639ee79","at":"+16494,7","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"ce80ca340622b699","at":"+10793","box":"d","what":"mm_A2_4C_v2_point-map-horizontal-reflection: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"ce952609f2fa24a3","at":"+32239","box":"d","what":"mm_A2_7F_v2_difference-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"ceafe96a8fd250c8","at":"+22049,5","box":"d","what":"CONTENT-FIXES: fixes from the content review that meet at this spot when files 2 to 7 are taken together, PR-7-HINTS the last of them. No grader changes."},
+@@ -975,7 +982,7 @@
+ {"key":"e4824b794746656b","at":"+19911","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"e4a0f198e5f04974","at":"+27793","box":"d","what":"mm_A2_6L_v2_direct-variation-error-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"e4a25048479d490a","at":"+22068","box":"d","what":"mm_A2_6E_v2_two-case-complete: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+-{"key":"e4f42e0ec645f6dc","at":"+13582","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"e4f42e0ec645f6dc","at":"+16325","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"e4f42e0ec645f6dc#10","at":"+23792","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"e4f42e0ec645f6dc#11","at":"+23916","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+ {"key":"e4f42e0ec645f6dc#12","at":"+24367","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+@@ -1117,6 +1124,9 @@
+ {"key":"ebfa79572e5edfd1","at":"+19981","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"ec14bc01baab2d7e","at":"+16084,4","box":"d","what":"mm_A2_5B_v2_decay-explicit-and-recursive: the same model with function names, 1 + rate, or the next-term step is right too."},
+ {"key":"ec1f7d050f44464a","at":"+2320","box":"d","what":"mm_A2_2B_v2_rational-reflection-write: every plotted point is reflected, so a numbered point is the point plotted in that place."},
++{"key":"ec24335918f84ad3","at":"+16422,10","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"ec24335918f84ad3#2","at":"+16541,10","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"ec24335918f84ad3#3","at":"+17040,10","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"ec26f843e2fd10bc","at":"+10271","box":"d","what":"mm_A2_4B_v2_horizontal-left-attribute-table: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"ecad64b3f8d3effd","at":"+3439","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
+ {"key":"ecad64b3f8d3effd#2","at":"+3459","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
+@@ -1238,6 +1248,8 @@
+ {"key":"fb85502bb0053dba","at":"+32365,2","box":"d","what":"mm_A2_7F_v2_product-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"fbd02e95df7a34c8","at":"+7957,3","box":"d","what":"mm_A2_3F_v2_two-inclusive-overlap: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"fc1af2d3f1af9217","at":"+17088","box":"d","what":"mm_A2_5C_v2_symbolic-expression-role-map: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"fc86e5832a3bab0c","at":"+16350,9","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
++{"key":"fc86e5832a3bab0c#2","at":"+16967,9","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"fc985c07a27c1087","at":"+10171","box":"d","what":"mm_A2_4B_v2_horizontal-right-infer-vertex: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"fc985c07a27c1087#2","at":"+10275","box":"d","what":"mm_A2_4B_v2_horizontal-left-attribute-table: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"fc985c07a27c1087#3","at":"+10383","box":"d","what":"mm_A2_4B_v2_orientation-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/content-fixes-fraction-factor.md b/docs/plans/switch-ledger/notes/content-fixes-fraction-factor.md
+new file mode 100644
+index 000000000..06ab175f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/content-fixes-fraction-factor.md
+@@ -0,0 +1,5 @@
++# a growth or decay factor as a fraction, or to two decimal places
++
++- **Under `functions/seeds/pathQuestionBank/`.** Box (d), a fix: five My Math Path families marked `y = 80(1/2)^t` and `y = 80(0.50)^t` wrong for the key `y = 80(0.5)^t`. Both forms are now accepted answers. No grader and no other `src/` code changes.
++- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before and nothing stored is marked again.
++- **When a student sees it.** Nothing changes until a Path release that holds these questions is published.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 9fd256c4f..ee6b9363d 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -4,7 +4,9 @@
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"80b551822f08e9a0","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"a61fc6e0a91b9f7b","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"abc09f042c15aec9","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"fbd5fb8b46dcf8e1","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ ]
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index 984a33351..dd7812a17 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -20684,7 +20684,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-growth-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -20701,7 +20701,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1+{{rate}})^t"
++            "y={{a}}(1+{{rate}})^t",
++            "y={{a}}(1+{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -20739,7 +20743,16 @@
+         },
+         "derived": {
+           "pct": "round((base-1)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -20751,7 +20764,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-decay-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -20768,7 +20781,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1-{{rate}})^t"
++            "y={{a}}(1-{{rate}})^t",
++            "y={{a}}(1-{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -20807,7 +20824,16 @@
+         },
+         "derived": {
+           "pct": "round((1-base)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+diff --git a/drafts/algebra2.json b/drafts/algebra2.json
+index a6ee3f533..7bf0f8211 100644
+--- a/drafts/algebra2.json
++++ b/drafts/algebra2.json
+@@ -16318,7 +16318,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-explicit-and-recursive",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16343,7 +16343,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16361,7 +16369,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -16401,7 +16415,16 @@
+         },
+         "derived": {
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -16413,7 +16436,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16438,7 +16461,15 @@
+           "accepted": [
+             "V(t)={{v0}}({{factor}})^t",
+             "V={{v0}}(1-{{rate}})^t",
+-            "V(t)={{v0}}(1-{{rate}})^t"
++            "V(t)={{v0}}(1-{{rate}})^t",
++            "V={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V={{v0}}({{num}}/{{den}})^t",
++            "V={{v0}}({{whole}}.{{tens}}{{ones}})^t",
++            "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V(t)={{v0}}({{num}}/{{den}})^t",
++            "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16456,7 +16487,13 @@
+           "inputProfile": "equation",
+           "expected": "V_n={{factor}}V_(n-1)",
+           "accepted": [
+-            "V_(n+1)={{factor}}V_n"
++            "V_(n+1)={{factor}}V_n",
++            "V_n=({{num}}/{{den}})V_(n-1)",
++            "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++            "V_(n+1)=({{num}}/{{den}})V_n",
++            "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++            "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++            "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+           ]
+         }
+       ],
+@@ -16497,7 +16534,16 @@
+         "derived": {
+           "retainPct": "100-pct",
+           "factor": "1-pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       },
+       "variants": [
+@@ -16528,7 +16574,15 @@
+               "accepted": [
+                 "V(t)={{v0}}({{factor}})^(4t)",
+                 "V={{v0}}(1-{{rate}})^(4t)",
+-                "V(t)={{v0}}(1-{{rate}})^(4t)"
++                "V(t)={{v0}}(1-{{rate}})^(4t)",
++                "V={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V={{v0}}({{num}}/{{den}})^(4t)",
++                "V={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)",
++                "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V(t)={{v0}}({{num}}/{{den}})^(4t)",
++                "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)"
+               ]
+             },
+             {
+@@ -16546,7 +16600,13 @@
+               "inputProfile": "equation",
+               "expected": "V_n={{factor}}V_(n-1)",
+               "accepted": [
+-                "V_(n+1)={{factor}}V_n"
++                "V_(n+1)={{factor}}V_n",
++                "V_n=({{num}}/{{den}})V_(n-1)",
++                "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++                "V_(n+1)=({{num}}/{{den}})V_n",
++                "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++                "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++                "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+               ]
+             }
+           ],
+@@ -16586,7 +16646,16 @@
+             "derived": {
+               "factor": "1-pct/100",
+               "retainPct": "100-pct",
+-              "rate": "pct/100"
++              "rate": "pct/100",
++              "whole": "floor(round(100*factor)/100)",
++              "tens": "floor((round(100*factor)-100*whole)/10)",
++              "ones": "round(100*factor)-100*whole-10*tens",
++              "rateTens": "floor(pct/10)",
++              "rateOnes": "pct-10*rateTens",
++              "num": "round(100*factor)/gcd(round(100*factor),100)",
++              "den": "100/gcd(round(100*factor),100)",
++              "rateNum": "pct/gcd(pct,100)",
++              "rateDen": "100/gcd(pct,100)"
+             }
+           }
+         }
+@@ -16830,7 +16899,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16891,7 +16960,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16909,7 +16986,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -16950,7 +17033,16 @@
+         "derived": {
+           "wrongFactor": "pct/100",
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+diff --git a/drafts/fidelity-v2/algebra1/A.9C.json b/drafts/fidelity-v2/algebra1/A.9C.json
+index c115b78d5..4d35f97c2 100644
+--- a/drafts/fidelity-v2/algebra1/A.9C.json
++++ b/drafts/fidelity-v2/algebra1/A.9C.json
+@@ -11,7 +11,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-growth-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -28,7 +28,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1+{{rate}})^t"
++            "y={{a}}(1+{{rate}})^t",
++            "y={{a}}(1+{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -66,7 +70,16 @@
+         },
+         "derived": {
+           "pct": "round((base-1)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -78,7 +91,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-decay-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -95,7 +108,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1-{{rate}})^t"
++            "y={{a}}(1-{{rate}})^t",
++            "y={{a}}(1-{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -134,7 +151,16 @@
+         },
+         "derived": {
+           "pct": "round((1-base)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+diff --git a/drafts/fidelity-v2/algebra2/A2.5B.json b/drafts/fidelity-v2/algebra2/A2.5B.json
+index 341fb38c9..7961250a7 100644
+--- a/drafts/fidelity-v2/algebra2/A2.5B.json
++++ b/drafts/fidelity-v2/algebra2/A2.5B.json
+@@ -12,7 +12,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-explicit-and-recursive",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -37,7 +37,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -55,7 +63,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -95,7 +109,16 @@
+         },
+         "derived": {
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -107,7 +130,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -132,7 +155,15 @@
+           "accepted": [
+             "V(t)={{v0}}({{factor}})^t",
+             "V={{v0}}(1-{{rate}})^t",
+-            "V(t)={{v0}}(1-{{rate}})^t"
++            "V(t)={{v0}}(1-{{rate}})^t",
++            "V={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V={{v0}}({{num}}/{{den}})^t",
++            "V={{v0}}({{whole}}.{{tens}}{{ones}})^t",
++            "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V(t)={{v0}}({{num}}/{{den}})^t",
++            "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -150,7 +181,13 @@
+           "inputProfile": "equation",
+           "expected": "V_n={{factor}}V_(n-1)",
+           "accepted": [
+-            "V_(n+1)={{factor}}V_n"
++            "V_(n+1)={{factor}}V_n",
++            "V_n=({{num}}/{{den}})V_(n-1)",
++            "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++            "V_(n+1)=({{num}}/{{den}})V_n",
++            "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++            "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++            "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+           ]
+         }
+       ],
+@@ -191,7 +228,16 @@
+         "derived": {
+           "retainPct": "100-pct",
+           "factor": "1-pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       },
+       "variants": [
+@@ -222,7 +268,15 @@
+               "accepted": [
+                 "V(t)={{v0}}({{factor}})^(4t)",
+                 "V={{v0}}(1-{{rate}})^(4t)",
+-                "V(t)={{v0}}(1-{{rate}})^(4t)"
++                "V(t)={{v0}}(1-{{rate}})^(4t)",
++                "V={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V={{v0}}({{num}}/{{den}})^(4t)",
++                "V={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)",
++                "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V(t)={{v0}}({{num}}/{{den}})^(4t)",
++                "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)"
+               ]
+             },
+             {
+@@ -240,7 +294,13 @@
+               "inputProfile": "equation",
+               "expected": "V_n={{factor}}V_(n-1)",
+               "accepted": [
+-                "V_(n+1)={{factor}}V_n"
++                "V_(n+1)={{factor}}V_n",
++                "V_n=({{num}}/{{den}})V_(n-1)",
++                "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++                "V_(n+1)=({{num}}/{{den}})V_n",
++                "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++                "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++                "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+               ]
+             }
+           ],
+@@ -280,7 +340,16 @@
+             "derived": {
+               "factor": "1-pct/100",
+               "retainPct": "100-pct",
+-              "rate": "pct/100"
++              "rate": "pct/100",
++              "whole": "floor(round(100*factor)/100)",
++              "tens": "floor((round(100*factor)-100*whole)/10)",
++              "ones": "round(100*factor)-100*whole-10*tens",
++              "rateTens": "floor(pct/10)",
++              "rateOnes": "pct-10*rateTens",
++              "num": "round(100*factor)/gcd(round(100*factor),100)",
++              "den": "100/gcd(round(100*factor),100)",
++              "rateNum": "pct/gcd(pct,100)",
++              "rateDen": "100/gcd(pct,100)"
+             }
+           }
+         }
+@@ -524,7 +593,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -585,7 +654,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -603,7 +680,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -644,7 +727,16 @@
+         "derived": {
+           "wrongFactor": "pct/100",
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     }
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index ec5b7f0da..c8556e9ee 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-ce57a07a58fd93f7",
+-  "contentHash": "ce57a07a58fd93f7beaf5b78fbaae13678ad26a0751700638135d67f7a5e2f3e",
++  "releaseId": "course-path-v2-191a6bbc1134f601",
++  "contentHash": "191a6bbc1134f601a86c4e7154a17a53ad5aac916be893b01fcf96685b4d6818",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -42,14 +42,14 @@
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "7873f637751624306af35db88c00029ca85cd33a90fb12fe8e52a630baf8e439",
+-      "bytes": 963374
++      "sha256": "c368f912e839016a099c054d8e4b563dd9f28287aa2f1a00a20ba92727aa2c17",
++      "bytes": 964648
+     },
+     {
+       "courseId": "algebra2",
+       "file": "algebra2_pathQuestionBank_seed.json",
+-      "sha256": "52ff697193ed57213cef25d6d48bc735664200e1411e96f76a2ae2f1e17c0a5d",
+-      "bytes": 1185548
++      "sha256": "ebedbf04d9d63453c3fa0e22e3ca7c806a26930c7e0438a852c0a9dc252012c8",
++      "bytes": 1190332
+     }
+   ],
+   "documents": [
+@@ -757,21 +757,21 @@
+       "id": "mm_A2_5B_v2_decay-explicit-and-recursive",
+       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
+       "courseId": "algebra2",
+-      "contentHash": "68c7c4cc6038d212c5e37cff5641b5c4c400d46fa25a5676cc096f3791eb2045",
++      "contentHash": "f7df6947d81399c2b51340e391cf3738fa26ad864998abf6a0916f5ecb750ca8",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_5B_v2_growth-explicit-and-recursive",
+       "familyId": "mathmaster:A2.5B:v2-growth-explicit-and-recursive",
+       "courseId": "algebra2",
+-      "contentHash": "04a035ebafc9bd6d380c1edfb7c99fd3df94ea2dc79eb4e330bb621b60aace57",
++      "contentHash": "d2347e10c5341e49abd5138d6d7d8991aa1315c5e121f915ab26168850548d0a",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_5B_v2_growth-factor-error-repair",
+       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
+       "courseId": "algebra2",
+-      "contentHash": "83281f614feebc6a57927e0fa461fc7b104bc13e908f449304acb6ad5cc31d8b",
++      "contentHash": "b007320fb83de9861923e02241210455dabbe9444aeeea2af6004b4fbf0ccf9d",
+       "samples": 12
+     },
+     {
+@@ -3347,14 +3347,14 @@
+       "id": "mm_A_9C_v2_context-decay-model",
+       "familyId": "mathmaster:A.9C:v2-context-decay-model",
+       "courseId": "algebra1",
+-      "contentHash": "07ed47f277f0341e432a6d7f9de4b1137b361034f9b44348bc7adf03a6da38f2",
++      "contentHash": "d5db7313a7c538b63a085ddf3462ab523753a399e0fb5a6874680c53ecf721b1",
+       "samples": 12
+     },
+     {
+       "id": "mm_A_9C_v2_context-growth-model",
+       "familyId": "mathmaster:A.9C:v2-context-growth-model",
+       "courseId": "algebra1",
+-      "contentHash": "a75db13e2eba80fe9338192fb125ead9898f1c6b584ac5e3ef7bfdfdb8f2d0de",
++      "contentHash": "2abba31a503d38c769add541504e3028484ec91852255a46c4f7262d8fdc8956",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-23T07:15:06.543Z",
++    "builtAt": "2026-12-24T01:21:44.301Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "66b84a3d937198ca7b471daf66e0e554622a6448",
++    "gitCommit": "7beed2c4544c6128adc549df257f24c49535a5e8",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1474
++    "certificationMs": 1528
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 02f86bb9c..2cf8e2f4e 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -20688,7 +20688,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-growth-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -20705,7 +20705,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1+{{rate}})^t"
++            "y={{a}}(1+{{rate}})^t",
++            "y={{a}}(1+{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -20743,7 +20747,16 @@
+         },
+         "derived": {
+           "pct": "round((base-1)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -20755,7 +20768,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-decay-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -20772,7 +20785,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1-{{rate}})^t"
++            "y={{a}}(1-{{rate}})^t",
++            "y={{a}}(1-{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -20811,7 +20828,16 @@
+         },
+         "derived": {
+           "pct": "round((1-base)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index 3b5867b7b..b3a8e68e2 100644
+--- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -16322,7 +16322,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-explicit-and-recursive",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16347,7 +16347,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16365,7 +16373,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -16405,7 +16419,16 @@
+         },
+         "derived": {
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -16417,7 +16440,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16442,7 +16465,15 @@
+           "accepted": [
+             "V(t)={{v0}}({{factor}})^t",
+             "V={{v0}}(1-{{rate}})^t",
+-            "V(t)={{v0}}(1-{{rate}})^t"
++            "V(t)={{v0}}(1-{{rate}})^t",
++            "V={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V={{v0}}({{num}}/{{den}})^t",
++            "V={{v0}}({{whole}}.{{tens}}{{ones}})^t",
++            "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V(t)={{v0}}({{num}}/{{den}})^t",
++            "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16460,7 +16491,13 @@
+           "inputProfile": "equation",
+           "expected": "V_n={{factor}}V_(n-1)",
+           "accepted": [
+-            "V_(n+1)={{factor}}V_n"
++            "V_(n+1)={{factor}}V_n",
++            "V_n=({{num}}/{{den}})V_(n-1)",
++            "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++            "V_(n+1)=({{num}}/{{den}})V_n",
++            "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++            "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++            "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+           ]
+         }
+       ],
+@@ -16501,7 +16538,16 @@
+         "derived": {
+           "retainPct": "100-pct",
+           "factor": "1-pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       },
+       "variants": [
+@@ -16532,7 +16578,15 @@
+               "accepted": [
+                 "V(t)={{v0}}({{factor}})^(4t)",
+                 "V={{v0}}(1-{{rate}})^(4t)",
+-                "V(t)={{v0}}(1-{{rate}})^(4t)"
++                "V(t)={{v0}}(1-{{rate}})^(4t)",
++                "V={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V={{v0}}({{num}}/{{den}})^(4t)",
++                "V={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)",
++                "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V(t)={{v0}}({{num}}/{{den}})^(4t)",
++                "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)"
+               ]
+             },
+             {
+@@ -16550,7 +16604,13 @@
+               "inputProfile": "equation",
+               "expected": "V_n={{factor}}V_(n-1)",
+               "accepted": [
+-                "V_(n+1)={{factor}}V_n"
++                "V_(n+1)={{factor}}V_n",
++                "V_n=({{num}}/{{den}})V_(n-1)",
++                "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++                "V_(n+1)=({{num}}/{{den}})V_n",
++                "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++                "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++                "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+               ]
+             }
+           ],
+@@ -16590,7 +16650,16 @@
+             "derived": {
+               "factor": "1-pct/100",
+               "retainPct": "100-pct",
+-              "rate": "pct/100"
++              "rate": "pct/100",
++              "whole": "floor(round(100*factor)/100)",
++              "tens": "floor((round(100*factor)-100*whole)/10)",
++              "ones": "round(100*factor)-100*whole-10*tens",
++              "rateTens": "floor(pct/10)",
++              "rateOnes": "pct-10*rateTens",
++              "num": "round(100*factor)/gcd(round(100*factor),100)",
++              "den": "100/gcd(round(100*factor),100)",
++              "rateNum": "pct/gcd(pct,100)",
++              "rateDen": "100/gcd(pct,100)"
+             }
+           }
+         }
+@@ -16834,7 +16903,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16895,7 +16964,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16913,7 +16990,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -16954,7 +17037,16 @@
+         "derived": {
+           "wrongFactor": "pct/100",
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 02f86bb9c..2cf8e2f4e 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -20688,7 +20688,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-growth-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -20705,7 +20705,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1+{{rate}})^t"
++            "y={{a}}(1+{{rate}})^t",
++            "y={{a}}(1+{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -20743,7 +20747,16 @@
+         },
+         "derived": {
+           "pct": "round((base-1)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -20755,7 +20768,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.9C:v2-context-decay-model",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -20772,7 +20785,11 @@
+           "inputProfile": "equation",
+           "expected": "y={{a}}({{base}})^t",
+           "accepted": [
+-            "y={{a}}(1-{{rate}})^t"
++            "y={{a}}(1-{{rate}})^t",
++            "y={{a}}(1-{{rateNum}}/{{rateDen}})^t",
++            "y={{a}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "y={{a}}({{num}}/{{den}})^t",
++            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         }
+       ],
+@@ -20811,7 +20828,16 @@
+         },
+         "derived": {
+           "pct": "round((1-base)*100)",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*base)/100)",
++          "tens": "floor((round(100*base)-100*whole)/10)",
++          "ones": "round(100*base)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*base)/gcd(round(100*base),100)",
++          "den": "100/gcd(round(100*base),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index 3b5867b7b..b3a8e68e2 100644
+--- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -16322,7 +16322,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-explicit-and-recursive",
+-      "familyVersion": 4,
++      "familyVersion": 5,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16347,7 +16347,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16365,7 +16373,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -16405,7 +16419,16 @@
+         },
+         "derived": {
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+@@ -16417,7 +16440,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16442,7 +16465,15 @@
+           "accepted": [
+             "V(t)={{v0}}({{factor}})^t",
+             "V={{v0}}(1-{{rate}})^t",
+-            "V(t)={{v0}}(1-{{rate}})^t"
++            "V(t)={{v0}}(1-{{rate}})^t",
++            "V={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V={{v0}}({{num}}/{{den}})^t",
++            "V={{v0}}({{whole}}.{{tens}}{{ones}})^t",
++            "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
++            "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
++            "V(t)={{v0}}({{num}}/{{den}})^t",
++            "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16460,7 +16491,13 @@
+           "inputProfile": "equation",
+           "expected": "V_n={{factor}}V_(n-1)",
+           "accepted": [
+-            "V_(n+1)={{factor}}V_n"
++            "V_(n+1)={{factor}}V_n",
++            "V_n=({{num}}/{{den}})V_(n-1)",
++            "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++            "V_(n+1)=({{num}}/{{den}})V_n",
++            "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++            "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++            "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+           ]
+         }
+       ],
+@@ -16501,7 +16538,16 @@
+         "derived": {
+           "retainPct": "100-pct",
+           "factor": "1-pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       },
+       "variants": [
+@@ -16532,7 +16578,15 @@
+               "accepted": [
+                 "V(t)={{v0}}({{factor}})^(4t)",
+                 "V={{v0}}(1-{{rate}})^(4t)",
+-                "V(t)={{v0}}(1-{{rate}})^(4t)"
++                "V(t)={{v0}}(1-{{rate}})^(4t)",
++                "V={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V={{v0}}({{num}}/{{den}})^(4t)",
++                "V={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)",
++                "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
++                "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
++                "V(t)={{v0}}({{num}}/{{den}})^(4t)",
++                "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)"
+               ]
+             },
+             {
+@@ -16550,7 +16604,13 @@
+               "inputProfile": "equation",
+               "expected": "V_n={{factor}}V_(n-1)",
+               "accepted": [
+-                "V_(n+1)={{factor}}V_n"
++                "V_(n+1)={{factor}}V_n",
++                "V_n=({{num}}/{{den}})V_(n-1)",
++                "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
++                "V_(n+1)=({{num}}/{{den}})V_n",
++                "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
++                "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
++                "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
+               ]
+             }
+           ],
+@@ -16590,7 +16650,16 @@
+             "derived": {
+               "factor": "1-pct/100",
+               "retainPct": "100-pct",
+-              "rate": "pct/100"
++              "rate": "pct/100",
++              "whole": "floor(round(100*factor)/100)",
++              "tens": "floor((round(100*factor)-100*whole)/10)",
++              "ones": "round(100*factor)-100*whole-10*tens",
++              "rateTens": "floor(pct/10)",
++              "rateOnes": "pct-10*rateTens",
++              "num": "round(100*factor)/gcd(round(100*factor),100)",
++              "den": "100/gcd(round(100*factor),100)",
++              "rateNum": "pct/gcd(pct,100)",
++              "rateDen": "100/gcd(pct,100)"
+             }
+           }
+         }
+@@ -16834,7 +16903,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
+-      "familyVersion": 5,
++      "familyVersion": 6,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -16895,7 +16964,15 @@
+           "accepted": [
+             "P(t)={{p0}}({{factor}})^t",
+             "P={{p0}}(1+{{rate}})^t",
+-            "P(t)={{p0}}(1+{{rate}})^t"
++            "P(t)={{p0}}(1+{{rate}})^t",
++            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P={{p0}}({{num}}/{{den}})^t",
++            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
++            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
++            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
++            "P(t)={{p0}}({{num}}/{{den}})^t",
++            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
+           ]
+         },
+         {
+@@ -16913,7 +16990,13 @@
+           "inputProfile": "equation",
+           "expected": "P_n={{factor}}P_(n-1)",
+           "accepted": [
+-            "P_(n+1)={{factor}}P_n"
++            "P_(n+1)={{factor}}P_n",
++            "P_n=({{num}}/{{den}})P_(n-1)",
++            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
++            "P_(n+1)=({{num}}/{{den}})P_n",
++            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
++            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
++            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
+           ]
+         }
+       ],
+@@ -16954,7 +17037,16 @@
+         "derived": {
+           "wrongFactor": "pct/100",
+           "factor": "1+pct/100",
+-          "rate": "pct/100"
++          "rate": "pct/100",
++          "whole": "floor(round(100*factor)/100)",
++          "tens": "floor((round(100*factor)-100*whole)/10)",
++          "ones": "round(100*factor)-100*whole-10*tens",
++          "rateTens": "floor(pct/10)",
++          "rateOnes": "pct-10*rateTens",
++          "num": "round(100*factor)/gcd(round(100*factor),100)",
++          "den": "100/gcd(round(100*factor),100)",
++          "rateNum": "pct/gcd(pct,100)",
++          "rateDen": "100/gcd(pct,100)"
+         }
+       }
+     },
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index d3e1d74b2..57b81b076 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-ce57a07a58fd93f7",
+-  contentHash: "ce57a07a58fd93f7beaf5b78fbaae13678ad26a0751700638135d67f7a5e2f3e",
++  releaseId: "course-path-v2-191a6bbc1134f601",
++  contentHash: "191a6bbc1134f601a86c4e7154a17a53ad5aac916be893b01fcf96685b4d6818",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-23T07:15:06.543Z",
++  builtAt: "2026-12-24T01:21:44.301Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/contentFixesFractionFactor.test.mjs b/tests/platform/contentFixesFractionFactor.test.mjs
+new file mode 100644
+index 000000000..3a321e6e2
+--- /dev/null
++++ b/tests/platform/contentFixesFractionFactor.test.mjs
+@@ -0,0 +1,76 @@
++/*
++ * MY MATH PATH: A GROWTH OR DECAY FACTOR WRITTEN AS A FRACTION, OR TO TWO
++ * DECIMAL PLACES, IS RIGHT.
++ *
++ * y = 80(1/2)^t and y = 80(0.50)^t are the same model as the key
++ * y = 80(0.5)^t, and were marked wrong. Each box here that takes the factor is drawn, issued and marked as the
++ * product does it, with the key, these forms, and wrong answers.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { compiledCourseDocuments, issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++import * as generation from '../../functions/shared/pathQuestionGeneration.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const DRAWS = 16;
++const FAMILIES = [
++  ['algebra1', 'mm_A_9C_v2_context-growth-model', 1, ['answer']],
++  ['algebra1', 'mm_A_9C_v2_context-decay-model', 1, ['answer']],
++  ['algebra2', 'mm_A2_5B_v2_growth-explicit-and-recursive', 1, ['explicit', 'recursive']],
++  ['algebra2', 'mm_A2_5B_v2_decay-explicit-and-recursive', 2, ['explicit', 'recursive']],
++  ['algebra2', 'mm_A2_5B_v2_growth-factor-error-repair', 1, ['explicit', 'recursive']],
++];
++const common = (a, b) => (b ? common(b, a % b) : a);
++const lowest = (value) => { const top = Math.round(value * 100); const by = common(top, 100); return [top / by, 100 / by]; };
++
++/** The factor a key holds, and the key with something else written in its place. */
++const readKey = (key, box) => {
++  const found = box === 'recursive' ? key.match(/^(\w_n=)(\d*\.?\d+)(\w_\(n-1\))$/) : key.match(/^(.*\()(\d*\.?\d+)(\)\^.*)$/);
++  assert.ok(found, `unexpected key ${key}`);
++  const [, before, factor, after] = found;
++  return { factor: Number(factor), put: (text) => `${before}${text}${after}` };
++};
++const formsOf = (key, box) => {
++  const { factor, put } = readKey(key, box);
++  const [n, d] = lowest(factor);
++  const [rn, rd] = lowest(Math.abs(factor - 1));
++  const [sign, other] = factor > 1 ? ['+', '-'] : ['-', '+'];
++  if (box === 'recursive') {
++    return {
++      right: [put(factor.toFixed(2)), put(`(${n}/${d})`), put(`\\frac{${n}}{${d}}`), put(`\\frac{${n}}{${d}}`).replace('(n-1)', '{n-1}'), put(`\\frac{${n}}{${d}}`).replace('_n=', '_{n+1}=').replace('_(n-1)', '_n')],
++      wrong: [put((factor + 0.01).toFixed(2)), put(`(${d}/${n})`), put(`\\frac{${d}}{${n}}`), put(`(${rn}/${rd})`), put(`(${n + 1}/${d})`)],
++    };
++  }
++  return {
++    right: [put(factor.toFixed(2)), put(`1${sign}${Math.abs(factor - 1).toFixed(2)}`), put(`${n}/${d}`), put(`\\frac{${n}}{${d}}`), put(`1${sign}${rn}/${rd}`), put(`${n}/${d}`).replace(/\s/g, '').replace('(', ' (')],
++    wrong: [put((factor + 0.01).toFixed(2)), put(`1${other}${Math.abs(factor - 1).toFixed(2)}`), put(`${d}/${n}`), put(`\\frac{${d}}{${n}}`), put(`1${other}${rn}/${rd}`), put(`${n + 1}/${d}`), ...(rn / rd === n / d ? [] : [put(`${rn}/${rd}`)])],
++  };
++};
++
++for (const [bank, id, versions, boxes] of FAMILIES) {
++  test(`${id}: the factor as a fraction or to two places is right in ${boxes.join(' and ')}`, async () => {
++    const { documents, errors } = compiledCourseDocuments(bank);
++    assert.deepEqual(errors, []);
++    const rows = generation.effectivePathVariants(documents.find((row) => row.id === id));
++    assert.equal(rows.length, versions);
++    const factors = new Set();
++    for (const { template } of rows) {
++      for (let index = 0; index < DRAWS; index += 1) {
++        const { question } = generation.generatePathInstanceWithRetries({ ...template, variants: undefined }, `fraction-factor-${index}`, 4);
++        const { stored, plan } = await issueAsServed(question);
++        assert.ok(stored, `not issuable: ${plan?.reason}`);
++        for (const box of boxes) {
++          const key = String(question.responseFields.find((field) => field.id === box).expected);
++          factors.add(readKey(key, box).factor);
++          const { right, wrong } = formsOf(key, box);
++          const mark = async (typed) => (await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { [box]: typed } }))
++            .fieldResults.find((row) => row.id === box)?.isCorrect === true;
++          for (const typed of [key, ...right]) assert.equal(await mark(typed), true, `key ${key}: ${typed} is right`);
++          for (const typed of wrong) assert.equal(await mark(typed), false, `key ${key}: ${typed} is wrong`);
++        }
++      }
++    }
++    assert.ok(factors.size >= 4, `only ${factors.size} factors were drawn`);
++  });
++}
