@@ -2,6 +2,8 @@
 
 For the owner's terminal. The fix is merged (#966, in `main` since `53bbd182c`). This note is for a release of `main` at `df50a21a8`. Nothing else here has been done, and each is its own yes: the release, the rehearsal's result, the live purge.
 
+**OUT OF DATE since 24 December: do not release from this page.** `main` has moved on (#928, #954, #988, #990 to #993). #988 needs two database indexes in place first, and adds a function, so the counts and "no indexes change" below are no longer right. It is rewritten when the release's exact `main` is fixed.
+
 Words in `<...>` are to be filled in. `<live>` is the live project's id, `<scratch>` a scratch project that has **no functions of its own**. Keep every `--out` folder outside the repository and never copy one into it: they name students.
 
 Work inside `tmux`, so a closed browser tab does not stop a run.
@@ -116,4 +118,4 @@ The full runbook, with every case, is `docs/plans/2026-12-12-fresh-start-runbook
 | The run | 22 h 31, measured on the scratch copy | 64 minutes, an estimate on the same set |
 | The check | 7 to 14 hours, an estimate | 16 minutes, an estimate with 269,408 records of students who stay |
 
-The right-hand column is from the emulator with 75 ms added to each call, not from the real database. The rehearsal on the fresh scratch copy is the real measurement. When this was written the speed patch was not merged (#990). It cannot be used from a checkout on its own: the run needs the commit that is live, so it must be merged **and released** before the rehearsal's run.
+The right-hand column is from the emulator with 75 ms added to each call, not from the real database. The rehearsal on the fresh scratch copy is the real measurement. The speed patch is merged (#990) and not released. It cannot be used from a checkout on its own: the run needs the commit that is live, so it must be **released** before the rehearsal's run.
