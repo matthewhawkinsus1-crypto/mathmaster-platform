@@ -4648,6 +4648,7 @@ function App() {
           pathOptions: studentPathOptionsNow(),
           onChooseSkill: handleChooseSkill,
         }}
+        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
         />
       </>,
     );

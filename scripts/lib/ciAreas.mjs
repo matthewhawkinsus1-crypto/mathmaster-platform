@@ -315,6 +315,7 @@ export const CI_AREAS = {
     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
     'tests/browser/teacherWorkflow/innerScreensFixture.js',
     // Its Assignments list and assignment page (slice 3), on the same harness.
+    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
     'tests/browser/newStudentViewScreens.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',

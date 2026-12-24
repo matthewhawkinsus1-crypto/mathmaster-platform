@@ -29,3 +29,21 @@ exact builds, `main` and the slice, then `diff -r`: no difference in any file.
 and the Late Pass policy through the two loaders My Rewards uses today
 (`studentLatePass` in `src/App.jsx`), once when Assignments opens and once on a
 closed assignment's page. Both are reads the rules already allow a student.
+
+## Slice 4, Home: every hunk is (b)
+
+- **`src/App.jsx`** (1 hunk): one folded spread on `<StudentDashboardView>`,
+  handing Home what App already works out for Grades and Assignments.
+- **`src/components/student/StudentDashboardView.jsx`** (1 hunk): one folded
+  `if`, just before today's `return`. It imports nothing: an import there, off,
+  makes a file shared by two others and moves every hash (tried, do not).
+- **`src/app/lazyScreens.js`** (1 hunk): two lines inside slice 3's folded `if`.
+- **New files**: `src/components/student/next/StudentNextHome.jsx`,
+  `src/platform/student/nextView/studentNextHome.js`; and Home's rules in
+  `studentNextScreens.css`.
+
+**With the switch on**, Home reads the student's own Late Pass uses, once a
+visit, after it has painted and the browser is idle, so that an open Late Pass
+is on Home as the design draws it (the integrator's ruling, 22 December). It
+does not read the policy: Home offers no pass. The TEAMS answer is the one
+`useReopenedWork.js` already asks for.

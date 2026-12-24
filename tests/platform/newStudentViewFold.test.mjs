@@ -56,6 +56,8 @@ const APP_SCREEN_LINES = [
   '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress } } : null)}',
   '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
 ];
+// Slice 4: Home's, between the list's and the page's.
+const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
 
 const walk = (node, visit, parents = []) => {
   if (!node || typeof node.type !== 'string') return;
@@ -139,7 +141,7 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
 
   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
-  assert.deepEqual(mentions, [APP_STATEMENT, ...APP_SCREEN_LINES], 'nothing else in App.jsx names the switch, the routes or the frame');
+  assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
   assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
 });
 
@@ -194,7 +196,7 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
     if (imports) newScreens.push(node.source.value);
     if ((imports || uses) && !inFoldedIf(parents, node)) outside.push(squash(source.slice(node.start, node.end)));
   });
-  assert.deepEqual(newScreens, ['../components/student/next/StudentNextAssignments.jsx', '../components/student/next/StudentNextAssignment.jsx']);
+  assert.deepEqual(newScreens, ['../components/student/next/StudentNextAssignments.jsx', '../components/student/next/StudentNextAssignment.jsx', '../components/student/next/StudentNextHome.jsx']);
   assert.deepEqual(outside, [], 'reached with the switch off');
   // The one file imported statically for it runs nothing at the top level, and brings only what the slot already brings.
   const mount = parseAst(raw('src/app/student/next/studentNextScreen.js'), { lang: 'js', sourceType: 'module' });
@@ -204,4 +206,16 @@ test('lazyScreens.js mounts the new screens in folded statements only, and today
     if (inner.type !== 'VariableDeclaration') { assert.ok(['ImportDeclaration', 'FunctionDeclaration'].includes(inner.type), inner.type); continue; }
     for (const entry of inner.declarations) assert.ok(['Literal', 'ArrowFunctionExpression'].includes(entry.init.type), entry.id.name);
   }
+});
+
+test('today\'s Home has one new statement, folded away, and imports nothing of the new view (slice 4)', () => {
+  const source = raw('src/components/student/StudentDashboardView.jsx');
+  const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
+  const imported = ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
+  assert.deepEqual(imported.filter((name) => /next/i.test(name)), [], 'an import here, off, makes a shared file and moves every hash');
+  const body = ast.body.find((node) => node.type === 'ExportDefaultDeclaration').declaration.body.body;
+  const [added, last] = body.slice(-2);
+  assert.deepEqual([last.type, last.argument.type], ['ReturnStatement', 'JSXElement']);
+  assert.ok(added.type === 'IfStatement' && switchGuards(added.test) && !added.alternate);
+  assert.equal(source.split('__NEW_STUDENT_VIEW__').length - 1, 1);
 });
