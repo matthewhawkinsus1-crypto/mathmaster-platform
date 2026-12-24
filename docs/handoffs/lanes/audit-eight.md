@@ -295,6 +295,21 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The accessibility groups on the firm base, with two browser cases made steady
+
+Base `0ebb7031917e` (tree `62ee00308b54`). Both **TAKE**; these replace every earlier cut.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| Group 2, student screens | `3713db813b64` | `6d1deff789f4` |
+| Group 3, plan supports, on group 2 | `e24ada3aaa0e` | `98a0776913a0` |
+
+- **What differs from the cuts I took:** four lines in two browser test files. No product line and no ledger line.
+- **None of the four loosens a check.** F3 waits for the question's Language tools row, and F41-more for the tries left, where each waited a set time; what they check is the same. F41 now also looks for the reason for a skill, which I had raised.
+- **Run on both groups:** 57 of 57 cases; ledger 0 on each; lint 0. F41 goes red when the reason is shown, and F3 when the result's scroll margin is taken out. F3 and F41-more passed three runs of three with five busy programs beside them on four cores.
+- **Raised by the lane, not built:** in My Math Path the Language tools row can arrive after a student has answered, and then moves the page down by 52 px. It was there before these patches.
+- **Not run:** the full suite.
+
 ### New courses: the grid's numbers on a phone (`PRECALCULUS-F4B-GRID-ON-A-PHONE`, behind `NEW_COURSES`, off)
 
 sha256 `b8c6e0b7818a`, on PRECALCULUS-F4-WAVES (tree `cb3c5e562299`), tree `94e07d079bbe`, 5 commits. **TAKE. One test is owed before the courses are turned on.** It settles both things I raised on F4.
