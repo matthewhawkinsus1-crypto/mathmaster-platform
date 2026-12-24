@@ -2,6 +2,29 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 13:20 UTC: main is now `8397800f19fe`: only cut 1 needed a new cut, for one ledger record
+
+`8397800f19fea62024cdef9401ab31f10c8258f4` (#988). Its CI run 51591620183 had just started when the lanes lead wrote: **not known green**. None of my patches is on it.
+
+| Patch | On `8397800f19fe` | Tree |
+|---|---|---|
+| Cut 6 `a0b08da703c6…` | applies, same sha256 | `1929903fb966` |
+| **Cut 1 joined, on cut 6** | **new cut** `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-TOP-OF-CUT-6-ON-8397800f1.patch`, `8317b19339c6f33edc019e8819c53310e6c68a3215bfae262bfb2069948344bb` | `b43af74ef510` |
+| **Cut 1 joined, alone** | **new cut** `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-8397800f1.patch`, `f616f18060627001e7c0c0fae2b3fba557f88252c47b12ee7815322f9ceb95c5` | `2402d9e13ef2` |
+| Cut 10 joined `4fbb7bbac433…` | applies, same sha256 | `a5f3b0adf1ce` |
+| Cuts 2, 4, 5 `fa8d4672eeb8…`, `bab98b18fb02…`, `8eb244cd166e…` | apply, same sha256 | `29b395afd787`, `323b8b258c2a`, `b48831311fae` |
+| Cut 3 (held) `f73cef5feeb6…` | applies, same sha256 | `9f95cdfd11bd` |
+| 7, 8, 8B (held) | apply, same sha256 | `df7a8c48a104`, `cc32f804ed25`, `09702700ea02` |
+| 9 (held) | applies, same sha256 | `c90d7296b8bf` |
+| 11 (held) | needs a new cut, as before | |
+
+Each: ledger on its parent exit 0, ledger-order test exit 0.
+
+- **Cut 1** carries the closing line on the question-count row, as in the entry below. Every word it adds or takes out in the code and tests is the same as in `3813f41ba099` and `701223cb0113`, which it replaces. The record is main's `gradingFunctions.js` rows with mine on top.
+- **Files #988 also changed:** `functions/gradingFunctions.js` and `tests/integration/districtJobs/offPathShapes.mjs`, both only in cut 1. #988 changes the teacher's override, the late-answer list, grade transfer and the TEAMS copy there; cut 1 changes none of those functions. `test:district-jobs:emulator`, which reads the second file, runs with the full list.
+- **Tests on the landing stack, `03ffcb2ead6a`:** nearest tests with every platform test #988 changed: 2,454 of 2,454.
+- **Runs.** The five gradebook browser jobs go on, on `45f9341d7e24`. Not started, so now on `8397800f19fe`, in this order: two Recovery browser journeys on the stack, the stack's 69 commands (cut 1 touches a file #988 changed), cut 10's 69 commands. Cut 10 touches none of #988's files; its list is owed on this form, not run again because main moved.
+
 ## 2026-12-24, 13:07 UTC: on a laptop the hidden Submit was cut 1's doing; cut 1 has a new form that cures it, with no word changed
 
 **The lanes lead asked for the same measure on main alone.** After one saved answer, page not scrolled, the bottom edge of the page's Submit button against the bottom of the window:
