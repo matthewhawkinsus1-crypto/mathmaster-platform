@@ -5,12 +5,12 @@
 | Row | What is still wrong | Made the first half | Told |
 |---|---|---|---|
 | 408 | iPad or Mac with Safari older than 16.4: after sign-in, "Something went wrong on this screen", every time. The cause is in 41 files, 16 of them the grader's. A notice alone does not cure it. | first hour and browser lanes | through the integrator |
-| 241 | "Missing or insufficient permissions." can still show outside My Math Path. Read in the code, not seen. | polish fixes | by message |
+| 241 | "Missing or insufficient permissions." can still show outside My Math Path. Read in the code, not seen. | polish fixes | by message. **Taken** at 00:25 UTC: teacher screens first, in small patches |
 | 446 | On a phone, the tables on Students, Weekly Path, TEKS & Mastery and Secure Exams, and the question table in the review before assigning, run off the edge. | polish row 167 lane | through the integrator |
-| 228 | On a phone, the gradebook's right-hand columns are cut mid-word. | polish fixes | by message |
+| 228 | On a phone, the gradebook's right-hand columns are cut mid-word. | polish fixes | by message. **Taken** at 00:25 UTC |
 | 412 | On a laptop with text at 200%, the bottom bar covers the lower edge of the answer box. | tool-sample lane | by message. **Taken** at 00:25 UTC, not started; it comes after the lane's work on #954 |
 | 344 | The demo school: "Message a family", Connection Check and Live Challenge's "Try it yourself first" show a sentence from our own test tool. | demo sample work | through the integrator |
-| 380 | Manage roster has no search, no "add a student" and no file upload. | polish fixes | by message |
+| 380 | Manage roster has no search, no "add a student" and no file upload. | polish fixes | by message. **The search is taken** at 00:25 UTC. "Add a student" and a file upload have no lane: they make accounts for students, so they need a design and the owner's word first |
 | 451 | Nothing warns that a second class has the same name, that a revoked teacher still has a class, or that an archived class still has students. | teacher first hour | through the integrator |
 | 361 | Worksheets: answer boxes print without their writing lines. | worksheet lane | through the integrator |
 | 360 | Worksheets: ">=" for ≥ and "sqrt(x + 4)" for a root sign. | worksheet lane | through the integrator |
