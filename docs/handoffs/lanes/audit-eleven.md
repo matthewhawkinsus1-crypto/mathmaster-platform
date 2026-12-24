@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-ROW-600-WINNERS-NAMES, second cut (Live Challenge lane, at `3651fe86e`) | `d778ae8626f724c38eb5c2879dfc2e6595776c88fcfa1b3ea37e486e76454199` | landing file 3, tree `632704307531` | `346597f52cbb` (matches) | **TAKE when the lane's full suite on this tree is clean.** My one change is made: the wrapper fault is now red in the fast test and the browser check. 0 bytes. Replaces `09b6686e9d4c` (seventy-sixth round) |
+| LC-LANDING-2-CLOCKS on main `df50a21a8c9c`, the lane's full suite | `8c87ef3b45cf…` | file 4 | `57bc91d9834a` | **TAKE.** The lane's run: 22,979 tests, 22,977 pass, 0 fail, 2 skipped (seventy-sixth round) |
 | LC-ROW-600-WINNERS-NAMES, the winners have names on a teacher's phone (Live Challenge lane, at `e927b834e`) | `09b6686e9d4ceaca229779e42238dcb63cfa861fab2835963c9d9d020c08fe44` | landing file 3, tree `632704307531` | `a50dcb18a110` (matches) | **TAKE WITH ONE CHANGE**: a test that holds the class screen's and students' rows as they were; making their new wrapper a box of its own leaves every test green. Then TAKE when the lane's full suite is clean. 0 bytes. Four of five faults red. Class-screen and student rows pixel-identical before and after, 32 of 32 pictures (seventy-fifth round) |
 | Teacher Home truth, patches 01 to 08 on main as it will be after #928; new files for 01 and 06 (teacher view lane, at `c7ae39955`) | 01 `94a41b7595ec4bfe`, 06 `434eb8dd31500c4c`, the rest as before | main `df50a21a8c9c` plus #928, tree `445bad634391` | `802f0e400cc3`, `adfbdccc31d7`, `f41a967336a3`, `9358f910ceef`, `2c278f91975a`, `77a0f9b11e03`, `cd283ed5b487`, `bb585a15f934` (all match) | **Trees confirmed**, ledger 0 each, lint 0. Patches 1 and 6 change the same lines outside the ledger as the cuts I read; the joined record loses nothing. Verdicts stand, each waiting on a full suite on this base. **One figure does not match:** the joining-date step after patch 8 gives `6ee71367496f` here, not the README's `886d5fc06fa9` (seventy-fourth round) |
 | #954 joined on main as it will be after #928 (tool-sample lane, at `31e118c0fdbd`) | join patch `a02fdbaa62f3` | #954 `c523bda27902` with main `df50a21a8c9c` plus #928 `6dd58cbcab9e` (tree `445bad634391`) | `91a552ff0ea1` (matches) | **Join confirmed**, for use only once #928 is on main with that tree. One ledger-record conflict, 14 entries, none lost. Three source files joined by git, each exactly both sides. Ledger 0, lint 0. No full suite by me (seventy-third round) |
@@ -4881,6 +4883,37 @@ The Live Challenge lane reports its full suite on tree `4080f298f321` (LC-LANDIN
 on main `df50a21a8c9c`), the tree I confirmed: 22,920 tests, 22,918 pass, 0 fail, 2 skipped. The lane's run,
 not mine. **LC-LANDING-4-DEMO-2-TO-9: TAKE**, with the owner's yes for +16 and +16 bytes. Files 2 and 3 wait on
 their own counts.
+
+## Seventy-sixth round, 24 December: LC-ROW-600, second cut; the clocks file's count
+
+**Row 600.** Lane branch at `3651fe86e`; sha256
+`d778ae8626f724c38eb5c2879dfc2e6595776c88fcfa1b3ea37e486e76454199`, four commits on landing file 3. Tree
+`346597f52cbb12d6d1e41120ff3da84a1832c987`, as stated. The first two commits give the first cut's tree exactly.
+Ledger 0, lint 0, workflow as before.
+
+The two new commits, read whole:
+
+- The fast test now holds the count-and-score wrapper at `display: contents` for the class screen and for
+  students, and at flex for the teacher's list. The browser check also draws those two looks and measures
+  their four columns.
+- One number in the teacher's branch: the name's basis is 9em, was 7em. A usual game name now stays on one
+  line, with the numbers under it where they do not fit. Seen at 360 wide with names: "Bright Eagle 36" is one
+  line. This answers the polish line.
+
+| Fault put back | Browser check | Fast tests |
+| --- | --- | --- |
+| The wrapper a box of its own for the class screen and students | **red, 2** | **red** |
+| The name's basis back to 7em | red, 2 | green |
+| Names cut again | red, 19 | red |
+
+The check clean, CI fonts: 72 of 72. First load against file 3, names normalised: 0 / 0 / 0.
+
+**TAKE when the lane's full suite on `346597f52cbb` is clean.** I did not retake the 32 pictures: the
+class-screen and student branch of the program is untouched by the new commits.
+
+**The clocks file.** The lane reports its full suite on tree `57bc91d9834a` (LC-LANDING-2-CLOCKS,
+`8c87ef3b45cf`), the tree I confirmed: 22,979 tests, 22,977 pass, 0 fail, 2 skipped. The lane's run, not mine.
+**LC-LANDING-2-CLOCKS: TAKE.** File 3 waits on its own count and on the owner's yes (Q452, as the lane says).
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
