@@ -111,6 +111,14 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Patch 3 is now `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845`**, with audit one for the difference. On `5083a3cd6aac` the whole stack is `b9a788a4fbe326746667f48310f5b96558fad00d`; ledger 0. Ran on these bytes: the tool's whole browser check, 11 of 11; 126 near tests; lint and the colour audit 0. **By the same ruling,** browser jobs already passed on the tool's own screens with the switch on run again on these bytes.
 
+### A fourteenth time: `684179c6246e` (#945, #958, #959, #963, #967)
+
+**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes**; 503 files moved, none of them in a patch here. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; ledger 0 on the whole stack, tree `64b4f6a64575c1bc4b1e935426e68241fb4206fc`. Whether main itself is green there is not known yet.
+
+Running now on the exact cut, one after another: plain and tools checks, the full platform suite, the builds and first-load bytes, the emulator suites; then 27 browser jobs, switch off and on, that open this tool's screens.
+
+**The full browser list on `7ce89961f5ce` is complete:** 46 of 46 jobs, switch off and on. Reds: the two known teams-family-emails steps, the same off and on, and the one below.
+
 ### A fault of this tool, found in the classic teacher view: patch 3 changes again (24 December, 04:30 UTC)
 
 **Patch 3 is now `1d357c443eca86f468e15ce4e2433c15ca20ad1f1fad528130fbcda9f5b36155`** (was `ab0667eb05cb`), cut on `60a4f37aa616`. Trees: after 3 `a705bb5901da`, after 4 `5dbc7d57681b`, after EXIT-TICKET-TIMING-ENDS `3dc970cda1cd`, whole stack `1f9c8e2e0a3d`. Patches 1, 2, 4 and 5 keep their bytes. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; 97 near tests, 0 failed.
@@ -122,7 +130,7 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **The walk in both views is complete:** eight screens, on `498674247c56`. What a teacher sees in each is in the held folder's README. The made-up school's lessons name no course, so the question editor refuses every one of them, with or without The Balance; the walk's sample is given one.
 
-**One red, switch on, not settled** (`7ce89961f5ce`, CI's fonts): Certify interactive capabilities, release tier, the work-view shard: on 1, off 0. One scene of its matrix, `balance-algebra` at chromebook-67-percent-css: "closing Work View changed the mathematics", and the same on opening again. That scene is main's own Step-by-Step Algebra question (2x + 5 = 19), not this tool. The same script passed the same scene and device, switch on, same bytes, in the Work View matrix job minutes later. It runs again with nothing beside it, on twice and off once, when the list ends. Until then its cause is not known.
+**One red that did not come back** (`7ce89961f5ce`, CI's fonts): Certify interactive capabilities, release tier, the work-view shard: on 1, off 0. One scene of its matrix, `balance-algebra` at chromebook-67-percent-css: "closing Work View changed the mathematics". That scene is main's own Step-by-Step Algebra question (2x + 5 = 19), not this tool. One other browser job was running beside it. Run again with nothing beside it: on 0, off 0, on 0. That the load caused it is likely, not shown.
 
 ### A thirteenth time: `60a4f37aa616` (#965, #966)
 
