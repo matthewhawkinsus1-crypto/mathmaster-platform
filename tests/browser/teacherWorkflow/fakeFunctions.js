@@ -1339,6 +1339,21 @@ const handlers = {
       auditHistory,
     });
   },
+  // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
+  // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
+  // is not modelled here.
+  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
+    const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
+    if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
+    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
+    const answers = harnessStore.paths('studentSubmissionReceipts/')
+      .map((path) => ({ ...harnessStore.get(path), receiptId: path.split('/').pop() }))
+      .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
+      .map(({ receiptId, classId, studentId, assignmentId, questionIndex, issuedAt, capturedAt, closedAt }) => ({
+        receiptId, classId, studentId, assignmentId, questionNumber: Number(questionIndex) + 1, arrivedAt: issuedAt, deviceSaysAt: capturedAt, closedAt,
+      }));
+    return { answers, truncated: false };
+  },
   // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
   // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
   getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
