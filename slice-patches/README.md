@@ -47,6 +47,27 @@ The four fixes beneath R5 are on `main`: R5-PRE and R5-PRE2 (#864), R5-PRE3 (#87
 
 The earlier `candidates/` folder is removed. Its three patches were cut on a base the first-release lane has since re-cut; the branch history keeps them.
 
+## Switch-on preconditions for two switches that are not this lane's three
+
+Asked of this lane by the lead (22:02 UTC, 23 December) so that they are written where the operator's steps are. Nobody has run any of this against a real project. Each is a hard stop: if it does not hold, the switch stays off.
+
+### The two assignment read switches (`platformFlags/assignmentReadScope`: `studentListScoped`, `studentGetScoped`)
+
+Turning either on REMOVES access: a student can then open and list only their own class's lessons. Before either is turned on:
+
+1. **The real-rules browser journey is green on the tree being released.** `npm run test:real-rules-browser:emulator` (`tests/browser/realRules/studentLessonJourney.mjs`, in `assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch`; on `main` once #963 lands). It signs a student in and opens a lesson in a real browser under the real `firestore.rules`, with the switches absent and with both on. A CI job that runs it on every pull request and on `main` is cut (`REAL-RULES-BROWSER-CI`, stacked on #963, not yet delivered); until that lands the run is by hand and its output is kept with the release.
+2. **Class ids with a stray space: count 0.** The count tool of `assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch` (`scripts/count-read-scope-students.mjs`, read only) must print `Students whose row holds a class id with a space before or after it: 0`, on a run that is not `STOPPED EARLY`. A student whose roster row holds such an id is in no class any lesson names, so with the switches on they would see no lesson. The same run's other two lines (`no class id`, `a class id that is not text`) are the same harm and are read with it. Its first live run is the owner's yes.
+
+Neither is a line on the readiness report today.
+
+### The pacing calendar by district (`pacing-calendar-by-district/`, the owner's yes to Q324)
+
+Audit nine's TAKE named three things. They change nothing for the current district; each must be closed before a SECOND district is paced by this code:
+
+1. **A calendar file that cannot be fetched.** If `sessionPacingCalendar.js` cannot be fetched, the catch signs the person out and shows the raw error. (A district with no calendar never sees another district's dates; that part holds.) Follow-on patch queued.
+2. **No calendar and no saved position.** `planWeeklySessions` then returns nothing, so the server has no plan to check a shortened week against, while the teacher's screen says "No setup is required". Follow-on patch queued.
+3. **One district's holidays, given to everyone.** `schoolYear2026-2027.js` is read by five other places (the live class monitor, Ask my teacher, the class-time fact, the school calendar keys, the student controls migration). A short design note goes to the lead first; nothing is built.
+
 ## R6 on `630dbeb6`: `scopeJobWalks`, cut before R5 (GATED GREEN, 2026-12-22)
 
 | | |
