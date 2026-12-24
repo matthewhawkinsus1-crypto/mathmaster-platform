@@ -7,8 +7,9 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **20 mends row 506, this lane's own fault.** A page that goes on without the graph, cards or table it asks about says where they are: "Its graphs are on page 18." **It waits for the owner's yes, and 4 and all after it wait for it.** 1 to 3 do not.
 - **21 is the rest of row 360.** "sqrt(x + 4)" under "Given" prints as a root: 10 equations. ">=" was mended already, in 9: the page draws ≥. **Waits for the owner's yes.**
 - **The browser list on 1 to 4E is finished:** 58 of 63 pass; the 5 red are red on `main` here too, and none is a fault of a patch (`slice-patches/README.md`).
-- **`main` moved** (#964, #925, #926). It shares no file with this lane's patches. All apply, whole-stack ledger 0 with each of the six joins. The choice-shuffle lane's first patch no longer applies there, by its ledger record of `QuestionEngine.jsx` alone, so 4B and 4C wait for its next cut.
-- **Running:** the platform suite on the tree after 3, what the yes covers.
+- **`main` moved** (#964, #925, #926). It shares no file with this lane's patches. All apply, whole-stack ledger 0 with each of the six joins. The choice-shuffle lane has cut its first patch again (`aeeedf96e9db`), and it applies; its second, `2C`, does not after it, by two ledger records alone. 4B and 4C wait for that.
+- **Running for 1 to 3, what the yes covers:** the platform suite on `5083a3cd6aac` after 3; on `498674247c56` the emulator commands and 16 browser jobs after 3, then the suite after 2B and after 3. In already on `498674247c56`, each of the four: build, first-load budget, ledger on its parent, ledger test and theme audit exit 0, first load by content 0 bytes. No CI browser job opens a printed sheet; the 16 open the lesson pre-flight.
+- **3 is held** until the owner accepts that those two sheets print. 1 and 2 with 2B are not.
 - **Both teacher views print the same.** No patch here changes a screen. On `498674247c56`, after 3 and after 4D, one made-up lesson printed from the classic view and from the new one, as student worksheet, teacher copy and answer key: the same file, byte for byte, all six times.
 
 ![A page that goes on without its graphs, after patch 20](worksheet-whole/its-graphs-are-on-page-18.png)
@@ -36,7 +37,7 @@ Read from `docs/commercial/owner-polish-eight-groups.md`, group G. Counts: all 5
 | --- | --- | --- | --- | --- |
 | 0 (two sheets do not print) | 0 (in 2 an empty work box goes on, and no question) | 23 | 4 | 15 |
 
-Questions with only a table left behind are not in these figures. The older figure of 22 is a wider list, agreed with the audit. 1 to 3 stand without the mend; 4 and all after it wait for it. **After the mend, 20:** the picture still stands on the earlier page for those 15, since most are drawn or written on and the rest would take half a page each time; every such page now says where it is.
+Questions with only a table left behind are not in these figures. The older figure of 22 is a wider list, agreed with the audit. 1 to 3 stand without the mend; 4 and all after it wait for it. **After the mend, 20, the strict count is still 15:** the picture still stands on the earlier page for those 15, since most are drawn or written on and the rest would take half a page each time; every such page now says where it is.
 
 ## 2026-12-23 (UTC): `main` is `5083a3cd6aac`; the last full browser pass
 
