@@ -5,9 +5,9 @@
 
 ## Latest, newest first
 
-### 2026-12-24 07:10 UTC: main moved to `df50a21a8c9c`; patch 1 is cut again
+### 2026-12-24 06:58 UTC: main moved to `df50a21a8c9c`; patch 1 is cut again
 
-**Main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`** (tree `1219022437d2`, nine merges). Its CI run 51521541943 was still queued at 07:00 UTC: not known green.
+**Main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`** (tree `1219022437d2`, nine merges). Its CI run 51521541943 was still in progress at 06:58 UTC: not known green.
 
 **Patch 1 no longer applied:** #968 made `docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json`, a file patch 1 also made. It is cut again from main's record: main's 2 rows and this lane's 6, in key order. **No code or test line changed.** The added and removed lines differ from the older cut in that record only: its two bracket lines, and one comma.
 
