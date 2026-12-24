@@ -257,16 +257,16 @@ index 000000000..34febe430
 +
 +Held by `tests/browser/showTheStep.mjs` and `tests/browser/liveChallengeChoiceKeyboard.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 956592dd1..88fad5fb5 100644
+index 1a323ce0a..c80af008e 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -1,5 +1,6 @@
  [
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"0977152ac8a1f848","at":"+2632,2","box":"a","what":"NEEDS THE OWNER'S YES: the focus line is named only where there is another part to rule out (notes/student-screens-focus-on.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"123fdffa64bc3977","at":"+3809","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
- {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
 new file mode 100644
 index 000000000..54414f861
@@ -438,14 +438,17 @@ index eab93e127..a29a8c17f 100644
 +{"key":"787bd6ae1be04b41","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES: one centred line starts at the left (notes/student-screens-hint-lines-left.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-new file mode 100644
-index 000000000..05663adfc
---- /dev/null
+index 43605c44b..38490849a 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-@@ -0,0 +1,3 @@
-+[
+@@ -3,5 +3,6 @@
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+-{"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
++{"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
 +{"key":"c28556c547caa759","at":"+653","box":"a","what":"NEEDS THE OWNER'S YES: Grades: 18px between What changed and Ways to raise your grade"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
 new file mode 100644
 index 000000000..05388da44
@@ -627,7 +630,7 @@ index 000000000..a550d2409
 +{"key":"d525e9e87fcb5808","at":"+99","box":"a","what":"NEEDS THE OWNER'S YES: American spelling (notes/student-screens-american-spelling.md)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 2ce8fc88a..dc9db640e 100644
+index c45cc71a8..f6817373d 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -2640,7 +2640,8 @@ function QuestionEngineBody({
@@ -953,10 +956,10 @@ index 8bd2257fa..c0ac045a6 100644
  
          {visibleEntries.length === 0 ? (
 diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
-index 994c99256..4e5cc0a01 100644
+index 019bd1c3b..288bb39e8 100644
 --- a/src/components/student/StudentGradeCenter.jsx
 +++ b/src/components/student/StudentGradeCenter.jsx
-@@ -650,7 +650,7 @@ export default function StudentGradeCenter({
+@@ -654,7 +654,7 @@ export default function StudentGradeCenter({
            onShowMissing={currentGroup ? () => setMissingRequest((count) => count + 1) : null}
          />
  

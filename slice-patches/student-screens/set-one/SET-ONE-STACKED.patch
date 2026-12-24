@@ -1,138 +1,66 @@
-From 4c3eecebd96684e8f5fb4de45d78ddb121d1a7c1 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 00:49:38 +0000
-Subject: [PATCH 1/9] The equation box says "Your answer", not the tool's name
-
-Polish walk row 24, the rest. Goes on after LABEL-BESIDE-ITS-BOX (row 414).
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../notes/student-screens-your-answer.md         | 16 ++++++++++++++++
- .../switch-ledger/src/LiteralGrader.jsx.json     |  4 +++-
- src/LiteralGrader.jsx                            |  4 ++--
- .../teacherWorkflow/submitAndFinishJourneys.mjs  |  9 +++++++++
- tests/platform/literalWithoutSolveFor.test.mjs   |  7 ++++++-
- 5 files changed, 36 insertions(+), 4 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-your-answer.md
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-your-answer.md b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
+diff --git a/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md b/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
 new file mode 100644
-index 000000000..4a12cf4ce
+index 000000000..591848078
 --- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
-@@ -0,0 +1,16 @@
-+# "Your answer" over the answer box (lane: polish student screens, walk row 24)
++++ b/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
+@@ -0,0 +1,15 @@
++# Assignments opens on the work there is (lane: polish student screens, walk row 168)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.**
 +
-+**Where:** any question a student answers in the equation box: Warm-Up, Classwork, Practice, Exit Ticket.
++**Where:** a student opens Assignments with new work not yet started and nothing already going.
 +
-+| | Today | Proposed |
++| Today | Proposed |
++| --- | --- |
++| Opens on "Active · 0": "Nothing in this group". The lesson is one tab over, and Home calls it OPEN NOW | Opens on "Upcoming · 1", with the lesson and its Start button |
++
++No words change.
++
++**What does not change:** with any active work it opens on Active, as today. A tab the student pressed is kept, empty or not, and is still there when they come back.
++
++Held by `tests/platform/studentAssignmentsCenterToday.test.mjs` and `tests/browser/teacherWorkflow/findWorkJourneys.mjs` (`newWork`).
+diff --git a/docs/plans/switch-ledger/notes/student-screens-due-today-once.md b/docs/plans/switch-ledger/notes/student-screens-due-today-once.md
+new file mode 100644
+index 000000000..1ca87a90a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-due-today-once.md
+@@ -0,0 +1,13 @@
++# "Due today" is not said four times (lane: polish student screens, walk row 55)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student's Home when one lesson is due today and not started.
++
++| Today | Proposed |
++| --- | --- |
++| "DUE TODAY" over "Due today" on the big card; a button "1 Due today →"; the heading "Due today 1" | "DO THIS NEXT" over "Due today" on the big card; the heading "Due today 1" |
++
++**What does not change:** with two or more due today, or when the big card is about something else, the button "2 Due today →" is there as today and opens the same list. The number beside Assignments in the menu is the same.
++
++Held by `tests/platform/studentWorkAttention.test.mjs` and `tests/browser/studentHomeToday.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/student-screens-interval-ends.md b/docs/plans/switch-ledger/notes/student-screens-interval-ends.md
+new file mode 100644
+index 000000000..0f27a37a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-interval-ends.md
+@@ -0,0 +1,17 @@
++# An interval keeps both its ends (lane: polish student screens; found by the worksheet audit)
++
++Box **a**: a fix that students and teachers see, with no switch. **Waits for the owner's yes.**
++
++**Where:** anywhere MathMaster draws an interval written in plain text, such as the choices of a domain and range question. Seen on Inverse Linear Functions, the third Warm-Up question.
++
++| Written in the lesson | Drawn today | Proposed |
 +| --- | --- | --- |
-+| Over the box | Literal Equations | Your answer |
-+| In the empty box | type expression for y | Type your answer |
++| [0, ∞) | 0, ∞) | [0, ∞) |
++| (−∞, 1] | (−∞, 1]) | (−∞, 1] |
++| [a, b] | an unknown command, in part | [a, b] |
 +
-+**Why:** "Literal Equations" is the tool's name. It stands over questions about systems and exponents too, and "expression" is wrong when the answer is a number.
++The brackets are the same face and weight as every other bracket on the page, so no choice in a list stands out.
 +
-+**What does not change:** the task above it, the "y =" beside the box, what a screen reader calls the box, and the grading.
++**What does not change:** intervals already drawn rightly, what Read aloud and a screen reader say (already right), the stored answers, and the marking.
 +
-+Held by `tests/platform/literalWithoutSolveFor.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
-diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-index 8aed609cb..9f40817c5 100644
---- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-+++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-@@ -1,3 +1,5 @@
- [
--{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
-+{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
-+{"key":"dbfd87cad382bc55","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"},
-+{"key":"e5190fbc454965a5","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"}
- ]
-diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
-index 27ec7d7be..87fd9dd88 100644
---- a/src/LiteralGrader.jsx
-+++ b/src/LiteralGrader.jsx
-@@ -43,7 +43,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
- 
-   return (
-     <div>
--      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Literal Equations</h2>
-+      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
-       <QuestionPrompt>{prompt || (displayedSolveFor ? `Given the formula below, solve for $${displayedSolveFor}$.` : 'Given the formula below, rearrange it as the question asks.')}</QuestionPrompt>
-       <div style={{ fontSize: 'calc(28 * var(--mm-px))', fontWeight: 'bold', margin: '28px auto', color: 'var(--mm-primary)', background: 'var(--mm-surface-sunken)', padding: '18px 24px', borderRadius: '10px', width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box' }}>
-         <MathDisplay value={displayedFormula} format={formulaLatex ? 'latex' : 'ascii-math'} ariaLabel={`Formula ${formula || formulaLatex || ''}`} />
-@@ -58,7 +58,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
-         {/* A box of its own: the field's automatic margins would push the
-             "y =" before it to the far left of the row. */}
-         <div style={{ flex: '0 1 540px', minWidth: 0 }}>
--          <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
-+          <MathInput value={answer} onChange={setAnswer} placeholder="Type your answer" ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
-         </div>
-       </div>
-       <TypedEntryNotice message={entryProblem} entry={answer} style={{ margin: '12px auto 0', width: 'fit-content', maxWidth: '100%' }} />
-diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
-index 7f373af5b..06e5f4053 100644
---- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
-+++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
-@@ -208,6 +208,15 @@ for (const device of DEVICES) {
-   await settle(page, 1200);
-   check(/Solve the system x \+ y = 5/.test(await page.locator('body').innerText()), `${device.name}: it goes back to Practice Q1`);
- 
-+  /* ------------------------------------------------- an equation to solve */
-+  // Polish walk, row 24: the box is under the student's words, not the tool's.
-+  await goTo(page, 'Warm-Up Q1');
-+  const solving = page.locator('.mathmaster-question-engine');
-+  check(await solving.getByRole('heading', { name: 'Your answer', exact: true }).count() === 1, `${device.name}: an equation to solve has "Your answer" over its box`, JSON.stringify(await solving.locator('h2').allInnerTexts()));
-+  const boxWords = await solving.locator('math-field').first().evaluate((field) => field.placeholder);
-+  check(boxWords === '\\text{Type your answer}', `${device.name}: and the empty box says "Type your answer"`, boxWords);
-+  await goTo(page, 'Practice Q1');
-+
-   /* ------------------------------------------------- finishing */
-   await useUpTries();
-   check(await page.locator('.mathmaster-section-completion-card:visible').count() === 1, `${device.name}: a section that ends on a miss gets its complete card`);
-diff --git a/tests/platform/literalWithoutSolveFor.test.mjs b/tests/platform/literalWithoutSolveFor.test.mjs
-index 68da9bff8..089515a72 100644
---- a/tests/platform/literalWithoutSolveFor.test.mjs
-+++ b/tests/platform/literalWithoutSolveFor.test.mjs
-@@ -49,5 +49,10 @@ test('the screen says nothing about "undefined" when the question names no varia
-   assert.doesNotMatch(unnamed, / equals</, 'no "… =" label in front of the box');
-   // The box's placeholder is set after mount (MathInput), so it is read from the source.
-   const source = readFileSync(new URL('../../src/LiteralGrader.jsx', import.meta.url), 'utf8');
--  assert.match(source, /placeholder=\{variable \? `type expression for \$\{variable\}` : 'type your answer'\}/);
-+  assert.match(source, /<MathInput [^\n]*placeholder="Type your answer"/);
-+  // The student is told what to do, not the name of the tool that draws the box (polish walk, row 24).
-+  for (const html of [named, unnamed]) {
-+    assert.match(html, /<h2 [^>]*>Your answer<\/h2>/);
-+    assert.doesNotMatch(html, /Literal Equation/i);
-+  }
- });
--- 
-2.43.0
-
-
-From 534dd0aca5412174c69f8cfeefc04604ba11bd3e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 00:57:05 +0000
-Subject: [PATCH 2/9] One Continue button when a section is finished
-
-Polish walk row 23, the rest, and the card half of row 256. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../notes/student-screens-one-continue.md     | 16 +++++++++++++
- docs/plans/switch-ledger/src/App.css.json     |  2 ++
- .../switch-ledger/src/QuestionEngine.jsx.json |  2 ++
- .../interaction/closedQuestionEnter.js.json   |  3 +++
- src/App.css                                   | 23 -------------------
- src/QuestionEngine.jsx                        |  8 +++----
- .../interaction/closedQuestionEnter.js        |  1 -
- .../submitAndFinishJourneys.mjs               |  4 ++++
- .../sectionCompletionAchievement.test.mjs     |  6 ++++-
- tests/platform/submitAndFinish.test.mjs       | 19 ++++++++++++++-
- 10 files changed, 53 insertions(+), 31 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-one-continue.md
- create mode 100644 docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
-
++Held by `tests/platform/intervalEndsDisplay.test.mjs` and `tests/browser/mathSpeech.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/student-screens-one-continue.md b/docs/plans/switch-ledger/notes/student-screens-one-continue.md
 new file mode 100644
 index 000000000..fc107f767
@@ -155,31 +83,163 @@ index 000000000..fc107f767
 +**The big blue "Next Question" card** between questions is also a second copy of the bar's button. It is not touched here.
 +
 +Held by `tests/platform/submitAndFinish.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-could-not.md b/docs/plans/switch-ledger/notes/student-screens-path-could-not.md
+new file mode 100644
+index 000000000..81e4feac1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-could-not.md
+@@ -0,0 +1,17 @@
++# My Math Path says what to do when the server fails (lane: polish student screens, walk row 235)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, when the server fails to start a session, give a question or check an answer.
++
++| Today | Proposed |
++| --- | --- |
++| The secure My Math Path service could not check this response. Diagnostic ID: path-4821. Return to My Math Path or try again; an administrator can use the diagnostic ID in Path content coverage. | My Math Path could not check this response. Try again in a moment. If it keeps happening, tell your teacher this number: path-4821. |
++
++With no number from the server, the last words are "tell your teacher."
++
++**What does not change:** when it is said, "Trying again cannot count your answer twice." after it, the buttons, and the number itself, which an administrator can still look up.
++
++`normalizePathCallableError` is now exported, for its test only.
++
++Held by `tests/platform/studentWeeklyPath.test.mjs` and `tests/browser/pathSessionEnd.mjs` (`couldNotStart`).
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+new file mode 100644
+index 000000000..3b64446cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+@@ -0,0 +1,11 @@
++# My Math Path on a phone: the menu starts at the left (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, on a phone.
++
++**Today:** the title is tight under the name bar, and Home, Assignments and the rest are pushed to the right, where every other screen has them at the left. **Proposed:** 8px above the title, and the menu starts at the left.
++
++**What does not change:** laptops look the same; every button and its order.
++
++Held by `tests/browser/myMathPathLandmarks.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md b/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
+new file mode 100644
+index 000000000..c253d4212
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
+@@ -0,0 +1,17 @@
++# My Math Path says when an answer is not correct (lane: polish student screens, walk rows 368 and 287)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, the box under a typed or chosen answer after a miss.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| A wrong answer | The bar gives a number of students, not a percent. | **Not correct · 2 tries left** The bar gives a number of students, not a percent. |
++| Some boxes right | the same single line | **Partly right · 1 try left** and the line |
++| The last try | That is the last attempt for this question. … | **Not correct** That is the last attempt for this question. … |
++
++**What does not change:** the explanation itself, a correct answer, the marking, the tries, and questions answered in a tool (they already say it).
++
++**Still open from row 287:** it does not say which box was wrong. The server does not send that to this screen.
++
++Held by `tests/platform/pathClosedQuestionEngine.test.mjs` and `tests/browser/showTheStep.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/student-screens-radical-factors.md b/docs/plans/switch-ledger/notes/student-screens-radical-factors.md
+new file mode 100644
+index 000000000..a57fd5c21
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-radical-factors.md
+@@ -0,0 +1,17 @@
++# Radical Workshop: two factors stay on one line on a phone (lane: polish student screens, walk row 246)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** Radical Workshop on a phone, "Factor the radicand" and "Take the root".
++
++| Today | Proposed |
++| --- | --- |
++| The first box and the dot end one line; the second box, or the root sign with its box, starts the next | Both boxes, with the dot or the root sign between them, on one line under "72x⁵y² =" |
++
++No words change.
++
++**What does not change:** a laptop, the size a finger needs (44 px), what the boxes are called, and the grading.
++
++**Not reproduced on this main:** the other half of the row, the task written as code. A phone draws it as mathematics.
++
++Held by `tests/browser/radicalWorkshop.mjs` (`phone`).
+diff --git a/docs/plans/switch-ledger/notes/student-screens-your-answer.md b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
+new file mode 100644
+index 000000000..4a12cf4ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
+@@ -0,0 +1,16 @@
++# "Your answer" over the answer box (lane: polish student screens, walk row 24)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** any question a student answers in the equation box: Warm-Up, Classwork, Practice, Exit Ticket.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| Over the box | Literal Equations | Your answer |
++| In the empty box | type expression for y | Type your answer |
++
++**Why:** "Literal Equations" is the tool's name. It stands over questions about systems and exponents too, and "expression" is wrong when the answer is a number.
++
++**What does not change:** the task above it, the "y =" beside the box, what a screen reader calls the box, and the grading.
++
++Held by `tests/platform/literalWithoutSolveFor.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index 986124b72..38bb7bf36 100644
+index e0ab3d2c4..5a654f9dc 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -1,6 +1,8 @@
+@@ -1,8 +1,10 @@
  [
+ {"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
 +{"key":"5986edadee0f95cf","at":"+2432,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
  {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"baf3fb5ba540052c","at":"+2392,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
  {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+index 8aed609cb..9f40817c5 100644
+--- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
++{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
++{"key":"dbfd87cad382bc55","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"},
++{"key":"e5190fbc454965a5","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/MathDisplay.jsx.json b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
+new file mode 100644
+index 000000000..cdc91be4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"58bd3959a66187d1","at":"+101","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"},
++{"key":"d5e0dae83e7766b1","at":"+5","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"}
++]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 948fe61c9..956592dd1 100644
+index 0e25fab8f..1a323ce0a 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
  [
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"123fdffa64bc3977","at":"+3809","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
-@@ -10,6 +11,7 @@
+@@ -11,6 +12,7 @@
  {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
@@ -187,6 +247,80 @@ index 948fe61c9..956592dd1 100644
  {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index fb570fc1f..77da7c543 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"1a6e32639bb84e30","at":"+811","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"aae4d1f687d50560","at":"+789","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 000000000..640e74850
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"038cdf2710fe0823","at":"+774","box":"a","what":"NEEDS THE OWNER'S YES: a miss is said in words with the tries left (notes/student-screens-path-says-not-correct.md)"},
++{"key":"f381f5c27f18691d","at":"+667,5","box":"a","what":"NEEDS THE OWNER'S YES: a miss is said in words with the tries left (notes/student-screens-path-says-not-correct.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+new file mode 100644
+index 000000000..eab93e127
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4be33c822c6d7c2f","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+index 75467d9a7..f783dbc4a 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
++{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
++{"key":"6e63c45e9cd4b8cd","at":"+539","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json b/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
+new file mode 100644
+index 000000000..e422d6167
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"679b0c858a195f25","at":"+23,0","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json b/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
+new file mode 100644
+index 000000000..09c0a41f4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1d749131ca04679a","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"},
++{"key":"3e2e4a738ef4a9cb","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"},
++{"key":"407447f8c1361abb","at":"+45,4","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/mathDisplayFormat.js.json b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
+new file mode 100644
+index 000000000..406a5b67f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4362bb0dd7c55ceb","at":"+204,35","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
 new file mode 100644
 index 000000000..9f1e6d8ee
@@ -196,11 +330,45 @@ index 000000000..9f1e6d8ee
 +[
 +{"key":"652cd5540a50c964","at":"+17,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"}
 +]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
+new file mode 100644
+index 000000000..1eba65721
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"8e50ace99b5ac581","at":"+411,4","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"},
++{"key":"a3cb4afc90ff355b","at":"+353,2","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"},
++{"key":"cf11300b5317b86a","at":"+417,3","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/pathSessionService.js.json b/docs/plans/switch-ledger/src/services/pathSessionService.js.json
+new file mode 100644
+index 000000000..ba34bd2b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/pathSessionService.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"273686312c2daa00","at":"+73","box":"a","what":"NEEDS THE OWNER'S YES: what to do and a number to pass on, not what an administrator can use (notes/student-screens-path-could-not.md)"},
++{"key":"b384618bd94fb637","at":"+83,2","box":"a","what":"NEEDS THE OWNER'S YES: what to do and a number to pass on, not what an administrator can use (notes/student-screens-path-could-not.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json b/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
+new file mode 100644
+index 000000000..59c4cde99
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"402886d3acb31a82","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"5b9a9bc0a87b0574","at":"+275,5","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"8b0f5902418ecf24","at":"+287,6","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"a4404831304ef080","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"e9dafa7ba082e60c","at":"+69,3","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"}
++]
 diff --git a/src/App.css b/src/App.css
-index a0e01d2de..c8414de6d 100644
+index 06e12d2c9..20d4ff788 100644
 --- a/src/App.css
 +++ b/src/App.css
-@@ -2400,28 +2400,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
+@@ -2401,28 +2401,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
    font-weight: 750;
  }
  
@@ -229,7 +397,7 @@ index a0e01d2de..c8414de6d 100644
  .mathmaster-section-completion-done {
    max-width: 190px;
    padding: 8px 10px;
-@@ -2462,7 +2440,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
+@@ -2463,7 +2441,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
      font-size: calc(18 * var(--mm-px));
    }
  
@@ -237,8 +405,52 @@ index a0e01d2de..c8414de6d 100644
    .mathmaster-section-completion-done {
      grid-column: 1 / -1;
      width: 100%;
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index 27ec7d7be..87fd9dd88 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -43,7 +43,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+ 
+   return (
+     <div>
+-      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Literal Equations</h2>
++      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
+       <QuestionPrompt>{prompt || (displayedSolveFor ? `Given the formula below, solve for $${displayedSolveFor}$.` : 'Given the formula below, rearrange it as the question asks.')}</QuestionPrompt>
+       <div style={{ fontSize: 'calc(28 * var(--mm-px))', fontWeight: 'bold', margin: '28px auto', color: 'var(--mm-primary)', background: 'var(--mm-surface-sunken)', padding: '18px 24px', borderRadius: '10px', width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box' }}>
+         <MathDisplay value={displayedFormula} format={formulaLatex ? 'latex' : 'ascii-math'} ariaLabel={`Formula ${formula || formulaLatex || ''}`} />
+@@ -58,7 +58,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+         {/* A box of its own: the field's automatic margins would push the
+             "y =" before it to the far left of the row. */}
+         <div style={{ flex: '0 1 540px', minWidth: 0 }}>
+-          <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++          <MathInput value={answer} onChange={setAnswer} placeholder="Type your answer" ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+         </div>
+       </div>
+       <TypedEntryNotice message={entryProblem} entry={answer} style={{ margin: '12px auto 0', width: 'fit-content', maxWidth: '100%' }} />
+diff --git a/src/MathDisplay.jsx b/src/MathDisplay.jsx
+index 95266c68b..0e0795c28 100644
+--- a/src/MathDisplay.jsx
++++ b/src/MathDisplay.jsx
+@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
+ import './platform/math/mathliveRuntime.js';
+ import { ensureMathElementRenders } from './platform/math/ensureMathElementRenders.js';
+ import { stackDivisions } from '../functions/shared/stackDivisions.mjs';
+-import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from './mathDisplayFormat.js';
++import { braceScriptGroups, intervalEndsToMathMarkup, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from './mathDisplayFormat.js';
+ import { mathSpeechLabel } from './platform/language/mathSpeechLabel.js';
+ import { SR_ONLY_STYLE } from './ui/srOnly.js';
+ 
+@@ -98,7 +98,7 @@ export default function MathDisplay({
+   // In LaTeX a bracketed exponent raises the bracket alone, and a bare ln is
+   // two italic letters. MathLive reads Unicode sub- and superscripts (a₄, x¹⁸,
+   // ⁶√) as neither (mathDisplayFormat.js).
+-  const typesetValue = latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
++  const typesetValue = intervalEndsToMathMarkup(latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
+   const Element = inline ? 'math-span' : 'math-div';
+   // ONE SPOKEN COPY. MathLive exposes the LaTeX source and its own MathML
+   // under whatever label it is given, so a screen reader announced every
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 85fdf3d6e..2ce8fc88a 100644
+index 6ef53fbf8..c45cc71a8 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -3827,14 +3827,12 @@ function QuestionEngineBody({
@@ -259,153 +471,52 @@ index 85fdf3d6e..2ce8fc88a 100644
                <small style={{ display: 'block', marginTop: 6, color: 'var(--mm-text-muted)', fontWeight: 750, textAlign: 'center' }}>{ENTER_TO_CONTINUE_HINT}</small>
              </div>
            ) : (
-diff --git a/src/platform/interaction/closedQuestionEnter.js b/src/platform/interaction/closedQuestionEnter.js
-index 62621526c..f393c24c7 100644
---- a/src/platform/interaction/closedQuestionEnter.js
-+++ b/src/platform/interaction/closedQuestionEnter.js
-@@ -15,7 +15,6 @@
- export const CLOSED_QUESTION_WAY_ON_SELECTOR = [
-   '.mathmaster-bar-continue',
-   '.mathmaster-success-next-question',
--  '.mathmaster-section-completion-continue',
-   '.mathmaster-go-back-question',
- ].join(', ');
- 
-diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
-index 06e5f4053..adbc574c3 100644
---- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
-+++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
-@@ -228,6 +228,10 @@ for (const device of DEVICES) {
-   await useUpTries();
-   const toResults = visibleButton(page, 'Continue to your results →');
-   check(await toResults.count() === 1, `${device.name}: the last open question done: Continue to your results`);
-+  // Polish walk, row 23: one Continue button. The card above it says where it goes.
-+  check(await page.getByRole('button', { name: /^Continue to your results/ }).filter({ visible: true }).count() === 1, `${device.name}: one Continue button on a finished section`, String(await page.getByRole('button', { name: /^Continue to your results/ }).filter({ visible: true }).count()));
-+  const finishedCard = (await page.locator('.mathmaster-section-completion-card:visible').first().innerText()).replace(/\s+/g, ' ');
-+  check(/Next: your results/.test(finishedCard) && !/all 1 /.test(finishedCard), `${device.name}: the finished card says what is next`, finishedCard);
-   await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-finished.png`) });
-   if (await toResults.count()) await toResults.click();
-   await settle(page, 2000);
-diff --git a/tests/platform/sectionCompletionAchievement.test.mjs b/tests/platform/sectionCompletionAchievement.test.mjs
-index 0d46f78c5..60a359587 100644
---- a/tests/platform/sectionCompletionAchievement.test.mjs
-+++ b/tests/platform/sectionCompletionAchievement.test.mjs
-@@ -51,7 +51,11 @@ test('completed section tabs communicate completion without color alone', () =>
- test('finishing a section shows a milestone card and next available section action', () => {
-   assert.match(engine, /mathmaster-section-completion-card/);
-   assert.match(engine, /SECTION.*COMPLETE/i);
--  assert.match(engine, /Continue to \{continueSectionLabel \|\| 'next section'\}/);
-+  // The way on is the action bar's one button, named for where it goes; the card says what is next and has no second
-+  // copy of the button (polish walk, row 23). Rendered: submitAndFinish.test.mjs.
-+  assert.match(region(engine, 'const closedQuestionWayOn =', ': null;', 'the way on from a closed question'), /sectionComplete && typeof onContinueSection === 'function'\s*\? \{ kind: 'continue', label: `Continue to \$\{continueSectionLabel \|\| 'next section'\} →`, onClick: onContinueSection \}/);
-+  assert.match(engine, /const barContinueAction = closedQuestionWayOn;/);
-+  assert.match(engine, /<strong>Next: \{continueSectionLabel \|\| 'next section'\}<\/strong>/);
-   assert.match(app, /nextAvailableIncompleteSection/);
-   // The action continues to the next section with work left, or — with none
-   // left — hands off to Up next / results (assignmentHandoff.js); it is wired
-diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
-index 44bc0b292..f3990fc1d 100644
---- a/tests/platform/submitAndFinish.test.mjs
-+++ b/tests/platform/submitAndFinish.test.mjs
-@@ -371,6 +371,23 @@ test('a section that ends on a miss gets its complete card, after the worked sol
-   assert.match(decode(html), /class="mathmaster-bar-continue" data-way-on="continue" aria-label="Continue to your results →"/);
-   const cardTag = html.slice(html.lastIndexOf('<section', card), html.indexOf('>', card));
-   assert.doesNotMatch(cardTag, /role="status"/, 'not a second live region');
-+  // One way on (polish walk, row 23): the bar's button. The card says where it goes and has no button of its own.
-+  const cardHtml = decode(html.slice(card, html.indexOf('</section>', card))).replace(/<!-- -->/g, '');
-+  assert.doesNotMatch(cardHtml, /<button/);
-+  assert.match(cardHtml, /Next: your results</);
-+});
-+
-+test('the complete card counts one question as one', async () => {
-+  const words = async (sectionQuestionCount) => {
-+    const { html } = await renderEngine({
-+      role: 'practice',
-+      record: { status: 'expired', attemptCount: 3, totalAttempts: 3 },
-+      props: { ...closedProps, sectionComplete: true, sectionQuestionCount, onContinueSection: () => {} },
-+    });
-+    return decode(html).replace(/<!-- -->/g, '');
-+  };
-+  assert.match(await words(1), /You finished the Practice question\./);
-+  assert.match(await words(4), /You completed all 4 Practice questions\./);
- });
- 
- test('nothing ahead and a question skipped: the bar and a card offer the way back, with the Enter shortcut', async () => {
-@@ -554,7 +571,7 @@ test('Enter on a closed question goes on only from the page or plain content; ev
-     'contenteditable': el('div', { attrs: { contenteditable: 'true' } }),
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 777e8e011..374f03b2c 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -803,7 +803,7 @@ export const MyMathPathExperience = ({
+     <div style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)' }}>
+       {activeTab !== 'session' && (
+         <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
+-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
++          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '8px 0' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
+             ? <h1 style={PATH_HEADER_H1_STYLE}><strong>My Math Path</strong></h1>
+             : <strong>{readOnly ? `${studentName || 'Student'} · My Math Path` : 'My Math Path'}</strong>}{readOnly && <span style={{ padding: '3px 7px', borderRadius: 999, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEACHER · READ ONLY</span>}</div>
+           {/*
+@@ -825,7 +825,7 @@ export const MyMathPathExperience = ({
+                 // The same name as on every other student screen ("Student
+                 // navigation", the component's default): the skip link finds
+                 // the nav by that name, and lands on the first heading after it.
+-                style={{ justifyContent: 'flex-end', padding: '8px 0 0' }}
++                style={{ padding: '8px 0 0' }}
+               />
+             )}
+             <nav aria-label="My Math Path navigation" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a..cb569f9a4 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -664,6 +664,11 @@ export const PathSessionPlayer = ({
+     );
    };
-   for (const [name, target] of Object.entries(kept)) assert.equal(closedQuestionEnterAction(target), 'control', name);
--  for (const className of ['mathmaster-bar-continue', 'mathmaster-success-next-question', 'mathmaster-section-completion-continue', 'mathmaster-go-back-question']) {
-+  for (const className of ['mathmaster-bar-continue', 'mathmaster-success-next-question', 'mathmaster-go-back-question']) {
-     assert.equal(closedQuestionEnterAction(el('button', { className })), 'own', `${className}: its own click goes on, once`);
-     assert.equal(closedQuestionEnterAction(el('span', { parent: el('button', { className }) })), 'own');
-   }
--- 
-2.43.0
-
-
-From e4238b26ce004a7f5226c8cf2e1d7740205e751e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:17:07 +0000
-Subject: [PATCH 3/9] Assignments opens on Upcoming when nothing is active yet
-
-Polish walk row 168. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- ...udent-screens-assignments-opens-on-work.md | 15 +++++++++++
- .../student/StudentAssignmentsCenter.jsx.json |  3 +++
- .../studentAssignmentsCenterModel.js.json     |  5 ++++
- .../student/StudentAssignmentsCenter.jsx      |  2 +-
- .../student/studentAssignmentsCenterModel.js  | 11 ++++++--
- .../teacherWorkflow/findWorkJourneys.mjs      | 25 +++++++++++++++++++
- .../studentAssignmentsCenterToday.test.mjs    | 19 ++++++++++++++
- 7 files changed, 77 insertions(+), 3 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
- create mode 100644 docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md b/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
-new file mode 100644
-index 000000000..591848078
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
-@@ -0,0 +1,15 @@
-+# Assignments opens on the work there is (lane: polish student screens, walk row 168)
-+
-+Box **a**, a visible change with no switch. **Waits for the owner's yes.**
-+
-+**Where:** a student opens Assignments with new work not yet started and nothing already going.
-+
-+| Today | Proposed |
-+| --- | --- |
-+| Opens on "Active · 0": "Nothing in this group". The lesson is one tab over, and Home calls it OPEN NOW | Opens on "Upcoming · 1", with the lesson and its Start button |
-+
-+No words change.
-+
-+**What does not change:** with any active work it opens on Active, as today. A tab the student pressed is kept, empty or not, and is still there when they come back.
-+
-+Held by `tests/platform/studentAssignmentsCenterToday.test.mjs` and `tests/browser/teacherWorkflow/findWorkJourneys.mjs` (`newWork`).
-diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
-new file mode 100644
-index 000000000..eab93e127
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"4be33c822c6d7c2f","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
-new file mode 100644
-index 000000000..1eba65721
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"8e50ace99b5ac581","at":"+411,4","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"},
-+{"key":"a3cb4afc90ff355b","at":"+353,2","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"},
-+{"key":"cf11300b5317b86a","at":"+417,3","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"}
-+]
+ 
++  // A miss is said first, in words. The bank's own message for an answer explains it ("The bar gives a number of
++  // students, not a percent.") and need not say it was wrong, and the count of tries is up in the header.
++  const missWords = !lastGradingResult || lastGradingResult.isCorrect
++    ? ''
++    : `${Number(lastGradingResult.score) > 0 ? 'Partly right' : 'Not correct'}${!finalized && attemptsLeft > 0 ? ` · ${attemptsLeft} ${attemptsLeft === 1 ? 'try' : 'tries'} left` : ''}`;
+   const feedbackTone = lastGradingResult?.isCorrect
+     ? { background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }
+     : finalized
+@@ -766,6 +771,7 @@ export const PathSessionPlayer = ({
+             aria-live="polite"
+             style={{ marginTop: 16, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
+           >
++            {missWords && <strong data-path-miss="" style={{ display: 'block' }}>{missWords}</strong>}
+             <MathText>
+               {lastFeedback?.message
+                 || (lastGradingResult?.isCorrect
 diff --git a/src/components/student/StudentAssignmentsCenter.jsx b/src/components/student/StudentAssignmentsCenter.jsx
 index 1cd8700a8..8bd2257fa 100644
 --- a/src/components/student/StudentAssignmentsCenter.jsx
@@ -419,186 +530,8 @@ index 1cd8700a8..8bd2257fa 100644
    );
    // "Late or missing", "Due today" or "Second chances": as the student left
    // it on this entry, else what Home sent them here for.
-diff --git a/src/platform/student/studentAssignmentsCenterModel.js b/src/platform/student/studentAssignmentsCenterModel.js
-index 5982296f3..e4a9622c5 100644
---- a/src/platform/student/studentAssignmentsCenterModel.js
-+++ b/src/platform/student/studentAssignmentsCenterModel.js
-@@ -350,7 +350,8 @@ export const buildStudentAssignmentsCenter = ({
-   gradingPeriodSettings = null,
-   search = '',
-   periodId = null,
--  category = ASSIGNMENT_CATEGORY.ACTIVE,
-+  // The tab the student chose, or null: none chosen yet.
-+  category = null,
-   // { [assignmentId]: [opportunity, ...] } from buildStudentRecoveryDiscovery,
-   // grouped by groupRecoveryOpportunitiesByAssignment. Read, never recomputed.
-   recoveryByAssignment = {},
-@@ -407,9 +408,15 @@ export const buildStudentAssignmentsCenter = ({
-   })).map((group) => ({ ...group, count: group.entries.length }));
- 
-   const requestedCategory = clean(category);
-+  // None chosen: Active, unless it is empty and Upcoming is not. New work not
-+  // started is Upcoming, and the screen opened on "Nothing in this group" while
-+  // Home called the same lesson open now. A chosen tab is never changed.
-+  const isEmpty = (id) => !categories.find((group) => group.id === id).count;
-   const activeCategory = ASSIGNMENT_CATEGORY_ORDER.includes(requestedCategory)
-     ? requestedCategory
--    : ASSIGNMENT_CATEGORY.ACTIVE;
-+    : isEmpty(ASSIGNMENT_CATEGORY.ACTIVE) && !isEmpty(ASSIGNMENT_CATEGORY.UPCOMING)
-+      ? ASSIGNMENT_CATEGORY.UPCOMING
-+      : ASSIGNMENT_CATEGORY.ACTIVE;
- 
-   /*
-    * SEARCH IGNORES THE TABS AND THE PERIOD FILTER, ON PURPOSE.
-diff --git a/tests/browser/teacherWorkflow/findWorkJourneys.mjs b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
-index d118f4f9d..59dd50fdf 100644
---- a/tests/browser/teacherWorkflow/findWorkJourneys.mjs
-+++ b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
-@@ -30,6 +30,8 @@
- //             and nothing says "reopened". After the window
- //             (`&teamsGrades=closed`) Home has no row of counts, the link no
- //             number, and nothing says "reopened".
-+//   newWork   A student who has started nothing: Assignments opens on Upcoming,
-+//             where the new lesson is, not on an empty Active.
- //   contrast  axe finds no WCAG 2.1 A/AA violation in Home's row of counts,
- //             the navigation's mark or the filtered list, in light and dark.
- //
-@@ -252,6 +254,29 @@ if (wanted('fallback')) {
-   }
- }
- 
-+/* ------------------------------------------------------------ new work */
-+// Polish walk, row 168. A student who has started nothing: the new lesson is
-+// Upcoming and Active is empty. Assignments opened on "Nothing in this group".
-+if (wanted('newWork')) {
-+  for (const device of [CHROMEBOOK, PHONE]) {
-+    const context = await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch });
-+    const page = await context.newPage();
-+    page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
-+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910004`, { timeout: 180000 });
-+    await page.locator('#what-now-heading').waitFor({ timeout: 60000 });
-+    await page.getByRole('link', { name: 'Assignments', exact: true }).click();
-+    await page.getByRole('heading', { level: 1, name: 'My Assignments' }).waitFor({ timeout: 60000 });
-+    await page.waitForTimeout(800);
-+    const chosen = () => page.getByRole('tab', { selected: true }).innerText().then(flat);
-+    check(/^Active · 0$/.test(flat(await page.getByRole('tab', { name: /^Active/ }).innerText())), `${device.name}, new work: nothing is active yet`);
-+    check(await chosen() === 'Upcoming · 1' && (await rows(page)).length === 1, `${device.name}, new work: Assignments opens on it`, `${await chosen()}, ${(await rows(page)).length} rows`);
-+    await page.getByRole('tab', { name: /^Active/ }).click();
-+    await page.waitForTimeout(300);
-+    check(await chosen() === 'Active · 0', `${device.name}, new work: the tab a student presses is the tab they get`, await chosen());
-+    await context.close();
-+  }
-+}
-+
- /* ------------------------------------------------------------ contrast */
- if (wanted('contrast')) {
-   for (const device of [CHROMEBOOK, PHONE]) {
-diff --git a/tests/platform/studentAssignmentsCenterToday.test.mjs b/tests/platform/studentAssignmentsCenterToday.test.mjs
-index 1cd0c7dc7..d12e6b11e 100644
---- a/tests/platform/studentAssignmentsCenterToday.test.mjs
-+++ b/tests/platform/studentAssignmentsCenterToday.test.mjs
-@@ -177,3 +177,22 @@ test('a Test Cycle keeps its own stage action and carries no question index', ()
-   assert.equal(row.canContinue, true);
-   assert.equal(row.continueQuestionIndex, null);
- });
-+
-+test('with no tab chosen, new work not yet started is on the screen the student opens (polish walk, row 168)', () => {
-+  const countOf = (made, id) => made.categories.find((group) => group.id === id).count;
-+  const entry = screens.dashboard.allEntries.find((candidate) => candidate.assignment.id === 'upcoming-later');
-+  assert.ok(entry, 'a lesson due later, not started');
-+  const only = (options = {}) => center({ dashboard: { ...screens.dashboard, allEntries: [entry] }, ...options });
-+  const fresh = only();
-+  assert.deepEqual([countOf(fresh, ASSIGNMENT_CATEGORY.ACTIVE), countOf(fresh, ASSIGNMENT_CATEGORY.UPCOMING)], [0, 1]);
-+  assert.equal(fresh.activeCategory, ASSIGNMENT_CATEGORY.UPCOMING);
-+  assert.equal(fresh.visibleEntries.length, 1);
-+  // A tab the student chose is kept, empty or not.
-+  assert.equal(only({ category: ASSIGNMENT_CATEGORY.ACTIVE }).activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
-+  // Active work, or nothing in either tab: Active, as before.
-+  assert.ok(countOf(result, ASSIGNMENT_CATEGORY.ACTIVE) > 0 && countOf(result, ASSIGNMENT_CATEGORY.UPCOMING) > 0);
-+  assert.equal(result.activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
-+  assert.equal(center({ dashboard: { ...screens.dashboard, allEntries: [] } }).activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
-+  // The screen passes "none chosen" on, and does not choose Active for the student.
-+  assert.match(executableSource(centerSource), /includes\(remembered\.category\) \? remembered\.category : null,/);
-+});
--- 
-2.43.0
-
-
-From 03855a3c8f9d7e20142575d26f912fc69cadf868 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:18:56 +0000
-Subject: [PATCH 4/9] Home does not say "Due today" four times for one lesson
-
-Polish walk row 55. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../notes/student-screens-due-today-once.md   | 13 ++++++++++++
- .../student/StudentDashboardView.jsx.json     |  3 +++
- .../student/WhatShouldIDoNow.jsx.json         |  3 +++
- .../components/student/WorkAtAGlance.jsx.json |  5 +++++
- .../student/StudentDashboardView.jsx          |  2 +-
- src/components/student/WhatShouldIDoNow.jsx   |  1 -
- src/components/student/WorkAtAGlance.jsx      |  9 +++++---
- tests/browser/studentHomeToday.mjs            | 18 ++++++++++++++++
- tests/browser/studentHomeTodayMain.jsx        |  5 +++++
- tests/platform/studentWorkAttention.test.mjs  | 21 ++++++++++++++++++-
- 10 files changed, 74 insertions(+), 6 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-due-today-once.md
- create mode 100644 docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-due-today-once.md b/docs/plans/switch-ledger/notes/student-screens-due-today-once.md
-new file mode 100644
-index 000000000..1ca87a90a
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-due-today-once.md
-@@ -0,0 +1,13 @@
-+# "Due today" is not said four times (lane: polish student screens, walk row 55)
-+
-+Box **a**, a visible change with no switch. **Waits for the owner's yes.**
-+
-+**Where:** a student's Home when one lesson is due today and not started.
-+
-+| Today | Proposed |
-+| --- | --- |
-+| "DUE TODAY" over "Due today" on the big card; a button "1 Due today →"; the heading "Due today 1" | "DO THIS NEXT" over "Due today" on the big card; the heading "Due today 1" |
-+
-+**What does not change:** with two or more due today, or when the big card is about something else, the button "2 Due today →" is there as today and opens the same list. The number beside Assignments in the menu is the same.
-+
-+Held by `tests/platform/studentWorkAttention.test.mjs` and `tests/browser/studentHomeToday.mjs`.
-diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-new file mode 100644
-index 000000000..1d0ed9910
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"6e63c45e9cd4b8cd","at":"+539","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json b/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
-new file mode 100644
-index 000000000..e422d6167
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"679b0c858a195f25","at":"+23,0","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json b/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
-new file mode 100644
-index 000000000..09c0a41f4
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"1d749131ca04679a","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"},
-+{"key":"3e2e4a738ef4a9cb","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"},
-+{"key":"407447f8c1361abb","at":"+45,4","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
-+]
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index eaf2e33ca..35d700b26 100644
+index 0af4d1408..ac642dd70 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
 @@ -536,7 +536,7 @@ export default function StudentDashboardView({
@@ -648,151 +581,120 @@ index 8a09a952f..2ab4b60db 100644
    if (!shown.length || !onOpen) return null;
    return (
      <nav aria-label="Your work at a glance" data-work-at-a-glance style={{ margin: '0 0 18px' }}>
-diff --git a/tests/browser/studentHomeToday.mjs b/tests/browser/studentHomeToday.mjs
-index 5d0498934..43da4e8a0 100644
---- a/tests/browser/studentHomeToday.mjs
-+++ b/tests/browser/studentHomeToday.mjs
-@@ -282,6 +282,24 @@ for (const viewport of VIEWPORTS) {
-   check(weekly.nextAction.kind === 'weeklyPath', tag(`weeklyPath: next action ${JSON.stringify(weekly.nextAction)}`));
-   check(!/caught up/i.test(await text()), tag('weeklyPath: says "caught up" with the Path goal pending'));
- 
-+  // One lesson due today is said to be due today by the card about it and by
-+  // the group it is in, and nowhere else (polish walk, row 55: four times).
-+  const timesSaid = async () => ((await text()).match(/due today/gi) || []).length;
-+  const due = await scene('dueToday');
-+  await page.waitForTimeout(400);
-+  await sceneBasics('dueToday', due);
-+  check(due.nextAction.kind === 'dueToday', tag(`dueToday: next action ${JSON.stringify(due.nextAction)}`));
-+  check(await timesSaid() === 2, tag(`dueToday: "Due today" is on Home ${await timesSaid()} times`));
-+  check(await page.locator('[data-glance]').count() === 0, tag('dueToday: the card\'s own lesson is counted again under it'));
-+  // Two are still counted, and the count still opens them.
-+  const twoDue = await scene('twoDueToday');
-+  await sceneBasics('twoDueToday', twoDue);
-+  const count = page.locator('[data-glance="dueToday"]');
-+  check((await count.innerText()).replace(/\s+/g, ' ').trim() === '2 Due today →', tag('twoDueToday: the count of two is missing'));
-+  await calls();
-+  await count.click();
-+  check(JSON.stringify(await calls()) === JSON.stringify([{ fn: 'attention', args: ['dueToday'] }]), tag('twoDueToday: the count does not open the work due today'));
-+
-   const unknown = await scene('pathUnknown');
-   await sceneBasics('pathUnknown', unknown);
-   check(unknown.nextAction.kind === 'weeklyPathStatus', tag(`pathUnknown: next action ${JSON.stringify(unknown.nextAction)}`));
-diff --git a/tests/browser/studentHomeTodayMain.jsx b/tests/browser/studentHomeTodayMain.jsx
-index c83936a49..daa7482b5 100644
---- a/tests/browser/studentHomeTodayMain.jsx
-+++ b/tests/browser/studentHomeTodayMain.jsx
-@@ -82,6 +82,8 @@ const A = {
-   finished: lesson('finished', 'Solving Two-Step Equations', { classwork: 1, practice: 2 }, { dueAt: at(-24 * HOUR), lateDueAt: at(5 * 24 * HOUR) }),
-   closed: lesson('closed', 'Order of Operations', { classwork: 1, practice: 2 }, { dueAt: at(-10 * 24 * HOUR), lateDueAt: at(-3 * 24 * HOUR) }),
-   dollive: lesson('dollive', 'Rate of Change', { classwork: 1, dol: 2 }, { dol: { enabled: true, instructionDate: TODAY } }),
-+  duetoday: lesson('duetoday', 'Writing Linear Equations', { classwork: 2 }),
-+  duetodayToo: lesson('duetoday-too', 'Point-Slope Form', { classwork: 1 }),
-   // A live Warm-Up whose first question is already answered: Start lands on
-   // the second one, never back on the finished first.
-   warmlive: lesson('warmlive', 'Factoring Trinomials', { warmup: 2, classwork: 1 }, { warmup: { enabled: true, instructionDate: TODAY } }),
-@@ -211,6 +213,9 @@ const SCENES = {
-   nothingAssigned: () => home({ assignments: [], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
-   allDone: () => home({ assignments: [A.finished, A.excused, A.closed], weeklyProgress: { completed: 2, required: 2, remaining: 0 }, extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
-   weeklyPath: () => home({ assignments: [A.finished, A.excused], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
-+  // One assignment due today, then two (polish walk, row 55).
-+  dueToday: () => home({ assignments: [A.duetoday, A.finished], extras: { onOpenAttention: record('attention') } }),
-+  twoDueToday: () => home({ assignments: [A.duetoday, A.duetodayToo], extras: { onOpenAttention: record('attention') } }),
-   pathUnknown: () => home({ assignments: [A.finished], weeklyProgress: null }),
+diff --git a/src/mathDisplayFormat.js b/src/mathDisplayFormat.js
+index a8ca458a7..33fde18ea 100644
+--- a/src/mathDisplayFormat.js
++++ b/src/mathDisplayFormat.js
+@@ -201,6 +201,41 @@ export const braceScriptGroups = (value, format = 'latex') => {
+   return out;
  };
  
-diff --git a/tests/platform/studentWorkAttention.test.mjs b/tests/platform/studentWorkAttention.test.mjs
-index 0c374a3dd..aec46aca9 100644
---- a/tests/platform/studentWorkAttention.test.mjs
-+++ b/tests/platform/studentWorkAttention.test.mjs
-@@ -405,7 +405,7 @@ test('Home draws the counts under the next action, after its first draw, and ope
-   assert.match(home, /const WorkAtAGlance = lazy\(\(\) => import\('\.\/WorkAtAGlance\.jsx'\)\.catch\(\(\) => \(\{ default: \(\) => null \}\)\)\);/);
-   assert.doesNotMatch(home, /^import [^;]*(WorkAtAGlance|assignmentStanding)[^;]*;$/m);
-   const row = region(home, '{onOpenAttention && (', '\n        )}', 'the glance row');
--  assert.match(row, /<Suspense fallback=\{null\}>\s*<WorkAtAGlance dashboard=\{dashboard\} recoveryOpportunities=\{recoveryOpportunities\} reopenedByAssignment=\{reopenedByAssignment\} onOpen=\{onOpenAttention\} \/>/);
-+  assert.match(row, /<Suspense fallback=\{null\}>\s*<WorkAtAGlance dashboard=\{dashboard\} recoveryOpportunities=\{recoveryOpportunities\} reopenedByAssignment=\{reopenedByAssignment\} onOpen=\{onOpenAttention\} nextAction=\{nextAction\} \/>/);
-   // Under the next action, above everything that waits.
-   assert.ok(home.indexOf('<WhatShouldIDoNow') < home.indexOf('<WorkAtAGlance dashboard') && home.indexOf('<WorkAtAGlance dashboard') < home.indexOf('<RecoveryHomeSection'));
-   assert.doesNotMatch(home, /Date\.now\(\)|new Date\(\)/, 'Home reads no clock');
-@@ -495,3 +495,22 @@ test('the first load carries only the hook and the wiring: the counts, their wor
-     assert.ok(!graph.has(key), `${file} is in the first load: ${graph.has(key) ? chainTo(graph, key) : ''}`);
-   }
- });
++const BRACKET_COMMANDS = { '[': '\\lbrack', ']': '\\rbrack', '(': '\\lparen', ')': '\\rparen' };
 +
-+test('rendered: one lesson due today is not counted under the card already about it (polish walk, row 55)', async () => {
-+  await withServer(async (server) => {
-+    const { default: WorkAtAGlance } = await server.ssrLoadModule('/src/components/student/WorkAtAGlance.jsx');
-+    const { default: WhatShouldIDoNow } = await server.ssrLoadModule('/src/components/student/WhatShouldIDoNow.jsx');
-+    const dueToday = (id) => ({ assignment: { id }, standing: 'dueToday', lifecycle: {} });
-+    const counted = (ids, kind) => [...renderToStaticMarkup(React.createElement(WorkAtAGlance, {
-+      dashboard: { allEntries: ids.map(dueToday) }, onOpen: () => {}, nextAction: { kind },
-+    })).matchAll(/data-glance="(\w+)"/g)].map((match) => match[1]);
-+    assert.deepEqual(counted(['one'], 'dueToday'), [], 'the card says it');
-+    assert.deepEqual(counted(['one', 'two'], 'dueToday'), ['dueToday'], 'two: the card names only one of them');
-+    assert.deepEqual(counted(['one'], 'resume'), ['dueToday'], 'the card is about something else');
-+    const card = renderToStaticMarkup(React.createElement(WhatShouldIDoNow, {
-+      nextAction: { kind: 'dueToday', urgency: 'today', headline: 'Due today', detail: 'Slope', actionLabel: 'Start it' },
-+    }));
-+    assert.equal(card.match(/Due today/g).length, 1);
-+    assert.match(card, /Do this next/);
++/*
++ * AN INTERVAL KEEPS BOTH ITS ENDS.
++ *
++ * MathLive's ASCIIMath reader wants brackets in matching pairs. "[0, ∞)" lost
++ * its "[" and "(−∞, 1]" gained a ")", so a domain question's right choice was
++ * drawn as something that is not an interval; and in "[a, b]" it ran the
++ * bracket's command into the letter (\\lbracka), an error in red. Such ends are
++ * written as the bracket commands themselves, in the same face as every other
++ * bracket, so no choice in a list looks different from the rest. Every pair it
++ * draws rightly, and a bracket with no partner, is left as written. Display
++ * only: nothing graded reads this.
++ */
++export const intervalEndsToMathMarkup = (value, format = 'ascii-math') => {
++  const text = String(value ?? '');
++  if (format !== 'ascii-math' || !/[[\]]/.test(text) || text.includes('"')) return text;
++  const out = text.split('');
++  const open = [];
++  out.forEach((character, index) => {
++    if (character === '[' || character === '(') open.push({ index, comma: false });
++    else if (character === ',' && open.length) open[open.length - 1].comma = true;
++    else if ((character === ']' || character === ')') && open.length) {
++      const start = open.pop();
++      const matched = (text[start.index] === '[') === (character === ']');
++      if (matched ? !/^\[\s*[A-Za-z]/.test(text.slice(start.index)) : !start.comma) return;
++      // An empty text keeps the command apart from a letter: MathLive drops the space, and \lbrack a became \lbracka.
++      const command = (at) => `${BRACKET_COMMANDS[text[at]]} ${/^\s*[A-Za-z]/.test(text.slice(at + 1)) ? '""' : ''}`;
++      out[start.index] = command(start.index);
++      out[index] = command(index);
++    }
 +  });
-+});
--- 
-2.43.0
-
-
-From a4270dd95b089a20e45cbdbd6aa2f6ca91870526 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:21:10 +0000
-Subject: [PATCH 5/9] Radical Workshop: two factors stay on one line on a phone
-
-Polish walk row 246. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../notes/student-screens-radical-factors.md  | 17 +++++++++++++
- .../radicalWorkshop/RadicalWorkshop.jsx.json  |  7 ++++++
- src/tools/radicalWorkshop/RadicalWorkshop.jsx | 25 ++++++++++++-------
- tests/browser/radicalWorkshop.mjs             |  7 ++++++
- 4 files changed, 47 insertions(+), 9 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-radical-factors.md
- create mode 100644 docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-radical-factors.md b/docs/plans/switch-ledger/notes/student-screens-radical-factors.md
-new file mode 100644
-index 000000000..a57fd5c21
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-radical-factors.md
-@@ -0,0 +1,17 @@
-+# Radical Workshop: two factors stay on one line on a phone (lane: polish student screens, walk row 246)
++  return out.join('');
++};
 +
-+Box **a**, a visible change with no switch. **Waits for the owner's yes.**
-+
-+**Where:** Radical Workshop on a phone, "Factor the radicand" and "Take the root".
-+
-+| Today | Proposed |
-+| --- | --- |
-+| The first box and the dot end one line; the second box, or the root sign with its box, starts the next | Both boxes, with the dot or the root sign between them, on one line under "72x⁵y² =" |
-+
-+No words change.
-+
-+**What does not change:** a laptop, the size a finger needs (44 px), what the boxes are called, and the grading.
-+
-+**Not reproduced on this main:** the other half of the row, the task written as code. A phone draws it as mathematics.
-+
-+Held by `tests/browser/radicalWorkshop.mjs` (`phone`).
-diff --git a/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json b/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
-new file mode 100644
-index 000000000..59c4cde99
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
-@@ -0,0 +1,7 @@
-+[
-+{"key":"402886d3acb31a82","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
-+{"key":"5b9a9bc0a87b0574","at":"+275,5","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
-+{"key":"8b0f5902418ecf24","at":"+287,6","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
-+{"key":"a4404831304ef080","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
-+{"key":"e9dafa7ba082e60c","at":"+69,3","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"}
-+]
+ // Verbatim groups: words, not math (`\text{log in}`).
+ const VERBATIM_GROUP = /\\(?:text|mathrm|operatorname|textrm|mbox)\s*\{/g;
+ const FUNCTION_NAME = /(?<![A-Za-z\\])(ln|log|sin|cos|tan|sec|csc|cot)(?=\s*(?:\(|\\left\(|_|\^))/g;
+diff --git a/src/platform/interaction/closedQuestionEnter.js b/src/platform/interaction/closedQuestionEnter.js
+index 62621526c..f393c24c7 100644
+--- a/src/platform/interaction/closedQuestionEnter.js
++++ b/src/platform/interaction/closedQuestionEnter.js
+@@ -15,7 +15,6 @@
+ export const CLOSED_QUESTION_WAY_ON_SELECTOR = [
+   '.mathmaster-bar-continue',
+   '.mathmaster-success-next-question',
+-  '.mathmaster-section-completion-continue',
+   '.mathmaster-go-back-question',
+ ].join(', ');
+ 
+diff --git a/src/platform/student/studentAssignmentsCenterModel.js b/src/platform/student/studentAssignmentsCenterModel.js
+index 5982296f3..e4a9622c5 100644
+--- a/src/platform/student/studentAssignmentsCenterModel.js
++++ b/src/platform/student/studentAssignmentsCenterModel.js
+@@ -350,7 +350,8 @@ export const buildStudentAssignmentsCenter = ({
+   gradingPeriodSettings = null,
+   search = '',
+   periodId = null,
+-  category = ASSIGNMENT_CATEGORY.ACTIVE,
++  // The tab the student chose, or null: none chosen yet.
++  category = null,
+   // { [assignmentId]: [opportunity, ...] } from buildStudentRecoveryDiscovery,
+   // grouped by groupRecoveryOpportunitiesByAssignment. Read, never recomputed.
+   recoveryByAssignment = {},
+@@ -407,9 +408,15 @@ export const buildStudentAssignmentsCenter = ({
+   })).map((group) => ({ ...group, count: group.entries.length }));
+ 
+   const requestedCategory = clean(category);
++  // None chosen: Active, unless it is empty and Upcoming is not. New work not
++  // started is Upcoming, and the screen opened on "Nothing in this group" while
++  // Home called the same lesson open now. A chosen tab is never changed.
++  const isEmpty = (id) => !categories.find((group) => group.id === id).count;
+   const activeCategory = ASSIGNMENT_CATEGORY_ORDER.includes(requestedCategory)
+     ? requestedCategory
+-    : ASSIGNMENT_CATEGORY.ACTIVE;
++    : isEmpty(ASSIGNMENT_CATEGORY.ACTIVE) && !isEmpty(ASSIGNMENT_CATEGORY.UPCOMING)
++      ? ASSIGNMENT_CATEGORY.UPCOMING
++      : ASSIGNMENT_CATEGORY.ACTIVE;
+ 
+   /*
+    * SEARCH IGNORES THE TABS AND THE PERIOD FILTER, ON PURPOSE.
+diff --git a/src/services/pathSessionService.js b/src/services/pathSessionService.js
+index 0b9c368ac..d9cb13f8e 100644
+--- a/src/services/pathSessionService.js
++++ b/src/services/pathSessionService.js
+@@ -70,7 +70,7 @@ const pathOperationLabel = Object.freeze({
+   getMyPathSessionRecap: 'load the review of this session',
+ });
+ 
+-const normalizePathCallableError = (caught, operation) => {
++export const normalizePathCallableError = (caught, operation) => {
+   if (caught?.isConfigurationError) return caught;
+   const code = String(caught?.code || '').replace(/^functions\//, '');
+   const details = callableDetails(caught);
+@@ -80,9 +80,8 @@ const normalizePathCallableError = (caught, operation) => {
+   let message = String(caught?.message || '').replace(/^Firebase:\s*/i, '').trim();
+ 
+   if (code === 'internal') {
+-    message = `The secure My Math Path service could not ${action}.`;
+-    if (diagnosticId) message += ` Diagnostic ID: ${diagnosticId}.`;
+-    message += ' Return to My Math Path or try again; an administrator can use the diagnostic ID in Path content coverage.';
++    // A student reads this: what to do, and the number to pass on, with no word of who looks it up or where.
++    message = `My Math Path could not ${action}. Try again in a moment. If it keeps happening, tell your teacher${diagnosticId ? ` this number: ${diagnosticId}` : ''}.`;
+   } else if (!message) {
+     message = `My Math Path could not ${action}.`;
+   }
 diff --git a/src/tools/radicalWorkshop/RadicalWorkshop.jsx b/src/tools/radicalWorkshop/RadicalWorkshop.jsx
 index e0faf9907..6916f9924 100644
 --- a/src/tools/radicalWorkshop/RadicalWorkshop.jsx
@@ -857,168 +759,6 @@ index e0faf9907..6916f9924 100644
          </div>
          <p style={noteStyle}>{`Type 1 inside if nothing is left under the root.${hasVariable ? ' Write an exponent with ^ (x^3) and absolute value with bars (|y|).' : ''}`}</p>
          {preview ? <p aria-live="off" style={{ ...noteStyle, color: 'var(--mm-text)' }}>Your answer reads: <MathText>{`$${preview}$`}</MathText></p> : null}
-diff --git a/tests/browser/radicalWorkshop.mjs b/tests/browser/radicalWorkshop.mjs
-index 076a75f4b..4d58bd017 100644
---- a/tests/browser/radicalWorkshop.mjs
-+++ b/tests/browser/radicalWorkshop.mjs
-@@ -25,6 +25,7 @@
- //   blocker    a slot the workshop cannot read keeps Submit off, says why, and spends no try
- //   keyboard   slots are named and Tab walks them in reading order; Enter moves on, then submits
- //   phone      at 390×844 every item fits with no sideways scroll, every slot is a 44-px target,
-+//              two factors stay on one line,
- //              and a cube root is solved there
- //   resume     typed slots and the chosen layout survive a reload
- //   dol        on the exit ticket no verdict and no fix list is shown, and the try is spent
-@@ -263,6 +264,12 @@ const journeys = {
-         .filter((input) => { const box = input.getBoundingClientRect(); return box.right > window.innerWidth + 1 || box.left < -1; })
-         .map((input) => input.getAttribute('aria-label')));
-       check(outside.length === 0, `${id}: every slot is on screen (${outside.join(', ') || 'all'})`);
-+      // Polish walk, row 246: two factors are one thing to read, so the second box is beside the first, never under it.
-+      const brokenPairs = await s.page.evaluate(() => [['Largest perfect', 'What is left over'], ['Outside the root', 'Inside the root']].filter(([first, second]) => {
-+        const boxes = [first, second].map((name) => document.querySelector(`input[aria-label^="${name}"]`)?.getBoundingClientRect());
-+        return boxes.every(Boolean) && Math.abs((boxes[0].top + boxes[0].bottom) - (boxes[1].top + boxes[1].bottom)) > 24;
-+      }).map((pair) => pair.join(' · ')));
-+      check(brokenPairs.length === 0, `${id}: factors that are multiplied stay on one line${brokenPairs.length ? ` (${brokenPairs.join(', ')})` : ''}`);
-       await shot(s.page, `phone-${id}`);
-     }
-     await s.go('rw-cw-3');
--- 
-2.43.0
-
-
-From 4820b2cd41996dbfc76d1909af4519232e355fba Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:46:12 +0000
-Subject: [PATCH 6/9] An interval is drawn with both its ends
-
-Found by the worksheet audit. Its brackets are MathLive's own, so no choice stands out. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../notes/student-screens-interval-ends.md    | 17 +++++
- .../switch-ledger/src/MathDisplay.jsx.json    |  4 ++
- .../src/mathDisplayFormat.js.json             |  3 +
- src/MathDisplay.jsx                           |  4 +-
- src/mathDisplayFormat.js                      | 35 ++++++++++
- tests/browser/mathSpeech.mjs                  |  8 +++
- tests/browser/mathSpeechMain.jsx              |  3 +
- tests/platform/intervalEndsDisplay.test.mjs   | 67 +++++++++++++++++++
- 8 files changed, 139 insertions(+), 2 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-interval-ends.md
- create mode 100644 docs/plans/switch-ledger/src/MathDisplay.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/mathDisplayFormat.js.json
- create mode 100644 tests/platform/intervalEndsDisplay.test.mjs
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-interval-ends.md b/docs/plans/switch-ledger/notes/student-screens-interval-ends.md
-new file mode 100644
-index 000000000..0f27a37a4
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-interval-ends.md
-@@ -0,0 +1,17 @@
-+# An interval keeps both its ends (lane: polish student screens; found by the worksheet audit)
-+
-+Box **a**: a fix that students and teachers see, with no switch. **Waits for the owner's yes.**
-+
-+**Where:** anywhere MathMaster draws an interval written in plain text, such as the choices of a domain and range question. Seen on Inverse Linear Functions, the third Warm-Up question.
-+
-+| Written in the lesson | Drawn today | Proposed |
-+| --- | --- | --- |
-+| [0, ∞) | 0, ∞) | [0, ∞) |
-+| (−∞, 1] | (−∞, 1]) | (−∞, 1] |
-+| [a, b] | an unknown command, in part | [a, b] |
-+
-+The brackets are the same face and weight as every other bracket on the page, so no choice in a list stands out.
-+
-+**What does not change:** intervals already drawn rightly, what Read aloud and a screen reader say (already right), the stored answers, and the marking.
-+
-+Held by `tests/platform/intervalEndsDisplay.test.mjs` and `tests/browser/mathSpeech.mjs`.
-diff --git a/docs/plans/switch-ledger/src/MathDisplay.jsx.json b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
-new file mode 100644
-index 000000000..cdc91be4c
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"58bd3959a66187d1","at":"+101","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"},
-+{"key":"d5e0dae83e7766b1","at":"+5","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"}
-+]
-diff --git a/docs/plans/switch-ledger/src/mathDisplayFormat.js.json b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
-new file mode 100644
-index 000000000..406a5b67f
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"4362bb0dd7c55ceb","at":"+204,35","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"}
-+]
-diff --git a/src/MathDisplay.jsx b/src/MathDisplay.jsx
-index 95266c68b..0e0795c28 100644
---- a/src/MathDisplay.jsx
-+++ b/src/MathDisplay.jsx
-@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
- import './platform/math/mathliveRuntime.js';
- import { ensureMathElementRenders } from './platform/math/ensureMathElementRenders.js';
- import { stackDivisions } from '../functions/shared/stackDivisions.mjs';
--import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from './mathDisplayFormat.js';
-+import { braceScriptGroups, intervalEndsToMathMarkup, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from './mathDisplayFormat.js';
- import { mathSpeechLabel } from './platform/language/mathSpeechLabel.js';
- import { SR_ONLY_STYLE } from './ui/srOnly.js';
- 
-@@ -98,7 +98,7 @@ export default function MathDisplay({
-   // In LaTeX a bracketed exponent raises the bracket alone, and a bare ln is
-   // two italic letters. MathLive reads Unicode sub- and superscripts (a₄, x¹⁸,
-   // ⁶√) as neither (mathDisplayFormat.js).
--  const typesetValue = latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
-+  const typesetValue = intervalEndsToMathMarkup(latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
-   const Element = inline ? 'math-span' : 'math-div';
-   // ONE SPOKEN COPY. MathLive exposes the LaTeX source and its own MathML
-   // under whatever label it is given, so a screen reader announced every
-diff --git a/src/mathDisplayFormat.js b/src/mathDisplayFormat.js
-index a8ca458a7..33fde18ea 100644
---- a/src/mathDisplayFormat.js
-+++ b/src/mathDisplayFormat.js
-@@ -201,6 +201,41 @@ export const braceScriptGroups = (value, format = 'latex') => {
-   return out;
- };
- 
-+const BRACKET_COMMANDS = { '[': '\\lbrack', ']': '\\rbrack', '(': '\\lparen', ')': '\\rparen' };
-+
-+/*
-+ * AN INTERVAL KEEPS BOTH ITS ENDS.
-+ *
-+ * MathLive's ASCIIMath reader wants brackets in matching pairs. "[0, ∞)" lost
-+ * its "[" and "(−∞, 1]" gained a ")", so a domain question's right choice was
-+ * drawn as something that is not an interval; and in "[a, b]" it ran the
-+ * bracket's command into the letter (\\lbracka), an error in red. Such ends are
-+ * written as the bracket commands themselves, in the same face as every other
-+ * bracket, so no choice in a list looks different from the rest. Every pair it
-+ * draws rightly, and a bracket with no partner, is left as written. Display
-+ * only: nothing graded reads this.
-+ */
-+export const intervalEndsToMathMarkup = (value, format = 'ascii-math') => {
-+  const text = String(value ?? '');
-+  if (format !== 'ascii-math' || !/[[\]]/.test(text) || text.includes('"')) return text;
-+  const out = text.split('');
-+  const open = [];
-+  out.forEach((character, index) => {
-+    if (character === '[' || character === '(') open.push({ index, comma: false });
-+    else if (character === ',' && open.length) open[open.length - 1].comma = true;
-+    else if ((character === ']' || character === ')') && open.length) {
-+      const start = open.pop();
-+      const matched = (text[start.index] === '[') === (character === ']');
-+      if (matched ? !/^\[\s*[A-Za-z]/.test(text.slice(start.index)) : !start.comma) return;
-+      // An empty text keeps the command apart from a letter: MathLive drops the space, and \lbrack a became \lbracka.
-+      const command = (at) => `${BRACKET_COMMANDS[text[at]]} ${/^\s*[A-Za-z]/.test(text.slice(at + 1)) ? '""' : ''}`;
-+      out[start.index] = command(start.index);
-+      out[index] = command(index);
-+    }
-+  });
-+  return out.join('');
-+};
-+
- // Verbatim groups: words, not math (`\text{log in}`).
- const VERBATIM_GROUP = /\\(?:text|mathrm|operatorname|textrm|mbox)\s*\{/g;
- const FUNCTION_NAME = /(?<![A-Za-z\\])(ln|log|sin|cos|tan|sec|csc|cot)(?=\s*(?:\(|\\left\(|_|\^))/g;
 diff --git a/tests/browser/mathSpeech.mjs b/tests/browser/mathSpeech.mjs
 index a27e17c1b..e4fc5778d 100644
 --- a/tests/browser/mathSpeech.mjs
@@ -1059,6 +799,265 @@ index 37d77ae02..995abdd86 100644
    ['degrees', 'm\\angle A = 30^{\\circ}'],
  ];
  
+diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
+index 2328778a6..e579d87b6 100644
+--- a/tests/browser/myMathPathLandmarks.mjs
++++ b/tests/browser/myMathPathLandmarks.mjs
+@@ -65,6 +65,17 @@ try {
+       check(viewport.id, navNames.filter((name) => name === 'Student navigation').length === 1, `one "Student navigation" (navs: ${JSON.stringify(navNames)})`);
+       check(viewport.id, !navNames.includes('MathMaster navigation'), 'no "MathMaster navigation"');
+ 
++      // The title has room above it, and on a phone the menu starts under it,
++      // at the left, as on every other student screen.
++      const head = await page.locator('header').filter({ hasText: 'My Math Path' }).first().evaluate((header) => {
++        const box = (node) => node.getBoundingClientRect();
++        const title = [...header.querySelectorAll('h1, strong')].find((node) => node.textContent.trim() === 'My Math Path');
++        const first = header.querySelector('nav[aria-label="Student navigation"] a, nav[aria-label="Student navigation"] button');
++        return { above: Math.round(box(title).top - box(header).top), left: Math.round(box(first).left - box(header).left), wide: box(header).width > 700 };
++      });
++      check(viewport.id, head.above >= 8, `the title has room above it (${head.above}px)`);
++      if (!head.wide) check(viewport.id, head.left <= 24, `the menu starts at the left (${head.left}px in)`);
++
+       // 3. The skip link, from the keyboard.
+       await page.locator('a.mm-skip-link').focus();
+       await page.keyboard.press('Enter');
+diff --git a/tests/browser/pathSessionEnd.mjs b/tests/browser/pathSessionEnd.mjs
+index 57b905713..3e670020d 100644
+--- a/tests/browser/pathSessionEnd.mjs
++++ b/tests/browser/pathSessionEnd.mjs
+@@ -69,6 +69,14 @@ const SCENES = [
+     mustNotContain: STALE,
+     mustReach: ['Try loading the review again', 'Back to My Math Path'],
+   },
++  {
++    // Polish walk, row 235: a student was told what "an administrator can use".
++    name: 'couldNotStart',
++    mustContain: ['My Math Path could not start this practice session. Try again in a moment. If it keeps happening, tell your teacher this number: path-4821.'],
++    mustNotContain: ['administrator', 'iagnostic', 'content coverage', 'secure'],
++    mustReach: ['Back to My Math Path'],
++    logsTheFailure: true,
++  },
+   { name: 'skillsPending', mustContain: ['Skills that moved', 'Updating your skills…'] },
+   { name: 'skillsDelayed', mustContain: ['Skills that moved', 'still on their way'] },
+ ];
+@@ -170,7 +178,8 @@ for (const viewport of VIEWPORTS) {
+     const problems = [];
+     if (seen.crashed) problems.push(`threw while rendering: ${seen.crashText}`);
+     if (pageErrors.length) problems.push(`uncaught error: ${pageErrors.join(' | ')}`);
+-    for (const error of consoleErrors) {
++    // A failure the scene stages is logged for support, and only that.
++    for (const error of consoleErrors.filter((said) => !(scene.logsTheFailure && /^My Math Path session failed to load/.test(said)))) {
+       if (/ERR_FAILED|net::|Failed to fetch|FirebaseError|WebChannel|transport errored/i.test(error)) continue;
+       // Reported below with its URL by the response listener.
+       if (/^Failed to load resource: the server responded with a status of \d+/.test(error)) continue;
+diff --git a/tests/browser/pathSessionEndMain.jsx b/tests/browser/pathSessionEndMain.jsx
+index 12cba19b2..e157d5bd4 100644
+--- a/tests/browser/pathSessionEndMain.jsx
++++ b/tests/browser/pathSessionEndMain.jsx
+@@ -18,6 +18,7 @@ import MyMathPathProductionContainer from '../../src/components/student/MyMathPa
+ import MyMathPathSkillsMoved from '../../src/components/student/MyMathPathSkillsMoved.jsx';
+ import { buildPathRecapEntry, buildPathSessionRecap } from '../../functions/shared/pathSessionRecap.mjs';
+ import { describeWeeklySessionEnd } from '../../src/platform/path/pathSessionEnd.js';
++import { normalizePathCallableError } from '../../src/services/pathSessionService.js';
+ import { SKILLS_MOVED_STATE } from '../../src/platform/mastery/sessionSkillMovement.js';
+ 
+ const WEEK = '2026-10-05';
+@@ -145,8 +146,10 @@ const profile = (estimate, status) => ({ mastery: { estimate, status } });
+ const BEFORE = { 'A.5A': profile(62, 'Developing'), '8.8C': profile(80, 'Secure'), 'A.4B': profile(45, 'Needs Attention') };
+ const AFTER = { 'A.5A': profile(71, 'Secure'), '8.8C': profile(76, 'Secure'), 'A.4B': profile(45, 'Needs Attention') };
+ 
+-const runtimeFor = ({ finished, recapEntries = entries, recapError = false }) => ({
+-  startOrResumePathSession: async () => ({ success: true, session: finished }),
++// The server failed, as the callable's own error says it (functions/mathPathFunctions.js): the service's words for it.
++const serverFailed = (operation) => normalizePathCallableError(Object.assign(new Error('internal'), { code: 'functions/internal', details: { diagnosticId: 'path-4821' } }), operation);
++const runtimeFor = ({ finished, recapEntries = entries, recapError = false, startFails = false }) => ({
++  startOrResumePathSession: async () => { if (startFails) throw serverFailed('startMyMathPathSession'); return { success: true, session: finished }; },
+   fetchNextSanitizedQuestion: async () => { throw new Error('The harness session is already finished.'); },
+   submitStudentResponse: async () => { throw new Error('The harness session is already finished.'); },
+   fetchPathSessionRecap: async ({ sessionId }) => {
+@@ -164,6 +167,8 @@ const SCENES = {
+   practiceAllCorrect: () => ({ finished: session({ coursePassLevel: 2, summary: { completedQuestions: 1, correctQuestions: 1, independentSuccesses: 1 } }), recapEntries: [entries[3]], noMoves: true }),
+   // The review could not load: the screen says so and offers a retry.
+   recapError: () => ({ finished: session({ coursePassLevel: 1 }), recapError: true }),
++  // The server could not start the session.
++  couldNotStart: () => ({ finished: session(), startFails: true }),
+ };
+ 
+ function ContainerScene({ name }) {
+diff --git a/tests/browser/radicalWorkshop.mjs b/tests/browser/radicalWorkshop.mjs
+index 076a75f4b..4d58bd017 100644
+--- a/tests/browser/radicalWorkshop.mjs
++++ b/tests/browser/radicalWorkshop.mjs
+@@ -25,6 +25,7 @@
+ //   blocker    a slot the workshop cannot read keeps Submit off, says why, and spends no try
+ //   keyboard   slots are named and Tab walks them in reading order; Enter moves on, then submits
+ //   phone      at 390×844 every item fits with no sideways scroll, every slot is a 44-px target,
++//              two factors stay on one line,
+ //              and a cube root is solved there
+ //   resume     typed slots and the chosen layout survive a reload
+ //   dol        on the exit ticket no verdict and no fix list is shown, and the try is spent
+@@ -263,6 +264,12 @@ const journeys = {
+         .filter((input) => { const box = input.getBoundingClientRect(); return box.right > window.innerWidth + 1 || box.left < -1; })
+         .map((input) => input.getAttribute('aria-label')));
+       check(outside.length === 0, `${id}: every slot is on screen (${outside.join(', ') || 'all'})`);
++      // Polish walk, row 246: two factors are one thing to read, so the second box is beside the first, never under it.
++      const brokenPairs = await s.page.evaluate(() => [['Largest perfect', 'What is left over'], ['Outside the root', 'Inside the root']].filter(([first, second]) => {
++        const boxes = [first, second].map((name) => document.querySelector(`input[aria-label^="${name}"]`)?.getBoundingClientRect());
++        return boxes.every(Boolean) && Math.abs((boxes[0].top + boxes[0].bottom) - (boxes[1].top + boxes[1].bottom)) > 24;
++      }).map((pair) => pair.join(' · ')));
++      check(brokenPairs.length === 0, `${id}: factors that are multiplied stay on one line${brokenPairs.length ? ` (${brokenPairs.join(', ')})` : ''}`);
+       await shot(s.page, `phone-${id}`);
+     }
+     await s.go('rw-cw-3');
+diff --git a/tests/browser/showTheStep.mjs b/tests/browser/showTheStep.mjs
+index a3eebe1ec..48160460e 100644
+--- a/tests/browser/showTheStep.mjs
++++ b/tests/browser/showTheStep.mjs
+@@ -513,6 +513,18 @@ for (const device of [DESKTOP, PHONE]) {
+   const { page, context } = await openPath(DESKTOP, 'kind=pickPoints&supports=everyPart');
+   const where = 'desktop path, See every part at once';
+   check(await pathBoxes(page) === 2 && /^This step is optional for you\./.test(await status(page)), `${where}: every box is open from the start`, await status(page));
++  // Polish walk, rows 368 and 287: a miss is said first, in words, with the tries left, where the student is looking.
++  for (const [index, value] of ['5', '3'].entries()) {
++    await page.locator('[data-show-the-step-path] math-field:not([data-show-the-step] *)').nth(index).click();
++    await page.keyboard.type(value);
++  }
++  await pathCheck(page).click();
++  const missed = page.locator('[data-path-miss]');
++  await missed.waitFor({ timeout: 5000 }).catch(() => {});
++  check(await missed.count() === 1 && await missed.innerText() === 'Not correct · 2 tries left', `${where}: a miss says "Not correct" and the tries left`, await missed.count() ? await missed.innerText() : 'nothing says so');
++  const missBox = await missed.count() ? await missed.boundingBox() : null;
++  check(Boolean(missBox) && missBox.y >= 0 && missBox.y + missBox.height <= page.viewportSize().height, `${where}: and it is on the screen`, JSON.stringify(missBox));
++  await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, 'desktop-path-miss.png') });
+   await context.close();
+ }
+ 
+diff --git a/tests/browser/studentHomeToday.mjs b/tests/browser/studentHomeToday.mjs
+index 5d0498934..43da4e8a0 100644
+--- a/tests/browser/studentHomeToday.mjs
++++ b/tests/browser/studentHomeToday.mjs
+@@ -282,6 +282,24 @@ for (const viewport of VIEWPORTS) {
+   check(weekly.nextAction.kind === 'weeklyPath', tag(`weeklyPath: next action ${JSON.stringify(weekly.nextAction)}`));
+   check(!/caught up/i.test(await text()), tag('weeklyPath: says "caught up" with the Path goal pending'));
+ 
++  // One lesson due today is said to be due today by the card about it and by
++  // the group it is in, and nowhere else (polish walk, row 55: four times).
++  const timesSaid = async () => ((await text()).match(/due today/gi) || []).length;
++  const due = await scene('dueToday');
++  await page.waitForTimeout(400);
++  await sceneBasics('dueToday', due);
++  check(due.nextAction.kind === 'dueToday', tag(`dueToday: next action ${JSON.stringify(due.nextAction)}`));
++  check(await timesSaid() === 2, tag(`dueToday: "Due today" is on Home ${await timesSaid()} times`));
++  check(await page.locator('[data-glance]').count() === 0, tag('dueToday: the card\'s own lesson is counted again under it'));
++  // Two are still counted, and the count still opens them.
++  const twoDue = await scene('twoDueToday');
++  await sceneBasics('twoDueToday', twoDue);
++  const count = page.locator('[data-glance="dueToday"]');
++  check((await count.innerText()).replace(/\s+/g, ' ').trim() === '2 Due today →', tag('twoDueToday: the count of two is missing'));
++  await calls();
++  await count.click();
++  check(JSON.stringify(await calls()) === JSON.stringify([{ fn: 'attention', args: ['dueToday'] }]), tag('twoDueToday: the count does not open the work due today'));
++
+   const unknown = await scene('pathUnknown');
+   await sceneBasics('pathUnknown', unknown);
+   check(unknown.nextAction.kind === 'weeklyPathStatus', tag(`pathUnknown: next action ${JSON.stringify(unknown.nextAction)}`));
+diff --git a/tests/browser/studentHomeTodayMain.jsx b/tests/browser/studentHomeTodayMain.jsx
+index c83936a49..daa7482b5 100644
+--- a/tests/browser/studentHomeTodayMain.jsx
++++ b/tests/browser/studentHomeTodayMain.jsx
+@@ -82,6 +82,8 @@ const A = {
+   finished: lesson('finished', 'Solving Two-Step Equations', { classwork: 1, practice: 2 }, { dueAt: at(-24 * HOUR), lateDueAt: at(5 * 24 * HOUR) }),
+   closed: lesson('closed', 'Order of Operations', { classwork: 1, practice: 2 }, { dueAt: at(-10 * 24 * HOUR), lateDueAt: at(-3 * 24 * HOUR) }),
+   dollive: lesson('dollive', 'Rate of Change', { classwork: 1, dol: 2 }, { dol: { enabled: true, instructionDate: TODAY } }),
++  duetoday: lesson('duetoday', 'Writing Linear Equations', { classwork: 2 }),
++  duetodayToo: lesson('duetoday-too', 'Point-Slope Form', { classwork: 1 }),
+   // A live Warm-Up whose first question is already answered: Start lands on
+   // the second one, never back on the finished first.
+   warmlive: lesson('warmlive', 'Factoring Trinomials', { warmup: 2, classwork: 1 }, { warmup: { enabled: true, instructionDate: TODAY } }),
+@@ -211,6 +213,9 @@ const SCENES = {
+   nothingAssigned: () => home({ assignments: [], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+   allDone: () => home({ assignments: [A.finished, A.excused, A.closed], weeklyProgress: { completed: 2, required: 2, remaining: 0 }, extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+   weeklyPath: () => home({ assignments: [A.finished, A.excused], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
++  // One assignment due today, then two (polish walk, row 55).
++  dueToday: () => home({ assignments: [A.duetoday, A.finished], extras: { onOpenAttention: record('attention') } }),
++  twoDueToday: () => home({ assignments: [A.duetoday, A.duetodayToo], extras: { onOpenAttention: record('attention') } }),
+   pathUnknown: () => home({ assignments: [A.finished], weeklyProgress: null }),
+ };
+ 
+diff --git a/tests/browser/teacherWorkflow/findWorkJourneys.mjs b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+index d118f4f9d..59dd50fdf 100644
+--- a/tests/browser/teacherWorkflow/findWorkJourneys.mjs
++++ b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+@@ -30,6 +30,8 @@
+ //             and nothing says "reopened". After the window
+ //             (`&teamsGrades=closed`) Home has no row of counts, the link no
+ //             number, and nothing says "reopened".
++//   newWork   A student who has started nothing: Assignments opens on Upcoming,
++//             where the new lesson is, not on an empty Active.
+ //   contrast  axe finds no WCAG 2.1 A/AA violation in Home's row of counts,
+ //             the navigation's mark or the filtered list, in light and dark.
+ //
+@@ -252,6 +254,29 @@ if (wanted('fallback')) {
+   }
+ }
+ 
++/* ------------------------------------------------------------ new work */
++// Polish walk, row 168. A student who has started nothing: the new lesson is
++// Upcoming and Active is empty. Assignments opened on "Nothing in this group".
++if (wanted('newWork')) {
++  for (const device of [CHROMEBOOK, PHONE]) {
++    const context = await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910004`, { timeout: 180000 });
++    await page.locator('#what-now-heading').waitFor({ timeout: 60000 });
++    await page.getByRole('link', { name: 'Assignments', exact: true }).click();
++    await page.getByRole('heading', { level: 1, name: 'My Assignments' }).waitFor({ timeout: 60000 });
++    await page.waitForTimeout(800);
++    const chosen = () => page.getByRole('tab', { selected: true }).innerText().then(flat);
++    check(/^Active · 0$/.test(flat(await page.getByRole('tab', { name: /^Active/ }).innerText())), `${device.name}, new work: nothing is active yet`);
++    check(await chosen() === 'Upcoming · 1' && (await rows(page)).length === 1, `${device.name}, new work: Assignments opens on it`, `${await chosen()}, ${(await rows(page)).length} rows`);
++    await page.getByRole('tab', { name: /^Active/ }).click();
++    await page.waitForTimeout(300);
++    check(await chosen() === 'Active · 0', `${device.name}, new work: the tab a student presses is the tab they get`, await chosen());
++    await context.close();
++  }
++}
++
+ /* ------------------------------------------------------------ contrast */
+ if (wanted('contrast')) {
+   for (const device of [CHROMEBOOK, PHONE]) {
+diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+index 7f373af5b..adbc574c3 100644
+--- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+@@ -208,6 +208,15 @@ for (const device of DEVICES) {
+   await settle(page, 1200);
+   check(/Solve the system x \+ y = 5/.test(await page.locator('body').innerText()), `${device.name}: it goes back to Practice Q1`);
+ 
++  /* ------------------------------------------------- an equation to solve */
++  // Polish walk, row 24: the box is under the student's words, not the tool's.
++  await goTo(page, 'Warm-Up Q1');
++  const solving = page.locator('.mathmaster-question-engine');
++  check(await solving.getByRole('heading', { name: 'Your answer', exact: true }).count() === 1, `${device.name}: an equation to solve has "Your answer" over its box`, JSON.stringify(await solving.locator('h2').allInnerTexts()));
++  const boxWords = await solving.locator('math-field').first().evaluate((field) => field.placeholder);
++  check(boxWords === '\\text{Type your answer}', `${device.name}: and the empty box says "Type your answer"`, boxWords);
++  await goTo(page, 'Practice Q1');
++
+   /* ------------------------------------------------- finishing */
+   await useUpTries();
+   check(await page.locator('.mathmaster-section-completion-card:visible').count() === 1, `${device.name}: a section that ends on a miss gets its complete card`);
+@@ -219,6 +228,10 @@ for (const device of DEVICES) {
+   await useUpTries();
+   const toResults = visibleButton(page, 'Continue to your results →');
+   check(await toResults.count() === 1, `${device.name}: the last open question done: Continue to your results`);
++  // Polish walk, row 23: one Continue button. The card above it says where it goes.
++  check(await page.getByRole('button', { name: /^Continue to your results/ }).filter({ visible: true }).count() === 1, `${device.name}: one Continue button on a finished section`, String(await page.getByRole('button', { name: /^Continue to your results/ }).filter({ visible: true }).count()));
++  const finishedCard = (await page.locator('.mathmaster-section-completion-card:visible').first().innerText()).replace(/\s+/g, ' ');
++  check(/Next: your results/.test(finishedCard) && !/all 1 /.test(finishedCard), `${device.name}: the finished card says what is next`, finishedCard);
+   await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-finished.png`) });
+   if (await toResults.count()) await toResults.click();
+   await settle(page, 2000);
 diff --git a/tests/platform/intervalEndsDisplay.test.mjs b/tests/platform/intervalEndsDisplay.test.mjs
 new file mode 100644
 index 000000000..ff180c3a0
@@ -1132,108 +1131,22 @@ index 000000000..ff180c3a0
 +test('MathDisplay mends the ends of what it typesets, after every other step', () => {
 +  assert.match(readFileSync(new URL('../../src/MathDisplay.jsx', import.meta.url), 'utf8'), /const typesetValue = intervalEndsToMathMarkup\([^;\n]*\(cleanValue, resolvedFormat\)[^;\n]*, resolvedFormat\);/);
 +});
--- 
-2.43.0
-
-
-From 3bf85532657d35d797e079fc98837ff8c6b8fc6a Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:51:04 +0000
-Subject: [PATCH 7/9] My Math Path says when an answer is not correct
-
-Polish walk rows 368 and 287. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../student-screens-path-says-not-correct.md  | 17 +++++++++++++
- .../student/PathSessionPlayer.jsx.json        |  4 ++++
- src/components/student/PathSessionPlayer.jsx  |  6 +++++
- tests/browser/showTheStep.mjs                 | 12 ++++++++++
- .../pathClosedQuestionEngine.test.mjs         | 24 +++++++++++++++++++
- 5 files changed, 63 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
- create mode 100644 docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md b/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
-new file mode 100644
-index 000000000..c253d4212
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
-@@ -0,0 +1,17 @@
-+# My Math Path says when an answer is not correct (lane: polish student screens, walk rows 368 and 287)
-+
-+Box **a**, a visible change with no switch. **Waits for the owner's yes.**
-+
-+**Where:** My Math Path, the box under a typed or chosen answer after a miss.
-+
-+| | Today | Proposed |
-+| --- | --- | --- |
-+| A wrong answer | The bar gives a number of students, not a percent. | **Not correct · 2 tries left** The bar gives a number of students, not a percent. |
-+| Some boxes right | the same single line | **Partly right · 1 try left** and the line |
-+| The last try | That is the last attempt for this question. … | **Not correct** That is the last attempt for this question. … |
-+
-+**What does not change:** the explanation itself, a correct answer, the marking, the tries, and questions answered in a tool (they already say it).
-+
-+**Still open from row 287:** it does not say which box was wrong. The server does not send that to this screen.
-+
-+Held by `tests/platform/pathClosedQuestionEngine.test.mjs` and `tests/browser/showTheStep.mjs`.
-diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-new file mode 100644
-index 000000000..640e74850
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"038cdf2710fe0823","at":"+774","box":"a","what":"NEEDS THE OWNER'S YES: a miss is said in words with the tries left (notes/student-screens-path-says-not-correct.md)"},
-+{"key":"f381f5c27f18691d","at":"+667,5","box":"a","what":"NEEDS THE OWNER'S YES: a miss is said in words with the tries left (notes/student-screens-path-says-not-correct.md)"}
-+]
-diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index b6b59bb1a..cb569f9a4 100644
---- a/src/components/student/PathSessionPlayer.jsx
-+++ b/src/components/student/PathSessionPlayer.jsx
-@@ -664,6 +664,11 @@ export const PathSessionPlayer = ({
-     );
-   };
- 
-+  // A miss is said first, in words. The bank's own message for an answer explains it ("The bar gives a number of
-+  // students, not a percent.") and need not say it was wrong, and the count of tries is up in the header.
-+  const missWords = !lastGradingResult || lastGradingResult.isCorrect
-+    ? ''
-+    : `${Number(lastGradingResult.score) > 0 ? 'Partly right' : 'Not correct'}${!finalized && attemptsLeft > 0 ? ` · ${attemptsLeft} ${attemptsLeft === 1 ? 'try' : 'tries'} left` : ''}`;
-   const feedbackTone = lastGradingResult?.isCorrect
-     ? { background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }
-     : finalized
-@@ -766,6 +771,7 @@ export const PathSessionPlayer = ({
-             aria-live="polite"
-             style={{ marginTop: 16, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
-           >
-+            {missWords && <strong data-path-miss="" style={{ display: 'block' }}>{missWords}</strong>}
-             <MathText>
-               {lastFeedback?.message
-                 || (lastGradingResult?.isCorrect
-diff --git a/tests/browser/showTheStep.mjs b/tests/browser/showTheStep.mjs
-index a3eebe1ec..48160460e 100644
---- a/tests/browser/showTheStep.mjs
-+++ b/tests/browser/showTheStep.mjs
-@@ -513,6 +513,18 @@ for (const device of [DESKTOP, PHONE]) {
-   const { page, context } = await openPath(DESKTOP, 'kind=pickPoints&supports=everyPart');
-   const where = 'desktop path, See every part at once';
-   check(await pathBoxes(page) === 2 && /^This step is optional for you\./.test(await status(page)), `${where}: every box is open from the start`, await status(page));
-+  // Polish walk, rows 368 and 287: a miss is said first, in words, with the tries left, where the student is looking.
-+  for (const [index, value] of ['5', '3'].entries()) {
-+    await page.locator('[data-show-the-step-path] math-field:not([data-show-the-step] *)').nth(index).click();
-+    await page.keyboard.type(value);
+diff --git a/tests/platform/literalWithoutSolveFor.test.mjs b/tests/platform/literalWithoutSolveFor.test.mjs
+index 68da9bff8..089515a72 100644
+--- a/tests/platform/literalWithoutSolveFor.test.mjs
++++ b/tests/platform/literalWithoutSolveFor.test.mjs
+@@ -49,5 +49,10 @@ test('the screen says nothing about "undefined" when the question names no varia
+   assert.doesNotMatch(unnamed, / equals</, 'no "… =" label in front of the box');
+   // The box's placeholder is set after mount (MathInput), so it is read from the source.
+   const source = readFileSync(new URL('../../src/LiteralGrader.jsx', import.meta.url), 'utf8');
+-  assert.match(source, /placeholder=\{variable \? `type expression for \$\{variable\}` : 'type your answer'\}/);
++  assert.match(source, /<MathInput [^\n]*placeholder="Type your answer"/);
++  // The student is told what to do, not the name of the tool that draws the box (polish walk, row 24).
++  for (const html of [named, unnamed]) {
++    assert.match(html, /<h2 [^>]*>Your answer<\/h2>/);
++    assert.doesNotMatch(html, /Literal Equation/i);
 +  }
-+  await pathCheck(page).click();
-+  const missed = page.locator('[data-path-miss]');
-+  await missed.waitFor({ timeout: 5000 }).catch(() => {});
-+  check(await missed.count() === 1 && await missed.innerText() === 'Not correct · 2 tries left', `${where}: a miss says "Not correct" and the tries left`, await missed.count() ? await missed.innerText() : 'nothing says so');
-+  const missBox = await missed.count() ? await missed.boundingBox() : null;
-+  check(Boolean(missBox) && missBox.y >= 0 && missBox.y + missBox.height <= page.viewportSize().height, `${where}: and it is on the screen`, JSON.stringify(missBox));
-+  await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, 'desktop-path-miss.png') });
-   await context.close();
- }
- 
+ });
 diff --git a/tests/platform/pathClosedQuestionEngine.test.mjs b/tests/platform/pathClosedQuestionEngine.test.mjs
 index 5d18f59e7..737fdff93 100644
 --- a/tests/platform/pathClosedQuestionEngine.test.mjs
@@ -1266,150 +1179,50 @@ index 5d18f59e7..737fdff93 100644
 +  assert.deepEqual(answered({ grading: miss(3), attemptsUsed: 3, message, holding: true }), ['Not correct', message], 'closed: no tries to count');
 +  assert.equal(answered({ grading: { isCorrect: true, score: 1, attemptNumber: 1, questionFinalized: true }, attemptsUsed: 1, message: 'Correct.', holding: true }), null);
 +});
--- 
-2.43.0
-
-
-From bd05e8f4f0662be6beea916cbc1d73d35f723b33 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:40:13 +0000
-Subject: [PATCH 8/9] My Math Path says what to do when the server fails
-
-Polish walk row 235. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../notes/student-screens-path-could-not.md     | 17 +++++++++++++++++
- .../src/services/pathSessionService.js.json     |  4 ++++
- src/services/pathSessionService.js              |  7 +++----
- tests/browser/pathSessionEnd.mjs                | 11 ++++++++++-
- tests/browser/pathSessionEndMain.jsx            |  9 +++++++--
- tests/platform/studentWeeklyPath.test.mjs       | 13 +++++++++++++
- 6 files changed, 54 insertions(+), 7 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-could-not.md
- create mode 100644 docs/plans/switch-ledger/src/services/pathSessionService.js.json
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-path-could-not.md b/docs/plans/switch-ledger/notes/student-screens-path-could-not.md
-new file mode 100644
-index 000000000..81e4feac1
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-path-could-not.md
-@@ -0,0 +1,17 @@
-+# My Math Path says what to do when the server fails (lane: polish student screens, walk row 235)
-+
-+Box **a**, a visible change with no switch. **Waits for the owner's yes.**
-+
-+**Where:** My Math Path, when the server fails to start a session, give a question or check an answer.
-+
-+| Today | Proposed |
-+| --- | --- |
-+| The secure My Math Path service could not check this response. Diagnostic ID: path-4821. Return to My Math Path or try again; an administrator can use the diagnostic ID in Path content coverage. | My Math Path could not check this response. Try again in a moment. If it keeps happening, tell your teacher this number: path-4821. |
-+
-+With no number from the server, the last words are "tell your teacher."
-+
-+**What does not change:** when it is said, "Trying again cannot count your answer twice." after it, the buttons, and the number itself, which an administrator can still look up.
-+
-+`normalizePathCallableError` is now exported, for its test only.
-+
-+Held by `tests/platform/studentWeeklyPath.test.mjs` and `tests/browser/pathSessionEnd.mjs` (`couldNotStart`).
-diff --git a/docs/plans/switch-ledger/src/services/pathSessionService.js.json b/docs/plans/switch-ledger/src/services/pathSessionService.js.json
-new file mode 100644
-index 000000000..ba34bd2b6
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/services/pathSessionService.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"273686312c2daa00","at":"+73","box":"a","what":"NEEDS THE OWNER'S YES: what to do and a number to pass on, not what an administrator can use (notes/student-screens-path-could-not.md)"},
-+{"key":"b384618bd94fb637","at":"+83,2","box":"a","what":"NEEDS THE OWNER'S YES: what to do and a number to pass on, not what an administrator can use (notes/student-screens-path-could-not.md)"}
-+]
-diff --git a/src/services/pathSessionService.js b/src/services/pathSessionService.js
-index 0b9c368ac..d9cb13f8e 100644
---- a/src/services/pathSessionService.js
-+++ b/src/services/pathSessionService.js
-@@ -70,7 +70,7 @@ const pathOperationLabel = Object.freeze({
-   getMyPathSessionRecap: 'load the review of this session',
+diff --git a/tests/platform/sectionCompletionAchievement.test.mjs b/tests/platform/sectionCompletionAchievement.test.mjs
+index 0d46f78c5..60a359587 100644
+--- a/tests/platform/sectionCompletionAchievement.test.mjs
++++ b/tests/platform/sectionCompletionAchievement.test.mjs
+@@ -51,7 +51,11 @@ test('completed section tabs communicate completion without color alone', () =>
+ test('finishing a section shows a milestone card and next available section action', () => {
+   assert.match(engine, /mathmaster-section-completion-card/);
+   assert.match(engine, /SECTION.*COMPLETE/i);
+-  assert.match(engine, /Continue to \{continueSectionLabel \|\| 'next section'\}/);
++  // The way on is the action bar's one button, named for where it goes; the card says what is next and has no second
++  // copy of the button (polish walk, row 23). Rendered: submitAndFinish.test.mjs.
++  assert.match(region(engine, 'const closedQuestionWayOn =', ': null;', 'the way on from a closed question'), /sectionComplete && typeof onContinueSection === 'function'\s*\? \{ kind: 'continue', label: `Continue to \$\{continueSectionLabel \|\| 'next section'\} →`, onClick: onContinueSection \}/);
++  assert.match(engine, /const barContinueAction = closedQuestionWayOn;/);
++  assert.match(engine, /<strong>Next: \{continueSectionLabel \|\| 'next section'\}<\/strong>/);
+   assert.match(app, /nextAvailableIncompleteSection/);
+   // The action continues to the next section with work left, or — with none
+   // left — hands off to Up next / results (assignmentHandoff.js); it is wired
+diff --git a/tests/platform/studentAssignmentsCenterToday.test.mjs b/tests/platform/studentAssignmentsCenterToday.test.mjs
+index 1cd0c7dc7..d12e6b11e 100644
+--- a/tests/platform/studentAssignmentsCenterToday.test.mjs
++++ b/tests/platform/studentAssignmentsCenterToday.test.mjs
+@@ -177,3 +177,22 @@ test('a Test Cycle keeps its own stage action and carries no question index', ()
+   assert.equal(row.canContinue, true);
+   assert.equal(row.continueQuestionIndex, null);
  });
- 
--const normalizePathCallableError = (caught, operation) => {
-+export const normalizePathCallableError = (caught, operation) => {
-   if (caught?.isConfigurationError) return caught;
-   const code = String(caught?.code || '').replace(/^functions\//, '');
-   const details = callableDetails(caught);
-@@ -80,9 +80,8 @@ const normalizePathCallableError = (caught, operation) => {
-   let message = String(caught?.message || '').replace(/^Firebase:\s*/i, '').trim();
- 
-   if (code === 'internal') {
--    message = `The secure My Math Path service could not ${action}.`;
--    if (diagnosticId) message += ` Diagnostic ID: ${diagnosticId}.`;
--    message += ' Return to My Math Path or try again; an administrator can use the diagnostic ID in Path content coverage.';
-+    // A student reads this: what to do, and the number to pass on, with no word of who looks it up or where.
-+    message = `My Math Path could not ${action}. Try again in a moment. If it keeps happening, tell your teacher${diagnosticId ? ` this number: ${diagnosticId}` : ''}.`;
-   } else if (!message) {
-     message = `My Math Path could not ${action}.`;
-   }
-diff --git a/tests/browser/pathSessionEnd.mjs b/tests/browser/pathSessionEnd.mjs
-index 57b905713..3e670020d 100644
---- a/tests/browser/pathSessionEnd.mjs
-+++ b/tests/browser/pathSessionEnd.mjs
-@@ -69,6 +69,14 @@ const SCENES = [
-     mustNotContain: STALE,
-     mustReach: ['Try loading the review again', 'Back to My Math Path'],
-   },
-+  {
-+    // Polish walk, row 235: a student was told what "an administrator can use".
-+    name: 'couldNotStart',
-+    mustContain: ['My Math Path could not start this practice session. Try again in a moment. If it keeps happening, tell your teacher this number: path-4821.'],
-+    mustNotContain: ['administrator', 'iagnostic', 'content coverage', 'secure'],
-+    mustReach: ['Back to My Math Path'],
-+    logsTheFailure: true,
-+  },
-   { name: 'skillsPending', mustContain: ['Skills that moved', 'Updating your skills…'] },
-   { name: 'skillsDelayed', mustContain: ['Skills that moved', 'still on their way'] },
- ];
-@@ -170,7 +178,8 @@ for (const viewport of VIEWPORTS) {
-     const problems = [];
-     if (seen.crashed) problems.push(`threw while rendering: ${seen.crashText}`);
-     if (pageErrors.length) problems.push(`uncaught error: ${pageErrors.join(' | ')}`);
--    for (const error of consoleErrors) {
-+    // A failure the scene stages is logged for support, and only that.
-+    for (const error of consoleErrors.filter((said) => !(scene.logsTheFailure && /^My Math Path session failed to load/.test(said)))) {
-       if (/ERR_FAILED|net::|Failed to fetch|FirebaseError|WebChannel|transport errored/i.test(error)) continue;
-       // Reported below with its URL by the response listener.
-       if (/^Failed to load resource: the server responded with a status of \d+/.test(error)) continue;
-diff --git a/tests/browser/pathSessionEndMain.jsx b/tests/browser/pathSessionEndMain.jsx
-index 12cba19b2..e157d5bd4 100644
---- a/tests/browser/pathSessionEndMain.jsx
-+++ b/tests/browser/pathSessionEndMain.jsx
-@@ -18,6 +18,7 @@ import MyMathPathProductionContainer from '../../src/components/student/MyMathPa
- import MyMathPathSkillsMoved from '../../src/components/student/MyMathPathSkillsMoved.jsx';
- import { buildPathRecapEntry, buildPathSessionRecap } from '../../functions/shared/pathSessionRecap.mjs';
- import { describeWeeklySessionEnd } from '../../src/platform/path/pathSessionEnd.js';
-+import { normalizePathCallableError } from '../../src/services/pathSessionService.js';
- import { SKILLS_MOVED_STATE } from '../../src/platform/mastery/sessionSkillMovement.js';
- 
- const WEEK = '2026-10-05';
-@@ -145,8 +146,10 @@ const profile = (estimate, status) => ({ mastery: { estimate, status } });
- const BEFORE = { 'A.5A': profile(62, 'Developing'), '8.8C': profile(80, 'Secure'), 'A.4B': profile(45, 'Needs Attention') };
- const AFTER = { 'A.5A': profile(71, 'Secure'), '8.8C': profile(76, 'Secure'), 'A.4B': profile(45, 'Needs Attention') };
- 
--const runtimeFor = ({ finished, recapEntries = entries, recapError = false }) => ({
--  startOrResumePathSession: async () => ({ success: true, session: finished }),
-+// The server failed, as the callable's own error says it (functions/mathPathFunctions.js): the service's words for it.
-+const serverFailed = (operation) => normalizePathCallableError(Object.assign(new Error('internal'), { code: 'functions/internal', details: { diagnosticId: 'path-4821' } }), operation);
-+const runtimeFor = ({ finished, recapEntries = entries, recapError = false, startFails = false }) => ({
-+  startOrResumePathSession: async () => { if (startFails) throw serverFailed('startMyMathPathSession'); return { success: true, session: finished }; },
-   fetchNextSanitizedQuestion: async () => { throw new Error('The harness session is already finished.'); },
-   submitStudentResponse: async () => { throw new Error('The harness session is already finished.'); },
-   fetchPathSessionRecap: async ({ sessionId }) => {
-@@ -164,6 +167,8 @@ const SCENES = {
-   practiceAllCorrect: () => ({ finished: session({ coursePassLevel: 2, summary: { completedQuestions: 1, correctQuestions: 1, independentSuccesses: 1 } }), recapEntries: [entries[3]], noMoves: true }),
-   // The review could not load: the screen says so and offers a retry.
-   recapError: () => ({ finished: session({ coursePassLevel: 1 }), recapError: true }),
-+  // The server could not start the session.
-+  couldNotStart: () => ({ finished: session(), startFails: true }),
- };
- 
- function ContainerScene({ name }) {
++
++test('with no tab chosen, new work not yet started is on the screen the student opens (polish walk, row 168)', () => {
++  const countOf = (made, id) => made.categories.find((group) => group.id === id).count;
++  const entry = screens.dashboard.allEntries.find((candidate) => candidate.assignment.id === 'upcoming-later');
++  assert.ok(entry, 'a lesson due later, not started');
++  const only = (options = {}) => center({ dashboard: { ...screens.dashboard, allEntries: [entry] }, ...options });
++  const fresh = only();
++  assert.deepEqual([countOf(fresh, ASSIGNMENT_CATEGORY.ACTIVE), countOf(fresh, ASSIGNMENT_CATEGORY.UPCOMING)], [0, 1]);
++  assert.equal(fresh.activeCategory, ASSIGNMENT_CATEGORY.UPCOMING);
++  assert.equal(fresh.visibleEntries.length, 1);
++  // A tab the student chose is kept, empty or not.
++  assert.equal(only({ category: ASSIGNMENT_CATEGORY.ACTIVE }).activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
++  // Active work, or nothing in either tab: Active, as before.
++  assert.ok(countOf(result, ASSIGNMENT_CATEGORY.ACTIVE) > 0 && countOf(result, ASSIGNMENT_CATEGORY.UPCOMING) > 0);
++  assert.equal(result.activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
++  assert.equal(center({ dashboard: { ...screens.dashboard, allEntries: [] } }).activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
++  // The screen passes "none chosen" on, and does not choose Active for the student.
++  assert.match(executableSource(centerSource), /includes\(remembered\.category\) \? remembered\.category : null,/);
++});
 diff --git a/tests/platform/studentWeeklyPath.test.mjs b/tests/platform/studentWeeklyPath.test.mjs
 index 81a1c9e6e..565b99411 100644
 --- a/tests/platform/studentWeeklyPath.test.mjs
@@ -1434,103 +1247,76 @@ index 81a1c9e6e..565b99411 100644
  test('reads of the Path that change nothing are not Path work', async () => {
    const service = executableSource(readFileSync(new URL('../../src/services/pathSessionService.js', import.meta.url), 'utf8'));
    assert.match(service, /const PATH_WORK = new Set\(\['startMyMathPathSession', 'issueNextQuestion', 'submitPathResponse'\]\);/);
--- 
-2.43.0
-
-
-From 79165cbe3f99a7f881cc5ec701feab428e56c636 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 00:57:19 +0000
-Subject: [PATCH 9/9] My Math Path on a phone: the menu starts at the left
-
-Second walk of the student's day. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
----
- .../notes/student-screens-path-menu-left.md           | 11 +++++++++++
- .../src/components/student/MyMathPathApp.jsx.json     |  2 ++
- src/components/student/MyMathPathApp.jsx              |  4 ++--
- tests/browser/myMathPathLandmarks.mjs                 | 11 +++++++++++
- 4 files changed, 26 insertions(+), 2 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
-
-diff --git a/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
-new file mode 100644
-index 000000000..3b64446cd
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
-@@ -0,0 +1,11 @@
-+# My Math Path on a phone: the menu starts at the left (lane: polish student screens, second walk)
+diff --git a/tests/platform/studentWorkAttention.test.mjs b/tests/platform/studentWorkAttention.test.mjs
+index 0c374a3dd..aec46aca9 100644
+--- a/tests/platform/studentWorkAttention.test.mjs
++++ b/tests/platform/studentWorkAttention.test.mjs
+@@ -405,7 +405,7 @@ test('Home draws the counts under the next action, after its first draw, and ope
+   assert.match(home, /const WorkAtAGlance = lazy\(\(\) => import\('\.\/WorkAtAGlance\.jsx'\)\.catch\(\(\) => \(\{ default: \(\) => null \}\)\)\);/);
+   assert.doesNotMatch(home, /^import [^;]*(WorkAtAGlance|assignmentStanding)[^;]*;$/m);
+   const row = region(home, '{onOpenAttention && (', '\n        )}', 'the glance row');
+-  assert.match(row, /<Suspense fallback=\{null\}>\s*<WorkAtAGlance dashboard=\{dashboard\} recoveryOpportunities=\{recoveryOpportunities\} reopenedByAssignment=\{reopenedByAssignment\} onOpen=\{onOpenAttention\} \/>/);
++  assert.match(row, /<Suspense fallback=\{null\}>\s*<WorkAtAGlance dashboard=\{dashboard\} recoveryOpportunities=\{recoveryOpportunities\} reopenedByAssignment=\{reopenedByAssignment\} onOpen=\{onOpenAttention\} nextAction=\{nextAction\} \/>/);
+   // Under the next action, above everything that waits.
+   assert.ok(home.indexOf('<WhatShouldIDoNow') < home.indexOf('<WorkAtAGlance dashboard') && home.indexOf('<WorkAtAGlance dashboard') < home.indexOf('<RecoveryHomeSection'));
+   assert.doesNotMatch(home, /Date\.now\(\)|new Date\(\)/, 'Home reads no clock');
+@@ -495,3 +495,22 @@ test('the first load carries only the hook and the wiring: the counts, their wor
+     assert.ok(!graph.has(key), `${file} is in the first load: ${graph.has(key) ? chainTo(graph, key) : ''}`);
+   }
+ });
 +
-+Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++test('rendered: one lesson due today is not counted under the card already about it (polish walk, row 55)', async () => {
++  await withServer(async (server) => {
++    const { default: WorkAtAGlance } = await server.ssrLoadModule('/src/components/student/WorkAtAGlance.jsx');
++    const { default: WhatShouldIDoNow } = await server.ssrLoadModule('/src/components/student/WhatShouldIDoNow.jsx');
++    const dueToday = (id) => ({ assignment: { id }, standing: 'dueToday', lifecycle: {} });
++    const counted = (ids, kind) => [...renderToStaticMarkup(React.createElement(WorkAtAGlance, {
++      dashboard: { allEntries: ids.map(dueToday) }, onOpen: () => {}, nextAction: { kind },
++    })).matchAll(/data-glance="(\w+)"/g)].map((match) => match[1]);
++    assert.deepEqual(counted(['one'], 'dueToday'), [], 'the card says it');
++    assert.deepEqual(counted(['one', 'two'], 'dueToday'), ['dueToday'], 'two: the card names only one of them');
++    assert.deepEqual(counted(['one'], 'resume'), ['dueToday'], 'the card is about something else');
++    const card = renderToStaticMarkup(React.createElement(WhatShouldIDoNow, {
++      nextAction: { kind: 'dueToday', urgency: 'today', headline: 'Due today', detail: 'Slope', actionLabel: 'Start it' },
++    }));
++    assert.equal(card.match(/Due today/g).length, 1);
++    assert.match(card, /Do this next/);
++  });
++});
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index a6c826c31..3df1fd25c 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -371,6 +371,23 @@ test('a section that ends on a miss gets its complete card, after the worked sol
+   assert.match(decode(html), /class="mathmaster-bar-continue" data-way-on="continue" aria-label="Continue to your results →"/);
+   const cardTag = html.slice(html.lastIndexOf('<section', card), html.indexOf('>', card));
+   assert.doesNotMatch(cardTag, /role="status"/, 'not a second live region');
++  // One way on (polish walk, row 23): the bar's button. The card says where it goes and has no button of its own.
++  const cardHtml = decode(html.slice(card, html.indexOf('</section>', card))).replace(/<!-- -->/g, '');
++  assert.doesNotMatch(cardHtml, /<button/);
++  assert.match(cardHtml, /Next: your results</);
++});
 +
-+**Where:** My Math Path, on a phone.
-+
-+**Today:** the title is tight under the name bar, and Home, Assignments and the rest are pushed to the right, where every other screen has them at the left. **Proposed:** 8px above the title, and the menu starts at the left.
-+
-+**What does not change:** laptops look the same; every button and its order.
-+
-+Held by `tests/browser/myMathPathLandmarks.mjs`.
-diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-index fb570fc1f..77da7c543 100644
---- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-@@ -1,9 +1,11 @@
- [
-+{"key":"1a6e32639bb84e30","at":"+811","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
- {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
- {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
- {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
- {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
- {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
- {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
-+{"key":"aae4d1f687d50560","at":"+789","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
- {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
- ]
-diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
-index 777e8e011..374f03b2c 100644
---- a/src/components/student/MyMathPathApp.jsx
-+++ b/src/components/student/MyMathPathApp.jsx
-@@ -803,7 +803,7 @@ export const MyMathPathExperience = ({
-     <div style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)' }}>
-       {activeTab !== 'session' && (
-         <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
--          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
-+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '8px 0' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
-             ? <h1 style={PATH_HEADER_H1_STYLE}><strong>My Math Path</strong></h1>
-             : <strong>{readOnly ? `${studentName || 'Student'} · My Math Path` : 'My Math Path'}</strong>}{readOnly && <span style={{ padding: '3px 7px', borderRadius: 999, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEACHER · READ ONLY</span>}</div>
-           {/*
-@@ -825,7 +825,7 @@ export const MyMathPathExperience = ({
-                 // The same name as on every other student screen ("Student
-                 // navigation", the component's default): the skip link finds
-                 // the nav by that name, and lands on the first heading after it.
--                style={{ justifyContent: 'flex-end', padding: '8px 0 0' }}
-+                style={{ padding: '8px 0 0' }}
-               />
-             )}
-             <nav aria-label="My Math Path navigation" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
-index 2328778a6..e579d87b6 100644
---- a/tests/browser/myMathPathLandmarks.mjs
-+++ b/tests/browser/myMathPathLandmarks.mjs
-@@ -65,6 +65,17 @@ try {
-       check(viewport.id, navNames.filter((name) => name === 'Student navigation').length === 1, `one "Student navigation" (navs: ${JSON.stringify(navNames)})`);
-       check(viewport.id, !navNames.includes('MathMaster navigation'), 'no "MathMaster navigation"');
++test('the complete card counts one question as one', async () => {
++  const words = async (sectionQuestionCount) => {
++    const { html } = await renderEngine({
++      role: 'practice',
++      record: { status: 'expired', attemptCount: 3, totalAttempts: 3 },
++      props: { ...closedProps, sectionComplete: true, sectionQuestionCount, onContinueSection: () => {} },
++    });
++    return decode(html).replace(/<!-- -->/g, '');
++  };
++  assert.match(await words(1), /You finished the Practice question\./);
++  assert.match(await words(4), /You completed all 4 Practice questions\./);
+ });
  
-+      // The title has room above it, and on a phone the menu starts under it,
-+      // at the left, as on every other student screen.
-+      const head = await page.locator('header').filter({ hasText: 'My Math Path' }).first().evaluate((header) => {
-+        const box = (node) => node.getBoundingClientRect();
-+        const title = [...header.querySelectorAll('h1, strong')].find((node) => node.textContent.trim() === 'My Math Path');
-+        const first = header.querySelector('nav[aria-label="Student navigation"] a, nav[aria-label="Student navigation"] button');
-+        return { above: Math.round(box(title).top - box(header).top), left: Math.round(box(first).left - box(header).left), wide: box(header).width > 700 };
-+      });
-+      check(viewport.id, head.above >= 8, `the title has room above it (${head.above}px)`);
-+      if (!head.wide) check(viewport.id, head.left <= 24, `the menu starts at the left (${head.left}px in)`);
-+
-       // 3. The skip link, from the keyboard.
-       await page.locator('a.mm-skip-link').focus();
-       await page.keyboard.press('Enter');
--- 
-2.43.0
-
+ test('nothing ahead and a question skipped: the bar and a card offer the way back, with the Enter shortcut', async () => {
+@@ -554,7 +571,7 @@ test('Enter on a closed question goes on only from the page or plain content; ev
+     'contenteditable': el('div', { attrs: { contenteditable: 'true' } }),
+   };
+   for (const [name, target] of Object.entries(kept)) assert.equal(closedQuestionEnterAction(target), 'control', name);
+-  for (const className of ['mathmaster-bar-continue', 'mathmaster-success-next-question', 'mathmaster-section-completion-continue', 'mathmaster-go-back-question']) {
++  for (const className of ['mathmaster-bar-continue', 'mathmaster-success-next-question', 'mathmaster-go-back-question']) {
+     assert.equal(closedQuestionEnterAction(el('button', { className })), 'own', `${className}: its own click goes on, once`);
+     assert.equal(closedQuestionEnterAction(el('span', { parent: el('button', { className }) })), 'own');
+   }

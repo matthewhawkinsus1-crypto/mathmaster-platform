@@ -634,6 +634,30 @@ No new cut. No file is changed by both #928 and a patch of this lane, and none o
 - `LEDGER-IF-ONE-PULL-REQUEST.patch` still applies on the nine, and the ledger is 0 against main with it. ROW-416 also applies after the fourteen.
 - **Running from 10:04 UTC on `1537431e1635`, main `96734c77e0d3`, rig `ea9fbd901`:** twenty browser jobs whose drivers open set two's screens, and `keyboardPhoneJourneys`, which no workflow runs. Not chosen: the sweeps (large text, contrast, keyboard, forced colours, the teacher and work-view matrices), which are CI's on the pull request.
 
+### Main moved to `45f9341d7e24` (#954, 11:15 UTC): four patches cut again, records only
+
+#954 changes four source files that patches here change too: `App.css` and `QuestionEngine.jsx` (ROW-23), `QuestionEngine.jsx` (FOCUS-ON-ONE-BOX), `StudentDashboardView.jsx` (ROW-55), `StudentGradeCenter.jsx` (GRADES-BOXES-APART). No code clashes; only their ledger records did. **In each new cut every code and test line is the one the audit took.** Every other patch keeps its sha256. Files: `slice-patches/student-screens/on-45f9341d/`.
+
+| New cut | sha256 | Its own browser check |
+| --- | --- | --- |
+| ROW-23-ONE-CONTINUE | `a56d6a4004e5651e6086f6c140638e6cfeab5db6a8885ef8b5fa779e3c204ab0` | `submitAndFinishJourneys`, queued |
+| ROW-55-DUE-TODAY-ONCE | `e4c29963408f18086756181d16ecf315a340b99699f8b3ec9a4f29e93c9dda77` | `studentHomeToday`, queued |
+| FOCUS-ON-ONE-BOX, on main alone | `0cb36922a47c634e2a47893daa6672e0c99398904f4578d4ff357191bf0f22b9` | `submitAndFinishJourneys`, queued |
+| FOCUS-ON-ONE-BOX-AFTER-SET-ONE, in place of `4d1ed57e35f4` | `99ffe364ad78d52325facec90dea4b089f59ee1b320139e54eb165dd6a27e7c7` | the same |
+| GRADES-BOXES-APART | `2f63877cdf7b9d64c374bc60174cf56c207b2159ae35d8a057dfbf096fe2832a` | `studentGradesRaise`, queued |
+
+| On `45f9341d7e24` | Tree | Ledger, `switchLedger` | Own platform tests |
+| --- | --- | --- | --- |
+| Row 414's label patch, as this lane joined it | `94578a671e6b` | 0, 14 of 14 | |
+| Set one, nine | `48c3763432273c62a99adddbde5225ff24bd203f` | 0, 14 of 14 after each | 95 of 95 |
+| Set one, eight without ROW-235 | `4c6b5ed644be2502bc0e73bf794e286b6b27fed8` | 0, 14 of 14 after each | 75 of 75 |
+| Set two, each of the fourteen alone on main | one each | 0, 14 of 14 | all pass |
+| The fourteen on main, on the nine, on the eight | `dbc5496b6dab`, `15469b1d4837`, `f543f42b3be3` | 0, 14 of 14 | 217 of 217 on each |
+| ROW-416-PATH-TABS-ONE-ROW on the nine | `7d7db34f0304` | 0, 14 of 14 | |
+
+- `SET-ONE-STACKED.patch` (`6c4fb6feaf5bbf54`) and `SET-TWO-STACKED.patch` (`909b16d39bfc0f01`) are made again for this main and give these trees. `LEDGER-IF-ONE-PULL-REQUEST.patch` still applies.
+- **One red in set two's browser jobs, not explained yet** (tree `1537431e1635`, main `96734c77e0d3`, rig `ea9fbd901`, two jobs at once): `pass3-secure-screens`, `secureExamNavigation.mjs`, the step journey on a Chromebook: "the record keeps the points beside the answers". The Test's record holds a rise of -1 where the check had typed -2 over it. The same journey passed on the phone, and everything else in the job passed. It is not a known local red, and main's own CI is green there. No patch here changes the step's code; F57 does change when focus moves. The journey runs again ten times on this tree and ten on `96734c77e0d3` alone. **F57 and the fourteen together are not ready until that is answered.**
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

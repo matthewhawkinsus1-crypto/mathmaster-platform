@@ -1,0 +1,119 @@
+From bc0a560ceee1d3c588d96381cfffee6143fd234f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:34 +0000
+Subject: [PATCH] Grades: room between What changed and Ways to raise
+
+Cut again on main 45f9341d7e24; its ledger records joined with main's. The code and test lines are unchanged.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../switch-ledger/notes/student-screens-grades-boxes.md  | 7 +++++++
+ .../src/components/student/StudentGradeCenter.jsx.json   | 3 ++-
+ src/components/student/StudentGradeCenter.jsx            | 2 +-
+ tests/browser/studentGradesRaise.mjs                     | 2 ++
+ tests/browser/studentGradesRaiseMain.jsx                 | 9 +++------
+ tests/platform/studentGradeCenterActions.test.mjs        | 2 +-
+ 6 files changed, 16 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-grades-boxes.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-grades-boxes.md b/docs/plans/switch-ledger/notes/student-screens-grades-boxes.md
+new file mode 100644
+index 000000000..f67599ed8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-grades-boxes.md
+@@ -0,0 +1,7 @@
++# Grades: room between "What changed" and "Ways to raise your grade" (lane: polish student screens)
++
++Box **a**: a fix students see, with no switch. **Waits for the owner's yes.**
++
++**Where:** Grades, every size. **Today:** the two boxes touch, with no space between them. **Proposed:** the 18px the other boxes on the screen have. No words change, and Home is not touched.
++
++Held by `tests/browser/studentGradesRaise.mjs`, which now draws the real "What changed" list, not a stand-in.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+index 43605c44b..38490849a 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+-{"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
++{"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"c28556c547caa759","at":"+653","box":"a","what":"NEEDS THE OWNER'S YES: Grades: 18px between What changed and Ways to raise your grade"}
+ ]
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 019bd1c3b..288bb39e8 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -654,7 +654,7 @@ export default function StudentGradeCenter({
+           onShowMissing={currentGroup ? () => setMissingRequest((count) => count + 1) : null}
+         />
+ 
+-        {whatChangedPanel || null}
++        {whatChangedPanel ? <div style={{ marginBottom: 18 }}>{whatChangedPanel}</div> : null}
+         <MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />
+ 
+         <WaysToRaise ways={waysToRaise} onWayAction={onWayAction} />
+diff --git a/tests/browser/studentGradesRaise.mjs b/tests/browser/studentGradesRaise.mjs
+index 08703fb21..6d7487329 100644
+--- a/tests/browser/studentGradesRaise.mjs
++++ b/tests/browser/studentGradesRaise.mjs
+@@ -171,6 +171,7 @@ for (const viewport of VIEWPORTS) {
+       visible: Boolean(box && box.height > 0),
+       rows: buttons.map((button) => ({ kind: button.dataset.wayKind, text: button.innerText.replace(/\s+/g, ' ').trim(), height: Math.round(button.getBoundingClientRect().height) })),
+       expected: window.__mmGrades.waysCount,
++      roomAbove: Math.round((section?.getBoundingClientRect().top ?? 0) - (document.querySelector('[data-what-changed]')?.getBoundingClientRect().bottom ?? 0)),
+       whatChangedFirst: (() => {
+         const panel = document.querySelector('[data-what-changed]');
+         const summary = document.querySelector('[aria-label="Current marking period grade"]');
+@@ -185,6 +186,7 @@ for (const viewport of VIEWPORTS) {
+   if (ways.rows.length !== ways.expected || ways.expected !== 6) fail('grades', `expected 6 ways, saw ${ways.rows.length}`);
+   ways.rows.forEach((row) => { if (row.height < MIN_TAP) fail('grades', `way row ${row.kind} is ${row.height}px tall`); });
+   if (!ways.whatChangedFirst) fail('grades', 'What changed is not between the summary and the ways list');
++  if (ways.roomAbove < 12) fail('grades', `What changed and Ways to raise your grade are ${ways.roomAbove}px apart`);
+   await page.evaluate(() => document.querySelector('button[data-way-kind]').click());
+   const afterWay = await page.evaluate(() => window.__mmGrades.clicks.slice(-1)[0]);
+   if (afterWay?.kind !== 'way' || !String(afterWay?.value).startsWith('missing:')) fail('grades', `way click handed back ${JSON.stringify(afterWay)}`);
+diff --git a/tests/browser/studentGradesRaiseMain.jsx b/tests/browser/studentGradesRaiseMain.jsx
+index 61e9296a8..67d39ee26 100644
+--- a/tests/browser/studentGradesRaiseMain.jsx
++++ b/tests/browser/studentGradesRaiseMain.jsx
+@@ -11,6 +11,7 @@
+ import React, { useEffect, useState } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import StudentGradeCenter from '../../src/components/student/StudentGradeCenter.jsx';
++import WhatChangedList from '../../src/components/student/WhatChangedList.jsx';
+ import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
+ import { buildWaysToRaise, countWaysToRaise } from '../../src/platform/student/waysToRaiseModel.js';
+ import {
+@@ -35,12 +36,8 @@ window.__mmGrades = {
+ };
+ const record = (kind) => (value) => window.__mmGrades.clicks.push({ kind, value: typeof value === 'object' ? value?.id : value });
+ 
+-// A stand-in for the coordinator's "What changed" panel, to prove placement.
+-const whatChanged = (
+-  <section aria-label="What changed" data-what-changed style={{ padding: 12, marginBottom: 18, borderRadius: 12, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}>
+-    What changed (sample panel)
+-  </section>
+-);
++// The real "What changed" list, as App hands it over.
++const whatChanged = <WhatChangedList items={[{ key: 'k', kind: 'graded', assignmentId: 'a', text: 'Graded: Order of Operations' }]} onOpenAssignment={record('whatChanged')} />;
+ 
+ const screen = (props) => (
+   <StudentGradeCenter
+diff --git a/tests/platform/studentGradeCenterActions.test.mjs b/tests/platform/studentGradeCenterActions.test.mjs
+index 895113501..16ee06b8e 100644
+--- a/tests/platform/studentGradeCenterActions.test.mjs
++++ b/tests/platform/studentGradeCenterActions.test.mjs
+@@ -262,7 +262,7 @@ test('the grade math is an expandable button under the summary, reading describe
+ 
+ test('the What changed panel sits right after the summary and renders nothing when absent', () => {
+   assert.match(screen, /whatChangedPanel = null/);
+-  const order = ['<PeriodSummary', '{whatChangedPanel || null}', '<WaysToRaise', '{currentGroup && ('];
++  const order = ['<PeriodSummary', '{whatChangedPanel ? <div style={{ marginBottom: 18 }}>{whatChangedPanel}</div> : null}', '<WaysToRaise', '{currentGroup && ('];
+   const positions = order.map((needle) => screen.indexOf(needle));
+   positions.forEach((position, index) => assert.notEqual(position, -1, order[index]));
+   assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'summary, What changed, ways, then the rows');
+-- 
+2.43.0
+
