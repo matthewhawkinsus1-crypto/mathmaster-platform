@@ -2,7 +2,26 @@
 
 Newest first.
 
-## 2026-12-24, 01:20 UTC: the set keeps rows 372, 379 and 150; row 97's patch goes by itself
+## 2026-12-24, 01:20 UTC: classic view and new view, patch by patch
+
+**Rule, lanes lead, about 01:16 UTC, to every lane, in full but for its first lines:** "A patch that mends a classic teacher screen may leave the same fault in the new view, be hidden there, or look different there. Three of ours already do: a banner that shows only in the classic view, two tests red because the screen they open is now wrapped, and two button looks overridden. So, for every patch that changes anything a TEACHER sees: write on your page, in the patch's row, which view you checked: classic, new, or both, and what a teacher sees in each. If you checked only one, say so, and check the other on 498674247c56 before you call the patch ready (your own browser check in both views, non-local requests blocked and logged as always). Do not edit any file of the new view: those are the integrator's; tell me what you find and I put it on my board. Student-only patches: nothing to do. Send me only differences between the two views."
+
+**So far the new view has been read in the code only.** Until now this lane's pages were opened in the classic view. A walk of every screen below in both views, on main and with the set and rows 407, 468 and 97, is written and runs after the browser list. No patch here is called ready before it.
+
+| Rows | Screen | In the new view, by the code |
+| --- | --- | --- |
+| 4, 372, 38 | TEKS & Mastery | The same screen, under Grading, Mastery. **Differs:** the chosen tab is not marked without the three lines of `teacherNext.css` |
+| 150 | Secure Exams | The same screen, under Grading, Tests. **Differs:** Submit is not red without the same lines |
+| 147 | A Test's checks | The same screen, inside Tests |
+| 47, 155, 407 | Students, a student's Assignments | The same screens |
+| 154 | Analytics | The same screen, titled Readiness |
+| 42, 97 | Grades, Details | The same screens |
+| 158 | Parent Contacts | The same screen, under the new view's own to-do |
+| 468 | Failure notices | The same panel, on a tab of its own |
+| 169, 379 | Action Center | **Not shown.** The new view has "To review" in its place: no table, and grade exports are one line with a count, so these faults are not there |
+| 401 | Action Center | **Not shown, and part of the fault stays:** To review says "Checking follow-ups…" only while grades load. When the Test records fail to load, the Retest list is missing and nothing says so. The other half of the patch reaches it: a refused shared Test no longer hides a teacher's own retests |
+
+## 2026-12-24, 01:05 UTC: the set keeps rows 372, 379 and 150; row 97's patch goes by itself
 
 **Ruling, lanes lead, about 01:03 UTC, in full:** "I read the yes myself: owner-decisions.md (now line 561) "Yes to polish 1-5 and 7-9", and the page at b6f692150 lines 30, 44, 65, 68. Rows 372, 379 and 150 STAY IN the set; my condition is met. Note on your page that the page names row 150 as 7dee2ee6295e and you carry c61bec35c6c4, and what differs. 01-SCREEN-LOOKS 2fa89781c472, tree a4fffaa0add9: to audit three now, with the three joins. teacherNext.css lines 439 to 441: do not touch it; it goes on my board for the integrator in your words, with your proposed change, and the set is marked "not before those three lines are mended" (new teacher view only; classic view right). Add to the set's README a browser check that would go red on it: the chosen TEKS and Mastery tab and the Tests Submit colour in the new teacher view. RESPONSE-HISTORY-TIMES 991bfbd534cf: yes, by itself, after the set; tree and its own tests on 498674247c56, and say which audit's take stands on the cut you hold."
 
