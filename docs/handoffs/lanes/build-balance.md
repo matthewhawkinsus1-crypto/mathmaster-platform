@@ -121,7 +121,22 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 A full run had started on `684179c6246e` and was stopped after the first plain checks, all 0. Running now on the exact cut on `df50a21a8c9c`, one after another: plain and tools checks, the full platform suite, the builds and first-load bytes, the emulator suites; then 27 browser jobs, switch off and on, that open this tool's screens, since patch 3 has changed.
 
-**The rig (the lead, 24 December, 06:58 UTC):** a new version with an alarm for real answers from outside is at `c37cab0f2` (first named as `fc02cf5eb`; only its README and list of known results differ); it is taken at the start of a browser run, never in the middle; teams-family-emails is no longer a known red on it; a `!!! REACHED` line means stop and tell the lead; every browser result names its rig. **Every browser result on this page up to here: old rig.** The 27 jobs on `df50a21a8c9c` run on rig `c37cab0f2`, after its alarm is proved here. This lane's runner does not use the rig's Node wrapper, so `steps.py` counts the alarm's lines itself and never ends such a step with 0.
+**Audit one on patch 3 `1d357c443eca`** (by the lead, 24 December, 07:43 UTC): "the mend is real, HOLD LIFTED; TAKE when your full CI browser list is in." On `df50a21a8c9c` it found the difference from `7ca4379b3bef` exactly as claimed and rebuilt all six trees, ledger 0 each and whole. Switched off, the app built with patches 1 to 4 equals main's in all 793 files. Switched on, the Lab in both teacher views at eight sizes has nothing cut off. With the rule out the classic fault returns, **and the new view at 1024 by 768 had it too** ("Place on the right pan" loses 74 pixels), which this lane had not found. `narrowBox` is red for all five of its breaks. One polish row, below. Its page: `docs/handoffs/lanes/audit-one.md` at `5ae4c92d8`, `claude/lane-rostering-designs`.
+
+**Run on the exact cut on `df50a21a8c9c`, switch off, so far:**
+
+| What | Result |
+| --- | --- |
+| Full platform suite, whole stack | 22,943 tests: 22,941 pass, 0 fail, 2 skipped |
+| Plain checks, lint, ledger, tools tests | all 0 |
+| First-load budget | 0, within the baseline |
+| First load by content, names still | sign-in, student home, teacher home: 0 bytes, no file changed |
+| Built files, whole stack against main | 793 and 793; one on-demand file differs, `workspaceAssignmentActions`, and the build's list. That is EXIT-TICKET-TIMING-ENDS, which has no switch and is in this stack |
+| With the switch on, for the record | first load: sign-in +13, student home +290, teacher home +303 bytes, names still |
+
+The emulator suites are running; the 27 browser jobs follow.
+
+**The rig (the lead, 24 December, 06:58 UTC):** a new version with an alarm for real answers from outside is at `ea9fbd901` (first named as `fc02cf5eb`, then `c37cab0f2`; only comments and pages differ); it is taken at the start of a browser run, never in the middle; teams-family-emails is no longer a known red on it; a `!!! REACHED` line means stop and tell the lead; every browser result names its rig. **Every browser result on this page up to here: old rig.** The 27 jobs on `df50a21a8c9c` run on rig `ea9fbd901`, after its alarm is proved here. This lane's runner does not use the rig's Node wrapper, so `steps.py` counts the alarm's lines itself and never ends such a step with 0.
 
 **The full browser list on `7ce89961f5ce` is complete:** 46 of 46 jobs, switch off and on. Reds: the two known teams-family-emails steps, the same off and on, and the one below.
 
@@ -402,6 +417,7 @@ The three conditions of A, and what holds each:
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Classic teacher view, Math Tools Lab, out of full screen, The Balance (switch on), a short wide window, 1366 by 490 (audit one) | "Place on the left pan" is written on five lines in a narrow button | no | teacher | `src/tools/balanceScale/balanceScale.css`, not landed | the Lab's own sample |
 | Any tool question in a lesson, 1366 by 768, scrolled down to work | The tool's title and "Open Work View" show faintly behind the fixed task card, cut off by it | yes | student, visitor | not traced | the browser check's question inside a copy of the lesson's bars |
 | The Balance, an equation in another letter, such as 3n + 5 = 20 | Pre-Flight refuses it: the scale reads x only | no | teacher | `balanceScaleMath.mjs`, not landed | none |
 | The Balance, equations with brackets or fractions | Refused: whole weights, one x term and one number on each side | no | teacher | `balanceScaleMath.mjs`, not landed | none |
