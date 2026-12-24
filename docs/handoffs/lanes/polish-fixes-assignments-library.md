@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-24, 01:13 UTC: main is `498674247c56`; three re-cut, one of them in code
+
+Main moved at 00:53 UTC (#964, #925, #926: the teacher reads the week, fourteen polish fixes, the new teacher view's path to standard; the default view is unchanged).
+
+- **Eighteen patches, both joins and `EDITOR-THREE-TOGETHER` apply unchanged,** `ledger:switches` 0 on each. Hashes stand. `EDITOR-THREE-TOGETHER` gives tree `84d87ad2ea25` there.
+- **REVIEW-ASKS-FIRST `213087a69938`** (tree `f770d58d4ee8`) and **LIBRARY-FILTERS-SAID `e361a3d1669f`** (tree `0d94bc65ecdd`): cut again, no product or test line differs.
+- **HELD-LIBRARY-OPENS-ITS-LESSON `b33371b554ee`** (tree `c2f485af3bf2`): a true clash with #926, mended for the new teacher view; the README says how. The classic view is as before. No new words.
+- All three go to their audits again. All twenty-one joined: tree `a9959cd7f051`, ledger 0, 1,784 of 1,784 platform tests that name a file of ours.
+- **The browser list on `5083a3cd6aac` runs on to the end of its 59.** The 13 layout jobs had not started; they run once, on the new main.
+- **Queued on `498674247c56`:** first load of all twenty-one and of the three alone. On the twenty-one: `teacher-new-view` (a new job of #926), `teacher`, `question-editor`, `honors-ccmr`, `app-urls`, `district-id`, `browser-accessibility-new-teacher-view` and the 13 layout jobs, chosen by which drivers and teacher screens the move changed. On the three alone, tree `84d87ad2ea25`: `teacher` and `question-editor`. On both trees: tests/tools, the 19 plain checks, the platform suite, the 38 emulator suites. The held Library patch, driven in the new view.
+
+**Audit three, 00:54 UTC, in full:** "Audit three: EDITOR-THREE-TOGETHER c5e46b44e995 CONFIRMED on 5083a3cd6aac. Your comparison is right: outside the shared record every file is the three patches' own, and the record keeps all five rows. Tree 19e786584b84, ledger 0. I ran the two things you had not, on these three alone: question-editor exit 0, first load 0 on all three pages. For the owner's yes I have only your word, and have asked the lead to check it."
+
 ## 2026-12-24, 00:58 UTC: the lead's rulings, and the evidence for the nine
 
 **The lead, 00:51 UTC, in full:** "Rulings. (1) You are right that 547 is carried by EDITOR-SHOWS-THE-QUESTION and has its yes; my list was wrong. The two last-column items (547: long wording on a card cut at four lines where today it is cut at 240 characters; 342: "36 of 37 questions included · grade weights add up to 58") need a new yes by the integrator's rule: I put both to the owner now in one line. Held for it. (2) EDITOR-THREE-TOGETHER c5e46b44e995, tree 19e786584b84: good; audit three reads it; then measure first load of the three alone and run the suites and the build-comparison browser jobs on that tree, since it is the form that lands. (3) The nine you read as approved on 23 December: I will not confirm a yes from my memory. Put on your page, for each of the nine, the line of docs/commercial/owner-decisions.md (commit and the owner's words) and the line of the owner's page that names the patch; where the page names an older hash, your comparison showing every product line the same. With that written, I list them on my board as approved by that yes, for the integrator to confirm. The sentence that overstates MENU-FITS (at 600 high, Archive and Delete need a scroll) goes to the owner. (4) The nine with no yes stay held; I list them for him."
@@ -23,7 +36,7 @@ Newest first.
 | EXIT-TICKET-TIMING-ENDS | 58 | 392 | `864c9a38683a` | `06b166a78146` | compared: the same |
 
 - **How compared:** the older file was found in this branch's history by its sha256. From each file, every added and removed line outside `tests/` and the switch ledger was taken, in order, and the two lists put through `diff`: no difference in any of the four.
-- **Queued behind the browser list, on `EDITOR-THREE-TOGETHER` alone (main `5083a3cd6aac`, tree `19e786584b84`):** first load by content; the browser jobs `question-editor`, the only one whose drivers open the question editor, and `teacher`; tests/tools and the 19 plain checks; the platform suite; the 38 emulator suites. CI's own planner would run 69 browser jobs for this change; CI runs those on the pull request, and all of them with the twenty-one joined are what is running here now.
+- **Queued on `EDITOR-THREE-TOGETHER` alone (moved to the new main since, see above):** first load by content; the browser jobs `question-editor`, the only one whose drivers open the question editor, and `teacher`; tests/tools and the 19 plain checks; the platform suite; the 38 emulator suites. CI's own planner would run 69 browser jobs for this change; CI runs those on the pull request, and all of them with the twenty-one joined are what is running here now.
 
 ## 2026-12-24, 00:50 UTC: the owner's yes, read against each patch
 

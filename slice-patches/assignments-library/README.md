@@ -62,7 +62,50 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 - **PASTED-QUESTION-KEEPS-ITS-SECTION, measured again in CI's fonts:** the refusal is wholly in sight under the Paste button at 1366 and at 1024 by 768, and nothing covers its last line. ![The refusal](pictures/pasted-question-refused-ci-fonts.jpg)
 - **Retaken in CI's fonts:** the five pictures of the six new cuts. **Still in Inter:** every other picture below.
 
-## On main `5083a3cd6aac` (23 December, 19:27 UTC), the base now
+## On main `498674247c56` (24 December, 00:53 UTC), the base now
+
+#964, #925 and #926 landed. Three patches no longer apply by plain `git am` and are cut again; **the other eighteen, the two joins and `EDITOR-THREE-TOGETHER` apply as they are, hashes unchanged.**
+
+| Re-cut | sha256 | Was | Tree | What moved |
+| --- | --- | --- | --- | --- |
+| REVIEW-ASKS-FIRST | `213087a69938e5247b0d4145c7c20391a493ed5186829e36eaa289d7b96062ab` | `bc55a033d922` | `f770d58d4ee8` | Its place in the file. No product or test line differs |
+| LIBRARY-FILTERS-SAID | `e361a3d1669f029c6ceaa2647764a8c345df099dd1631e4459415c1d3cc8cb2b` | `627bef8f9b88` | `0d94bc65ecdd` | The ledger record. No product or test line differs |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `b33371b554ee3f2859ae95cfefba16f21346a77699e408343122db9781192a92` | `6805efceefd8` | `c2f485af3bf2` | **Code**, for the new teacher view: below |
+
+**HELD-LIBRARY-OPENS-ITS-LESSON.** #926 hides the line "Filtered from Library" in the new teacher view, which shows the filter in two boxes. This patch says "Opened from Library · not given to this class" on that same line. In the new view it still says so, without the folder, and without a second "Clear filter" while the boxes show their own. The Library's Repair Center button is answered there by #926's own line at the top of the screen, so the list no longer moves past it. The classic view is as before. Two tests more; six breakages, one at a time, each turned a test red. **Not yet seen on a screen in the new view.**
+
+**All twenty-one joined:** tree `a9959cd7f051`, `ledger:switches` 0; 1,784 of 1,784 platform tests in the 186 files that name a file of ours. Joining needs two stale rows of `workspaceAssignmentActions.js` taken out.
+
+Columns: patch, tree, ledger, `switchLedger.test.mjs`.
+
+| Patch | Tree | | |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `8c413fbf47f2` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `217aa5de1ce9` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `e71f818a5acf` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `efffaa7a6fc1` | 0 | 0 |
+| PACING-PLAIN-WORDS | `6181473fb5f8` | 0 | 0 |
+| OLDER-LESSON-WORDS | `f7e163c660ec` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `5dae525b50e7` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `101518dcbde3` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `912345a04c23` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `106ff8c19043` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `faab063cdeb8` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `766722251e37` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `3db1627d225c` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `0b98b206671c` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `7322d30c4634` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `97f3b2237005` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `a8c3bee95091` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `ca5b493d90ac` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `f770d58d4ee8` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `0d94bc65ecdd` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `c2f485af3bf2` | 0 | 0 |
+| EDITOR-THREE-TOGETHER | `84d87ad2ea25` | 0 | not run alone |
+| the exit ticket pair with its join | `565323330f41` | 0 | not run alone |
+| the repair pair with its join | `5e17ebc5203b` | 0 | not run alone |
+
+## On main `5083a3cd6aac` (23 December, 19:27 UTC), the base before
 
 #901 (a teacher sees their own classes) changed 40 files, and five patches share a file with it. **In all five the code applies on main's file as it is; only the ledger records clashed.** They and the exit ticket join are re-cut from main's records with ours added. No product or test line differs from the cut before, and none of them touches a line #901 changed or a class list. **These six apply on `5083a3cd6aac` and later only; the hashes further down are the cuts before.**
 
