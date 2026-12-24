@@ -929,6 +929,8 @@ All three together: tree `77c4ad9a546a`, ledger 0. **"To show"** in row 37 is on
 
 ## Second versions of the two late-answer drafts (P82, P81)
 
+**P81's latest cut is `grades-say-late-answer-waits-3` `9a947594d8e3`,** main `45f9341d7e24`, tree alone `07e37eee20fa`. The words are the same as in `-2`. On this main `-2` added 9 bytes to the first load of both Homes; `-3` adds 0 (two reasons written out, with a test that they are the model's own, and the order of three imports). P82's `-2` `ad53a1698906` is unchanged and adds 0. Both together: `f69d2d57e5e3`. **All five held drafts together** (these two, `student-record-opens-on-lessons-2`, `gradebook-with-no-lessons-over-928`, `case-skills-plain-words-2`): `bba9b9f6d28e`, 0 bytes.
+
 Written 10:02 UTC, 24 December. HELD. Cut on main `96734c77e0d3` on the lead's word, after audit three's three notes. **The first versions, below, are the audited ones and stand until the audit has read these.**
 
 | | `export-says-late-answers-wait-2` | `grades-say-late-answer-waits-2` |
