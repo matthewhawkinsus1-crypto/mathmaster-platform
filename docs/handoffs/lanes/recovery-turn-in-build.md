@@ -2,11 +2,11 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
-## 2026-12-24, 07:03 UTC: the new rig, `fc02cf5eb`, is in place for the next browser run
+## 2026-12-24, 07:03 UTC: the new rig, `c37cab0f2`, is in place for the next browser run
 
 Every browser result above this line ran on the **old rig** (`5b720c821`), with CI's fonts. From here each result names its rig. No browser job was under way when I took the new one.
 
-**Next browser run, rig `fc02cf5eb`, after the command lists now running:** cut 6 alone on `df50a21a8c9c`, tree `e1631959b3f0`: `teacher`, `teacher-case-review`, `pass3-student-journeys`, and `teams-family-emails` once, because the new rig no longer rings for answers a driver makes up itself. If it is clean, my one student red is settled; a `REACHED` line there now means stop and tell the lead.
+**Next browser run, rig `c37cab0f2`, after the command lists now running:** cut 6 alone on `df50a21a8c9c`, tree `e1631959b3f0`: `teacher`, `teacher-case-review`, `pass3-student-journeys`, and `teams-family-emails` once, because the new rig no longer rings for answers a driver makes up itself. If it is clean, my one student red is settled; a line in `log.txt` that begins `!!! REACHED`, or anything but 0 in the last column of `commands.tsv`, now means stop and tell the lead, whatever the exit code.
 
 ## 2026-12-24, 06:55 UTC: the hung command passes on its re-run; audit one CONFIRMS both joined forms of cut 1 on `df50a21a8c9c`
 
