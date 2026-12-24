@@ -260,6 +260,17 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Raised:** the numbers along the axes shrink with the drawing, to about 10 px at 390 wide and 8 px at 320, and a larger text setting does not make them bigger. The piecewise graphs do the same. Worth settling for both tools before the courses are turned on.
 - **Not checked:** the join with today's main, a real phone, Safari, a screen reader.
 
+### Pull request #961 does the work of both `STEP-BOX-CURSOR` patches
+
+Head `ec3dded0d`, read for the integrator beside my own failing cases. **TAKE. #961 alone closes Q457; neither `STEP-BOX-CURSOR` patch is needed.** They change the same lines, so only one can land, and #961 is the better one.
+
+- **My cases on #961 joined to main `96734c77e` and the two "one slip" patches, with real keys:** secure Test, 8 of 8 (points, factor pair, table row, one part and two, at 1366 and 390): every digit stays in its step. My Math Path, an accepted step typed again as 12: 3 of 3 stay. Corrections, with the `STEP-BOX-CURSOR-2` lane's own typed check put into the driver: passes on a Chromebook and a phone, and "Check my step" still moves the cursor to the box.
+- **Where #961 does more:** the cursor also stays when it is on the plane, not only in a number box. A student who comes back to a step done with no answer yet still finds the cursor in the box, as today.
+- **Run on that join:** `secureExamNavigation` 669 of 669; `showTheStep` all passed; `secureResults` 354 of 354; 1,685 of 1,685 related tests; lint 0. No full suite of mine.
+- **Owed before it merges:** #961 no longer joins main cleanly. #928 added a record to the same ledger page, `PathResponseFields.jsx.json`; keep both sides' records. Joined so, the ledger exits 0.
+- **Worth adding, not owed:** the typed Corrections check from `STEP-BOX-CURSOR-2` (23 lines in `secureResults.mjs`). #961 has no real-key check on Corrections. Two faults of mine in the shared line stay green in its unit tests; the first is held for My Math Path by its browser check.
+- The verdicts below on the two `STEP-BOX-CURSOR` patches stand as a record only.
+
 ### The step box in My Math Path and Corrections (`STEP-BOX-CURSOR-2`, no switch)
 
 From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d9c2`. Base: main `96734c77e` with `SECURE-ONE-SLIP`, `SECURE-ONE-SLIP-2` and `STEP-BOX-CURSOR` (tree `d20ebea7cb34`); result `62590b02f070`. Both match. **TAKE, once the lane's full suite on this tree is clean. The merge needs the owner's own yes** (Q457 is the yes to build it).
