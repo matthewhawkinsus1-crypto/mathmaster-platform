@@ -127,6 +127,10 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, 01:16 UTC: 48 of 70 browser jobs passed on `5083a3cd6aac`; one red, the rig's own
+
+Tree `6c7196092922`, CI's fonts, rig `5b720c821`. **`teams-family-emails` is red as expected.** Read, not assumed: its log holds 139 `ok` checks and no failed one; `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` end with exit 9 and `REACHED`, and `teamsFailureNotices.mjs` with exit 0. That is the row for those two files in the rig's `KNOWN-LOCAL-RESULTS.md`. It was not run on main alone, and CI's own run is the word on it. The other 21 jobs are running or waiting.
+
 ### 24 December, 01:05 UTC: main moved to `498674247c56` (#964, #925, #926), and no patch clashes
 
 The browser list was not stopped. It stays on `5083a3cd6aac`, tree `6c7196092922`: **45 of 70 jobs passed, none red,** at 00:59.
