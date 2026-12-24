@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-24, 15:19 UTC: row 147's emulator suites started again: this lane's own fault
+
+While `test:challenge-finish` ran on row 147's ten lines, this lane switched the same checkout to its other patch to repeat a build. The suite would have read files of both. It was stopped before it gave a result, counts for nothing, and runs again from the start on tree `c30e6e8f7afe`; from now on the tree is written beside each result after the run. Nothing else used that checkout then.
+
 ## 2026-12-24, 15:18 UTC: the 2 bytes on student Home are the compressor's, not content; the owner's yes for each part
 
 **Asked by the lanes lead, 15:18 UTC.** `02-WHAT-SET-A-LEAVES` (`4742643ce7ab`) against the firm base, both built with the same fixed commit and time.
