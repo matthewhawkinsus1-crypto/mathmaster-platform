@@ -15,7 +15,7 @@
 
 **Contents:** [the ten gaps](#the-ten-gaps-in-order) · [exact words to act on](#exact-words-the-owner-will-act-on) · [first-meeting list](#what-to-hand-a-coordinator-at-the-first-meeting) · [the calendar](#the-calendar) · [the full table](#the-full-table) · [what I could not read](#what-i-could-not-read)
 
-**With this page:** state standards part by part, for [grade 6](teks-evidence-grade-6.md), [grade 7](teks-evidence-grade-7.md), [grade 8](teks-evidence-grade-8.md), [Algebra I](teks-evidence-algebra-1.md) and [Algebra II](teks-evidence-algebra-2.md) · [our first look at the state's math rubric](math-quality-rubric-first-look.md) · [every place that says STAAR or T-TESS](staar-and-t-tess-wording-list.md)
+**With this page:** [what a visiting coordinator will ask, and our true answer today](visiting-coordinator-questions.md) · state standards part by part, for [grade 6](teks-evidence-grade-6.md), [grade 7](teks-evidence-grade-7.md), [grade 8](teks-evidence-grade-8.md), [Algebra I](teks-evidence-algebra-1.md) and [Algebra II](teks-evidence-algebra-2.md) · [our first look at the state's math rubric](math-quality-rubric-first-look.md) · [every place that says STAAR or T-TESS](staar-and-t-tess-wording-list.md)
 
 ---
 

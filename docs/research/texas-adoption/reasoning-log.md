@@ -186,6 +186,13 @@
 - **What I am not sure of.** I read the files, not the running site. If the site adds pictures I did not find, some "Partly" parts become "Yes".
 - **Counting reasons.** Some parts fall short in two ways. The table of reasons counts each part once, under the reason I judged the main one.
 
+## 23. What a visiting coordinator will ask
+
+- **Two kinds of coverage.** Our older numbers count a standard once it has a tagged question. The new tables ask whether each part is met. Both are true, but they answer different questions. I put the lower number first, because a coordinator who opens the table will see it.
+- **How I counted "fully met".** A standard is fully met when every one of its parts is a "Yes". A script counted this from the five tables.
+- **How I chose the three hard questions.** I picked the ones a visitor can test in the room, or that would stop the visit from leading anywhere. This is my judgment. No coordinator was asked.
+- **What I did not recheck.** The answers on goals, parents, price and wording rest on my reading of 22 December. The page says to check them the day before.
+
 ---
 
 ## What was not found or not opened
