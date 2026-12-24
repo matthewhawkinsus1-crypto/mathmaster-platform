@@ -4,7 +4,8 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 ## 2026-12-24 (UTC): `main` is `8397800f19fe`
 
-#988. It shares no file with this lane, nor with the shuffle pair. Every patch file applies with the same sha256; ledger 0 with each of the seven joins and for 4B, 4C and 22 each on its parent; the ledger-order test passes; the sheet's own tests pass after 22, 139 of 139 (tree `ebcdac874561`). New trees are in `slice-patches/README.md`. The whole suite is running on `45f9341d7e24` with everything in, and is not started again for this move.
+#988. It shares no file with this lane, nor with the shuffle pair. Every patch file applies with the same sha256; ledger 0 with each of the seven joins and for 4B, 4C and 22 each on its parent; the ledger-order test passes; the sheet's own tests pass after 22, 139 of 139 (tree `ebcdac874561`). New trees are in `slice-patches/README.md`. 
+**The suite with everything in,** the shuffle pair's new cut and 22.R6 last, on `main` `45f9341d7e24` (tree `e595cd87967f`): 23,149 tests, 23,147 pass, 0 fail, 2 skipped for want of the emulator; `tests/tools` 2,051 pass; every plain check, build, budget and lint exit 0; ledger 0 for 22 on 4C. Not run there: browser and emulator jobs. It is not started again for this move.
 
 ## 2026-12-24 (UTC): `main` is `45f9341d7e24`
 
