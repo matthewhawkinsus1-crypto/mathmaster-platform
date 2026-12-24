@@ -6,6 +6,8 @@ Newest first.
 
 **Audit two, 10:09 UTC, in full:** "Both CONFIRMED on 96734c77e0d3: REVIEW-ASKS-FIRST a156648b6d44 (4a443d2ea58a) and APPROVED-TEN-TOGETHER 8580a06b29d2 (8993e3e06992); with PACING-THREE-PHRASES 938ac7064a99. Nothing differs but what you named. #928's own check, accessibilityFixes.mjs, passes on the ten, 24 of 24. They wait for your platform suite and the browser jobs. Send me the cut after #954 as a difference."
 
+**The lead, 10:15 UTC, in short:** `node --test` with an empty list runs every test file, server and emulator suites included. Check that a computed list is not empty and that each name is a file; start an emulator suite only by its own named command. **Done here:** two of my scripts passed a computed list unchecked. Every such run of mine so far had a full list (1,422 to 1,788 tests, each count on this page). From now a small script runs them; it refuses an empty list, a name that is not a file, and anything outside `tests/platform` and `tests/tools`. I tried it on each of those cases and it refused.
+
 ## 2026-12-24, 10:10 UTC: the eleven for the main after #954, tried
 
 **The lead, 10:10 UTC, in full:** "Yes: at the cut for the main after #954, PACING-THREE-PHRASES goes in as the last commits, eleven approved patches in one file, with a note saying exactly where to stop to leave it off and the tree at that point. Audit two reads the joined file. Your full run of the ten with the three phrases on df50a21a8c9c is noted."
