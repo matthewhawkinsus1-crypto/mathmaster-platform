@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The ten waiting screens patches, cut for main after #988 and the three joins (screens lane, at `3383130c3`, `slice-patches/after-988/`) | ten, each as the lane's table gives it (eighty-sixth round) | `7af5218d1f9b` | top `2d69b869aa0d`; all ten match | **Trees confirmed; outside the ledger every patch carries the lines of the cut I judged, 0 differing, ten times.** Each verdict stands and carries over to these files. One thing to know: Test tiles must be opened after row 459 is on main, not stacked on it in one branch (eighty-sixth round) |
 | ROWS-663-664-STANDARDS-PAGE, second cut (screens lane, at `3383130c3`) | `2ce68d0ee10a200b8c38ba7fcef477f27fc20fb9083b560c514c220330b36341` | row 480, tree `475cbe368ab9` | `7cc09a5a7b90` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes.** Both my changes are made and their faults are red. 0 / 0 / -9 bytes. Replaces `5acf177c9f12` (eighty-fifth round) |
 | Joining date steps 1 and 2a for main after #954, with and without #988 (teacher view lane, at `7bdbebb40`, `joining-date/after-954/`) | `after-988-steps-1-and-2a.patch` `9e8b34ec12fd19f688949665573ab71a9a2a1f154bd2e0c96037d352c38750c2`; `step-1.patch` `67594157fa9749d5c95f72f0dba326d43795376379f4d1e42682029dd4104744`; `step-2a.patch` `c37f3d42e281743cd9e88502d9359e0b8a6ec7d26d6a0150220364f6b3667b30` | `1429c922c794`; `91a552ff0ea1` | `dd7d279140b6`; `c7e22a6e199e` then `a41c7066f9b5` (all match) | **Trees confirmed; the code is the code I judged. One correction: the lane's page gives each checksum against the wrong file.** With that mended, TAKE when the lane's full suite is clean. The rules line's condition is met by the lane's run: 482 passed, 0 failed (eighty-fourth round) |
 | The eight Teacher Home patches for main after #928 and #954, and after #988 too (teacher view lane, at `1030eb78a`; new files for patches 1 and 6 only) | `d8fa15ad7f0a5952…` (1), `5eee146f938869ac…` (6); the other six as before | `91a552ff0ea1`, and `1429c922c794` | after 4: `b65b12182ff8` and `35a2b7f47c4c`; after 8: `937357617478` and `e8d793d24967`; all sixteen match | **Trees confirmed.** Patches 1 and 6 carry the same lines as the cuts judged; the one joined ledger record lost nothing. The verdicts stand; no full suite has run on these bases (eighty-third round) |
@@ -5542,6 +5543,42 @@ list another, the bar's wins and no student is shown; none was shown in that cas
 
 **Not checked:** the page by my own hand; a class with many standards; a screen reader; a full suite; the
 lane's new cuts of ten patches for main after #988, which I have not yet read.
+
+## Eighty-sixth round, 24 December: the ten waiting patches, cut for main after #988
+
+Screens lane, `slice-patches/after-988/` at `3383130c3`. Base: main after #928, #954, #988, then #955, #960
+and #962, tree `7af5218d1f9b`, which I rebuilt in the seventy-eighth round. Each file applied on the one
+above it.
+
+| Patch | sha256 (first 12) | Tree after | Ledger on the one before | Lines differing from the cut judged |
+| --- | --- | --- | --- | --- |
+| ROW-405-timing-off-stays-open | `ecfbc0f61a60` | `1f8e263e5feb` | 0 | 0 |
+| STANDARDS-TEXT-AFTER-FIRST-PAINT | `1108b6243836` | `7372f347afd1` | 0 | 0 |
+| ROW-236-233-connection-words | `20fc8e8c5753` | `037583082d89` | 0 | 0 |
+| ROW-480-college-and-career-search | `5ee07852ce7e` | `4774667f81e5` | 0 | 0 |
+| QUESTION-BENCH-LESSONS | `1f6d5ddff440` | `07fbdee0195f` | 0 | 0 |
+| EXAM-SKILL-CARDS-FIT | `3bcfaccea165` | `1abfcae3fa73` | 0 | 0 |
+| YOUR-SCHOOL-FIRST-SLICE | `059d4f4f530d` | `1d5bb52c4b9e` | 0 | 0 |
+| ROW-459-morning-after-a-lesson | `b576184a1281` | `e024b15d10d4` | 0 | 0 |
+| TEST-IN-CLASS-TILES | `53d7c3392b85` | `9ed2c4383a0d` | 0 | 0 |
+| ROWS-663-664-STANDARDS-PAGE | `5a23429f6688` | `2d69b869aa0d` | 0 | 0 |
+
+**All ten trees are as the lane states.** The last column compares, outside the ledger's records, each
+patch's added and removed lines with the cut I judged (rows 663 and 664 against the second cut of the
+eighty-fifth round; the lane checked nine, I checked ten). Lint 0 at the top. 469 of 469 platform tests that
+name these features, at the top.
+
+**The ledger over the whole stack.** From the base it is 0 up to row 459 and 1 from Test tiles on: that patch
+changes lines row 459 added, so one branch holding both does not pass. The cuts I judged behaved the same.
+Each patch is clean on the one before, so **Test tiles is opened once row 459 is on main**, and rows 663 and
+664 after that.
+
+**Verdicts carry over unchanged** to these files; none is new. Full suites: the base `7af5218d1f9b` is clean
+by the lane's run (23,050 pass, 0 fail, 2 skipped); the lane's run on row 480's tree `4774667f81e5` is under
+way; the six above it have had none on these trees.
+
+**Not checked:** builds and bytes on these trees (the lane's table gives them); any walk in a browser here; a
+full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
