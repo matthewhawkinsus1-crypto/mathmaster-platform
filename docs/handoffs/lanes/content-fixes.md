@@ -169,6 +169,7 @@ Raised only.
 - **`answerFormKeyServerUnchanged`** keeps the sha256 of a whole stored lesson, so every later correction to `L1_nth_Roots.json` turns it red until the recording is made again. A lesson made only for that test would not have this problem. It is another lane's test; raised, not changed.
 - **Tests that find a question by its words** break when the words are improved (`composedStageReasonAllowlist`, "gym charges"). Finding it by `questionId` would not; that question has no id of its own. Every quoted text in `tests/` was compared with the 2,835 texts these files removed: no browser test looks for one of them in a lesson or a bank.
 - **Design for the owner, no code:** [bases 10 and *e*, and the Algebra I gaps](../../plans/content-fixes-17-base-10-and-e-design.md). It also corrects an earlier claim of mine: students cannot place a point on an asymptote.
+- **To merge next: [PR-8, PR-9 and PR-13 as one](../../../slice-patches/on-62ee0030/README.md)**, run clean and taken by audit ten. PR-10 to PR-12 are parked. Raised only: `422((6/5))^t`, with a second pair of brackets, is marked wrong.
 - **PR-9 and PR-10**, after PR-8: [the fraction factors and the off mark](../../plans/content-fixes-18-fraction-factors.md).
 - **PR-11 and PR-12:** [38 new Algebra question versions, all off](../../plans/content-fixes-19-versions-off.md), written by two new writers who had opened no lesson. They replace the earlier PR-11 to PR-13.
 - **"No like terms left" is not enforced on the Path:** `6x^2+6x-4x+5` is right for `6x^2+2x+5`. Checker code; raised only.

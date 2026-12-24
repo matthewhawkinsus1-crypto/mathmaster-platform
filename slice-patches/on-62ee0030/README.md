@@ -31,3 +31,5 @@ PR-10 to PR-12 stay parked and are not in here.
 | Tool tests | 2,051 of 2,051 |
 | Emulators | 38 of 38 commands pass (the last one ran by itself: the run reached its time limit after 37) |
 | Lint, build, first load, audits, release identity, switch ledger | pass |
+
+**Audit ten, 24 December: take, all three, final. Nothing owed.** It raised one thing, not fixed here: a second pair of brackets round the factor, `422((6/5))^t`, is marked wrong.
