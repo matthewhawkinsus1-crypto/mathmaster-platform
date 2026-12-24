@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 06:15 UTC: which cuts meet the nine merges; one server test hung in cut 10's run
+
+**Meets a merged change:** the joined cut 1, in `functions/gradingFunctions.js` (#945), a different function of it. Cut 6 and cut 1 change the Recovery page, which draws questions, and the merges changed tools and `MultiAnswerGrader.jsx` that a question can draw. No other cut shares a file with the merges. **Alone on `df50a21a8c9c`:** cut 6 (`e1631959b3f0`) 2,010 of 2,010 nearest tests; the joined cut 10 (`d7936e00b269`) 2,018 of 2,018.
+
+**Cut 10's run on `60a4f37aa616`, `test:challenge-finish`: exit 1, by my own hand, not settled yet.** `tests/integration/dolExtraTimeServer.test.mjs` hung: eleven minutes with no processor time and no network connection, after several "Transaction lock timeout" lines in the emulator's log. I stopped that one process at 06:09. The other 702 of 703 pass. Cut 10 changes no file under `functions/`, and the same command passed on cut 6. **It gets its one re-run, alone, when the list ends,** because a stopped test proves nothing either way. If it hangs again I run it on main alone too.
+
 ## 2026-12-24, 06:05 UTC: main is now `df50a21a8c9c`: cut 1's two joined forms are cut again for one ledger record; cut 10 passes its 12 browser jobs
 
 `df50a21a8c9c63e1d60e53d56339f216e6e459f3` (#945, #956 to #959, #963, #967 to #969). None of my patches is on main.
