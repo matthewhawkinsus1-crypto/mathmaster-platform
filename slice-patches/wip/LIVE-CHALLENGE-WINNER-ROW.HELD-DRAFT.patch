@@ -1,0 +1,273 @@
+From 4eca4104c2378d97cc0ebd4a5c8f148e9d27032f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:05:43 +0000
+Subject: [PATCH] A Live Challenge winner has a name on a phone
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
+---
+ .../notes/live-challenge-winner-row.md        | 11 +++
+ .../ChallengeShellParts.jsx.json              |  6 ++
+ .../liveChallenge/ChallengeShellParts.jsx     | 82 +++++++++++++------
+ tests/browser/liveChallengeShellQa.mjs        | 49 +++++++++++
+ .../platform/liveChallengeWinnerRow.test.mjs  | 48 +++++++++++
+ 5 files changed, 169 insertions(+), 27 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-winner-row.md
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+ create mode 100644 tests/platform/liveChallengeWinnerRow.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-winner-row.md b/docs/plans/switch-ledger/notes/live-challenge-winner-row.md
+new file mode 100644
+index 000000000..da23cf7cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-winner-row.md
+@@ -0,0 +1,11 @@
++# The winners have names on a phone (lane: checker findings; accessibility walk P71)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on the teacher's Live Challenge console, a finished game's "Final standings" keep a winner's rank, game name, reward and score on one line, and the reward never shrinks. On a phone the reward took all of it: at 360 and 390 wide the winner's name was 0 pixels.
++
++**What changes:** a row with a reward goes onto two lines, or three with two rewards or a very narrow phone, where one is not enough: rank and name first, the reward and the score under them. The name is whole, or cut with an ellipsis at more than half the row.
++
++**What does not:** where one line is enough the row is as it was, and so is every row with no reward, the projector and a student's own screen. No word changes, nor the order they are read in.
++
++Held by `tests/platform/liveChallengeWinnerRow.test.mjs` and `winnersAreNamed` in `tests/browser/liveChallengeShellQa.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+new file mode 100644
+index 000000000..b6a9d8f6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1307dd0cd8087aa6","at":"+218,36","box":"a","what":"LIVE-CHALLENGE-WINNER-ROW, for the owner's yes (docs/plans/switch-ledger/notes/live-challenge-winner-row.md)"},
++{"key":"2226a59b1cb9778e","at":"+279,11","box":"a","what":"LIVE-CHALLENGE-WINNER-ROW, for the owner's yes (docs/plans/switch-ledger/notes/live-challenge-winner-row.md)"},
++{"key":"5714440e37e21965","at":"+273,5","box":"a","what":"LIVE-CHALLENGE-WINNER-ROW, for the owner's yes (docs/plans/switch-ledger/notes/live-challenge-winner-row.md)"},
++{"key":"d06dd4b70258ddc5","at":"+259,3","box":"a","what":"LIVE-CHALLENGE-WINNER-ROW, for the owner's yes (docs/plans/switch-ledger/notes/live-challenge-winner-row.md)"}
++]
+diff --git a/src/components/liveChallenge/ChallengeShellParts.jsx b/src/components/liveChallenge/ChallengeShellParts.jsx
+index b31644f5b..d4cc4ebae 100644
+--- a/src/components/liveChallenge/ChallengeShellParts.jsx
++++ b/src/components/liveChallenge/ChallengeShellParts.jsx
+@@ -215,14 +215,50 @@ export function StandingsBoard({
+   const unit = presentation?.total?.short || 'pts';
+   const renderRow = (row) => {
+     const rewards = rewardsByKey?.get(row.playerKey) || null;
++    // A winner's row on the teacher's console: its rewards never shrink, so on a
++    // phone they left the name no width at all. There the row wraps instead: rank
++    // and name first, the rewards and the score under them. Where all of it fits
++    // on one line it is drawn as any other row.
++    const wraps = look === 'console' && Boolean(rewards?.length);
++    const rank = <RankCell row={row} style={style} look={look} />;
++    const names = (
++      <>
++        <span data-mm-standing-alias="1" style={{ fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.alias}</span>
++        {namesByKey?.get(row.playerKey) && (
++          <span data-mm-standing-name="1" style={{ fontSize: '.85em', fontWeight: 700, color: style.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{namesByKey.get(row.playerKey)}</span>
++        )}
++        {row.isSelf && <span style={{ fontSize: '.75em', fontWeight: 900, color: style.accent }}>you</span>}
++      </>
++    );
++    const rewardLabels = rewards && rewards.map((reward) => (
++      <span key={reward.rewardCode} title={reward.label} style={{ fontSize: '.72em', fontWeight: 900, padding: '2px 7px', borderRadius: 999, background: 'rgba(253,214,99,.18)', color: style.gold, whiteSpace: 'nowrap' }}>
++        {reward.rewardCode === 'practicePass' ? '🎟' : reward.rewardCode === 'badge' ? '🏅' : '⭐'} {reward.label}
++      </span>
++    ));
++    const progress = (
++      <span style={{ display: 'flex', alignItems: 'center', gap: 10, color: style.muted, fontSize: '.85em', whiteSpace: 'nowrap' }}>
++        {showCorrect && <span>{row.correctCount} ✓</span>}
++        {showMovement && row.movement && row.movement.direction !== 'same' && (
++          <span style={{ fontWeight: 900, color: row.movement.direction === 'up' ? style.up : style.down }}>
++            <span aria-hidden="true">{row.movement.text}</span>
++            <span style={SR_ONLY_STYLE}>{row.movement.spoken}</span>
++          </span>
++        )}
++      </span>
++    );
++    const score = (
++      <strong key={row.score} className="mm-shell-bump" style={{ fontVariantNumeric: 'tabular-nums', padding: '0 4px', textAlign: 'right' }}>
++        {formatPoints(row.score)}{look !== 'projector' && <span style={{ fontSize: '.75em', fontWeight: 800, color: style.muted }}> {unit}</span>}
++      </strong>
++    );
+     return (
+       <li
+         key={row.playerKey || `${row.rank}-${row.alias}`}
+         data-mm-standing={row.playerKey || ''}
+         style={{
+-          display: 'grid',
+-          gridTemplateColumns: `${look === 'projector' ? '3.2em' : '42px'} minmax(0,1fr) auto auto`,
+-          gap: 10,
++          ...(wraps
++            ? { display: 'flex', flexWrap: 'wrap', gap: '4px 8px' }
++            : { display: 'grid', gridTemplateColumns: `${look === 'projector' ? '3.2em' : '42px'} minmax(0,1fr) auto auto`, gap: 10 }),
+           alignItems: 'center',
+           minHeight: rowHeight,
+           padding: compact ? '3px 12px' : '6px 12px',
+@@ -234,31 +270,23 @@ export function StandingsBoard({
+           fontSize: rowSize,
+         }}
+       >
+-        <RankCell row={row} style={style} look={look} />
+-        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+-          <span style={{ fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.alias}</span>
+-          {namesByKey?.get(row.playerKey) && (
+-            <span data-mm-standing-name="1" style={{ fontSize: '.85em', fontWeight: 700, color: style.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{namesByKey.get(row.playerKey)}</span>
+-          )}
+-          {row.isSelf && <span style={{ fontSize: '.75em', fontWeight: 900, color: style.accent }}>you</span>}
+-          {rewards && rewards.map((reward) => (
+-            <span key={reward.rewardCode} title={reward.label} style={{ fontSize: '.72em', fontWeight: 900, padding: '2px 7px', borderRadius: 999, background: 'rgba(253,214,99,.18)', color: style.gold, whiteSpace: 'nowrap' }}>
+-              {reward.rewardCode === 'practicePass' ? '🎟' : reward.rewardCode === 'badge' ? '🏅' : '⭐'} {reward.label}
+-            </span>
+-          ))}
+-        </span>
+-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, color: style.muted, fontSize: '.85em', whiteSpace: 'nowrap' }}>
+-          {showCorrect && <span>{row.correctCount} ✓</span>}
+-          {showMovement && row.movement && row.movement.direction !== 'same' && (
+-            <span style={{ fontWeight: 900, color: row.movement.direction === 'up' ? style.up : style.down }}>
+-              <span aria-hidden="true">{row.movement.text}</span>
+-              <span style={SR_ONLY_STYLE}>{row.movement.spoken}</span>
++        {wraps ? (
++          <>
++            <span style={{ display: 'grid', gridTemplateColumns: '42px minmax(0,1fr)', gap: 10, alignItems: 'center', minWidth: 0, maxWidth: '100%' }}>
++              {rank}
++              <span style={{ minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 8px' }}>{names}</span>
+             </span>
+-          )}
+-        </span>
+-        <strong key={row.score} className="mm-shell-bump" style={{ fontVariantNumeric: 'tabular-nums', padding: '0 4px', textAlign: 'right' }}>
+-          {formatPoints(row.score)}{look !== 'projector' && <span style={{ fontSize: '.75em', fontWeight: 800, color: style.muted }}> {unit}</span>}
+-        </strong>
++            {rewardLabels}
++            <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto' }}>{progress}{score}</span>
++          </>
++        ) : (
++          <>
++            {rank}
++            <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>{names}{rewardLabels}</span>
++            {progress}
++            {score}
++          </>
++        )}
+       </li>
+     );
+   };
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index cd5e20cee..1795d92db 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -1438,6 +1438,54 @@ await run('big-class', async (S) => {
+   await closeAll(teacher, phone, tablet);
+ });
+ 
++/*
++ * THE WINNERS HAVE NAMES ON A PHONE. On the finished console a winner's row
++ * holds the rank, the game name, the reward and the score; the reward never
++ * shrank, and at 360 and 390 wide the name was 0 px. At each width, light and
++ * dark, with the students' names shown and not: the winner's game name is
++ * whole, or cut with at least half the row to itself, and nothing in the row
++ * lies on anything else or runs out of it.
++ */
++async function winnersAreNamed(S, teacher, namesSwitch, label) {
++  const { page } = teacher;
++  const before = page.viewportSize();
++  // The page takes its theme from here, not from the browser's own preference.
++  const theme = (name) => page.evaluate((value) => { if (value) document.documentElement.dataset.theme = value; else delete document.documentElement.dataset.theme; }, name);
++  const drawn = new Set();
++  for (const width of [320, 360, 390, 412, 1366]) {
++    await page.setViewportSize({ width, height: 844 });
++    for (const colorScheme of ['light', 'dark']) {
++      await theme(colorScheme);
++      for (const named of [false, true]) {
++        await namesSwitch.setChecked(named);
++        await page.waitForTimeout(250);
++        const at = `${label}: the winner's row at ${width} wide, ${colorScheme}${named ? ', with names' : ''}`;
++        const rows = await page.locator('[aria-label="Final standings"] [data-mm-standing]').evaluateAll((nodes) => nodes.flatMap((row) => {
++          const rewards = [...row.querySelectorAll('span[title]')];
++          if (!rewards.length) return [];
++          const box = (node) => { const b = node.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width }; };
++          const alias = row.querySelector('[data-mm-standing-alias]');
++          const parts = [alias, row.querySelector('[data-mm-standing-name]'), ...rewards, row.querySelector(':scope strong.mm-shell-bump')].filter(Boolean).map(box);
++          const lie = parts.some((a, i) => parts.slice(i + 1).some((b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5));
++          const outer = box(row);
++          return [{
++            colour: getComputedStyle(row).backgroundColor, row: Math.round(outer.width), name: Math.round(box(alias).width), whole: alias.scrollWidth <= alias.clientWidth, lie,
++            out: parts.some((part) => part.left < outer.left - 0.5 || part.right > outer.right + 0.5),
++          }];
++        }));
++        check(S, rows.length > 0, `${at}: no winner with a reward is on the board`);
++        for (const row of rows) drawn.add(`${colorScheme} ${row.colour}`);
++        for (const row of rows) check(S, row.name > 0 && (row.whole || row.name >= row.row / 2) && !row.lie && !row.out, `${at}: ${JSON.stringify(row)}`);
++        if (width === 390 || width === 320) await shot(teacher, `F-winner-${width}-${colorScheme}${named ? '-named' : ''}`);
++      }
++    }
++  }
++  check(S, drawn.size === 2 && new Set([...drawn].map((entry) => entry.slice(entry.indexOf(' ')))).size === 2, `${label}: the winner's row was not drawn in both themes (${[...drawn].join(', ')})`);
++  await namesSwitch.setChecked(false);
++  await theme('');
++  await page.setViewportSize(before);
++}
++
+ // F — FOUR GAMES IN A ROW WITH THE SAME OPEN SCREENS.
+ await run('repeat', async (S) => {
+   const ids = studentsOf('p4');
+@@ -1571,6 +1619,7 @@ await run('endurance', async (S) => {
+       await namesSwitch.check();
+       check(S, await waitForText(teacher, nameOf(ids[0]), 5_000), `${game.label}: the final standings do not name ${nameOf(ids[0])}`);
+       await namesSwitch.uncheck();
++      if (index === 0) await winnersAreNamed(S, teacher, namesSwitch, game.label);
+     }
+     for (const [name, handle] of pages) check(S, !(await textOf(handle)).includes(CLASSES.p4.classId), `${game.label}: ${name} shows a student id`);
+     // Rewards: the Practice Pass for 1st reached exactly the winners, once.
+diff --git a/tests/platform/liveChallengeWinnerRow.test.mjs b/tests/platform/liveChallengeWinnerRow.test.mjs
+new file mode 100644
+index 000000000..e1227d8e0
+--- /dev/null
++++ b/tests/platform/liveChallengeWinnerRow.test.mjs
+@@ -0,0 +1,48 @@
++// A winner's row on the teacher's finished console: on a phone the "Practice
++// Pass" label left the name no width (accessibility walk P71). The row wraps
++// there. The measured half, on a real finished game at five widths, is
++// winnersAreNamed in tests/browser/liveChallengeShellQa.mjs, which CI runs.
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test, { after } from 'node:test';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++let Board = null;
++after(async () => { await vite?.close(); });
++const PLAYERS = ['Algebra Hawk 91', 'Logic Ranger', 'Vertex Falcon 12'].map((alias, index) => ({
++  playerKey: `p${index}`, alias, rank: index + 1, score: 900 - index * 100, correctCount: 5, place: { short: String(index + 1), spoken: `rank ${index + 1}` },
++}));
++const REWARDS = new Map([['p0', [{ rewardCode: 'practicePass', label: 'Practice Pass' }]]]);
++const rowsOf = async (props) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  Board ||= (await vite.ssrLoadModule('/src/components/liveChallenge/ChallengeShellParts.jsx')).StandingsBoard;
++  return renderToStaticMarkup(React.createElement(Board, { rows: PLAYERS, showCorrect: true, rewardsByKey: REWARDS, ...props })).match(/<li[\s\S]*?<\/li>/g);
++};
++const words = (row) => row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
++
++test('on the console a row with a reward wraps, its rank and name together and first', async () => {
++  const [winner, second] = await rowsOf({ look: 'console' });
++  assert.match(winner, /^<li [^>]*style="display:flex;flex-wrap:wrap;/);
++  assert.match(second, /^<li [^>]*style="display:grid;/, 'a row with no reward is as before');
++  assert.match(winner, /^<li [^>]*><span style="display:grid;grid-template-columns:42px minmax\(0,1fr\);[^"]*max-width:100%"><strong/, 'rank and name are one part, never wider than the row');
++});
++
++test('what is read, and its order, is the same on every look', async () => {
++  for (const look of ['console', 'projector', 'student']) {
++    const [winner] = await rowsOf({ look, namesByKey: look === 'console' ? new Map([['p0', 'Ana Li']]) : null });
++    assert.equal(words(winner), `1 rank 1 Algebra Hawk 91 ${look === 'console' ? 'Ana Li ' : ''}🎟 Practice Pass 5 ✓ 900${look === 'projector' ? '' : ' pts'}`, look);
++  }
++});
++
++test('the projector and a student\'s device keep one line', async () => {
++  for (const look of ['projector', 'student']) for (const row of await rowsOf({ look })) assert.match(row, /^<li [^>]*style="display:grid;/, look);
++});
++
++test('the real game in CI measures it', () => {
++  const driver = readFileSync(new URL('../browser/liveChallengeShellQa.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /await winnersAreNamed\(S, teacher, namesSwitch, game\.label\)/);
++  assert.match(driver, /for \(const width of \[320, 360, 390, 412, 1366\]\)/);
++});

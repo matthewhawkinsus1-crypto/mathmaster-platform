@@ -28,6 +28,20 @@ One comment in `answerEquivalence.mjs` still gives $2,768 as its example. It is 
 | B5 | the same file | `8275b3b48e02f3a5954ffc961f62685415cdb8dc` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
 | B6 | the same file | `2260ad1f4b9075932ff9f57b20adaee4c6f1d93c` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
+## LIVE-CHALLENGE-WINNER-ROW (accessibility walk P71): a draft, its suites still running
+
+Asked for by the lanes lead, 24 December, 06:57 UTC. Alone on main `df50a21a8c9c`; it also applies on top of the ten marking patches.
+
+| Patch | Tree it gives | sha256 of the file |
+|---|---|---|
+| LIVE-CHALLENGE-WINNER-ROW | `868cdfe0385baf3ed65147ccc93dd16dfe790150` | `64a2de3ad4ac246f7f3c53878c672574875cb701946ab514c9fabecdc991bc6f` |
+
+- **What a teacher sees:** on a phone, on the finished Live Challenge console, a winner's game name shows. The row is two lines there: rank and name, then the reward and the score; three on a 320 phone or with two rewards. Where one line is enough nothing moves.
+- **Which teacher view:** the console is one component in both. Checked by itself in the real-game harness, not inside either view's frame.
+- **Files:** `src/components/liveChallenge/ChallengeShellParts.jsx` only, with a test, the real-game driver and records. No server function. No question or draw file.
+- **Beside LC-LANDING-4:** no product file and no ledger record file in common; it applies on top of this one. LC-LANDING-2 and 3 do not apply to this main even without it.
+- **Not cured, and not asked for:** the rows with no reward. Their names have about 30 pixels at 320 and 100 at 390, before and after. The same change would cure them, at the price of a taller list for a whole class.
+
 ## REVIEW-CLEAR-OF-SUBMIT (polish walk row 577): a duplicate of Q441's patch; do not take both
 
 **Take the other one:** `20-TEACHER-REVIEW-CLEARS-SUBMIT.patch` on `claude/lane-polish-fixes`, sha256 `737d3970b0e339258277bad1b94ef4af605d9f23f897aa9c3df31cc2a22cc56a`. It was audited first, the owner has answered it (Q441), and it also clears the number keypad, which this one does not. This draft is kept for its browser check only. Its full suites were stopped and never finished. What follows was written before that was known.
