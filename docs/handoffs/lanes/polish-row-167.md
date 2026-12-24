@@ -121,7 +121,7 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 | --- | --- | --- | --- |
 | **A** | **No longer applies: cut again, once,** `VERDICT-READABLE-IN-DARK-ON-498674247`, sha256 `2f34fc6f6ddb1c684591939fd9780baff4ea1debabbb56f7fe25e8d2ecab73c4`. The old one is `2c66b6dcf519` | `ec5ec817755a` | 0 |
 | B, `VERDICT-IN-SIGHT-ON-A-PHONE` | same sha256 | `b1c2c89833c7` | 0 |
-| `BELL-SCHEDULE-PHONE` | same sha256 | `d44c5b1a893b` | 0 |
+| `BELL-SCHEDULE-PHONE` | same sha256. Its time boxes on a phone: **44 pixels high in the classic view, 37 in the new view.** It stays as it is (the lead, 01:22) | `d44c5b1a893b` | 0 |
 | **A, B and the Bell Schedule: the tree to deliver here** | | **`193c4b3c4707`** | 0 |
 | The bar patch, both cuts | same sha256. Not covered by the yes | alone `07496b197380` | 0 |
 | L | Cut again: `VERDICT-IN-THE-LAST-TRY-LINE-ON-498674247-AFTER-A`, `0c0d30b329964645299c2746d837a73a5fc764692d82243bc16c1f7dd7d76ec8`. Not covered by the yes | on A `6bc4b72a2c5d` | 0 |
@@ -134,7 +134,7 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 
 **After the student screens lane's set one on this main** (`LABEL-BESIDE-ITS-BOX` with both sides of #925's two lists kept, `32f8985554d1`; then `SET-ONE-STACKED` `5e4c7c4c6870`, `344495a4528b`; both trees rebuilt here, the same): its `ROW-23` writes the same record two lines above A's, so A has a second file for that order, `VERDICT-READABLE-IN-DARK-ON-498674247-AFTER-ROW-23`, sha256 `69da9a6ad96ce142fd33ff0aca7981d8ff58f672e1da76591a67e3e31923189f`. Again only that record differs. With B and the Bell Schedule, unchanged: tree `d627fc2d9c7c`, ledger 0 against set one, 23 of 23 of their own tests and `switchLedger`. That lane calls the set provisional: the label patch has still to be cut again by its own lane.
 
-**So: mine first, `…-ON-498674247`; after set one, `…-ON-498674247-AFTER-ROW-23`.**
+**So: mine first, `…-ON-498674247`; after set one, `…-ON-498674247-AFTER-ROW-23`. The order the lead noted (01:22): set one first, then these with A as `69da9a6ad96c`.** The runs stay on `193c4b3c4707`.
 
 **Classic and new teacher view** (the lead's rule of 01:16; #926 put the new view on main). Checked on `193c4b3c4707` in CI's fonts, nothing asked for outside this machine:
 
