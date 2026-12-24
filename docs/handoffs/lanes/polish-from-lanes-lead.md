@@ -84,6 +84,10 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Forty-fourth gather, 08:20 UTC on 2026-12-24: no new rows since the forty-third gather
+
+Every lane page was read again; none has a new polish row.
+
 ## Forty-third gather, 08:09 UTC on 2026-12-24: 91 rows since the forty-second gather
 
 Rows on four lane pages repeat rows already gathered and are not copied again. The coordinator walk's 38 rows have pictures: docs/handoffs/lanes/coordinator-first-hour-walk/WALK.md on claude/lane-coordinator-first-hour-walk.
