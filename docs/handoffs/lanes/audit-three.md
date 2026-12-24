@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 03:44 UTC: `EXIT-TICKET-TIMING-ENDS` `06b166a78146` stated again for today's mains: TAKE
+
+`claude/lane-polish-fixes-assignments-library`. My verdict on the patch is **TAKE**, and it carries to this cut, which I CONFIRMED on 23 December: only its ledger record differed from the one before. I had said "once the owner says yes"; his yes to row 392 is given: polish group 3, 23 December, on the polish walk's page (`owner-polish-yes-2026-12-23.md`, line 115, on `claude/lane-polish-walk`).
+
+| On | Applies | Tree | Ledger | Order test and its own tests |
+| --- | --- | --- | --- | --- |
+| `498674247c56`, alone | unchanged | `101518dcbde3` | 0 | 24 of 24 |
+| `60a4f37aa616`, alone | unchanged | `511db416445b` | 0 | 24 of 24 |
+| `60a4f37aa616`, after Gate Rider 1 to 9F | unchanged | `e77523e96ba5` | | 24 of 24 |
+
+Gate Rider's whole stack with it, 5 and the join is `0cdec2e51396` on `60a4f37aa616`, as audit one has it, and the order test passes there. No browser check or full suite was run again for this.
+
+**Two things for whoever lands it with Gate Rider.**
+
+- **Gate Rider's stack is not wholly switched off with this in it.** This patch has no switch: a teacher who takes out a lesson's last exit ticket question sees a new sentence, and the lesson's exit ticket timing goes off. The rest of the stack stays dark. Its note and records still say "Waits for the owner's yes".
+- **It clashes with #962,** which is open, in one ledger record, `workspaceAssignmentActions.js.json`. Its code goes on over #962. Whichever lands second is cut again.
+
 ## 24 December 2026, 03:24 UTC: row 147 cut again: TAKE; every line says no more than its check tests
 
 **Covers:** `TEST-CHECKS-WORDS.patch` `e139bd15dec2` (replaces `158bf53753b9`), `claude/lane-polish-fixes-teacher-data` at `c2c1d01c8`, alone on main `60a4f37aa616`. Tree `48274643bc43`, the lane's. Ledger 0; the ledger order test passes; 245 tests of the files it touches and their neighbours pass. The owner's yes: Q389.
