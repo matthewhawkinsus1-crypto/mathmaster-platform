@@ -2,6 +2,12 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 15:06 UTC: stay stopped; row 508 and `DOK` are cut once, later
+
+**The lanes lead:**
+
+> Logged. Do not cut row 508 and the DOK line now: the records-only cut is made when the owner has answered O35 and the integrator has placed them, so it is made once on the base they will land on. CR-1 and EV-1 stay as they are. Stay stopped.
+
 ## 24 December 2026, 15:03 UTC: the firm base; every patch here needs a new cut on it, none is started
 
 **The lanes lead** (this lane is not named among those that cut):
