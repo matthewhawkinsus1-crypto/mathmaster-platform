@@ -1985,6 +1985,8 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 
 **The four with 377's new cut: `5b84da956d71`; with the late answers draft on top: `39159ee41ac9`. Audit three CONFIRMED both, 24 December, 11:58 UTC.** Ledger 0, order test green, their 16 own tests pass.
 
+**All together in the browser on `45f9341d7e24`, tree `39159ee41ac9`, rig `ea9fbd901`, no alarm (12:23 UTC):** the late answers check 288 of 288; both teacher views, 1366 and 390, give the same results for marks, live room, rewards and standards as on `498674247c56`. The CI browser jobs were not run again on this main.
+
 **On `96734c77e0d3` before that, rig `ea9fbd901`, no alarm:**
 
 - **The four, tree `23368a2ec8a9`:** `private-controls` and `teacher-new-view` pass; both teacher views give the same results as on `498674247c56`; first load by content 0, 0 and 10 bytes less.
