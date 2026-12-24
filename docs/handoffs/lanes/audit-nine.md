@@ -82,7 +82,7 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **The earlier cut** (`855e701f4c4a`) on main `60a4f37aa616`, without #958, gives `25922faa61f2`. TAKE, if the order changes.
 
-## The accessibility lane's merge of #928 on main `df50a21a8c9c`: TAKE, once one full run ends clean
+## The accessibility lane's merge of #928 on main `df50a21a8c9c`: TAKE
 
 | File | sha256 | Tree with it |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ These are the bytes I passed on #958's branch. The eight merges since #958 chang
 
 **Do they work together? Ran on this tree:** ledger, lint and build exit 0; first load within baseline; five plain checks exit 0; no workflow job lost; the accessibility cases pass 24 of 24; the held-Recovery, plain-district and main teacher journeys pass.
 
-**Still running here:** the full platform suite. That is the one condition; the lane's own clean run on this tree would also meet it.
+**My full platform run on this tree:** 22,897 tests, 22,895 pass, 0 fail, 2 skipped, exit 0. That was the one condition. Owed: nothing.
 
 ## "On Track", fourth cut: TAKE
 
