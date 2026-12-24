@@ -28,7 +28,7 @@ Each takes the place of the bank question with the same id, one version up. The 
 - **Planted faults:** 13 in these drafts, all caught.
 - **On screen:** all 18 at 1366, 390 and 320 wide; dark mode, a contrast theme, and 150% text.
 - **Lint** and the **switch ledger:** exit 0.
-- **Full platform suite:** running; added here when it ends.
+- **Full platform suite:** 22,209 tests: 22,207 pass, 0 fail, 2 skipped (run at `6ce47b5af6f8`).
 
 ## Known
 
