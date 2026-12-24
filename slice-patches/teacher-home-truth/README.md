@@ -49,16 +49,30 @@ Taken alone, 2, 4 and 5 each add a few bytes, paid for by 1. So 1 lands first.
 
 ## After the five: 06-to-review-unfinished-work.patch
 
-File sha256 (first 16): `e1241f7b65fb64d3`. Base: the tree after patch 5. Tree after it: `d6793adcc5c4bae4cd3a7fcf69f15de7fea5b597`. **Not audited yet. Its merge is its own question.** Full suite on it: 24,650 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
+File sha256 (first 16): `10de4d644055319b`. Base: the tree after patch 5. Tree after it: `ee58d45e97f5d290e2841748da82a5a386a986f2`. **Audit eleven: take with one change, made here and not yet read by them. Its merge is its own question.** Full suite before that change (tree `d6793adcc5c4`): 24,650 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
 
 - New view only, Grading, To review: a section "Not finishing enough work", drawn only when it has someone to name (Q376, Q377, Q412). The rule is in `docs/plans/switch-ledger/notes/unfinished-due-work.md`.
-- 19 tests; every rule was broken on purpose and a test failed each time. No outside connection. Ledger 0, lint 0, build 0.
+- The change: a lesson the teacher archived, paused or still has as a draft is in neither number, because a student cannot open it. A student whose sign-in is turned off is not named.
+- 24 tests; every rule was broken on purpose and a test failed each time. No outside connection. Ledger 0, lint 0, build 0.
 - Browser: seen for all classes and for one class, with some finished work taken away from four students by script (the test school's own students all finish most of theirs). The one with exactly half is not named. Pressing a name opens the student.
 - First load, as written / as downloaded: sign-in 0 / 0, student Home +24 / +7, teacher Home +72 / +16. With the five, all are still at or below the base.
 - 165 students and 100 lessons take about 1.2 s to count on this machine, in turns that hold the page for 41 ms at most.
 - Also in it: a test audit eleven asked for, that the full audit's answer is only used for its own lesson (patch 4).
 - When excused work or Practice Passes cannot be read, the class names nobody and the section says "Not checked: excused work could not be read.", only if someone there might have been named. Seen in the browser with the records forced unreadable.
 - Lessons due before a student joined the class do count (Q413).
+
+## 07-practice-test-student-box.patch and 08-class-page-no-classes.patch
+
+**Not audited. Neither has the owner's yes. Both change Classic too.** Each builds, and its ledger exits 0. First load: 0 bytes for all three, on top of patch 6. Both seen in the browser, new view.
+
+| Patch | Tree after it | File sha256 (first 16) |
+|---|---|---|
+| 07 | `8f5b86978e85430a875b4c38eebd5e1dcb8543a0` | `3901c89890b974f8` |
+| 08 | `b171a0d3636dd2bb55200ecf6fe2620b6a1f17d5` | `46872d00234e279e` |
+
+- 07 (N51), Grading, Tests, "Create a practice test": the Student box lists and starts on the chosen class's students. Before, it listed everyone and started on the first of them, so a test could be made for a student of another class. "All classes" is unchanged.
+- 08 (N10), Class page: a school with no classes reads "No classes yet. Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one." (Home's words) instead of eight empty cards, "Period 1" to "Period 8". A school whose students have periods but no class records keeps the cards of those periods. The empty school was given by script in the browser.
+- Full suite and five browser journeys on 6, 7 and 8 together: running.
 
 ## Audit eleven's note on patch 1
 

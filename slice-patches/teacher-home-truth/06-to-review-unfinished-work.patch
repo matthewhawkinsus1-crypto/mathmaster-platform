@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/unfinished-due-work.md b/docs/plans/switch-ledger/notes/unfinished-due-work.md
 new file mode 100644
-index 000000000..2a8b63f98
+index 000000000..7cc225cb8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/unfinished-due-work.md
 @@ -0,0 +1,8 @@
@@ -9,7 +9,7 @@ index 000000000..2a8b63f98
 +The owner's yes: Q376 (the section, its words and its rows), Q377 (the rule) and Q412 (the "Not checked" line). New view only.
 +
 +- Named: finished under half of the lessons already due **for that student**, with at least three due.
-+- Not counted: a lesson due later or with no due date, one the student is excused from, one a Practice Pass excused completely, and Tests.
++- Not counted: a lesson due later or with no due date, one the student is excused from, one a Practice Pass excused completely, one the teacher archived, paused or still has as a draft, and Tests. A student whose sign-in is turned off is not named.
 +- Nobody in a class is named until the grade records, the students' excusals and extensions, and the class's Practice Passes have all been read. When excused work or Practice Passes cannot be read, the class names nobody and the section says "Not checked: excused work could not be read."
 +- The count runs in short turns, when the screen opens, when its class or an excusal changes, and every ten minutes.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
@@ -97,12 +97,12 @@ index 000000000..c4b9a8f6d
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
 new file mode 100644
-index 000000000..229fac75a
+index 000000000..78b7280ff
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a1dd85ea43d63aee","at":"+1,96 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"}
++{"key":"cf11fd778dd627d0","at":"+1,104 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
 index 63d79e395..4ee429139 100644
@@ -315,10 +315,10 @@ index 000000000..daac601d9
 +}
 diff --git a/src/platform/teacher/nextView/unfinishedDueWork.js b/src/platform/teacher/nextView/unfinishedDueWork.js
 new file mode 100644
-index 000000000..5a51c139d
+index 000000000..b50105ed7
 --- /dev/null
 +++ b/src/platform/teacher/nextView/unfinishedDueWork.js
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,104 @@
 +/*
 + * GRADING → TO REVIEW: "NOT FINISHING ENOUGH WORK" (the owner's Q376 and Q377).
 + *
@@ -331,7 +331,10 @@ index 000000000..5a51c139d
 + *   date that counts for them;
 + *   a lesson they are excused from is in neither number. So is a lesson whose
 + *   only questions a Practice Pass excused;
-+ *   a Test is not a lesson, and is not counted.
++ *   a Test is not a lesson, and is not counted;
++ *   a lesson the teacher archived, paused or still has as a draft counts for
++ *   nobody: a student cannot open it. A student whose sign-in is turned off
++ *   is not named.
 + *
 + * "Finished" is the gradebook's own answer (assignmentProgress.js), so work
 + * their supports or a Practice Pass removed is not asked of them here either.
@@ -341,11 +344,16 @@ index 000000000..5a51c139d
 +import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 +import { resolveStudentDeadlines, resolveStudentOverride } from '../../../../functions/shared/studentAssignmentOverrides.mjs';
 +import { withStudentSupportDates } from '../../../../functions/shared/supportDeadline.mjs';
++import { assignmentIsArchived, assignmentIsUnpublished } from '../../../../functions/shared/assessmentAvailability.mjs';
++import { isUnpublishedDraft } from '../../assignments/assignmentAvailability.js';
 +import { isTestCycleAssignment } from '../../assessment/testCycle.js';
 +import { compareStudentsByName } from '../../studentName.js';
 +import { PROGRESS_STATE, studentAssignmentProgress } from '../assignmentProgress.js';
 +
 +export const FEWEST_LESSONS_DUE = 3;
++
++/** Closed to students by the teacher, or never opened to them. */
++const hidden = (assignment) => assignmentIsArchived(assignment) || assignmentIsUnpublished(assignment) || isUnpublishedDraft(assignment);
 +
 +const list = (value) => (Array.isArray(value) ? value : []);
 +
@@ -389,14 +397,14 @@ index 000000000..5a51c139d
 +  students = [], classes = [], classIds = [], assignments = [], nowMs,
 +  controls = {}, hasPracticePass = () => false, only = null, turnMs = 8, pause = nextTurn,
 +}) => {
-+  const lessons = list(assignments).filter((assignment) => assignment?.id && !isTestCycleAssignment(assignment));
++  const lessons = list(assignments).filter((assignment) => assignment?.id && !hidden(assignment) && !isTestCycleAssignment(assignment));
 +  const seen = new Set();
 +  const asked = classIds.flatMap((classId) => {
 +    const classRecord = list(classes).find((entry) => entry?.classId === classId);
 +    if (!classRecord) return [];
 +    const theirs = lessons.filter((assignment) => assignmentIsForStudent(assignment, { classId }));
 +    return studentsInClass({ students, classes, classId })
-+      .filter((student) => student?.id && (!only || only.has(student.id)) && !seen.has(student.id) && seen.add(student.id))
++      .filter((student) => student?.id && student.status !== 'disabled' && (!only || only.has(student.id)) && !seen.has(student.id) && seen.add(student.id))
 +      .map((student) => ({ student, classId, lessons: theirs }));
 +  }).sort((left, right) => compareStudentsByName(left.student, right.student));
 +  const rows = [];
@@ -454,10 +462,10 @@ index fe288028d..98dd73517 100644
 +});
 diff --git a/tests/platform/unfinishedDueWork.test.mjs b/tests/platform/unfinishedDueWork.test.mjs
 new file mode 100644
-index 000000000..fcf1631f1
+index 000000000..48def26c3
 --- /dev/null
 +++ b/tests/platform/unfinishedDueWork.test.mjs
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,227 @@
 +/*
 + * GRADING → TO REVIEW: "NOT FINISHING ENOUGH WORK".
 + *
@@ -547,6 +555,20 @@ index 000000000..fcf1631f1
 +  assert.deepEqual(await ask([FOUR[1], FOUR[2], lesson('t1', { assessmentPolicy: { mode: 'testCycle' } })]), []);
 +});
 +
++for (const [name, closed] of [
++  ['archived', { archived: true }], ['paused', { unpublished: true }], ['draft', { authoringState: 'needsReview' }],
++]) {
++  test(`a lesson students cannot open (${name}) is in neither number`, async () => {
++    const shut = (id) => lesson(id, closed);
++    assert.deepEqual(await ask([FOUR[0], shut('a2'), shut('a3'), shut('a4')]), []);
++    assert.deepEqual(counts(await ask([...FOUR, shut('a5'), shut('a6')], [student(['a1', 'a5', 'a6'])])), [['s1', 1, 4]], 'finished ones too');
++  });
++}
++
++test('a student whose sign-in is turned off is not named', async () => {
++  assert.deepEqual(await ask(FOUR, [student(['a1'], { status: 'disabled' })]), []);
++});
++
 +test('a long roster is read in turns, so the page is never held', async () => {
 +  let turns = 0;
 +  const students = Array.from({ length: 5 }, (_, index) => student(['a1'], { id: `s${index}` }));
@@ -610,6 +632,11 @@ index 000000000..fcf1631f1
 +  findElement(section(view), (node) => node.type === 'button').props.onClick();
 +  assert.deepEqual(opened, ['s1']);
 +  assert.deepEqual(asked, ['c1'], 'the passes are read once');
++});
++
++test('a lesson due a few minutes from now is not counted early', async () => {
++  const soon = FOUR.map((assignment) => ({ ...assignment, dueAt: new Date(NOW + 5 * 60_000).toISOString() }));
++  assert.equal(section((await open({ assignments: soon, nowValue: NOW + 60_000 })).view), null);
 +});
 +
 +test('nobody to name: no section, and nothing is asked of the server', async () => {

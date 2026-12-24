@@ -1,0 +1,94 @@
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+new file mode 100644
+index 000000000..1dedc478b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"457bb2020bfbc47d","at":"+33,2","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
++{"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"}
++]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 4a7d3ecfc..4cc2d91b1 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -30,7 +30,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+   onLoadDeliveredRigor = null, rigorLoading = false, academicDataLoaded = true }) {
+   const classOptions = classes.length
+     ? classes.filter((entry) => entry?.status !== 'archived').map((entry) => ({ ...entry, key: entry.classId }))
+-    : CLASS_PERIODS.map((period) => ({ key: period, classId: '', name: period, period }));
++    // No class records: only the periods students are in. An empty one is a class that does not exist.
++    : CLASS_PERIODS.filter((period) => allStudents.some((student) => student?.classPeriod === period)).map((period) => ({ key: period, classId: '', name: period, period }));
+   const initialKey = initialClassId
+     || classOptions.find((entry) => entry.period === initialPeriod)?.key
+     || null;
+@@ -51,6 +52,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+     return (
+       <div style={{ textAlign: 'left' }}>
+         <h2 style={{ marginTop: 0 }}>Classes</h2>
++        {classOptions.length === 0 && <p><strong>No classes yet.</strong> Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>}
+         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 190px), 1fr))', gap: '14px' }}>
+           {classOptions.map((classRecord) => {
+             const period = classRecord.period;
+diff --git a/tests/platform/classPageNoClasses.test.mjs b/tests/platform/classPageNoClasses.test.mjs
+new file mode 100644
+index 000000000..1d38fd693
+--- /dev/null
++++ b/tests/platform/classPageNoClasses.test.mjs
+@@ -0,0 +1,56 @@
++/*
++ * CLASS → CLASS PAGE, IN A SCHOOL WITH NO CLASSES.
++ *
++ * It drew eight cards, "Period 1" to "Period 8", each with no students: classes
++ * that do not exist. A school whose students have a period but no class record
++ * yet still needs the cards of those periods.
++ */
++import assert from 'node:assert/strict';
++import test, { after, before } from 'node:test';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let ClassPage;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ClassPage = (await loader.ssrLoadModule('/src/ClassesWorkspace.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => {
++  if (node === null || node === undefined || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(words).join(' ');
++  if (typeof node === 'object') return words(node.props?.children);
++  return String(node);
++};
++const cards = (node, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => cards(child, found));
++  else if (node && typeof node === 'object') {
++    if (node.type === 'button') found.push(words(node));
++    cards(node.props?.children, found);
++  }
++  return found;
++};
++const page = (props) => mount(ClassPage, { nowValue: 0, ...props }).output;
++const NONE = /No classes yet\. Rosters, pacing, grades and weekly goals all belong to a class\./;
++
++test('no classes and no students: it says so, and draws no card', () => {
++  const output = page({});
++  assert.match(words(output).replace(/\s+/g, ' '), NONE);
++  assert.deepEqual(cards(output), []);
++});
++
++test('students with a period and no class record: only the periods they are in', () => {
++  const output = page({ allStudents: [{ id: 's1', classPeriod: 'Period 3' }, { id: 's2', classPeriod: 'Period 3' }, { id: 's3', classPeriod: 'Period 5' }] });
++  assert.deepEqual(cards(output).map((card) => card.match(/Period \d/)[0]), ['Period 3', 'Period 5']);
++  assert.match(cards(output)[0], /2\s+student\s*s/);
++  assert.doesNotMatch(words(output), NONE);
++});
++
++test('a school with classes is unchanged: every class, also one with no students', () => {
++  const output = page({ classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1', status: 'active' }] });
++  assert.equal(cards(output).length, 1);
++  assert.doesNotMatch(words(output), NONE);
++});
