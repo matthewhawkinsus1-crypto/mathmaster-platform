@@ -14,7 +14,7 @@ import { createMemoryOutboxStorage, drainDurableActions, enqueueDurableAction, l
 import {
   describeRuntimeSaveLine, describeSaveStatus, initialSaveSubject, nextSaveSubject, persistenceStatusAfterDrain, persistenceStatusOnAssignmentChange, saveLineIsRoutine,
 } from '../../src/platform/student/saveStatusModel.js';
-import { decisionText, groupLateAnswers, questionsText } from '../../src/platform/teacher/lateAnswers.js';
+import { decisionText, groupLateAnswers, lateAnswerStudentIds, movedText, questionsText } from '../../src/platform/teacher/lateAnswers.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
@@ -155,5 +155,23 @@ test("the teacher's list has one row per student and assignment", () => {
   assert.equal(decisionText({ count: true, results: results('accepted', 'accepted') }), '2 answers counted.');
   assert.equal(decisionText({ count: true, results: [{ disposition: 'needs-review', reason: 'variant-superseded' }] }), "1 answer cannot be counted: for a new version of the question that is not on the student's record.");
   assert.equal(decisionText({ count: false, results: results('permanently-invalid') }), '1 answer not counted.');
+  assert.equal(decisionText({ count: true, results: [{ disposition: 'retryable', reason: 'student-changed-class' }] }), '1 answer not decided: the student has changed class.');
   assert.equal(decisionText({ count: true, results: results('accepted', 'superseded', 'retryable') }), '1 answer counted. 1 answer changed nothing: already decided, or the student has a newer answer. 1 answer could not be decided. Try again.');
+});
+
+test('a page asks for its students in the classes it lists, and the administrator for those in none', () => {
+  const teacherOfRecord = 'teacher@example.com';
+  const classes = [{ classId: 'c1', teacherOfRecord }, { classId: 'c2', teacherOfRecord }, { classId: 'old', status: 'archived', teacherOfRecord }, { classId: 'empty', teacherOfRecord: '' }];
+  const students = [{ id: 's3', classId: 'c2' }, { id: 's1', classId: 'c1' }, { id: 's0', classId: null }, { id: 's9', classId: 'gone' }, { id: 's8', classId: 'old' }, { id: 's7', classId: 'empty' }, { id: 's2', classId: 'c1' }];
+  assert.deepEqual(lateAnswerStudentIds({ students, classes, classIds: ['c1'] }), ['s1', 's2']);
+  assert.deepEqual(lateAnswerStudentIds({ students, classes, classIds: ['c1'], noClass: true }), ['s0', 's1', 's2', 's7', 's9']);
+  assert.deepEqual(lateAnswerStudentIds({ students, classIds: ['c2'] }), ['s3'], 'before the class list has loaded');
+  assert.deepEqual(lateAnswerStudentIds(), []);
+});
+
+test('a row says when its answer came with the student from another class', () => {
+  const [row] = groupLateAnswers([{ receiptId: 'r1', questionNumber: 1, classId: 'c2', studentId: 's1', assignmentId: 'a1', fromAnotherClass: true, assignmentTitle: 'Lines' }]);
+  assert.deepEqual([row.assignmentTitle, movedText(row)], ['Lines', 'from the class they were in before']);
+  assert.equal(movedText({ classId: 'c1', fromAnotherClass: false }), '');
+  assert.equal(movedText({ classId: null, fromAnotherClass: true }), "not in a teacher's class now");
 });

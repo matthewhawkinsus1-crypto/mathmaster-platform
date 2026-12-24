@@ -454,6 +454,91 @@ const JOURNEYS = [
     await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });
     await done('held-open');
   }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
+  ['late', 'a late answer is left out of the grade only by a press meant for that, and an answer goes with its student to a new class', async (page, done) => {
+    const answers = 'section[aria-labelledby="late-answers-title"]';
+    await page.evaluate(() => {
+      const store = window.__mmHarnessStore;
+      const [first, second] = store.paths('grades/').filter((entry) => store.get(entry).classId === 'c-alg2-p3').map((entry) => entry.split('/')[1]);
+      const closedAt = Date.now() - 2 * 60 * 60_000;
+      const waits = { disposition: 'held-for-teacher', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 60 * 60_000 };
+      store.set('studentSubmissionReceipts/late-one', { ...waits, classId: 'c-alg2-p3', studentId: first, assignmentId: 'a-yesterday' });
+      store.set('assignments/a-elsewhere', { title: 'A lesson from their other class', assignedClassIds: ['c-elsewhere'] });
+      store.set('studentSubmissionReceipts/late-moved', { ...waits, classId: 'c-elsewhere', studentId: second, assignmentId: 'a-elsewhere' });
+    });
+    const stands = () => page.evaluate(() => window.__mmHarnessStore.get('studentSubmissionReceipts/late-one').disposition);
+    const waiting = async (after) => {
+      await page.waitForTimeout(400);
+      if (await stands() !== 'held-for-teacher') throw new Error(`${after}: the answer was decided`);
+    };
+    const focused = () => page.evaluate(() => document.activeElement?.textContent);
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    const moved = page.locator(`${answers} li`, { hasText: 'A lesson from their other class' });
+    await moved.waitFor({ timeout: WAIT });
+    if (!/from the class they were in before/.test(await moved.innerText())) throw new Error(await moved.innerText());
+    const row = page.locator(`${answers} li`).filter({ hasNotText: 'A lesson from their other class' });
+    const decline = row.getByRole('button', { name: 'Do not count', exact: true });
+    const cancel = row.getByRole('button', { name: 'Cancel' });
+    await decline.focus();
+    await page.keyboard.press('Enter');
+    await cancel.waitFor({ timeout: WAIT });
+    if (await focused() !== 'Cancel') throw new Error(`focus is on "${await focused()}"`);
+    await done('late-asked');
+    await page.keyboard.press('Enter');
+    await waiting('a second Enter');
+    if (await focused() !== 'Do not count') throw new Error(`after Cancel, focus is on "${await focused()}"`);
+    await page.keyboard.down('Enter');
+    for (let n = 0; n < 5; n += 1) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await waiting('Enter held down');
+    if (await focused() !== 'Cancel') throw new Error(`after Enter held down, focus is on "${await focused()}"`);
+    await cancel.click();
+    for (const position of [undefined, { x: 4, y: 10 }]) {
+      await decline.dblclick({ position });
+      await waiting('a double click');
+      await cancel.click({ clickCount: 2 });
+      await waiting('a double click on Cancel');
+    }
+    await decline.click();
+    await page.keyboard.press('Shift+Tab');
+    if (await focused() !== 'Yes, do not count') throw new Error(`before Cancel comes "${await focused()}"`);
+    await page.keyboard.press('Enter');
+    await page.locator(answers).getByText(/1 answer not counted/).waitFor({ timeout: WAIT });
+    if (await stands() !== 'permanently-invalid') throw new Error(await stands());
+    if (!/1 answer not counted/.test(await focused())) throw new Error(`after the decision, focus is on "${await focused()}"`);
+    await done('late-decided');
+    const asked = () => page.evaluate(() => window.__mmHarness.calls.filter((call) => call.name === 'reviewLateAnswers').length);
+    const before = await asked();
+    await moved.getByRole('button', { name: 'Count them' }).dblclick();
+    await page.locator(answers).getByText(/1 answer counted/).waitFor({ timeout: WAIT });
+    await page.waitForTimeout(400);
+    if (await asked() !== before + 2) throw new Error(`a double click on Count them asked the server ${await asked() - before} times; once to count and once to list`);
+  }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&p3Over=1')],
+  ['lateAdmin', 'an administrator who teaches no class is shown the late answers of students in no class, in both views', async (page, done) => {
+    const answers = 'section[aria-labelledby="late-answers-title"]';
+    await page.evaluate(() => {
+      const store = window.__mmHarnessStore;
+      const studentId = store.paths('grades/').find((entry) => store.get(entry).classId === 'c-alg2-p3').split('/')[1];
+      store.paths('classes/').forEach((entry) => store.set(entry, { ...store.get(entry), teacherOfRecord: 'someone.else@example.com' }));
+      store.set(`grades/${studentId}`, { ...store.get(`grades/${studentId}`), classId: null });
+      const closedAt = Date.now() - 2 * 60 * 60_000;
+      const waits = { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId: 'a-yesterday', closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 60 * 60_000 };
+      store.set('studentSubmissionReceipts/late-none-1', { ...waits, questionIndex: 1 });
+      store.set('studentSubmissionReceipts/late-none-2', { ...waits, questionIndex: 2 });
+    });
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    const row = page.locator(`${answers} li`);
+    await row.first().waitFor({ timeout: WAIT });
+    if (await row.count() !== 1 || !/not in a teacher's class now/.test(await row.innerText())) throw new Error(await page.locator(answers).innerText());
+    await done('late-admin');
+    await page.locator('summary[aria-label="Account menu"]').click();
+    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+    await page.locator('nav, aside').getByRole('button', { name: /Home$/ }).first().evaluate((button) => button.click());
+    await row.first().waitFor({ timeout: 60_000 });
+    await row.getByRole('button', { name: 'Count them' }).click();
+    await page.locator(answers).getByText(/2 answers counted/).waitFor({ timeout: WAIT });
+  }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&p3Over=1&rootAdmin=1')],
   ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export; the classic list keeps its groups', async (page, done) => {
     const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
     const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
