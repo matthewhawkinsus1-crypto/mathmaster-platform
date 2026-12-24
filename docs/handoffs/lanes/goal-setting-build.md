@@ -40,6 +40,27 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 04:04 UTC: READY: row 437, WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS
+
+| | |
+| --- | --- |
+| File | `slice-patches/weekly-path-settings/WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS.patch`, one patch, nothing under it |
+| sha256 | `55ed974b8c059a3fa352bf6c641df66bb40f4268be7cc91c27c5463aa8d81537` |
+| Owner's yes | Q347, group G, row 437 |
+| Audit | two: TAKE, once CI's checks on the new main are in |
+| Tree | main `498674247c56`: `99a0b0536e982d22be6cfd87073cecde1a232952` (what ran). Main `60a4f37aa616`: `fc0df94e6c4a17da6d5930b1adaea6f431c47700` (applies, ledger 0, not run there: that move touched none of its files or screens) |
+| Ran on the exact tree `99a0b0536e98` | all 61 commands of `full-platform-suite.yml`, exit 0 (tests/platform 22,551 pass, 0 fail, 2 skipped; tools, plain checks, lint, build, rules and emulator suites among them); `switchLedger.test.mjs` 14 pass |
+| Browser jobs, same tree, CI's fonts, ended 04:01 UTC | 11 of 12 pass: accessibility ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, new-teacher-view, teacher-large-text 2, teacher-a11y-sweep 1 to 3, teacher-new-view, pass3-student-journeys. `forced-colours/desktop` is red by its known local row only (`math-fixed-colour`, light); its screen walk passes |
+| First load, by content | 0 bytes on sign-in, student home and teacher home |
+| Server functions | none |
+| Both teacher views | the fault is in both on main, and cured in both |
+| Existing checks edited | none |
+| Risk, in one line | CI's other browser jobs were not run on it on this main; they do not open the one screen it changes, and CI on the pull request is the last word |
+
+**Row 26 in both views:** the Path Simulator's held-back list and the Learning Profile's are the same in each. The Weekly Path sentence was still not reached: my script named the skill wrongly. One more run is queued.
+
+**Row 417:** audit two CONFIRMED `cc3e8a2cb0be` (records only). It also drove the pacing fault itself and agrees: hiding two skills for every class leaves a student's week as it was. Its page is corrected.
+
 ## 2026-12-24 03:12 UTC: rulings on row 417; what "Your picks first, then MathMaster" does today: nothing
 
 - **What it does today for a class that chooses it: nothing.** The choice is saved and shown again to the teacher. No code reads it: MathMaster picks that class's sessions as it does for every other class. And the picks themselves, made in Curriculum Pacing, do not reach a student's week either (last section). Read in the code; the drive below is to see it.
