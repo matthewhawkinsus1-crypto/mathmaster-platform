@@ -2,6 +2,49 @@
 
 Newest first.
 
+## 2026-12-24, 02:12 UTC: the browser list is finished: 75 of 80 jobs exit 0, the five others are known local rows
+
+- **Main `5083a3cd6aac`, all patches joined, tree `c322cfcc440f`, rig `5b720c821`, CI's fonts, the real host blocked.** The first 47 are in the entry of 23 December, 23:10; these are the last 33.
+- **The five that exit 1:** the four forced-colours jobs, each for `math-fixed-colour`, light, alone, with the certification after it exit 0; and `teams-family-emails`, whose two email checks exit 9 with every line `ok` (the rig cannot tell the checks' own made-up answers from a real one; nothing got out). All are in the rig's `KNOWN-LOCAL-RESULTS.md`.
+- **Main alone** is its own CI run 51418936180, first attempt: every browser job a success but `certify (android-landscape)`, which exits 0 here with the patches.
+- **This is the last full pass of the list.** It ran on the joined tree made before `498674247c56`, not on the landing set.
+
+| Job | Exit code with the stack | Seconds |
+| --- | --- | --- |
+| `accessibility-certification/browser-accessibility-contrast-and-targets` | 0 | 1139 |
+| `accessibility-certification/browser-accessibility-contrast-dark` | 0 | 754 |
+| `accessibility-certification/browser-accessibility-keyboard-and-names` | 0 | 1010 |
+| `accessibility-certification/browser-accessibility-math-tools-lab` | 0 | 369 |
+| `accessibility-certification/browser-accessibility-math-tools-lab-contrast` | 0 | 403 |
+| `accessibility-certification/browser-accessibility-math-tools-lab-contrast-dark` | 0 | 401 |
+| `accessibility-certification/browser-accessibility-new-teacher-view` | 0 | 409 |
+| `accessibility-certification/browser-accessibility-ratchet` | 0 | 853 |
+| `accessibility-certification/browser-focus-not-obscured` | 0 | 962 |
+| `accessibility-certification/browser-teacher-a11y-sweep/1` | 0 | 283 |
+| `accessibility-certification/browser-teacher-a11y-sweep/2` | 0 | 320 |
+| `accessibility-certification/browser-teacher-a11y-sweep/3` | 0 | 258 |
+| `accessibility-certification/browser-teacher-large-text/1` | 0 | 898 |
+| `accessibility-certification/browser-teacher-large-text/2` | 0 | 1078 |
+| `accessibility-certification/browser-teacher-large-text/3` | 0 | 857 |
+| `student-pass3-emulator-journeys/pass3-test-cycle-lifecycle` | 0 | 113 |
+| `student-pass3-emulator-journeys/pass3-test-cycle-rich-tools` | 0 | 266 |
+| `student-runtime-browser-gates/pass3-secure-screens` | 0 | 699 |
+| `student-runtime-browser-gates/pass3-student-screens-2` | 0 | 1577 |
+| `student-teacher-journeys/app-urls` | 0 | 759 |
+| `student-teacher-journeys/district-id` | 0 | 226 |
+| `student-teacher-journeys/honors-ccmr` | 0 | 282 |
+| `student-teacher-journeys/pass3-student-journeys` | 0 | 1535 |
+| `student-teacher-journeys/private-controls` | 0 | 582 |
+| `student-teacher-journeys/question-editor` | 0 | 137 |
+| `student-teacher-journeys/student-grade-journeys` | 0 | 660 |
+| `student-teacher-journeys/teacher` | 0 | 1097 |
+| `student-teacher-journeys/teacher-case-review` | 0 | 593 |
+| `student-teacher-journeys/teams-family-emails` | 1, known local row only | 68 |
+| `theme-certification/browser-readability` | 0 | 419 |
+| `theme-certification/forced-colours/desktop` | 1, known local row only | 481 |
+| `theme-certification/forced-colours/phone` | 1, known local row only | 458 |
+| `work-view-browser-matrix/work-view-opener-cover` | 0 | 970 |
+
 ## 2026-12-24, 02:10 UTC: audit three takes the landing set, not before the three lines; two re-cuts confirmed
 
 **Verdict, audit three, 02:05 UTC, in full** (its page at `8e1953e92`, top entry): "Row 147, your four: "Ready to publish" says more, your doubt was right: the button also waits for the lesson's other checks (LessonPreflightModal.jsx:1189). Use "The Test's checks passed". The other three are true as you wrote them. The lead has this too. Looks set 2fa89781c472: joins right, tree a4fffaa0add9 mine too, 109 tests, first load 13 bytes less (student Home) and 1,788 less (teacher Home). TAKE, but not before the three lines of teacherNext.css:439-441, which are the integrator's: your own check gives 4 of 8 without them, 8 of 8 with them. On main the mastery tab is marked in the new view, so the set alone would take that away. Still yours: the full suite and the other browser jobs. d1e626d9b1e3 and 5d2b48a6a66c: CONFIRMED."
