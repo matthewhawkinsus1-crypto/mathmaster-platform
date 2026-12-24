@@ -4,7 +4,11 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`5083a3cd6aac` (the base now, 23 December, 19:27 UTC): green on the second attempt.** CI run `51418936180`: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped, finished 23:13 UTC. Cite it as "attempt 2". On the first attempt (21:23 UTC) one job was red, and only it and the gate were run again: `Universal Work View Stage 4 Certification / certify (android-landscape)`, one finding of 26 tools (`dataModelingLab`: the state changed when the screen was turned). Red once, green once, on the same code: it comes and goes, and why is not known. If you see it, report it; do not call it known. All 85 browser jobs are being run on this commit here, in CI's fonts, two at a time.
+**`498674247c56` (the base now, 24 December, 00:53 UTC): no result yet.** CI's run is `51477178190`. Do not cite it until this line says it finished. CI has new browser jobs here (`student-teacher-journeys.yml`, 70 lines more), so a list made on an older `main` does not cover them.
+
+**`bf7f15a47688` and `0a3b8d6fd52d`, on the way there:** `main` passed over both within minutes. The first one's CI run was cancelled; do not cite either.
+
+**`5083a3cd6aac` (23 December, 19:27 UTC): green on the second attempt.** CI run `51418936180`: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped, finished 23:13 UTC. Cite it as "attempt 2". On the first attempt (21:23 UTC) one job was red, and only it and the gate were run again: `Universal Work View Stage 4 Certification / certify (android-landscape)`, one finding of 26 tools (`dataModelingLab`: the state changed when the screen was turned). Red once, green once, on the same code: it comes and goes, and why is not known. If you see it, report it; do not call it known. All 85 browser jobs are being run on this commit here, in CI's fonts, two at a time.
 
 **`7ce89961f5ce` (19:13 UTC): no result, and there will be none.** Its CI run `51415983967` was cancelled when `main` moved on.
 

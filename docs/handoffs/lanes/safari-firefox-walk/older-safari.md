@@ -1,5 +1,7 @@
 # The app on Safari before 16.4: re-checked, and a held cure
 
+**On `main` `498674247c56` (24 December):** both patches apply as they are, trees `2794564aedc8` (cure alone) and `efabb50eb4f6` (with the notice), the ledger is clean, their own tests pass, 15 of 15. Owed on it: the full suites, CI's plain checks, the first load again, CI's browser jobs, an audit of this cut.
+
 **Not for landing: two offered drafts.** The cure opens the app on iPadOS 15.4 to 16.3. The notice tells everyone the app still cannot serve. The lanes lead ruled on 23 December that both are kept as drafts and audited; the owner decides.
 
 **HELD DRAFT.** Main `e9327740c`. Nothing here was seen in Safari: Chromium was made to copy it.
