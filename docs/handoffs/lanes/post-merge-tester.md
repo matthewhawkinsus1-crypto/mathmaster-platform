@@ -32,6 +32,22 @@ Not run: real Chromebooks, iPads or a screen reader; anything against the live p
 
 Not looked at by eye (covered by the suites above only): the late-answers panel and the student's answers-after-solutions screen (#958), the DOL or Quiz publish refusal (#945), the Pace Race banner (#956), the chosen-option colour and the lab graph (#968), the Solver Race pay (#967).
 
+### Looked at by eye after round 24, main `df50a21a8`
+
+**FAULT (#958): a student whose answers are waiting for the teacher is told there is no work.**
+
+![Student results page while two answers wait](post-merge-tester/pictures/r24-held-answers-student-390.png)
+
+Steps (made-up school, real functions on emulators):
+
+1. A Classwork closes. An answer the student finished before the close reaches the server an hour after it (two questions here).
+2. The teacher's Home shows "Answers that arrived after the close" with "Count them" and "Do not count".
+3. Before the teacher decides, the student opens Home → Closed — try again → See results.
+
+The page says "No recorded grade", "Closed — not counted", "Not counted — this closed with no recorded work, so it is practice only now", "No answer recorded" for both questions, and "the grade above can no longer change". It shows the worked answers. Nothing says their answers arrived or are waiting. Then the teacher presses "Count them" and the grade does change (on the other student: 33%, "Graded"). After "Do not count" the page reads the same as before, with no word that the answers came in late.
+
+Seen at 1366 and 390. New with #958: before it there was no waiting state. This is not the class-move fault already reported.
+
 ## Round 23: main `60a4f37aa` (#966, #965)
 
 Contains #966 (deleting a student removes their Live Challenge and sync records too) and #965 (the keypad calculator closes on Escape from its button). Made-up school only.
