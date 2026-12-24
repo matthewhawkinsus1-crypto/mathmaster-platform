@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 02:46 UTC: main `60a4f37aa616` (#965 on top of #966): every patch applies,** same sha256, stacked tree `8596f7d28ff8`, whole-stack ledger exit 0, no shared file. The runs on `498674247c56`, whose own CI is green, go on and count.
+  - #965 changes the calculator panel. It draws the typing box that `NUMBER-BOX-KEEPS-TYPED-WORDS.patch` changes. So after the runs under way, the browser jobs that open the calculator or the secure Test run once more on this main.
+  - My patches' 11 own platform test files on this tree: 72 tests, 72 pass.
+
 - **2026-12-24 02:44 UTC: the last full run is clean so far, and both teacher views show my patches the same.**
   - **On main `498674247c56`, stacked tree `bc35513a37fc`:** platform suite 22,582 tests, 22,580 pass, 0 fail, 2 skipped. Tools 2,031 pass, 0 fail. The 16 plain checks and lint: exit 0. The first-load check passes. The emulator suites are running.
   - **First load, gzip bytes, main `498674247c56` then the stack:** sign-in 137,010 then 137,005; student Home 706,578 then 706,550; teacher Home 821,170 then 821,142. The same 19, 192 and 232 files, so nothing is added.
