@@ -136,6 +136,16 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 
 **So: mine first, `…-ON-498674247`; after set one, `…-ON-498674247-AFTER-ROW-23`.**
 
+**Classic and new teacher view** (the lead's rule of 01:16; #926 put the new view on main). Checked on `193c4b3c4707` in CI's fonts, nothing asked for outside this machine:
+
+| Patch | Classic view | New view |
+| --- | --- | --- |
+| `BELL-SCHEDULE-PHONE` | **Checked:** its browser check passes at all 7 settings. Each period is a card; time boxes 125 by 44 | **Checked, the same steps under Setup, Schedule: the fault was there too, and the patch mends it.** On main at 390 and 360 both tables run off the side by 232 to 292 pixels; with the patch every time is on the screen, and the keyboard's ring is whole. **One difference: at ordinary text the time boxes are 37 pixels high, not 44,** because the new view's own rule for a phone (at least 32) is stronger than the patch's. The tick boxes are 44 by 44 in both. With text at 200% they are 54 high |
+| `ACTION-CENTER-PHONE-ROWS`, every cut | Checked before, on the older landing set | **Not drawn there:** the new view has its own page, To review, in its place. The patch changes nothing a teacher sees in it, and I have not looked at that page on a phone |
+| A, B | Student screens only | |
+
+![Bell Schedule on a phone at 390: the new view on main, the new view with the patch, the classic view with the patch](polish-row-167/bell-schedule-both-views.jpg)
+
 **What runs where,** by the lead's rule of 00:55:
 
 - **The emulator suites go on where they began,** on `1a4a8507c236`, main `5083a3cd6aac`. None of the four patches touches a server function, a rule or a script, and main changed nothing under `functions/` in this move.
