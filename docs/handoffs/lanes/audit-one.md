@@ -1,6 +1,29 @@
-# Audit one: verdicts of 23 December 2026
+# Audit one: verdicts from 23 December 2026
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
+
+## 2026-12-24 00:43 UTC: GATE RIDER 9E 04a4e917 and the new join cf422226: both READ RIGHT. ONE CHANGE for the stack, not for 9E: "Start over" drops a keyboard student's focus, as The Balance's did. From audit one, 24 Dec.
+
+VERDICT: GATE RIDER 9E 04a4e917 and the new join cf422226: both READ RIGHT. ONE CHANGE for the stack, not for 9E: "Start over" drops a keyboard student's focus, as The Balance's did. From audit one, 24 Dec.
+- Covers: claude/lane-build-gate-rider at 9a6bca0f6. Trees on 5083a3cd6aac, rebuilt by me: 9D 08506121dc53, 9E 17db7b715de4, EXIT-TICKET-TIMING-ENDS (06b166a7) 3eaf81b1e053, 5 2365c0ff3e38, whole stack with the join 704226a16817, all that the lane states as it states them. Ledger 0 for each patch and for the whole stack; the join on the patch before it 1, as before.
+
+9E
+- One word in GateRider.jsx, one new test file, one ledger row, one note. "Check my work" is the wording of the table workbench, the polynomial workshop, the systems workspace and The Balance.
+- Broken by me: the old word back, the first test red; the cost dropped, the second red. studentToolWords.test.mjs with the switch on: 5 of 5.
+- No existing test is edited. The browser checks that look for "Submit" press a button that costs a try, where the word is unchanged.
+THE JOIN: against d467b0cf it differs only in the record of GateRider.jsx: 9E's row is taken away with the others, and the key of the one row left is new.
+
+THE CHANGE, GateRider.jsx line 359
+- In the real app, 1366x768 and 390x844: move a peg by key, Tab to "Start over", press Enter. The button switches itself off and focus falls to the page body.
+- With FocusSafeButton in its place (one import, one line) focus stays on it, Tab goes on to "Sound", and the tool's platform tests pass, 51 of 51. I tried this myself.
+- The dimming rule at gateRider.css line 134 covers :disabled only, so it needs [aria-disabled='true'] too, as The Balance's now has. A line in the KEYS check would hold it; ask for focus some time after the press, because at once it does not go red.
+- This line was in patch 3 when I called it read right. I missed it there as I did on The Balance. A small patch after 9E would leave the read ones alone; the join is then cut once more.
+- The − and + buttons also switch off at their limits, but they are not Tab stops, so a keyboard student is not caught there.
+
+ALSO RUN on the whole stack, CI's fonts, math fonts loading: gateRider.mjs with gateRiderApp.mjs, 329 checks in the real app, 0 failed, exit 0. Switch off: the tool's tests with switchLedger 96 pass, 0 fail.
+Not run: the lane's other browser jobs, the emulator suites, the full platform suite, first load and the switched-off build (the lane says byte for byte, 785 files).
+HELD-GATE-RIDER-SWITCH-ON is not cut yet, so not read. It should carry the draft sweep's own journey for this tool.
+No polish rows.
 
 ## 2026-12-23 23:48 UTC: THE BALANCE, patch 3 7ca4379b: MY CHANGE IS IN, DIFFERENCE CONFIRMED. TAKE when the lane's full CI browser list is in. From audit one, 23 Dec.
 
