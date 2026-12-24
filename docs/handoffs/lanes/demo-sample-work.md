@@ -2,6 +2,14 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 07:09 UTC: THE SET IS THROUGH ITS AUDIT, all 25 TAKE
+
+**The audit, 07:08 UTC, in full:** "Everything on 564db06320fa is in: 28 of my 29 browser jobs pass (the one red is the known local teams-family-emails), and all 38 emulator suites pass. The set is through its audit, all 25 TAKE. It applies with the same bytes on the preview's newest head 9e240cb46598, tree 76119df996d0, and 6ebc36392a96 with the Test Cycle. Nothing for you to change."
+
+**The browser rig, the lanes lead, 06:57 UTC:** the next browser run takes the whole rig folder at `c37cab0f2` on `claude/lane-safari-firefox-walk`, at its start; a line `!!! REACHED` or a last column other than 0 is an alarm; `teams-family-emails` is then no known red. Every browser result on this page so far is "old rig".
+
+**Waiting for:** the integrator's word by file on the `HELD-` patches; the owner's answer on the STAAR review; the preview with `main` `df50a21a8c9c` in it.
+
 ## 24 December 2026, 06:07 UTC: `main` is `df50a21a8c9c` (nine merges, its CI not finished): no patch changes
 
 **These patches do not go on `main` by itself:** they stand on the preview, and `main` does not hold the preview's files. So they were tried on a scratch join of the preview's `c8b6caff9e92` with `main` `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, for testing only.
