@@ -46,9 +46,13 @@ const fmt = (value) => {
 export default function StudentSupportDashboard({
   students = [],
   profilesByStudentId = {},
+  // False on Home, which reads no grades: the academic patterns groups are made from were not looked for.
+  academicCoverage = true,
   needsAttention = [],
   supportEvents = [],
   sessionSummaries = [],
+  // False when those summaries could not be read: an empty list then says nothing about the sessions.
+  sessionsRead = true,
   classId = null,
   classPeriod = null,
   nowValue = Date.now(),
@@ -328,7 +332,7 @@ export default function StudentSupportDashboard({
               </div>
               <button type="button" style={{ ...actionButton, marginTop: 6 }} onClick={() => saveGroup(group)}>Save group</button>
             </div>
-          )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No repeated academic pattern is large enough for a suggested group.</div>}
+          )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>{academicCoverage ? 'No repeated academic pattern is large enough for a suggested group.' : 'Not checked here: Home does not read students’ grades.'}</div>}
         </div>
 
         <div style={cardStyle}>
@@ -452,7 +456,7 @@ export default function StudentSupportDashboard({
                 </div>
               </div>
             );
-          }) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No recent session meets the productivity-review threshold.</div>}
+          }) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>{sessionsRead ? 'No recent session meets the productivity-review threshold.' : 'Not checked: recent sessions could not be read.'}</div>}
         </div>
       </div>
 
