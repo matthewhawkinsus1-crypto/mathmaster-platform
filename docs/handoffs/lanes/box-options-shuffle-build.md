@@ -5,7 +5,7 @@
 
 ## Latest, newest first
 
-### 2026-12-24 01:15 UTC: cut again on main `498674247c56`
+### 2026-12-24 01:00 UTC: cut again on main `498674247c56`
 
 **Main moved to `498674247c569b94e9da6727ccc016f237c7aba6`** (#964, #925, #926; tree `74a92766b67d2017054c57452a3e8820ce5b85d5`). **Patch 1 no longer applied:** #925 put six rows into `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, among this patch's five. It also put two into the record of `assignmentWorkspaceView.jsx`. Nothing of the patches is on main.
 
@@ -21,7 +21,9 @@
 
 **Ran on 1 + 2C, main `498674247c56`:** the three test files the patches change, 42 of 42. **Not run there yet:** build, first load, lint, tools, plain checks, the whole platform suite, the emulator suites, any browser job. Main's own CI on this commit had not finished (the lanes lead, 00:55 UTC).
 
-**On main `5083a3cd6aac`, the older cut:** the browser list goes on to its end there, by the lanes lead's rule. The 66 moved jobs ended at 00:05 UTC. Results in the next entry.
+**On main `5083a3cd6aac`, the older cut:** the browser list goes on to its end there, by the lanes lead's rule. The 66 moved jobs ended at 00:05 UTC: **62 passed, 4 red**, the four `forced-colours` jobs, each by the known row described below (`forcedColorsSelfTest.mjs` exit 1 on `math-fixed-colour`; `forcedColorsCertification.mjs` exit 0). `forced-colours/phone` ran its self-test twice, because the two-hour limit stopped its first run half way; the case failed both times. Of the 13 repeats, 11 have passed and two are running.
+
+**Next on this main, 1 + 2C, one after another:** build and first load, the emulator suites, lint, tools, plain checks, the whole platform suite, then the 18 browser jobs whose drivers answer or read a question with choices, or open the assignment screen or its preview: `secured-tool-browser-contract`, `pass3-live-challenge-shell`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`, `pass3-secure-screens`, `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2`, `student-runtime-3`, `every-question-renders`, `pass3-student-journeys`, `restored-draft-focus`, `student`, `student-representations`, `student-teaching`, `teacher-drafts`, `teacher-new-view`. They hold two of the six new checks, `calculatorKeypadJourneys.mjs` and `newTeacherViewParityJourneys.mjs`. The patches have no browser check of their own.
 
 **The risk in one line:** the browser list was run on main `5083a3cd6aac`; on this main only the jobs that open a screen these patches change are run again, and CI on the pull request is the last word for the rest.
 
