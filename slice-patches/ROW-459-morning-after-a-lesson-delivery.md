@@ -6,6 +6,9 @@
 > - The program change is the same. The browser check is now a CI step, and also looks as class begins. Once a lesson opens it asks for 8 in "need you" and 8 in "not started", which is how main now counts.
 > - `morningAfterJourneys.mjs` 40 of 40; without the change, 32 findings. `walkthroughJourneys.mjs` 34 of 34. 349 related tests pass. Ledger 0, lint 0.
 > - **First load, downloaded: student Home +18 bytes, teacher Home +436** (5,506 left). The owner has not been asked about these bytes.
+> - Audit eleven: **take, when the full suite on this tree is clean and with the owner's yes.** Eleven faults put back, eleven caught. A record from earlier today still shows; a hand raised with nothing open still counts.
+> - For the owner to know: "No assignment open" also shows for a class sitting a Test, and beside a lesson that is closed but still open for practice.
+> - Small: on a phone the tile's name button is 23 pixels tall, 25 before.
 > - Full platform suite: not run on this cut. The tables below are the earlier cut's.
 
 Polish walk row 459. Waits for the owner's yes. No server change.
