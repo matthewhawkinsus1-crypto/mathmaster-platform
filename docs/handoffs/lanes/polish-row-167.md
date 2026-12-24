@@ -2,6 +2,25 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## Where this lane stands (24 December, 07:38 UTC): paused by the lead, its ready work done
+
+**READY on main `df50a21a8c9c`, on the lead's board since 07:14.** With mine first the tree is `27344c6b10ff`; after the student screens lane's set one, `c6095c3ab697`. What ran, and what did not, is under "The newest main".
+
+| Patch in `slice-patches/` | sha256 | State | Waits on |
+| --- | --- | --- | --- |
+| A, `VERDICT-READABLE-IN-DARK-ON-498674247-AFTER-ROW-23` | `69da9a6ad96c` | ready, approved (Q347) | set one to land first, the lead's order |
+| A, `VERDICT-READABLE-IN-DARK-ON-498674247` | `2f34fc6f6ddb` | ready, approved (Q347) | nothing: use this one if mine land before set one |
+| B, `VERDICT-IN-SIGHT-ON-A-PHONE` | `185975bf8859` | ready, approved (Q347, Q356 item 6) | nothing |
+| `BELL-SCHEDULE-PHONE` | `8c5e8caaaa53` | ready, approved (Q347) | nothing |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | `c74ca7383ddc` | held, approved (Q347) | landing file 04 on main; then its own checks on that cut, in CI's fonts |
+| `BAR-CLEAR-OF-THE-LAST-TRY-LINE`; with B, `…-AFTER-B` | `e8004ab9cb40`; `039301c24a2d` | held, not approved | the owner's answer. I recommend yes |
+| L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-498674247-AFTER-A` | `0c0d30b32996` | held, not approved | the owner's answer on the laptop: L, C or neither. I recommend L |
+| C, `VERDICT-IN-SIGHT-ON-A-LAPTOP-ON-498674247-AFTER-A` | `f93cea2584fc` | held, not approved | the same answer |
+
+Every other file of this lane in `slice-patches/` is an older cut or was not chosen.
+
+**To pick up again:** the rest of row 446 is accepted but not begun: Students, Weekly Path, TEKS & Mastery, Secure Exams, and the question table in review. Each is cut after the other lanes' patches in its files have landed, `StudentsRoster.jsx` only on the integrator's word, and each comes back held, with pictures, for its own yes. The course table and the proctor monitor come when the lead orders them. The next browser run takes rig `c37cab0f2`. If a patch clashes only in a ledger record, `polish-row-167/tools/rec.py` puts its entries into main's record in key order, and `same.py` shows that nothing else differs.
+
 ## What the yes covers, and what it does not
 
 | Patch | Row | Covered? | What the owner's pages say, and what the patch does |
