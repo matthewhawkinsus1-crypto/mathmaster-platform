@@ -5,6 +5,10 @@ owner's own yes before it merges: Submit is closed until something is entered
 (BLANK-SUBMIT-SPENDS-NO-TRY), and five tools say different words after a miss
 (TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE). Neither has one yet.**
 
+**24 December 2026: BLANK-SUBMIT-SPENDS-NO-TRY is cut again on main `498674247c56`, by itself.** The owner said it
+goes first (Q375); its merge is a later question. Tree `90f3fd4f1096`, sha256 `425eed29f0d1`. The patch, its
+checks and what changed are in `slice-patches/BLANK-SUBMIT-SPENDS-NO-TRY.md`. It waits for its audit.
+
 | | Before | After |
 | --- | --- | --- |
 | Submit on an untouched exit ticket or classwork tool | ![One press with nothing entered: the only try is gone](blank-submit/submit-before.png) | ![Submit says to enter an answer first, and does nothing](blank-submit/submit-after.png) |

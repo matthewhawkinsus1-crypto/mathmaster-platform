@@ -1,28 +1,32 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 01f19a0f2bda157234bb18898ba9b3c4b010d4d4..83c0eb29a95dfd715649e3df1c0cfe585f0caa39 100644
+index 4ec78c60b32a6bf4c41f2a754d255affabe79498..3c929dbc3e8e3000a187da5a42d06b743681f02b 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -664,6 +664,11 @@ jobs:
-         env:
+@@ -670,6 +670,12 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/newStudentViewBarText.mjs
+         run: node tests/browser/newStudentViewSecureTest.mjs
+ 
 +      - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/blankSubmit.mjs
- 
++
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
+   # start their own Vite; secureAccessParity uses the emulator config's stubs;
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..e6c71b7b6a405012fbb5a6a047981997195b06a9
---- /dev/null
+index 2433417acbc3ba3c3d5e226cbce14e57334a8a25..5812ac3ff9d10cedfd86c65e9d97e42007d97de8 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -0,0 +1,3 @@
-+[
+@@ -2,5 +2,6 @@
+ {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
++{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"d618e0a6aaea5219","at":"+890,22","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank delivery gets a receipt and writes no grade"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/functions/lib/blankResponse.js.json b/docs/plans/switch-ledger/functions/lib/blankResponse.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..ad46824704c91bdef54998373d95e002721fe211
@@ -55,16 +59,16 @@ index 0000000000000000000000000000000000000000..123977efb0aa3cac44594040509e3a58
 +{"key":"c49d3fd4e5582d59","at":"+17","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index a021a3743af2187b1b1fa39d974b5ac7b62c9092..3429db076b9bc0bf5e1e268e81605b74f6cddb16 100644
+index fce4718c9b5387441117191a189b512f64368add..1766e14b1abe99c58bbf43636dfce5dd0e560d7c 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 @@ -1,4 +1,6 @@
  [
 +{"key":"3265dab6cdf76f8b","at":"+21","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
 +{"key":"445854f8572c5edf","at":"+3122,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
  {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
- {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
- {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
 diff --git a/docs/plans/switch-ledger/functions/shared/pathBlankResponse.mjs.json b/docs/plans/switch-ledger/functions/shared/pathBlankResponse.mjs.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..3d45bc6f7f728f3fb297bc46308e9a941566003a
@@ -293,15 +297,6 @@ index 0000000000000000000000000000000000000000..f845024f26aba47479d59f757c000c62
 +{"key":"1efa9ab379ddaefd","at":"+13","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: what \"nothing entered\" means for this tool"},
 +{"key":"db53369511424c1f","at":"+27","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: what \"nothing entered\" means for this tool"}
 +]
-diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
-index 5bf9c55e2bb42bf9c28ce0015bfbcd92fe67236c..3e1c21a7461a301072684dde108479ba1a63555d 100644
---- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
-+++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
-@@ -1,3 +1,3 @@
- [
--{"key":"f970a1b03c34bfcf","at":"+1,27 (added)","box":"b","what":"the tool's grading declaration, a function called only when the switch is on, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
-+{"key":"2e6a62f49cbde8d7","at":"+1,29 (added)","box":"b","what":"the tool's grading declaration, a function called only when the switch is on, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
- ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/polynomialWorkshop.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/polynomialWorkshop.mjs.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..3cb0776371d4f73fad7e77348345cbca57b9073a
@@ -485,32 +480,47 @@ index 0000000000000000000000000000000000000000..f75e95679cef40ad2ddebfcef162e7bd
 +{"key":"a05baa5a068ca14c","at":"+96","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-index 975a78c8c1a7a14b199f0284448607ee72cd81e1..549cc71e2a6d6aa96c7929ad226b5994dc3b7324 100644
+index ed7d2f3b2a241ba7f8c85991b96c51b4184caf52..7251ea68c4ce60da7a78224a91eadfafd8c5e7a6 100644
 --- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-@@ -1,4 +1,7 @@
- [
+@@ -3,9 +3,11 @@
+ {"key":"0d904cd24d0236a3","at":"+264","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"2ad31b2a9552eac5","at":"+689,13","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
- {"key":"48fe70874e2a22cd","at":"+673,4","box":"b","what":"while the switch is off, a submission in the tool is held for the teacher; no question in use names the tool (its id is new), so nothing today's district sends reaches it, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped); newCoursesSwitch.test.mjs"},
--{"key":"8cf231bace80d252","at":"+91","box":"b","what":"the import for while the switch is off, a submission in the tool is held for the teacher; no question in use names the tool (its id is new), so nothing today's district sends reaches it, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped); newCoursesSwitch.test.mjs"}
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
-+{"key":"8cf231bace80d252","at":"+91","box":"b","what":"the import for while the switch is off, a submission in the tool is held for the teacher; no question in use names the tool (its id is new), so nothing today's district sends reaches it, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped); newCoursesSwitch.test.mjs"},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -13,5 +15,6 @@
+ {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
++{"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"e82b4b7dc648dc89","at":"+53","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..62cee677228675b0a73adddacd3a8dc70e4ec650
---- /dev/null
+index 051697091a2a31f9fde91e2461d2600bab2bf6f0..d165de745c67cd93bb316759e28cb6feac9caca5 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"}
-+]
+@@ -8,6 +8,7 @@
+ {"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"b3c3a639ac132f07","at":"+3304,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"},
+ {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
+ {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
 diff --git a/docs/plans/switch-ledger/notes/blank-submit.md b/docs/plans/switch-ledger/notes/blank-submit.md
-index d070d990f41c33b76e11285c9061e2b2b015346d..c4fb59c11be1adf30763f00ffdb1085f839ef78e 100644
---- a/docs/plans/switch-ledger/notes/blank-submit.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a18a1fea6bfeb670dd3784368aa4a9b378d256c8
+--- /dev/null
 +++ b/docs/plans/switch-ledger/notes/blank-submit.md
-@@ -1,3 +1,18 @@
+@@ -0,0 +1,14 @@
 +# Submit with nothing entered spends no try (lane: blank submit)
 +
 +Every hunk of BLANK-SUBMIT-SPENDS-NO-TRY is box **a**: it acts with every switch off, a student sees it, and it needs the owner's own yes before it merges. None has been given yet.
@@ -519,10 +529,6 @@ index d070d990f41c33b76e11285c9061e2b2b015346d..c4fb59c11be1adf30763f00ffdb1085f
 +
 +Tests: `tests/platform/blankSubmitSpendsNoTry.test.mjs` (every tool, every mode, generated), `tests/integration/blankSubmitIngestion.test.mjs` and one case each in the Path, Live Challenge and Corrections suites (the real callables), `tests/browser/blankSubmit.mjs` (keyboard only, both student views and the teacher's preview).
 +
- # Tool feedback says what is true (same lane)
- 
- Every hunk of TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE is box **a**: with every switch off a student reads different words after a miss, in five tools. No mark, score or try changes. It needs the owner's own yes; none has been given. Tests: `tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs` (the inverse lab: every combination of right, wrong and empty parts in every view).
-+
 +## The save line after a refused blank
 +
 +Box (a), with the rest of BLANK-SUBMIT. A page opened before this change can still queue an empty answer.
@@ -530,31 +536,40 @@ index d070d990f41c33b76e11285c9061e2b2b015346d..c4fb59c11be1adf30763f00ffdb1085f
 +longer available", which is false. Once the new page is loaded, a queued blank is answered with "Nothing
 +was entered, so no try was used. Enter an answer first." Other refusals keep their words.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..b871721e6ed5ae019646b48a9edd755993235cf7
---- /dev/null
+index 18e2a3cf6cbc64b3000b6e784593dd24f2a15656..24191c1e143b574e236ddd35bb5790dfe7b3000f 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"c2b1929b4dba6146","at":"+2141","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"}
-+]
+@@ -13,6 +13,7 @@
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
++{"key":"c2b1929b4dba6146","at":"+2141","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4184c98a4b2ce8f1274803c64a047af3..4acf3bd9d250daa6fc189a96197befa22d25f929 100644
+index 948fe61c9c4fcffdf3b5bf6215bee5da4c430511..31f9d2af4f42f48e37d3b6ba80e4ce3e9f81c0e1 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,11 @@
+@@ -1,12 +1,18 @@
  [
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
 +{"key":"257b3b42cb23a90f","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"7573ac7086f0d066","at":"+1778,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
 +{"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
 +{"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"}
- ]
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..62e238e2d7b9b28ac0380ec7abeb996b774ec2f3
@@ -566,19 +581,19 @@ index 0000000000000000000000000000000000000000..62e238e2d7b9b28ac0380ec7abeb996b
 +{"key":"8a341505130f2eae","at":"+256,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index cc0cfea6384f685344efc2f0bc87036efbe9933c..accb2ae137c4e19477679862009a7c49b26e5aed 100644
+index 9689090cf8b11c07716a7b630206ca5baf585fa0..f151bd31ef6bede16c6bf3ee79e94f34ef46524b 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,6 +1,9 @@
- [
- {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+@@ -3,6 +3,9 @@
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"56cbe35ec962357f","at":"+466,9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
 +{"key":"6019c052cf5e0ffb","at":"+564","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
 +{"key":"6262668956278e0c","at":"+520","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
- {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
- {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeAnswerRefusal.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeAnswerRefusal.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..0d6c55c82119a5f067d34cd361b91940f49f1bfb
@@ -602,15 +617,16 @@ index 0000000000000000000000000000000000000000..329fd6986ccb932a2514df69f725be42
 +{"key":"67691d697027f531","at":"+1160","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..e7b99c8aa513c58aa72e490d5bf5f448275e67df
---- /dev/null
+index 2b4c2b030c9075f67176ecbb65b93cb16cf22e48..0dc1a72188e9f32cdf2f03dd384972823071ae66 100644
+--- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
 +++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,3 +1,5 @@
+ [
+-{"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."}
++{"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
 +{"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
 +{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..d01508636e1597f224d2f979038457095c761307
@@ -734,7 +750,7 @@ index 0000000000000000000000000000000000000000..eae2c7e48af491dde5b2a9642ddb1976
 +{"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index c4740eea741c60afcb6938af1b8640fce7274088..ad3c30de129b5dd8224c4be5b5e67c0454986831 100644
+index 71405ea9b9aaceaf382b54038041515c48e37a47..d2d39d30e0fd235467230ee7cb9cb7afe8dc2c61 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -891,6 +891,28 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
@@ -864,7 +880,7 @@ index 1f4b0a74875fb07f811dc9d3421c797eb10e3153..baa089441cc7043a9d2ac36bf83610f0
  
    let finalPlayer = null;
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index 98a1423f187d1394ea8509f315bc9d4995cbfbf6..37ad2dc80a395386ffb36e0915e4eb06022b9d82 100644
+index c7de513e4cd1f9eb5bf05369d6327d99f300aef2..66994bae12ea00fdced99f30c0769843b46f88f7 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
 @@ -20,6 +20,7 @@ const answerFormKeyGate = require("./lib/answerFormKeyGate");
@@ -1393,26 +1409,6 @@ index acd0e9b63926508449ce98d6fd0b636b6e623b40..421ce2c1b04a61e27a115df1319b076a
    // ParabolaGeometryLab.jsx: `questionData.mode || 'features'`, then strict
    // `===` against each routed view, falling through to FeatureMode. The
    // manifest's generic fallback trims and stringifies the mode, so a padded
-diff --git a/functions/shared/serverGrading/declarations/planeFigures.mjs b/functions/shared/serverGrading/declarations/planeFigures.mjs
-index b29ce69de233b90905d4003013dc7477bd21faf8..19c3bba1fe8ca9e923f730a8c0ea33e21fb5f70f 100644
---- a/functions/shared/serverGrading/declarations/planeFigures.mjs
-+++ b/functions/shared/serverGrading/declarations/planeFigures.mjs
-@@ -8,6 +8,7 @@
-  * Built on first use, not at import: a build with NEW_COURSES off never calls
-  * this, so the minifier drops it whole (as calculatorTechnique.mjs).
-  */
-+import { ANY_ENTRY } from '../blankWork.mjs';
- import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
- 
- let built = null;
-@@ -21,6 +22,7 @@ export const planeFiguresDeclaration = () => {
-       contractVersion: 1,
-       defaultMode: 'placeImage',
-       modes: { placeImage: SHARED, nameMoves: SHARED, writeRule: SHARED },
-+      blank: ANY_ENTRY,
-     });
-   }
-   return built;
 diff --git a/functions/shared/serverGrading/declarations/polynomialWorkshop.mjs b/functions/shared/serverGrading/declarations/polynomialWorkshop.mjs
 index 79f99eebf6d9a1e3b5567d57e99040d93c2a4e9b..57c042fbba5ffd50b5d664b755d49708a280f333 100644
 --- a/functions/shared/serverGrading/declarations/polynomialWorkshop.mjs
@@ -1885,7 +1881,7 @@ index 65aa0ed446a43ee40768edf3f502bd4d6837d6f9..c8d62b37389d8b88c7087c944857bfff
  );
  
 diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
-index 004f3e3e5917c7af71f61bd6cdb6883a4dd093a8..aef6ffdeae51b482f1ae7b73209798862892e3a7 100644
+index 8318424db7073ea84f796fbfc3c771b9165601eb..e9b033fdbb6ac5a50291d82c62811dd229ee9cf7 100644
 --- a/functions/shared/submissionIngestion.mjs
 +++ b/functions/shared/submissionIngestion.mjs
 @@ -45,10 +45,12 @@ import {
@@ -1901,7 +1897,7 @@ index 004f3e3e5917c7af71f61bd6cdb6883a4dd093a8..aef6ffdeae51b482f1ae7b7320979886
  import { isToolResponse } from './serverGrading/toolResponseContract.mjs';
  import { attemptInputsFromGrading } from './serverGrading/gradingResult.mjs';
  import { gradeModelingLabEvaluation } from './serverGrading/modelingLabGrading.mjs';
-@@ -689,6 +691,19 @@ export const buildIngestedAttempt = ({
+@@ -725,6 +727,19 @@ export const buildIngestedAttempt = ({
        regrade = { regrade: false, reason: regradeGrading.reason };
      }
    }
@@ -1922,10 +1918,10 @@ index 004f3e3e5917c7af71f61bd6cdb6883a4dd093a8..aef6ffdeae51b482f1ae7b7320979886
     * A STEP ALGEBRA STEP THAT CARRIES ITS RAW WORK IS CREDITED BY THE SERVER.
     *
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index f8757cb17ee2a421cb5440ae0cd27fdb90320f0d..efea16cb064a03e6f261c50afa60ccecfacc3342 100644
+index 51e3097cd63255f05b773395e12e8c9dd6244d7d..7ece831f2bf99403cf2831dd5cc54da38b2267c1 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
-@@ -3017,6 +3017,8 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
+@@ -3046,6 +3046,8 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
    // this exact question is still open before it records anything, so a double
    // click or a second tab cannot credit the same answer twice.
    const grading = await secureItems.gradeIssuedItem(openForGrading, request.data?.responsePayload || {});
@@ -1935,23 +1931,23 @@ index f8757cb17ee2a421cb5440ae0cd27fdb90320f0d..efea16cb064a03e6f261c50afa60ccec
    // three tries — exactly as a secure item refuses it.
    if (grading.rejected) {
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 345e6a6b98415e8fa42007d8f86caeae6fcdad19..b58d50c81678ce5bfccd53507af74b23ac5ec995 100644
+index 6927b4cfe272a0c196b6df4c37b3a89da6eddbec..919a4ae65dc0c84b94fba7dd342e6813ba2290c6 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -309,6 +309,8 @@ export const CI_AREAS = {
-     'src/**',
-     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
-     'tests/browser/newStudentViewBarText.mjs',
+@@ -316,6 +316,8 @@ export const CI_AREAS = {
+     'tests/browser/teacherWorkflow/innerScreensFixture.js',
+     // Its Assignments list and assignment page (slice 3), on the same harness.
+     'tests/browser/newStudentViewScreens.mjs',
 +    // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
 +    'tests/browser/blankSubmit.mjs',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/App.jsx b/src/App.jsx
-index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..74665141e7416f071e0367a946c8aa9858adf5ca 100644
+index 05cb8307ea013a6607237f2ec28daaa596fe3e6b..a7e7f43c1310bbc8cdc154d373b1f5f20f3a0dd4 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2138,7 +2138,7 @@ function App() {
+@@ -2143,7 +2143,7 @@ function App() {
    // What the save line says aloud: only when the student must act.
    const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
      ? 'This change was not accepted because the assignment is no longer available.'
@@ -1961,7 +1957,7 @@ index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..74665141e7416f071e0367a946c8aa98
    const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
    // The line is about this student's work in this assignment: it starts over
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612737fc6d40f181debb4ebe4d1c65225c..e6e049bb90a5fa2ca3b569c56ab6154a7db07309 100644
+index 85fdf3d6ec547c8665bc065be99615f6bbad6807..546fd6b7fb232cd8226b19d1815df604cec796d2 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -91,6 +91,8 @@ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
@@ -1973,7 +1969,7 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..e6e049bb90a5fa2ca3b569c56ab6154a
  import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
  import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
  import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
-@@ -1773,8 +1775,23 @@ function QuestionEngineBody({
+@@ -1784,8 +1786,23 @@ function QuestionEngineBody({
    const toolWorkSequenceRef = useRef(0);
    const registryToolId = missingToolDefinition?.toolId || null;
    const registryToolLabel = missingToolDefinition?.label || 'Math tool';
@@ -1997,7 +1993,7 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..e6e049bb90a5fa2ca3b569c56ab6154a
      /*
       * A SERVER-GRADED REGISTRY TOOL'S LIVE WORK IS ITS RAW RESPONSE.
       *
-@@ -1814,7 +1831,7 @@ function QuestionEngineBody({
+@@ -1825,7 +1842,7 @@ function QuestionEngineBody({
          toolResponse: result.toolResponse,
        });
      });
@@ -2006,7 +2002,7 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..e6e049bb90a5fa2ca3b569c56ab6154a
  
    const handleMissingToolAction = async (type, payload = {}) => {
      // A hint revealed inside a tool is mathematical help, exactly like a hint
-@@ -1833,6 +1850,7 @@ function QuestionEngineBody({
+@@ -1844,6 +1861,7 @@ function QuestionEngineBody({
        return;
      }
      if (type !== 'ATTEMPT_SUBMITTED' || submitting || locked || pausedByAnotherTab) return;
@@ -2014,7 +2010,7 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..e6e049bb90a5fa2ca3b569c56ab6154a
      if (serverGrading) {
        // The registry tools already hand back the student's work in the shape
        // the contract grades. `payload.isCorrect` and `payload.score` are the
-@@ -2776,6 +2794,8 @@ function QuestionEngineBody({
+@@ -2787,6 +2805,8 @@ function QuestionEngineBody({
            attemptOutcome={toolAttemptOutcome}
            attemptOutcomeSlots={toolOutcomeSlots}
            reportWork={locked ? null : handleToolWork}
@@ -2043,10 +2039,10 @@ index b51b6f8232291073eb1d00f17068cb6dcc769c2d..a3e2c11bb4dd21213d932fe7f42d3261
    // Reviewing a closed question (TOOL-13 review R2): no tool's own actions in
    // the rail — nothing there can be checked or changed, and a tool's live-looking
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index c714799c3c1468418447bf5a1fef58734b2e9108..924cfc27aa7659c2012edc1c97598b8f9fbef518 100644
+index 099fb1fbb51378678cd34c3988f9667e55b5e1d5..e3a28adc977ca1b0f7093bfaae0de38fb2065291 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -473,6 +473,15 @@ export function ChallengeRound({
+@@ -477,6 +477,15 @@ export function ChallengeRound({
      return () => window.clearTimeout(timer);
    }, [workingPoints, progressRawResponse, result, answeredOnServer, expired, room?.roomId, room?.roundVersion, room?.roundToken, roundIndex, reportProgress]);
  
@@ -2062,7 +2058,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..924cfc27aa7659c2012edc1c97598b8f
    const submit = async (responsePayload, { atRoundEnd = false } = {}) => {
      if (resultRef.current || pendingRef.current || submissionLockRef.current || answeredOnServerRef.current || (!atRoundEnd && expired) || !roundStarted) return null;
      submissionLockRef.current = true;
-@@ -518,6 +527,7 @@ export function ChallengeRound({
+@@ -522,6 +531,7 @@ export function ChallengeRound({
        if (outcome === REFUSAL_OUTCOME.ALREADY_RECORDED) settleAsAlreadyRecorded();
        else if (outcome === REFUSAL_OUTCOME.RETRY_AT_GO) holdForGo();
        else if (outcome === REFUSAL_OUTCOME.PAUSED) holdForResume();
@@ -2070,7 +2066,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..924cfc27aa7659c2012edc1c97598b8f
        else {
          console.error('Live Challenge answer was not submitted:', error);
          setSubmitError(studentErrorSentence(error, 'Your answer could not be submitted.'));
-@@ -561,6 +571,7 @@ export function ChallengeRound({
+@@ -565,6 +575,7 @@ export function ChallengeRound({
        if (outcome === REFUSAL_OUTCOME.ALREADY_RECORDED) settleAsAlreadyRecorded();
        else if (outcome === REFUSAL_OUTCOME.RETRY_AT_GO) holdForGo();
        else if (outcome === REFUSAL_OUTCOME.PAUSED) holdForResume();
@@ -2138,7 +2134,7 @@ index d80fd9a057e6528d3a4784a58994dc47dd1cf35d..89910bec15b26093d5fbae1ed8e4f521
            }
            span.finish({ status: normalized.disposition });
 diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
-index 2e6df32d372ebc4191f2e4cf3a60efc79dffe359..d0e966f986200547bf25acb95ae9c2b944020405 100644
+index 2021a6ca83c8ae7f4610112633108dee08022c05..cc2527e93a5329c7a9abf71dae5f8fc823a89ead 100644
 --- a/src/platform/simulation/teacherPathRuntime.js
 +++ b/src/platform/simulation/teacherPathRuntime.js
 @@ -28,6 +28,8 @@
@@ -2809,7 +2805,7 @@ index 0000000000000000000000000000000000000000..bf2e95c9a30c29323bda02a9ca38687f
 +console.log(failures.length ? `${failures.length} failed` : 'all checks passed');
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/browser/feedbackReasons2.mjs b/tests/browser/feedbackReasons2.mjs
-index 4d02cdf9c2135ccbf4154693c1f9bd4386ea340c..3fd9e24ed6343ecda042382b192ae04d10384803 100644
+index a01e3f8d196f1ea202b1cd9f9cffb805071e6ec1..1ff61acca072da193bd240691b60175d495e83be 100644
 --- a/tests/browser/feedbackReasons2.mjs
 +++ b/tests/browser/feedbackReasons2.mjs
 @@ -24,6 +24,7 @@
@@ -2876,10 +2872,10 @@ index 0000000000000000000000000000000000000000..bd4f5fd97631418ac7c960eb924a0b55
 +  await page.waitForTimeout(150);
 +};
 diff --git a/tests/browser/teacherWorkflow/fakeServer.js b/tests/browser/teacherWorkflow/fakeServer.js
-index b2f32847a1a07b46aea4b5ee86b530832cf03a14..5d268b2631f52e6a5b2e34313c1453f2f37f4002 100644
+index 8deb2240864d71b5c499d6d311db5af7e43ff144..ed32989e8e3c8d236ba32c26dccdc43ed98ba5df 100644
 --- a/tests/browser/teacherWorkflow/fakeServer.js
 +++ b/tests/browser/teacherWorkflow/fakeServer.js
-@@ -121,6 +121,10 @@ const ingestOneSubmission = ({ studentId, envelope, now }) => {
+@@ -122,6 +122,10 @@ const ingestOneSubmission = ({ studentId, envelope, now }) => {
      return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: built.reason };
    }
    // A finished question: nothing is written but the receipt.
@@ -2891,7 +2887,7 @@ index b2f32847a1a07b46aea4b5ee86b530832cf03a14..5d268b2631f52e6a5b2e34313c1453f2
      harnessStore.set(receiptPath, { studentId, actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.SUPERSEDED, reason: built.reason, issuedAt: Timestamp.now() });
      return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.SUPERSEDED, reason: built.reason };
 diff --git a/tests/browser/toolAttemptOutcome.mjs b/tests/browser/toolAttemptOutcome.mjs
-index 91eaf6019219ca0a2c6952a2cddb3574bc46bdee..f1fbf0426aca7419c67531c885122d7a0de0c234 100644
+index 40efdefe469b3c0d74818b6af7b15feffd90d876..d7faa21ae079771be40852ca9dde125b905e2d55 100644
 --- a/tests/browser/toolAttemptOutcome.mjs
 +++ b/tests/browser/toolAttemptOutcome.mjs
 @@ -38,6 +38,8 @@
@@ -3245,7 +3241,7 @@ index d11f63f32aaaae64f58660ade756e0ee4f1ab4b2..1a92d192f198c1bbdce79d7862229d13
          assert.equal(Number(open.attemptsUsed || 0), 0);
 diff --git a/tests/platform/blankSubmitSpendsNoTry.test.mjs b/tests/platform/blankSubmitSpendsNoTry.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..44cb395e949f7187dd7a37aa911601977fe3b449
+index 0000000000000000000000000000000000000000..41522223344948bffb34c29790ff94e1b55c8ce6
 --- /dev/null
 +++ b/tests/platform/blankSubmitSpendsNoTry.test.mjs
 @@ -0,0 +1,319 @@
@@ -3474,7 +3470,7 @@ index 0000000000000000000000000000000000000000..44cb395e949f7187dd7a37aa91160197
 +    switched.push(toolId);
 +    assert.ok(readBlankRule((await switchedDeclaration(toolId)).blank), `${toolId} carries its rule`);
 +  }
-+  assert.ok(switched.includes('calculatorTechnique') && switched.includes('planeFigures'), switched.join(', '));
++  assert.ok(switched.includes('calculatorTechnique'), switched.join(', '));
 +});
 +
 +test('work that is right as it opens is an answer: never refused, for an assignment or on the Path', async () => {
@@ -3672,8 +3668,21 @@ index 0000000000000000000000000000000000000000..b74bb0812fb8e1bb58db7342ae4ef062
 +  { id: 'openSortBoard-controlled', type: 'openSortBoard', mode: 'controlled', cards: [{ id: 'a', label: 'y = 2x' }, { id: 'b', label: 'y = x²' }], categories: [{ id: 'l', label: 'Linear' }, { id: 'n', label: 'Not linear' }], answerKey: { a: 'l', b: 'n' } },
 +  { id: 'linearTableWorkbench-constantRate', type: 'linearTableWorkbench', mode: 'constantRate', rows: [{ x: 0, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 5 }] },
 +].map((question) => Object.freeze(question)));
+diff --git a/tests/platform/helpers/classroomRegradeFixtures.mjs b/tests/platform/helpers/classroomRegradeFixtures.mjs
+index bc7e3cb80c2a6d4f1913c854f55ea57dec594899..eabe1ef19e5f6beabf4c14964ca67280856f7478 100644
+--- a/tests/platform/helpers/classroomRegradeFixtures.mjs
++++ b/tests/platform/helpers/classroomRegradeFixtures.mjs
+@@ -233,6 +233,8 @@ export const FIXTURES = [
+   // 2c, question-level branch: the old screen showed "no inverse", so the
+   // box was never there (blank) and was marked complete and wrong.
+   { tag: 'c-branch', question: 'inverseBranch', tool: 'inverseCompositionLab', work: { x: 5, inverseAnswer: '' }, old: [false, 0, { inverse: [false, true] }],
++    // Today's server records no attempt for a blank response, so this record is history.
++    ingestBlocked: true,
+     expect: { classification: TEACHER, reason: NEEDS_TEACHER_REASON.INVERSE_BOX_NEVER_SHOWN, defect: DEFECT.INVERSE_QUESTION_BRANCH } },
+   // 2c, x = 0 off the kept branch: f⁻¹(f(0)) = 4. Old accepted x itself.
+   { tag: 'c-mirror-right', question: 'inverseMirror', tool: 'inverseCompositionLab', work: { x: 0, inverseAnswer: '4' }, old: [false, 0, { inverse: [false, true] }],
 diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
-index e3996390e56325025ef47e76fb3a8f89a9dffb3a..b3ab0626865bf198cab0ee3266edb8c95a6e3c13 100644
+index a31c1be85e3e542bd82e2e8195315c904e32f21e..e5e4b21a72b6664b63cfd328ab457b9a8ac54d92 100644
 --- a/tests/platform/helpers/toolDraftRender.mjs
 +++ b/tests/platform/helpers/toolDraftRender.mjs
 @@ -10,6 +10,8 @@
@@ -3685,8 +3694,8 @@ index e3996390e56325025ef47e76fb3a8f89a9dffb3a..b3ab0626865bf198cab0ee3266edb8c9
   *   rawRecord a record handed to the in-memory cache as it is, for values JSON
   *             cannot carry (NaN, Infinity, undefined): a remount in the same
   *             session reads the cache, not storage.
-@@ -40,11 +42,17 @@ const SWITCH_DEFINES = Object.freeze({
-   NEW_COURSES: 'globalThis.__NEW_COURSES__',
+@@ -39,11 +41,17 @@ const SWITCH_DEFINES = Object.freeze({
+   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
  });
  const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
 +const WORK_FILE = '/src/tools/shared/useReportToolWork.js';
@@ -3703,7 +3712,7 @@ index e3996390e56325025ef47e76fb3a8f89a9dffb3a..b3ab0626865bf198cab0ee3266edb8c9
      if (!id.split('?')[0].endsWith(HOOK_FILE)) return null;
      const inject = (marker, line) => {
        if (!code.includes(marker)) throw new Error(`toolDraftRender: "${marker}" is not in ${HOOK_FILE}; update the probes.`);
-@@ -145,6 +153,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -144,6 +152,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
      const key = `${draftKey}:work:tool`;
      const fields = [];
      const hydrated = [];
@@ -3711,7 +3720,7 @@ index e3996390e56325025ef47e76fb3a8f89a9dffb3a..b3ab0626865bf198cab0ee3266edb8c9
      const { registry: toolRegistry, ToolRuntimeProvider, ToolDraftScopeProvider } = await runtimeFor(question);
      const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
      if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
-@@ -170,6 +179,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -169,6 +178,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
      globalThis[PROBES] = {
        field: (name, initial, options, stack) => fields.push({ name, initial, normalize: options?.normalize ?? null, file: declaredIn(stack) }),
        hydrated: (entry) => { if (entry.key === key) hydrated.push(entry); },
@@ -3719,7 +3728,7 @@ index e3996390e56325025ef47e76fb3a8f89a9dffb3a..b3ab0626865bf198cab0ee3266edb8c9
        rawRecord: raw ? (candidate) => (candidate === key ? raw : null) : undefined,
      };
      // A repaired draft is reported once, as the student's console would.
-@@ -189,7 +199,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -188,7 +198,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
        if (previous === undefined) delete globalThis.window;
        else globalThis.window = previous;
      }
@@ -3859,7 +3868,7 @@ index dddb3f54a358a45a5f78e305cd0891fa632d67fb..a7e06b755a5556588fdf749693283aa7
    const live = read('src/components/liveChallenge/LiveChallengeStudent.jsx');
    assert.doesNotMatch(executableSource(live), /publishToolWork/);
 diff --git a/tests/platform/serverGradingCore.test.mjs b/tests/platform/serverGradingCore.test.mjs
-index 5215b19c4a7d9453f8664f43092ebf74859470b6..e5a5bfa8bd8dc658357e5e382354e9b60b382cfc 100644
+index afd7821bf0466e816ff1cf7f288db2281ab0f3b3..3f7e735786010657be0ca9639216411f9ed313ca 100644
 --- a/tests/platform/serverGradingCore.test.mjs
 +++ b/tests/platform/serverGradingCore.test.mjs
 @@ -11,6 +11,7 @@
