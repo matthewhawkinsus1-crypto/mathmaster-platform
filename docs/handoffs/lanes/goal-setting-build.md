@@ -53,6 +53,7 @@ Named by the lanes lead for this. Firm base commit `0ebb7031917ed283e6f5aa3ebf93
 - **Code and tests:** every added and removed line under `src/` and `tests/` is the same as in the audited files (`55ed974b8c05`, `cc3e8a2cb0be`). Only positions moved.
 - **Ledger record** `src/components/teacher/WeeklyPathControls.jsx.json`: set A's four records are kept as they are. Mine: 437 has keys `3929383bd8310172`, `ba0372ead146c80b`, `c99c32c0ae4e65af`, box d; 417 has `5c0d3c7d69051a09`, `8a466d6694970dd4`, box a. Keys and boxes are unchanged; the reasons now name Q347 (row 437) and Q388 (row 417) in place of "for the owner's yes".
 - **Notes, two changes.** Each note names its yes. And 417's "Order" paragraph is corrected: it said a student's app does not read the class's settings. With set A it reads two of them, the sessions per week and the day the week starts (`weekShapeByClass.js`), not who selects. So the sentence a teacher sees is still true, and the warning stays.
+- **Audit two, 15:22 UTC:** both CONFIRMED, TAKE (its page, `46a34e350`). It names the platform suite and CI as still owed; the lanes lead ordered no whole suite here.
 - **Running on tree `2cd5995ab267`, rig `4d671f00d`:** 21 plain checks; `student-teacher-journeys/app-urls`, the one job with a Weekly Path journey; and this lane's drive of both rows in both teacher views.
 
 ## 2026-12-24 15:06 UTC: the cheap check on the firm base: all four need a new cut, three of them for ledger records only
