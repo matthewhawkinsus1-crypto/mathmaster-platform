@@ -36,7 +36,7 @@ Main took #964, #925 and #926. **None of these patches is on main.** P18, which 
 | 321 | `second-set/this-week-for-a-teacher` | `f58546d7bf9d` | `b8caddb4652215ee2db6c5b175c03752352f47bc17d30b64c7a52b6417e743cb` | The ledger record beside main's two, and one line of its note: main now heads this list "Planned from today's evidence", not "This week". The code and the test are as before |
 | 471 | `administration/reset-pin-looks-off` | `f060207cb96b` | `049fb35d42727a03bc2f6eebdf3ce15afbb1ed861e38cd3d8bfec1967604e318` | Only the ledger record, beside main's four |
 
-**These three go back to audit three.** For each: applies to main, ledger exit 0, its own platform tests pass (row 162: 28 tests, row 321: 3, row 471: 1), and with the fix taken out they are red (2, 3 and 1 fail). With row 162's fold left open its test is red too.
+**Audit three has CONFIRMED all three second forms** (`8e1953e92`, 24 December, 02:05 UTC), its trees the same as here; row 162 seen in both teacher views. For each: applies to main, ledger exit 0, its own platform tests pass (row 162: 28 tests, row 321: 3, row 471: 1), and with the fix taken out they are red (2, 3 and 1 fail). With row 162's fold left open its test is red too.
 
 | Patch, alone on `498674247c56` | sha256 | Tree |
 | --- | --- | --- |
