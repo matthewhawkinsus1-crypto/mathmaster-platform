@@ -1,7 +1,7 @@
-From 5bfad17abd1e35ee10a46ce8f2c5d0b682948860 Mon Sep 17 00:00:00 2001
+From 08b59205b1e54ddf6218e083050af3dec438723a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:00 +0000
-Subject: [PATCH 01/18] An assignment's menu opens where all of it can be seen
+Subject: [PATCH 01/22] An assignment's menu opens where all of it can be seen
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/assignment-menu-fits.md b/docs/plans/switch-ledger/notes/assignment-menu-fits.md
 new file mode 100644
-index 000000000..1829c9223
+index 0000000000..1829c9223d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-menu-fits.md
 @@ -0,0 +1,11 @@
@@ -33,7 +33,7 @@ index 000000000..1829c9223
 +
 +Held by `tests/platform/cardMenuPlacement.test.mjs` and journey L of `tests/browser/teacherWorkflow/journeys.mjs`.
 diff --git a/src/AssignmentCardMenu.jsx b/src/AssignmentCardMenu.jsx
-index a1b651ea1..2f5519777 100644
+index a1b651ea10..2f5519777e 100644
 --- a/src/AssignmentCardMenu.jsx
 +++ b/src/AssignmentCardMenu.jsx
 @@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
@@ -105,7 +105,7 @@ index a1b651ea1..2f5519777 100644
      >
 diff --git a/src/platform/interaction/cardMenuPlacement.js b/src/platform/interaction/cardMenuPlacement.js
 new file mode 100644
-index 000000000..41bca5a84
+index 0000000000..41bca5a842
 --- /dev/null
 +++ b/src/platform/interaction/cardMenuPlacement.js
 @@ -0,0 +1,36 @@
@@ -146,7 +146,7 @@ index 000000000..41bca5a84
 +  return above > below ? over : under;
 +};
 diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
-index d64d5131b..2f8a7a839 100644
+index d64d5131be..2f8a7a839c 100644
 --- a/tests/browser/teacherWorkflow/journeys.mjs
 +++ b/tests/browser/teacherWorkflow/journeys.mjs
 @@ -25,6 +25,7 @@
@@ -199,7 +199,7 @@ index d64d5131b..2f8a7a839 100644
      let downloads = 0;
 diff --git a/tests/platform/cardMenuPlacement.test.mjs b/tests/platform/cardMenuPlacement.test.mjs
 new file mode 100644
-index 000000000..0d9f5633a
+index 0000000000..0d9f5633af
 --- /dev/null
 +++ b/tests/platform/cardMenuPlacement.test.mjs
 @@ -0,0 +1,65 @@
@@ -272,10 +272,10 @@ index 000000000..0d9f5633a
 2.43.0
 
 
-From bf61651f8515559c15a560f958f219954fc117ad Mon Sep 17 00:00:00 2001
+From 8600fae7401de552d843d37d95b444bd903452cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:01 +0000
-Subject: [PATCH 02/18] Switch ledger: An assignment's menu opens where all of
+Subject: [PATCH 02/22] Switch ledger: An assignment's menu opens where all of
  it can be seen
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -288,7 +288,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
 new file mode 100644
-index 000000000..aa1731255
+index 0000000000..aa17312553
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
 @@ -0,0 +1,10 @@
@@ -304,7 +304,7 @@ index 000000000..aa1731255
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json b/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
 new file mode 100644
-index 000000000..29bbe26e0
+index 0000000000..29bbe26e04
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
 @@ -0,0 +1,3 @@
@@ -315,10 +315,10 @@ index 000000000..29bbe26e0
 2.43.0
 
 
-From 864b4caee6b09bc9f467721e92634b0f0cb82961 Mon Sep 17 00:00:00 2001
+From ae291c7969c1cf6d9344db3ef90d2b2dd7b129ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:01 +0000
-Subject: [PATCH 03/18] The assignment menu says Edit Questions
+Subject: [PATCH 03/22] The assignment menu says Edit Questions
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
@@ -331,7 +331,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md b/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
 new file mode 100644
-index 000000000..9cae98936
+index 0000000000..9cae98936f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
 @@ -0,0 +1,11 @@
@@ -347,7 +347,7 @@ index 000000000..9cae98936
 +
 +Held by `tests/platform/assignmentCardMenu.test.mjs`.
 diff --git a/src/AssignmentCardMenu.jsx b/src/AssignmentCardMenu.jsx
-index 2f5519777..9965c8d12 100644
+index 2f5519777e..9965c8d125 100644
 --- a/src/AssignmentCardMenu.jsx
 +++ b/src/AssignmentCardMenu.jsx
 @@ -102,7 +102,6 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
@@ -368,7 +368,7 @@ index 2f5519777..9965c8d12 100644
            );
          })}
 diff --git a/tests/platform/assignmentCardMenu.test.mjs b/tests/platform/assignmentCardMenu.test.mjs
-index 8cce4fe43..056cb13cd 100644
+index 8cce4fe436..056cb13cd1 100644
 --- a/tests/platform/assignmentCardMenu.test.mjs
 +++ b/tests/platform/assignmentCardMenu.test.mjs
 @@ -10,3 +10,11 @@ test('desktop assignment menu stays in the three-dot button coordinate system',
@@ -384,7 +384,7 @@ index 8cce4fe43..056cb13cd 100644
 +  assert.match(list, /\{ key: 'edit-questions', label: 'Edit Questions', onClick: \(\) => openQuestionEditor\(assignment\) \}/);
 +});
 diff --git a/tests/platform/repairCenterLegacyAssignment.test.mjs b/tests/platform/repairCenterLegacyAssignment.test.mjs
-index 010fe9af7..c3148e2fd 100644
+index 010fe9af71..c3148e2fd8 100644
 --- a/tests/platform/repairCenterLegacyAssignment.test.mjs
 +++ b/tests/platform/repairCenterLegacyAssignment.test.mjs
 @@ -1,12 +1,12 @@
@@ -406,10 +406,10 @@ index 010fe9af7..c3148e2fd 100644
 2.43.0
 
 
-From 037dbc5301c84f8edb5f66d2f1204e35f360a8aa Mon Sep 17 00:00:00 2001
+From e44354cb997e06b6de1c7d43bc97eeac0c2af2b2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:02 +0000
-Subject: [PATCH 04/18] Switch ledger: The assignment menu says Edit Questions
+Subject: [PATCH 04/22] Switch ledger: The assignment menu says Edit Questions
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
@@ -417,7 +417,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  1 file changed, 2 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
-index aa1731255..7b857d338 100644
+index aa17312553..7b857d3388 100644
 --- a/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
 @@ -1,6 +1,8 @@
@@ -433,10 +433,10 @@ index aa1731255..7b857d338 100644
 2.43.0
 
 
-From 3df2557b8047ada1885d8b8f1356bbe7b297caf5 Mon Sep 17 00:00:00 2001
+From e866fd851628077786cb416a83a46b9d27a50d19 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:03 +0000
-Subject: [PATCH 05/18] The review does not open with an alarm on a good lesson
+Subject: [PATCH 05/22] The review does not open with an alarm on a good lesson
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
@@ -449,7 +449,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/representation-audit-quiet.md b/docs/plans/switch-ledger/notes/representation-audit-quiet.md
 new file mode 100644
-index 000000000..357c818ac
+index 0000000000..357c818ac6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/representation-audit-quiet.md
 @@ -0,0 +1,11 @@
@@ -465,10 +465,10 @@ index 000000000..357c818ac
 +
 +Held by `tests/platform/representationAuditTone.test.mjs`.
 diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
-index 05894b77f..27daf2592 100644
+index f6ae27ea68..de8c667971 100644
 --- a/src/components/teacher/RepresentationAudit.jsx
 +++ b/src/components/teacher/RepresentationAudit.jsx
-@@ -49,11 +49,13 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+@@ -50,11 +50,13 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
    const mostlyText = summary.total >= 4 && summary.visualShare < 0.25;
    const noVisuals = summary.total >= 4 && summary.visualCount === 0;
  
@@ -486,7 +486,7 @@ index 05894b77f..27daf2592 100644
    return (
 diff --git a/tests/platform/representationAuditTone.test.mjs b/tests/platform/representationAuditTone.test.mjs
 new file mode 100644
-index 000000000..64cb6f2c3
+index 0000000000..64cb6f2c38
 --- /dev/null
 +++ b/tests/platform/representationAuditTone.test.mjs
 @@ -0,0 +1,49 @@
@@ -543,36 +543,36 @@ index 000000000..64cb6f2c3
 2.43.0
 
 
-From 3170a7b20a7c81d292aca03e4241e4da61845fd7 Mon Sep 17 00:00:00 2001
+From 26e2f599654498069476951d0c60e532bd849618 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:03 +0000
-Subject: [PATCH 06/18] Switch ledger: The review does not open with an alarm
+Subject: [PATCH 06/22] Switch ledger: The review does not open with an alarm
  on a good lesson
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../src/components/teacher/RepresentationAudit.jsx.json       | 4 ++++
- 1 file changed, 4 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+ .../src/components/teacher/RepresentationAudit.jsx.json         | 2 ++
+ 1 file changed, 2 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
-new file mode 100644
-index 000000000..5d83bb4ff
---- /dev/null
+index 3f55a4dfb2..e0989c2801 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,4 +1,6 @@
+ [
 +{"key":"695ba94e2c144efc","at":"+52,3","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
-+{"key":"7992098f6aca717a","at":"+58","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"}
-+]
++{"key":"7992098f6aca717a","at":"+58","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
+ {"key":"7ce2f530beba5ecd","at":"+91","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
+ {"key":"dbbdb2bb20d02438","at":"+2","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"}
+ ]
 -- 
 2.43.0
 
 
-From 1add37f06e163dc6e57df7e65d2d42a076a5a5ef Mon Sep 17 00:00:00 2001
+From 7df15cd4f3657ed0582e08387d46c6a15f12a7e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:04 +0000
-Subject: [PATCH 07/18] The review describes a lesson without pictures in a
+Subject: [PATCH 07/22] The review describes a lesson without pictures in a
  teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -586,7 +586,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/representation-audit-words.md b/docs/plans/switch-ledger/notes/representation-audit-words.md
 new file mode 100644
-index 000000000..9e28e310d
+index 0000000000..9e28e310dd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/representation-audit-words.md
 @@ -0,0 +1,11 @@
@@ -602,10 +602,10 @@ index 000000000..9e28e310d
 +
 +Held by `tests/platform/districtDOL2Import.test.mjs`.
 diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
-index 27daf2592..b74942ca9 100644
+index de8c667971..2b6fff5c9d 100644
 --- a/src/components/teacher/RepresentationAudit.jsx
 +++ b/src/components/teacher/RepresentationAudit.jsx
-@@ -75,9 +75,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+@@ -76,9 +76,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
  
        {noVisuals && (
          <p style={{ margin: '0 0 6px', fontSize: 'calc(13 * var(--mm-px))', color: palette.text, lineHeight: 1.55 }}>
@@ -618,7 +618,7 @@ index 27daf2592..b74942ca9 100644
        )}
  
 diff --git a/tests/platform/districtDOL2Import.test.mjs b/tests/platform/districtDOL2Import.test.mjs
-index 8aa993715..400501257 100644
+index 8aa993715e..4005012578 100644
 --- a/tests/platform/districtDOL2Import.test.mjs
 +++ b/tests/platform/districtDOL2Import.test.mjs
 @@ -75,7 +75,14 @@ test('the teacher representation audit renders the real nested graphs and tables
@@ -638,7 +638,7 @@ index 8aa993715..400501257 100644
      assert.match(html, /Tables/);
    } finally { await server.close(); }
 diff --git a/tests/platform/threePlaneWorkspacePreflight.test.mjs b/tests/platform/threePlaneWorkspacePreflight.test.mjs
-index ebd34e165..3968b96c6 100644
+index ebd34e165e..3968b96c60 100644
 --- a/tests/platform/threePlaneWorkspacePreflight.test.mjs
 +++ b/tests/platform/threePlaneWorkspacePreflight.test.mjs
 @@ -103,7 +103,7 @@ test('the teacher Preflight "What students will actually do" panel counts a comp
@@ -654,36 +654,36 @@ index ebd34e165..3968b96c6 100644
 2.43.0
 
 
-From fa146bdc578d7a968b335ef1bde30aabc8020e75 Mon Sep 17 00:00:00 2001
+From 40d6bec800d85c3949cb2e12132b9a9fe5fc5497 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:58:05 +0000
-Subject: [PATCH 08/18] Switch ledger: The review describes a lesson without
+Subject: [PATCH 08/22] Switch ledger: The review describes a lesson without
  pictures in a teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../src/components/teacher/RepresentationAudit.jsx.json        | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
+ .../src/components/teacher/RepresentationAudit.jsx.json          | 1 +
+ 1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
-index 5d83bb4ff..c7084e50b 100644
+index e0989c2801..3bfe486f5c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
-@@ -1,4 +1,5 @@
- [
+@@ -2,5 +2,6 @@
  {"key":"695ba94e2c144efc","at":"+52,3","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
--{"key":"7992098f6aca717a","at":"+58","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"}
-+{"key":"7992098f6aca717a","at":"+58","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
-+{"key":"8b2395a2727e95e0","at":"+76,2","box":"a","what":"New words in the review's first box, for the owner's yes (notes/representation-audit-words.md)"}
+ {"key":"7992098f6aca717a","at":"+58","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
+ {"key":"7ce2f530beba5ecd","at":"+91","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
++{"key":"8b2395a2727e95e0","at":"+76,2","box":"a","what":"New words in the review's first box, for the owner's yes (notes/representation-audit-words.md)"},
+ {"key":"dbbdb2bb20d02438","at":"+2","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"}
  ]
 -- 
 2.43.0
 
 
-From 0bbb07b2200e17ffef37819bc4036c71ed2af018 Mon Sep 17 00:00:00 2001
+From f3acdde60156d80e3d05baca8e5feeeaed0cae1e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:46:32 +0000
-Subject: [PATCH 09/18] The review asks for title, dates and classes before it
+Subject: [PATCH 09/22] The review asks for title, dates and classes before it
  advises
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -699,7 +699,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/review-asks-first.md b/docs/plans/switch-ledger/notes/review-asks-first.md
 new file mode 100644
-index 000000000..a800076fc
+index 0000000000..a800076fce
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/review-asks-first.md
 @@ -0,0 +1,13 @@
@@ -717,41 +717,41 @@ index 000000000..a800076fc
 +
 +Held by `tests/platform/reviewAsksFirst.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 0a4a97f4e..8193b1d42 100644
+index 8d59c780c0..20b9b562da 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -1384,8 +1384,13 @@ export const LessonPreflightModal = ({
+@@ -1391,8 +1391,13 @@ export const LessonPreflightModal = ({
    const renderDetails = () => (
      <section aria-label="Details">
        {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'details')} />}
 -      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />
 -      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
 +      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14, marginBottom: 16 }}>
-+        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} {...boxProblem(readiness, 'title')} style={inputStyle} /></label>
 +        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
-+        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
-+        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
-+        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} {...boxProblem(readiness, 'dueAt')} style={inputStyle} /></label>
++        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} {...boxProblem(readiness, 'lateDueAt')} style={inputStyle} /></label>
++        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
 +      </div>
  
        <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
          <strong>AI-prepared Classroom and notes package.</strong> MathMaster carries the AI-written topic, post text, grade-passback settings, and two-page student-notes plan into the saved lesson. The teacher still chooses classes and dates here before anything is published.
-@@ -1439,14 +1444,6 @@ export const LessonPreflightModal = ({
+@@ -1446,14 +1451,6 @@ export const LessonPreflightModal = ({
            </div>
          )}
        </div>
 -
 -      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
--        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} {...boxProblem(readiness, 'title')} style={inputStyle} /></label>
 -        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
--        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
--        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
--        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} {...boxProblem(readiness, 'dueAt')} style={inputStyle} /></label>
+-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} {...boxProblem(readiness, 'lateDueAt')} style={inputStyle} /></label>
+-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
 -      </div>
      </section>
    );
  
-@@ -2171,6 +2168,9 @@ export const LessonPreflightModal = ({
+@@ -2178,6 +2175,9 @@ export const LessonPreflightModal = ({
    const renderCheck = () => (
      <section aria-label="Check">
        {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
@@ -762,10 +762,10 @@ index 0a4a97f4e..8193b1d42 100644
        {teks && (
          <details data-lesson-teks="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)' }}>
 diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
-index b74942ca9..6bffb0af3 100644
+index 2b6fff5c9d..68aece33e5 100644
 --- a/src/components/teacher/RepresentationAudit.jsx
 +++ b/src/components/teacher/RepresentationAudit.jsx
-@@ -40,7 +40,7 @@ export const summarizeRepresentations = (questions = []) => {
+@@ -41,7 +41,7 @@ export const summarizeRepresentations = (questions = []) => {
    return { counts, total, visualCount, textOnly, visualShare: total ? visualCount / total : 0 };
  };
  
@@ -774,7 +774,7 @@ index b74942ca9..6bffb0af3 100644
    const summary = useMemo(() => summarizeRepresentations(questions), [questions]);
    if (!summary.total) return null;
  
-@@ -60,8 +60,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+@@ -61,8 +61,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
  
    return (
      <section style={{ padding: '13px 15px', marginBottom: 16, borderRadius: 9, background: palette.bg, border: `1px solid ${palette.border}`, textAlign: 'left' }}>
@@ -786,7 +786,7 @@ index b74942ca9..6bffb0af3 100644
        </h4>
  
 diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
-index cc155b111..2fa3d5c2a 100644
+index cc155b111d..2fa3d5c2a4 100644
 --- a/tests/platform/accessibilityNamedControls.test.mjs
 +++ b/tests/platform/accessibilityNamedControls.test.mjs
 @@ -269,17 +269,19 @@ test('the lesson review dialog starts at level 2 and goes down one level at a ti
@@ -815,7 +815,7 @@ index cc155b111..2fa3d5c2a 100644
      levels.forEach((entry) => assert.equal(entry.level, 3, `${file}:${entry.line}: a part of a step is level 3, not ${entry.level}`));
 diff --git a/tests/platform/reviewAsksFirst.test.mjs b/tests/platform/reviewAsksFirst.test.mjs
 new file mode 100644
-index 000000000..ad131edc5
+index 0000000000..ad131edc5a
 --- /dev/null
 +++ b/tests/platform/reviewAsksFirst.test.mjs
 @@ -0,0 +1,38 @@
@@ -861,10 +861,10 @@ index 000000000..ad131edc5
 2.43.0
 
 
-From ff094d7e60a09bb2d12a81992c6d9580bf1b8bc4 Mon Sep 17 00:00:00 2001
+From 7c3ca408d859d4ca9d29e97036c5815066bb0330 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:46:33 +0000
-Subject: [PATCH 10/18] Switch ledger: The review asks for title, dates and
+Date: Thu, 24 Dec 2026 09:51:41 +0000
+Subject: [PATCH 10/22] Switch ledger: The review asks for title, dates and
  classes before it advises
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -874,51 +874,54 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  2 files changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 9a4c27c9c..237b1fd4c 100644
+index 67e635f072..e06611caf2 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -3,6 +3,7 @@
+@@ -4,11 +4,13 @@
  {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
  {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
 +{"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
  {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
  {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -23,10 +24,12 @@
- {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
-+{"key":"ba6f39c5e557ad28","at":"+1353,7","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
- {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
- {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
-+{"key":"ec085c3e8a920afc","at":"+1412,0","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
- {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
- {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"4140f2ff675e3513","at":"+1394,7","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
+@@ -22,6 +24,7 @@
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"937d3a2d77b50480","at":"+1453,0","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
-index c7084e50b..d625dce2a 100644
+index 3bfe486f5c..6c3b53cf0c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
-@@ -1,5 +1,7 @@
+@@ -1,7 +1,9 @@
  [
 +{"key":"087d89d9e7f24d1a","at":"+61,2","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
  {"key":"695ba94e2c144efc","at":"+52,3","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
  {"key":"7992098f6aca717a","at":"+58","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
--{"key":"8b2395a2727e95e0","at":"+76,2","box":"a","what":"New words in the review's first box, for the owner's yes (notes/representation-audit-words.md)"}
-+{"key":"8b2395a2727e95e0","at":"+76,2","box":"a","what":"New words in the review's first box, for the owner's yes (notes/representation-audit-words.md)"},
+ {"key":"7ce2f530beba5ecd","at":"+91","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
+ {"key":"8b2395a2727e95e0","at":"+76,2","box":"a","what":"New words in the review's first box, for the owner's yes (notes/representation-audit-words.md)"},
+-{"key":"dbbdb2bb20d02438","at":"+2","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"}
++{"key":"dbbdb2bb20d02438","at":"+2","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
 +{"key":"e462e7c7cc3702d1","at":"+43","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
  ]
 -- 
 2.43.0
 
 
-From aeb958b181d68038e356eab2b18ab920927ac7db Mon Sep 17 00:00:00 2001
+From 3a36a5ded8b504f740ef37cad5b889a365aa66c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:52:35 +0000
-Subject: [PATCH 11/18] A lesson with no course says so in a teacher's words
+Subject: [PATCH 11/22] A lesson with no course says so in a teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
@@ -932,7 +935,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/older-lesson-words.md b/docs/plans/switch-ledger/notes/older-lesson-words.md
 new file mode 100644
-index 000000000..19ec7be14
+index 0000000000..19ec7be149
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/older-lesson-words.md
 @@ -0,0 +1,13 @@
@@ -950,7 +953,7 @@ index 000000000..19ec7be14
 +
 +Held by `tests/platform/repairCenterLegacyAssignment.test.mjs`.
 diff --git a/src/platform/contract/storedAssignmentV5.js b/src/platform/contract/storedAssignmentV5.js
-index 12f4150d0..5375e4af6 100644
+index 12f4150d04..5375e4af65 100644
 --- a/src/platform/contract/storedAssignmentV5.js
 +++ b/src/platform/contract/storedAssignmentV5.js
 @@ -256,7 +256,7 @@ export const storedAssignmentToV5 = (assignment = {}, {
@@ -963,7 +966,7 @@ index 12f4150d0..5375e4af6 100644
    }
  
 diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
-index 538b7d9b8..411513688 100644
+index c5fd5571fb..04d7d17ef6 100644
 --- a/tests/browser/accessibilityTeacherScreens.mjs
 +++ b/tests/browser/accessibilityTeacherScreens.mjs
 @@ -100,8 +100,8 @@ const repo = path.resolve(here, '../..');
@@ -978,7 +981,7 @@ index 538b7d9b8..411513688 100644
  const LESSON_PATH = path.join(repo, 'teacher-import-jsons/algebra2-honors-module1', LESSON_NAME);
  
 diff --git a/tests/platform/repairCenterLegacyAssignment.test.mjs b/tests/platform/repairCenterLegacyAssignment.test.mjs
-index c3148e2fd..58d6e804e 100644
+index c3148e2fd8..58d6e804e5 100644
 --- a/tests/platform/repairCenterLegacyAssignment.test.mjs
 +++ b/tests/platform/repairCenterLegacyAssignment.test.mjs
 @@ -39,10 +39,11 @@ const legacyAssignment = () => ({
@@ -1007,7 +1010,7 @@ index c3148e2fd..58d6e804e 100644
    assert.match(handler, /return true;\s*\};\s*$/);
  });
 diff --git a/tests/platform/storedAssignmentV5.test.mjs b/tests/platform/storedAssignmentV5.test.mjs
-index 5debeb68a..8388073c3 100644
+index 5debeb68ac..8388073c34 100644
 --- a/tests/platform/storedAssignmentV5.test.mjs
 +++ b/tests/platform/storedAssignmentV5.test.mjs
 @@ -111,7 +111,8 @@ test('course reconstruction fails closed rather than guessing the wrong course',
@@ -1024,10 +1027,10 @@ index 5debeb68a..8388073c3 100644
 2.43.0
 
 
-From d643efa14a5c9265d71a2e2470997adf16d963db Mon Sep 17 00:00:00 2001
+From 4964b3e458d9a4b13ee00a0d98422f4d325ca215 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:52:36 +0000
-Subject: [PATCH 12/18] Switch ledger: A lesson with no course says so in a
+Subject: [PATCH 12/22] Switch ledger: A lesson with no course says so in a
  teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -1038,7 +1041,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/src/platform/contract/storedAssignmentV5.js.json b/docs/plans/switch-ledger/src/platform/contract/storedAssignmentV5.js.json
 new file mode 100644
-index 000000000..6786c946b
+index 0000000000..6786c946b3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/contract/storedAssignmentV5.js.json
 @@ -0,0 +1,3 @@
@@ -1049,10 +1052,10 @@ index 000000000..6786c946b
 2.43.0
 
 
-From 33ed9f085c0dbae9aa7161ff4417a2b5178a8798 Mon Sep 17 00:00:00 2001
+From 120c2273c531b2d2f55cee3da212f31f3df693d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:46:35 +0000
-Subject: [PATCH 13/18] The review says a Library lesson's title once
+Subject: [PATCH 13/22] The review says a Library lesson's title once
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
@@ -1066,7 +1069,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/review-title-once.md b/docs/plans/switch-ledger/notes/review-title-once.md
 new file mode 100644
-index 000000000..0c2f2a036
+index 0000000000..0c2f2a0360
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/review-title-once.md
 @@ -0,0 +1,11 @@
@@ -1082,10 +1085,10 @@ index 000000000..0c2f2a036
 +
 +Held by `tests/platform/reviewHeadingTitleOnce.test.mjs`.
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 68beee449..ba6c1159b 100644
+index d9cb19df3c..6d832d240c 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -1321,7 +1321,7 @@ export function createAssignmentActions(scope) {
+@@ -1326,7 +1326,7 @@ export function createAssignmentActions(scope) {
          questions: prepared.questions,
          authoringWarnings: prepared.warnings,
        },
@@ -1095,7 +1098,7 @@ index 68beee449..ba6c1159b 100644
        { sourceContentLineage: assignment.contentLineage || null, sourceAssignmentId: assignment.id || null },
      );
 diff --git a/tests/platform/helpers/preflightOpenPaths.mjs b/tests/platform/helpers/preflightOpenPaths.mjs
-index e6fafcd88..cbab9487d 100644
+index e6fafcd883..cbab9487d6 100644
 --- a/tests/platform/helpers/preflightOpenPaths.mjs
 +++ b/tests/platform/helpers/preflightOpenPaths.mjs
 @@ -61,7 +61,7 @@ export const openedByLibraryReuse = (open, assignment, draftOverrides = { assign
@@ -1109,7 +1112,7 @@ index e6fafcd88..cbab9487d 100644
    );
 diff --git a/tests/platform/reviewHeadingTitleOnce.test.mjs b/tests/platform/reviewHeadingTitleOnce.test.mjs
 new file mode 100644
-index 000000000..cb920dffd
+index 0000000000..cb920dffd7
 --- /dev/null
 +++ b/tests/platform/reviewHeadingTitleOnce.test.mjs
 @@ -0,0 +1,23 @@
@@ -1140,10 +1143,10 @@ index 000000000..cb920dffd
 2.43.0
 
 
-From 2650c3686882bfb91052e613b2b0d5050f7618f9 Mon Sep 17 00:00:00 2001
+From eb55bb2f7108ee764bbe82b72c0cb0563fd0eef0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:46:36 +0000
-Subject: [PATCH 14/18] Switch ledger: The review says a Library lesson's title
+Subject: [PATCH 14/22] Switch ledger: The review says a Library lesson's title
  once
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -1152,25 +1155,25 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index d4c199010..eb232b743 100644
+index 5b003aedf7..2708233669 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -7,6 +7,7 @@
- {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -9,6 +9,7 @@
+ {"key":"3b0819e51ea9afa5","at":"+285","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
 +{"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 -- 
 2.43.0
 
 
-From 66a9eb5d2f3576415aaaf439ca7539332f2a9a06 Mon Sep 17 00:00:00 2001
+From 7e00ee7bb9369b6020b6c9a7919d94c2c326917b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:38:33 +0000
-Subject: [PATCH 15/18] Taking out a lesson's last exit ticket turns its timing
+Subject: [PATCH 15/22] Taking out a lesson's last exit ticket turns its timing
  off
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -1185,7 +1188,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
 new file mode 100644
-index 000000000..ebe08a895
+index 0000000000..ebe08a895c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
 @@ -0,0 +1,13 @@
@@ -1203,7 +1206,7 @@ index 000000000..ebe08a895
 +
 +Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index ba6c1159b..45396ca58 100644
+index 6d832d240c..eae2cbd6cc 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -32,6 +32,7 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
@@ -1227,7 +1230,7 @@ index ba6c1159b..45396ca58 100644
  export function createAssignmentActions(scope) {
    const {
      allStudents,
-@@ -1012,9 +1019,16 @@ export function createAssignmentActions(scope) {
+@@ -1017,9 +1024,16 @@ export function createAssignmentActions(scope) {
        questions: persistedQuestions,
      });
      const correctedAt = new Date().toISOString();
@@ -1245,7 +1248,7 @@ index ba6c1159b..45396ca58 100644
        updatedAt: correctedAt,
      };
  
-@@ -1223,6 +1237,12 @@ export function createAssignmentActions(scope) {
+@@ -1228,6 +1242,12 @@ export function createAssignmentActions(scope) {
      } else {
        await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch);
      }
@@ -1260,7 +1263,7 @@ index ba6c1159b..45396ca58 100644
      await fetchAssignments();
 diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
 new file mode 100644
-index 000000000..a22961415
+index 0000000000..a229614153
 --- /dev/null
 +++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
 @@ -0,0 +1,167 @@
@@ -1432,7 +1435,7 @@ index 000000000..a22961415
 +  assert.deepEqual(saved.notices, []);
 +});
 diff --git a/tests/platform/helpers/recordingWritesFirebase.mjs b/tests/platform/helpers/recordingWritesFirebase.mjs
-index 5d76d23e8..14d04471f 100644
+index 5d76d23e86..14d04471f2 100644
 --- a/tests/platform/helpers/recordingWritesFirebase.mjs
 +++ b/tests/platform/helpers/recordingWritesFirebase.mjs
 @@ -9,3 +9,11 @@ export const updateDoc = async (reference, data) => {
@@ -1451,10 +1454,10 @@ index 5d76d23e8..14d04471f 100644
 2.43.0
 
 
-From 0c356b38481466c87de0e1e67ffcb414bb506a1d Mon Sep 17 00:00:00 2001
+From 766f89fbc56e611db17d751a09b0b8fdc1ff698c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:38:34 +0000
-Subject: [PATCH 16/18] Switch ledger: Taking out a lesson's last exit ticket
+Subject: [PATCH 16/22] Switch ledger: Taking out a lesson's last exit ticket
  turns its timing off
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -1463,23 +1466,26 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  1 file changed, 5 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index eb232b743..1d5a7ac7d 100644
+index 2708233669..5698b51727 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -1,17 +1,22 @@
+@@ -1,5 +1,6 @@
  [
  {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
 +{"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
  {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+@@ -8,14 +9,18 @@
  {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"3b0819e51ea9afa5","at":"+285","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 +{"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
  {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
 +{"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
  {"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
@@ -1493,10 +1499,363 @@ index eb232b743..1d5a7ac7d 100644
 2.43.0
 
 
-From 4099ee6c8a5a443f7e55b7e803bf0d80b5e02f64 Mon Sep 17 00:00:00 2001
+From 9f4f74a03915947ab02ded1948bfbcb6bc48d197 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:01:39 +0000
+Subject: [PATCH 17/22] The question editor shows each question as a teacher
+ can read it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/editor-shows-the-question.md        | 13 +++
+ src/AssignmentQuestionEditorBase.jsx          | 17 +++-
+ .../teacher/EditorQuestionWords.jsx           | 31 +++++++
+ .../assignments/questionWordsForTeacher.js    | 26 ++++++
+ .../platform/editorShowsTheQuestion.test.mjs  | 87 +++++++++++++++++++
+ .../editorShowsTheQuestionFallback.test.mjs   | 44 ++++++++++
+ 6 files changed, 215 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/editor-shows-the-question.md
+ create mode 100644 src/components/teacher/EditorQuestionWords.jsx
+ create mode 100644 src/platform/assignments/questionWordsForTeacher.js
+ create mode 100644 tests/platform/editorShowsTheQuestion.test.mjs
+ create mode 100644 tests/platform/editorShowsTheQuestionFallback.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/editor-shows-the-question.md b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
+new file mode 100644
+index 0000000000..1b046e2640
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
+@@ -0,0 +1,13 @@
++# The question editor shows each question as a teacher can read it (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees in Assignments, ⋮, Edit Questions.
++
++**What was wrong:** the cards showed the stored wording with its blanks and the program's name for the tool: "Solve {{equation}}." beside "stepAlgebra". 471 of the 1,729 built-in questions have blanks. A teacher could not tell which question they were changing or removing.
++
++**What changes:** a question with blanks is shown filled in, "For example: Solve 4x + 3 = −13.", with its mathematics drawn, always with the same numbers. The label says "Step-by-step algebra workspace", "Multi-part response", "Matrix Lab". The box that asks before a question is removed says the same words. Long wording is cut at four lines, where it was cut at 240 characters.
++
++**What does not:** the stored question, and what a student gets.
++
++**If the file with the words does not load,** the cards show what they show today.
++
++Held by `tests/platform/editorShowsTheQuestion.test.mjs` and `editorShowsTheQuestionFallback.test.mjs`.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index dded621bcf..2483e95893 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -78,6 +78,15 @@ const SUPERSESSION_TONES = Object.freeze({
+ 
+ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection, onSave, onClose, rosterSizesByClassId = null }) {
+   const { confirm: confirmAction, toastSuccess } = useToast();
++  // How a question is worded for a teacher (EditorQuestionWords.jsx). null while
++  // it loads; false if it could not, and the stored words are shown.
++  const [questionWords, setQuestionWords] = useState(null);
++  useEffect(() => {
++    let open = true;
++    import('./components/teacher/EditorQuestionWords.jsx')
++      .then((loaded) => { if (open) setQuestionWords(loaded); }, () => { if (open) setQuestionWords(false); });
++    return () => { open = false; };
++  }, []);
+   const [title, setTitle] = useState(assignment.title || '');
+   const originalQuestions = useMemo(
+     () => ensureQuestionIds(getStoredAssignmentQuestions(assignment)),
+@@ -288,7 +297,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     }
+     const proceed = await confirmAction({
+       title: `Permanently remove Question ${index + 1}?`,
+-      message: promptSummary(question).slice(0, 160),
++      message: (questionWords ? questionWords.plainQuestionWords(question) : promptSummary(question)).slice(0, 160),
+       confirmLabel: 'Remove',
+       tone: 'danger',
+     });
+@@ -741,8 +750,10 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                 >
+                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                     <div style={{ flex: '1 1 430px' }}>
+-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}><strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>Question {index + 1}</strong><span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{question.type}</span>{excluded && <span style={{ padding: '3px 7px', borderRadius: '999px', background: '#5f6368', color: '#fff', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>EXCLUDED</span>}{supersessionSummary?.badge && <span data-supersession-badge style={{ padding: '3px 7px', borderRadius: '999px', background: supersessionTone.background, color: supersessionTone.text, border: `1px solid ${supersessionTone.border}`, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{supersessionSummary.badge}</span>}</div>
+-                      <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45 }}>{promptSummary(question).slice(0, 240)}</p>
++                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}><strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>Question {index + 1}</strong><span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{questionWords ? questionWords.toolWorkLabel(question.type) : questionWords === null ? '\u2026' : question.type}</span>{excluded && <span style={{ padding: '3px 7px', borderRadius: '999px', background: '#5f6368', color: '#fff', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>EXCLUDED</span>}{supersessionSummary?.badge && <span data-supersession-badge style={{ padding: '3px 7px', borderRadius: '999px', background: supersessionTone.background, color: supersessionTone.text, border: `1px solid ${supersessionTone.border}`, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{supersessionSummary.badge}</span>}</div>
++                      {questionWords
++                        ? <questionWords.EditorQuestionWords question={question} />
++                        : <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45 }}>{questionWords === null ? '\u00a0' : promptSummary(question).slice(0, 240)}</p>}
+                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '9px' }}>
+                         {metadataSummary.primary.map((code) => <span key={code} style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEKS {code}</span>)}
+                         {metadataSummary.dok && <span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>DOK {metadataSummary.dok}</span>}
+diff --git a/src/components/teacher/EditorQuestionWords.jsx b/src/components/teacher/EditorQuestionWords.jsx
+new file mode 100644
+index 0000000000..6f6a30bb51
+--- /dev/null
++++ b/src/components/teacher/EditorQuestionWords.jsx
+@@ -0,0 +1,31 @@
++import { memo } from 'react';
++import MathText from '../common/MathText.jsx';
++import { toPlainMath } from '../common/mathSegments.js';
++import { questionWordsForTeacher } from '../../platform/assignments/questionWordsForTeacher.js';
++
++/*
++ * What the question editor calls a question. The editor loads this file when it
++ * opens (loadQuestionWords there), so its parts join no screen's first load.
++ */
++export { toolWorkLabel } from '../../platform/assessment/secureToolWorkSummary.js';
++
++/** The same words for a plain text box: "For example: Solve -3(x - 1) = 30." */
++export const plainQuestionWords = (question) => {
++  const { words, example } = questionWordsForTeacher(question);
++  return `${example ? 'For example: ' : ''}${toPlainMath(words)}`;
++};
++
++/**
++ * A question's words on its card, with its mathematics drawn, cut at four
++ * lines. It draws again only when its question changes, not at every key
++ * pressed in the editor.
++ */
++export const EditorQuestionWords = memo(function EditorQuestionWords({ question }) {
++  const { words, example } = questionWordsForTeacher(question);
++  return (
++    <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 4, overflow: 'hidden' }}>
++      {example && 'For example: '}
++      <MathText>{words}</MathText>
++    </p>
++  );
++});
+diff --git a/src/platform/assignments/questionWordsForTeacher.js b/src/platform/assignments/questionWordsForTeacher.js
+new file mode 100644
+index 0000000000..8080c12d4b
+--- /dev/null
++++ b/src/platform/assignments/questionWordsForTeacher.js
+@@ -0,0 +1,26 @@
++import { generateQuestion } from '../../problemGenerator.js';
++
++const BLANK = /\{\{[^{}]*\}\}/;
++const wordsOf = (question) => String(
++  question?.prompt || question?.scenario || question?.title || question?.mathDisplay?.value || 'No prompt supplied',
++).replace(/\s+/g, ' ').trim();
++
++/**
++ * A question's words as a teacher can read them. One written with blanks
++ * ("Solve {{equation}}.") is filled by the generator that fills it for a
++ * student, always from the same draw, and is marked an example. One that
++ * cannot be filled shows ____ for each blank.
++ */
++export const questionWordsForTeacher = (question) => {
++  const words = wordsOf(question);
++  if (!BLANK.test(words)) return { words, example: false };
++  let filled = '';
++  try {
++    filled = wordsOf(generateQuestion(question, `preview|preview|${question.questionId}`));
++  } catch {
++    // The blanks are shown instead.
++  }
++  return filled && !/\{\{/.test(filled)
++    ? { words: filled, example: true }
++    : { words: words.replace(new RegExp(BLANK, 'g'), '____'), example: false };
++};
+diff --git a/tests/platform/editorShowsTheQuestion.test.mjs b/tests/platform/editorShowsTheQuestion.test.mjs
+new file mode 100644
+index 0000000000..faddfde41b
+--- /dev/null
++++ b/tests/platform/editorShowsTheQuestion.test.mjs
+@@ -0,0 +1,87 @@
++/*
++ * THE QUESTION EDITOR SHOWS EACH QUESTION AS A TEACHER CAN READ IT.
++ *
++ * Its cards read "Solve {{equation}}." beside "stepAlgebra": the stored
++ * wording, with its blanks, and the program's name for the tool.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { questionWordsForTeacher } from '../../src/platform/assignments/questionWordsForTeacher.js';
++import { flattenV5Sections } from '../../src/platform/contract/assignmentSchemaV5.js';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++let words;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  words = (await loader.ssrLoadModule('/src/components/teacher/EditorQuestionWords.jsx'));
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const text = fs.readFileSync(new URL('../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', import.meta.url), 'utf8');
++const lesson = compileTeacherImport(text).model.assignmentV5;
++const questions = flattenV5Sections(lesson);
++const blanks = questions.filter((question) => /\{\{/.test(question.prompt));
++
++test('a question with blanks is shown filled, as an example, and always the same one', () => {
++  assert.ok(blanks.length > 10, 'the premise: the built-in lesson is written with blanks');
++  for (const question of blanks) {
++    const shown = questionWordsForTeacher(question);
++    assert.equal(shown.example, true, question.prompt);
++    assert.doesNotMatch(shown.words, /\{\{|undefined|NaN/, question.prompt);
++    assert.deepEqual(questionWordsForTeacher(question), shown, 'the same numbers every time');
++  }
++});
++
++test('a question with no blanks is shown as it is, and one that cannot be filled shows a gap', () => {
++  assert.deepEqual(questionWordsForTeacher({ questionId: 'a', type: 'multiAnswer', prompt: 'Solve  2x = 6.' }), { words: 'Solve 2x = 6.', example: false });
++  assert.deepEqual(questionWordsForTeacher({ questionId: 'a', type: 'multiAnswer', scenario: 'Ana has {{n}} pens.' }), { words: 'Ana has ____ pens.', example: false });
++});
++
++const openEditor = async () => {
++  const view = mount(Screen, { assignment: { ...lesson, id: 'lesson', title: 'Lesson' }, hasLiveProtection: false, onSave() {}, onClose() {} });
++  for (let tries = 0; tries < 200 && !findElement(view.output, (node) => node.type === words.EditorQuestionWords); tries += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await new Promise((resolve) => { setTimeout(resolve, 5); });
++  }
++  return view;
++};
++
++test('the editor\'s cards carry the readable words and the tool\'s own name', async () => {
++  const view = await openEditor();
++  const card = (number) => findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === number);
++  questions.forEach((question, index) => {
++    const drawn = findElement(card(index + 1), (node) => node.type === words.EditorQuestionWords && node.props.question.questionId === question.questionId);
++    assert.ok(drawn, `Question ${index + 1} is drawn by EditorQuestionWords`);
++    assert.ok(!textOf(card(index + 1)).includes(question.type), `Question ${index + 1} does not say "${question.type}"`);
++  });
++  assert.match(textOf(card(questions.findIndex((question) => question.type === 'stepAlgebra') + 1)), /Step-by-step algebra workspace/);
++});
++
++test('the box that asks before a question is removed shows the same words', async () => {
++  const asked = [];
++  globalThis.window = { alert() {}, confirm: (message) => { asked.push(message); return false; } };
++  try {
++    const view = await openEditor();
++    const card = findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === questions.indexOf(blanks[0]) + 1);
++    await findElement(card, (node) => node.type === 'button' && textOf(node) === 'Remove').props.onClick();
++  } finally {
++    delete globalThis.window;
++  }
++  assert.equal(asked.length, 1);
++  assert.match(asked[0], /For example: /);
++  assert.doesNotMatch(asked[0], /\{\{|\$|\\/, 'and no code');
++});
+diff --git a/tests/platform/editorShowsTheQuestionFallback.test.mjs b/tests/platform/editorShowsTheQuestionFallback.test.mjs
+new file mode 100644
+index 0000000000..0a2956d345
+--- /dev/null
++++ b/tests/platform/editorShowsTheQuestionFallback.test.mjs
+@@ -0,0 +1,44 @@
++/*
++ * IF THE FILE WITH THE QUESTION'S WORDS DOES NOT LOAD, THE EDITOR STILL SHOWS
++ * EACH QUESTION: its stored words and the tool's stored name, as before
++ * (editorShowsTheQuestion.test.mjs has the words themselves). A file of its
++ * own: the file is refused to a page that has never loaded it.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let refused = 0;
++before(async () => {
++  loader = await startRerenderingLoader();
++  const { ssr } = loader.environments;
++  const load = ssr.fetchModule.bind(ssr);
++  ssr.fetchModule = async (id, ...rest) => {
++    if (/EditorQuestionWords/.test(id)) { refused += 1; throw new Error('the file did not load'); }
++    return load(id, ...rest);
++  };
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++test('the cards show the stored words and the tool\'s stored name, not an empty line', async () => {
++  const { default: Editor } = await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx');
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const question = { questionId: 'q1', type: 'stepAlgebra', activityRole: 'practice', prompt: 'Solve {{equation}}.' };
++  const view = mount(Editor, { assignment: { id: 'lesson', schemaVersion: 5, title: 'Lesson', courseId: 'algebra1', sections: [{ id: 'p', role: 'practice', title: 'Practice', questions: [question] }] }, hasLiveProtection: false, onSave() {}, onClose() {} });
++  const card = () => textOf(findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === 1));
++  for (let tries = 0; tries < 200 && !card().includes(question.prompt); tries += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await new Promise((resolve) => { setTimeout(resolve, 5); });
++  }
++  assert.ok(refused > 0, 'the premise: the file was asked for, and refused');
++  assert.ok(card().includes('Solve {{equation}}.'), card());
++  assert.ok(card().includes('stepAlgebra'), card());
++});
+-- 
+2.43.0
+
+
+From 49311c62254895b8abec547cc68b994270c0746e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:01:40 +0000
+Subject: [PATCH 18/22] Switch ledger: The question editor shows each question
+ as a teacher can read it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json    | 3 +++
+ .../src/components/teacher/EditorQuestionWords.jsx.json        | 3 +++
+ .../src/platform/assignments/questionWordsForTeacher.js.json   | 3 +++
+ 3 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 8504ebaec8..abfce38a7b 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -1,10 +1,13 @@
+ [
+ {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"7e5923ac2441f298","at":"+752,4","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"8e747e4a3eb2bfbe","at":"+300","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json b/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+new file mode 100644
+index 0000000000..dff88ee5a0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d2377c9556e77bed","at":"+1,31 (added)","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+new file mode 100644
+index 0000000000..04074a2fa0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"176f110aaa6cc859","at":"+1,26 (added)","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"}
++]
+-- 
+2.43.0
+
+
+From 167a5e3eae48458b286b353c997bcfee45451198 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:51:23 +0000
-Subject: [PATCH 17/18] The question editor counts its questions the way a
+Subject: [PATCH 19/22] The question editor counts its questions the way a
  teacher does
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -1510,7 +1869,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/editor-counts-questions.md b/docs/plans/switch-ledger/notes/editor-counts-questions.md
 new file mode 100644
-index 000000000..31a6fa7ef
+index 0000000000..31a6fa7ef4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/editor-counts-questions.md
 @@ -0,0 +1,11 @@
@@ -1526,10 +1885,10 @@ index 000000000..31a6fa7ef
 +
 +Held by `tests/platform/editorCountsQuestions.test.mjs`.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 13d3ac2e5..5e5e5c2e8 100644
+index 2483e95893..d0f94fd2eb 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
-@@ -663,7 +663,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -673,7 +673,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
              <input value={title} onChange={(event) => setTitle(event.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', padding: '11px', marginTop: '7px', border: '1px solid var(--mm-border)', borderRadius: '8px', fontSize: 'calc(17 * var(--mm-px))' }} />
            </label>
            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
@@ -1540,7 +1899,7 @@ index 13d3ac2e5..5e5e5c2e8 100644
                  type="button"
 diff --git a/tests/platform/editorCountsQuestions.test.mjs b/tests/platform/editorCountsQuestions.test.mjs
 new file mode 100644
-index 000000000..4d6f336e8
+index 0000000000..4d6f336e87
 --- /dev/null
 +++ b/tests/platform/editorCountsQuestions.test.mjs
 @@ -0,0 +1,40 @@
@@ -1588,26 +1947,188 @@ index 000000000..4d6f336e8
 2.43.0
 
 
-From fc7900eed7dbf688b55634cec1cd273d9c0ff688 Mon Sep 17 00:00:00 2001
+From 586979c2d287c848f171baca688762373cb74c12 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:51:24 +0000
-Subject: [PATCH 18/18] Switch ledger: The question editor counts its questions
+Subject: [PATCH 20/22] Switch ledger: The question editor counts its questions
  the way a teacher does
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json    | 3 +++
- 1 file changed, 3 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json      | 1 +
+ 1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-new file mode 100644
-index 000000000..c2fe1e4ce
---- /dev/null
+index abfce38a7b..e6773a7433 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-@@ -0,0 +1,3 @@
+@@ -9,6 +9,7 @@
+ {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"8e747e4a3eb2bfbe","at":"+300","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"b65686c63f179e48","at":"+666","box":"a","what":"The editor's first line says how many questions, once, for the owner's yes (notes/editor-counts-questions.md)"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+-- 
+2.43.0
+
+
+From 9a5f326035b9f4b14a224e0f18091e2cb90ee8bc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:29:44 +0000
+Subject: [PATCH 21/22] Curriculum Pacing names its two numbers in a teacher's
+ words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/notes/pacing-two-names.md   |  9 +++
+ src/components/teacher/PacingControls.jsx     |  8 +--
+ tests/platform/pacingPlainWords.test.mjs      | 59 +++++++++++++++++++
+ 3 files changed, 72 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pacing-two-names.md
+ create mode 100644 tests/platform/pacingPlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/pacing-two-names.md b/docs/plans/switch-ledger/notes/pacing-two-names.md
+new file mode 100644
+index 0000000000..71d0dba42e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pacing-two-names.md
+@@ -0,0 +1,9 @@
++# Curriculum Pacing names its two numbers in a teacher's words (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch: only the three phrases on the page the owner answered on 23 December (group 3, row 156).
++
++**What changes:** "Windows in the course" is "Parts in the course", and "Acceleration radius" is "How far ahead, in parts". For a class with saved numbers and a calendar in use, the top of the page says "Your own numbers are saved, but not in use." It said the override was active, which was not true, and its second sentence, about the class position, is left out there for the same reason.
++
++**What does not:** every other word on the page, which still says "window"; any setting, and what it does.
++
++Held by `tests/platform/pacingPlainWords.test.mjs`.
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index d7543b5e4b..696a9ccf73 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -198,9 +198,9 @@ export default function PacingControls({
+           where the class sits in the course. Pacing affects timing; prerequisites and mastery still decide readiness.
+         </p>
+         <div style={{ padding: '10px 12px', borderRadius: 8, background: storedPacing ? 'var(--mm-primary-subtle)' : 'var(--mm-success-bg)', color: storedPacing ? 'var(--mm-primary-text)' : 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+-          <strong>{storedPacing ? 'Manual pacing override is active.' : 'Automatic pacing is active.'}</strong>{' '}
++          <strong>{!storedPacing ? 'Automatic pacing is active.' : isProvisional ? 'Manual pacing override is active.' : 'Your own numbers are saved, but not in use.'}</strong>{' '}
+           {storedPacing
+-            ? 'Students still route autonomously from mastery and prerequisites; this class position only changes the timing window.'
++            ? isProvisional && 'Students still route autonomously from mastery and prerequisites; this class position only changes the timing window.'
+             : 'No setup is required. MathMaster uses the district calendar when available and otherwise anchors provisional pacing to open assignment TEKS.'}
+           {storedPacing && normalizePacingByClass(pacingByClass)[classId] && (
+             <button type="button" disabled={busy} onClick={() => {
+@@ -250,14 +250,14 @@ export default function PacingControls({
+                 : 'No course set for this class, so Algebra I is assumed.'}
+             </span>
+           </label>
+-          <label style={{ fontWeight: 800 }}>Windows in the course
++          <label style={{ fontWeight: 800 }}>Parts in the course
+             <input
+               type="number" min="1" max="40" value={pacing.windowCount} disabled={busy}
+               onChange={(event) => setPacingField('windowCount', Number(event.target.value))}
+               style={{ ...control, width: '100%', marginTop: 6 }}
+             />
+           </label>
+-          <label style={{ fontWeight: 800 }}>Acceleration radius
++          <label style={{ fontWeight: 800 }}>How far ahead, in parts
+             <input
+               type="number" min="0" max="6" value={pacing.accelerationRadius} disabled={busy}
+               onChange={(event) => setPacingField('accelerationRadius', Number(event.target.value))}
+diff --git a/tests/platform/pacingPlainWords.test.mjs b/tests/platform/pacingPlainWords.test.mjs
+new file mode 100644
+index 0000000000..e80fbe3988
+--- /dev/null
++++ b/tests/platform/pacingPlainWords.test.mjs
+@@ -0,0 +1,59 @@
++/*
++ * CURRICULUM PACING NAMES ITS TWO NUMBERS IN A TEACHER'S WORDS.
++ *
++ * "Acceleration radius" and "Windows in the course" were words only their
++ * author knew. And a class with numbers of its own was told they were active
++ * while the district calendar was in use, when they change nothing.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { classifySkillTiming } from '../../src/platform/path/curriculumPacing.js';
++import { resolvePacingProvider } from '../../src/platform/path/studentPathOptions.js';
++import { getSkillGraph } from '../../src/platform/path/skillGraph.js';
++
++let server;
++let Pacing;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
++  ({ default: Pacing } = await server.ssrLoadModule('/src/components/teacher/PacingControls.jsx'));
++});
++after(() => server?.close());
++
++const IN_THE_YEAR = Date.parse('2026-10-20T15:00:00Z');
++const BEFORE_IT_STARTS = Date.parse('2026-06-20T15:00:00Z');
++const classRecord = { classId: 'c1', name: 'Algebra I — Period 1', period: 'Period 1', course: 'algebra1' };
++const page = (nowValue, pacingByClass = {}) => renderToStaticMarkup(React.createElement(Pacing, {
++  classes: [classRecord], classId: 'c1', activeClassId: 'c1', assignments: [], overrides: [], pacingByClass, nowValue,
++})).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
++const saved = { c1: { currentWindow: 3, windowCount: 8, accelerationRadius: 1 } };
++
++test('the two numbers are named in a teacher\'s words, with a calendar in use and without', () => {
++  for (const html of [page(IN_THE_YEAR), page(BEFORE_IT_STARTS), page(BEFORE_IT_STARTS, saved)]) {
++    assert.match(html, /Parts in the course/);
++    assert.match(html, /How far ahead, in parts/);
++    assert.doesNotMatch(html, /Acceleration radius|Windows in the course/);
++  }
++});
++
++test('a class with its own numbers is told they are not in use while the calendar is, and that is so', () => {
++  const inTheYear = page(IN_THE_YEAR, saved);
++  assert.match(inTheYear, /Your own numbers are saved, but not in use\./);
++  assert.doesNotMatch(inTheYear, /override is active|this class position only changes|Automatic pacing is active/);
++  assert.match(inTheYear, /Return to automatic/, 'and can still let them go');
++  const skills = getSkillGraph('algebra1');
++  const timings = (nowValue, windowCount, accelerationRadius) => {
++    const pacing = { windowCount, accelerationRadius, currentWindow: 1 };
++    const provider = resolvePacingProvider({ courseId: 'algebra1', skills, pacing, nowValue });
++    return skills.map(({ skillId }) => classifySkillTiming({ skillId, provider, pacing }).timing).join();
++  };
++  assert.equal(timings(IN_THE_YEAR, 8, 1), timings(IN_THE_YEAR, 3, 6));
++  assert.notEqual(timings(BEFORE_IT_STARTS, 8, 1), timings(BEFORE_IT_STARTS, 3, 6));
++});
++
++test('with no calendar in use, and with no numbers saved, the top line is as it was', () => {
++  assert.match(page(BEFORE_IT_STARTS, saved), /Manual pacing override is active\. Students still route autonomously/);
++  assert.match(page(IN_THE_YEAR), /Automatic pacing is active\. No setup is required\./);
++});
+-- 
+2.43.0
+
+
+From 5126c2bf08073b60798aed56e4f35ca77b14ac1f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:31:41 +0000
+Subject: [PATCH 22/22] Switch ledger: Curriculum Pacing names its two numbers
+ in a teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/components/teacher/PacingControls.jsx.json          | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+new file mode 100644
+index 0000000000..8e7851db34
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -0,0 +1,6 @@
 +[
-+{"key":"b65686c63f179e48","at":"+666","box":"a","what":"The editor's first line says how many questions, once, for the owner's yes (notes/editor-counts-questions.md)"}
++{"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"The three phrases of row 156 that the owner approved on 23 December (notes/pacing-two-names.md)"},
++{"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"The three phrases of row 156 that the owner approved on 23 December (notes/pacing-two-names.md)"},
++{"key":"b63797bbef1d9777","at":"+201","box":"a","what":"The three phrases of row 156 that the owner approved on 23 December (notes/pacing-two-names.md)"},
++{"key":"f4411feebf9787ac","at":"+203","box":"a","what":"The three phrases of row 156 that the owner approved on 23 December (notes/pacing-two-names.md)"}
 +]
 -- 
 2.43.0

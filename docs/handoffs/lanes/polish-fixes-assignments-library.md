@@ -2,6 +2,36 @@
 
 Newest first.
 
+## 2026-12-24, 11:22 UTC: main is `45f9341d7e24` after #954; the approved eleven are cut
+
+**The lead, 11:18 UTC, in short:** #954 merged; main is `45f9341d7e24` (tree `91a552ff0ea1`), its CI not finished then. Try each patch there; say in one message which keep their hash and which need a new cut. Runs under way stay; one not started goes once on the new main; a new cut goes back to its audit. The lanes that waited for #954, this one among them, cut now.
+
+**The form to land: `APPROVED-ELEVEN-AFTER-954.patch`,** sha256 `c18d77790ceae89e301ea3fdeded139cdf9908bfcadffa34510ad7661a481849`, base `45f9341d7e24`, tree `efe09ce41900`. Plain `git am`; ledger 0 and the ledger-order test 14 of 14 after each part. The trees are those of the trial of 10:10 UTC: #954 landed as it was tried. Its 1,093 product, test and note lines are those of the ten `8580a06b29d2` and PACING-THREE-PHRASES `2bce98107427`, in order; only shared ledger records are joined. No function, rule or index changes.
+
+**To leave row 156 off: stop after commit 20 of 22** ("Switch ledger: The question editor counts its questions the way a teacher does"), tree `4082bc3c39da`. The last two commits are PACING-THREE-PHRASES.
+
+| Commits | Part | Tree after it |
+| --- | --- | --- |
+| 1, 2 | ASSIGNMENT-MENU-FITS | `bdc0631e40e1` |
+| 3, 4 | ASSIGNMENT-MENU-EDIT-QUESTIONS | `3097d760440d` |
+| 5, 6 | REVIEW-FIRST-BOX-QUIET | `928c55ae31ab` |
+| 7, 8 | REVIEW-FIRST-BOX-WORDS | `4391e3e23aea` |
+| 9, 10 | REVIEW-ASKS-FIRST | `9b30c374b8e4` |
+| 11, 12 | OLDER-LESSON-WORDS | `4e62d1809958` |
+| 13, 14 | REVIEW-TITLE-ONCE | `81367c48438f` |
+| 15, 16 | EXIT-TICKET-TIMING-ENDS | `b56c5dc89952` |
+| 17 to 20 | EDITOR-TWO-TOGETHER (rows 547 and 342) | `4082bc3c39da` |
+| 21, 22 | PACING-THREE-PHRASES (row 156) | `efe09ce41900` |
+
+- **Queued on it, rig `ea9fbd901`:** own tests, first load, the six teacher jobs and `browser-accessibility-ratchet`, the full platform suite, the plain checks. No result yet. One browser run of the three drafts on `96734c77e0d3` finishes first; their platform suite had not started and gives way.
+
+**The other patches on `45f9341d7e24`.** #954 changes six product files that mine also change: `AssignmentQuestionEditor.jsx`, `AssignmentQuestionEditorBase.jsx`, `workspaceAssignmentActions.js`, `IncompleteAssignmentRepairCenter.jsx`, `LessonPreflightModal.jsx`, `RepresentationAudit.jsx`.
+
+- **Same hash, plain `git am`, ledger 0, ledger-order test green:** LIBRARY-FILTERS-SAID `1ae25630008f`, HELD-LIBRARY-OPENS-ITS-LESSON `4a6a24d5237f`, HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE `563ad97cc52b`, HELD-INSPECTOR-SAYS-WHAT-IT-COMPARES `f98e95b043c6`, HELD-PLANNED-SKILLS-ARE-NAMED `67166f75b76d`, HELD-CASE-REVIEW-QUESTION-KINDS `117f17825be6`; and of the eleven, ASSIGNMENT-MENU-FITS, ASSIGNMENT-MENU-EDIT-QUESTIONS, OLDER-LESSON-WORDS and PACING-THREE-PHRASES.
+- **Need a new cut, seven that wait:** HELD-EDITOR-NAMES-GRADE-EXPORT (row 53), HELD-CLIPBOARD-REFUSED-IN-WORDS, HELD-REPAIR-SAYS-WHAT-CHANGED, HELD-REPAIR-CENTER-PLAIN-WORDS, PASTED-QUESTION-KEEPS-ITS-SECTION with REPAIR-IMPORT-KEEPS-SECTION on it, and EXIT-TICKET-BACK-UNTIMED. Tried on top of the eleven: **only ledger records clash, no code.** The eleven will change some of the same records, so I propose to cut these once, after the eleven land.
+- The single files of the eleven's other parts do not apply alone any more. The eleven replace them.
+- Removed from the folder, kept in this branch's history: `APPROVED-ELEVEN-TOGETHER`, `APPROVED-NINE-TOGETHER`, `APPROVED-TEN-TOGETHER`.
+
 ## 2026-12-24, 11:14 UTC: three rows of the coordinator's walk, three HELD drafts
 
 **The lead, 10:50 and 10:52 UTC, in short:** while #954 is awaited, take up to three embarrassing rows of `coordinator-first-hour-walk/WALK.md` that no lane covers; reproduce on main `96734c77e0d3` in both views; HELD drafts, a check red on main, the owner's question, first-load bytes. "Go on rows 16, 21 and 29": try row 21 with the coordinator reports lane's row 508 both ways; row 16 with old and new sentences side by side, no grading code; row 29 to stand alone on main, and say how it sits on GRADES-DETAILS-WORDS. Stop and cut the eleven when main moves.
