@@ -9,7 +9,7 @@
 | `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `c74ca7383ddc` | 167 | **Yes,** this exact file is named. It applies only after landing file 04, which is on the integrator's account | The same: each line a card, words wrap, buttons as wide as the card, only under 768 pixels, no words changed |
 | `BELL-SCHEDULE-PHONE` `8c5e8caaaa53` | 446, part | **Yes,** this exact file is named | The same: each period a card with its times in sight, only under 768, no words changed |
 | A, `VERDICT-READABLE-IN-DARK` `2c66b6dcf519`; after the 26, `bdccc3150c07` | 475 | **Yes.** The first file is named; the second differs in a ledger record only | The page names "Incorrect — review below". The patch cures "Almost — review below" in the same place too |
-| B, `VERDICT-IN-SIGHT-ON-A-PHONE` `185975bf8859` | 476, option A | **Yes on a phone,** this exact file is named. **Two things it also does are not on the page,** below | On a phone the page stops at the verdict, with the student's own answer under it. No new cut is needed for that |
+| B, `VERDICT-IN-SIGHT-ON-A-PHONE` `185975bf8859` | 476, option A | **Yes, all of it.** This exact file is named for a phone (Q347), and the two further things it does were approved after that (Q356, item 6), below | On a phone the page stops at the verdict, with the student's own answer under it. No new cut is needed for that |
 | The bar patch, `BAR-CLEAR-OF-THE-LAST-TRY-LINE` `e8004ab9cb40`, `-AFTER-B` `039301c24a2d` | none | **No. It was never asked** | On a short laptop screen the bottom bar no longer covers "That was your last try" |
 | L, `VERDICT-IN-THE-LAST-TRY-LINE`, every cut | none | **No. The laptop was not asked** | "Incorrect." or "Almost." joins the last-try line |
 | C, `VERDICT-IN-SIGHT-ON-A-LAPTOP`, every cut | none | **No. The laptop was not asked** | The other laptop choice |
@@ -20,7 +20,7 @@
 1. **It goes by the size of the window, not the device:** 768 pixels wide or less, or a phone held sideways. So a small tablet held upright, or a laptop window made that narrow, gets the same stop.
 2. **A touch on the solution no longer moves the page.** Today, when a closed question is opened again, touching its solution makes the page jump. The audit asked for this.
 
-Both are the same cure, and add no words. By the lead's rule each is still something the page does not say, so they are listed for a yes. If the answer is no, B needs a new cut.
+Both are the same cure, and add no words. **Both are approved: Q356, item 6** (24 December, about 01:06 UTC, the owner's words "Yes to 356, 357, 358"; read in `owner-decisions.md` at `3ae908d2b`, with the item in `owner-polish-follow-up-2026-12-24.md` on `claude/lane-polish-walk`). B needs no new cut and is no longer held for them.
 
 **How much of the student's answer shows,** in the pictures from this lane's check: after a graph at 390 by 844, all of it; at 360 by 740, the top part of the graph, and the rest is a short scroll away.
 
@@ -35,7 +35,6 @@ Both are the same cure, and add no words. By the lead's rule each is still somet
 
 - **The Action Center patch is not in them:** it goes on after the teacher data lane's landing file 04 (group 4), and does not apply without it.
 - **Main has moved since: the tree to deliver is now `193c4b3c4707`,** under "The newest main". What follows was written for `1a4a8507c236`: main `5083a3cd6aac` with A, B and the Bell Schedule, and nothing else (the lead, 01:14). It can land whatever happens to the student screens lane's nine. **Running on it since 00:52, one after another:** the 38 emulator commands, the full suite with `tests/tools` and the plain checks, the first load, the chip and bell schedule checks, B on a phone in the real app, then the 27 browser jobs. When the nine's own tree comes, I show only that A's second file applies there, with ledger 0, and that its tests pass.
-- B's two extras go to the owner in one line; until the answer, B is held for those two.
 
 **None of these four patches needs any of the 26 under it.** They change other lines, and mostly other files. The one shared file is `QuestionEngine.jsx`: only A's ledger record there depends on what went before. **No new cut is needed:**
 
