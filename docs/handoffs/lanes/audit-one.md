@@ -2,6 +2,22 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 13:57 UTC: the REASONS in every re-cut compared: none lost or changed by a re-cut, one says a little too much. Recovery cut 1 and The Balance patch 3, new forms: CONFIRMED
+
+**1. THE REASONS.** Asked by the lanes lead. For the re-cuts I confirmed today, each ledger record compared old against new by file, key, box and reason: 33 steps from one form to the next (the shuffle's three, TEKS-COUNTS, The Balance 3, Gate Rider 3 and its held patch, checker A2, Recovery 1, 2, 3, 4, 5, 6 and 10, rows 16 and 29).
+- **No reason was lost, and none changed where I had said "records only".** The reasons that did change went with a change I had named: the closing line's new place in cut 1, the two false counts and the join in cut 10, the 58% line in Gate Rider's held patch.
+- I then read every reason that names an owner's decision. Only one claims a yes already given: **Recovery cut 6** (a0b08da703c6), "the owner's yes Q347 (row 420)". Q347 is the right decision for the words "A Recovery counts up to 90%." But the page also says 85% for a Warm-Up, and that number is still being asked. The reason should say so, or wait for the answer. It has read so since its first form; I should have caught it.
+- The others say the yes is asked for and not given, or name Q196, which is the right one for the closing time and the turn-in.
+- This comparison is part of every re-cut I read from now on.
+
+**2. RECOVERY, joined cut 1,** on main 8397800f19fe, claude/lane-recovery-turn-in-build: **CONFIRMED.** On cut 6, 8317b19339c6f33edc019e8819c53310e6c68a3215bfae262bfb2069948344bb, tree b43af74ef510; alone, f616f18060627001e7c0c0fae2b3fba557f88252c47b12ee7815322f9ceb95c5, tree 2402d9e13ef2. They replace 0ef3899af7b6 and d60b9be7723c, which I confirmed without measuring where the Submit button ends: at 1366 by 768 they pushed it off the screen.
+- What differs: the closing line stands on the row of the question count, its record, its note and a check. Main's rows and code are untouched; #988 changes other functions of the same server file.
+- Measured beside main, 1366 by 768, after a saved answer. The line now costs 26 pixels where the box cost 97. Submit ends 14 pixels inside the screen on question 1 (main 40), and **6 pixels below it on question 2 (main 20 inside)**, so "15 inside" is true of the first question only. The button can still be read and pressed.
+- The three cases the lane had not seen: text at 200%, nothing overlaps or runs off the side; every try used, the two sentences stand side by side on a laptop and one above the other on a phone; no closing date, the count stands exactly where main has it, at six sizes.
+- 3,847 and 3,844 nearest tests; the cross-device journey 100 of 100 (both on 45f9341d7e24). On this main: seven Recovery, saving and late-pass suites on the emulator pass on each form, and district-jobs 15 of 15.
+
+**3. THE BALANCE, patch 3** 088787b6eece60261d067e4c67b997caa5ac6191c554f70de5959670b5a50deb, claude/lane-build-balance at 2f01cf53ea, tree 98efcb198fe3 on main 8397800f19fe: **CONFIRMED; TAKE when its full browser list is in.** Its loader now asks the switch, so with the switch off the built app is again main's, byte for byte: 797 files, 0 differ, built by me. With the switch on, the tool's own browser check passes whole. 87 of 87 tests that name the tool; 17 of 17 plain checks.
+
 ## 2026-12-24 12:41 UTC: GATE RIDER's held switch-on patch 708980559247: TAKE on the owner's yes
 
 The runs I was waiting for are in, as its lane reports them (main 96734c77e0d3, tree 3126d0f423b9, rig ea9fbd901, no alarm): platform 22,960 tests, 0 fail; tools 2,066; 20 browser jobs, 18 pass and 2 red by the known forced-colours case only. One of the 18, pass3-student-screens-2, was red beside other work and passed when two of its commands were run again alone. That is the scroll check's own timing on a busy machine. It passed here in the first form, 341 of 341. The full CI list with the switch on is for the pull request.
