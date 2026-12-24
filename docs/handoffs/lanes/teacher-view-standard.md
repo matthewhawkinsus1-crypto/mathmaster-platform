@@ -218,15 +218,18 @@ Raised, not changed. Seen in the new view at 1366 and 390 wide, light and dark, 
 
 **This lane takes it** (24 December 2026). The [polish walk](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-polish-walk/docs/handoffs/lanes/polish-walk/remainders-2026-12-24.md) asked. Nothing is built yet. Seen in the browser harness on the code that #964, #925, #926 and #958 give together, 1366 × 768, light, one class chosen. Phone and dark were not looked at.
 
-| Screen | What is still old | Size |
-|---|---|---|
-| Grading → Readiness | Every heading and paragraph is centred, and so are the first column of the table and its numbers | Worst |
-| Families → Contact | Under the new "Families to contact" the whole old page follows: "Parent Contact Center", centred headings and labels, "canonical student ID", bare date box wider than its card, and a second row of buttons that repeats the tabs above | Worst |
-| Grading → Gradebook | The heading "Gradebook and Evidence" under a tab named Gradebook; an alarm-clock emoji; a solid blue "Details" on every row | Small |
-| Grading → Mastery | "Texas Math TEKS & Mastery" under a tab named Mastery; four export buttons before anything else, one of them "Full JSON"; its own class chooser says "All classes" while the top bar has a class | Medium |
-| Families → Points & passes | Emoji in a heading and a line; purple buttons of another size | Small |
-| Plan → Assignments | "Select all 40" stands in the middle of the page; an emoji in the search box | Small |
-| Plan → Library, Weekly Path, Pacing; Grading → Tests; Families → Failure notices | Buttons of the older kind, but level and in place | Look again, perhaps nothing |
-| Grading → Class grid, To review | Already new | None |
+Other lanes already hold much of it, so this lane takes only the last column. Their patches were read for Readiness, Contact and Mastery; the rest is from the polish walk's list.
 
-**Order:** Readiness and Contact first, then the small ones together, then Mastery. Built on main once #926 and #958 are there, because both change these files. Seen in the new view only, wherever the page is shared with Classic. Each patch is box (a) and needs the owner's yes.
+| Screen | What is still old | Held by | Left for this lane |
+|---|---|---|---|
+| Grading → Readiness | Everything is centred; Algebra I strands for an Algebra II class | Teacher data lane: `ANALYTICS-FITS-THE-CLASS`, `ANALYTICS-WORDS` | Nothing |
+| Families → Contact | Centred form, a date box wider than its card, "canonical student ID" | Teacher data lane: `PARENT-CONTACTS-FORM`, `PARENT-CONTACTS-WORDS` | The second heading, "Parent Contact Center", and the second row of buttons |
+| Grading → Gradebook | The heading "Gradebook and Evidence"; the table on a phone | Teacher data lane (heading), polish fixes (`GRADEBOOK-TABLE`) | The alarm-clock emoji; the solid blue "Details" on every row, if `GRADEBOOK-TABLE` leaves it |
+| Grading → Mastery | Buttons, a second class list, "Full JSON" | Teacher data lane: `TEKS-ROW-4-BOTH`, `TEKS-WORDS` | Nothing. Why Mastery and Readiness disagree waits for the owner |
+| Families → Points & passes | Emoji in a heading and a line; purple buttons of another size | Nobody found | All of it |
+| Plan → Assignments | "Select all 40" in the middle of the page; an emoji in the search box | Nobody found | All of it |
+| Plan → Library, Weekly Path, Pacing; Grading → Tests | Buttons of the older kind, but level and in place | Nobody found | Look again, perhaps nothing |
+| Families → Failure notices | The title, the "not read" line | Polish fixes, teacher data lane | Nothing |
+| Grading → Class grid, To review | Already new | | Nothing |
+
+**When:** on main once #926 and #958 are there, because both change these files. Seen in the new view only, wherever the page is shared with Classic. Each patch is box (a) and needs the owner's yes.
