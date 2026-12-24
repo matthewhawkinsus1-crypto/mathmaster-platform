@@ -2,15 +2,15 @@
 
 Lane: teacher view. 24 December 2026. **Not merged. Patches 1 to 5: audit eleven says take, and the owner said yes to each merge in this order (Q411).**
 
-Base: tree `04ea7fc6b030756bad2d2a09c1d286ff0f54fe78` (#958 joined to main `60a4f37aa616`). Apply in this order, each as its own merge: `git apply --index <file>`.
+Base: main `df50a21a8c9c`, tree `1219022437d207805610eaa78e33c4acf79bf1bd`. The nine merges before it touch no file these patches touch, so the patch files did not change; only the trees did. Apply in this order, each as its own merge: `git apply --index <file>`.
 
 | Patch | Tree after it | File sha256 (first 16) |
 |---|---|---|
-| 01-home-says-who-is-behind.patch | `486aabe2eda0ee3ab6da93e5d17a226243ff0450` | `7c385ee77e832559` |
-| 02-productivity-review-not-read.patch | `8f0a522fc0c1850704f9c7535cca720ad352492c` | `f8af1c321362255e` |
-| 03-practice-excused-on-student-page.patch | `009b01b2f08d8a6397eed8184bd01183a8dd8099` | `0795ffef6212b368` |
-| 04-full-audit-asks-for-student-work.patch | `49338a4ff92c4fcbb642b4b6ae654e92ed7318c9` | `886e4e3514a9992e` |
-| 05-to-review-small-groups.patch | `c4199a2648b85fb128c23516a764e7e22f4e7be5` | `6e2cde34146469ce` |
+| 01-home-says-who-is-behind.patch | `b9edab177df906ea19df66222093ea1eb8ddf813` | `7c385ee77e832559` |
+| 02-productivity-review-not-read.patch | `4e5613b8119539e1384548c496b5e7e2a93be46b` | `f8af1c321362255e` |
+| 03-practice-excused-on-student-page.patch | `ef97c946d9f037b8a9bb2a594244fc34b14b6afa` | `0795ffef6212b368` |
+| 04-full-audit-asks-for-student-work.patch | `cf794267bb11c157f3697263bf3e434a0e8c076b` | `886e4e3514a9992e` |
+| 05-to-review-small-groups.patch | `5b79468cf48445038f83859ad4976dca2ef35b9e` | `6e2cde34146469ce` |
 
 1. **Home says who is behind** on this week's learning path once a class is chosen, and what it did not check (Q349). The first question Release Feedback asks loads on the press (Q357).
 2. **"Not checked: recent sessions could not be read."** in Grading, To review, after a failed read (Q357).
@@ -26,7 +26,8 @@ Every change is box (a), in Classic too, except 2 and 5, which are in the new vi
 - Ledger: exit 0 for each patch on the one before it. As ONE pull request it exits 1, because 1 and 5 change neighbouring lines: two records would have to be joined.
 - New tests: planted faults were caught in each of patches 1 to 4. For 5, the group was seen in the browser with the change and not without it.
 
-- On this base: each patch builds, and its ledger exits 0. Full suite on all five (tree `c4199a2648b8`): 24,630 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
+- On this base: patches 1 to 8 each build, each ledger exits 0, and lint on all eight exits 0. **Full suite and browser journeys on this base: running, first on the five, then on 6, then on 8.**
+- On the base before it (#958, tree `04ea7fc6b030`): full suite on all five (tree `c4199a2648b8`): 24,630 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
 
 ## First load, against this base (bytes, as written / as downloaded)
 
@@ -49,7 +50,7 @@ Taken alone, 2, 4 and 5 each add a few bytes, paid for by 1. So 1 lands first.
 
 ## After the five: 06-to-review-unfinished-work.patch
 
-File sha256 (first 16): `10de4d644055319b`. Base: the tree after patch 5. Tree after it: `ee58d45e97f5d290e2841748da82a5a386a986f2`. **Audit eleven: take with one change, made here and not yet read by them. Its merge is its own question.** Full suite before that change (tree `d6793adcc5c4`): 24,650 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
+File sha256 (first 16): `10de4d644055319b`. Base: the tree after patch 5. Tree after it: `e623c55e1f2bda630aae9fc2463886222dd8ecc3`. **Audit eleven: take, when the full suite on this tree alone is clean. Its merge is its own question.** Full suite before that change (tree `d6793adcc5c4`): 24,650 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
 
 - New view only, Grading, To review: a section "Not finishing enough work", drawn only when it has someone to name (Q376, Q377, Q412). The rule is in `docs/plans/switch-ledger/notes/unfinished-due-work.md`.
 - The change: a lesson the teacher archived, paused or still has as a draft is in neither number, because a student cannot open it. A student whose sign-in is turned off is not named.
@@ -67,12 +68,11 @@ File sha256 (first 16): `10de4d644055319b`. Base: the tree after patch 5. Tree a
 
 | Patch | Tree after it | File sha256 (first 16) |
 |---|---|---|
-| 07 | `8f5b86978e85430a875b4c38eebd5e1dcb8543a0` | `3901c89890b974f8` |
-| 08 | `b171a0d3636dd2bb55200ecf6fe2620b6a1f17d5` | `46872d00234e279e` |
+| 07 | `21e72377092cf61b24fd949fa561f2d71f216951` | `3901c89890b974f8` |
+| 08 | `626497b18d923553fd5cec35363c39415b9a397b` | `46872d00234e279e` |
 
 - 07 (N51), Grading, Tests, "Create a practice test": the Student box lists and starts on the chosen class's students. Before, it listed everyone and started on the first of them, so a test could be made for a student of another class. "All classes" is unchanged.
 - 08 (N10), Class page: a school with no classes reads "No classes yet. Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one." (Home's words) instead of eight empty cards, "Period 1" to "Period 8". A school whose students have periods but no class records keeps the cards of those periods. The empty school was given by script in the browser.
-- Full suite and five browser journeys on 6, 7 and 8 together: running.
 
 Pictures of 6, 7 and 8, all in the made-up test school: `pictures/`. For 6, finished work was taken away from students by script; for 8, the classes were.
 
