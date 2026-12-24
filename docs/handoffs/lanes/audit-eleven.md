@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Screens joins for the order #928, #954, #988, then #955, #960, #962 (screens lane, at `5888b13ed`) | `e1291ac919ab…` (#955), `0a1983eb3919…` (#960, the after-988 file), `4e642e349a66…` (#962) | main after #928, #954, #988: tree `1429c922c794` (rebuilt, the same) | `38834c864b64`, `50b3c2359ecb`, `5990dc4cf739`; all three `7af5218d1f9b` in two orders (all match) | **Joins confirmed.** No ledger record lost; the two joined program files hold exactly both sides. The verdicts on the pull requests stand; the lane's full suite on `7af5218d1f9b` has not run (seventy-eighth round) |
+| LC-LANDING-2-CLOCKS-AFTER-FORMER-TEACHER, the clocks file joined for that order (Live Challenge lane, at `89c9e7e9d`) | `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3` | that main plus the demo file, tree `c7cd544b33f7` | `7c5a80d62ff8` (matches) | **Join confirmed.** Outside the ledger its lines are the clocks file's exactly; record 13 + 37 gives 43, none lost. TAKE when the lane's full suite on it is clean (seventy-eighth round) |
 | TEST-IN-CLASS-TILES, teacher Home calls nobody late while a class sits a Test (screens lane, at `ad4400798`; Q456) | `50aad9c336c89949e0d93c46f388f6f57d0294ca7cb190f73f1b570fa852058f` | row 459 second cut, tree `74b56d01578f` | `edb042146d0b` (matches) | **TAKE WITH TWO CHANGES**: (1) a Test window the teacher typed by hand can run for days (the server allows 21), and for all of it Home calls nobody late in any lesson; bound it or put it to the owner; (2) a saved list holding an empty entry makes the rule throw where the server's rule does not. Then TAKE when the lane's full suite is clean, with the owner's yes for **+280** bytes on teacher Home (0 / 0 elsewhere). Eleven faults red (seventy-seventh round) |
 | LC-ROW-600-WINNERS-NAMES, second cut (Live Challenge lane, at `3651fe86e`) | `d778ae8626f724c38eb5c2879dfc2e6595776c88fcfa1b3ea37e486e76454199` | landing file 3, tree `632704307531` | `346597f52cbb` (matches) | **TAKE when the lane's full suite on this tree is clean.** My one change is made: the wrapper fault is now red in the fast test and the browser check. 0 bytes. Replaces `09b6686e9d4c` (seventy-sixth round) |
 | LC-LANDING-2-CLOCKS on main `df50a21a8c9c`, the lane's full suite | `8c87ef3b45cf…` | file 4 | `57bc91d9834a` | **TAKE.** The lane's run: 22,979 tests, 22,977 pass, 0 fail, 2 skipped (seventy-sixth round) |
@@ -5023,6 +5025,60 @@ refuses a Late Pass on that work. So the false words can cost a student work the
 
 **Not checked:** the page itself at 1366 and 390 (the tester has the picture); the words after "Do not
 count"; a Test (the rule here is for ordinary assignments).
+
+## Seventy-eighth round, 24 December: joins for the order #928, #954, #988
+
+The integrator has fixed the order: #928, #954, #988, then the rest. I rebuilt that main: #928 at
+`6dd58cbcab9e`, #954 joined (tree `91a552ff0ea1`, seventy-third round), then #988 at `36cde31e2180` merged
+with no clash. **Tree `1429c922c794`, as both lanes state.** All six pull requests are open and at the heads
+named.
+
+### The screens lane's three joins (`slice-patches/joins-91a552ff/`, second half of its page)
+
+By the lane's steps: on the head, merge main, take main's side of each clashing file, apply the join file.
+
+| Pull request | Head | Join file | Clashing files | Tree |
+| --- | --- | --- | --- | --- |
+| #955 | `8909d185fdb6` | `JOIN-PR955.diff` `e1291ac919ab` | one ledger record | `38834c864b64`, as stated |
+| #960 | `a62ff0553c1a` | `JOIN-PR960-after-988.diff` `0a1983eb3919` | two ledger records | `50b3c2359ecb`, as stated |
+| #962 | `82f8ed19f3b1` | `JOIN-PR962.diff` `4e642e349a66` | three ledger records and `SectionRecoveryRunner.jsx` | `5990dc4cf739`, as stated |
+
+- All three together: `7af5218d1f9b` in the orders 955, 960, 962 and 962, 960, 955, no further clash.
+- Ledger 0 on each join and on the three; lint 0 on the three.
+- **Ledger records:** in all six joined records, every entry of both sides is there with its text unchanged,
+  none new, none repeated (9 + 9 gives 13; 7 + 4 gives 11; 5 + 1 gives 6; 52 + 65 gives 68; 20 + 23 gives 25;
+  4 + 4 gives 8).
+- **`SectionRecoveryRunner.jsx`, joined by hand:** it is git's own both-sides merge of the file, but for the
+  order of two neighbouring settings. `submitLabel` (#954) and `scratchpads` (#962) are each declared, passed
+  down and used.
+- **`TestCycleControls.jsx`, joined by git:** its lines against the common start are exactly #988's 8 and
+  #960's 22, none other.
+- The lane's warning holds: the other #960 file on this main applies without error and gives `c0de2ee03ea2`.
+- 897 of 897 platform tests that name those files, on `7af5218d1f9b`.
+
+**Confirmed.** My verdicts on the three pull requests stand. The lane's full suite on `7af5218d1f9b` has not
+run.
+
+### The Live Challenge lane's clocks join
+
+`LC-LANDING-2-CLOCKS-AFTER-FORMER-TEACHER.patch`, sha256
+`492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3`, 18 commits.
+
+| Check | Result |
+| --- | --- |
+| The demo file, unchanged, on that main | tree `c7cd544b33f7`, as stated |
+| The join on it | tree `7c5a80d62ff803e5db5327254bcbfe49805f0597`, as stated |
+| Ledger, lint | 0, 0; no workflow file touched |
+| Lines outside the ledger against the clocks file I read (`8c87ef3b45cf`) | the same, 0 differing |
+| The record of `functions/liveChallengeFunctions.js` | 37 + 13 gives 43; none lost, none changed, none new |
+| `functions/liveChallengeFunctions.js` itself | the clocks' 120 lines are the same 120; the file parses |
+| File 3, then row 600's second cut, unchanged on top | trees `dca1466e82c9` and `96adc3fd69ed`, as on the lane's page; ledger 0 for the whole stack |
+| Live Challenge platform tests on that stack | 1,105 of 1,105 |
+
+**Confirmed. TAKE when the lane's full suite on the join is clean.** Use it only on this main; on main after
+#928 and #954 alone the plain clocks file applies (the lane's page; I did not rebuild that column).
+
+**Not checked, both:** a full suite; browser drivers; builds and bytes on the new main.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
