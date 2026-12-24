@@ -10,6 +10,8 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
 **The audit, 03:45 UTC:** "everything is right but one sentence, and that one is my fault. own-div-w3 without 'exactly' is drawn as '8 goes into 91 11 whole times', which reads as 9111 ... All else is confirmed: the eleven new questions, the two new Test ones, 0 of 164 and 0 of 15 over the likeness line by my own script, the pin 1731ef93eb08, and 37 questions seen on a student's page, the closed lessons among them. The two README changes are right. HELD-DEMO-TEST-CYCLE da3c2cda7663: my two changes are in and right; TAKE follows when my run of the tests is in. If only that one sentence, its test line and the pin move, your new DEMO-OWN-LESSONS is TAKE."
 
+**The audit, 03:57 UTC:** "HELD-DEMO-TEST-CYCLE da3c2cda7663: TAKE. HELD-DEMO-OWN-LESSONS-PLACES 039f18bef01e and HELD-DEMO-WORDS-ON-f799e4274 3187e9049eb9: TAKE. DEMO-OWN-LESSONS waits only for the one sentence I sent". It also found the worked example over the board in shot 1, and asked for "Skip to my question" in the shot list and in `demoSchoolJourneys.mjs`, if the lanes lead agrees. **Not added:** on the video's own build the example does not open and the check is green (below), and those two files are the integrator's.
+
 **Ran on this cut:** the own lessons' tests and the video school's, 9 of 9. **Running:** the full suite on `564db06320fa`; the one started on `e14fb6a2ce51` was stopped after a few minutes for this cut. **Not run yet:** the emulator suites, every screen, the preview's driver.
 
 ## 24 December 2026, 03:49 UTC: SHOT 1 WORKS. My red on it was a false alarm
