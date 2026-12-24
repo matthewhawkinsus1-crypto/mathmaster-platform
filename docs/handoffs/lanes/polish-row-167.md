@@ -130,7 +130,17 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 - **After the student screens lane's set one, the order the lead noted:** I carried its two steps from `498674247c56` onto this main. Both go on with no conflict: `c4b25173d4aa`, then `f5ed22fc5e45`, for that lane to confirm. Then A as `69da9a6ad96c` `f1d87ee5631c`, B `7e67b666caf7`, Bell Schedule `c6095c3ab697`. Ledger 0 against set one, 23 of 23 of the patches' own tests and `switchLedger`.
 - **The Action Center patch** `c74ca7383ddc` still waits for landing file 04, which is not in this main.
 - **The nine merges change no source file these patches change.** They do change the question screen around them: the graphing calculator, the save status, the coordinate plane.
-- **Running on `27344c6b10ff`:** first load by content, the chip check, the Bell Schedule check, B on a phone in the real app, and six browser jobs that open the question screen: `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `student-runtime-2`, `keyboard-and-names`.
+- **What ran on `27344c6b10ff`, all of it clean (06:01 to 07:12):**
+
+| Check | Result |
+| --- | --- |
+| First load against main `df50a21a8c9c`, sign-in, student home, teacher home | 0, 0, 0 bytes; no file's content changed |
+| The verdict chip, `closedVerdictChip` | 142 of 142 |
+| Bell Schedule on a phone, `bellSchedulePhone` | passes in every setting |
+| B on a phone in the real app | the verdict is on the screen 4 times of 4 |
+| `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `student-runtime-2`, `keyboard-and-names` | 6 of 6 pass, none was red |
+
+- **Which rig:** the old rig, for these and for the 28 and the 7 before them. No log of the 41 jobs has a `REACHED` line. My next browser run takes rig `fc02cf5eb`.
 - **Not repeated here, by the lead's rule (05:56):** the full platform suite, the other browser jobs and the emulator suites. They stand on the trees named below.
 
 ## The main before it, `60a4f37aa616` (tree `65da90c03a85`, told 02:38 on 24 December)
