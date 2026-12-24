@@ -1,0 +1,104 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-no-class-says-why.md b/docs/plans/switch-ledger/notes/new-view-no-class-says-why.md
+new file mode 100644
+index 000000000..8c07b2f8b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-no-class-says-why.md
+@@ -0,0 +1,17 @@
++# New teacher view: a teacher with no class is told why (review of a new teacher's first hour, finding 51)
++
++**One hunk, box a. The owner said yes to this fix at "about 42 compressed bytes" (Q224); this drawing, 34, is the one the integrator chose.** It lands right after the teacher-boundary slice 1c (#901), not with it and not before it.
++
++**Who sees it.** Only a teacher who uses the new teacher view and teaches no class, in a school that has classes.
++
++**What changes.** "Class page", "Weekly Path" and "Pacing" show the class bar the usual view already uses: "No classes yet. You are not the teacher of any class yet. Ask your administrator to give you your class." With #901 alone they are empty pages: it draws none of the three for such a teacher and leaves the words to the class bar, which the new view does not show. The bar has nothing to press here and reads no data.
++
++**What does not change.** The usual view, a teacher who has a class, the administrator, and a school with no classes at all. No colleague's class comes back.
++
++**First load, by content.** 34 compressed bytes (102 raw) more for the teacher; 0 for sign-in and the student. Together with form F of the Administration patch: 16 compressed (88 raw).
++
++**One small cost.** A teacher who opens straight into the new view has not fetched the bar's own file yet, so the first of the three screens is empty until it comes. Measured on the production build in one browser, three runs each, from the press to the words: 0.31 to 0.32 seconds with no limit and on a slow 4G line, 0.52 to 0.53 on a slow 3G line. After that the file is kept.
++
++**Why one test file is edited.** `tests/platform/newTeacherView.test.mjs` counts the places that read the new view's switch. There is one more, named in the message: 12 becomes 13. No rule is loosened.
++
++**Test.** `colleagueClassJourneys.mjs`, C9, on all three screens: the page is not empty; a teacher of no class is told why; a teacher who has a class is not told that; no colleague's class is shown; and nothing else is on the screen, so Weekly Path and Pacing keep their controls away from a teacher of no class (this slice's rule or #901's own). It waits for the bar, and fails if a screen is still empty after ten seconds. Red on #901 alone. Five mutations turn it red, one for each.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 0a97f9adc..1bf530497 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -16,6 +16,7 @@
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"772614326afdd914","at":"+1159,2","box":"a","what":"Q224, approved by the owner: a visible change, only in the new teacher view and only for a teacher who teaches no class in a school that has classes. Class, Weekly Path and Pacing say so with the class bar the usual view already uses; the slice before this one left them empty there. Test: tests/browser/teacherWorkflow/colleagueClassJourneys.mjs, C9"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 32f5bba28..f70a70842 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1165,6 +1165,8 @@ export default function TeacherWorkspace({
+             </div>
+           )}
+ 
++          {newView.on && noClassOfTheirs && ['classesWorkspace', 'weeklyPath', 'pacing'].includes(teacherTab) && <ClassContextBar noClassOfTheirs />}
++
+           {teacherTab === 'demo' && <DemoExperience />}
+ 
+           {teacherTab === 'liveChallenge' && (
+diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+index 2a3efe1bc..0f2731df5 100644
+--- a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+@@ -21,7 +21,8 @@
+ //       the class chosen in the bar, and says nothing when they are the same
+ //   C8  a class unticked and ticked again keeps its place on a lesson; a save
+ //       the rules refuse says so and keeps the editor open
+-//   C9  the new teacher view offers the same classes as the usual one
++//   C9  the new teacher view offers the same classes as the usual one, and
++//       Class, Weekly Path and Pacing tell a teacher with no class why
+ //   C10 with no class to offer, a lesson's review and a student's page say who
+ //       can give one
+ //   C11 a student with no class record, in a period a colleague teaches too, is
+@@ -144,6 +145,28 @@ for (const [query, seesIt] of [['&colleague=1', false], ['&colleague=1&rootAdmin
+   if (!seesIt) expect('C9', !(await page.locator('body').innerText()).includes(NAME), `${query}: the new view shows the colleague's class`);
+   if (query === '&colleague=all') expect('C9', !offered.some((label) => /Period \d/.test(label)), 'a teacher of no class is offered one in the new view');
+   await shot(page, `c9-new-view${query.replace(/[&=]/g, '-')}`);
++  // The screens about the teacher's own class: a teacher of none is told why, never shown an empty page or a
++  // colleague's class; a teacher who has one is not told they have none.
++  for (const [place, tab] of [['Class', 'Class page'], ['Plan', 'Weekly Path'], ['Plan', 'Pacing']]) {
++    await page.getByRole('navigation', { name: 'Teacher places' }).getByRole('button', { name: place }).click();
++    await page.getByRole('navigation', { name: `${place} screens` }).getByRole('button', { name: tab }).click();
++    // What the screen says may be fetched when it is first opened: it has time to come, and an empty page fails.
++    const area = page.locator('.mm-dashboard-content');
++    for (let tries = 0; tries < 50 && !(await area.innerText()).trim(); tries += 1) await page.waitForTimeout(200);
++    await page.waitForTimeout(800);
++    const screen = (await area.innerText()).trim();
++    const told = screen.includes('You are not the teacher of any class yet. Ask your administrator to give you your class.');
++    expect('C9', screen.length > 0, `${query}: ${place}, ${tab} is an empty page in the new view`);
++    expect('C9', told === (query === '&colleague=all'), `${query}: ${place}, ${tab} ${told ? 'says there is no class to a teacher who has one' : 'does not say why there is no class'}`);
++    if (!seesIt) expect('C9', !screen.includes(NAME), `${query}: ${place}, ${tab} shows the colleague's class`);
++    // Nothing else is on the screen for a teacher of no class: no goal to set, no pace to move, no list.
++    if (query === '&colleague=all') {
++      const controls = await area.locator('button, select, input, textarea, a[href]').count();
++      const rest = screen.replace(/^No classes yet\.\s*/, '').replace('You are not the teacher of any class yet. Ask your administrator to give you your class.', '').trim();
++      expect('C9', controls === 0 && !rest, `${query}: ${place}, ${tab} still has ${controls} control(s)${rest ? ` and says "${rest.replace(/\s+/g, ' ').slice(0, 80)}"` : ''}`);
++    }
++    await shot(page, `c9-${tab.replace(/ /g, '-').toLowerCase()}${query.replace(/[&=]/g, '-')}`);
++  }
+   await context.close();
+ }
+ {
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index 84ce03356..923fa33d3 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -514,7 +514,7 @@ test('with the switch off the workspace draws the classic frame and Home, and no
+   // screens that stand aside for one of them, each unchanged with the switch off: the classic Home, the
+   // classic Action Center (To review is at its address), the gradebook (the class grid), Parent Contact
+   // (Failure notices), and which part of Grade Export to draw. (The student page is two more pieces of newViewScreens.jsx.)
+-  assert.equal(uses, 12, 'the navigation, the top bar, the header, the class bar, Find, the new view\'s screens, the classic Home; To review and the classic Action Center, the grid, Failure notices, Grade Export\'s view');
++  assert.equal(uses, 13, 'the three class screens saying there is no class, the navigation, the top bar, the header, the class bar, Find, the new view\'s screens, the classic Home; To review and the classic Action Center, the grid, Failure notices, Grade Export\'s view');
+   // The workspace itself carries none of the new view's model: only the switch.
+   assert.doesNotMatch(workspace, /nextView\/(teacherPlaces|homeModel)/);
+ });

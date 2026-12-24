@@ -1,0 +1,97 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class-focus.md b/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class-focus.md
+new file mode 100644
+index 000000000..c5aac0bd7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class-focus.md
+@@ -0,0 +1,13 @@
++# Assign to class: the keyboard starts in the first box (found by the accessibility lane)
++
++**One hunk, box a. The owner has NOT said yes yet.** On top of the assign-to-class patch (finding 2 of the review of a new teacher's first hour).
++
++**What changes.** When the class and date boxes open, from the Library's "Assign to class" or a lesson's "Dates & Classes", the keyboard is in "Regular due", which shows its ring. Before, it was left on the page itself, so a teacher using the keyboard or a screen reader was not told where they were.
++
++**What does not change.** The boxes, what they save, and the notice "Choose the class and dates".
++
++**Why it looks at where the keyboard is first.** The first letter typed in Search redraws the lesson's card, and a plain `autoFocus` acts on every redraw: the first cut sent the rest of the word into the due date (typing "L3" changed December to March). The lanes lead's audit found it. The box now takes the keyboard only when the teacher is not already in a box or a list.
++
++**Test.** Journey N in `tests/browser/teacherWorkflow/journeys.mjs`: both ways in, and typing in Search with the boxes open. It is red on the first cut, with no focus at all, and when Search is not spared.
++
++**For the owner: not tested by hand.** Whether a real screen reader speaks the whole notice "Choose the class and dates" once the keyboard moves, and whether a real tablet opens its date picker by itself.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 317aed4c5..be66f7d7f 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"9eb59f928b11184f","at":"+329","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. When the class and date boxes open (Library, Assign to class; a lesson's menu, Dates & Classes) the keyboard is in the Regular due box, with its ring; before, it was on the page itself. Never while the teacher is in another box or list, so typing in Search stays in Search. Test: tests/browser/teacherWorkflow/journeys.mjs, journey N"},
+ {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index dcb520051..394c509b9 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -336,7 +336,7 @@ export function renderAssignmentsTab(scope) {
+                     )}
+                     {editingAssignmentId === assignment.id && (
+                       <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
+-                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
++                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" autoFocus={!document.activeElement?.matches('input, select')} value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+                         <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+                         {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>}
+                         <div style={{ flex: '1 1 100%', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
+index d64d5131b..449ef61ff 100644
+--- a/tests/browser/teacherWorkflow/journeys.mjs
++++ b/tests/browser/teacherWorkflow/journeys.mjs
+@@ -391,6 +391,48 @@ const journeys = {
+     expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
+   },
+ 
++  // Opening the class and date boxes puts the keyboard in the first of them,
++  // from the Library and from a lesson's own menu: a teacher who does not use
++  // a mouse, or hears the screen, is where the work is.
++  async N(page) {
++    const inFirstBox = (id) => page.evaluate((cardId) => {
++      const card = document.querySelector(`[data-assignment-card="${cardId}"]`);
++      const first = card?.querySelector('input[type="datetime-local"]');
++      return Boolean(first) && document.activeElement === first;
++    }, id);
++    await sidebar(page, 'Library');
++    await page.getByPlaceholder('Search title or folder').fill('Quadratics — Lesson 1');
++    await page.getByRole('button', { name: 'Assign to class' }).first().click();
++    await page.locator('[data-assignment-card="a-library"]').getByRole('button', { name: 'Save Dates' }).waitFor();
++    expect('N', await inFirstBox('a-library'), 'Library, Assign to class: the keyboard is in the Regular due box');
++    expect('N', await page.getByText('Choose the class and dates').first().isVisible(), 'the notice is still shown');
++    await page.locator('[data-assignment-card="a-library"]').getByRole('button', { name: 'Cancel' }).click();
++
++    const card = page.locator('[data-assignment-card]').filter({ hasText: 'Systems of Equations — Lesson 3: Elimination' }).first();
++    const id = await card.getAttribute('data-assignment-card');
++    await card.getByRole('button', { name: /more|actions|menu|⋮/i }).first().click();
++    await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
++    await card.getByRole('button', { name: 'Save Dates' }).waitFor();
++    await settle(() => inFirstBox(id));
++    expect('N', await inFirstBox(id), 'a lesson\u2019s menu, Dates & Classes: the keyboard is in the Regular due box');
++
++    // The first letter in Search redraws the card: the rest of the word must
++    // stay in Search, never run into the due date.
++    const search = page.getByPlaceholder('Search assignments by title or folder…');
++    const due = card.locator('input[type="datetime-local"]').first();
++    const dueBefore = await due.inputValue();
++    await search.click();
++    await page.keyboard.type('L3', { delay: 60 });
++    await settle(async () => await search.inputValue() === 'L3');
++    const typed = await search.inputValue();
++    // "L3" is in no title, so the card is off screen until Search is cleared.
++    await search.fill('');
++    await due.waitFor();
++    const dueAfter = await due.inputValue();
++    expect('N', typed === 'L3', `typing in Search with the form open stays in Search (Search holds "${typed}")`);
++    expect('N', Boolean(dueBefore) && dueAfter === dueBefore, `the due date is unchanged by it (${dueBefore} -> ${dueAfter})`);
++  },
++
+   async retry(page) {
+     await sidebar(page, 'Grade Export');
+     let downloads = 0;
