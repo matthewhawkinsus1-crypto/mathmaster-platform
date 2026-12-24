@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 05:58 UTC: a third alarm patch; `main` is `df50a21a8c9c`
+
+- **`alarm-more-NOT-IN-USE.patch`, sha256 `7a09a62402e138b659d46646b2473ed8dd23d867736bb2b43548e59c86c3f4f2`, on top of the other two.** Two more kinds of connection are refused and logged. An attempt from an empty new window is now logged too. With all three, `alarm.sh` gives 61 of 61 in Chromium and 59 of 59 in Firefox 155. The new proofs go red without the cure: 8 in Chromium, 7 in Firefox. Not in use; audit three has not read this one yet. No CI job was run on it, and WebKit was not tried.
+- **My two older-iPad patches apply unchanged on `df50a21a8c9c`:** trees `9860c80c5386`, and with the notice `645155fdade1`. Between `d8eef90ed5ac` and it `main` took eight pull requests, 468 files, none that my patches touch. The ledger check is clean and the 30 tests pass. Nothing else was run on them there, and the first load was not measured again.
+- **Older iPads, tree `4e2dc712ea52`:** 23 of 48 browser jobs finished, all passed.
+
 ## 2026-12-24, 05:50 UTC: `main` is `d8eef90ed5ac`; both patches apply; audit three takes the alarm patches
 
 - **My two older-iPad patches apply unchanged on `d8eef90ed5ac`** (#958, late answers): trees `38179276c93c`, and with the notice `6a98d0e5efeb`. The ledger check is clean, and their own 16 tests and the ledger's 14 pass. They touch no file #958 touches. Nothing else was run on them there, first load not measured again: the full checks are on `498674247c56`, tree `4e2dc712ea52`.

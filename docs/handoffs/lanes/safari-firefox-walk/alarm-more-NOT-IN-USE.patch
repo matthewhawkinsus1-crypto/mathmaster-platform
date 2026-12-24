@@ -1,0 +1,62 @@
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs
+index 5abd65938..99e53187f 100644
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/alarm.mjs
+@@ -4,7 +4,7 @@ const { chromium } = await import('./engine.mjs');
+ const LOG = process.env.REQUEST_LOG; const rows = () => { try { return fs.readFileSync(LOG,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse); } catch { return []; } };
+ let hits = 0; const real = http.createServer((q, s) => { hits++; s.setHeader('access-control-allow-origin','*'); if (q.url==='/hop') { s.writeHead(302,{location:'/hop2'}); s.end(); return; } if (q.url==='/hop2') { s.writeHead(302,{location:'/end'}); s.end(); return; } if (q.url==='/kept') s.setHeader('cache-control','max-age=600'); s.end('real'); }); real.on('upgrade', (q, s) => { hits++; s.destroy(); }); await new Promise(r => real.listen(5999,'10.99.0.1',r));
+ // One script for every kind of worker: it asks for the address it is told, and says when it is done.
+-const WORKER = `const go = (u, tell) => fetch(u).then((r) => r.text()).then(tell, () => tell('refused')); self.onmessage = (m) => go(m.data, (t) => (m.source || self).postMessage(t)); self.onconnect = (c) => { const port = c.ports[0]; port.onmessage = (m) => go(m.data, (t) => port.postMessage(t)); }; self.oninstall = () => self.skipWaiting(); self.onactivate = (e) => e.waitUntil(self.clients.claim());`;
++const WORKER = `const go = (u, tell) => u.startsWith('ws') ? (() => { const w = new WebSocket(u); w.onclose = w.onerror = () => tell('closed'); })() : fetch(u).then((r) => r.text()).then(tell, () => tell('refused')); self.onmessage = (m) => go(m.data, (t) => (m.source || self).postMessage(t)); self.onconnect = (c) => { const port = c.ports[0]; port.onmessage = (m) => go(m.data, (t) => port.postMessage(t)); }; self.oninstall = () => self.skipWaiting(); self.onactivate = (e) => e.waitUntil(self.clients.claim());`;
+ const local = http.createServer((q, s) => { if (q.url==='/out') { s.writeHead(302,{location:'http://10.99.0.1:5999/redirected'}); s.end(); } else if (q.url.startsWith('/w.js')) { s.setHeader('content-type','text/javascript'); s.end(WORKER); } else { s.setHeader('content-type','text/html'); s.end('<p>x'); } }); await new Promise(r => local.listen(5410,'127.0.0.1',r));
+ let bad = 0; let early = null; const R='http://10.99.0.1:5999'; const b = await chromium.launch({args:['--no-sandbox']});
+ // wantBlocked: at least one row in the log must say the request was refused.
+@@ -56,6 +56,15 @@ await run('nothing set, a shared worker made in a frame: refused, logged, no ala
+ await run('REAL: a websocket the driver connects to its server: alarm', true,true, p=>p.routeWebSocket(/10\.99/, (ws) => { ws.connectToServer(); }), bySocket(R+'/s'));
+ await run('a websocket the driver answers itself: no alarm', false,false, p=>p.routeWebSocket(/10\.99/, (ws) => { ws.send('fake'); }), bySocket(R+'/s'));
+ await run('a local websocket: no alarm', false,false, null, bySocket('http://127.0.0.1:5410/s'));
++// Two more kinds of connection, and the same from an empty new window.
++await run('REAL: a websocket made by a worker: alarm', true,true, null, byWorker('ws://10.99.0.1:5999/w'));
++await run('a local websocket made by a worker: no alarm', false,false, null, byWorker('ws://127.0.0.1:5410/w'));
++const made = (name, ...given) => (w) => { try { const it = new w[name](...given); it.createDataChannel?.('x'); it.createOffer?.().then((o) => it.setLocalDescription(o)); } catch { /* refused */ } };
++const KINDS = [['SharedWorker', '/w.js'], ['RTCPeerConnection', { iceServers: [{ urls: 'stun:10.99.0.1:5999' }] }], ['WebTransport', 'https://10.99.0.1:5999/']];
++for (const [name, to] of KINDS) for (const where of ['a page', 'an empty new window', 'an empty frame']) {
++  if (!(await (async () => { const c = await b.newContext(); const p = await c.newPage(); await p.goto('http://127.0.0.1:5410/'); const has = await p.evaluate((n) => n in window, name); await c.close(); return has; })())) { console.log('none', name, 'is not in this browser'); break; }
++  await run(`nothing set, ${name} from ${where}: refused, logged, no alarm`, false,false, null, async (p) => { await p.evaluate(`(${made})(${JSON.stringify(name)}, ${JSON.stringify(to)})(${where === 'a page' ? 'window' : where === 'an empty frame' ? "document.body.appendChild(document.createElement('iframe')).contentWindow" : "window.open('about:blank')"})`); await p.waitForTimeout(400); }, { wantBlocked: true });
++}
+ if (chromiumOnly) {
+   await run('REAL: asked by a service worker: alarm', true,true, letOn, byServiceWorker(R+'/sw'), allow);
+   await run('nothing set, a service worker: refused, logged, no alarm', false,false, null, byServiceWorker(R+'/n'), { ...allow, wantBlocked: true });
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
+index 29197ed13..f8a56bd15 100644
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/block.mjs
+@@ -15,19 +15,25 @@ const watch = (route) => {
+ const answered = (kind, asked) => { const fetch = kind.fetch; kind.fetch = async function (...given) { const res = await fetch.apply(this, given); const out = [asked(this, given), res.url()].find((u) => /^https?:/.test(u) && !LOCAL.test(u)); if (out) ring({ url: () => out, status: () => res.status() }); return res; }; };
+ // A websocket the driver itself connects to its server (ws.connectToServer) is let out by the driver: the alarm rings as it does so.
+ let hearing = false; const hear = (ws) => { if (hearing) return; hearing = true; const kind = Object.getPrototypeOf(ws); const connect = kind.connectToServer; kind.connectToServer = function (...given) { if (!LOCAL.test(this.url())) ring({ url: () => this.url(), status: () => 'websocket' }); return connect.apply(this, given); }; };
+-// Playwright shows no rule and no event a shared worker's request, so no page gets one: the attempt is refused, and logged by asking the block for an address that is nowhere.
+-const noSharedWorker = () => { if (!('SharedWorker' in window)) return; window.SharedWorker = class SharedWorker { constructor(url) { fetch(`https://shared-worker.invalid/?${encodeURIComponent(String(url))}`).catch(() => {}); throw new DOMException('refused by the rig: a shared worker would go round the block', 'SecurityError'); } }; };
++// No page gets one of these here: the attempt is refused, and logged by asking the block for an address that is nowhere.
++// An empty new window's own requests are not logged, so there the window that opened it asks.
++const notHere = () => {
++  const asks = () => { let w = window; try { while (w.location.protocol === 'about:') { const up = w.opener || (w.parent !== w ? w.parent : null); if (!up?.fetch) break; w = up; } } catch { /* another site's window */ } return w; };
++  for (const name of ['SharedWorker', 'RTCPeerConnection', 'webkitRTCPeerConnection', 'WebTransport']) if (name in window) window[name] = class { constructor(to) { const said = typeof to === 'string' ? to : JSON.stringify(to?.iceServers || String(to ?? '')); asks().fetch(`https://${name.toLowerCase()}.invalid/?${encodeURIComponent(said)}`).catch(() => {}); throw new DOMException('refused by the rig: this would go round the block', 'SecurityError'); } };
++};
+ const listen = (request) => { if (asking) return; asking = true; answered(Object.getPrototypeOf(request), (_, [to]) => (typeof to === 'string' ? to : to.url())); };
+ export const guard = async (context, log) => {
+   const note = (row) => fs.appendFileSync(log, `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`);
+   // A new window's first request and a service worker's have no frame to name: asking for one throws.
+   const from = (q) => { try { return q.serviceWorker?.() ? 'a service worker' : q.frame().url(); } catch { return 'a new window'; } };
+   await context.route('**/*', async (route) => { watch(route); const q = route.request(); if (LOCAL.test(q.url())) return route.continue(); note({ blocked: q.url(), method: q.method(), from: from(q) }); return route.abort('blockedbyclient').catch(() => {}); });
+-  await context.addInitScript(noSharedWorker);
++  await context.addInitScript(notHere);
+   await context.routeWebSocket(/.*/, (ws) => { hear(ws); if (LOCAL.test(ws.url())) ws.connectToServer(); else { note({ blocked: ws.url(), method: 'WebSocket' }); ws.close(); } });
+   // A response from anywhere else would mean the block failed.
+   const alarm = (res) => { note({ REACHED: res.url(), status: res.status() }); console.log('!!! REACHED', res.url()); process.exitCode = 9; };
+   ring = alarm; listen(context.request);
++  // Any websocket Playwright tells of that is not local rings.
++  const sockets = (page) => page.on('websocket', (ws) => { if (!LOCAL.test(ws.url())) alarm({ url: () => ws.url(), status: () => 'websocket' }); }); context.pages().forEach(sockets); context.on('page', sockets);
+   // Seen once before any driver can answer: a throwaway context asks a local port where nobody listens. If that fails, a stand-in rings.
+   const browser = context.browser();
+   if (!primed && browser) { primed = true; try { const c = await browser.newContext(); await c.routeWebSocket(/.*/, (ws) => { hear(ws); ws.close(); }); const p = await c.newPage(); await p.evaluate(() => new Promise((done) => { const w = new WebSocket('ws://127.0.0.1:65535/'); w.onclose = w.onerror = () => done(); setTimeout(done, 2000); })); await p.goto('http://127.0.0.1:65535/').catch(() => {}); await c.close(); } catch { /* not primed */ } }
