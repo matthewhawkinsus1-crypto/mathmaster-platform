@@ -13,7 +13,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## NEWEST MAIN: `45f9341d7e24` (#954; 24 Dec, 11:18 UTC). The chain to use: `slice-patches/restack-45f9341d/`
 
-- **5C (`214bb89110b6`), 5D (`422182334d22`) and the letter pair's words file (`7dd52be29e40`) are cut again:** a join in one ledger file each, no line of code or test changed; they go to audit three and audit two. All else applies as the same files, ledger 0. Trees: thirteen `fd582116cbdd`, alternative `e77dabc30a7a`, letter pair on main `c91e8d8ea06b`, on the thirteen `6fd1187bf8a2`.
+- **5C (`214bb89110b6`), 5D (`422182334d22`) and the letter pair's words file (`7dd52be29e40`) are cut again:** a join in one ledger file each, no line of code or test changed; **audit two CONFIRMED the words file (11:46)**; 5C and 5D are with audit three. All else applies as the same files, ledger 0. Trees: thirteen `fd582116cbdd`, alternative `e77dabc30a7a`, letter pair on main `c91e8d8ea06b`, on the thirteen `6fd1187bf8a2`.
 - **Near tests green (11:43):** thirteen 5,309 tests in 470 files, letter pair 1,703 in 165, 0 fail, 0 skipped.
 - **The queue is `$S/ci/chain17.sh`, log `$S/ci/chain17.progress`** (run it again to resume); what runs where is in that folder's README. The thirteen's 38 emulator suites are done on `96734c77e0d3`: 38 of 38 (11:28).
 
