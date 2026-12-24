@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| CONTACT-REFUSED-ELSEWHERE `16b72069b880…`, on the three contact-form patches, `62ee00308b54` | **NOT YET.** Two faults, each with a change I tried: it can say "this page cannot save it" when the page can; and a save that fails while "Message a family" is open is told to nobody. The owner should not be asked until the words are right |
+| CONTACT-REFUSED-ELSEWHERE, second cut `1a525ef7476e…`, on the three contact-form patches, `62ee00308b54` | **TAKE**, once the owner says yes (O82) and the lane's platform suite and CI's browser jobs are in; after the other three. The only cut to use |
 | The three contact-form patches, cut again on the firm base, tree `62ee00308b54`: `6eb84675e965…`, `220321e2bc94…`, `0095829a2357…` | **CONFIRMED: TAKE**, each, in that order, once the lane's platform suite and CI's browser jobs are in; **the third also waits for the owner's yes (O76)**. The only cuts to use |
 | Rows 437 `60d4868a6cd9…` and 417 `201bfb1fadaf…`, cut again on the firm base, tree `62ee00308b54` | **CONFIRMED: TAKE**, each, once CI's checks are in; 437 first. The owner's yes is Q347 and Q388. They replace `55ed974b8c05` and `cc3e8a2cb0be` |
 | The audited patches that wait, once on the firm base, tree `62ee00308b54` | Most apply as they are, some need their ledger records cut again, six need code or a test cut again, and many are **already in it**. One thing in it goes past the owner's yes: Curriculum Pacing's longer words |
@@ -154,6 +154,19 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## CONTACT-REFUSED-ELSEWHERE, second cut: TAKE, once the owner says yes
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `164204ae5`, same file, sha256 `1a525ef7476e58c8da0d6fa8deb8b358c268506991cd35bb5815887a4eeac229`. Applied from scratch on commit `0ebb7031917e` (tree `62ee00308b54`) with the three contact-form patches. My tree `c34c77d5966af9393c0c62b1a5028eb9b935765e`, the lane's. It replaces `16b72069b880`.
+
+- **Both faults are mended.** A student now in another class of the same teacher: "the student is in another class now." and "Put it back in the form". With the repository's own rules on the emulator it was refused, put back on the same page, saved with the new class, and stored once. "This page cannot save it" is gone everywhere, which is right: it was untrue until the live list caught up. A save that fails with "Message a family" or "Failure notices" over the form is told, and its words are beside the form afterwards.
+- **The notice** now says only "A parent contact was not saved." and where the words are. A test holds that.
+- **Tests:** its own, those of the three patches under it and my three cases: 34 of 34. Eight breaks of my own, all red. Ledger 0 on its parent.
+- **Browser** at 1366 by 768, outside addresses refused, made-up school, both views, from Home and from Families: `failureElsewhere` 18 checks, 0 wrong; the two contact checks, 0 wrong.
+- **First load,** two builds with names held still: 0, 0, 0; no file's content changed.
+
+**Verdict: TAKE once the owner says yes.** For the owner: "If a parent contact cannot be saved after the teacher has left the form, may a notice say so, naming no student, and may the form keep what they wrote until the page is closed?" The lane's table of words is accurate.
+Not run: the platform suite and CI's browser jobs.
 
 ## CONTACT-REFUSED-ELSEWHERE, a refused contact is told: NOT YET
 
