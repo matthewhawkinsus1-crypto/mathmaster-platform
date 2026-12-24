@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Row 167's tree, run here, 2026-12-24, 01:40 UTC: no failure
+
+A `2f34fc6f…`, B and Bell Schedule on main `498674247c56`, tree `193c4b3c4707`:
+
+- **498 platform test files near what they change:** 4,909 of 4,909, 0 skipped. This is not the full suite; the lane's, on this exact tree, is still owed.
+- **Browser,** CI's text fonts and the math fonts, all exit 0: the closed verdict 142 of 142, dark 8.89 to 1 and readable; Bell Schedule at its seven sizes and themes; submit and finish 51 (61 before, with the student patches on, which add five checks at each of two sizes); main's new calculator keypad check 96; feedback 154.
+- **Which view:** Bell Schedule was seen in the classic teacher view only. The new teacher view was not checked here.
+
 ### What the owner's yes now covers, 2026-12-24, 01:30 UTC
 
 Read on the decisions page (Q347, Q356), `claude/district-platform-phase2` at `3ae908d2b`. A yes lets a patch merge once its checks are clean and its TAKE stands. It is not a release.
