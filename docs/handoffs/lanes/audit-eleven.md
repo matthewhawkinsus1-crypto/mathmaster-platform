@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-459, second cut: the rule moved into `liveAttendance.js`, time objects read, the tile button 25px (screens lane, at `d4a00685a`) | `c11f62e07a88139bfbf5e8b93dfa850f78e809e07a5d4c1f21c5f1d7e411c6ae` | tree `8acaf4d3a547` | `74b56d01578f` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes.** Replaces `8adb03727faf`. Bytes now: sign-in 0, student Home **+2**, teacher Home **+280** (as built +1 / -9 / +282). Five faults red (seventy-second round) |
 | ROW-459, Home the morning after a lesson, cut after Your school on main `df50a21a8c9c` (screens lane, at `50f4b0b8c`) | `8adb03727faff1e1879ec20166c925946eb8624b6e4c5b34facbf7f68b9ce24d` | tree `8acaf4d3a547` | `446f56012c30` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes**: a visible change with no switch, and bytes, sign-in 0, student Home **+16**, teacher Home **+416** (as built -1 / +18 / +436). Eleven faults red. Driven by keyboard in both views at both sizes. Three notes (seventy-first round) |
 | #955, #960, #962 and #961 joined on main `df50a21a8c9c` (screens lane, at `916063f50`) | join diffs `a303b4b4bc95`, `ff52946792c4`, `1ecda13d83ba`, `793a37336130` | each pull request's head with main `df50a21a8c9c` | `50e2f0d5c218`, `81ea12d66ba4`, `182d72a36743`, `94f17f0fb2f9`; the first three together `9383d3fe02d7`, with #961 `f5d57baeaadf` (all match) | **Joins confirmed.** No ledger record of either side lost, changed or repeated; the driver list keeps both sides' lines. Ledger 0, lint 0. No full suite by me (seventieth round) |
 | Screens lane's seven patches recut on `9383d3fe02d7`: row 405, standards' wording, rows 236/233, row 480, Question bench, skill cards, Your school | `ecfbc0f61a60`, `1108b6243836`, `641d3732f7ed`, `423a90628d06`, `1f6d5ddff440`, `3bcfaccea165`, `e98172c08aa8` | the three joins together | `f8966028a450`, `a043e69c6f3a`, `d3620397c7cd`, `475cbe368ab9`, `b388bb251ddf`, `8c389b0c27b5`, `8acaf4d3a547` (all match) | **Trees confirmed**, ledger 0 each, lint 0. Outside the ledger, each changes the same lines as the cut I took. Verdicts stand, each waiting on the lane's full suite on this main (seventieth round) |
@@ -4647,6 +4648,46 @@ the name.
 
 **Not checked:** a full suite; dark mode; a screen reader; a real server; `walkthroughJourneys.mjs` and the
 accessibility driver (the lane gives 34 of 34 for the first).
+
+## Seventy-second round, 24 December: ROW-459, second cut
+
+Screens lane, branch at `d4a00685a`. Sha256 `c11f62e07a88139bfbf5e8b93dfa850f78e809e07a5d4c1f21c5f1d7e411c6ae`
+on the same base; tree `74b56d01578ff3b31b9f0dfea462a3c24a4721ca`, as stated. It replaces the cut of the
+seventy-first round. Ledger 0, lint 0; workflow as before, 25 jobs, steps 173 to 174.
+
+**What changed from the first cut,** read whole:
+
+- `nothingOpen.js` is gone; its three functions sit at the end of `src/platform/teacher/liveAttendance.js`,
+  word for word but for one line.
+- That line: `liveToday` now reads the time with the file's own `toMillis`, so a stored time object or text is
+  read. A record with no time is still kept. This answers my first note.
+- The tile's name button has `minHeight: 25`. This answers the polish line.
+- The ledger note says where else "No assignment open" shows.
+
+**The new import.** `liveAttendance.js` now imports `livePresence.js`. I looked, as the lane asked. There is no
+loop: `livePresence.js` imports only the student-name file. No server file imports `liveAttendance.js`; its
+importers are the two Homes, the live room, the attendance panel, and three attendance files (history, absence
+policy, the TEAMS mirror). The 36 platform test files that read either file: 494 of 494.
+
+| Fault put back | Browser walk | Rule's tests |
+| --- | --- | --- |
+| Old records kept | red, 24 | red |
+| A time object is not read | green | **red** |
+| A record with no time is dropped | green | **red** |
+| Never calm | red, 14 | red |
+| The button's height taken away | **red, 2** | |
+
+The walk clean, CI fonts: 44 of 44.
+
+**First load,** fixed stamps, hash names normalised, against the tree before: sign-in **0**, student Home **+2**,
+teacher Home **+280** (first cut: 0 / +16 / +416). As built: +1 / -9 / +282, the lane's figures. Budget within
+baseline.
+
+**TAKE when the lane's full suite on `74b56d01578f` is clean, and with the owner's yes** (a visible change with
+no switch; the bytes above by number).
+
+**Not re-done on this cut:** my own keyboard drive (the screens' code differs from the first cut only by the
+import lines and the button's height); the other seven faults of the first cut.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
