@@ -2,6 +2,16 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 09:46 UTC: main is now `96734c77e0d3` (#928): seventeen patches unchanged, two to cut again
+
+Tree `445bad634391`; its own CI had not finished. Each patch alone: `git apply`, ledger, `switchLedger.test.mjs` and its own platform tests. No browser and no build on this main yet.
+
+- **Unchanged, all green:** the fifteen older patches; `mark-contacted-once` (tree `213fff3239b3`); row 6 on top of it (`de51f15f4d94`). Rows 34 to 36 together: `3eba8dc4810e`.
+- **To cut again, for the ledger record only:** `gradebook-keeps-its-lesson` (row 10) and `contact-closes-its-follow-up`. Their code goes on as it is.
+- **#928 changes two files used here:** `gradebookTabView.jsx` and `TeacherWorkspace.jsx`. #928 also mends row 13.
+
+Next, when the suite under way ends: both cuts on the newest main, their bytes and browser checks, then the double click on the other cards.
+
 ## 2026-12-24, 09:40 UTC: a double click on the Parent Follow-Up card: main's fault mended, row 6 cut again on top
 
 Base `df50a21a8c9c`, rig `ea9fbd901`. README in `slice-patches/polish-top-twenty/first-hour/`.
