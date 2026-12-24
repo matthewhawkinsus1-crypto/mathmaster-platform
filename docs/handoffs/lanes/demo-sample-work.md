@@ -2,6 +2,16 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 04:46 UTC: THE FULL SUITE IS GREEN on the final cut `564db06320fa`
+
+| Ran on `564db06320fa746f704449c2cf0c758062215c64` (the 25, on the preview's `00ad99a0daa2`) | Result |
+| --- | --- |
+| Platform suite | 22,868 tests: 22,866 pass, 0 fail, 2 skipped (15323 and 15324, "real callable ...", which skip themselves) |
+| `tests/tools` | 2,031 of 2,031 |
+| CI's 18 plain checks | 17 exit 0; `audit:theme-colors` red, with the same output on the bare preview `4a1b7f517170` |
+
+**Verdicts:** the audit's TAKE on all 25 and on the held course Test. **Running:** every screen and the preview's driver (this lane); 29 teacher-side browser jobs and the emulator suites (the audit). **Not run:** the full suite with the course Test on. **Waiting for:** the integrator's word by file on the `HELD-` patches; the owner's answer on the STAAR review.
+
 ## 24 December 2026, 03:52 UTC: THE FINAL CUT, on the preview's newest head `00ad99a0daa2`; the full suite is running on it
 
 **NOT WITHOUT `DEMO-OWN-LESSONS` AND `HELD-DEMO-OWN-LESSONS-PLACES`.** **Base:** `00ad99a0daa2b63ee0a6382955db4c435bc83c85` (one note differs from `4a1b7f517170`). **Trees:** the 25, `564db06320fa746f704449c2cf0c758062215c64`; with the course Test, `e5a68f675ed1dc694b963b87ff776af98ee99210`.
