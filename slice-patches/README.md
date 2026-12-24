@@ -69,7 +69,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 Not one of the seventeen the owner answered about. With the switch off, nothing changes. The card for `exponentialLogBridge` now also says "Keep the value at 1/10 or more", because the marking takes "0" for 0.008. A new test marks 10⁻¹: 1/10 and 0.1 are right; 0, 0.01, 1 and −0.1 are wrong. `AUTHORING_CARDS` still waits for the marking fix.
 
-Tree `5d9fe1b68507` on `1b302c7b075a`. Ledger 0, lint 0, 2 of 2 planted faults red. Full run going. **Audit ten: take**, once that run is clean.
+Tree `5d9fe1b68507` on `1b302c7b075a`. Ledger 0, lint 0, 2 of 2 planted faults red. **Audit ten: take. Full run clean,** on tree `efe880429a42` (the seventeen, this patch and #954's first new test commit): 22,835 tests, 22,833 pass, 0 fail, 2 skipped. With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 132 of 132.
 
 ## The recut
 
