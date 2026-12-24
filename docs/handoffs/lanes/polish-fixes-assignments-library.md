@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, 10:06 UTC: the ten with row 156's three phrases are run in full on `df50a21a8c9c`, all green
+
+- **Tree `349dc550abc1`** (the ten's cut `f0f5f3fb4e6b`, then PACING-THREE-PHRASES `2bce98107427`): platform suite 22,931 run, 22,929 passed, 0 failed, 2 skipped, exit 0; own tests 1,500 of 1,500; plain checks 20 of 20; six teacher browser jobs, both views, 6 of 6, rig `ea9fbd901`, alarm proved, no alarm; first load sign-in 0, each Home 4 bytes smaller. No function, rule or index changes, so no emulator suites.
+- **PACING-THREE-PHRASES owes nothing more by itself:** the owner's yes of 23 December (group 3, row 156), audit two's TAKE, and this run. It applies unchanged on `96734c77e0d3`.
+- **Asked of the lead:** may it join the ten when they are cut for the main after #954, so that one full suite covers all eleven?
+- **Started:** the short runs on the new ten, `96734c77e0d3`, tree `8993e3e06992`.
+
 ## 2026-12-24, 09:55 UTC: main is `96734c77e0d3`; REVIEW-ASKS-FIRST and the ten are cut again
 
 **The lead, 09:42 UTC, in short:** #928 (accessibility group 1) merged; main is `96734c77e0d3` (tree `445bad634391`), its CI not finished then; #954 is expected next. Try each patch: apply, ledger, ledger-order test. Runs under way on `df50a21a8c9c` stay; one not started goes once on the new main; a new cut goes back to its audit. #928 changes LessonPreflightModal.jsx, gradebookTabView.jsx and teacher accessibility files: say if you touch them.
