@@ -4875,6 +4875,13 @@ name on one line with the numbers underneath.
 **Not checked:** a full suite; a whole game on the emulator (the lane played one); dark mode; a screen reader;
 the board during a game rather than at its end.
 
+### Added to the sixty-eighth round: the lane's full suite on file 4
+
+The Live Challenge lane reports its full suite on tree `4080f298f321` (LC-LANDING-4-DEMO-2-TO-9, `0dd66df3dbab`,
+on main `df50a21a8c9c`), the tree I confirmed: 22,920 tests, 22,918 pass, 0 fail, 2 skipped. The lane's run,
+not mine. **LC-LANDING-4-DEMO-2-TO-9: TAKE**, with the owner's yes for +16 and +16 bytes. Files 2 and 3 wait on
+their own counts.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
