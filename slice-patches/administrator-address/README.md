@@ -28,4 +28,21 @@ The audit's full run was on an earlier tree: 22,561 tests, 22,559 passed, 0 fail
 First load as written / as downloaded, in bytes, before to after: sign-in 431,876 / 137,039 to 431,871 / 137,039;
 student home 2,170,790 / 707,027 to 2,170,633 / 706,906; teacher home 2,519,860 / 821,721 to 2,519,679 / 821,579.
 
+## Next for pull request #974: after the former-teacher files
+
+#974 joins `main` after #928, #954 and the ten files in `../former-teacher/`; `main`'s tree is then `1429c922c794c39a8c3726fc8ee51272476b7469`.
+**Wait until those are merged.** Only switch-ledger records conflict; both sides' entries are kept.
+
+1. On #974's head `566f371263ce`: `git merge --no-commit --no-ff <main>`.
+2. `git checkout --theirs` and `git add` these 4:
+   `docs/plans/switch-ledger/src/App.jsx.json`
+   `docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json`
+   `docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json`
+   `docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json`
+3. `git apply --index JOIN-974-after-the-former-teacher-files.patch` (sha256 `d1015d28e77640b752893f226f697fd477a6cef88dbfe46a15545a04ceed3d0a`).
+4. The tree must be `9c9b67ded49f7ea9b387927e56d65eb1f16cb8c4`. Ledger 0 against that `main`.
+
+If anything else lands first, for example the late-answers fix, the tree is another one and this join is cut again. The full suite on this
+tree is not run yet: it follows once that `main` is real.
+
 Nothing here is merged or released.
