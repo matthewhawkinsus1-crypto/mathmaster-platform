@@ -1,5 +1,7 @@
 # Polish fixes, teacher data screens
 
+> **Row 147, DO NOT USE** (24 December, 13:21 UTC): `TEST-CHECKS-WORDS-BOTH-SCREENS.patch` in every cut (`b89200a11094`, `8e60c3ccabf3`, `c59aa1e82dce`) and `TEST-CHECKS-WORDS.patch` (`e139bd15dec2` and before). In their place: `TEST-CHECKS-TEN-LINES.patch` (`2c47f15292cf`), the owner's ten lines (Q389) and nothing else. The headings follow in a second patch after his answer to O28.
+
 > **Drawn in the wrong font (23 December, 14:12 UTC).** Every picture on this page, and every measurement made by hand (what fits on a line, what does not scroll sideways), was made in Inter. CI, and a computer without Inter, may draw in DejaVu Sans, which is wider. **The measurements are not counted until they are made again in CI's fonts, and the pictures for the owner are to be taken again.** Formulas in them were also drawn without the math fonts. The words and what each patch does are not affected.
 
 **Audit one passed all seven (2026-12-22, 23:24 UTC), at `af4d2524e`: take, each on the owner's yes by number.** One was re-cut after it, at the audit's request: `RESPONSE-HISTORY-TIMES`, its test only. The test now sets its own time zone, because on a machine that runs in UTC it could not see a time left in UTC. The wording patches are apart, in `WORDS-before-after.md`.

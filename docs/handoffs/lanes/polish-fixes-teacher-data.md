@@ -2,6 +2,32 @@
 
 Newest first.
 
+## 2026-12-24, 13:21 UTC: row 147 is split: A, the ten lines, is cut; B waits for O28
+
+**Ruling, lanes lead, 13:19 UTC, in full from its second sentence:** "Agreed: cut A (part 1 only, the ten lines in functions/shared/testCyclePreflight.mjs with their tests) on 8397800f19fe; B (parts 2 to 4) after O28. Rules for A: the ten lines read exactly as the owner approved them under Q389, word for word, "kind of question" included if that is what he approved; change no word on your own. Every ledger reason and test comment names the right decision (Q389 for the ten; Q356 item 8 only in B). Send A to audit three with the tree; run row 147's suites, the 38 emulator suites and the browser jobs that open the Test readiness list on A, once. Drop c59aa1e82dce: mark it "do not use" on your page with 8e60c3ccabf3. In your report say plainly that until B lands the new lines stand under today's headings, with one picture of each screen that way, and that three of the ten lines would change again if the owner chooses "question pattern" under O28: that goes on my board for the integrator and the owner to weigh; it is not ours to decide."
+
+| | A |
+| --- | --- |
+| File | `slice-patches/TEST-CHECKS-TEN-LINES.patch` |
+| sha256 | `2c47f15292cf9d955c4de081cf1f80341298ec5aed3b62ae86ab8a6244e42be3` |
+| Cut on | main `8397800f19fea62024cdef9401ab31f10c8258f4`, alone |
+| Tree | `74ef37a7cfbe8bec32b64809d2556e0186790412`; on the landing set `c8dd2dc52cd2`, ledger 0 |
+| Changes | `functions/shared/testCyclePreflight.mjs`, its record, one architecture page, three test files, one note. No file under `src/` |
+| Ledger; order test; own tests | 0; 14 of 14; 20 of 20 |
+| Tests made red | by main's file; by each of seven checks set to "always ticked"; by one changed word |
+| Server functions | `preflightTestCycleAssignment`, `preflightTestCycleCandidate`, `assignTestCycleSessions`, `attachTestCycleContract`, `runTestCycleBulkAction`, `publishAssignmentToClassrooms`, `publishAssignmentToClassroom` |
+| Owner's yes | Q389, for all of it |
+
+**The words.** The owner's record names the ten and does not quote them; the lead's order of 03:08 UTC was to take audit three's ten exactly. Each was compared with audit three's table by script: lines 1 to 3 and 6 to 9 are the same to the letter, 4 and 5 are taken out, 10 is the line audit three said to keep. "Kind of question" is audit three's word.
+
+**Until B lands, the new lines stand under today's headings,** "Cannot be assigned securely yet" or "Secure preflight passed" on the first screen, "Test Cycle server preflight passed" or "Test Cycle cannot be published" on the second. Pictures of both screens follow.
+
+**If the owner chooses "question pattern" under O28, three of the ten change again:** lines 1, 6 and 7. That is for the integrator and the owner to weigh.
+
+**DO NOT USE:** `c59aa1e82dce`, `8e60c3ccabf3`, `b89200a11094` (all three carry sentences the owner has not approved), `e139bd15dec2` (its headings would leave "the secure preflight above" without its heading), and the landing set's `d469bdde3d20` (replaced by `8b30c9c8d812`).
+
+**Queued on A, once,** after the landing set's browser jobs: the two pictures; builds and first load; plain checks and platform suite; the two browser journeys whose lines come from the real server code (`pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`), and `teacher` and `teacher-new-view`, which open both screens; the 38 emulator suites. The other nine jobs of the old list are not run: in them the test school answers with an empty list, and A changes no file under `src/`.
+
 ## 2026-12-24, 13:18 UTC: row 147: what the owner's yes covers, part by part
 
 **Asked by the lanes lead:** is "Not available until this Test is ready to assign. See the list above." one of the ten sentences of Q389, or an eleventh? And can the approved ten land without it? Logged by the lead: `8e60c3ccabf3` and `d469bdde3d20` are "do not use"; `8b30c9c8d812` and `c59aa1e82dce` count once audit three has read them and the runs on `8397800f19fe` are in.
