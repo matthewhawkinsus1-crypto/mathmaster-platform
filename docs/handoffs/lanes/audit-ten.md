@@ -21,7 +21,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | LATE-ARRIVALS, fourth cut `8a0af53dc972…`, on ANSWERS-AFTER-SOLUTIONS, for main `0d0883f23` | **TAKE**, final: audit four says TAKE and its whole suite is clean, 22,312 tests, 0 fail. Nothing owed. One rule for the owner to know: an answer the teacher does not count uses up none of the student's tries. Replaces `5236e0ec78de…` and `33d623850666…` |
 | COUNT-LATE-ARRIVALS `ca0889ce5fe6…`, on main `dc8f618d2` | **TAKE**. It only reads, and prints counts |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
-| GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
+| GREYED-SUBMIT-IS-REACHABLE, cut again `bc7efb8922ea…`, on BLANK-SUBMIT `425eed29f0d1…` | **TAKE**, final; the lane's full run is clean. Replaces `6547ac985199…`. Owner's yes, students see it |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE**, together with PRECALCULUS-E2-AUDIT-FIXES: both ways a wrong answer was marked right are closed there. Its switch stays off until E2 is in |
@@ -542,13 +542,21 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
 
+## GREYED-SUBMIT-IS-REACHABLE, cut again (sha256 `bc7efb8922ea…`, on BLANK-SUBMIT `425eed29f0d1…`, tree `91a8e9257d45`): TAKE
+
+- **What it does:** in thirteen tools the greyed Submit can be reached with Tab while nothing is entered, and says why it is closed. No server file changes and no mark can.
+- **How:** one shared button. It lifts `disabled` only while nothing is entered; after that each tool's own rule holds, as today.
+- **Checks:** 2,288 of 2,288 nearby tests; the browser check passes, 201 lines; ledger 0 from main `60a4f37aa`, lint 0, build 0. A student's Home is 691.6 KB, as with the first patch.
+- **Six faults:** four red, among them the change undone, which the lane had not run on this cut. The two green: Systems Workspace loses "Use RREF technology first" on its button and no test sees it (words only); and the press is stopped by the tool's own guards when the shared stop is weakened. Raised, not owed.
+- **Not run by me:** the full suite (the lane's: 22,574 tests, 0 fail, 2 skipped). Students hear and see it, so it needs the owner's yes.
+
 ## BLANK-SUBMIT-SPENDS-NO-TRY, cut again on main (sha256 `425eed29f0d1…`, base `498674247`, tree `90f3fd4f1096`): TAKE
 
 - **What changed since the cut I took:** no line of app or server code, except that the Geometry tool's rule is out because that tool is not on main. One test name goes with it, and the one-line fixture is in.
 - **On today's main** (`60a4f37aa`): merges with no conflict, tree `6c4353a9bfcd`. Everything below except the sweep ran there. Ledger 0, lint 0, build 0. The one workflow file changed keeps all 10 jobs.
 - **My sweep, on its own base:** 227 questions from the repository's lesson files, 3,327 answers, through the real ingestion code before and after. Empty answers are now refused with no try and no grade. No answer with anything in it changed: 0, text, a ticked box, one box of several, the key, a 20,000-digit number, malformed work.
 - **Tests:** 2,241 of 2,241 platform and tool tests; 30 of 30 on the emulator (assignment, Path, Live Challenge, Corrections); 113 of 113 callables; the browser driver passes.
-- **Size:** the first load is the same number of bytes (17 more once compressed). The whole app grows about 4 KB compressed.
+- **Size, corrected:** a student's Home goes from 690.0 KB to 691.6 KB compressed, inside the 693.0 limit; a teacher's grows the same; sign in does not change. The lane measured +1,655 bytes, and that is right. I first wrote 17 bytes: I had counted only the files the opening page names, not those Home loads. The whole app grows about 4 KB.
 - **Faults planted:** five of six turn the tests red. The sixth, removing QuestionEngine's own guard on a press, stays green, in the browser driver too. The tool and the server each stop that press as well, so no try is lost. Raised, not owed.
 - **Collisions:** #958 (late work held for the teacher) in `App.jsx`, `durableActionOutbox.js`, `saveStatusModel.js` and one test. Both sides must be kept. If one save has both a held answer and an empty one, the held line should win, or a student is not told their work is waiting. #934 and #962 clash in CI lists only; #954, #959, #960 and #961 in ledger records only; #945 and #970 not at all.
 - **Not run here:** the full suite (the lane's: 22,565 tests, 0 fail, 2 skipped, on its base) and the lane's other browser drivers.
