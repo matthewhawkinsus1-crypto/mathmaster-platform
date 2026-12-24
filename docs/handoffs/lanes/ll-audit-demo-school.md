@@ -26,7 +26,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 | Ran on `564db06320fa` | Result |
 | --- | --- |
-| 29 browser jobs, the ones that open the teacher harness this set changes, CI's fonts | 28 pass; `teams-family-emails` red as on this machine always, its own checks pass |
+| 29 browser jobs, the ones that open the teacher harness this set changes, CI's fonts | **29 pass.** 28 on the old rig (`5b720c821`), where `teams-family-emails` was red as always; that one again on the rig `c37cab0f2`, its alarm proved first: exit 0, 139 checks, no line that anything outside was reached |
 | CI's 38 emulator suites, one at a time, in a sealed network | 38 pass, 0 failed tests |
 
 `test:challenge-finish` was stopped once by my own 15-minute limit: it began four minutes after midnight in Chicago, when it waits up to 24 minutes by design. Alone, with CI's limit: 712 of 712. The browser list was stopped once at a two-hour limit and went on from there.
