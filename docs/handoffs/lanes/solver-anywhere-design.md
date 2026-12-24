@@ -11,12 +11,31 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## STOPPED BY THE LEAD, 24 Dec, 14:45 UTC (the owner's rules 5 and 7, as the lead gives them)
+
+**The solver on any question is new work behind a switch: its runs are stopped, no new cut, nothing queued.** The letter pair's full set waits for the integrator's answer, through the lead. Nothing runs in the container.
+
+**Where everything stood, all on main `8397800f19fe`** (every hash and tree: `slice-patches/restack-8397800f/ROWS.txt`; the letter pair: `slice-patches/letter-alone/README.md`):
+
+| | Thirteen (tree `ce0ba8716d6a`) | Letter pair (tree `56400cbdfecd`) |
+|---|---|---|
+| Audit | CONFIRMED, 13:19 | both files CONFIRMED (words file 11:46); same files here |
+| Near tests | 5,394 in 464 files, 0 fail | 1,770 in 157 files, 0 fail |
+| Tool job, first load | 21 of 21, exit 0 (13:49) | 21 of 21, exit 0 (13:55) |
+| 38 emulator suites | **21 done, all exit 0; 17 not run** (all 38 pass on `96734c77e0d3`) | not run |
+| Platform suite | not run (on `45f9341d7e24`: 23,138 of 23,140 pass, 0 fail, 2 skipped; exit code lost) | not run |
+| Browser | 1 job asked, 1 ran, pass, on `45f9341d7e24` | 1 asked, 1 ran, pass, on `45f9341d7e24`; 38 asked, 38 ran, pass, on `60a4f37aa616`, old rig |
+| Click-through | - | not run on this cut |
+
+- **Neither set is READY.** Main moved again, to `0949942742b6`; nothing of ours has been tried on it.
+- **To resume, only on the lead's word:** try every patch on the newest main first (`$S/stack5.sh`, `$S/near-next.sh`). If main were still `8397800f19fe`, `bash $S/ci/chain18.sh` goes on from the 22nd emulator suite. `$S` is in the container and can be lost; the patches are all here.
+
 ## NEWEST MAIN: `8397800f19fe` (#988; 24 Dec, 13:08 UTC). The chain to use: `slice-patches/restack-8397800f/`
 
 - **3B is cut again (`4aad1eedc309`):** a join in one ledger file, no line of code or test changed. **Audit three CONFIRMED it and the whole set (13:19); no patch waits for an audit.** All else, the letter pair too, applies as the same files, ledger 0. Trees: thirteen `ce0ba8716d6a`, alternative `e4183b493b93`, letter pair on main `56400cbdfecd`, on the thirteen `17073ab3cfff`.
-- **The queue is `$S/ci/chain18.sh`, log `$S/ci/chain18.progress`** (run it again to resume).
+- The queue was `$S/ci/chain18.sh`, log `$S/ci/chain18.progress`; stopped, see above.
 - **Near tests green (13:43):** thirteen 5,394 tests in 464 files, letter pair 1,770 in 157, 0 fail, 0 skipped.
-- **The thirteen's platform suite on `45f9341d7e24`** (tree `fd582116cbdd`, ended 13:23): 23,140 tests, 23,138 pass, 0 fail, 2 skipped (main's own). Its exit code was lost, so it is not a verdict; it runs again on this main.
+- **The thirteen's platform suite on `45f9341d7e24`** (tree `fd582116cbdd`, ended 13:23): 23,140 tests, 23,138 pass, 0 fail, 2 skipped (main's own). Its exit code was lost, so it is not a verdict; it has not run on this main.
 
 - **Lead's rule, 13:22:** the rig's `--only` runs nothing and exits 0 when a name matches no job. Before a browser result made with it is reported, compare the jobs asked for with the jobs that ran and say the number. **Checked back, 13:22: none of ours was empty;** each of the seven `--only` lists whose log is kept ran every job it named (6, 5, 38, 3, 1, 1 and 1).
 - **Chance reds on main alone, to be reported as red with their count, neither ours nor clean:** `secureExamNavigation.mjs` "the record keeps the points beside the answers" (about 1 in 10) and `afterLastMiss.mjs` in `pass3-student-screens-2`.

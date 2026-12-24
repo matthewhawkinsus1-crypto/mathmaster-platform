@@ -16,7 +16,9 @@ Of its 168 files, one source file: `functions/gradingFunctions.js`. #988 decides
 
 Every `tests/platform` and `tests/tools` file that names a changed file, or that main changed: thirteen 5,394 tests in 464 files, letter pair 1,770 in 157, 0 fail, 0 skipped (13:43).
 
-## What runs
+## What was to run: STOPPED, 14:45, by the lead's word
+
+Done here: tool job 21 of 21 and first load exit 0 for both; 21 of the thirteen's 38 emulator suites, all exit 0. Not run: the other 17, the letter pair's 38, both platform suites, the click-through.
 
 Queue: `$S/ci/chain18.sh`, log `chain18.progress` (run it again to resume). `$S/n9a` thirteen, `$S/n9b` letter pair, `$S/n9m` main; `emu24A`, `emu24B`, `out/click8`.
 
