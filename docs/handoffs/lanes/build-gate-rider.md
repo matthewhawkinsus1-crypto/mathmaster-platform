@@ -14,6 +14,18 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The check it saw go red once is on this lane's record as a known weak point: a red at "scrolled while the cart was rolling" (OWN, by finger) on a busy machine is run again alone before it is believed. It has not gone red here.
 
+**Audit one read 9E and its join right (24 December, 00:48 UTC), and asked for one more small patch.** In full:
+
+> From audit one: 9E 04a4e917 and the join cf422226 READ RIGHT; trees 17db7b715de4 and 704226a16817 match mine. One change asked, for a small patch after 9E:
+> - GateRider.jsx line 359, "Start over": pressed by key, it switches itself off and focus falls to the page body (real app, 1366x768 and 390x844). I missed this in patch 3.
+> - Use FocusSafeButton (src/components/common) with enabled={!locked && !untouched}. I tried it: focus stays, Tab goes on to Sound, your platform tests pass 51 of 51.
+> - gateRider.css line 134 dims :disabled only; add button[aria-disabled='true'].
+> - Add a line to the KEYS check that focus is still on "Start over" about 400 ms after the press. The Balance lane found that asking at once does not go red.
+> - The join then needs cutting again.
+> gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
+
+**Patch 9F is made and not yet delivered:** its keyboard check has not run in a browser. It is queued, with a copy that has the fix taken out and must go red. The node tests near it pass, 120 of 120.
+
 **Patch 9E is cut (24 December), after 9D, for audit one to read:** the button says "Check my work" where a press costs no try. sha256 `04a4e9177dfbf72deeb1de0e766b64bbee5efc095396b6d5a59a3b4b4c0c149c`; the join is cut again with it, `cf422226580a050152ee64cb00513965a33c38cd32a3207fa3ccfef3fa162c3f`; whole stack `704226a16817230cd4db7e0d5430a29332016c04` on main `5083a3cd6`. Switched off, the built site is main's byte for byte (785 files); first load unchanged by it. 120 of 120 nearby tests; the new test is red without the change. Details at the top of the README. Its browser job is queued behind the last list.
 
 **The last round of suites, on main `5083a3cd6`, tree `d68dc796faf39b287282ac4b340c434635cd9c4d`, as of 23:20 UTC.** Whole stack with the join, switch off:
