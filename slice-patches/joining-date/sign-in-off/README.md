@@ -8,9 +8,9 @@ The owner said yes to building this on 24 December 2026. **Each merge and releas
 
 | Order | File | sha256 (first 16) | Goes on | Tree after | Live when |
 |---|---|---|---|---|---|
-| 1 | `1-server.patch` | `96dc9f8fa89478a2` | `970b418ca9c1` with joining-date steps 1 and 2a (`0edb4dccc201`) | `5b443432fbd4` | a functions release |
-| | | | the same with Home 1 to 8 and 2b (`70e40f474b73`) | `2bed3c740c3c` | |
-| 2 | `2-screen.patch` | `0363be7da5d42d8d` | `2bed3c740c3c` | `6ba895e2f7e3` | the site, after 1 and 3 are live. Box (a) |
+| 1 | `1-server.patch` | `6a27bb1791a76cbe` | `970b418ca9c1` with joining-date steps 1 and 2a (`0edb4dccc201`) | `569f950939e6` | a functions release |
+| | | | the same with Home 1 to 8 and 2b (`70e40f474b73`) | `d71be781ade1` | |
+| 2 | `2-screen.patch` | `0363be7da5d42d8d` | `d71be781ade1` | `20fd83c646dd` | the site, after 1 and 3 are live. Box (a) |
 | any time before 2 | `3-rules.patch` | `db00024e29e2c387` | main with `../rules-only-the-server-writes-past-classes.patch` | `a010c60ecfca` on `e27e20318380` | a rules release |
 
 `1-server.patch` needs #990 and #991 first: on main as it is now, one ledger record clashes.
@@ -25,6 +25,8 @@ The owner said yes to building this on 24 December 2026. **Each merge and releas
 - The row is read and written in one transaction, so two presses keep one entry.
 - If the student is deleted while the request runs, their row is not made again; the administrator is told the student is not there.
 
+**Combined accounts.** Undoing one turns the retired account's sign-in back on, which would have kept a time away that was only the merge's. The first version did that, and the account merge test on the emulator caught it. Now the undo record holds the old list and its last step puts it back. A merge made before this is live has no such line in its record.
+
 ## What it does not do
 
 - Times away that ended before the server half is live were not saved, so those lessons still count.
@@ -34,4 +36,4 @@ The owner said yes to building this on 24 December 2026. **Each merge and releas
 
 - Tests first: seven of the ten first written were seen red. The parts taken out one at a time showed three missing tests, now added; each part now turns a test red, except one that makes no difference to any answer.
 - Ledger 0 on all three, lint 0.
-- Running: account merge and deletion on the emulator, the rules suite, first load, and the related tests. The full suite has not run. Audit eleven has not read it.
+- Running: account merge and deletion on the emulator, the rules suite, first load, and the full suite, on the fixed version. Audit eleven has not read it. **Not ready to merge.**

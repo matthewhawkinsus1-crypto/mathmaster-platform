@@ -35,11 +35,25 @@ index cd87af91f..8ca60b55d 100644
 +{"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
 +{"key":"bde37af62b2cdc71","at":"+261,20","box":"d","what":"signInBackOnFields: the time a student's sign-in was off, kept as it is turned back on. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"}
  ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+index db1684b6c..03c270255 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"095086346108bb9c","at":"+811","box":"d","what":"Combining two accounts: the undo record also holds signInOff, and the last way-back step puts it back, so an undone account is exactly as it was. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+ {"key":"1a41a9b738cbc95f","at":"+768,7","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. Q444; live only with a functions release the owner approves"},
++{"key":"49c872816e85cf57","at":"+776","box":"d","what":"Combining two accounts: the undo record also holds signInOff, and the last way-back step puts it back, so an undone account is exactly as it was. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+ {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
+ {"key":"5ba800101e5913c3","at":"+809","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. Q444; live only with a functions release the owner approves"},
++{"key":"b2cfc512a3ec8b13","at":"+769,6","box":"d","what":"Combining two accounts: the undo record also holds signInOff, and the last way-back step puts it back, so an undone account is exactly as it was. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+ {"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/student-joined-class.md b/docs/plans/switch-ledger/notes/student-joined-class.md
-index cf7648ef7..cd5f992e1 100644
+index cf7648ef7..d0941ba76 100644
 --- a/docs/plans/switch-ledger/notes/student-joined-class.md
 +++ b/docs/plans/switch-ledger/notes/student-joined-class.md
-@@ -20,3 +20,12 @@ A lesson both classes were given still counts after a move, and a move saves its
+@@ -20,3 +20,13 @@ A lesson both classes were given still counts after a move, and a move saves its
  - An account merge and its way back add nothing to it. It goes with the row when the student is deleted.
  - **To be released together with the joining time above.** Released apart, a move in between loses the class that was left.
  - Before any screen reads it, `firestore.rules` must refuse it from every browser, as it does `classJoinedAt`.
@@ -52,6 +66,7 @@ index cf7648ef7..cd5f992e1 100644
 +- Turning it off when it is off already now keeps the first day. It used to save a new one.
 +- The row is read and written in one transaction. A row deleted meanwhile is not made again; the administrator is told the student is not there.
 +- Before the screen reads it, `firestore.rules` must refuse it from every browser, as it does the two fields above.
++- A combined account's way back turns its sign-in on, which would keep a time away that was only the merge's. The undo record holds the old list, and the last step puts it back, as for the joining time.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
 index f22cf4b84..cf72e7a22 100644
 --- a/functions/accountsFunctions.js
@@ -117,6 +132,37 @@ index ab76c40b1..2ea4052e6 100644
  /**
   * Plan the period-to-class migration, and say exactly what it found.
   *
+diff --git a/functions/shared/studentAccountMerge.mjs b/functions/shared/studentAccountMerge.mjs
+index 1d527c87a..6d8bab017 100644
+--- a/functions/shared/studentAccountMerge.mjs
++++ b/functions/shared/studentAccountMerge.mjs
+@@ -766,12 +766,14 @@ export const keepFieldsChanged = (plan) => (plan?.carriedName
+   ? [...KEEP_FIELDS_CHANGED, ...Object.keys(plan.carriedName.fields), ...KEEP_NAME_STAMP_FIELDS]
+   : [...KEEP_FIELDS_CHANGED]);
+ /*
+- * On RETIRE: what the merge changes, and classJoinedAt, which the merge leaves
+- * but the way back changes: setStudentClass stamps the time it puts a student
+- * into a class (classModel.classJoinFields), and the retired account did not
+- * newly join the class it goes back to (UNDO_STEPS' last step).
++ * On RETIRE: what the merge changes, and two fields which the merge leaves but
++ * the way back changes. classJoinedAt: setStudentClass stamps the time it puts
++ * a student into a class (classModel.classJoinFields), and the retired account
++ * did not newly join the class it goes back to. signInOff: turning sign-in
++ * back on keeps when it was off (classModel.signInBackOnFields), and it was off
++ * for the merge, not for the student (UNDO_STEPS' last step).
+  */
+-export const RETIRE_FIELDS_CHANGED = Object.freeze(['status', 'deactivatedAt', 'classId', 'classPeriod', 'assignedTeacherEmail', 'classJoinedAt']);
++export const RETIRE_FIELDS_CHANGED = Object.freeze(['status', 'deactivatedAt', 'classId', 'classPeriod', 'assignedTeacherEmail', 'classJoinedAt', 'signInOff']);
+ 
+ /**
+  * Everything the merge overwrote or deleted on KEEP, and what it changed on
+@@ -806,5 +808,5 @@ export const UNDO_STEPS = Object.freeze([
+   'Set the kept account\'s keepFieldsBefore back (its district ID and its verification stamp, and its name fields when the merge carried a name over); delete a field marked absent.',
+   'On the retired account grades/{retireId}: delete mergedInto, mergedAt, mergedBy and mergeId (the Admin SDK or the Firebase console; no browser can).',
+   'Reactivate the retired account with setStudentAccountStatus (this re-enables its Google sign-in) and put it back in its class (retireFieldsBefore.classId) with setStudentClass (this gives its teacher back its records). Its records were never rewritten.',
+-  'Then set the retired account\'s classJoinedAt back from retireFieldsBefore, or delete it where it is marked absent (the Admin SDK or the Firebase console): setStudentClass stamps the time it put the student back, and the student did not newly join that class.',
++  'Then set the retired account\'s classJoinedAt back from retireFieldsBefore, or delete it where it is marked absent (the Admin SDK or the Firebase console): setStudentClass stamps the time it put the student back, and the student did not newly join that class. Do the same with its signInOff: setStudentAccountStatus keeps the time sign-in was off, and it was off only for the merge.',
+ ]);
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
 index ebf114966..dfaac65c0 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
@@ -130,6 +176,25 @@ index ebf114966..dfaac65c0 100644
      keyedBy: 'student id (district SIS number for most accounts)',
      studentData: ['name', 'ids', 'work', 'grades'],
      other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status',
+diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+index 2a2255bde..151e90464 100644
+--- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
++++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+@@ -363,7 +363,13 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
+   // setStudentClass stamped classJoinedAt (decision 65, F2); the last step puts it back.
+   assert.ok((await gradeRef(RETIRE).get()).data().classJoinedAt, 'setStudentClass stamps the time it put the student back');
+   const joinedBefore = snapshot.retireFieldsBefore.classJoinedAt;
+-  await gradeRef(RETIRE).update({ classJoinedAt: joinedBefore.absent ? FieldValue.delete() : joinedBefore.value });
++  // So does setStudentAccountStatus with the time sign-in was off (Q475).
++  assert.equal((await gradeRef(RETIRE).get()).data().signInOff.length, 1, 'turning sign-in back on keeps the time it was off');
++  const offBefore = snapshot.retireFieldsBefore.signInOff;
++  await gradeRef(RETIRE).update({
++    classJoinedAt: joinedBefore.absent ? FieldValue.delete() : joinedBefore.value,
++    signInOff: offBefore.absent ? FieldValue.delete() : offBefore.value,
++  });
+ 
+   const restored = await everything();
+   const withoutStamps = ({ updatedAt: _updated, deactivatedAt, ...rest }) => (deactivatedAt === null || deactivatedAt === undefined ? rest : { ...rest, deactivatedAt });
 diff --git a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
 index 3bd77db03..a1bd48a07 100644
 --- a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
@@ -279,3 +344,19 @@ index 000000000..34120b636
 +  await assert.rejects(turn(db, false), { code: 'not-found' });
 +  assert.equal(row(db), undefined);
 +});
+diff --git a/tests/platform/studentAccountMerge.test.mjs b/tests/platform/studentAccountMerge.test.mjs
+index c195c4eda..71420a38e 100644
+--- a/tests/platform/studentAccountMerge.test.mjs
++++ b/tests/platform/studentAccountMerge.test.mjs
+@@ -414,6 +414,11 @@ test('the snapshot splits into parts under the size limit and joins back whole',
+   const putBackInClass = merge.UNDO_STEPS.findIndex((step) => step.includes('setStudentClass (this gives its teacher back'));
+   const putBackTime = merge.UNDO_STEPS.findIndex((step) => /classJoinedAt back from retireFieldsBefore, or delete it/.test(step));
+   assert.ok(putBackInClass >= 0 && putBackTime > putBackInClass);
++  // So is when sign-in was off (Q475), which turning sign-in back on writes in the step before.
++  assert.deepEqual(back.retireFieldsBefore.signInOff, { absent: true });
++  const away = [{ from: joinedAt, to: joinedAt }];
++  assert.deepEqual(merge.fieldsBefore({ ...retireAccount().data, signInOff: away }, merge.RETIRE_FIELDS_CHANGED).signInOff, { value: away });
++  assert.ok(merge.UNDO_STEPS.findIndex((step) => step.includes('Do the same with its signInOff')) > merge.UNDO_STEPS.findIndex((step) => step.includes('with setStudentAccountStatus')));
+   assert.deepEqual(back.keepRootBefore, JSON.parse(JSON.stringify(result.before.keepRoot)));
+   assert.deepEqual(back.keepDocsBefore, JSON.parse(JSON.stringify(result.before.keepDocs)));
+   assert.ok(merge.SNAPSHOT_PART_MAX_BYTES < 1_048_576 * 0.8, 'a part stays far below Firestore\'s 1 MiB');
