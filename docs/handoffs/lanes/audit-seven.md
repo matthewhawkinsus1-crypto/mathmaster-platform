@@ -393,3 +393,18 @@ Raised only; none of these holds a patch.
 | Attendance, any press (P2) | "Student support note recorded. The event was added to the append-only student support history." beside "Attendance correction saved" | Two messages for one press, one in a programmer's words | Teachers |
 | Attendance on a laptop (P2) | The messages cover "Reason and earlier marks" on the rows under them | The next thing to press is hidden | Teachers |
 | Attendance on a phone (P2) | An empty band under "Reason and earlier marks" in every row | Long list for few students | Teachers |
+
+## 24 December 2026, 13:20 to 14:15 UTC
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| TWO-GUARD-TESTS-BACK (#992) | `243a5f2aaab5` | `8014755c2368` on `8397800f1` | TAKE. Word for word the two tests #988 dropped; 17 of 17; two planted faults red. |
+| FT-11, tests only | `d1fb328b64ea` | `2fcb2aa4c0b1` on `970b418ca9c1` | TAKE. 15 of 15 on the emulator; with the check it guards turned off, only the new test fails. |
+| JOIN-974-after-961 | `fd638f8fd91a` | `eef02238b9be` on `5b6a1d800cb9` | TAKE once the lane's full run is clean. Changed lines outside the ledger are #974's own. Follow the lane's README: `tests/rules/securityRules.test.mjs` is joined by hand. |
+| LATE-ANSWERS-ON-RESULTS | `11ef2f871f7b` | `d2a85bf7d8c1` on `970b418ca9c1` | NOT YET. One rules test is red (480 of 481: the new list query needs its row in the district inventory) and two tests are owed. The lane has all three. Callable emulator tests 152 of 152. Full platform suite not run by me. |
+
+**Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
+now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
+From here on, each patch read gets a count of the test names it removes.
+
+**Corrected:** I first gave the tree `2f840d1cf8cc` for the #974 join. It is wrong: it loses #974's change to one test file.
