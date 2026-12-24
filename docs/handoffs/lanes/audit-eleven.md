@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Live Challenge clocks, the join for main after #988 (Live Challenge lane) | `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3` | main after #928, #954, #988 with the demo file | `7c5a80d62ff8` | **TAKE.** The condition is met by the lane's full suite on this tree: 23,117 tests, 23,115 pass, 0 fail, 2 skipped. Its run, not mine; CI is the second run |
 | The ten waiting screens patches, cut for main after #988 and the three joins (screens lane, at `3383130c3`, `slice-patches/after-988/`) | ten, each as the lane's table gives it (eighty-sixth round) | `7af5218d1f9b` | top `2d69b869aa0d`; all ten match | **Trees confirmed; outside the ledger every patch carries the lines of the cut I judged, 0 differing, ten times.** Each verdict stands and carries over to these files. One thing to know: Test tiles must be opened after row 459 is on main, not stacked on it in one branch (eighty-sixth round) |
 | ROWS-663-664-STANDARDS-PAGE, second cut (screens lane, at `3383130c3`) | `2ce68d0ee10a200b8c38ba7fcef477f27fc20fb9083b560c514c220330b36341` | row 480, tree `475cbe368ab9` | `7cc09a5a7b90` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes.** Both my changes are made and their faults are red. 0 / 0 / -9 bytes. Replaces `5acf177c9f12` (eighty-fifth round) |
 | Joining date steps 1 and 2a for main after #954, with and without #988 (teacher view lane, at `7bdbebb40`, `joining-date/after-954/`) | `after-988-steps-1-and-2a.patch` `9e8b34ec12fd19f688949665573ab71a9a2a1f154bd2e0c96037d352c38750c2`; `step-1.patch` `67594157fa9749d5c95f72f0dba326d43795376379f4d1e42682029dd4104744`; `step-2a.patch` `c37f3d42e281743cd9e88502d9359e0b8a6ec7d26d6a0150220364f6b3667b30` | `1429c922c794`; `91a552ff0ea1` | `dd7d279140b6`; `c7e22a6e199e` then `a41c7066f9b5` (all match) | **Trees confirmed; the code is the code I judged. One correction: the lane's page gives each checksum against the wrong file.** With that mended, TAKE when the lane's full suite is clean. The rules line's condition is met by the lane's run: 482 passed, 0 failed (eighty-fourth round) |
@@ -5579,6 +5580,14 @@ way; the six above it have had none on these trees.
 
 **Not checked:** builds and bytes on these trees (the lane's table gives them); any walk in a browser here; a
 full suite.
+
+## Two things closed, 24 December
+
+- **The Live Challenge clocks join** (`492162a692b5…`, tree `7c5a80d62ff8`): the lane reports its full suite
+  on that tree, 23,117 tests, 23,115 pass, 0 fail, 2 skipped. **TAKE recorded.** Nothing of that lane's waits
+  on me.
+- **The joining-date page's checksums:** the teacher view lane mended its table; I read it again on the
+  branch and each of the three files now has its own checksum.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
