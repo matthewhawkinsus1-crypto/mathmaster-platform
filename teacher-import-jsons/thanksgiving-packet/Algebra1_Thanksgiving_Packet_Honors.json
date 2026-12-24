@@ -1367,7 +1367,7 @@
             {
               "id": "sameAge",
               "label": "Card B",
-              "text": "Words: Each age is paired with every person at the party who is that age."
+              "text": "Words: Each age is paired with every person at the party who is that age. Two of the people are 15."
             },
             {
               "id": "tableRepeatOutput",
@@ -3404,11 +3404,11 @@
         },
         {
           "questionId": "tg-u5-q3",
-          "standard": "A.2F",
+          "standard": "A.2E",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.2F",
+              "code": "A.2E",
               "role": "primary"
             },
             {

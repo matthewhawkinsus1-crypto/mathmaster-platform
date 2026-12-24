@@ -33,7 +33,7 @@ const FUNCTION_SORT = sortBoard([
 ], ['age', 'sameAge', 'tableRepeatOutput', 'tableRepeatInput', 'vee', 'vertical']);
 const FUNCTION_CARDS = {
   age: { text: 'Words: Each person at a party is paired with their age today.' },
-  sameAge: { text: 'Words: Each age is paired with every person at the party who is that age.' },
+  sameAge: { text: 'Words: Each age is paired with every person at the party who is that age. Two of the people are 15.' },
   tableRepeatOutput: { table: { x: [1, 2, 3, 4], y: [5, 7, 5, 9] } },
   tableRepeatInput: { table: { x: [2, 5, 2, 8], y: [1, 3, 6, 4] } },
   vee: { graphSpec: { type: 'absolute', a: 1, h: 0, k: -2 } },

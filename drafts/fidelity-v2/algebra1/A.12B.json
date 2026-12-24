@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-linear",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.12B",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "If $f(x)={{m}}x {{b|signed}}$, find $f({{x}})$.",
+      "prompt": "If $f(x)={{m|coef}}x {{b|term}}$, find $f({{x}})$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -33,7 +33,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Replace x with the number in the parentheses. Multiply before you add or subtract."
       ],
       "generator": {
         "parameters": {
@@ -77,7 +77,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -86,7 +86,7 @@
       "assessedConstruct": "A.12B",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "If $g(x)={{a}}x^2 {{b|signed}}x {{c|signed}}$, find $g({{x}})$.",
+      "prompt": "If $g(x)={{a|coef}}x^2{{b|xterm}} {{c|term}}$, find $g({{x}})$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -99,7 +99,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Replace every x with the input. Square it before you multiply by the number in front."
       ],
       "generator": {
         "parameters": {
@@ -148,7 +148,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-fare-context",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -170,7 +170,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "The number in the parentheses is the miles. Put it in for m in the rule."
       ],
       "generator": {
         "parameters": {
@@ -211,7 +211,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-composition-input-shift",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -220,7 +220,7 @@
       "assessedConstruct": "A.12B",
       "taskType": "errorAnalysis",
       "representation": "symbolic",
-      "prompt": "A student evaluates $f({{x}}+{{h}})$ for $f(x)={{m}}x{{b|signed}}$ by substituting only {{x}} and ignoring the +{{h}}. What is the correct value of $f({{x}}+{{h}})$?",
+      "prompt": "A student evaluates $f({{x}}+{{h}})$ for $f(x)={{m|coef}}x{{b|term}}$ by substituting only {{x}} and ignoring the +{{h}}. What is the correct value of $f({{x}}+{{h}})$?",
       "solutionReview": {
         "headline": "The complete expression inside the parentheses is the input.",
         "reasoning": [
@@ -233,7 +233,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "The whole expression in the parentheses is the input. Find its value before you use the rule."
       ],
       "generator": {
         "parameters": {
@@ -283,7 +283,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
-      "familyVersion": 3,
+      "familyVersion": 8,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -292,7 +292,7 @@
       "assessedConstruct": "A.12B",
       "taskType": "transfer",
       "representation": "symbolic",
-      "prompt": "If $g(x)={{m}}x{{b|signed}}$, evaluate $g(-{{x}})$.",
+      "prompt": "If $g(x)={{m|coef}}x{{b|term}}$, evaluate $g(-{{x}})$.",
       "solutionReview": {
         "headline": "A negative input must be substituted with its sign intact.",
         "reasoning": [
@@ -305,7 +305,7 @@
         "Treat everything inside the function's parentheses as the input and substitute it everywhere the variable appears."
       ],
       "supportHints": [
-        "Function notation is substitution: first identify the complete input, then evaluate the rule at that input."
+        "Put the negative input in parentheses when you replace x. Then watch the sign when you multiply."
       ],
       "generator": {
         "parameters": {
@@ -353,7 +353,7 @@
           "difficultyBand": 2,
           "taskType": "application",
           "representation": "context",
-          "prompt": "A machine's total output is modeled by $f(n)={{m}}n+{{b}}$. Evaluate f({{n}}) and write the corresponding ordered pair $(n,f(n))$.",
+          "prompt": "A machine's total output is modeled by $f(n)={{m|coef}}n{{b|term}}$. Evaluate f({{n}}) and write the corresponding ordered pair $(n,f(n))$.",
           "responseFields": [
             {
               "id": "value",
@@ -377,7 +377,7 @@
           "solutionReview": {
             "headline": "Function evaluation pairs a chosen input with the output produced by the rule.",
             "reasoning": [
-              "Substitute n={{n}} into ${{m}}n+{{b}}$.",
+              "Substitute n={{n}} into ${{m|coef}}n{{b|term}}$.",
               "The output is {{value}}, so the ordered pair is $({{n}},{{value}})$."
             ],
             "answerSummary": "$f({{n}})={{value}}$"
@@ -417,23 +417,23 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "For $f(t)={{m}}t+{{b}}$, a student claims $f(x+{{h}})=f(x)+{{h}}$. At x={{x}}, evaluate BOTH expressions, compare them, and decide whether the claim is true for this function.",
+          "prompt": "For $f(t)={{m|coef}}t{{b|term}}$, a student claims $f(x{{h|term}})=f(x){{h|term}}$. At x={{x}}, evaluate BOTH expressions, compare them, and decide whether the claim is true for this function.",
           "responseFields": [
             {
               "id": "input-shift",
-              "label": "f(x+h) at the given x",
+              "label": "f({{x}}+{{h}})",
               "inputProfile": "number",
               "expected": "{{left}}"
             },
             {
               "id": "output-shift",
-              "label": "f(x)+h at the given x",
+              "label": "f({{x}}){{h|term}}",
               "inputProfile": "number",
               "expected": "{{right}}"
             },
             {
               "id": "difference",
-              "label": "Difference f(x+h)-[f(x)+h]",
+              "label": "First value minus second value",
               "inputProfile": "number",
               "expected": "{{diff}}"
             },
@@ -444,7 +444,7 @@
               "choices": [
                 {
                   "id": "false",
-                  "label": "The claim is false for this generated function."
+                  "label": "The claim is false for this function."
                 },
                 {
                   "id": "true",
@@ -457,7 +457,7 @@
           "solutionReview": {
             "headline": "Changing the input and changing the output are different operations.",
             "reasoning": [
-              "$f(x+{{h}})={{left}}$ while $f(x)+{{h}}={{right}}$.",
+              "$f(x{{h|term}})={{left}}$ while $f(x){{h|term}}={{right}}$.",
               "Their difference is {{diff}}, so the student's claim fails for this function."
             ],
             "answerSummary": "The claim is false."
@@ -466,7 +466,7 @@
             "Evaluate the two expressions separately before comparing them."
           ],
           "supportHints": [
-            "An input shift is multiplied by the slope m inside the function."
+            "For the first value, add {{h}} to the input before you multiply by {{m}}."
           ],
           "generator": {
             "parameters": {
@@ -507,7 +507,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "For $g(t)={{m}}t+({{b}})$ and x={{x}}, a student claims $g(-x)=-g(x)$. Evaluate BOTH expressions at the given x, compare them, and determine whether the claim is true for this function.",
+          "prompt": "For $g(t)={{m|coef}}t{{b|term}}$ and x={{x}}, a student claims $g(-x)=-g(x)$. Evaluate BOTH expressions at the given x, compare them, and determine whether the claim is true for this function.",
           "responseFields": [
             {
               "id": "g-negative-x",
@@ -547,9 +547,9 @@
           "solutionReview": {
             "headline": "A negative input and a negative output are different operations.",
             "reasoning": [
-              "$g(-x)={{m}}(-{{x}})+({{b}})={{gNeg}}$.",
-              "$-g(x)=-[{{m}}({{x}})+({{b}})]={{negG}}$.",
-              "Their difference is {{difference}}=2({{b}}), which is nonzero because the generated intercept is nonzero."
+              "$g(-x)={{m}}(-{{x}}){{b|term}}={{gNeg}}$.",
+              "$-g(x)=-[{{m}}({{x}}){{b|term}}]={{negG}}$.",
+              "Their difference is {{difference}}, not 0, so the two expressions are not equal."
             ],
             "answerSummary": "$g(-x)={{gNeg}}$ and $-g(x)={{negG}}$; the claim is false."
           },

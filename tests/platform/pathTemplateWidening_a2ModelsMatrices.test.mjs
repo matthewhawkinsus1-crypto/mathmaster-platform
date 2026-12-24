@@ -119,9 +119,10 @@ const ORACLES = {
     const coefficients = new RegExp(String.raw`a=(${NUM}),? b=(${NUM}),? (?:and )?c=(${NUM})`).exec(q.solutionReview.reasoning[0]);
     assert.ok(coefficients, q.solutionReview.reasoning[0]);
     [a, b, c].forEach((value, index) => assert.ok(close(value, coefficients[index + 1], 1e-7), `${q.solutionReview.reasoning[0]} vs ${a},${b},${c}`));
-    const summary = new RegExp(String.raw`y=(${NUM})x\^2\+\((${NUM})\)x\+\((${NUM})\)`).exec(q.solutionReview.answerSummary);
+    // Written as a textbook does (`2x^2- 5x+ 7`, no `+(-5)`): the right side, evaluated, is the fitted curve.
+    const summary = /\$y=([-+\dx^. ]+)\$/.exec(q.solutionReview.answerSummary);
     assert.ok(summary, q.solutionReview.answerSummary);
-    [a, b, c].forEach((value, index) => assert.ok(close(value, summary[index + 1], 1e-7), q.solutionReview.answerSummary));
+    [-2, 0, 1, 3].forEach((x) => assert.ok(close(math.evaluate(summary[1], { x }), math.evaluate('a*x^2+b*x+c', { a, b, c, x }), 1e-7), q.solutionReview.answerSummary));
 
     const target = Number(q.predictionX);
     assert.ok(q.prompt.includes(`$x=${target}$`), `the prompt names the target ${target}`);
@@ -157,8 +158,10 @@ const ORACLES = {
     assert.ok(sse < 1e-9, 'the five rows lie on one square-root curve');
     const fitted = new RegExp(String.raw`h=(${NUM}), k=(${NUM}), and fits a=(${NUM})`).exec(q.solutionReview.reasoning[0]);
     assert.ok(fitted && close(fitted[1], h) && close(fitted[2], k) && close(fitted[3], a), q.solutionReview.reasoning[0]);
-    const summary = new RegExp(String.raw`y=(${NUM})\\sqrt\{x-\((${NUM})\)\}\+\((${NUM})\)`).exec(q.solutionReview.answerSummary);
-    assert.ok(summary && close(summary[1], a) && close(summary[2], h) && close(summary[3], k), q.solutionReview.answerSummary);
+    const summary = /\$y=(-?[\d.]*)\\sqrt\{(x[-+\d. ]*)\}([-+\d. ]*)\$/.exec(q.solutionReview.answerSummary);
+    assert.ok(summary, q.solutionReview.answerSummary);
+    const written = (x) => math.evaluate(`${/\d/.test(summary[1]) ? summary[1] : `${summary[1]}1`}*sqrt(${summary[2]})${summary[3]}`, { x });
+    [0, 1, 4].forEach((step) => assert.ok(close(written(h + step), a * Math.sqrt(step) + k), q.solutionReview.answerSummary));
 
     const target = Number(q.predictionX);
     assert.ok(q.prompt.includes(`$x=${target}$`), `the prompt names the target ${target}`);
@@ -315,7 +318,7 @@ const COMMITTED = {
       id: "mm_A2_3B_v2_matrix-technology-rref",
       familyId: "mathmaster:A2.3B:v2-matrix-technology-rref",
 // familyVersion 4: raised with the widening so the recap can tell old draws from new (review of #464, m1).
-      familyVersion: 4,
+      familyVersion: 5,
       courseId: "algebra2",
       alignmentKeys: ["texas:A2.3B"],
       assessedConstruct: "A2.3B",
@@ -338,7 +341,7 @@ const COMMITTED = {
     fields: {
       id: "mm_A2_4E_v2_quadratic-context-interpolation",
       familyId: "mathmaster:A2.4E:v2-quadratic-context-interpolation",
-      familyVersion: 4,
+      familyVersion: 5,
       courseId: "algebra2",
       alignmentKeys: ["texas:A2.4E"],
       assessedConstruct: "A2.4E",
@@ -363,7 +366,7 @@ const COMMITTED = {
     fields: {
       id: "mm_A2_4E_v2_quadratic-regression-table",
       familyId: "mathmaster:A2.4E:v2-quadratic-regression-table",
-      familyVersion: 4,
+      familyVersion: 7,
       courseId: "algebra2",
       alignmentKeys: ["texas:A2.4E"],
       assessedConstruct: "A2.4E",
@@ -388,7 +391,7 @@ const COMMITTED = {
     fields: {
       id: "mm_A2_4E_v2_square-root-context-interpolation",
       familyId: "mathmaster:A2.4E:v2-square-root-context-interpolation",
-      familyVersion: 4,
+      familyVersion: 5,
       courseId: "algebra2",
       alignmentKeys: ["texas:A2.4E"],
       assessedConstruct: "A2.4E",

@@ -208,7 +208,7 @@ test('a prompt says what its box takes when only one form is right', () => {
     ['grade8', '8_8_5I_from-words', /Let \$x\$ be the minutes and \$y\$ the liters/], ['grade8', '8_8_5A_context-equation', /equation for the number of boxes \$y\$/],
     ['grade8', '8_8_7A_sphere-volume', /nearest hundredth/], ['grade8', '8_8_7A_cone-volume', /nearest hundredth/], ['grade8', '8_8_4A_ramp-context', /as a fraction/],
     ['grade8', '8_8_11B_context-mad', /exact value/], ['grade8', '8_8_11B_mad-symmetric', /exact value/], ['grade8', '8_8_11B_table-deviation', /exact value/],
-    ['grade8', '8_8_10A_reverse-translation', /negative number for a move left/], ['grade8', '8_8_2C_context-product', /without an exponent/],
+    ['grade8', '8_8_10A_reverse-translation', /Which transformation could it be\?$/], ['grade8', '8_8_2C_context-product', /without an exponent/],
   ];
   for (const [bank, id, words] of SAYS) assert.match(draw(documentOf(bank, `mm_gen_${id}`), 0, 0).prompt, words, id);
   assert.match(draw(documentOf('algebra1', 'mm_A_3E_v2_recover-shift'), 0, 0).prompt, /negative number for a shift down/);

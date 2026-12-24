@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4B:v2-vertical-up-vertex-focus",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -35,10 +35,10 @@
       "solutionReview": {
         "headline": "For a vertical parabola, p is the signed vertical distance from vertex to focus.",
         "reasoning": [
-          "The focus is {{d}} units above the vertex, so $p={{d}}>0$.",
+          "The focus is {{d}} unit{{d|plural}} above the vertex, so $p={{d}}>0$.",
           "Substitute h={{h}}, k={{k}}, and $4p={{fourP}}$ into $(x-h)^2=4p(y-k)$."
         ],
-        "answerSummary": "$(x-({{h}}))^2={{fourP}}(y-({{k}}))$"
+        "answerSummary": "${{h|xshift}}^2={{fourP}}{{k|yshift}}$"
       },
       "attemptFeedback": [
         "Use the focus-to-vertex distance for p; do not swap x and y in the vertical form."
@@ -78,7 +78,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4B:v2-vertical-down-vertex-directrix",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -101,10 +101,10 @@
       "solutionReview": {
         "headline": "A downward vertical parabola has negative p.",
         "reasoning": [
-          "The directrix is {{d}} units above the vertex, so the focus is {{d}} units below it and $p=-{{d}}$.",
+          "The directrix is {{d}} unit{{d|plural}} above the vertex, so the focus is {{d}} unit{{d|plural}} below it and $p=-{{d}}$.",
           "Therefore $4p={{fourP}}$ in the vertical conic form."
         ],
-        "answerSummary": "$(x-({{h}}))^2={{fourP}}(y-({{k}}))$"
+        "answerSummary": "${{h|xshift}}^2={{fourP}}{{k|yshift}}$"
       },
       "attemptFeedback": [
         "The directrix lies opposite the focus across the vertex; downward opening makes p negative."
@@ -147,7 +147,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "multipleRepresentation",
-          "prompt": "A horizontal right-opening parabola has focus $({{focusX}},{{k}})$ and directrix $x={{directrixX}}$. Infer the vertex midway between them and write the equation in standard conic form.",
+          "prompt": "A parabola has focus $({{focusX}},{{k}})$ and directrix $x={{directrixX}}$. Find the vertex halfway between them. Then write the equation in standard conic form.",
           "stimulus": {
             "kind": "table",
             "title": "Defining attributes",
@@ -210,7 +210,7 @@
               "The focus is to the right of the vertex, so the parabola opens right.",
               "The focal distance is {{d}}, giving $4p={{fourP}}$."
             ],
-            "answerSummary": "Vertex $({{h}},{{k}})$ with a right-opening horizontal-parabola equation."
+            "answerSummary": "Vertex $({{h}},{{k}})$; ${{k|yshift}}^2={{fourP}}{{h|xshift}}$"
           },
           "attemptFeedback": [
             "Find the vertex before choosing the sign of p."
@@ -253,7 +253,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4B:v2-horizontal-right-infer-vertex",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -333,9 +333,9 @@
         "reasoning": [
           "The focus is at $({{focusX}},{{k}})$ and the directrix is $x={{directrixX}}$.",
           "Their midpoint x-coordinate is {{h}}, so the vertex is $({{h}},{{k}})$.",
-          "The focus is {{d}} units to the right of the vertex, so $p={{d}}$ and $4p={{fourP}}$."
+          "The focus is {{d}} unit{{d|plural}} to the right of the vertex, so $p={{d}}$ and $4p={{fourP}}$."
         ],
-        "answerSummary": "$(y-({{k}}))^2={{fourP}}(x-({{h}}))$"
+        "answerSummary": "${{k|yshift}}^2={{fourP|coef}}{{h|xshift}}$"
       },
       "attemptFeedback": [
         "A horizontal axis uses a squared y-expression; right opening makes p positive."
@@ -380,7 +380,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4B:v2-horizontal-left-attribute-table",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -435,11 +435,11 @@
       "solutionReview": {
         "headline": "A left-opening horizontal parabola has negative p.",
         "reasoning": [
-          "The focus is {{d}} units left of the vertex, so $p=-{{d}}$.",
+          "The focus is {{d}} unit{{d|plural}} left of the vertex, so $p=-{{d}}$.",
           "The directrix is the same distance to the right, confirming the sign and orientation.",
           "Use the horizontal form with $4p={{fourP}}$."
         ],
-        "answerSummary": "$(y-({{k}}))^2={{fourP}}(x-({{h}}))$"
+        "answerSummary": "${{k|yshift}}^2={{fourP|coef}}{{h|xshift}}$"
       },
       "attemptFeedback": [
         "Do not use the vertical form just because the directrix is a line; the axis y={{k}} is horizontal."
@@ -480,7 +480,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4B:v2-orientation-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -497,7 +497,7 @@
           {
             "id": "wrong",
             "label": "Student work",
-            "work": "$(x-({{h}}))^2={{fourP}}(y-({{k}}))$"
+            "work": "${{h|xshift}}^2={{fourP}}{{k|yshift}}$"
           },
           {
             "id": "axis",
@@ -545,9 +545,9 @@
         "reasoning": [
           "The focus and directrix move horizontally from the vertex, so the axis is horizontal.",
           "A horizontal parabola uses $(y-k)^2=4p(x-h)$.",
-          "The focus is {{d}} units right of the vertex, so p={{d}}>0."
+          "The focus is {{d}} unit{{d|plural}} right of the vertex, so p={{d}}>0."
         ],
-        "answerSummary": "$(y-({{k}}))^2={{fourP}}(x-({{h}}))$"
+        "answerSummary": "${{k|yshift}}^2={{fourP|coef}}{{h|xshift}}$"
       },
       "attemptFeedback": [
         "Repair the full equation after naming the orientation error."

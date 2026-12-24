@@ -110,7 +110,7 @@ const ORACLE = {
     };
   },
   'mm_gen_8_8_5H_error-fee': (q) => {
-    const [r, fee] = grab(q.prompt, /a (\d+)-dollar-per-unit rule with a (\d+)-dollar starting fee/, 'r, fee');
+    const [fee, r] = grab(q.prompt, /^A cost has a starting fee of (\d+) dollars plus (\d+) dollars per unit\./, 'fee, r');
     const cost = (x) => fee + r * x;
     assert.notEqual(cost(0), 0);
     return { specific: [r, fee], values: [r, fee, cost(1), cost(2), 2 * cost(1), 0, 1, 2],
@@ -184,24 +184,24 @@ const ORACLE = {
     };
   },
   'mm_gen_8_8_10A_reflection-orientation': (q) => {
-    const [n] = grab(q.prompt, /with a (\d+)-unit side/, 'n');
+    const [n] = grab(q.prompt, /with a side (\d+) units long/, 'n');
     return { specific: [n], values: [n, 1], must: [`the image of the ${n}-unit side is also ${n} units long`], correct: choiceMatching(q, /congruent, but its orientation reverses/) };
   },
   'mm_gen_8_8_10B_identify-rigid': (q) => {
-    const [dx] = grab(q.prompt, /translation of (\d+) units/, 'dx');
+    const [dx] = grab(q.prompt, /^A figure is moved (\d+) units? right/, 'dx');
     const [k] = grab(choiceMatching(q, /^Dilate/).label, /factor (\d+)/, 'k');
     assert.notEqual(k, 1);
     return { specific: [dx, k], values: [dx, k, 4, 4 * k], must: [`$(x, y) \\to (x + ${dx}, y)$`, `$4 \\times ${k} = ${4 * k}$ units`], correct: choiceMatching(q, /^Translate/) };
   },
   'mm_gen_8_8_10B_table-sort': (q) => {
-    const [dx] = grab(q.prompt, /translation of (\d+) units/, 'dx');
+    const [dx] = grab(q.prompt, /translation of (\d+) units?/, 'dx');
     const [k] = grab(q.stimulus.table.rows[1][0], /Dilation by (\d+)/, 'k');
     assert.equal(q.stimulus.table.rows[0][1], 'unchanged');
     assert.notEqual(k, 1);
-    return { specific: [dx, k], values: [dx, k, 5, 5 * k], must: [`Translation by ${dx} units: the table says lengths are unchanged`, `$5 \\times ${k} = ${5 * k}$ units`], correct: choiceMatching(q, /^Translation by/) };
+    return { specific: [dx, k], values: [dx, k, 5, 5 * k], must: [`Translation by ${dx} unit${dx === 1 ? '' : 's'}: the table says lengths are unchanged`, `$5 \\times ${k} = ${5 * k}$ units`], correct: choiceMatching(q, /^Translation by/) };
   },
   'mm_gen_8_8_10B_reverse-classify': (q) => {
-    const [n, image] = grab(q.prompt, /A (\d+)-unit segment is transformed to another (\d+)-unit segment/, 'n');
+    const [n, image] = grab(q.prompt, /^A segment (\d+) units long is transformed into another segment (\d+) units long/, 'n');
     assert.equal(ev('image / n', { image, n }), 1);
     return { specific: [n], values: [n, 1, 2, 2 * n], must: [`$= ${n} \\div ${image} = ${ev('image / n', { image, n })}$`, `$2 \\times ${n} = ${2 * n}$ units`], correct: choiceMatching(q, /rigid motion/) };
   },
@@ -225,8 +225,8 @@ const ORACLE = {
     return { specific: [n], values: [n, 1], must: [`each person is $\\frac{1}{ ${n} }$ of the sample`], correct: choiceMatching(q, /naturally vary/) };
   },
   'mm_gen_8_8_12A_rate-compare': (q) => {
-    const [principal, t] = grab(q.prompt, /principal (\d+) dollars and length (\d+) years/, 'P, t');
-    const [r1, r2] = grab(q.prompt, /Loan A is (\d+)% and Loan B is (\d+)%/, 'r1, r2');
+    const [principal, t] = grab(q.prompt, /^Two loans are each for (\d+) dollars and last (\d+) years?\./, 'P, t');
+    const [r1, r2] = grab(q.prompt, /Loan A charges (\d+)% and Loan B charges (\d+)%/, 'r1, r2');
     const interestA = ev('P * r / 100 * t', { P: principal, r: r1, t });
     const interestB = ev('P * r / 100 * t', { P: principal, r: r2, t });
     assert.ok(interestB > interestA);
@@ -244,7 +244,7 @@ const ORACLE = {
     };
   },
   'mm_gen_8_8_12A_error-payment-only': (q) => {
-    const [years] = grab(q.prompt, /a (\d+)-year loan/, 'years');
+    const [years] = grab(q.prompt, /chooses a loan for (\d+) years/, 'years');
     const interest = ev('1000 * 0.05 * y', { y: years });
     const shortInterest = ev('1000 * 0.05 * 3');
     // The worked example's claims: the longer loan has the smaller monthly
@@ -343,7 +343,7 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_5H_error-fee": {
-    prompt: "A student says a {{r}}-dollar-per-unit rule with a {{fee}}-dollar starting fee is proportional because the rate is constant. What is missing?",
+    prompt: "A cost has a starting fee of {{fee}} dollars plus {{r}} dollars per unit. A student says the cost is proportional to the number of units because the rate is constant. What is missing?",
     choices: [{"id":"startingValueMatters","label":"Proportionality also requires zero starting value."},{"id":"rateIsEnough","label":"A constant rate alone guarantees proportionality."}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"startingValueMatters"}],
     questionType: "response",
@@ -419,7 +419,7 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_10A_reflection-orientation": {
-    prompt: "A triangle with a {{n}}-unit side is reflected across an axis. Which statement is true?",
+    prompt: "A triangle with a side {{n}} units long is reflected across an axis. Which statement is true?",
     choices: [{"id":"congruentReverseOrientation","label":"The image is congruent, but its orientation reverses."},{"id":"sizeChanges","label":"The image changes size."}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"congruentReverseOrientation"}],
     questionType: "response",
@@ -431,8 +431,8 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_10B_identify-rigid": {
-    prompt: "Which generated transformation involving a translation of {{dx}} units preserves congruence?",
-    choices: [{"id":"translationRigid","label":"Translate {{dx}} units right."},{"id":"dilationNonRigid","label":"Dilate by factor {{k}}."}],
+    prompt: "A figure is moved {{dx}} unit{{dx|plural}} right, or it is dilated by a factor of {{k}}. Which transformation preserves congruence?",
+    choices: [{"id":"translationRigid","label":"Translate {{dx}} unit{{dx|plural}} right."},{"id":"dilationNonRigid","label":"Dilate by factor {{k}}."}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"translationRigid"}],
     questionType: "response",
     taskType: "conceptual",
@@ -444,8 +444,8 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_10B_table-sort": {
-    prompt: "Use the transformation table comparing a translation of {{dx}} units with a dilation. Which row describes a congruence-preserving move?",
-    choices: [{"id":"translationRow","label":"Translation by {{dx}} units"},{"id":"dilationRow","label":"Dilation by factor {{k}}"}],
+    prompt: "Use the transformation table comparing a translation of {{dx}} unit{{dx|plural}} with a dilation. Which row describes a congruence-preserving move?",
+    choices: [{"id":"translationRow","label":"Translation by {{dx}} unit{{dx|plural}}"},{"id":"dilationRow","label":"Dilation by factor {{k}}"}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"translationRow"}],
     stimulus: {"table":{"headers":["Transformation","Effect on lengths"],"rows":[["Translation","unchanged"],["Dilation by {{k}}","multiplied by {{k}}"]]}},
     questionType: "response",
@@ -457,7 +457,7 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_10B_reverse-classify": {
-    prompt: "A {{n}}-unit segment is transformed to another {{n}}-unit segment while all angles are preserved. Which classification fits?",
+    prompt: "A segment {{n}} units long is transformed into another segment {{n}} units long, and all angles are preserved. Which classification fits?",
     choices: [{"id":"rigidMotion","label":"Congruence-preserving rigid motion"},{"id":"nonRigid","label":"Non-congruence-preserving dilation"}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"rigidMotion"}],
     questionType: "response",
@@ -469,7 +469,7 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_11A_reverse-no-association": {
-    prompt: "For a sample of {{n}} students, which generated situation would most reasonably show little or no association?",
+    prompt: "For a sample of {{n}} students, which situation would most likely show little or no association?",
     choices: [{"id":"unrelatedVariables","label":"Shoe size versus number of letters in a first name for {{n}} students"},{"id":"linkedVariables","label":"Hours practiced versus skill score after training"}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"unrelatedVariables"}],
     questionType: "response",
@@ -517,7 +517,7 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_12A_rate-compare": {
-    prompt: "Two loans have the same principal {{P}}00 dollars and length {{t}} years. Loan A is {{r1}}% and Loan B is {{r2}}%, with B higher. Which costs more interest?",
+    prompt: "Two loans are each for {{prin}} dollars and last {{t}} year{{t|plural}}. Loan A charges {{r1}}% and Loan B charges {{r2}}%. Which costs more interest?",
     choices: [{"id":"higherRateCostsMore","label":"Loan B, because its interest rate is higher."},{"id":"sameCost","label":"They cost the same because principal and time match."}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"higherRateCostsMore"}],
     questionType: "response",
@@ -530,7 +530,7 @@ const PINS = Object.freeze({
     variants: null,
   },
   "mm_gen_8_8_12A_error-payment-only": {
-    prompt: "A borrower chooses a {{years}}-year loan only because its monthly payment is lower. What cost should also be compared?",
+    prompt: "A borrower chooses a loan for {{years}} years only because its monthly payment is lower. What cost should also be compared?",
     choices: [{"id":"totalInterest","label":"Total interest and total amount repaid over the full loan."},{"id":"monthlyOnly","label":"Only the monthly payment matters."}],
     responseFields: [{"id":"answer","label":"Choose the correct answer","inputProfile":"choice","expected":"totalInterest"}],
     questionType: "response",

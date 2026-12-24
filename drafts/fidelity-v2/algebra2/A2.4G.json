@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4G:v2-substitute-both-candidates",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Squaring $\\sqrt{x{{c|signed}}}=x-({{k}})$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH candidates into the ORIGINAL equation, compare the two sides, and identify the extraneous solution.",
+      "prompt": "Squaring $\\sqrt{x{{c|term}}}=x{{neg_k|term}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH candidates into the ORIGINAL equation, compare the two sides, and identify the extraneous solution.",
       "responseFields": [
         {
           "id": "u-lhs",
@@ -119,7 +119,8 @@
           "v": "k+1+d",
           "c": "k*k-(k-d)*(k+1+d)",
           "negD": "-d",
-          "vp": "d+1"
+          "vp": "d+1",
+          "neg_k": "-k"
         }
       },
       "variants": [
@@ -134,7 +135,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "symbolic",
-          "prompt": "Squaring $\\sqrt{4x{{C|signed}}}=2x-({{twoK}})$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.",
+          "prompt": "Squaring $\\sqrt{4x{{C|term}}}=2x-{{twoK}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.",
           "responseFields": [
             {
               "id": "u-lhs",
@@ -236,7 +237,8 @@
               "twoD": "2*d",
               "negTwoD": "-2*d",
               "vp": "d+1",
-              "twoVp": "2*(d+1)"
+              "twoVp": "2*(d+1)",
+              "neg_k": "-k"
             }
           }
         }
@@ -250,7 +252,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4G:v2-no-extraneous-both-valid",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -259,10 +261,10 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Squaring the square-root equation produces two candidates. Check both in the ORIGINAL equation. Do not assume that squaring always creates an extraneous root.",
+      "prompt": "Squaring $\\sqrt{x{{c|term}}}=x{{neg_k|term}}$ gives two candidates. Check both in the ORIGINAL equation. Squaring does not always create an extraneous solution.",
       "stimulus": {
         "kind": "table",
-        "title": "Candidate check for $\\sqrt{x{{c|signed}}}=x-({{k}})$",
+        "title": "Candidate check for $\\sqrt{x{{c|term}}}=x{{neg_k|term}}$",
         "table": {
           "headers": [
             "Candidate",
@@ -364,9 +366,9 @@
       "solutionReview": {
         "headline": "Squaring can create extraneous solutions, but it does not have to.",
         "reasoning": [
-          "Here c=-k, so the original equation is $\\sqrt{x-k}=x-k$.",
-          "At x=k, both sides are 0. At x=k+1, both sides are 1.",
-          "Both candidates survive; there are no extraneous solutions."
+          "At $x={{k}}$, the left side is $\\sqrt{0}=0$ and the right side is 0.",
+          "At $x={{kp1}}$, the left side is $\\sqrt{1}=1$ and the right side is 1.",
+          "Both candidates work, so there is no extraneous solution."
         ],
         "answerSummary": "Both candidates are valid; extraneous count = 0."
       },
@@ -386,7 +388,8 @@
         },
         "derived": {
           "c": "-k",
-          "kp1": "k+1"
+          "kp1": "k+1",
+          "neg_k": "-k"
         }
       }
     },
@@ -398,7 +401,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4G:v2-domain-is-not-enough",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -407,7 +410,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Squaring $\\sqrt{2x{{c|signed}}}=x-({{k}})$ produces candidates $x={{u}}$ and $x={{v}}$. The smaller candidate is inside the radical domain. Determine why it is STILL extraneous by checking the original equation.",
+      "prompt": "Squaring $\\sqrt{2x{{c|term}}}=x{{neg_k|term}}$ produces candidates $x={{u}}$ and $x={{v}}$. The smaller candidate is inside the radical domain. Determine why it is STILL extraneous by checking the original equation.",
       "stimulus": {
         "kind": "table",
         "title": "Smaller candidate evidence",
@@ -418,7 +421,7 @@
           ],
           "rows": [
             [
-              "Radicand $2x{{c|signed}}$",
+              "Radicand $2x{{c|term}}$",
               "{{d2}}"
             ],
             [
@@ -426,7 +429,7 @@
               "?"
             ],
             [
-              "Right side $x-({{k}})$",
+              "Right side $x{{neg_k|term}}$",
               "?"
             ]
           ]
@@ -522,7 +525,8 @@
           "v": "k+2+d",
           "c": "k*k-(k-d)*(k+2+d)",
           "d2": "d*d",
-          "negD": "-d"
+          "negD": "-d",
+          "neg_k": "-k"
         }
       }
     },
@@ -534,7 +538,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4G:v2-context-candidate-verification",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -543,7 +547,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "application",
-      "prompt": "A timing model leads to $\\sqrt{t{{c|signed}}}=t-({{k}})$. After squaring, the algebra produces possible times t={{u}} and t={{v}}. Both times are nonnegative, so use the ORIGINAL model equation—not the context alone—to determine which time is extraneous.",
+      "prompt": "A timing model, with $t$ in seconds, leads to $\\sqrt{t{{c|term}}}=t-({{k}})$. After squaring, the algebra produces possible times t={{u}} and t={{v}}. Both times are nonnegative, so use the ORIGINAL model equation—not the context alone—to determine which time is extraneous.",
       "responseFields": [
         {
           "id": "u-lhs",
@@ -638,7 +642,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4G:v2-error-kept-both-squared-roots",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -647,7 +651,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student squares $\\sqrt{x{{c|signed}}}=x-({{k}})$, solves the resulting quadratic, gets x={{u}} and x={{v}}, and declares BOTH answers valid because both satisfy the squared equation. Repair the student's conclusion by checking the original equation.",
+      "prompt": "A student squares $\\sqrt{x{{c|term}}}=x{{neg_k|term}}$, solves the resulting quadratic, gets x={{u}} and x={{v}}, and declares BOTH answers valid because both satisfy the squared equation. Repair the student's conclusion by checking the original equation.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's conclusion",
@@ -749,7 +753,8 @@
           "v": "k+1+d",
           "c": "k*k-(k-d)*(k+1+d)",
           "negD": "-d",
-          "vp": "d+1"
+          "vp": "d+1",
+          "neg_k": "-k"
         }
       },
       "variants": [
@@ -764,7 +769,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student squares $\\sqrt{x{{c|signed}}}=x-({{k}})$, gets candidates x={{u}} and x={{v}}, and keeps both because both solve the squared equation. With the small generated values, check BOTH candidates in the original equation and repair the conclusion.",
+          "prompt": "A student squares $\\sqrt{x{{c|term}}}=x{{neg_k|term}}$, gets candidates x={{u}} and x={{v}}, and keeps both because both solve the squared equation. Check BOTH candidates in the original equation and repair the conclusion.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -842,7 +847,8 @@
               "v": "k+2",
               "c": "k*k-(k-1)*(k+2)",
               "negD": "-1",
-              "vp": "2"
+              "vp": "2",
+              "neg_k": "-k"
             }
           }
         }

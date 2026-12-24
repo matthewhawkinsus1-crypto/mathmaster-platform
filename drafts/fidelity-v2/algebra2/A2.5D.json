@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-same-base-complete-solve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve ${{b}}^{x+({{c}})}={{b}}^{{n}}$. Show the equal-exponents equation before giving x.",
+      "prompt": "Solve ${{b}}^{x{{c|term}}}={{b}}^{{{n}}}$. Show the equal-exponents equation before giving x.",
       "responseFields": [
         {
           "id": "exponents",
@@ -39,7 +39,7 @@
       "solutionReview": {
         "headline": "Equal positive bases allow the exponents to be equated.",
         "reasoning": [
-          "Because both sides have base {{b}}, set $x+({{c}})={{n}}$.",
+          "Because both sides have base {{b}}, set $x{{c|term}}={{n}}$.",
           "Solving that linear equation gives $x={{x}}$."
         ],
         "answerSummary": "$x={{x}}$"
@@ -81,7 +81,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-nonpower-exponential-log-solve",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -90,7 +90,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "procedural",
-      "prompt": "Solve ${{target}}={{a}}\\cdot 2^x$. The isolated ratio is intentionally not a power of 2, so give an exact logarithmic solution and a decimal approximation.",
+      "prompt": "Solve ${{target}}={{a}}\\cdot 2^x$. Give the exact solution as a logarithm. Do not round.",
       "stimulus": {
         "kind": "table",
         "title": "Solve plan",
@@ -141,7 +141,7 @@
         "reasoning": [
           "Divide by {{a}} to get $2^x={{ratio}}$.",
           "Taking natural logs gives $x\\ln2=\\ln({{ratio}})$.",
-          "Therefore $x=\\ln({{ratio}})/\\ln2$ exactly; a calculator may be used afterward if a decimal is desired."
+          "Therefore $x=\\ln({{ratio}})/\\ln2$ exactly."
         ],
         "answerSummary": "$x=\\frac{\\ln({{ratio}})}{\\ln2}$"
       },
@@ -182,7 +182,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-common-log-affine-argument",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -227,7 +227,7 @@
         "reasoning": [
           "$\\log({{m}}x{{c|signed}})={{n}}$ means ${{m}}x{{c|signed}}=10^{{n}}={{power}}$.",
           "Solving the linear equation gives $x={{x}}$.",
-          "The original log argument is {{power}}>0, so the generated solution is real."
+          "The original log argument is {{power}}>0, so the solution works."
         ],
         "answerSummary": "$x={{x}}$"
       },
@@ -328,6 +328,22 @@
               "power": "pow(base,n)",
               "c": "power-m*x"
             }
+          },
+          "stimulus": {
+            "kind": "table",
+            "title": "Logarithm conversion",
+            "table": {
+              "headers": [
+                "Log form",
+                "Exponential form"
+              ],
+              "rows": [
+                [
+                  "$\\log_{{{base}}}(A)={{n}}$",
+                  "$A={{base}}^{{{n}}}$"
+                ]
+              ]
+            }
           }
         }
       ]
@@ -420,7 +436,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5D:v2-exponential-error-complete-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "scientific",
@@ -583,7 +599,7 @@
             }
           ],
           "solutionReview": {
-            "headline": "The conceptual issue is isolation order, not heavy computation.",
+            "headline": "Get the exponential part alone before you take a logarithm.",
             "reasoning": [
               "Divide by 2 first to get $2^x=3$.",
               "Then use logarithms: $x=\\ln3/\\ln2$."
