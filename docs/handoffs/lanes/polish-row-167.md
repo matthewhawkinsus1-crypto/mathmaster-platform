@@ -34,7 +34,7 @@ Both are the same cure, and add no words. By the lead's rule each is still somet
 | the 26, A, B, Bell Schedule | `b7037f41988d` | 0 |
 
 - **The Action Center patch is not in them:** it goes on after the teacher data lane's landing file 04 (group 4), and does not apply without it.
-- **The tree to deliver waits for the student screens lane** (the lead, 01:04). The yes covers only nine of that lane's 26 patches, so `b7037f41988d`, which has all 26 under it, will not land as it is. **The runs planned on it below were stopped at 00:49 with none finished.** They run once, on the tree that will really land.
+- **The tree to deliver is `1a4a8507c236`: main `5083a3cd6aac` with A, B and the Bell Schedule, and nothing else** (the lead, 01:14). It can land whatever happens to the student screens lane's nine. **Running on it since 00:52, one after another:** the 38 emulator commands, the full suite with `tests/tools` and the plain checks, the first load, the chip and bell schedule checks, B on a phone in the real app, then the 27 browser jobs. When the nine's own tree comes, I show only that A's second file applies there, with ledger 0, and that its tests pass.
 - B's two extras go to the owner in one line; until the answer, B is held for those two.
 
 **None of these four patches needs any of the 26 under it.** They change other lines, and mostly other files. The one shared file is `QuestionEngine.jsx`: only A's ledger record there depends on what went before. **No new cut is needed:**
@@ -51,7 +51,7 @@ The Action Center patch shares no file with the 26. It needs landing file 04 and
 - **4 built files of 741 differ** (and the build's list of files): `QuestionEngine`, `ToolShell`, the Spanish words `es`, and `ClassScheduleSettings`.
 - **First load of `b7037f41988d`:** against the 26 alone, 0 bytes, no file changed. Against main `5083a3cd6aac`: sign-in 0, student home and teacher home 502 bytes less each, which is the 26.
 - **69 of the 82 browser jobs open a file that differs,** because one of the four is the question screen itself. My search follows imports, so it can miss a page opened another way.
-- **27 of them have a check that names what differs:** the verdict or card of a closed question, the last-try line, the bottom bar's height, or the Bell Schedule. **These 27 were chosen to run on `b7037f41988d`; they will run on the tree that lands:** `contrast-and-targets`, `keyboard-and-names`, the student large-text jobs (3), the teacher ones (3), focus not obscured, `student-runtime-2`, `pass3-student-screens` 1 and 2, `pass3-secure-screens`, `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `teacher-drafts`, `work-view-opener-cover` and Work View stage 4 (8).
+- **27 of them have a check that names what differs:** the verdict or card of a closed question, the last-try line, the bottom bar's height, or the Bell Schedule. **These 27 were chosen to run on `b7037f41988d`; they run on `1a4a8507c236`:** `contrast-and-targets`, `keyboard-and-names`, the student large-text jobs (3), the teacher ones (3), focus not obscured, `student-runtime-2`, `pass3-student-screens` 1 and 2, `pass3-secure-screens`, `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `teacher-drafts`, `work-view-opener-cover` and Work View stage 4 (8).
 - **The rest are not to be run again.** They are listed below with the tree each stands on.
 - **To run first:** the 38 emulator commands, the full suite, the plain checks, the chip check and the bell schedule check. I had written 39 to the lead; it is 38, I had left out one install step when I subtracted.
 
@@ -125,7 +125,7 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **First load, against main `5083a3cd6aac`,** by content: the whole ruled order adds nothing. Sign-in 0 bytes; student home and teacher home each 502 bytes less (74 less compressed), which is the 26. **Against the 26 alone, A, B, the bar patch and L together: 0 bytes, no file changed.**
 
-**The emulator suites were begun here on `494627bb618f` and stopped after about three minutes, with none finished,** when the lead ruled that the tree to deliver is `b7037f41988d`. They will run on the tree that lands, one at a time, each in a network with no way out.
+**The emulator suites were begun here on `494627bb618f` and stopped after about three minutes, with none finished,** when the lead ruled that the tree to deliver is `b7037f41988d`. They run on `1a4a8507c236`, one at a time, each in a network with no way out.
 
 - **The squeeze lane's tree does hold these exact patches.** Its two sheet files (`3294c5909dba…` and `c4eeaecd69c3…`), applied to my trees, give its own top trees: `191d9e97daca` becomes `1d73a31df128` on main `7ce89961f5ce`, and `494627bb618f` becomes `f65920f80845` on `5083a3cd6aac`. My trees are made from A `bdccc3150c07…`, B `185975bf8859…`, the bar patch `039301c24a2d…` and L `b51a6fc93602…`.
 - Its finished emulator run is on `1d73a31df128`. The one on the newest main was not in when my suite ended, so by the lead's rule I run them myself.
