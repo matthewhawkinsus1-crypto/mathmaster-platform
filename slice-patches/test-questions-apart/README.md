@@ -36,10 +36,14 @@ Secure Test questions stay out of practice and live games. Asked for by the inte
 | Order | Patch | sha256 | Tree after it | Against the cut the audit read |
 | --- | --- | --- | --- | --- |
 | 1 | -2 | `5c08ac70d695` | `ed00d92b1a17` | the same file |
-| 2 | -3 | `9275a20b84ce` | `b2837701862b` | one line of one test |
-| 3 | -4 | `d310dfc2e439` | `9321e9b91030` | the same file |
+| 2 | -3 | `1c657efff6cb` | `2c935bb0e989` | one line of one test, and one word on the server |
+| 3 | -4 | `d310dfc2e439` | `93d80ae6784f` | the same file |
 
-**The one line.** A test counts the server's functions. `main` gained one since, and -3 adds one, so the right count is 254, not 253. Ledger 0 after each, lint 0. **The full run on `9321e9b91030` is going.** The owner's yes (Q326) is to merge only. The release, the import and the button each need their own yes.
+**The one line.** A test counts the server's functions. `main` gained one since, and -3 adds one, so the right count is 254, not 253. Ledger 0 after each, lint 0. 
+
+**The one word.** The first full run had one red test. `main` has a new rule: each action in the administrators' log must be known to be about a student, or not. The entry -3 writes, `test_questions_removal_started`, was on neither list. It names the question bank, never a student, so it is now on the "no student" list. The first cut (`9275a20b84ce`) must not be used.
+
+**The full run on `93d80ae6784f` is going.** The owner's yes (Q326) is to merge only. The release, the import and the button each need their own yes.
 
 ## TEST-QUESTIONS-APART-2 and -3
 

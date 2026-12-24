@@ -10,6 +10,18 @@ index c99e7167f..61419c849 100644
  {"key":"8fa39f61592f1529","at":"+1061","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"b495fb8bac275c11","at":"+1139,4","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"caffd28d14237819","at":"+1034,6","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
+diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+index ab5b7e698..7a7a1e129 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+@@ -2,6 +2,7 @@
+ {"key":"12ce4e15c641e35b","at":"+19,12","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"14250f534bcb2324","at":"+361,13","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"3a8d5d3facc9357f","at":"+30,3","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"3fadde52f1f40a57","at":"+78","box":"d","what":"The log entry for removing old Test questions from the practice bank names the bank, never a student (notes/secure-test-questions-apart.md)."},
+ {"key":"9a7af8447ea07912","at":"+326","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"9e62e7896a28cfc3","at":"+386","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"b32b26839712fe5c","at":"+70","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 diff --git a/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json b/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json
 index 5896436ab..6850c72d8 100644
 --- a/docs/plans/switch-ledger/functions/lib/testOnlyQuestions.js.json
@@ -54,6 +66,16 @@ index 000000000..c65ecb45d
 +[
 +{"key":"42202c5e5c35e8e3","at":"+121","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
 +]
+diff --git a/docs/plans/switch-ledger/notes/secure-test-questions-apart.md b/docs/plans/switch-ledger/notes/secure-test-questions-apart.md
+index 8c35a7db6..925e1c55e 100644
+--- a/docs/plans/switch-ledger/notes/secure-test-questions-apart.md
++++ b/docs/plans/switch-ledger/notes/secure-test-questions-apart.md
+@@ -1,3 +1,5 @@
+ # Secure Test questions stay out of practice and live games: a collection of their own
+ 
+ Box (d), a fix with no switch. The root administrator's import puts a question written for a secure Test in `secureTestQuestions`, which no client reads or writes; every other question goes to the bank as before. Withdrawing one withdraws it there too. A Test looks there first, then in the bank, then in the seed files. Until something is imported, every Test gives what it gives today. The questions already in the bank are not moved or removed. `tests/integration/myPathJourney/secureTestQuestions.test.mjs` drives the real callables; `tests/rules/sharedBankRules.test.mjs` holds the rules.
++
++**A student's deletion.** The log entry `test_questions_removal_started` names the question bank, never a student. So it is on the "no student" side of `TARGET_IS_NO_STUDENT` (`functions/lib/studentKeptRecords.js`), and `studentAuditTargets.test.mjs` fails without it.
 diff --git a/docs/plans/switch-ledger/notes/test-questions-out-of-the-bank.md b/docs/plans/switch-ledger/notes/test-questions-out-of-the-bank.md
 new file mode 100644
 index 000000000..e8cde503f
@@ -97,6 +119,19 @@ index d81e40615..7931cbe01 100644
    loadClasses,
    loadTestCycleAssignment,
    lookupJoinCode,
+diff --git a/functions/lib/studentKeptRecords.js b/functions/lib/studentKeptRecords.js
+index c8725bcb8..7831c39bd 100644
+--- a/functions/lib/studentKeptRecords.js
++++ b/functions/lib/studentKeptRecords.js
+@@ -75,7 +75,7 @@ async function findKeptRecords(db, studentId, others = []) {
+  * Entries whose target is a class, a school, a teacher, a setting or a bank, never a student: a class may have the very id
+  * a student has. A test holds every action the code writes against this (tests/platform/studentAuditTargets.test.mjs).
+  */
+-const TARGET_IS_NO_STUDENT = /^(class_|classes_|school|teacher_|assignment_|record_authorization_|student_assignment_overrides_|student_data_capture_|preproduction_|crash_reporting_|path_|course_path_|asvab_path_|ccmr_path_|district_messaging_)/;
++const TARGET_IS_NO_STUDENT = /^(class_|classes_|school|teacher_|assignment_|record_authorization_|student_assignment_overrides_|student_data_capture_|preproduction_|crash_reporting_|path_|course_path_|asvab_path_|ccmr_path_|district_messaging_|test_questions_)/;
+ /** Whether an entry's target is this student: their id, or `<studentId>__...` (an assignment, a teacher). */
+ const targetIs = (data, id, others = []) => {
+   const target = String(data.target ?? "");
 diff --git a/functions/lib/testOnlyQuestions.js b/functions/lib/testOnlyQuestions.js
 index 224f27f53..9e2ab24fb 100644
 --- a/functions/lib/testOnlyQuestions.js
