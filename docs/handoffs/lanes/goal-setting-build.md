@@ -61,7 +61,7 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 - **The 61 plain commands:** all exit 0. tests/platform 22,898 tests, 22,896 pass, 0 fail, 2 skipped; tests/tools 2,035 pass, 0 fail.
 - **Browser jobs, rig `ea9fbd901`:** 12 of 13 pass; 74 of 75 commands exit 0. The one red is `forced-colours/desktop`: only `forcedColorsSelfTest.mjs`, case `math-fixed-colour` (light), the known row; `forcedColorsCertification.mjs` in the same job exits 0. No alarm in any log; the last column is 0 in every commands.tsv.
 - **First load by content:** 0 bytes. **Server functions touched:** none. **Teacher views:** classic and new checked, before and after, same in both.
-- **Audit two:** TAKE, on this hash, base and tree, once the owner says yes and the browser jobs are in (they are, above). It notes that the browser harness's stand-in is shared by every teacher journey. So four more jobs run now on the same tree and rig: `app-urls`, `teacher`, `teacher-case-review`, `teacher-drafts`. **Still needed:** those four, and the owner's yes.
+- **Audit two:** TAKE, on this hash, base and tree, once the owner says yes and the browser jobs are in (they are, above). It notes that the browser harness's stand-in is shared by every teacher journey. So four more jobs ran on the same tree and rig: `app-urls`, `teacher`, `teacher-case-review`, `teacher-drafts`. All four pass, 22 of 22 commands exit 0, no alarm, finished 10:04 UTC. In all, 16 of 17 jobs and 96 of 97 commands. **Still needed:** the owner's yes.
 - **A gap audit two found, not closed:** no test goes red if the week on the Path tab is hidden while the answer is still loading. The code is right; audit two asks for no new cut.
 
 ## 2026-12-24 06:57 UTC: which rig each browser result ran on
