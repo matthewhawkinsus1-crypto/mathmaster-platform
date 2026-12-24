@@ -2,6 +2,43 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 06:05 UTC: main is now `df50a21a8c9c`: all fifteen patches unchanged
+
+Main took nine merges (#956 to #959, #963, #945, #967 to #969). Its own CI had not finished. **All fifteen apply with the same sha256;** none is on main. Each alone: ledger exit 0, its own platform tests and `switchLedger.test.mjs` exit 0.
+
+| Patch, alone on `df50a21a8c9c` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `4d266309caa7339b3d0ddee4f0163b5623da57f8` |
+| `administration/course-table-says-what-it-does` | `72896530c43db21918b722c45d14570a809ca789` |
+| `administration/reset-pin-looks-off` | `df6d55516b11ee03d74363534922ba0b3f6d5a00` |
+| `integrity-box-aligned` | `9b32697fce284e2a481093e78cd98f12c72f21e2` |
+| `no-skip-link-on-paper` | `6f19091bb0d0a10aa94e98350c14a9f2739b5acc` |
+| `projector-whole-letters` | `0dbe01eb608a5aaf2c1dd972ff4ff034b9dcff22` |
+| `second-set/classes-before-repairs` | `4bd98b30968a89a0804281aa9bf9ae557d537a74` |
+| `second-set/demo-plain-words` | `ffd13140d5970c9d26fcb6ae4cb31b88855c161a` |
+| `second-set/graded-means-finished` | `015bc294003039878cdf97d10b4e294f8e0729a6` |
+| `second-set/path-coverage-words` | `7dcfb4156b1c701aeaa93c78631f30c366b025fa` |
+| `second-set/this-week-for-a-teacher` | `ebb8c56d543a53d9ab79ad1dc3c0d64e2c535f4f` |
+| `section-shares-add-up` | `d2bc81ef98b0cd3b304f5fa9840d53e251a3c6ea` |
+| `sign-in/google-sign-in-blocked` | `87cae95021dea525ef88f1a799dc12ee15ea45b4` |
+| `third-set/math-tools-opens-on-its-list` | `10beda8c6973e69d777421eca79b2bc220dde7f8` |
+| `tied-medal` | `9162e2e01e24d24d97d8074906bf0274965810e3` |
+
+**Rows 34 to 36 together** (`projector-whole-letters`, then `tied-medal`): tree `c73746d095bb0cdd63bef9d8f251b6834ed5916d`. The whole stack: `f5a8b629422747bc6bd78be9277d2595d112b3b4`, ledger exit 0, `switchLedger.test.mjs` 14 of 14, the patches' own tests 78 of 78.
+
+**One file shared with the merges:** row 162 and #958 both change `newTeacherViewParityJourneys.mjs`, on different lines. Main also changed the Transformations Lab, which row 162's page lists, and `LiveChallengeStudent.jsx`, which draws row 36's medal card.
+
+**The cuts after the Live Challenge lane's landing 4:** #967 is in, so they still wait only for that landing. `LC-LANDING-4-DEMO-2-TO-9` (`633208420369`) no longer applies on this main: one ledger record of its own clashes (`LiveChallengeStudent.jsx.json`), which is that lane's to cut again. With that record joined in scratch, my cut for after it (`9ffdae141c8f`) and `tied-medal` go on unchanged, ledger exit 0, tests green.
+
+**Main's own copies of the two edited browser checks, on the patched code** (main `60a4f37aa616`, tree `8901f64d9a85`), owed since 23 December:
+
+| Check | Main's own copy | Why |
+| --- | --- | --- |
+| `accessibilityTeacherScreens.mjs`, by `browser-accessibility-ratchet` | exit 0 | By the driver, it then audits the page with no tool open, so it would check less. The edited copy chooses the tool and audits it, as before |
+| `workViewOpenerCover.mjs` | **exit 1**, the seven Math Tools readings: 25 openers where the lab has 26 | It relied on the first tool opening by itself. The edited copy chooses it, exit 0 |
+
+**RUNNING:** the full suite on rows 34 to 36, main `60a4f37aa616` (shards 1 and 2 exit 0); it stays there. **Then on `df50a21a8c9c`:** the four browser jobs that open the projector or the medal, one at a time; this lane's checks on the three forms; and for row 162 `teacher-new-view`, `math-tools-lab` and `work-view-opener-cover`.
+
 ## 2026-12-24, 05:25 UTC: the eight approved patches alone, and where the other copies are
 
 The eight with the owner's yes of 23 December, alone and in this order on main `60a4f37aa616`. **None needs an unapproved patch under it.** Paths are under `slice-patches/polish-top-twenty/`. Each: applies, ledger exit 0 against the one before it and against main. On the top tree: `switchLedger.test.mjs` 14 of 14, the eight's own platform tests 38 of 38.
@@ -635,8 +672,8 @@ Two of the fifteen patches edit five files; the other thirteen edit none.
 | `path-coverage-words` | `tests/platform/pathReleaseV2AdminWiring.test.mjs:146` | finds the block by "Deprecated: one-shot course refresh" | "Older way: refresh one course at once" | exit 1, that one test |
 | `path-coverage-words` | `tests/platform/teacherScreensAccessibility.test.mjs:149` | "Accommodation delivery by tool" | "Supports each kind of question offers" | exit 1, that one test |
 | `math-tools-opens-on-its-list` | `tests/platform/accessibilityCertificationContract.test.mjs:155`, `:481`, `:484`, `:485` | a comment | the comment, and three asserts added; none removed | exit 0 |
-| `math-tools-opens-on-its-list` | `tests/browser/accessibilityTeacherScreens.mjs:381` to `:397` | relies on the Lab opening its first tool | picks the Transformations Lab from the list and opens "Technical details", so the same things are audited | not run yet |
-| `math-tools-opens-on-its-list` | `tests/browser/workViewOpenerCover.mjs:222` | closes the first tool's Work View | picks that tool, then closes it | not run yet |
+| `math-tools-opens-on-its-list` | `tests/browser/accessibilityTeacherScreens.mjs:381` to `:397` | relies on the Lab opening its first tool | picks the Transformations Lab from the list and opens "Technical details", so the same things are audited | exit 0 on tree `8901f64d9a85`; it then has no tool open to audit |
+| `math-tools-opens-on-its-list` | `tests/browser/workViewOpenerCover.mjs:222` | closes the first tool's Work View | picks that tool, then closes it | exit 1 on tree `8901f64d9a85`: "no opener to read on transformationsLab" |
 
 ## 2026-12-23: AF-14, HELD; the 11-byte recut is TAKEN BACK
 
