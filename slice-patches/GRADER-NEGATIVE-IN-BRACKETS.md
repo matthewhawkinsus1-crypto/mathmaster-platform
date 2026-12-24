@@ -12,9 +12,19 @@ The grader dropped the brackets round a negative number wherever they stood. So 
 
 - **Asked for by:** the integrator, 24 December 2026, for `-2^n`, after row 573. The last three rows are the same step and were found while fixing it; they are the second commit. The merge needs the owner's yes: marks go from right to wrong.
 - **Base:** GRADER-POWER-BASE-IS-ONE-NUMBER, `b20c23e3097a9dcebb68fd86183fb27cd925d97d`, tree `51005fd43e47265a4e58b33722481d1f6020b0c9`.
-- **Patch:** `slice-patches/GRADER-NEGATIVE-IN-BRACKETS.patch` (8 commits).
-- **Head commit:** `7f003dfe4e2c7aef34556bfd996fe91dd488fa69`; **tree:** `edf57f48aaed56236afed3f1ae45660c9e48c526`.
-- **sha256:** `1b93d1d38c5f6409a549d6f814b0e70d3858719225b324c56751beb335dcacc6`.
+- **Patch:** `slice-patches/GRADER-NEGATIVE-IN-BRACKETS.patch` (14 commits).
+- **Head commit:** `fc94dc96485db23dc063425dd5cfdca011ba930c`; **tree:** `506c9df9c183a6c0f09b380744453b7eafd85ec3`.
+- **sha256:** `9cfe75a4de13b99ec83c19fcdfe3bd4f791e6440ee88ff7ba62928a45706505f`.
+
+## What changed since the second cut
+
+Audit ten: take, with one small change to the second cut (sha256 `1b93d1d3…`). A bracket written with a long minus or a space, `(−3)` or `(- 3)`, now reads like `(-3)` under a power and after a factor, with tests. Elsewhere it is read as before, because `(−2)/(x+1)` and `cbrt(− 7)` are right on main and must stay so. Its two missing tests are in: `5-x*-2` is `5+2x`, not `5-2x`, and a kept bracket inside `∛( … )`.
+
+100,000 more pairs, with long minuses and spaces mixed in: 3,179 right to wrong and 13,474 wrong to right. Three of the losses are the same expression in the other spelling: one holds double bars, two a number straight after an even negative power (`(-2.5)^(−2)5`). One pair turned right with a different value, inside double bars again.
+
+**A gain worth knowing:** factors and terms can change places, so `7-3(n-1)` is now right for `7+(n-1)(-3)`.
+
+`x(−5)` with a long minus is no longer right for `x−5`; it was on main.
 
 ## What changed since the first cut
 
@@ -88,8 +98,8 @@ The two are `P-1` for `P(-1)` in a sentence. 802 keys have at least one change.
 
 | Check | Result |
 |---|---|
-| New tests: 8, through the assignment grader, the server's grader and My Math Path | pass |
-| Faults planted | red: 15 of 15 in the first cut, 13 of 13 in what the recut adds |
+| New tests: 10, through the assignment grader, the server's grader and My Math Path | pass |
+| Faults planted | red: 15 of 15 in the first cut, 13 of 13 in the second, 11 of 11 in the third |
 | Lint; switch ledger | exit 0; exit 0 |
-| A student's Home, as downloaded, on `df50a21a8` | 708,443 bytes with rows 40 and 573 and this patch; main is 707,041; the limit is 693.0 KB and this is 691.8 |
-| Full platform suite | 22,593 tests, 22,591 pass, 0 fail, 2 skipped |
+| A student's Home, as downloaded, on `df50a21a8` | 708,498 bytes with rows 40 and 573 and this patch; main is 707,041; the limit is 693.0 KB and this is 691.9 |
+| Full platform suite | 22595 tests, 22593 pass, 0 fail, 2 skipped |
