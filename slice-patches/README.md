@@ -28,6 +28,35 @@
 
 Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`, `authoring-cards.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 
+## The order for landing: eighteen patches (24 December)
+
+The integrator passed on the owner's yes to the seventeen (Q341) and to CARDS-SMALL-VALUES (Q383), every switch off.
+
+**`main` is now `60a4f37aa`** (#965 and #966 are in). **The eighteen cannot go on it yet:** LESSON-LINKS and the cards need #954 and #960. They follow #958, #954, #934, #960 and #962. I built that `main` here: #958 `660aea7dd4ea`, #954 with its lane's new join (`1b11a47cbbdf`, tree `497e7dd4d869` as that lane says), then the older joins of #934, #960 and #962, which still apply. It is tree `4b1cf8ec4728`. **Only #954's join on this `main` has its own lane's word; if another lane cuts its join again, these trees change.**
+
+The patch files are the same as below. Ledger 0 after each, lint 0. The full run on the end tree is going.
+
+| Order | Patch | Tree after it |
+| --- | --- | --- |
+| 1 | PROVIDER-MOVE | `f6812317e3da` |
+| 2 | LESSON-LINKS | `45fe30410f39` |
+| 3 | INSTRUCTION-ALARMS | `06e19d19682a` |
+| 4 | TEST-NETWORK-GUARD | `185b0e89a4cc` |
+| 5 | AUTHORING-CARDS | `0c9e87667e6e` |
+| 6 | CARDS-CORRECTIONS | `7dcc697d37a8` |
+| 7 | ANSWER-CHECK | `0745071ce54c` |
+| 8 | ANSWER-CHECK-2 | `d9a99deb9515` |
+| 9 | CARDS-PREDICT | `d7a46e23bba3` |
+| 10 | ANSWER-CHECK-3 | `ba8847ec72e0` |
+| 11 | ANSWER-CHECK-4 | `9a6d41c86067` |
+| 12 | ANSWER-CHECK-5 | `0decd5c942a9` |
+| 13 | ANSWER-CHECK-6 | `1c15a5d81f43` |
+| 14 | ANSWER-CHECK-7 | `45225f3f0377` |
+| 15 | ANSWER-CHECK-8 | `dbbe644d3a0c` |
+| 16 | ANSWER-CHECK-9 | `6a47d9a1db9f` |
+| 17 | ANSWER-CHECK-10 | `1df14f5ef98d` |
+| 18 | CARDS-SMALL-VALUES | `82e3aee420d8` |
+
 ## The cut for the queue (23 December, night)
 
 **These files are for the `main` that the queue leaves, tree `43c7d5b23dbb`:** `main` `5083a3cd6` with #926, #958, #954, #934, #960 and #962 joined, by the recipes of their lanes. I built that tree and every step matched. **Do not put them on before those six are on `main`.** The owner said yes (Q341, passed on by the integrator, 23 December): the seventeen may merge when green, with every switch off. Each switch, the key and each deploy stay their own yes. `AUTHORING_CARDS` stays off until the small-values marking fix is on `main`. The older sections below are about earlier cuts; their files are in this branch's history.
