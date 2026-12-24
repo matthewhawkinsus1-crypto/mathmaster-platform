@@ -18,7 +18,7 @@ Each merge, each release and each rules deploy needs the owner's yes of its own.
 
 Base: `main` `60a4f37aa6169f4d318b66ae6d9a402c39324525`. Check each with `sha256sum`, then `git apply --index`, then `git write-tree`.
 This replaces every earlier cut. Since the last one, 1, 3, 3T, 4 and 5 are the same files; 2, 6 and 7 changed only in ledger records
-and one line of the data map beside theirs, for #966; 8 and 9 are new.
+and one line of the data map beside theirs, for #966. 8 and 9 were cut once more for the two things audit seven owed.
 
 | # | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
@@ -30,8 +30,8 @@ and one line of the data map beside theirs, for #966; 8 and 9 are new.
 | 5 | `FT-5-count-the-stored-records.patch` | `ad73056fd8dcedb5cf28f7d42b26ce0b189fce7f6c04832f2ebaf712404feabd` | `45371dfe36f987407eb34e76c5eb2164a439d66b` |
 | 6 | `FT-6-put-stored-records-right.patch` | `bf7dceb22dfaf47cb3bb4195b2d008e3726f72408ef8c570e1cc6bb83f258c74` | `6606c3abd1ffcac7bbf75729cc4d5b396030162a` |
 | 7 | `FT-7-what-the-audit-found.patch` | `13c0e0d81a70c1be5c73fb4b70919c824336fc6803b93252006b3a3c7ec4af2f` | `841265ff61fd620fde7b370b5f0c5be7f8466da3` |
-| 8 | `FT-8-a-student-the-administrator-added.patch` | `32a5bebbb18709225225ebfbc560cc6a045f0f6f2ba38e681832aa9219c0056c` | `8b42e1b9a0c22ebe0ba436d74542d39078124698` |
-| 9 | `FT-9-records-for-one-pull-request.patch` | `268d24989c07d3ac7afd3e4e4dd7e858c92cf7d6cda705362772d283c356dda8` | `7c96d3f728a134eb1410d9fb1058a9c930b79988` |
+| 8 | `FT-8-a-student-the-administrator-added.patch` | `ddbff4353d3c185e0433d71a4288cbf655283765b6ae5185e70396c83d33488f` | `48fa114d851f76c4f972f7bd0e741b2882b3320d` |
+| 9 | `FT-9-records-for-one-pull-request.patch` | `0b6da0873576e58333da043c3034d4b6a66713576bcbaab96ec0053ff45ef5fd` | `687a044985b0ccaaabe8b0e3a8aef851f5da5a20` |
 
 **Joined by hand:** in 3T, `updateTestCycleAvailability` in `functions/testCycleFunctions.js` keeps `main`'s refusal to open
 a Test that is on hold beside the patch's own check of who the student's teacher is. Every other patch's code is the same as before the
@@ -51,7 +51,8 @@ move. In some patches a switch-ledger record file holds both sides' entries.
 6. **The tool that puts stored records right.** A dry run, then a named confirmation. Running it is the owner's own yes.
 7. **What the audit found in 1 to 3.** The gaps audit seven found, with a test for each.
 8. **A student the administrator added to a Test.** The Test's teacher keeps such a student only if they have never been the student's
-   teacher, that day or since (the owner, 24 December 2026). The job that moves a student's records remembers every teacher they have
+   teacher, that day or since (the owner, 24 December 2026). One who had the student before that day, and to whose Test the administrator
+   then adds them, does see them on that Test: that is the administrator's own decision. The job that moves a student's records remembers every teacher they have
    moved to since it began, so one who had them for a moment is known. A stored list that names the right teacher twice, or in capitals,
    is put right too. Deleting a student removes their waiting job, tested with #966.
 9. **Records for one pull request.** Switch-ledger records only, no code and no test. With it the ledger exits 0 for the whole change
@@ -61,18 +62,18 @@ An archived class behaves exactly as today; the one place that would change is m
 
 ## Checked
 
-**On this cut:** each patch applies in order and gives the tree above; lint 0; the ledger exits 0 for the whole change.
-Before the last merge into `main` (#965, which shares no file with these): 1,362 related platform tests and the emulator suites patch 8
-touches pass.
+**On this cut:** each patch applies in order and gives the tree above; the ledger exits 0 for the whole change; lint 0; the **full platform
+suite: 22,590 tests, 22,588 passed, 0 failed, 2 skipped**. The two emulator files of the last change, 30 tests, pass.
 
-**Before the last changes to patch 8:** integration 752, rules 481, student deletion 75, account merge 15, callable boundaries 113,
-district jobs 15, My Path 12 and Classroom push 6 all pass. Its full platform run, the callable isolation suite and the purge suite are
-still running. **The full run that counts is not done yet**; it follows the final cut, when `main` is still.
+**The cut before it**, which differs only in how `commitRosterMove` is told the teacher and in one test, run by audit seven: integration
+753, rules 481, student deletion 76, purge 49, account merge 15, callable boundaries 113, callable isolation 5, district jobs 15, Classroom
+push 6, My Path 12, all passed. If `main` moves before the merge, the full run is done again.
 
-Planted faults: 16, 25 and 34 on patches 1 to 3, 12 on patch 6, 19 on patch 7 and 15 on patch 8, all caught. Emulator and made-up people
+Planted faults: 16, 25 and 34 on patches 1 to 3, 12 on patch 6, 19 on patch 7 and 16 on patch 8, all caught. Emulator and made-up people
 only; no live data was read.
 
 First load of the whole stack, as written / as downloaded, in bytes, before to after: sign-in 431,838 / 137,019 to 431,838 / 137,016;
 student home 2,169,887 / 706,569 to 2,169,882 / 706,528; teacher home 2,518,584 / 821,140 to 2,518,625 / 821,101.
 
-**Audit seven on 1 to 7:** 20 of 20 of its own planted faults caught, and nothing owed. It has not read 8 and 9 yet, so this is not a take.
+**Audit seven:** nothing owed on 1 to 7, 20 of 20 of its own planted faults caught. On 8 it owed two things, a failing guard test and a fault no
+test caught; both are put right in this cut, which it has not read yet. This is not a take.

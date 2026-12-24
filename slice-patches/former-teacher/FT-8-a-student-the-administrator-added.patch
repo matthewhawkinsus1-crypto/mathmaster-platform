@@ -12,7 +12,7 @@ index 3cbe72c2e0aac0c39652d95b479fd7fc3fa9d8de..a21fdad45a9b69cde7f2ec4db8816f5a
  | `adminAuditLog` | One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details. Record id: random id. | name, ID | admin/teacher uid and email; target is often a student id; details may include student names (a deleted student is taken out of both) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `aiLessonImports` | One teacher's lesson import, made with Create from my lesson: the uploaded PDF's record, its status, the course and kind chosen, a short note, and where the file is kept; later the draft. Kept 30 days, then the file and the record are deleted. Record id: generated import id. | none | teacher uid; the teacher's note (up to 500 characters); the file itself is in Cloud Storage under lessonImports/{district}/{import id}/. A teacher may upload a file with student information in it; the screen says not to. | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index c639fc6ade78d9941037329980f5ebec7e1d1d07..aee774c9d7d2fa8711949849d4c002d144f7b02a 100644
+index c639fc6ade78d9941037329980f5ebec7e1d1d07..6c175a866834eeda1a3f8ce6291bfb8df735f751 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 @@ -1,5 +1,6 @@
@@ -22,15 +22,24 @@ index c639fc6ade78d9941037329980f5ebec7e1d1d07..aee774c9d7d2fa8711949849d4c002d1
  {"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
-@@ -11,6 +12,7 @@
+@@ -11,6 +12,8 @@
  {"key":"1d342a65f2b7e39e","at":"+249","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"1fb9af3a68a8787c","at":"+1220","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
 +{"key":"262d300ea55c5907","at":"+237,9","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"28233889129df894","at":"+2046","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
  {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
  {"key":"314d257fed51faf7","at":"+3117","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
-@@ -27,11 +29,14 @@
+@@ -19,6 +22,7 @@
+ {"key":"384409decf9664f1","at":"+130","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"38c850b39e722da3","at":"+125,2","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
++{"key":"3de89d0e461f48d3","at":"+1137","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"3ef7db79a9ddf4a6","at":"+123,3","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+@@ -27,11 +31,14 @@
  {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"5a8b98cc9f24756e","at":"+241","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
  {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
@@ -46,12 +55,11 @@ index c639fc6ade78d9941037329980f5ebec7e1d1d07..aee774c9d7d2fa8711949849d4c002d1
  {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
 diff --git a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
-index 0132e6315fed16e71aba1b1950948aa236054a75..e6d6c03c0017bd4396f1f0c52687c548e5c7ced8 100644
+index 0132e6315fed16e71aba1b1950948aa236054a75..54df7880e37bc300f4f199d1a192a1b2e6a2f704 100644
 --- a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
-@@ -1,8 +1,15 @@
+@@ -1,8 +1,16 @@
  [
-+{"key":"052957c1bfaa92ca","at":"+161","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"1b809fa8c3fa12eb","at":"+87","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"26ca0d7e0dc4cb39","at":"+36,10","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
 +{"key":"3f5d84d644259b52","at":"+26","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
@@ -60,7 +68,9 @@ index 0132e6315fed16e71aba1b1950948aa236054a75..e6d6c03c0017bd4396f1f0c52687c548
 +{"key":"482856ce0b4ace7b","at":"+101","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"4b9421ca8fd98fff","at":"+50,5","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"771a02b92b4b4107","at":"+77","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"8175b28ef8ba8d72","at":"+157,6","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"88dfeb5c6dc8322f","at":"+155","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"923419fe4c896ec9","at":"+165","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"b6575c9778de1fab","at":"+20,4","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"bbe745317aa126f2","at":"+1,145 (added)","box":"a","what":"the student's records name their teacher now when the teacher changes; the job written with the roster change, and the passes that finish it (tests/integration/accessMoves.test.mjs)"},
  {"key":"e775ebef56af8a4e","at":"+50","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
@@ -140,7 +150,7 @@ index ba61cf9f2e5c77b867e93ffda72a22046e869523..f3ce0d6d4260b3eb5a755cef7c5a081d
  {"key":"c61cb0b48356cfa2","at":"+5712","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index 711e920b33417300e5d02b321b25e506194a6fa1..1ff2100686131ed33c3f06b571a555c731332a4f 100644
+index 711e920b33417300e5d02b321b25e506194a6fa1..ce411c48b1a1838c650992148f2e1d702230bb3e 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -124,7 +124,8 @@ const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
@@ -178,6 +188,15 @@ index 711e920b33417300e5d02b321b25e506194a6fa1..1ff2100686131ed33c3f06b571a555c7
    // A temporary personal Path recommendation belongs to the current teacher /
    // class context. Clear it on a roster/teacher move instead of silently
    // carrying the old teacher's live intervention into a new class.
+@@ -1133,7 +1143,7 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
+     }
+   }
+   const classPeriod = String(request.data?.classPeriod || studentSnapshot.data()?.classPeriod || "Unassigned").trim().slice(0, 80) || "Unassigned";
+-  await accessMoves.commitRosterMove(db, studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { auth: request.auth, storedRow: studentSnapshot });
++  await accessMoves.commitRosterMove(db, studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { teacher: assignedTeacherEmail, auth: request.auth, storedRow: studentSnapshot });
+   // Their records follow, a question still waiting (TT26) among them.
+   await moveStudentRecords(db, [studentId], { budgetMs: 30 * 1000 });
+   await writeAdminAudit(db, actor, "student_teacher_assignment_changed", studentId, { assignedTeacherEmail, classPeriod });
 @@ -1220,7 +1230,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
        }, { stored: member }), { merge: true });
      });
@@ -197,8 +216,17 @@ index 711e920b33417300e5d02b321b25e506194a6fa1..1ff2100686131ed33c3f06b571a555c7
        // eslint-disable-next-line no-await-in-loop
        await batch.commit();
      }
+@@ -2049,7 +2060,7 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
+     // and the security rule it feeds can never disagree with the class.
+     ...model.membershipFieldsFor(classRecord),
+     updatedAt: FieldValue.serverTimestamp(),
+-  }, { auth: request.auth, storedRow: studentSnapshot });
++  }, { teacher: classRecord?.teacherOfRecord || null, auth: request.auth, storedRow: studentSnapshot });
+ 
+   // The student's existing evidence, mastery and scratchpads move with them.
+   // Without this the new teacher would hold a roster row for a child whose
 diff --git a/functions/lib/accessMoves.js b/functions/lib/accessMoves.js
-index e97270362c29884f5c22a9a48a94d53fc5a958e6..dfbdfc6ab2cd0db267e351cf8f5ff0df041bec48 100644
+index e97270362c29884f5c22a9a48a94d53fc5a958e6..aabbb8bb7ee3ffe26fe762451e76b2da03260475 100644
 --- a/functions/lib/accessMoves.js
 +++ b/functions/lib/accessMoves.js
 @@ -17,9 +17,13 @@
@@ -255,12 +283,23 @@ index e97270362c29884f5c22a9a48a94d53fc5a958e6..dfbdfc6ab2cd0db267e351cf8f5ff0df
    } catch (error) {
      failure = error;
    }
-@@ -150,7 +160,7 @@ async function commitRosterMove(db, studentRef, fields, { auth = null, storedRow
+@@ -145,12 +155,16 @@ async function dueAccessMoves(db, { nowMs = Date.now(), limit = 200, walkDistric
+   return due.docs.map((entry) => entry.id);
+ }
+ 
+-/** One student's change of teacher made outside a batch: their roster fields and their job, in one commit. */
+-async function commitRosterMove(db, studentRef, fields, { auth = null, storedRow = null } = {}) {
++/**
++ * One student's change of teacher made outside a batch: their roster fields and
++ * their job, in one commit. `teacher` is the teacher those fields give them, null for nobody.
++ */
++async function commitRosterMove(db, studentRef, fields, { teacher, auth = null, storedRow = null } = {}) {
++  if (teacher === undefined) throw new TypeError("commitRosterMove needs the teacher this move gives the student (null for nobody).");
    const stamp = await districtStampFor(auth);
    const batch = db.batch();
    batch.set(studentRef, stamp(studentRef, fields, { stored: storedRow }), { merge: true });
 -  queueAccessMoves(batch, db, [studentRef.id], { stamp });
-+  queueAccessMoves(batch, db, [studentRef.id], { stamp, teacherOf: () => fields.assignedTeacherEmail });
++  queueAccessMoves(batch, db, [studentRef.id], { stamp, teacherOf: () => teacher });
    await batch.commit();
  }
  
@@ -510,7 +549,7 @@ index 2d369c800c883467f8023f30bcbab70db9e00e7c..a26d144493ec0b52ab7ac1b21872d235
    await seedStudents([A, B, C, OUTSIDER]);
    await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B), award(C), award(A, 'podium1')]));
 diff --git a/tests/integration/studentMovedTest.test.mjs b/tests/integration/studentMovedTest.test.mjs
-index a793811176dadcd6f1e47790d505ee114e56020a..bc23f2044e11eedf285c2892a3926b75e7172650 100644
+index a793811176dadcd6f1e47790d505ee114e56020a..1a8e1ea350d5351caa088f249b9597304c4dd459 100644
 --- a/tests/integration/studentMovedTest.test.mjs
 +++ b/tests/integration/studentMovedTest.test.mjs
 @@ -35,7 +35,7 @@ const asA = (data) => teacherRequest({ assignmentId: TEST, ...data });
@@ -540,7 +579,7 @@ index a793811176dadcd6f1e47790d505ee114e56020a..bc23f2044e11eedf285c2892a3926b75
    const act = () => fns.teacherTestCycleAction.run(asA({ studentId: MOVED, action: 'waiveReview' }));
    await added(TEACHER_EMAIL, CLASS_A);
    await refused(act());
-@@ -231,6 +231,84 @@ test('a teacher who added a student to their Test does not keep them when they m
+@@ -231,6 +231,89 @@ test('a teacher who added a student to their Test does not keep them when they m
    assert.equal((await act()).success, true);
  });
  
@@ -590,15 +629,20 @@ index a793811176dadcd6f1e47790d505ee114e56020a..bc23f2044e11eedf285c2892a3926b75
 +    assert.deepEqual((await read(MOVED)).audience.taughtSince, [TEACHER_EMAIL], 'kept when the record is written again');
 +    assert.deepEqual(await mine(), [STAYS]);
 +    await refused(act());
++    // The move is long done, and their teacher now saves the Test: the note is in what is saved.
++    await db.doc(`accessMoves/${MOVED}`).delete();
 +    assert.equal((await fns.teacherTestCycleAction.run(asB({ studentId: MOVED, action: 'waiveReview' }))).success, true, 'their teacher now');
++    assert.deepEqual((await read(MOVED)).audience.taughtSince, [TEACHER_EMAIL]);
++    assert.deepEqual(await mine(), [STAYS]);
++    await refused(act());
 +
 +    // With this teacher only until the next move, and no pass ran in between: the job still says so.
 +    await add();
 +    await moveTo(CLASS_B);
 +    const { commitRosterMove, runAccessMove } = createRequire(import.meta.url)(path.join(repo, 'functions/lib/accessMoves.js'));
 +    const row = db.doc(`grades/${MOVED}`);
-+    await commitRosterMove(db, row, { classId: CLASS_A, assignedTeacherEmail: TEACHER_EMAIL });
-+    await commitRosterMove(db, row, { classId: CLASS_B, assignedTeacherEmail: OTHER_TEACHER_EMAIL });
++    await commitRosterMove(db, row, { classId: CLASS_A, assignedTeacherEmail: TEACHER_EMAIL }, { teacher: TEACHER_EMAIL });
++    await commitRosterMove(db, row, { classId: CLASS_B, assignedTeacherEmail: OTHER_TEACHER_EMAIL }, { teacher: OTHER_TEACHER_EMAIL });
 +    assert.deepEqual((await db.doc(`accessMoves/${MOVED}`).get()).data().taughtBy.toSorted(), [OTHER_TEACHER_EMAIL, TEACHER_EMAIL].sort());
 +    assert.equal((await runAccessMove(db, MOVED, { rewrite: () => ({}) })).outcome, 'rewritten', 'the job is there for the pass that follows');
 +    await db.doc(`accessMoves/${MOVED}`).update({ nextAtMs: 0 });

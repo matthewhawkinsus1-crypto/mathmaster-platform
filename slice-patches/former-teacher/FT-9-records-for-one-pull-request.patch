@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b6ae14bf2 100644
+index 6c175a866834eeda1a3f8ce6291bfb8df735f751..e9d28e497aab00ea9a76c4a7cce6eb58017f3846 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -1,61 +1,51 @@
+@@ -1,85 +1,75 @@
  [
 -{"key":"004646cd631e5c6a","at":"+211,4","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
 -{"key":"09ad32b32cc0e37c","at":"+1222","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
@@ -18,6 +18,7 @@ index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b
  {"key":"1fb9af3a68a8787c","at":"+1220","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
 -{"key":"262d300ea55c5907","at":"+237,9","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"28233889129df894","at":"+2046","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
 +{"key":"2c76e4402beec668","at":"+137","box":"a","what":"the move of a student's records is told when they moved, and whether to keep the recommendation (tests/integration/accessMoves.test.mjs)"},
  {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
@@ -29,6 +30,7 @@ index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b
 -{"key":"38c850b39e722da3","at":"+125,2","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
 +{"key":"3882e32192e45ca4","at":"+1339,3","box":"a","what":"a student a class migration puts under another teacher has their records moved (tests/integration/studentAccountMerge/periodMigrationMoves.test.mjs)"},
  {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
+-{"key":"3de89d0e461f48d3","at":"+1137","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"3ef7db79a9ddf4a6","at":"+123,3","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
@@ -39,6 +41,7 @@ index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b
  {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
 -{"key":"6115030d08b50306","at":"+126,2","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"66cfe9b3de1e75b4","at":"+1340,2","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"62cf4250438cd709","at":"+1137,3","box":"a","what":"giving a student another teacher moves their records too, and the job says who (tests/integration/accessMoves.test.mjs)"},
  {"key":"69f64d670fa39d2d","at":"+1217","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"6e2d7e56d796f066","at":"+108,8","box":"a","what":"the further records whose list of readers follows the student's teacher (tests/integration/accessMoves.test.mjs)"},
@@ -67,9 +70,10 @@ index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b
 -{"key":"af7da0ab77e09e92","at":"+215,18","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
 +{"key":"b0320fc5bad74d46","at":"+212,4","box":"a","what":"a question to a teacher moves with the student, answered or not (askTeacherLifecycle.test.mjs)"},
  {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
- {"key":"b71bbc26f256be24","at":"+1126,3","box":"a","what":"assignStudentToTeacher moves the student's records too, not only a waiting question (tests/integration/accessMoves.test.mjs)"},
+-{"key":"b71bbc26f256be24","at":"+1126,3","box":"a","what":"assignStudentToTeacher moves the student's records too, not only a waiting question (tests/integration/accessMoves.test.mjs)"},
  {"key":"b98962ad41c2a88d","at":"+1108,6","box":"a","what":"assignStudentToTeacher, which no screen calls, refuses a student who is in a class: the class sets their teacher (tests/integration/accessMoves.test.mjs)"},
-@@ -64,7 +54,6 @@
+ {"key":"c3203bfacff58190","at":"+2232,3","box":"a","what":"a comment: what turning a teacher's access off does and when"},
+ {"key":"c3c3fcef85402753","at":"+2060","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
  {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
@@ -77,10 +81,12 @@ index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b
  {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
-@@ -73,11 +62,14 @@
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+-{"key":"e5e39cdcd7d75485","at":"+2034","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
  {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
  {"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
++{"key":"e83d990300f7433e","at":"+2046","box":"a","what":"moving a student to another class says on the job who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"e8420f4256ddd863","at":"+217,10","box":"a","what":"points records of every class the student was in are read by their teacher now (tests/integration/accessMoves.test.mjs)"},
  {"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
@@ -94,12 +100,11 @@ index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b
 +{"key":"fe3bee7257958230","at":"+228,17","box":"a","what":"points, passes, grants and reward requests follow the student to their teacher now, and a Test they were added to by name notes who teaches them (tests/integration/accessMoves.test.mjs, studentMovedTest.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
-index e6d6c03c0017bd4396f1f0c52687c548e5c7ced8..c72bf8223d0041d041641851585f732c3d8f515f 100644
+index 54df7880e37bc300f4f199d1a192a1b2e6a2f704..fecac307f3c9170923324dcf17a31c41ea9f6a54 100644
 --- a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
-@@ -1,16 +1,3 @@
+@@ -1,17 +1,3 @@
  [
--{"key":"052957c1bfaa92ca","at":"+161","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"1b809fa8c3fa12eb","at":"+87","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"26ca0d7e0dc4cb39","at":"+36,10","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
 -{"key":"3f5d84d644259b52","at":"+26","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
@@ -108,12 +113,14 @@ index e6d6c03c0017bd4396f1f0c52687c548e5c7ced8..c72bf8223d0041d041641851585f732c
 -{"key":"482856ce0b4ace7b","at":"+101","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"4b9421ca8fd98fff","at":"+50,5","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"771a02b92b4b4107","at":"+77","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+-{"key":"8175b28ef8ba8d72","at":"+157,6","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"88dfeb5c6dc8322f","at":"+155","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+-{"key":"923419fe4c896ec9","at":"+165","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"b6575c9778de1fab","at":"+20,4","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
 -{"key":"bbe745317aa126f2","at":"+1,145 (added)","box":"a","what":"the student's records name their teacher now when the teacher changes; the job written with the roster change, and the passes that finish it (tests/integration/accessMoves.test.mjs)"},
 -{"key":"e775ebef56af8a4e","at":"+50","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
 -{"key":"e8a1496f430c043a","at":"+20","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"}
-+{"key":"2e0118984b6a79bb","at":"+1,165 (added)","box":"a","what":"the job that finishes a change of teacher (tests/integration/accessMoves.test.mjs)"}
++{"key":"0c4d9a860c40bc23","at":"+1,169 (added)","box":"a","what":"the job that finishes a change of teacher (tests/integration/accessMoves.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
 index 8436d02c095fae66724694d25cd24e35fa514e74..a4b37f139f8383058791ea44ba26b994a4461265 100644
