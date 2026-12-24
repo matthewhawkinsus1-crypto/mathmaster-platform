@@ -2,6 +2,30 @@
 
 Newest first.
 
+## 2026-12-24, 14:49 UTC: the five rules, the order on this lane's runs, and each patch by view
+
+**The five rules** (the lead's note of 14:46 UTC, now here; the integrator's, on the owner's direction): (1) polish goes to the new teacher view and the new student view; a fault only on a screen they replace is written down and left, unless it is wrong marking, lost work or a privacy fault; (2) one owner per row, checked on the polish walk page and the open pull requests before building; (3) one lane builds the next base tree, the others only check that their cuts apply; (4) no cut for a base not called firm: the firm base is main after polish set A with #993 in, tree `62ee00308b54`; (5) no full run for work not on the priority list. On a main move: only the cheap check, only for audited patches that wait, and no new cut.
+
+**Order to this lane, lanes lead, 14:46 UTC, in full:** "by the owner's rules 4 and 5. Let the browser job under way finish, then STOP the rest of the landing set's 22 jobs on 45f9341d7e24 (an old main) and do NOT start patch A's suite, 38 emulator suites or browser jobs yet: I have posted A as a claim (line 2/3, functions/shared/testCyclePreflight.mjs) and start it when the integrator has answered, on the firm base. No new cut meanwhile. Report: for each of your patches, new view, old view, or both."
+
+**Done:** the job under way, `browser-focus-not-obscured`, finishes and the queue stops there by itself: 11 of the 22 will have run, the other 11 not. Nothing starts after it.
+
+| Patch | View | How that is known |
+| --- | --- | --- |
+| Landing set: rows 4, 38, 42, 47, 150, 155, 158, 147's fold | both | opened in both, 1366 by 768. Rows 4 and 150 are right in the new view only with `teacherNext.css:439-441` |
+| Landing set: row 154 (Readiness) | both | the code; not driven in the new view |
+| Landing set: rows 169, 379 (Action Center's table and empty sentence) | **old only** | opened; the new view has To review |
+| Landing set: row 401 | **old only for what is shown**; the read behind it serves both | the code |
+| Row 147, A | both | the earlier cut's same lines, opened in both |
+| STUDENT-ASSIGNMENTS-OPENS, 407 | both | opened in both |
+| FAILURE-NOTICES-NOT-READ, 468 | both; the new view gives it a tab of its own | the code |
+| RESPONSE-HISTORY-TIMES, 97 | both | the code |
+| NOT-ENOUGH-WORK-YET-WORDS, 47 | both | the code |
+| CASE-REVIEW-WORDS, 227 | both | the code |
+| GRADE-EXPORT-REASON-WORDS, -OPEN-GRADES-NAMES, -NEEDS-REVIEW-WORDS | both | the code: one component serves both views |
+| Not started: ACTION-CENTER-WORDS | **old only: written down and left** (rule 1) | the code |
+| Not started: the other word patches, row 147 B, row 195 | both | the code; each needs a claim first |
+
 ## 2026-12-24, 14:46 UTC: this lane's work against the priority list; the runs not yet started are stopped
 
 **Rules 6 and 7, lanes lead, 14:45 UTC, carrying the owner's instruction:** "(6) BEFORE YOU BUILD ANYTHING NEW, send me a CLAIM in one message: what you will build, which line of the priority list it serves [...], and which files you will change. [...] Do not start the build until I tell you the claim is posted. Work I have already ordered today by name counts as claimed by me; tell me its files if you have not." "(7) A LANE WITH NOTHING ON LINES 1 TO 3 STOPS AND SAYS SO. It does not look for other work." The five rules of 14:46 have not reached this lane; the lead is told.
