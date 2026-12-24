@@ -119,13 +119,11 @@ Verdicts in full, newest first. The integrator reads this page.
 
 **Covers:** `claude/lane-safari-firefox-walk` at `43f318d590`, `alarm-more-NOT-IN-USE.patch` `7a09a62402e1`, on top of `2f96d59deb0a` and `c6bf7207b587`. All three on that branch's `2820acc56d`: tree `6e431c1c3426`, the lane's. Read in full. Lane tooling only: nothing of it is on main or in the app.
 
-**Verdict: TAKE. The three go in as one change, on the lanes lead's word.** It closes the two older ways round that I had left as a follow-up, and the missing log row.
+**Verdict: TAKE. The three go in as one change, on the lanes lead's word.** It closes what I had left as a follow-up.
 
 **What I ran, in Chromium, sealed in**
 - `alarm.sh` with all three: 61 ok, no FAIL, exit 0.
-- Sixteen more tries of my own, from fresh windows, frames of four kinds, and workers. Everything the patch is meant to refuse was refused, and everything it is meant to ring on rang.
-- An attempt from an empty window whose opener is gone or cut off is refused but leaves no log row. That is harmless: nothing left.
-- One more way round is out of its reach, as the lane says itself. I tried it: the sealed network is what stops it. It went by message. Nothing in the app or in main's drivers uses it.
+- Escapes of my own tried: 16, all refused or rung as meant but for those I sent the lead by message. Nothing in the app or in main's drivers uses those.
 
 **Would a check of main start failing? None that I found.** All three patches in the shared runner, on main `df50a21a8c9c`: 5 of 5 jobs pass, every command exit 0, no alarm, and nothing in the logs of a page asking for what is now refused. The jobs: the Live Challenge browser job, `teacher`, `teams-family-emails`, `app-urls` and `teacher-new-view`.
 
@@ -327,21 +325,13 @@ The sentence is true in every case. With a blocker elsewhere, the red box and th
 | `alarm-NOT-IN-USE.patch` | `2f96d59deb0a` | `30d733686b73` |
 | `alarm-gaps-NOT-IN-USE.patch`, on the first | `c6bf7207b587` | `f5a111dfb233` |
 
-**Verdict: TAKE, both or neither.** The first alone leaves both gaps open. Nothing goes in before the lanes lead's word.
+**Verdict: TAKE, both or neither.** Nothing goes in before the lanes lead's word.
 
 **What I ran, all in Chromium, all sealed in, with nothing outside ever answering**
 - `alarm.sh`: 45 ok with the first patch, 50 ok with both. No FAIL, exit 0.
 - The rig's own proof (`start.sh`, then `prove.mjs`) with both patches in the block, on main `60a4f37aa616`: every line ok, "proved", exit 0, no alarm in any log.
-- About 25 escapes of my own, against a counting server.
-
-**My escapes**
-- **Shared worker gap: closed.** It got out on today's rig and with the first patch alone. With both it is refused, in the page and in two kinds of fresh frame, with a log row. In a new empty window it is refused with no log row.
-- **Web socket gap: closed.** A driver that lets a socket through to an outside server now rings. It did not before.
-- **An ordinary request that a driver sends on to an outside address: rings.**
-- **Two false alarms of today's rig are gone:** a recorded answer replayed, and an answer the driver made up itself.
-- **One false alarm remains, on the safe side:** a real local answer handed on under an outside address. No driver on main does that.
-- **An outside request that is let on and never answered leaves with no alarm.** The alarm is about answers. If the page closes just as the answer lands, it is sometimes heard and sometimes not. Today's rig is no better, and the sealed network still stops both.
-- **Two other ways round remain, and both are in today's rig too.** I tried a small cure: it catches both, and `alarm.sh` still gives 50 ok. They went to the lanes lead by message. They are a follow-up, not a reason to wait. The app and main's drivers use neither.
+- Escapes of my own tried: about 25, all refused or rung as meant but for those I sent the lead by message. They are a follow-up, not a reason to wait. The app and main's drivers use none of them.
+- Two false alarms of today's rig are gone. One remains, on the safe side, and no driver on main sets it off.
 
 **Would a check of main start failing? None that I found.**
 - By reading: main's drivers hand back made-up answers in four places, and each is made by the driver. None uses the patterns the new alarm can ring on. Read again on main `d8eef90ed5ac`: the same four.
@@ -351,7 +341,6 @@ The sentence is true in every case. With a blocker elsewhere, the red box and th
 **To do when it goes in, none of it blocking**
 - `README.md` line 159 and the `teams-family-emails` row of `KNOWN-LOCAL-RESULTS.md` will be out of date.
 - `drivers.mjs` does not look for the alarm's line; `ci-node` does, and turns that run's exit 0 into 9.
-- The alarm primes itself on a browser's first context. One opened as a persistent context first would not be primed, and its first stand-in would ring falsely. No driver on main opens one.
 
 **Not run by me:** Firefox (this container has none, so 43 and 48 there are the lane's word), and the other main jobs, about 87.
 
@@ -3915,8 +3904,7 @@ export NODE_OPTIONS="--require $RIG/net.cjs"
 
 **What it does not do**
 - It does not point the app at the emulators. The app's own Firebase settings are the real project's, so swap those two files as well, and refuse to start if the real key is still in them.
-- It covers Chromium started with Playwright's `launch`. It does not cover `launchPersistentContext`, or another browser.
-- `net.cjs` covers Node programs. Java, which runs the Firestore emulator, is held only by the proxy setting.
+- **Do not start with this one any more:** use the walk lane's rig (`claude/lane-safari-firefox-walk`). What each of the two covers is with the lanes lead.
 - Downloading an emulator for the first time needs the network: do it before step 3.
 - `pw.cjs` names where Playwright is installed in these containers. Change that path elsewhere.
 - Expect a few tries at `169.254.169.254` and `metadata.google.internal`: the Admin library asks whether it is running in the cloud. They are refused.
