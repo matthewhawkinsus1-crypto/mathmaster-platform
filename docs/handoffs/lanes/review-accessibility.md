@@ -1692,6 +1692,39 @@ This replaces the lists in part 33. `browser-accessibility-ratchet` and `browser
 
 **Browser jobs at 23:46 UTC: 39 passed, 0 failed, 27 to go.** On `7ce89961f5ce`, tree `1ac33f7582e7`, all 26 passed (exit 0). On `5083a3cd6aac`, tree `b0312991a5e5`, 13 of 40 passed: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1` to `/3`, `browser-teacher-large-text/1` to `/3` and `browser-teacher-a11y-sweep/1` to `/3`. The two-hour limit stopped the run again; the other 27 carry on from there.
 
+# Part 35: the owner's yes to the eight groups (Q347), read against these patches (24 December, 00:52 UTC)
+
+The yes is on `docs/commercial/owner-decisions.md` at `915c89bdc`; the page it answers is `owner-polish-eight-groups.md` at `dd806fbbd`. It is a yes to merge once checks are clean. It is not a release, a deploy or a switch. This lane's rows on that page: 226, 377, 469, 521, N78.
+
+First-load bytes are by content with names held still, against main `5083a3cd6aac` (sign-in 135,432, student Home 696,162, teacher Home 807,163), in the order sign-in / student Home / teacher Home. Every tree below is on that main, ledger exit 0.
+
+| Row | Patch | sha256 | Audit | Tree | Bytes | In the yes? |
+|---|---|---|---|---|---|---|
+| 469 | ATTENDANCE-FIRST-MARK-WORDS | `22f7be631cf3` | three: CONFIRMED | `2a60a6f3cf19` | 0 / 0 / +5 | **Yes.** Can land alone |
+| N78 | ADD-A-REWARD-NOT-IN-ERROR | `2aa3e0ded34d` | three: TAKE | `d3ffbf99c110` | 0 / 0 / 0 | **Yes.** Can land alone |
+| 377 (part) | TEKS-PATHWAY-WORDS | `6fbb15718fa9` | three: CONFIRMED | `e266d9279547` | 0 / 0 / 0 | **Yes to the row; the new words are not on the page** (1 below) |
+| 521 | REPEATED-MESSAGE, then ATTENDANCE-MARKS-SHARE-ONE-MESSAGE | `980fc0664d75`, `354c91e9128b` | three: TAKE, CONFIRMED | `1a1624c64d73`, all five | +232 / +240 / +258, all five | **Yes to the row, but it cannot land as cut** (2 below) |
+| 510 | QUESTION- and TEST-QUESTION-TAKES-NO-EARLY-PRESS | `6b7eff81b5ac`, `024987bce24c` | three: TAKE, CONFIRMED | `078bebcfa5ee` | +143 / +151 / +150 | **No.** Row 510 is on the "still to answer" list |
+| 226 | STAAR-COLOUR-CHOICES, three patches, after STAAR-REFERENCES-WINDOW-FITS-ALONE | `4f10b0706e7f`, `bfa406e26754`, `98977331eca1`, after `8fc692281bf8` | the lead's: TAKE on the earlier cuts; only one ledger record differs since | `748835d7062b` | 0 / 0 / 0 | **In part, and it clashes with row 491** (3 below) |
+
+**The five that land together still wait.** Three of them are in the yes (469 and 521). The two for row 510 are not, and 521's first patch does not apply without them. The clash is in a ledger record and a browser test, not in the product code.
+
+## What needs a new yes, or a ruling
+
+1. **377, the words.** The page gives only the row's number, and the polish list gives only today's words. The owner may not have read the new ones, such as "Not available yet" for "planned registry". All of them are in `docs/plans/switch-ledger/notes/teks-pathway-words.md`, inside the patch.
+2. **521 needs row 510, or a new cut.** Either the owner says yes to 510 and to the bytes of the five, and the audited patches land as they are; or 521 is cut again without 510, with a new audit and new runs. By subtraction, not by a build, that cut would add about +89 / +89 / +108. The bytes are on the long list under group 33, not on the page the owner answered. **Also not on the page:** `980fc0664d75` makes any success message that repeats word for word take its own place again, on every screen, not only in attendance.
+3. **226 and 491 both mend the STAAR answer box in a colour choice, in the same lines.** `STAAR-ANSWER-BOX-COLOURS` (`3c7a8f2ddc20`, row 491, the question-screen lane) and this set do not apply together, in either order. One has to go, or be cut again on the other.
+4. **226 changes more than its row says.** The row is about buttons that cannot be seen in a colour choice. The third patch also changes the **Default** look on the STAAR screen: a lighter teal with dark words in the dark theme, a darker red for "Not quite", grey edges on the boxes. In a colour choice, right and wrong lose some of their colour and keep their words. Q225 asked for the pictures to be brought before a merge.
+
+## What ran, and what is owed
+
+| Rows | Ran | Owed |
+|---|---|---|
+| 469, 521, 510, N78, 377 (inside all fifteen) | Platform suite 22,376 pass, 0 fail, tools 2,031 and plain checks exit 0, on `dc8f618d28a3`, tree `206696f23ea4`. Browser jobs: 26 of 26 on `7ce89961f5ce`, tree `1ac33f7582e7`; the 40 on `5083a3cd6aac`, tree `b0312991a5e5`, are running, none failed. Audit three ran `private-controls` whole on the five as first cut, on `0d0883f236ff`, tree `c054fe843d82`: exit 0 | The rest of the 40, `private-controls` among them; then platform, tools, plain checks and the 38 emulator suites once on the newest main |
+| 226 | On `5083a3cd6aac`, tree `748835d7062b`: 89 STAAR platform tests pass. On `5f52032a5c5c`: the complete colour test, the set's three other browser tests and `assignmentGraphingCalculator.mjs`, exit 0 | The ruling in 3; then an audit's word on the cut that lands, the platform suite, and CI's browser jobs. It is not one of the fifteen, so the run now going does not cover it |
+
+The ledger records of the patches in the yes still say "waits for the owner's yes". Rewording them changes the files' sha256, so it is left until the lead says which land.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
