@@ -2,16 +2,16 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## Where this lane stands (24 December, 11:55 UTC): every patch on main `45f9341d7e24`
+## Where this lane stands (24 December, 12:40 UTC): A, B and the Bell Schedule READY on main `45f9341d7e24`
 
-**Two cut again, ledger records only: Bell Schedule and L.** With mine first the tree is `4899edbb7a15`; after the student screens lane's set one, `9c7c14575475`. What ran, and what did not, is under "The newest main". The new cuts are with the audit.
+**Two cut again, ledger records only: Bell Schedule and L.** With mine first the tree is `4899edbb7a15`; after the student screens lane's set one, `9c7c14575475`. What ran, and what did not, is under "The newest main". **The audit's TAKE carries to the new Bell Schedule cut, and L has a TAKE for if the owner says yes** (as the lead reported at 12:03 UTC).
 
 | Patch in `slice-patches/` | sha256 | State | Waits on |
 | --- | --- | --- | --- |
 | A, `VERDICT-READABLE-IN-DARK-ON-498674247-AFTER-ROW-23` | `69da9a6ad96c` | ready, approved (Q347) | set one to land first, the lead's order |
 | A, `VERDICT-READABLE-IN-DARK-ON-498674247` | `2f34fc6f6ddb` | ready, approved (Q347) | nothing: use this one if mine land before set one |
 | B, `VERDICT-IN-SIGHT-ON-A-PHONE` | `185975bf8859` | ready, approved (Q347, Q356 item 6) | nothing |
-| `BELL-SCHEDULE-PHONE-ON-45f9341d7` | `d73b96b07468` | approved (Q347) as `8c5e8caaaa53`; the same code, tests and note | the audit's word on the new cut |
+| `BELL-SCHEDULE-PHONE-ON-45f9341d7` | `d73b96b07468` | approved (Q347) as `8c5e8caaaa53`; the same code, tests and note; ready | nothing |
 | `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | `c74ca7383ddc` | held, approved (Q347) | landing file 04 on main; then its own checks on that cut, in CI's fonts |
 | `BAR-CLEAR-OF-THE-LAST-TRY-LINE`; with B, `…-AFTER-B` | `e8004ab9cb40`; `039301c24a2d` | held, not approved | the owner's answer. I recommend yes |
 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-45f9341d7-AFTER-A` | `4dcfbd5cd9c4` | held, not approved | the owner's answer on the laptop: L, C or neither. I recommend L |
@@ -132,7 +132,7 @@ The bar patch is not in that file: it is in `MobileViewportContainer.jsx`. Besid
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `45f9341d7e24` (tree `91a552ff0ea1`, #928 and #954; its own CI was still running at 11:43 UTC)
+## The newest main, `45f9341d7e24` (tree `91a552ff0ea1`, #928 and #954; green: CI run 51573339698, 102 passed, 0 failed, as the lead read it)
 
 Ledger 0 against main and `switchLedger` 14 of 14 after each:
 
@@ -160,8 +160,12 @@ Ledger 0 against main and `switchLedger` 14 of 14 after each:
 | `bellSchedulePhone` | passes in all 7 settings |
 | `closedVerdictChip` | 142 of 142 |
 | B on a phone in the real app | the verdict is on the screen 4 times of 4 |
+| **The full platform suite, 12:02 to 12:37 UTC** | **23,011 run, 23,007 pass, 0 fail, 4 skipped, 0 cancelled**; all 24 parts exit 0 |
 
-**Not run on this main:** the full platform suite, CI's browser jobs, the emulator suites.
+- **The list went through a guard,** `tools/platform-list-guard.sh`: 2,511 files. It stops on an empty list, a name that is not a file, or an emulator suite; tried with the first two, it stopped.
+- **The four skipped:** two needed old commits this clone did not hold. With the history fetched, their two files pass whole, 77 of 77, none skipped. The other two run only with a Firestore emulator, and did not run.
+
+**Not run on this main:** CI's browser jobs, the emulator suites, `tests/tools` and the plain checks. They stand on the earlier trees named below, and on CI at the pull request. On the after-set-one tree only the ledger and the patches' own tests ran.
 
 ### The Bell Schedule with #954's refusal, looked at on the screen
 
