@@ -16,7 +16,7 @@ Base: tree `445bad634391` (main `df50a21a8` with #928). Patches 2, 3, 4, 5, 7 an
 | 7 | `cd283ed5b487f61ca6293a7e19d651c788a253b5` | as before | `3901c89890b974f8` |
 | 8 | `bb585a15f9346dd6a1f75e3f2c1f7091357ad9b8` | as before | `46872d00234e279e` |
 
-The joining-date step 1 applies as it is, on this base or after patch 8 (`886d5fc06fa9cf63f548d0d99d723a9493d58d36`).
+The joining-date step 1 (`578d641c173928a9`) applies as it is: on this base alone it gives `14218f5f2241`, after patch 8 `6ee71367496f9675d9378d08ac803ef891a6ca84`. (This page first said `886d5fc06fa9` for the second; that tree held only the step's last commit. The audit found it.)
 
 **Ledger.** Each patch on the one before: 0. From the base, one branch holding patches 1 to 2, 3 or 4: 0. Holding 5 or more: 1, because patch 5 changes lines patch 1 added. So 5, 6, 7 and 8 are each opened from main once the ones before are on it.
 
