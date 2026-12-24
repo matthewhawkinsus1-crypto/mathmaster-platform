@@ -49,7 +49,7 @@ Taken alone, 2, 4 and 5 each add a few bytes, paid for by 1. So 1 lands first.
 
 ## After the five: 06-to-review-unfinished-work.patch
 
-File sha256 (first 16): `e1241f7b65fb64d3`. Base: the tree after patch 5. Tree after it: `d6793adcc5c4bae4cd3a7fcf69f15de7fea5b597`. **Not audited yet, no full suite on it yet. Its merge is its own question.**
+File sha256 (first 16): `e1241f7b65fb64d3`. Base: the tree after patch 5. Tree after it: `d6793adcc5c4bae4cd3a7fcf69f15de7fea5b597`. **Not audited yet. Its merge is its own question.** Full suite on it: 24,650 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
 
 - New view only, Grading, To review: a section "Not finishing enough work", drawn only when it has someone to name (Q376, Q377, Q412). The rule is in `docs/plans/switch-ledger/notes/unfinished-due-work.md`.
 - 19 tests; every rule was broken on purpose and a test failed each time. No outside connection. Ledger 0, lint 0, build 0.
