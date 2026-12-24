@@ -38,6 +38,8 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 > - The join then needs cutting again.
 > gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
 
+**HELD-GATE-RIDER-SWITCH-ON is made in scratch and being run (03:40 UTC, 24 December); not delivered.** On main `60a4f37aa616` and the whole stack, tree `75d503e15507…`. So far: 231 of 231 tests near it; the saved-work sweep moves a peg, submits, moves again and finds the work back after a reload (0 findings), and goes red three ways when broken (the track not kept, kept but not restored, nothing moved); the Enter survey covers the tool. Running: the tools and platform suites, the plain checks, and the 42 browser jobs whose drivers open or list this tool once its switch is on, the eight Work View device jobs among them.
+
 **READY, switched off (24 December, 03:35 UTC).** The stack: 1 to 9F, EXIT-TICKET-TIMING-ENDS (`06b166a7…`), 5 and the join `f3bf1bc6…`. Audit one has read this lane's patches and the join right, and its whole-stack tree matches. EXIT-TICKET-TIMING-ENDS is the assignments lane's and with audit three; this lane has not seen that audit's word on the new cut.
 
 - **The five browser jobs on `498674247c56`, tree `8809f3e8b876…`: 5 of 5 pass**: both Math Tools Lab accessibility jobs, both `pass3-student-screens` (this tool's own page, 828 checks, and the real app are in the second), and `teacher-new-view`.
