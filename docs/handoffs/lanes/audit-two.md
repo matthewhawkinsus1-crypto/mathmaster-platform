@@ -4,9 +4,11 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…`, alone | TAKE on the patch as before. It is **not** in the approved nine: it waits for the owner's yes, and for browser jobs of its own |
+| COMBINED-APPROVED-NINE `63685c42bde3…` on `498674247c56`, in COMBINED-NINETEEN's place | **TAKE**, once the lane's platform suite and CI's browser jobs on it are green. COMBINED-NINETEEN is retired |
+| Second forms on `498674247c56`: CCMR-COUNTS `a101f1a5db14…`, QUESTION-BENCH-READS `156fedfe668d…`, QUESTION-BENCH-SUBMIT `af92b432e522…`, Q253 `ed6e7f6f8482…`, TEST-SCRATCHPAD `2d9bd0073882…`, REVIEW-ASKS-FIRST `213087a69938…`, LOADING-THE-TOOL `e23964d81806…`, STAAR-TASK-CARD-PINNED `b746feb81f9a…` | **CONFIRMED**, each. The conditions of each earlier verdict still stand |
 | WEEKLY-PATH-NO-EMPTY-CHOICE `838bdd7160d9…` (polish row 417) | **TAKE**, once the owner says yes to the words and the list. One question for the owner: the choice that stays, "Your picks first, then MathMaster", does nothing either |
-| WEEKLY-PATH-PRACTICE-EXISTS (Q253), cut with my change `8d75f6153d32…` | **CONFIRMED: TAKE**, once the owner says yes. On the newest main `0a3b8d6fd52d` it **needs a re-cut**: two record files clash, no code |
-| COMBINED-NINETEEN `d2a546340d01…` and ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…` | **TAKE stands**, once the owner says yes to the look and the last 45 browser jobs on `5083a3cd6aac` are green. Four red so far, red on main alone too; they must be green in GitHub's CI on the pull request |
+| WEEKLY-PATH-PRACTICE-EXISTS (Q253), cut with my change `8d75f6153d32…` | **CONFIRMED: TAKE**, once the owner says yes. Re-cut for the newest main as `ed6e7f6f8482…`, confirmed in the row above |
 | LETTER-ALONE-FINISHES `7dcef7d59c60…` and its words `6cda862d4f9a…`, cut with both my changes, on `5083a3cd6aac` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in. **The only cut of the pair to use** |
 | LETTER-ALONE-FINISHES `3f9f5fec53fa…` and its words `66224dc54f1a…`, new cut on `5083a3cd6aac` | **TAKE WITH CHANGES**, two, both tried here. The marking rule is as confirmed. The owner's yes and CI's browser jobs still stand |
 | REVIEW-ASKS-FIRST `bc55a033d922…`, REVIEW-TITLE-ONCE `43c23a6a2379…`, re-cut on `5083a3cd6aac`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…` unchanged | **CONFIRMED: TAKE, each**, once the owner says yes to the look |
@@ -108,6 +110,59 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Main is `498674247c56` (#964, #925, #926): second forms and COMBINED-APPROVED-NINE
+
+Every tree below was rebuilt here from scratch, ledger 0, and is the one the lane named. "Same lines" means every added and removed line outside the ledger's record files is the same, in the same order; I compared the files, not the lanes' word.
+
+### Second forms: CONFIRMED, each
+
+| Patch | Now | Was | Tree | What differs | Nearby tests, 0 fail |
+| --- | --- | --- | --- | --- | --- |
+| CCMR-COUNTS-LESSON-EXAM-QUESTIONS | `a101f1a5db14` | `73f6db796908` | `304c35f6aedb` | records only, same lines | 145 |
+| QUESTION-BENCH-READS-SECTIONS | `156fedfe668d` | `222d86a4df3d` | `2fc16a82aa66` | records only, same lines | with the next: 110 |
+| QUESTION-BENCH-SUBMIT-COUNTS, on it | `af92b432e522` | `faf3efd6cff0` | `2b0d49379f17` | same lines, records too | |
+| WEEKLY-PATH-PRACTICE-EXISTS (Q253) | `ed6e7f6f8482` | `8d75f6153d32` | `526de5539e76` | records only, same lines | 612 |
+| TEST-SCRATCHPAD-KEEPS-DRAWING | `2d9bd0073882` | `3b2dc93ef8b0` | `f046e0001557` | records only, same lines | 524 |
+| REVIEW-ASKS-FIRST | `213087a69938` | `bc55a033d922` | `f770d58d4ee8` | same lines, records too; its place in the file moved | 661 |
+| LOADING-THE-TOOL (row 356) | `e23964d81806` | `c0638cee0daf` | `8d9e7df62bb2` | same lines, records too | 2,569 |
+| STAAR-TASK-CARD-PINNED (row 285) | `b746feb81f9a` | `5e50ea38d115` | `d2fd95c63156` | **one change gone, because main has it** | 34 |
+
+- **STAAR-TASK-CARD-PINNED:** the lines that draw the question's header over the task card are now main's, word for word, by #925. Only the card's place is left in the patch. #925 also changed the pinned card's look, so I ran its browser case again, with main's `cleanEdges`, `warmupBand` and `sections`: all pass. Scrolled, the gap under the header is 0 px.
+- **TEST-SCRATCHPAD:** #925's new line beside it passes one more setting to the question engine and does not meet this patch's lines. `secureExamScratchpad.mjs` on this main is the lane's to run.
+- **REVIEW-ASKS-FIRST, both teacher views:** with REVIEW-TITLE-ONCE, ASSIGNMENT-MENU-FITS and WEEKLY-PATH-NO-EMPTY-CHOICE joined to it, `setupGuardJourneys` passes in the classic view and all 24 of main's new-view journeys pass at 1366 by 768, light. One of them opens this review with the new "TEKS, question by question" list, and I looked at that picture: the list reads well under the patch's headings. I did not see the list and the two moved advice panels in one picture.
+- **Not looked at in the new teacher view:** CCMR-COUNTS, the two QUESTION-BENCH patches and Q253. That is each lane's to do under the lead's rule.
+- **Row 492 is not mine;** audit three read it.
+
+### COMBINED-APPROVED-NINE: TAKE, once the lane's suite and browser jobs are green
+
+**Covers:** `claude/lane-polish-fixes-question-screen`, `slice-patches/COMBINED-APPROVED-NINE.patch`, sha256 `63685c42bde3e3c7f2a47673591e4e26a07dcfb646fd4cc1a3d73686837ea8c9`; tree `42aecd3980f2` on `498674247c56`.
+
+- **It is its three parts and nothing else:** COMBINED-SEVEN `77bd7081931b…`, REGRESSION-TABLE-DRAWN `7752cb25272b…` and MATH-SAMPLE-PALE-IN-DARK `597c6c91ad44…`, each read before. I added up their lines and compared: no line is extra in any source or test file, and the only ones missing are helpers in the shared browser driver that more than one part brings, kept once.
+- **The check I was asked about, `comparisonInView`,** is COMBINED-SEVEN's own again. That is the stricter one of the two.
+- **#925 against the graph and the comparison,** where the lane asked me to look hardest. #925 gave the pinned card and the bar under the question a solid ground and the question's full width. I ran the whole of `assignmentChromeJourneys.mjs`, main's own cases and the nine the parts add: 164 checks, none red.
+- **Also run:** 785 nearby tests, 0 fail; the 17 plain checks, exit 0 each. No outside call.
+- **Not run here:** first load on this main (the lane reports 0 bytes), the platform suite, CI's browser jobs. The lane has them queued.
+- **The owner's yes:** I read the patch, not the owner's list. That each of its rows has a yes is for the lead to confirm.
+
+### WEEKLY-PATH-NO-EMPTY-CHOICE in both views
+
+Same file, tree `039f6e7a1e0f`. I opened Weekly Path in the new teacher view too, by "Try the new teacher view", Plan, Weekly Path. List, sentence and what is saved are the same as in the classic view. The TAKE below stands, with the owner's yes.
+
+### The rest, on `498674247c56`: unchanged files, ledger 0
+
+| Patch | Tree |
+| --- | --- |
+| ONE-SUBMIT alone; LETTER-ALONE-FINISHES with its words | `2d6f48b69883`; `730f290e9853` |
+| REVIEW-TITLE-ONCE; ASSIGNMENT-MENU-FITS | `5dae525b50e7`; `8c413fbf47f2` |
+| The two secure-test patches; with the checker | `c186daba70e1`; `979e5438966a` |
+| The regression patch on SIMILAR-PROBLEM | `c4a8da5af434` |
+| PATH-A with PATH-B; the exam sentence alone | `fa7d4ebdfd11`; `6e79fe2070ff` |
+| REPORT-SAVED-PATH-SETTINGS; the repair pair with its record | `1040f3c4a0d0`; `5e17ebc5203b` |
+| WEEKLY-PATH-SETTINGS; CASE-REVIEW | `99a0b0536e98`; `8e58579ff4ef` |
+| RECEIVED-COUNTS `159c0c5172f4…`; HONORS-MIX `aa73e0debb1b…` | `6b5c904af33b`; `367907482a52` |
+
+**A correction:** in the table for `0a3b8d6fd52d` further down, the tree beside RECEIVED-COUNTS was made from an older cut. The right one there is `35b2be67c7c6`.
 
 ## WEEKLY-PATH-NO-EMPTY-CHOICE: TAKE, once the owner says yes
 
