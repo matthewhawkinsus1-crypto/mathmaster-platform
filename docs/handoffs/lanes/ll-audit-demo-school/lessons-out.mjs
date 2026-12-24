@@ -3,7 +3,7 @@
 // "Solving Linear Equations" is also a skill of My Math Path. In the Path's own places, with nothing else of a lesson there, it is counted apart (lanes lead, 24 December 2026).
 process.env.TZ = 'America/Chicago'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
 const [before, after, built] = process.argv.slice(2).map((one) => path.resolve(one));
-const OUT = [/solving linear equations/i, /remainder\s*(&|&amp;|\\u0026|and)\s*factor theorems?/i, /3\s*(×|x|\\u00d7|by)\s*3 systems|planes (&|&amp;|\\u0026|and) elimination/i];
+const OUT = [/solving linear equations/i, /remainder\s*(&|&amp;|\\u0026|and)\s*factor theorems?/i, /3\s*(×|x|\\u00d7|by)\s*3 systems:|planes (&|&amp;|\\u0026|and) elimination/i];
 const make = async (tree, video) => { const at = (f) => `${tree}/tests/browser/teacherWorkflow/${f}`; const { makePreviewSchool } = await import(at('demoWork/school.mjs')); return (await makePreviewSchool({ now: Date.parse('2026-12-16T17:00:00Z') })).school; };
 const prompts = (value) => (Array.isArray(value) ? value.flatMap(prompts) : value && typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => (k === 'prompt' && typeof v === 'string' ? [v] : prompts(v))) : []);
 const lessons = (school) => Object.entries(school).filter(([key]) => /^assignments\/[^/]+$/.test(key));
