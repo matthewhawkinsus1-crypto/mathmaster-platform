@@ -2,6 +2,23 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026: row 508, today's screen (a draft, not ready)
+
+**The lanes lead, 00:47 UTC:**
+
+> A QUESTION FROM THE INTEGRATOR, by way of the polish walk lane, on row 508, half fixed: a student's Learning Profile on a phone runs off the right side; the first half is only behind a switch and today's screen has no fix. Do you take the rest (today's screen), yes or no? If no, which lane fits, or none. Taking it is not the owner's yes: a fix that changes what people see comes back for one. Mind the clash already known in StudentLearningProfileView.jsx with STUDENT-PROFILE-WORDS. Answer in a few lines; it does not interrupt your list.
+
+**My answer: yes.** The draft is `slice-patches/drafts/LEARNING-PROFILE-FITS-A-PHONE.patch`, on `main` `5083a3cd6aac` (tree `6e7beb3f776f`, sha256 `ff8a1b22d442d38ddc4dff7a366014b79d54678da2667a2255ad995669d37461`). **Its browser runs have not started.** They wait behind the list below.
+
+- **What it does:** each card is as wide as the page, and the Depth of Knowledge table scrolls inside its card. No words change. It has no switch.
+- **Who sees the fault today** (read in the code, not seen): a teacher on a phone, for a student with counted work. Today only work in older lessons, with one flat list of questions, counts. Lessons stored in sections, as today's are, do not.
+- **What passed:** its 3 new tests, each red with its part of the change removed; the switch ledger; the ledger order test; lint. First load on all three screens: 0 bytes against `main` `5083a3cd6aac`, no file changed. No server function.
+- **Not run:** its browser check on `main` and on the fix, the browser checks without each part, the full suite, CI's browser jobs.
+- **With STUDENT-PROFILE-WORDS** (`5f67eff6e391`): the product code goes on cleanly. Both create the same ledger file, so that one file needs merging.
+- **With EV-1:** they clash, since EV-1 has the same two changes behind its switch. EV-1's one re-cut settles it.
+
+**The browser list, 00:19 UTC:** one red, `student-teacher-journeys/teams-family-emails`, switches on, `main` `5083a3cd6aac`. `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`, as the rig's known row says. The job on `main` alone is queued.
+
 ## 23 December 2026: a new rule, CI's browser checks; two evidence questions wait for the owner
 
 **Finished, 09:26 UTC, all five patches on `main` `e9327740ce0d`** (tree `d26ab74d090a`):
