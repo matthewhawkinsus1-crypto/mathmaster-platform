@@ -227,6 +227,21 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### A tap of Escape stays in a secure Test (`EXAM-ESCAPE-KEY-PROTOTYPE`, a prototype, not for merge)
+
+`e51148274bc2` from the accessibility lane, on main `498674247`, tree `ac2dd3cac6cb`. The question it answers: can a tap of Escape close the calculator without leaving full screen, with no new way to leave a Test uncounted? **Yes, in Chromium on Linux. TAKE as a prototype to try on a Chromebook, with two changes to its check page first.** A merge would need the owner's yes.
+
+- **How I pressed the keys.** Playwright's own key presses never leave full screen, so I sent real ones from outside the browser, to a normal Chromium window.
+- **Stays in, nothing counted:** a tap, ten quick taps, four holds of one second each, and a tap with the review or the question list open.
+- **Leaves, and counted, the same as main:** a 3-second hold, F11, a new tab, Escape held while pressing F11 or opening a tab, and another program taking the keyboard (the lane had not tried this one). I found no way to leave that is not counted.
+- **The code:** the counting is untouched. The page asks for the Escape key only, and gives it back when full screen ends.
+- **The three Chromebook steps** in its README, followed exactly in the made-up school: each does what it says, and the 3-second hold shows "Stay in the test window. That counted" with "(1 of 3)".
+- **Its own numbers:** 1,692 related platform tests pass. Its browser check passes, and fails on main's code as it should. Lint 0, ledger 0, workflow files parse, 97 of 97 jobs and two steps more. One built file and the file list differ.
+- **The longer secure Test check** (`secureExamNavigation.mjs`): three runs on the prototype, one with a failure (636 of 637: the points kept beside a slope answer were not the ones expected), then two clean runs of 637. One run on main, clean. It is about dragging points, which this patch does not touch, but I have not found its cause.
+- **Owed on the check page, 1:** if the Chromebook keeps Escape for itself, the page never hears the key and stays in full screen. It then waits at "Now tap Esc once, quickly." for ever, and the README's table has no row for it. After about ten seconds it should say that no key arrived, and what that means. This is the case a Chromebook is most likely to add.
+- **Owed on the check page, 2:** a short press that leaves full screen at the hold step is reported as "Both worked: a tap stays, and holding leaves.", beside "left full screen after 0.0 seconds". It should ask for a hold of a second or more before it says so.
+- **Not tested by anyone yet:** a Chromebook, a managed one, or kiosk mode.
+
 ### Grades 6 to 8, patches 6 and 7: questions that now have their picture (off, or drafts)
 
 On main `d542afea7b2f` with patches 1, 2, 3 and 5. Both sha256s (`b9c68b8ad7f2`, `1e732d3dc485`) and trees (`af7808b964df`, `abe3b92dc572`) match. Ledger 0 and lint 0 on each, workflow files parse. Off build: 783 of 783 files the same as patch 5's. All 180 tests in the picture and display files pass. The answer keys are audit ten's.
@@ -1347,6 +1362,8 @@ Both guides patches, the second combined polish cut, Shapes, the second Geometry
 TG-B1, TG-B2, grades 6 to 8 patch 1 and Shapes apply in that order. Grades 6 to 8 patches 2 and 3 then clash in `vite.config.js`, where each lane adds a line at the same place; patch 3 also clashed because patch 2 had not gone on. No tests run on the combined tree.
 
 ## Polish notes
+
+- **Secure Test, on main today:** opening one new tab counts as two or three warnings, and coming back always makes three, so the Test pauses at the first slip. The notice says "(1 of 3)", which tells the student they have two left. Seen with real keys on `498674247`. One slip should count once, or the notice should say what happened.
 
 Raised only; none of these holds a patch unless its row says so.
 
