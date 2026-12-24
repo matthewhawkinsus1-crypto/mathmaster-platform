@@ -24,13 +24,17 @@ Near tests, CI's tool-test job, first load, our own check, all 38 emulator suite
 
 **The risk, in one line:** the thirteen's other jobs are seen on `5083a3cd6aac` only, and the letter pair's other 37 jobs are not run here at all; CI on the pull request is the last word for both. Neither main's own CI on `498674247c56` nor these runs had finished at the push.
 
-## Which teacher view (the lead's rule, 01:16 UTC): not yet checked in both
+## Which teacher view: both, 24 December 02:25 and 02:37 UTC, no difference
+
+The real app on `498674247c56` with made-up data, CI's fonts, a sealed network. Classic and new, 1366x768 and 390x844, light and dark (`views/views.mjs`).
 
 | Patch | What a teacher sees | Classic | New |
 |---|---|---|---|
-| 4, the setting | with the district's switch off (every district): nothing. On: one more box in Pre-Flight | check queued | check queued |
-| `SOLVED-BOARD-WORDS`, `LETTER-ALONE-FINISHES` | the step board's words in Pre-Flight's student preview | check queued | check queued |
+| 4, the setting | District switch off, as every district is: nothing. On: one more box in Pre-Flight, "Solve it step by step on solving questions" | off by default, one press turns it on, nothing covers it, no accessibility finding, no sideways scroll; off: nothing drawn | the same, and every size and colour measured is the same |
+| `LETTER-ALONE-FINISHES` with `SOLVED-BOARD-WORDS` | in Pre-Flight's student preview: "w is not alone yet: the left side is −2w + 3w. Use Simplify to finish that side." | shown | the same words, size and colours |
 
-The other cuts draw nothing on a teacher's screen while the switch is off. Both views at 1366 and 390, light and dark.
+The first run of the second row was red in both views alike: my test lesson was not a valid step question, so no board was drawn. Corrected and run again. The other cuts draw nothing on a teacher's screen while the switch is off. Not looked at: the Response Inspector.
 
 Near tests here, exit 0 both: the thirteen 5,190 in 455 files (01:44 UTC), the letter pair 1,507 in 145 files (01:14 UTC). They are every platform and tool test that names a changed file, and those main changed.
+
+Our own page check (5E) on the thirteen: exit 0 (02:24 UTC). **The thirteen's browser list on `5083a3cd6aac` is finished (02:20 UTC): 72 of 76 pass; the other four are the `forced-colours` jobs, each red by the known local row and nothing else.**
