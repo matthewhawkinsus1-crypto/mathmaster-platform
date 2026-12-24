@@ -1,0 +1,248 @@
+diff --git a/tests/browser/support/settledState.mjs b/tests/browser/support/settledState.mjs
+new file mode 100644
+index 000000000..95233f94b
+--- /dev/null
++++ b/tests/browser/support/settledState.mjs
+@@ -0,0 +1,38 @@
++// Reading a tool's state once it has stopped changing.
++//
++// The Stage 4 certification turns the screen and then compares what the tool
++// holds with what it held before. It used to read after one fixed wait. On a
++// busy runner the tool can still be redrawing at that moment, and a state
++// caught half-way looks like lost work.
++//
++// readSettledState reads again and again, `quietMs` apart, until two readings
++// in a row are the same, and gives back that reading. It never waits past
++// `limitMs`: a state that keeps changing comes back with `settled: false`, and
++// the caller must report it. The caller's comparison is unchanged, so a state
++// that settles on something different still fails.
++
++export const SETTLE_QUIET_MS = 100;
++export const SETTLE_LIMIT_MS = 3000;
++
++const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
++
++export async function readSettledState(read, { sleep, quietMs = SETTLE_QUIET_MS, limitMs = SETTLE_LIMIT_MS } = {}) {
++  if (typeof read !== 'function') throw new TypeError('readSettledState needs a function that reads the state');
++  if (typeof sleep !== 'function') throw new TypeError('readSettledState needs a sleep function');
++  if (!(quietMs > 0) || !(limitMs >= quietMs)) throw new RangeError('readSettledState needs 0 < quietMs <= limitMs');
++  let state = await read();
++  let waitedMs = 0;
++  let readings = 1;
++  while (waitedMs + quietMs <= limitMs) {
++    await sleep(quietMs);
++    waitedMs += quietMs;
++    const next = await read();
++    readings += 1;
++    if (same(state, next)) return { state: next, settled: true, waitedMs, readings };
++    state = next;
++  }
++  return { state, settled: false, waitedMs, readings };
++}
++
++/** What the certification reports when a state never stopped changing. */
++export const unsettledProblem = (when, waitedMs) => `mathematical state was still changing ${waitedMs} ms ${when}`;
+diff --git a/tests/browser/workViewCertification.mjs b/tests/browser/workViewCertification.mjs
+index 902f03852..23231dee9 100644
+--- a/tests/browser/workViewCertification.mjs
++++ b/tests/browser/workViewCertification.mjs
+@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { WORK_VIEW_CERTIFICATION, WORK_VIEW_CERTIFICATION_DEVICES } from '../../src/tools/workViewCertificationManifest.js';
++import { readSettledState, unsettledProblem } from './support/settledState.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -152,6 +153,14 @@ const mathStateSnapshot = async (toolRoot) => toolRoot.evaluate((node) => {
+   return { fields, pressed, mathState, marks, placedCards, placements, progress };
+ });
+ 
++// The state once it has stopped changing: for the resize check, which compares
++// one reading with another. A state that never stops is a finding of its own.
++const settledMathState = async (page, toolRoot, problems, when) => {
++  const reading = await readSettledState(() => mathStateSnapshot(toolRoot), { sleep: (ms) => page.waitForTimeout(ms) });
++  if (!reading.settled) problems.push(unsettledProblem(when, reading.waitedMs));
++  return reading.state;
++};
++
+ const makeStatefulEdit = async (page, shell, toolId, toolRoot) => {
+   const baseline = await mathStateSnapshot(toolRoot);
+   const changed = async (description) => {
+@@ -558,7 +567,7 @@ for (const device of certificationDevices) {
+             } else {
+               await dismissNumericKeypad(page);
+               await page.screenshot({ path: path.join(familyDir, 'student-edit.png') });
+-              let editedState = await mathStateSnapshot(toolRoot);
++              let editedState = await settledMathState(page, toolRoot, problems, 'after the student edit');
+ 
+               if (certification.requiredBehaviors.includes('fitIsPresentationOnly')) {
+                 const fit = shell.locator('[data-work-view-action]').filter({ hasText: /fit/i }).first();
+@@ -607,7 +616,7 @@ for (const device of certificationDevices) {
+                     if (!edit) problems.push('could not recreate mathematical work after Undo for resize certification');
+                     else {
+                       await dismissNumericKeypad(page);
+-                      editedState = await mathStateSnapshot(toolRoot);
++                      editedState = await settledMathState(page, toolRoot, problems, 'after the edit was made again');
+                     }
+                   }
+                 }
+@@ -617,7 +626,7 @@ for (const device of certificationDevices) {
+                 const beforeResize = editedState;
+                 await page.setViewportSize({ width: device.viewportHeight, height: device.viewportWidth });
+                 await page.waitForTimeout(180);
+-                const afterResize = await mathStateSnapshot(toolRoot);
++                const afterResize = await settledMathState(page, toolRoot, problems, 'after the screen was turned');
+                 if (JSON.stringify(beforeResize) !== JSON.stringify(afterResize)) {
+                   // A tool that shows one step at a time at phone width draws
+                   // fewer fields when turned upright. That is not lost work:
+@@ -627,7 +636,7 @@ for (const device of certificationDevices) {
+                     && values.some((value) => !(beforeResize[key] || []).includes(value)));
+                   await page.setViewportSize({ width: device.viewportWidth, height: device.viewportHeight });
+                   await page.waitForTimeout(180);
+-                  const turnedBack = await mathStateSnapshot(toolRoot);
++                  const turnedBack = await settledMathState(page, toolRoot, problems, 'after the screen was turned back');
+                   await page.setViewportSize({ width: device.viewportHeight, height: device.viewportWidth });
+                   await page.waitForTimeout(180);
+                   if (drawnChanged || JSON.stringify(beforeResize) !== JSON.stringify(turnedBack)) {
+diff --git a/tests/platform/workViewStage4SettledState.test.mjs b/tests/platform/workViewStage4SettledState.test.mjs
+new file mode 100644
+index 000000000..8178915a7
+--- /dev/null
++++ b/tests/platform/workViewStage4SettledState.test.mjs
+@@ -0,0 +1,135 @@
++// The Stage 4 certification's resize check reads the tool's state once it has
++// stopped changing, not after one fixed wait. These tests hold the three things
++// that must stay true: a state caught half-way is waited out, a state that
++// settles on something different is still handed to the comparison as it is,
++// and a state that never settles is reported within a fixed time.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { SETTLE_LIMIT_MS, SETTLE_QUIET_MS, readSettledState, unsettledProblem } from '../browser/support/settledState.mjs';
++
++const DRIVER = readFileSync(new URL('../browser/workViewCertification.mjs', import.meta.url), 'utf8');
++
++// A tool whose state is one of `states`, by how long ago the screen was turned.
++// `states` is a list of [from this many ms, state]; the clock moves only when
++// the reader sleeps.
++function fakeTool(states) {
++  let clock = 0;
++  const sleeps = [];
++  const readAt = [];
++  return {
++    read: async () => {
++      readAt.push(clock);
++      const current = states.filter(([from]) => from <= clock).at(-1)[1];
++      return typeof current === 'function' ? current(clock) : structuredClone(current);
++    },
++    sleep: async (ms) => { sleeps.push(ms); clock += ms; },
++    sleeps,
++    readAt,
++  };
++}
++
++const KEPT = { fields: ['Model=quadratic', 'x=3'], pressed: ['Quadratic'] };
++// A redraw in progress: every reading catches a different part of it.
++const redrawing = (clock) => ({ fields: ['Model=quadratic'], pressed: [], drawn: clock });
++const LOST = { fields: ['Model=linear', 'x='], pressed: ['Linear'] };
++
++test('a state that is already still is read twice, one quiet gap apart', async () => {
++  const tool = fakeTool([[0, KEPT]]);
++  const reading = await readSettledState(tool.read, { sleep: tool.sleep });
++  assert.deepEqual(reading, { state: KEPT, settled: true, waitedMs: SETTLE_QUIET_MS, readings: 2 });
++  assert.deepEqual(tool.readAt, [0, SETTLE_QUIET_MS]);
++});
++
++test('a state caught half-way through a redraw is waited out, and the finished state is returned', async () => {
++  // The first reading falls in the middle of the redraw; the tool finishes 250 ms later.
++  const tool = fakeTool([[0, redrawing], [250, KEPT]]);
++  const reading = await readSettledState(tool.read, { sleep: tool.sleep });
++  assert.equal(reading.settled, true);
++  assert.deepEqual(reading.state, KEPT, 'the finished state, not the half-way one');
++  assert.ok(reading.waitedMs >= 250 && reading.waitedMs <= 250 + 2 * SETTLE_QUIET_MS, `waited ${reading.waitedMs} ms`);
++});
++
++test('a state that settles on something different is returned as it is, so the comparison still fails', async () => {
++  const tool = fakeTool([[0, redrawing], [150, LOST]]);
++  const reading = await readSettledState(tool.read, { sleep: tool.sleep });
++  assert.equal(reading.settled, true);
++  assert.deepEqual(reading.state, LOST);
++  assert.notEqual(JSON.stringify(reading.state), JSON.stringify(KEPT), 'lost work must not read as kept work');
++});
++
++test('what it cannot see: a state that holds still for a whole quiet gap is taken as settled', async () => {
++  // Said here so nobody reads more into the reader than it does. A tool that
++  // pauses longer than the gap and then changes is read at the pause.
++  const paused = { fields: ['Model=quadratic'], pressed: [] };
++  const tool = fakeTool([[0, paused], [SETTLE_QUIET_MS * 3, KEPT]]);
++  const reading = await readSettledState(tool.read, { sleep: tool.sleep });
++  assert.deepEqual(reading, { state: paused, settled: true, waitedMs: SETTLE_QUIET_MS, readings: 2 });
++});
++
++test('a state that never stops changing comes back unsettled, within the limit', async () => {
++  const tool = fakeTool([[0, (clock) => ({ fields: [`tick=${clock}`] })]]);
++  const reading = await readSettledState(tool.read, { sleep: tool.sleep });
++  assert.equal(reading.settled, false);
++  assert.ok(reading.waitedMs <= SETTLE_LIMIT_MS, `waited ${reading.waitedMs} ms, limit ${SETTLE_LIMIT_MS}`);
++  assert.ok(reading.waitedMs > SETTLE_LIMIT_MS - SETTLE_QUIET_MS, 'it uses the time it is given before giving up');
++  assert.equal(reading.readings, Math.floor(SETTLE_LIMIT_MS / SETTLE_QUIET_MS) + 1);
++  assert.equal(tool.sleeps.reduce((sum, ms) => sum + ms, 0), reading.waitedMs);
++});
++
++test('a state that flips between two values is not taken for settled', async () => {
++  const tool = fakeTool([[0, (clock) => ((clock / SETTLE_QUIET_MS) % 2 ? KEPT : LOST)]]);
++  const reading = await readSettledState(tool.read, { sleep: tool.sleep });
++  assert.equal(reading.settled, false);
++});
++
++test('the limits are small enough for a scene and the gap is never zero', () => {
++  assert.ok(SETTLE_QUIET_MS >= 50 && SETTLE_QUIET_MS <= 250, `quiet gap ${SETTLE_QUIET_MS} ms`);
++  assert.ok(SETTLE_LIMIT_MS >= 1000 && SETTLE_LIMIT_MS <= 5000, `limit ${SETTLE_LIMIT_MS} ms`);
++});
++
++test('the reader refuses to run without a reader, a sleep, or sane times', async () => {
++  const tool = fakeTool([[0, KEPT]]);
++  await assert.rejects(readSettledState(null, { sleep: tool.sleep }), TypeError);
++  await assert.rejects(readSettledState(tool.read, {}), TypeError);
++  await assert.rejects(readSettledState(tool.read, { sleep: tool.sleep, quietMs: 0 }), RangeError);
++  await assert.rejects(readSettledState(tool.read, { sleep: tool.sleep, quietMs: 200, limitMs: 100 }), RangeError);
++});
++
++test('the report of an unsettled state says how long it was watched and when', () => {
++  assert.equal(unsettledProblem('after the screen was turned', 3000), 'mathematical state was still changing 3000 ms after the screen was turned');
++});
++
++// ---- the driver itself -----------------------------------------------------
++
++test('the driver reads through the settle reader and reports a state that never settles', () => {
++  const helper = DRIVER.match(/const settledMathState = async \(page, toolRoot, problems, when\) => \{([\s\S]*?)\n\};/);
++  assert.ok(helper, 'settledMathState is defined');
++  assert.match(helper[1], /readSettledState\(\(\) => mathStateSnapshot\(toolRoot\), \{ sleep: \(ms\) => page\.waitForTimeout\(ms\) \}\)/);
++  assert.match(helper[1], /if \(!reading\.settled\) problems\.push\(unsettledProblem\(when, reading\.waitedMs\)\);/);
++  assert.match(helper[1], /return reading\.state;/);
++  assert.doesNotMatch(helper[1], /quietMs|limitMs/, 'the driver takes the limits from the helper, it does not widen them');
++});
++
++test('all four readings of the resize check are settled readings', () => {
++  for (const line of [
++    "let editedState = await settledMathState(page, toolRoot, problems, 'after the student edit');",
++    "editedState = await settledMathState(page, toolRoot, problems, 'after the edit was made again');",
++    "const afterResize = await settledMathState(page, toolRoot, problems, 'after the screen was turned');",
++    "const turnedBack = await settledMathState(page, toolRoot, problems, 'after the screen was turned back');",
++  ]) assert.equal(DRIVER.split(line).length - 1, 1, `exactly one: ${line}`);
++  assert.doesNotMatch(DRIVER, /(editedState|afterResize|turnedBack) = await mathStateSnapshot\(/);
++});
++
++test('the comparison after the resize is the one the check always made', () => {
++  const start = DRIVER.indexOf('const beforeResize = editedState;');
++  const end = DRIVER.indexOf("problems.push('Work View closed during resize/orientation change');");
++  assert.ok(start > 0 && end > start);
++  const check = DRIVER.slice(start, end);
++  assert.match(check, /if \(JSON\.stringify\(beforeResize\) !== JSON\.stringify\(afterResize\)\) \{/);
++  assert.match(check, /const drawnChanged = Object\.entries\(afterResize\)\.some\(\(\[key, values\]\) => Array\.isArray\(values\)\s+&& values\.some\(\(value\) => !\(beforeResize\[key\] \|\| \[\]\)\.includes\(value\)\)\);/);
++  assert.match(check, /if \(drawnChanged \|\| JSON\.stringify\(beforeResize\) !== JSON\.stringify\(turnedBack\)\) \{\s+problems\.push\(`resize\/orientation changed mathematical state after \$\{edit\.description\}`\);/);
++  // The fixed waits stay: a reading is never taken sooner than it was before.
++  assert.equal(check.split('await page.waitForTimeout(180);').length - 1, 3);
++  assert.equal(check.split('await page.setViewportSize(').length - 1, 3);
++});
