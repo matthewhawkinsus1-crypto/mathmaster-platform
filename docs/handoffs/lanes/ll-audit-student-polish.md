@@ -4,6 +4,63 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 24 Dec 15:11 UTC: the cheap check on the firm base `0ebb70319` (tree `62ee00308b54`)
+
+Each patch alone on the base: does it apply, the ledger against the base, the order test, the patch's own node tests. Not run: any suite, emulator set, browser job, or any chain of patches on this base. No earlier verdict changes, and the owner's yes is still needed wherever it was.
+
+**The base itself.** Its order test passes, 14 of 14. Its own ledger check against main `0949942742b6` FAILS: one change has no box (`src/app/teacher/workspaceAssignmentActions.js` +658, the Classroom notice made a toastInfo) and three records in the same file are gone (+645, +658, +659). It does not touch the results below, which are measured against the base.
+
+**Same sha256 applies; ledger 0; order test and own tests green (18):**
+
+| Patch | sha256 | Tree on the base |
+| --- | --- | --- |
+| VERDICT-IN-SIGHT-ON-A-PHONE | `185975bf8859` | `5a469344632b` |
+| bar2 | `e8004ab9cb40` | `f99cb30a932f` |
+| ROW-168-ASSIGNMENTS-OPENS-ON-WORK | `cec584528d7d` | `da1ecd49fd58` |
+| ROW-246-RADICAL-FACTORS | `ba2384362427` | `c71a39260416` |
+| INTERVAL-KEEPS-BOTH-ENDS | `b56985893d5c` | `45098236c5ec` |
+| ROW-235-PATH-COULD-NOT | `81375b6e1672` | `f7c30bc3056c` |
+| ROW-55-DUE-TODAY-ONCE | `e4c29963408f` | `b889dcfe520e` |
+| BLANK-POWER-RAISED | `1b405074d646` | `d21c6c99ba3e` |
+| F57-TAB-WHILE-LOADING | `48d8d8abd227` | `8822ce3fe848` |
+| HINT-LINES-AT-THE-LEFT | `af0b8277cd9b` | `826dd96270da` |
+| HISTORY-NO-ANSWERS-YET | `72c1f0e9cbb2` | `2d73376de157` |
+| PHONE-TASK-FRACTION | `da50cbf9746b` | `cae77cac264a` |
+| ROW-109-LIVE-NOT-CORRECT | `713566990a65` | `0fc36487774c` |
+| ROW-210-ROUND-NOT-DRAWN | `8890af027824` | `1a028a5fb959` |
+| ROW-266-TEST-NOT-TAKEN | `74e09b6e5537` | `d911ba76cc6d` |
+| t1 | `b5e6b8a6ec24` | `22c36b03a2b3` |
+| open-on-older-safari.2 | `ee7f4fb78406` | `62332dadca76` |
+| device-too-old-notice.2 | `2b702b345527` | `945268571c03` |
+
+**New cut, ledger record only (the code goes on unchanged):**
+
+| Patch | Record that clashes |
+| --- | --- |
+| Row 167 A (both forms), L and C; FOCUS-ON-ONE-BOX (both forms) | `src/QuestionEngine.jsx.json` |
+| Bell Schedule | `src/components/teacher/ClassScheduleSettings.jsx.json` |
+| ROW-368, ROW-180 (both forms) | `src/components/student/PathSessionPlayer.jsx.json` |
+| PATH-MENU | `src/components/student/MyMathPathApp.jsx.json` |
+| REWARDS-WAITING-BUTTON | `src/components/rewards/rewards.css.json` |
+| WORDS-START-AT-THE-LEFT (both forms) | `StudentSecureExamDashboard.jsx.json`, `WeeklyPathGoalPanel.jsx.json` |
+| GRADES-BOXES-APART | `src/components/student/StudentGradeCenter.jsx.json` |
+
+**New cut, code as well:**
+
+| Patch | What clashes |
+| --- | --- |
+| ROW-24 | `src/LiteralGrader.jsx`: the base now draws the formula box only when there is a formula, beside the heading this patch changes |
+| ROW-23 | `closedQuestionEnter.js`, `submitAndFinish.test.mjs`, and the `QuestionEngine.jsx` record: the base removed the line next to the one this patch removes. Its journey file also sits on ROW-24 |
+| ROW-212 | `weeklyPathChoice.js`: the base reworded a line beside the one this patch spells; four ledger records |
+| FOUR-JOINED and the strip after it | `AssignmentReferenceSheet.jsx`: the base added one line to the Close button's style |
+| Set one and set two, as joined files | they hold the patches above |
+
+ROW-416 is cut to go after set one, so it waits for set one's new cut. Form 2, FILL-THE-WINDOW and POLISH-33 already owed new cuts.
+
+**Already in the base:** the label patch, whole. The record of joined lists that went with it is not needed in its present form. No other patch here is in the base. ROW-23 looks close to the base's row 415 but is not the same: row 415 removed the "Next Question" card, ROW-23 removes the second Continue button on the finished-section card, which is still there.
+
+**To read in the new cuts:** the base gives a right answer the student comes back to a green "Correct" in the same place as row 167's verdict. A, L and C were read before that existed, so their new cuts are to be read against it, not by record alone.
+
 ### Where this page stands, 2026-12-24, 15:00 UTC: stopped, waiting for the firm base
 
 By the owner's priority list, no re-reading, new cut or long run is started here unless the lanes lead asks for it by name. **Cheap check on main `0949942742b6`** (its CI had not finished): every current patch applies with the same file; ledger 0, the order test and own platform tests green at every step.
