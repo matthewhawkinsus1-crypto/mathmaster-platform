@@ -41,6 +41,12 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 06:57 UTC: which rig each browser result ran on
+
+- **Old rig (`5b720c821`):** every browser result on this page up to now, rows 437 and 417 and both two-view drives among them.
+- **Rig `fc02cf5eb` (the new alarm):** taken before the follow-up's browser jobs started; its 13 jobs will run on it.
+- **The follow-up (`679743dd0540`):** first load by content 0 bytes on all three; 22 of 61 commands done, all exit 0.
+
 ## 2026-12-24 06:50 UTC: the "0 of 4" follow-up is cut: TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED
 
 HELD: it changes what a teacher sees, so it needs the owner's yes. `slice-patches/given-week/TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED.patch`, sha256 `679743dd05403eac3d4eeef7d62699c672b4f71184ecdc935714d8f46b124dec`. Alone on main `df50a21a8c9c`: tree `39de20d5244a9cbeeeb1f4dcd77ec6d92bd3a9db`, ledger 0. It also applies on rows 437 and 417.
