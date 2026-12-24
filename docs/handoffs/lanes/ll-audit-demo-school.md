@@ -16,6 +16,8 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **For the integrator, at the clash in `student-teacher-journeys.yml`:** keep `main`'s step for `calculatorKeypadJourneys.mjs`. Taking the preview's side, as my scratch join does, leaves it out.
 
+**Which teacher view was checked** (the lanes lead's rule, 01:16 UTC): both. The set changes no screen of the product, only what the made-up school holds. `demoEveryScreen.mjs` opened 64 screens, classic and new, on the preview `1e4c476c2673` with `DEMO-PEOPLE` (first cut) and `DEMO-SCRATCHPADS`: exit 0. By hand I opened the new view only for those two. Neither view has been opened with `main` `498674247c56`, whose new view differs; that waits for the new preview head.
+
 **Not run on this `main`:** `ledger:switches` (the 14 records are joined by a rule of thumb, so its answer would mean nothing), the suites, any browser job. By the lanes lead's word of 01:10 UTC the teacher-side jobs and the two final suites wait for the integrator's new preview head.
 
 ### 24 December 2026, 00:28 UTC: `DEMO-PEOPLE` cut again, and which browser jobs run again. Read this one
