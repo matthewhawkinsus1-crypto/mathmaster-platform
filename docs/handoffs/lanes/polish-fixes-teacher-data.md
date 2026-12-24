@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-24, 06:57 UTC: row 147's new cut seen on both screens; the new rig from the next browser run on
+
+**On `df50a21a8c9c` with `b89200a11094`,** a local build and a made-up school, the network sealed, 1366 by 768, classic and new view the same:
+
+| Screen, and how it was reached | Good plan | A plan that names a question family the bank does not hold |
+| --- | --- | --- |
+| Review assignment, after a Test's file is read in the Creator | "Nothing in this list stops publishing", every line ticked | the same heading, one line crossed: true, since it does not hold the Test back |
+| Secure Exams, the Test's checks | "Ready to assign" | "Not ready to assign yet", two lines crossed |
+
+- **Not seen yet:** the case with something else to fix on the same review. This lane's page script stopped on it, in all four tries, because it found two title boxes. The script is mended and runs after the browser jobs under way.
+- **From the lanes lead, 06:58 UTC:** the rig has a new version with an alarm, `fc02cf5eb` on `claude/lane-safari-firefox-walk`, to be taken at the start of the next browser run and never in the middle of one. On it `teams-family-emails` is no longer a known local red: a REACHED line means stop and tell the lead. `forced-colours` on `math-fixed-colour` (light) stays known. A browser result says which rig it ran on.
+- **This lane's results up to now, and the eight jobs under way, are on the old rig** (`5b720c821`). Row 147's thirteen browser jobs will be on rig `fc02cf5eb`.
+
 ## 2026-12-24, 06:54 UTC: the landing set's 22 browser jobs: 13 pass, 2 known local rows, 7 void by this lane's own fault
 
 On tree `a4fffaa0add9`, main `498674247c56`.
