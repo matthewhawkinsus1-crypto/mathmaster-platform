@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Every re-cut confirmed today as records only, its records read again by reason | 26 compared: no reason or box changed in any. **One reason is wrong, and was before its re-cut:** LIVE-CHALLENGE-LEVEL claims the owner's yes; there is none |
+| LIVE-CHALLENGE-LEVEL-NOT-ASKED `763294321b3f…`, on the labels patch, `8397800f19fe` | **TAKE WITH CHANGES**, one: two ledger reasons. The code is as confirmed; then the owner's yes, and no round open at the deploy |
 | Everything standing, tried on the newest main `8397800f19fe` (#988) | **New cuts needed:** LIVE-CHALLENGE-LEVEL (records only) and REPORT-SAVED-PATH-SETTINGS (one test file), and one of the repair pair as before. All others apply with the same hash |
 | CONTACT-FORM-KEEPS-THE-NEXT-WORDS, second cut `46450bfe11c0…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in, after SAVE-CONTACT-ONCE has merged. The only cut to use |
 | NUMBER-BOX-KEEPS-TYPED-WORDS `6c08c163a3b5…`, on `45f9341d7e24` | **The change audit three asked for is in: TAKE**, once the owner says yes. Audit three had already said so of this same file |
@@ -25,7 +27,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | Ruling: `newStudentViewSecureTest.mjs` red beside COMBINED-APPROVED-NINE and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red as often. It no longer holds them back; CI's own job on the merge must still be green |
 | APPROVED-TEN-TOGETHER `f0f5f3fb4e6b…`, on `df50a21a8c9c`, in APPROVED-ELEVEN-TOGETHER's place | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. It is the eleven without row 156 |
 | PACING-THREE-PHRASES `2bce98107427…` (row 156 cut down), on `df50a21a8c9c` | **TAKE**, once its platform suite and browser jobs are in. It goes no further than the page the owner said yes to |
-| LIVE-CHALLENGE-LEVEL-NOT-ASKED `a5fe6f5cbc20…`, on the labels patch | **CONFIRMED: TAKE**, once the owner says yes; deploy only with no round open. The note is put right. Replaces `09f6da0e96bd…` |
 | WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL `beb6662cdcdd…`, on ASVAB-WATER-LEVEL and the secure Test pair | **CONFIRMED: TAKE**, in that order only. The cut to use |
 | TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED `679743dd0540…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes and CI's browser jobs are in |
 | APPROVED-ELEVEN-TOGETHER `40cd9ac99504…` and EDITOR-TWO-TOGETHER `bdf9e138bb0c…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, each, once the lane's platform suite, first load and CI's browser jobs are in. It is exactly the eleven audited files. One of the eleven (row 156) says more than the page the owner said yes to. The eleven are replaced by the ten |
@@ -147,6 +148,38 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The reasons in the ledger's records, read again (24 December)
+
+**Why.** A re-cut elsewhere, called "records only", had changed one record's reason to claim a yes the owner had not given. The lead asked for this check of mine. Until now I compared where records stand and that the ledger passes, not what each reason says. From here on I read the reasons of every re-cut.
+
+**What I did.** For each re-cut below I read the records of the old file and the new one by file, key, box and reason. Then I read every reason that names the owner in the patches I have said TAKE to, against `docs/commercial/owner-decisions.md` as of 13:10 UTC.
+
+**26 re-cuts:** CCMR-COUNTS (2), the two QUESTION-BENCH, Q253, TEST-SCRATCHPAD, LOADING-THE-TOOL, STAAR-TASK-CARD, REVIEW-ASKS-FIRST (2), ANSWER-BOX, ONE-SUBMIT, the approved nine, NO-EMPTY-CHOICE after row 437, POINT-CARD, APPROVED-TEN, APPROVED-ELEVEN-AFTER-954, the words of LETTER-ALONE, ASVAB-1, 2, 3, 5 and 6, the checker, the factor box key, LIVE-CHALLENGE-LEVEL, and the joining record. **In none did a reason or a box change.** Some keys are new, where the lines around them changed. Two patches leave a reason of main's out, each as it should or without harm:
+
+- The joining record gives one reason in place of two that said the same of one block.
+- ASVAB-1, 2, 3, 5 and 6 each write over one record of main's, because the tool gives a new block the same short key. The five overwritten reasons are of blocks already merged. The new reasons are right for the new blocks.
+
+**Wrong, and mine to have caught:** LIVE-CHALLENGE-LEVEL-NOT-ASKED, both cuts, two records in `functions/shared/pathQuestionGeneration.mjs.json`. They say "Owner-visible (Live Challenge, his yes by number, 2026-12-22)". The decisions page holds no such yes, and the patch's own note says it waits for one. My CONFIRMED of `a5fe6f5cbc20` is void on those two reasons.
+
+**Right as they stand:** the three phrases of row 156 (approved 23 December); Q254 for the letter alone, which says itself where it is wider than the owner's words.
+
+**For the lead to weigh, not wrong:**
+
+- Q253's records all name Q253. The owner accepted the rule by that number. The new sentence a teacher reads, "Left out of the week: …", was not in the question as the page has it. Sixteen records cover those screens.
+- The regression patch is boxed as a fix, "tool settings only", though it marks more strictly and waits for the owner's yes. The labels, the water level and the exam sentence are boxed as fixes too, and wait for a yes to words. None claims one.
+
+## LIVE-CHALLENGE-LEVEL-NOT-ASKED, cut again after #988 (24 December)
+
+**Covers.** Branch `claude/lane-answer-checker-survey`, `slice-patches/LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-8397800f1.patch`, sha256 `763294321b3fd63c5637b5e6aa75f2a9df0bb136e2c8445c6d37844573abb012`. Base main `8397800f19fe`, then the labels patch `d62fd23b6659`. My tree is the lane's, `8113bd02f4f7`; ledger clean; 45 tests pass.
+
+**Verdict: TAKE WITH CHANGES**, one. Outside the ledger all 502 lines are those of `a5fe6f5cbc20`, and no reason or box changed.
+
+**The change.** In `docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json`, both records boxed **a**: "Owner-visible (Live Challenge, his yes by number, 2026-12-22):" becomes "WAITS FOR THE OWNER'S YES BY NUMBER (Live Challenge):". The rest of each reason stays. Only the words in a record change, so the keys do not.
+
+**What #988 changed beside it,** which the lane had not read in full: in `testCycleFunctions.js`, who may see, open or change a student's Test after a change of teacher; in `liveChallengeFunctions.js`, the report and the console's names. Neither adds a place that draws a question. The five draws in `testCycleFunctions.js` are the five there were.
+
+**Not run by me:** the whole platform suite, the emulator suites, the browser jobs. The lane has them under way.
 
 ## Main moved to `8397800f19fe` (24 December)
 
