@@ -19,12 +19,13 @@
 ![The pop-up after Close Classwork is refused, before and after](pictures/refused-controls-in-words.jpg)
 
 - It covers Warm-Up, Classwork, Practice and DOL controls, "Release Feedback to Students", and changing several lessons at once. The app already uses both sentences elsewhere. A sentence MathMaster's own server wrote about why still shows.
-- **sha256** `f751a5931a4cac2a3ca9222189fac5fb30893bdef24399eb16a9ac16bddc6978`. **Base:** the tree the twelve landing files start from, `70fba0babe18086961f92151c84ba7f0f1833600`. **It gives:** `1cf2950534518cc1a71c2ef7fd8cf97e670ab56f`.
+- **sha256** `690a85ba0c6ed042fae3cbb0be3909408ae12b964ee61e6ebc5971def061a7f6`. **Base:** the tree the twelve landing files start from, `70fba0babe18086961f92151c84ba7f0f1833600`. **It gives:** `dc284e16436bb17bf14e4e6099d7634409d94697`.
 - **To land after the whole set,** use `if-196-stays-out/18-REFUSED-CONTROLS-IN-WORDS.patch` instead: the same change, with the list of browser checks joined.
-- **Full run:** 22,700 tests, 22,698 pass, 0 fail, 2 skipped; tool tests 2,047 of 2,047; 21 plain checks exit 0. No emulator suite was run.
+- **This is the second cut.** Audit nine found that a server failure with no words of its own ("internal") was still called a Wi-Fi problem by the first cut (`f751a5931a4c`). It now says "Something went wrong on our side", as other teacher screens do, with a test.
+- **Full run of the first cut:** 22,700 tests, 22,698 pass, 0 fail, 2 skipped; tool tests 2,047 of 2,047; 21 plain checks exit 0. The second cut's full run is to come. No emulator suite was run.
 - **Browser check:** `refusedControlsInWordsJourneys.mjs`, laptop and phone, in GitHub's fonts: 14 pass. On the old code 12 fail.
-- **First load,** as written: teacher +47 bytes, student 0.
-- **Left of row 241:** marking periods, course settings, and other teacher screens that can show a raw message.
+- **First load,** as written: teacher +244 bytes (the first cut, +47), student 0.
+- **Left of row 241:** one more DOL attempt for a single student (`dolAttemptGrantClient.js`), marking periods, course settings, and other teacher screens that can show a raw message.
 
 ## The full run
 

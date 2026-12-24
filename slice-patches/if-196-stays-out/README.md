@@ -10,8 +10,8 @@ The owner answered on 24 December 2026: the other lane's Weekly Path words win, 
 | `15-OLDER-GROUPS.patch` | `b7ee1ea53685d6b403415658fd5181cd502d70d00bbf02d998909ea7ee2a30dd` | `0039f157f1c968a8cc74358ef39decb1eb3f5576` |
 | `16-RIGHT-ANSWER-NO-STAMP.patch` | `1c8fae4228cdc1f730391f5fae71c3a313d55304d8489c06947e7162bcba270b` | `1cca690d1291d796ce207822d4cb3d2c4ec72232` |
 | `17-DELETION-IN-THE-CHECK.patch` | `49963a7b368d1afc7d42a018b8fffe2c98b10e9bd097987d83438cd6dd576dc4` | `1cd5b9dff69b5b4a74f2773cbf1c54cc15abfe5c` |
-| `18-REFUSED-CONTROLS-IN-WORDS.patch` | `0a0095035233a1c3a4d854825579958320d4e60f75ca09becb55847f0f801ccc` | `91293afa303e207b2fcb84e416db288cb6777d69` |
-| `19-TEACHER-ACCOUNTS-WORDS.patch` | `4e0b914f4023f9ad5d1eeb57fb6237035719cb49056188e4430e0a46fb9b6433` | `dada1564dfa0ee2379e8e6f466de5e41d4896d6d`, or `013d58ef38bee7b5fc156abc2680eec57647c016` without file 18 |
+| `18-REFUSED-CONTROLS-IN-WORDS.patch` | `61b7c7da6907ba8c86b338eb41078ca0a9f1e6d5116e3a9593a7fb24b8651a12` | `f81d3d09795a5a7490ad7ef854861ec8f0619b25` |
+| `19-TEACHER-ACCOUNTS-WORDS.patch` | `4e0b914f4023f9ad5d1eeb57fb6237035719cb49056188e4430e0a46fb9b6433` | `48d89e105e524eea5c8f4df6ac682583a741b7e3`, or `013d58ef38bee7b5fc156abc2680eec57647c016` without file 18 |
 
 The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 
@@ -36,15 +36,16 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | File 17: ledger, browser check at three widths, the 40 tests that read the pretend server | Pass |
 | File 18: ledger, lint, color check, 102 related tests, its browser check (14 of 14) | Pass |
 | File 19: ledger, lint, 242 related tests, its browser check (fails on the old words) | Pass; first load unchanged |
-| Plain checks with files 16 to 19 (tree `dada1564dfa0`) | 20 of 21 exit 0. The ledger, run against the end of the twelve, is exit 1: see below |
+| Plain checks with files 16 to 19, file 18 at its first cut (tree `dada1564dfa0`) | 20 of 21 exit 0. The ledger, run against the end of the twelve, is exit 1: see below |
 | Full platform run with files 16, 17 and 19, and not 18 (tree `013d58ef38be`) | Waiting its turn |
+| Full platform run with files 16 to 19 (tree `48d89e105e52`) | After that |
 | Full platform run with file 16 | Waiting its turn |
 
 First load for file 16, against file 15: no change as written on any page.
 
 ## The audit
 
-Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. **Take** file 17.
+Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. **Take** files 17 and 19. **Take with changes** file 18: the change is made in this second cut and is back with them; the owner's yes is still needed.
 
 **How it lands (the lead, 24 December):** the files go in as **one pull request** after the twelve, cut on the main of the day, with a ledger-only commit at the end. **File 18 stays out until the owner answers Q430.** The set works with it and without it: file 19 goes on either way, and the ledger commit closes at exit 0 either way.
 
