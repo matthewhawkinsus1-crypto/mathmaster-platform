@@ -36,7 +36,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 Two lines of program. The class a teacher picks on a page now goes to the page that is still opening: from Points & passes, Class grid and Attendance in the new view, and from the Gradebook's "Which class?" in both views. So **today's view changes too**, and the ledger row says so.
 
-**Owed: the test F23-gradebook-today fails by chance.** It failed in 4 of my first 6 runs of it, with the program right. It looks for a group named "Classes", and part of a name is enough, so it can stop waiting while Home is still on the page; it then holds back code the Gradebook itself still needs, and "Which class?" never comes. Looking inside the "Which class?" region, by the group's exact name, passed 8 of 8 here, and still failed 2 of 2 without the program's line. `chosenInGradebook` serves both new cases; the new view's passed every time.
+**Owed: the test F23-gradebook-today fails by chance.** It failed in 3 of my first 5 runs of it, with the program right (this page first said 4 of 6, which counted a run with a planted fault). It looks for a group named "Classes", and part of a name is enough, so it can stop waiting while Home is still on the page; it then holds back code the Gradebook itself still needs, and "Which class?" never comes. Looking inside the "Which class?" region, by the group's exact name, passed 8 of 8 here, and still failed 2 of 2 without the program's line. `chosenInGradebook` serves both new cases; the new view's passed every time.
 
 **It needs the owner's yes,** with today's view named in the question. Leaving the student list alone (`TeacherWorkspace.jsx:1351`) is right: it sets a class only when a student's record is opened.
 
