@@ -134,7 +134,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off; full run clean. The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
-| BLANK-SUBMIT-SPENDS-NO-TRY, joined with late answers `809756063734…`, on main `df50a21a8` | **TAKE**, once the lane's browser drivers are clean. Full run clean. Needs five ledger records joined on main `45f9341d7` (#954), no code. Replaces `425eed29f0d1…`. Owner's yes, students see it. Functions first |
+| The four empty-answer patches, cut for the end of the landing order (on tree `c8c7f3daa0b0`): BLANK-SUBMIT-SPENDS-NO-TRY `107da5381af0…`, GREYED-SUBMIT-IS-REACHABLE `ae11036766a5…`, BLANK-ATTEMPTS-COUNT `11bb3b223695…`, TEST-BLANK-IS-UNANSWERED `7608ca8cb605…` | **TAKE**, all four, final. Land these and no earlier cut. Owner's yes for the first two, students see them; Functions first. GREYED and ROW-556 meet in one file (below) |
+| BLANK-SUBMIT-SPENDS-NO-TRY, joined with late answers `809756063734…`, on main `df50a21a8` | TAKE, replaced by `107da5381af0…` |
 | BLANK-SUBMIT-SPENDS-NO-TRY, cut again on main `425eed29f0d1…`, alone | **TAKE**. Replaces `c4c01f4a84a8…`; the fixture is inside it. The lane's full run is clean. It and #958 clash in three app files: that join needs its own check. Owner's yes, students see it |
 | BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. Final: my full run is clean (22,139 tests, 22,137 pass, 0 fail, 2 skipped). TEST-REGRADE-BLANK-FIXTURE must land with it. Owner's yes, students see it |
 | BLANK-ATTEMPTS-COUNT `0a49a322739b…`, TEST-BLANK-IS-UNANSWERED `7de843fded3c…`, cut again | **TAKE**, final, after the one above; both were in my clean full run |
@@ -635,10 +636,28 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
 
+## The four empty-answer patches, cut for the end of the landing order: TAKE, all four
+
+| Patch | sha256 | Tree after it |
+|---|---|---|
+| BLANK-SUBMIT-SPENDS-NO-TRY | `107da5381af0…` | `1afa36af69ce` |
+| GREYED-SUBMIT-IS-REACHABLE | `ae11036766a5…` | `00732ceea1b2` |
+| BLANK-ATTEMPTS-COUNT | `11bb3b223695…` | `7a05fb56a0fc` |
+| TEST-BLANK-IS-UNANSWERED | `7608ca8cb605…` | `8f5463434595` |
+
+- **The base, rebuilt from its parts:** #988, #955, #960 and #962 on main `45f9341d7`, #990's after-988 cut, LATE-ANSWER-MOVES, HOME-SAYS-LATE-ANSWERS-WAIT and set A give `c8c7f3daa0b0`, and the four trees come out as stated.
+- **Against the cuts I had read, line by line outside `docs/`:** the first differs only in tests (the joined list of students, and a check that the four question types sharing one workspace share one rule). The second and fourth are the same. The third has one import and one call moved to `blankRules.mjs`.
+- **The fault I raised is held:** `functionGraph` without its list is now red.
+- **Marking:** of 3,327 answers to 227 saved questions, 929 change against that base and every one is an empty or unreadable answer now called empty. Nothing changes between the first patch and all four.
+- **All four together:** callables 152 of 152, the six other emulator files the patches touch 31 of 31, the count script 2 of 2, 2,499 nearby and tool tests, lint 0, ledger 0 for each on the one before, `blankSubmit.mjs` passes. No workflow job is lost (9 and 10, as before).
+- **First load:** a student's Home 706,766 bytes, 784 fewer than the base; a teacher's 822,716, 774 fewer. The limit is 709,627.
+- **Joining.** HOME-WITHOUT-GRADERS and the bracket fix: no clash in code. **GREYED meets ROW-556 in `SystemsWorkspace.jsx`, in two places:** keep ROW-556's input lines (`FRACTION_ENTRY_PROPS`) and GREYED's `SubmitButton` lines. Whichever lands second needs that join and a short check. I have not built it.
+- **Not run by me:** the full suite (the lane's, on all four: 23,271 tests, 0 fail, 2 skipped) and the other browser files (the lane's: 95, all pass, on the cut before).
+
 ## BLANK-SUBMIT-SPENDS-NO-TRY, joined with late answers (sha256 `809756063734…`, on main `df50a21a8`, tree `4f386c0aa1c9`): TAKE, once the browser drivers are clean
 
 - **The rules moved and none changed.** I compared the rule of every tool, old file against new. The only difference is an empty default that is no longer written out. Through the server's own code, 3,327 answers to 227 saved questions give exactly the same result as the cut I took before.
-- **Against main** the same 3,327: 929 differ, and 907 of those are now called empty. The other 22 I did not go through again; they are the same as in the cut I took before.
+- **Against main** the same 3,327: 929 differ, and every one is now called empty. (Corrected: I first wrote 907 and 22 others. I had read the wrong column.)
 - **Both points I asked for are in, with tests:** the save line tells waiting work before an empty answer, and an empty answer that arrives after the close is refused as empty.
 - **A late answer is now read before it is held.** I sent 40,000 odd and broken ones through that step: none makes it fail, so none can get stuck there.
 - **Faults of mine, since the lane planted none in the new parts:** nine, eight red. Green: `functionGraph` losing its list of what the screen fills by itself. Raised, not owed.
