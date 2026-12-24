@@ -857,6 +857,15 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## Stopped, 24 December, 14:46 UTC, by the owner's priority rules
+
+Nothing new is started here until the lead says so. The held drafts are not on the priority list by name, so their two long runs were stopped, not finished:
+
+- **Full suite on the four drafts over #991's head,** tree `d42485133ce3`: lint, build, the 22 plain checks, `tests/tools` and part 1 of 4 (5,672 pass, 0 fail) done. Parts 2 to 4 not run.
+- **Browser jobs on the earlier five drafts,** main `45f9341d7e24`, tree `bba9b9f6d28e`, rig `ea9fbd901`: 9 asked for, **8 finished and pass** (`pass3-student-screens-2`, `teacher`, `teacher-case-review`, `district-id`, `teacher-new-view`, `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `student-grade-journeys`). `pass3-student-journeys` was stopped part way, its first commands at 0. No browser job was run on the four over #991.
+
+**The cheap check on main `0949942742b6` (#990 to #993), 14:50 UTC:** all thirteen patches and the four drafts apply with the same sha256; ledger 0 and order 0 after each. Thirteen: tree `65e01687fe90`, 88 own tests pass. Four drafts: `703d882ec521`, 21 own tests pass. Nothing was cut again: the firm base is not on main yet. `export-says-late-answers-wait-3-over-991` applies here as it is, since #991 is in.
+
 ## On main `8397800f19fe` (#988), 13:17 UTC, 24 December
 
 **Every held patch applies with the same sha256; no new cut.** Ledger 0 and `switchLedger.test.mjs` 0 after each. #988 changes no file that any of them touches.
