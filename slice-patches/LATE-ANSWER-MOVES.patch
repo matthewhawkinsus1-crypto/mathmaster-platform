@@ -1,12 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 57e81a498f3ce2eb18e80a9e9db0e8c1c3e10512..05ce00acac293d739aa73b9ecfb09b662b5bc29e 100644
+index 57e81a498f3ce2eb18e80a9e9db0e8c1c3e10512..78548b3b61b5993be71a115853fb357e3d0847a4 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -1,35 +1,60 @@
+@@ -1,35 +1,57 @@
  [
 -{"key":"04c6cffcb26b3423","at":"+3666","box":"a","what":"a student who has moved leaves the late-answers list of the teacher they had (tests/integration/callableBoundaries/lateArrivals.test.mjs)"},
 +{"key":"0270905d230b990b","at":"+603,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"0cf44d96faf73f62","at":"+3676,9","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"1560adf0c134e02a","at":"+3655","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
@@ -19,7 +18,6 @@ index 57e81a498f3ce2eb18e80a9e9db0e8c1c3e10512..05ce00acac293d739aa73b9ecfb09b66
  {"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"3f20352e84effc64","at":"+3733","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
-+{"key":"425da67d37cb798f","at":"+832,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 +{"key":"43b3cfbe355be662","at":"+3705,6","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"4d0611dc35469959","at":"+3700","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
@@ -32,18 +30,18 @@ index 57e81a498f3ce2eb18e80a9e9db0e8c1c3e10512..05ce00acac293d739aa73b9ecfb09b66
  {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
 +{"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"7f97b7b7743c762b","at":"+3652","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
++{"key":"81623983d5cee8ca","at":"+3681,11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-+{"key":"8d698f4b29149293","at":"+91","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"8f663bcc623b49ed","at":"+840","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 +{"key":"90f6675992bea7d2","at":"+3640,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"915a743d023b2acc","at":"+837,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 +{"key":"956524b22cb70f6e","at":"+688,7","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"a05e6c3b496348d3","at":"+3633","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"a4ba52d54f5724a4","at":"+3665,5","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 +{"key":"a6429c0866be3225","at":"+3644,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
@@ -51,17 +49,16 @@ index 57e81a498f3ce2eb18e80a9e9db0e8c1c3e10512..05ce00acac293d739aa73b9ecfb09b66
 -{"key":"b08fe185966e9144","at":"+3618,2","box":"c","what":"comment: what the late-answers list returns"},
  {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"bc2d252cd10ae29e","at":"+829,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 +{"key":"c2878b61d2c24ff1","at":"+3627,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
-+{"key":"c8cc2f572aba496a","at":"+837","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 -{"key":"d05b811bef658839","at":"+3659,5","box":"a","what":"the late-answers list asks who teaches each student now (tests/integration/callableBoundaries/lateArrivals.test.mjs)"},
 +{"key":"d38bd9e729de8fba","at":"+3722","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 +{"key":"d65979a1d53a068f","at":"+835","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"d95a4e0b3ade0c7f","at":"+833","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-+{"key":"e36644f292456bc5","at":"+3657","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"e702d57eb5e98cc0","at":"+830","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 +{"key":"e809637e152c5dc7","at":"+3659","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
@@ -198,18 +195,10 @@ index 2a0b2f39bee0c6a2563653322464a2f1b67d91af..5504b61ff5b8d8494fcb3f2335c1f31f
 +{"key":"cf4527addf3d1c27","at":"+104,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"}
  ]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c53d50aab1 100644
+index a65bdf6ac8720aac09b0536961301e1989cddee9..7791e66efd9f8a6b021867b4ef226cee2ec2862e 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -90,6 +90,7 @@ const {
-   requireStudent,
-   requireTeacher,
-   requireDistrictFeature,
-+  requireRootAdmin,
-   districtFeatureEnabled,
-   resolveCheckpointClassPeriod,
-   secureAssignmentMode,
-@@ -602,8 +603,9 @@ const receiptsForQuestion = async ({ db, transaction, studentId, envelope }) =>
+@@ -602,8 +602,9 @@ const receiptsForQuestion = async ({ db, transaction, studentId, envelope }) =>
   * together — so a teacher never sees a grade without its evidence, and a
   * deadline can never turn one response into two attempts.
   */
@@ -221,7 +210,7 @@ index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c5
    const ingestion = await submissionIngestion();
    const dispositions = await submissionDisposition();
    const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
-@@ -627,8 +629,6 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -627,8 +628,6 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
    const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
    const stamp = await districtStampFor();
  
@@ -230,7 +219,7 @@ index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c5
    let answerHistoryInput = null;
    const receipt = await db.runTransaction(async (transaction) => {
      answerHistoryInput = null;
-@@ -689,7 +689,13 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -689,7 +688,13 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        gradeData: storedGradeData,
        assignmentIds: [envelope.assignmentId],
      });
@@ -245,30 +234,29 @@ index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c5
  
      const question = assignment ? runtimeQuestionsFromAssignment(assignment)?.[envelope.questionIndex] || null : null;
  
-@@ -825,16 +831,17 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -825,13 +830,17 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       * Only Practice is affected: Warm-Up/Classwork/DOL responses are never
       * touched by a Practice Pass and never reach this branch.
       */
 -    if (question?.activityRole === "practice" && classId) {
-+    if (question?.activityRole === "practice" && (classId || classNow)) {
++    // For an answer that waited while its student changed class, a pass used in either class.
++    const classIdsForPass = [...new Set([classId, classNow])].filter(Boolean);
++    if (question?.activityRole === "practice" && classIdsForPass.length) {
        const rewards = await classPointRewards();
 -      const redemptionSnap = await transaction.get(
-+      // For an answer that waited while its student changed class, a pass used in either class.
-+      const redemptionSnaps = await Promise.all([...new Set([classId, classNow])].filter(Boolean).map((passClassId) => transaction.get(
++      const redemptionSnaps = await Promise.all(classIdsForPass.map((passClassId) => transaction.get(
          db.collection(CLASS_POINT_REWARD_REDEMPTIONS_COLLECTION).doc(rewards.practicePassRedemptionId({
 -          studentId, classId, assignmentId, rewardCode: rewards.PRACTICE_PASS_REWARD_CODE,
 +          studentId, classId: passClassId, assignmentId, rewardCode: rewards.PRACTICE_PASS_REWARD_CODE,
          })),
 -      );
 +      )));
++      const isLive = (snapshot) => rewards.isActivePracticePassRedemption(snapshot.exists ? snapshot.data() : null);
++      const redemptionSnap = redemptionSnaps.find(isLive) || redemptionSnaps[0];
        // A use a teacher undid is history, not a waiver: Practice is required
        // again and its responses are accepted normally.
--      if (rewards.isActivePracticePassRedemption(redemptionSnap.exists ? redemptionSnap.data() : null)) {
-+      if (redemptionSnaps.some((snapshot) => rewards.isActivePracticePassRedemption(snapshot.exists ? snapshot.data() : null))) {
-         // A proven fact -- Practice is excused for this assignment -- so the
-         // outbox may retire this action instead of retrying it forever. (A
-         // teacher who later undoes the pass makes Practice required again;
-@@ -917,7 +924,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       if (rewards.isActivePracticePassRedemption(redemptionSnap.exists ? redemptionSnap.data() : null)) {
+@@ -917,7 +926,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        assignment,
        question,
        canonicalRecord,
@@ -278,7 +266,7 @@ index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c5
        classworkIndices,
        dolIndices,
        modelingLabMarker,
-@@ -3630,81 +3638,90 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+@@ -3630,81 +3640,95 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
  /*
   * ANSWERS THAT ARRIVED AFTER THE CLOSE: THE TEACHER'S LIST, AND THEIR DECISION.
   *
@@ -325,13 +313,16 @@ index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c5
      throw new HttpsError("invalid-argument", `Choose 1 to ${LATE_ANSWERS_DECIDE_LIMIT} answers, and whether they count.`);
    }
 -  let email = null;
-+  if (noClass) await requireRootAdmin(request);
++  const email = callerEmail(request);
++  // The administrator's part of a teacher's callable, so it is asked here and not by requireRootAdmin.
++  if (noClass && !(email && (await import("./shared/rolePolicy.mjs")).isRootAdmin(request.auth, { rootAdminEmail: authLib.ROOT_ADMIN_EMAIL }))) {
++    throw new HttpsError("permission-denied", "Only the administrator decides for students in no class.");
++  }
    for (const id of classIds) {
      // eslint-disable-next-line no-await-in-loop
 -    ({ email } = await requireClassTeacher(request, id));
 +    await requireClassTeacher(request, id);
    }
-+  const email = callerEmail(request);
    const db = getFirestore();
 +  const { assignmentTitles, classesNow, waitingReceipts } = require("./lib/lateAnswerClasses");
    const dispositions = await submissionDisposition();
@@ -349,7 +340,9 @@ index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c5
 -      : await studentsTaughtNow(db, email, waiting.map((entry) => entry.data().studentId));
 +    const named = Array.isArray(request.data?.studentIds) ? request.data.studentIds.filter((id) => typeof id === "string") : [];
 +    const { waiting, truncated } = await waitingReceipts(
-+      db.collection(SUBMISSION_RECEIPT_COLLECTION).where("disposition", "==", HELD),
++      // Only what a row needs: the answer each receipt keeps can be large, and stays unread.
++      db.collection(SUBMISSION_RECEIPT_COLLECTION).where("disposition", "==", HELD)
++        .select("classId", "studentId", "assignmentId", "questionIndex", "issuedAt", "capturedAt", "closedAt"),
 +      { classIds, studentIds: named.slice(0, LATE_ANSWERS_STUDENT_LIMIT) },
 +    );
 +    const classOf = await classesNow(db, waiting.map((entry) => entry.data().studentId), { known: classIds });
@@ -409,7 +402,7 @@ index a65bdf6ac8720aac09b0536961301e1989cddee9..743b6951734c12d565d5420196c240c5
  
    const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
    const teacherReview = { classId, count, reviewedByEmail: email };
-@@ -3714,18 +3731,22 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
+@@ -3714,18 +3738,22 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
    const results = [];
    for (const { ref, data } of ordered) {
      let result;
@@ -938,7 +931,7 @@ index d5879490c47a0d0f0562fd3c289c4a2f7b25d02d..9a506bdf2bbd209cf334e521c7523eed
      const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
      const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
 diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
-index 1efe0545627484d5cf5196c951f5c6cef6c10110..eb52c5d7e84b5c1ae9047a58a011f9ba8674e4cb 100644
+index 1efe0545627484d5cf5196c951f5c6cef6c10110..efadbda761f90b8614ba178b55b4a4fa2dee9798 100644
 --- a/tests/integration/callableBoundaries/lateArrivals.test.mjs
 +++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
 @@ -9,19 +9,27 @@
@@ -966,7 +959,7 @@ index 1efe0545627484d5cf5196c951f5c6cef6c10110..eb52c5d7e84b5c1ae9047a58a011f9ba
 -const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'elsewhere', 'moretime', 'extended', 'quick', 'moved', 'opens'];
 +const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'elsewhere', 'moretime', 'extended', 'quick', 'moved', 'opens',
 +  'newteacher', 'sameteacher', 'noclass', 'back', 'later', 'latercounted', 'pass', 'newpass', 'lostclass', 'noteacher', 'plainlist',
-+  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice'];
++  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31'];
  const idOf = (name) => `late-arrivals-${name}`;
  const people = {};
  const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
@@ -986,7 +979,7 @@ index 1efe0545627484d5cf5196c951f5c6cef6c10110..eb52c5d7e84b5c1ae9047a58a011f9ba
    for (const [id, close] of [[CLOSED, closedAt], [JUST_CLOSED, Date.now() - 2 * MINUTE]]) {
      await db.collection('assignments').doc(id).set({
        title: id, assignedClassIds: [CLASS_ID], schemaVersion: 5,
-@@ -199,6 +208,260 @@ test("only the class's own teacher sees or decides them, and only for a student
+@@ -199,6 +208,281 @@ test("only the class's own teacher sees or decides them, and only for a student
    assert.equal(await recordOf('moved'), undefined);
  });
  
@@ -1195,6 +1188,27 @@ index 1efe0545627484d5cf5196c951f5c6cef6c10110..eb52c5d7e84b5c1ae9047a58a011f9ba
 +  assert.deepEqual(await listed('administrator', 'norow', [CLASS_ID], { noClass: true }), []);
 +  await row.set(kept);
 +  await decideIn('teacher', CLASS_ID, rows, false);
++});
++
++test('a page may name more students than one query takes: the 31st is asked about too, and no answer is read to list them', async () => {
++  const rows = await holdOne('later31');
++  await move('later31', OTHER_CLASS_ID);
++  const before = Array.from({ length: 30 }, (_, n) => `late-arrivals-nobody-${n}`);
++  const { waitingReceipts } = lateAnswerClasses;
++  let read = [];
++  lateAnswerClasses.waitingReceipts = async (...asked) => {
++    const answered = await waitingReceipts(...asked);
++    read = answered.waiting.map((entry) => Object.keys(entry.data()));
++    return answered;
++  };
++  try {
++    const { answers } = await people.other.call('reviewLateAnswers', { action: 'list', classIds: [OTHER_CLASS_ID], studentIds: [...before, idOf('later31')] });
++    const [mine] = answers.filter((row) => row.studentId === idOf('later31'));
++    assert.equal(mine?.receiptId, rows[0].receiptId);
++    assert.ok(mine.arrivedAt > 0 && mine.closedAt > 0 && mine.deviceSaysAt > 0 && mine.questionNumber === 1 && mine.assignmentTitle === CLOSED, JSON.stringify(mine));
++  } finally { lateAnswerClasses.waitingReceipts = waitingReceipts; }
++  assert.ok(read.length > 0 && read.every((fields) => !fields.includes('heldEnvelope')), 'the answers stay unread');
++  assert.deepEqual(await decideIn('other', OTHER_CLASS_ID, rows, false), ['permanently-invalid']);
 +});
 +
 +test('hundreds of answers that left with their students do not hide the one that stays; a student the page did not name costs only their row', async () => {

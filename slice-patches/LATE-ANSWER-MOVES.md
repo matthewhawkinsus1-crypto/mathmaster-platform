@@ -10,8 +10,8 @@ confirming "Do not count" (row 581). **Box (d).** Merging needs the owner's yes 
 | | |
 | --- | --- |
 | Base | tree `1429c922c794c39a8c3726fc8ee51272476b7469`: main `df50a21a8` with #928, then #954, then the ten former-teacher files |
-| Tree after it | `f50b78f87f1bc5fc584900593b135b2518621f16` |
-| sha256 | `c75317c727c7e7fefaed5d505fca2e1231cf30b6a282d191a41023f76c080482` |
+| Tree after it | `d93a0fae5d46a198a38bda018cfc12226efc26b8` |
+| sha256 | `7d2f2210507c8f245b09404401e844ce1a7a6c4a82655a32b3075aff0ff00443` |
 | Switch ledger | clean, measured from that base |
 
 ## What changes
@@ -33,12 +33,14 @@ confirming "Do not count" (row 581). **Box (d).** Merging needs the owner's yes 
 
 ## Checks
 
-- Real sign-ins against the real functions (`tests/integration/callableBoundaries/lateArrivals.test.mjs`): 29 of 29.
+- Real sign-ins against the real functions (`tests/integration/callableBoundaries/lateArrivals.test.mjs`): 30 of 30.
   Before the fix, on main, 8 of the tests for a move failed for the reasons above.
-- Eleven faults planted one at a time in the server's rule: each is caught by at least one test.
+- Thirteen faults planted one at a time in the server's rule: each is caught by at least one test.
 - Browser, today's `newTeacherViewParityJourneys.mjs`: `late`, `lateAdmin` and `held` pass at 1366x768 and 390x844,
   light and dark. With the old buttons, `late` fails: focus is on "Yes, do not count".
 - `tests/platform/lateArrivals.test.mjs` 12 of 12. Lint 0.
+- The first full run found that an earlier cut of this broke three tests that read the code. The code was put right,
+  and the tests were not changed.
 - **Under way:** the full platform suite, the other emulator suites, and the first-load bytes on this tree.
 
 ## Limits
