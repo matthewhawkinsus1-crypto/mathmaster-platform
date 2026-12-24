@@ -2,6 +2,40 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 08:53 UTC: late answers, the double press: TAKE WITH CHANGES, not to land without them
+
+**Covers:** `claude/lane-review-accessibility` at `92dbcc66e9`, `LATE-ANSWERS-DOUBLE-PRESS.patch` `6f173dcdaf1f`, on main `df50a21a8c9c`. Tree from scratch `39287f9da8bb`, the lane's. Ledger 0; the order test and the late-answer tests pass, 259. No server function.
+
+**What holds, with the server's own decision** (real app on the emulators, rig `ea9fbd901`, made-up school, 1366 wide, both views, no alarm): with one row's question at a time and the row well inside the window, the double click does nothing. The keys are safe by the form of the patch, and I drove them with my change in.
+
+**Two ways a double click still decides.** The lane's check has one late answer, in a tall enough window, so it cannot meet either.
+
+| | What I did | What was stored |
+| --- | --- | --- |
+| **1. At the foot of the window,** classic Home | A double click on "Do not count", with the button within about 6 pixels of the window's bottom edge, 768 or 640 high | **"Count them", for another student's row.** Those answers were marked |
+| **2. Another row's question is open above** | A double click on "Do not count" in a lower row, at its left edge in classic, its right edge in the new view | **"Yes, do not count"** for that lower row |
+
+- **Why 1:** the keyboard is sent to Cancel, which is below the window, and the browser jumps the page by about half its height. The second click lands wherever the page stopped. Main has no such jump, so **the patch brings this one in**, and it is the worse of the two: it writes marks for a student nobody chose.
+- **Why 2:** the open question above closes as the new one opens, so the row moves up by one line and its own question comes under the pointer.
+
+**The change,** all in `LateAnswersPanel.jsx`, tried in the same app:
+
+1. The whole list goes deaf for the 600 ms, not only Cancel. On the `<ul>`: `onClickCapture={ignoreDouble}`, where `ignoreDouble` stops the event (`preventDefault` and `stopPropagation`) while `performance.now() - asked.current.at < SAME_PRESS_MS`. The same line in `cancel` is then not needed.
+2. Cancel takes the keyboard without the jump: in place of `autoFocus`, a `ref` that calls `focus({ preventScroll: true })` and then `scrollIntoView({ block: 'nearest' })`.
+
+**Tried:** 72 double clicks, at three places on the button, with every order of two rows, at the foot of windows 768, 700, 640 and 560 high, in both views (the closest case at the foot in classic): nothing sent. Enter twice, Enter held, Space twice: nothing sent, the question open, the keyboard on Cancel. Cancel gives it back. "Yes, do not count" by keyboard and "Count them" by mouse still decide.
+
+**Tests it needs:** the browser check with at least three rows, one question already open above, and the button at the window's foot. Two of the lane's four platform tests go red with my change, because they look for `autoFocus` and for the pause inside Cancel: they must ask the same of the new form, with the reason written beside them.
+
+**The lane's questions**
+
+- *Can "Yes" still come under the pointer?* Yes, as above. With the change it still can, but no press within 600 ms reaches it. A second press slower than that is a new press on a button that has changed; I would not hold the patch for it.
+- *The 600 ms:* right. The usual double click is up to 500. A quick press on Cancel that is not heard costs one more press.
+- *One more list item while the question is open:* fair. It is a line of its own, and the button says it is expanded.
+- *The stand-in for the decision:* it does what the check needs and grades nothing.
+
+**Not run by me:** the lane's browser check, phone width and dark theme, a screen reader, the full suite, first load.
+
 ## 24 December 2026, 07:37 UTC: Case review, answers waiting, cut again in two: both TAKE, best landed together
 
 **Covers:** `claude/lane-demo-evidence-screens`, on main `df50a21a8c9c`, rebuilt from scratch. Both trees are the lane's. These replace `62cb16b991be`.
