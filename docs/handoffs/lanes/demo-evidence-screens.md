@@ -66,7 +66,7 @@ Read: `owner-polish-eight-groups.md` and the long list on `claude/lane-polish-wa
 | 466 | `RECEIVED-COUNTS-QUESTIONS` | The same |
 | 467 | `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | The same; it also waits for the integrator's word on `src/ClassesWorkspace.jsx` |
 | 440 | `GRADE-EXPORT-ALREADY-EXPORTED` | The same. The other lane's version is withdrawn, so there is no choice left to make |
-| 373 | `TEKS-COUNTS-SUBMITTED-WORK` | On neither page. The polish list still says it waits for audit; audit one's TAKE reached this lane through the lanes lead, and I have not found it written on a page |
+| 373 | `TEKS-COUNTS-SUBMITTED-WORK` | On neither page. The polish list still says it waits for audit; audit one's TAKE is written on `claude/lane-rostering-designs`, `docs/handoffs/lanes/audit-one.md`, for `f3043914ffda`; the second form goes back to it |
 | 189, in part | `QUESTION-BENCH-READS-SECTIONS`, then `QUESTION-BENCH-SUBMIT-COUNTS` | On neither page. The polish list says NOBODY has row 189; the first of these cures its "No classroom assignment exists yet" |
 | None found | `HONORS-MIX-READS-SECTIONS` | On neither page |
 | None found | `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | On neither page. It also needs a yes to 3 bytes more on each Home |
