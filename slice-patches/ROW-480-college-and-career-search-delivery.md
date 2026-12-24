@@ -41,7 +41,8 @@ The student list stops at 40 matches and the simulator's at 25. The box now read
 - `tests/platform/ccmrSearchWords.test.mjs`: 3 pass; with `main`'s search all 3 fail; with only the new number rule taken out, the new test fails.
 - Ledger 0, lint 0.
 - First load on the landing tree, as downloaded: student Home +1 (2,084 left), teacher Home +12, sign-in -6. As written: 0.
-- Full platform suite: running.
+- Full platform suite on `6c0a1e1b14d8`, in a clean copy: 22,700 tests, 22,698 pass, 0 fail, 2 skipped.
+- Audit eleven: take on this cut. It tried all 141 ACT numbers in seven spellings and found no wrong match.
 
 Pictures: `ROW-480-shots/walk-*.png`.
 
