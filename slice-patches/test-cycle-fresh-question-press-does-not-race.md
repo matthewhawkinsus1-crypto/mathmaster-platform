@@ -19,8 +19,10 @@ finished the corrections, the page becomes the retest card. So the button can
 go between the look and the press. The page is right; the driver's
 look-then-press was the race.
 
-I did not reproduce the failure (the integrator's tester: 0 of 5 here). The
-cause is read from the code and the log line, not seen.
+I did not reproduce the failure myself. Audit four did: with the page's
+move-on delayed 2 s and a 3 s pause before the press, the old driver fails with
+the same "locator.click: Timeout 30000ms"; the new driver passes its 81 checks
+and meets "gone" four times. Audit four: TAKE, nothing owed.
 
 ## The change
 
