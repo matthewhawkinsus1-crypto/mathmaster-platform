@@ -9,7 +9,7 @@ Main took #964, #925 and #926 since `5083a3cd6aac`. Nine of the thirteen, the al
 | 5D, the student's lesson | `88fc633ec70884b5dd3b6ccae1325689c1ffa5c7d3bf58096252e153256c6ac6` | #925 added rows to the ledger record of `assignmentWorkspaceView.jsx` | nothing: every added and removed line is the same |
 | 5E, the owner's preview and its check (test files only) | `d5b665f1393cf3fe58726da3b479de10d55e12284ed8b5ab376d4dfa8e7f8ab5` | #926 gave the harness a stand-in of its own for `districtLaterScreens.js`. The preview swapped the real file, was never asked, and the switch stayed off | it now swaps the harness's stand-in, so both work; `&district=plain` turns the solver off too. New: `tests/platform/solverSupportPreviewSwitch.test.mjs` asks Vite itself; it is red with the old swap |
 
-**The 5E pushed at `52d5dd8fe` (`5337062bc454`) is dead on this main.** With audit three; not yet read. Each cut's ledger exits 0 on its parent; the whole stack exits 0 with the alternative records, with and without the letter pair.
+**The 5E pushed at `52d5dd8fe` (`5337062bc454`) is dead on this main.** **Audit three CONFIRMED all four on this main, 24 December 02:06 UTC** (held off). It also ran 5E's page check on the thirteen with the alternative records: exit 0, all 16 lines. Each cut's ledger exits 0 on its parent; the whole stack exits 0 with the alternative records, with and without the letter pair.
 
 Trees and full hashes: `ROWS.txt`. Last trees: thirteen `72397f44fd90`; with the alternative records `44d8dbb27299`. Letter pair (files in `../letter-alone/`): on main `c2b9f034c277`, `730f290e9853`; on the thirteen `74219741aee1`, `cbb352b3b558`; all with the alternative records `ab72df0e58c2`.
 
@@ -32,3 +32,5 @@ Near tests, CI's tool-test job, first load, our own check, all 38 emulator suite
 | `SOLVED-BOARD-WORDS`, `LETTER-ALONE-FINISHES` | the step board's words in Pre-Flight's student preview | check queued | check queued |
 
 The other cuts draw nothing on a teacher's screen while the switch is off. Both views at 1366 and 390, light and dark.
+
+Near tests here, exit 0 both: the thirteen 5,190 in 455 files (01:44 UTC), the letter pair 1,507 in 145 files (01:14 UTC). They are every platform and tool test that names a changed file, and those main changed.
