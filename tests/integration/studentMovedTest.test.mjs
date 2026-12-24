@@ -35,7 +35,7 @@ const asA = (data) => teacherRequest({ assignmentId: TEST, ...data });
 const asB = (data) => teacherRequest({ assignmentId: TEST, ...data }, OTHER_TEACHER_EMAIL);
 const asAdmin = (data) => {
   const request = teacherRequest({ assignmentId: TEST, ...data }, ROOT_ADMIN_EMAIL);
-  request.auth.token.rootAdmin = true;
+  Object.assign(request.auth.token, { rootAdmin: true, admin: true, email_verified: true });
   return request;
 };
 const refused = async (call, pattern = /another teacher now/) => {
@@ -177,7 +177,7 @@ test('the Test\'s table shows the students the teacher has now, and still counts
   assert.doesNotMatch(JSON.stringify(table), new RegExp(MOVED));
   assert.deepEqual((await fns.listTeacherTestCycleRecords.run(asAdmin())).rows.map((row) => row.studentId).sort(), [MOVED, STAYS].sort());
   // Added by the administrator from another teacher's class: on this Test by a decision made now.
-  await db.doc(recordPath(MOVED)).update({ openedInClassId: CLASS_B, classId: CLASS_B, audience: { individual: true, withClassId: CLASS_A, addedBy: ROOT_ADMIN_EMAIL } });
+  await db.doc(recordPath(MOVED)).update({ openedInClassId: CLASS_B, classId: CLASS_B, audience: { individual: true, withClassId: CLASS_A, addedBy: ROOT_ADMIN_EMAIL, classTeacher: OTHER_TEACHER_EMAIL } });
   assert.deepEqual((await fns.listTeacherTestCycleRecords.run(asA())).rows.map((row) => row.studentId).sort(), [MOVED, STAYS].sort());
 });
 
@@ -219,7 +219,7 @@ test('a class-wide action leaves a student who moved as they are, and its accoun
 });
 
 test('a teacher who added a student to their Test does not keep them when they move; the administrator\'s choice stands', async () => {
-  const added = (addedBy, classId) => record(MOVED, classId, { audience: { individual: true, withClassId: CLASS_A, addedBy } });
+  const added = (addedBy, classId) => record(MOVED, classId, { audience: { individual: true, withClassId: CLASS_A, addedBy, classTeacher: CLASSES[classId] } });
   const act = () => fns.teacherTestCycleAction.run(asA({ studentId: MOVED, action: 'waiveReview' }));
   await added(TEACHER_EMAIL, CLASS_A);
   await refused(act());
@@ -229,6 +229,89 @@ test('a teacher who added a student to their Test does not keep them when they m
   await refused(act());
   await added(ROOT_ADMIN_EMAIL, CLASS_B);
   assert.equal((await act()).success, true);
+});
+
+test('a student the administrator added from a class the teacher had then is not theirs once that class is handed over', async () => {
+  const CLASS_C = 'movedtest-class-c';
+  const mine = async () => (await fns.listTeacherTestCycleRecords.run(asA())).rows.map((row) => row.studentId).sort();
+  const act = () => fns.teacherTestCycleAction.run(asA({ studentId: MOVED, action: 'waiveReview' }));
+  const classC = (teacherOfRecord) => db.doc(`classes/${CLASS_C}`).set({ name: CLASS_C, period: 'Period 3', course: 'algebra1', teacherOfRecord, status: 'active' });
+  const add = async () => {
+    await db.doc(recordPath(MOVED)).delete();
+    await db.doc(`grades/${MOVED}`).set({ firstName: 'Made', lastName: 'Up Moved', classId: CLASS_C, assignedTeacherEmail: 'set-below', status: 'active', gradesByAssignment: {} });
+    const result = await fns.updateTestCycleAudience.run(asAdmin({ addStudentIds: [MOVED], sitsWithClassId: CLASS_A }));
+    assert.equal(result.counts.studentsAdded, 1);
+  };
+  try {
+    // From teacher A's other class, handed to teacher B afterwards.
+    await classC(TEACHER_EMAIL);
+    await add();
+    assert.equal((await read(MOVED)).audience.classTeacher, TEACHER_EMAIL);
+    assert.deepEqual(await mine(), [MOVED, STAYS].sort(), 'while they teach the student');
+    await classC(OTHER_TEACHER_EMAIL);
+    assert.deepEqual(await mine(), [STAYS]);
+    await refused(act());
+
+    // From teacher B's class: the administrator chose to give this teacher the student.
+    await add();
+    assert.equal((await read(MOVED)).audience.classTeacher, OTHER_TEACHER_EMAIL);
+    assert.deepEqual(await mine(), [MOVED, STAYS].sort());
+    // Kept when the record is written again, and no answer about the Test says who.
+    await db.doc(recordPath(MOVED)).update({ 'audience.taughtSince': ['third.teacher@example.test'] });
+    const acted = await act();
+    assert.equal(acted.success, true);
+    const table = await fns.listTeacherTestCycleRecords.run(asA());
+    const own = await fns.getStudentTestCycle.run({ auth: { uid: `student:${MOVED}`, token: { role: 'student', studentId: MOVED } }, data: { assignmentId: TEST }, rawRequest: { headers: {} } });
+    for (const answer of [acted, table, own]) assert.doesNotMatch(JSON.stringify(answer), new RegExp(`classTeacher|taughtSince|${OTHER_TEACHER_EMAIL}|third.teacher@example.test`));
+    assert.equal((await read(MOVED)).audience.classTeacher, OTHER_TEACHER_EMAIL);
+
+    // The student joins this teacher's class, then leaves it: a former teacher keeps nothing.
+    await db.doc(recordPath(MOVED)).update({ 'audience.taughtSince': [] });
+    const others = await read(MOVED);
+    const moveTo = (classId) => fns.setStudentClass.run(asAdmin({ studentId: MOVED, classId }));
+    await moveTo(CLASS_A);
+    assert.deepEqual((await read(MOVED)).audience, { ...others.audience, taughtSince: [TEACHER_EMAIL] });
+    assert.deepEqual(await mine(), [MOVED, STAYS].sort(), 'while they teach the student');
+    assert.equal((await act()).success, true);
+    await moveTo(CLASS_B);
+    assert.deepEqual((await read(MOVED)).audience.taughtSince, [TEACHER_EMAIL], 'kept when the record is written again');
+    assert.deepEqual(await mine(), [STAYS]);
+    await refused(act());
+    // The move is long done, and their teacher now saves the Test: the note is in what is saved.
+    await db.doc(`accessMoves/${MOVED}`).delete();
+    assert.equal((await fns.teacherTestCycleAction.run(asB({ studentId: MOVED, action: 'waiveReview' }))).success, true, 'their teacher now');
+    assert.deepEqual((await read(MOVED)).audience.taughtSince, [TEACHER_EMAIL]);
+    assert.deepEqual(await mine(), [STAYS]);
+    await refused(act());
+
+    // With this teacher only until the next move, and no pass ran in between: the job still says so.
+    await add();
+    await moveTo(CLASS_B);
+    const { commitRosterMove, runAccessMove } = createRequire(import.meta.url)(path.join(repo, 'functions/lib/accessMoves.js'));
+    const row = db.doc(`grades/${MOVED}`);
+    await commitRosterMove(db, row, { classId: CLASS_A, assignedTeacherEmail: TEACHER_EMAIL }, { teacher: TEACHER_EMAIL });
+    await commitRosterMove(db, row, { classId: CLASS_B, assignedTeacherEmail: OTHER_TEACHER_EMAIL }, { teacher: OTHER_TEACHER_EMAIL });
+    assert.deepEqual((await db.doc(`accessMoves/${MOVED}`).get()).data().taughtBy.toSorted(), [OTHER_TEACHER_EMAIL, TEACHER_EMAIL].sort());
+    assert.equal((await runAccessMove(db, MOVED, { rewrite: () => ({}) })).outcome, 'rewritten', 'the job is there for the pass that follows');
+    await db.doc(`accessMoves/${MOVED}`).update({ nextAtMs: 0 });
+    await fns.finishAccessMoves.run({});
+    assert.deepEqual((await read(MOVED)).audience.taughtSince, [TEACHER_EMAIL]);
+    assert.deepEqual(await mine(), [STAYS]);
+    await db.doc(`accessMoves/${MOVED}`).delete();
+
+    // A move to a third teacher, never this one's student: the administrator's decision stands.
+    await add();
+    await db.doc('classes/movedtest-class-d').set({ name: 'D', period: 'Period 4', course: 'algebra1', teacherOfRecord: 'third.teacher@example.test', status: 'active' });
+    await moveTo('movedtest-class-d');
+    assert.deepEqual((await read(MOVED)).audience.taughtSince, ['third.teacher@example.test']);
+    assert.deepEqual(await mine(), [MOVED, STAYS].sort());
+
+    // A record that does not say who taught them when they were added: no exception.
+    await db.doc(recordPath(MOVED)).update({ audience: { individual: true, withClassId: CLASS_A, addedBy: ROOT_ADMIN_EMAIL, addedAt: Date.now() } });
+    assert.deepEqual(await mine(), [STAYS]);
+  } finally {
+    await Promise.all([`classes/${CLASS_C}`, 'classes/movedtest-class-d', `accessMoves/${MOVED}`].map((where) => db.doc(where).delete()));
+  }
 });
 
 test('opening Test sessions for named students leaves out one who moved', async () => {

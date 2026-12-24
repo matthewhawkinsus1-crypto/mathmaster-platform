@@ -160,6 +160,26 @@ test('a second pass leaves alone what the new teacher has made since, and remove
   assert.equal((await recommendation.get()).exists, true);
 });
 
+test('a real move over the operator\'s waiting job is a real move: the old teacher\'s recommendation goes, and of the old job only its teachers stay', async () => {
+  const studentId = await seedStudent('rewrite-then-move');
+  const recommendation = db.doc(`studentPathInterventions/${studentId}`);
+  await recommendation.set({ studentId, classId: CLASS_A, createdAt: Date.now() - 1000 });
+  const waiting = { ...moves.accessMoveJob(studentId, { nowMs: Date.now() - 60_000, keepRecommendation: true }), attempts: 3, taughtBy: [A] };
+  await jobRef(studentId).set(waiting);
+  const go = stopAt(`grades/${studentId}/evidenceEvents`);
+  try { await fns.setStudentClass.run(root({ studentId, classId: CLASS_B })); } finally { go(); }
+  const job = (await jobRef(studentId).get()).data();
+  assert.deepEqual(Object.keys(job).filter((name) => name !== 'district').sort(), ['attempts', 'moveId', 'nextAtMs', 'requestedAtMs', 'studentId', 'taughtBy']);
+  assert.notEqual(job.moveId, waiting.moveId);
+  assert.ok(job.requestedAtMs > waiting.requestedAtMs);
+  assert.equal(job.attempts, 1, 'this move\'s own first try, which the planted stop failed');
+  assert.deepEqual(job.taughtBy.toSorted(), [A, B].sort());
+  assert.equal((await recommendation.get()).exists, true, 'the pass was stopped before it');
+  await jobRef(studentId).update({ nextAtMs: Date.now() - 1 });
+  await sweep();
+  assert.equal((await recommendation.get()).exists, false);
+});
+
 test('a class handed over stops at one student: the others move, and the scheduled job finishes that one', async () => {
   const classId = `${RUN}-handover`;
   await db.collection('classes').doc(classId).set(classFields(classId, A));
@@ -175,6 +195,7 @@ test('a class handed over stops at one student: the others move, and the schedul
   assert.deepEqual((await db.doc(`grades/${students[1]}/evidenceEvents/r1`).get()).data().authorizedTeacherEmails, [A], 'the planted stop worked');
   const job = (await jobRef(students[1]).get()).data();
   assert.equal(job.attempts, 1);
+  assert.deepEqual(job.taughtBy, [B], 'the class\'s new teacher is on the job');
   assert.ok(job.nextAtMs > Date.now(), 'tried again later, not at once');
   await jobRef(students[1]).update({ nextAtMs: Date.now() - 1 });
   await sweep();

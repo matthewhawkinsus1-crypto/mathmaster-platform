@@ -41,7 +41,7 @@ test('a student the migration puts under another teacher: their records follow; 
   await fns.migrateClassesFromPeriods.run({ auth: root, data: { dryRun: false }, rawRequest: { headers: {} } });
   assert.equal((await db.collection('grades').doc(STUDENT).get()).data().assignedTeacherEmail, NOW);
   const job = db.collection('accessMoves').doc(STUDENT);
-  assert.equal((await job.get()).exists, true);
+  assert.deepEqual((await job.get()).data()?.taughtBy, [NOW], 'a job, and it says who teaches them now');
   assert.equal((await db.collection('accessMoves').doc(SETTLED).get()).exists, false);
   await job.update({ nextAtMs: Date.now() - 1 });
   await fns.finishAccessMoves.run({});

@@ -51,7 +51,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     holds: 'A job, written when a student\'s teacher changes, to make their records readable by the new teacher only.',
     keyedBy: 'student id',
     studentData: ['ids'],
-    other: '',
+    other: 'teacher email',
     readFrom: 'functions/lib/accessMoves.js',
     confirmed: true,
   },

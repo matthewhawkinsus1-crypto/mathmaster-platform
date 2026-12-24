@@ -85,6 +85,18 @@ for (const [name, build] of Object.entries(LISTS)) {
   });
 }
 
+test('the right teacher in capitals, or named twice, is written as the rules read it; an exact list is left alone', () => {
+  const record = (list) => ({ classId: CLASS.classId, originTeacherEmail: NOW, authorizedTeacherEmails: list });
+  for (const [name, change] of [['a record', reauthorizeContext], ['class points', reauthorizeClassPointsRecord]]) {
+    for (const list of [[NOW.toUpperCase()], [NOW, NOW], undefined]) {
+      assert.deepEqual(change(record(list), { classRecord: CLASS })?.authorizedTeacherEmails, [NOW], name);
+    }
+    assert.equal(change(record([NOW]), { classRecord: CLASS }), null, name);
+    const old = { ...record([NOW, NOW]), classId: 'class-old' };
+    assert.deepEqual(change(old, { classRecord: CLASS })?.authorizedTeacherEmails, [NOW], `${name} of an earlier class`);
+  }
+});
+
 test('a student with no teacher now: nobody is named, and the backfill leaves that alone', () => {
   const change = reauthorizeContext(STALE, { classRecord: null });
   assert.deepEqual(change.authorizedTeacherEmails, []);

@@ -116,11 +116,8 @@ const cleanEmail = (value) => {
   return text || null;
 };
 const uniqueEmails = (values) => [...new Set((values || []).map(cleanEmail).filter(Boolean))].sort();
-const sameEmailList = (left, right) => {
-  const a = uniqueEmails(left);
-  const b = uniqueEmails(right);
-  return a.length === b.length && a.every((value, index) => value === b[index]);
-};
+/** `stored` is exactly this list: the database rules compare letter for letter, so an address in capitals or named twice is put right. */
+const isEmailList = (stored, list) => Array.isArray(stored) && stored.length === list.length && list.every((value) => stored.includes(value));
 
 /**
  * The stable id an account projection lives at.
@@ -423,14 +420,14 @@ export const classPointsAuthorizationContext = ({ classRecord = null, existingRe
 export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null } = {}) => {
   if (!classRecord?.classId || String(record?.classId || '') !== String(classRecord.classId)) {
     const authorizedTeacherEmails = currentTeacherList({ classRecord });
-    return Array.isArray(record?.authorizedTeacherEmails) && sameEmailList(record.authorizedTeacherEmails, authorizedTeacherEmails)
+    return isEmailList(record?.authorizedTeacherEmails, authorizedTeacherEmails)
       ? null : { authorizedTeacherEmails };
   }
 
   // The class IS the one they are in now, so that is all of the roster row this needs.
   const context = classPointsAuthorizationContext({ classRecord, existingRecord: record, studentRecord: { classId: classRecord.classId } });
   const unchanged = cleanEmail(record.originTeacherEmail) === context.originTeacherEmail
-    && sameEmailList(record.authorizedTeacherEmails, context.authorizedTeacherEmails);
+    && isEmailList(record.authorizedTeacherEmails, context.authorizedTeacherEmails);
   if (unchanged) return null;
 
   return context;

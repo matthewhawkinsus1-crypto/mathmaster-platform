@@ -124,7 +124,8 @@ const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
  *
  * `movedAtMs` is when the teacher changed. A pass that runs later (lib/accessMoves.js)
  * leaves alone what the new teacher has made since. `keepRecommendation`: nobody
- * moved, so their My Path recommendation stays.
+ * moved, so their My Path recommendation stays. `taughtBy`: the teachers they have
+ * moved to since the job began.
  */
 async function handOverTeacherQuestions(db, studentId, classRecord, apply) {
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
@@ -134,7 +135,7 @@ async function handOverTeacherQuestions(db, studentId, classRecord, apply) {
   return apply(asked.docs, (entry) => lifecycle.questionHandover(entry.data() || {}, classRecord));
 }
 
-async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null, keepRecommendation = false } = {}) {
+async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null, keepRecommendation = false, taughtBy = [] } = {}) {
   const auth = await authorizationContext();
   const points = await classPoints();
   const counts = {};
@@ -233,6 +234,15 @@ async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs
     // eslint-disable-next-line no-await-in-loop
     counts[name] = await apply(snapshot.docs, listChange);
   }
+
+  // A Test the student was added to by name says who has taught them since
+  // (lib/testCycleStudents.js): one who then stops teaching them does not keep it.
+  const tests = await db.collection("testCycleRecords").where("studentId", "==", studentId).get();
+  counts.testCycleRecords = await apply(tests.docs, (entry) => {
+    const { individual, classTeacher, taughtSince = [] } = entry.data()?.audience || {};
+    const since = [...new Set([...taughtBy, ...currentTeachers])].filter((email) => email !== classTeacher && !taughtSince.includes(email));
+    return individual === true && since.length ? { "audience.taughtSince": FieldValue.arrayUnion(...since) } : null;
+  });
 
   // A temporary personal Path recommendation belongs to the current teacher /
   // class context. Clear it on a roster/teacher move instead of silently
@@ -1133,7 +1143,7 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
     }
   }
   const classPeriod = String(request.data?.classPeriod || studentSnapshot.data()?.classPeriod || "Unassigned").trim().slice(0, 80) || "Unassigned";
-  await accessMoves.commitRosterMove(db, studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { auth: request.auth, storedRow: studentSnapshot });
+  await accessMoves.commitRosterMove(db, studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { teacher: assignedTeacherEmail, auth: request.auth, storedRow: studentSnapshot });
   // Their records follow, a question still waiting (TT26) among them.
   await moveStudentRecords(db, [studentId], { budgetMs: 30 * 1000 });
   await writeAdminAudit(db, actor, "student_teacher_assignment_changed", studentId, { assignedTeacherEmail, classPeriod });
@@ -1220,7 +1230,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
       }, { stored: member }), { merge: true });
     });
     const studentIds = members.docs.map((member) => member.id);
-    if (teacherChanged) accessMoves.queueAccessMoves(batch, db, studentIds, { stamp });
+    if (teacherChanged) accessMoves.queueAccessMoves(batch, db, studentIds, { stamp, teacherOf: () => record.teacherOfRecord });
     if (members.size) await batch.commit();
     rostersUpdated = members.size;
 
@@ -1340,7 +1350,8 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
         }, { stored: storedStudent }), { merge: true });
       });
       // Their records follow in the scheduled job: a whole roster is more than this call has time for.
-      accessMoves.queueAccessMoves(batch, db, chunk.map((update) => update.studentId), { stamp });
+      const teachers = new Map(chunk.map((update) => [update.studentId, update.fields.assignedTeacherEmail]));
+      accessMoves.queueAccessMoves(batch, db, [...teachers.keys()], { stamp, teacherOf: (studentId) => teachers.get(studentId) });
       // eslint-disable-next-line no-await-in-loop
       await batch.commit();
     }
@@ -2049,7 +2060,7 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
     // and the security rule it feeds can never disagree with the class.
     ...model.membershipFieldsFor(classRecord),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { auth: request.auth, storedRow: studentSnapshot });
+  }, { teacher: classRecord?.teacherOfRecord || null, auth: request.auth, storedRow: studentSnapshot });
 
   // The student's existing evidence, mastery and scratchpads move with them.
   // Without this the new teacher would hold a roster row for a child whose

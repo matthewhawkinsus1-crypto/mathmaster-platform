@@ -111,17 +111,14 @@ export const reauthorizeContext = (existing = {}, { classRecord = null } = {}) =
   const authorizedTeacherEmails = currentTeacherList({ classRecord });
 
   const unchanged = (existing.classId ?? null) === nextClassId
-    && sameList(existing.authorizedTeacherEmails, authorizedTeacherEmails);
+    && isList(existing.authorizedTeacherEmails, authorizedTeacherEmails);
   if (unchanged) return null;
 
   return { classId: nextClassId, authorizedTeacherEmails };
 };
 
-const sameList = (left, right) => {
-  const a = uniqueEmails(Array.isArray(left) ? left : []);
-  const b = uniqueEmails(Array.isArray(right) ? right : []);
-  return a.length === b.length && a.every((value, index) => value === b[index]);
-};
+/** `stored` is exactly this list. The database rules compare letter for letter, so an address in capitals or named twice is put right. */
+const isList = (stored, list) => Array.isArray(stored) && stored.length === list.length && list.every((value) => stored.includes(value));
 
 /**
  * Whether this record is missing the fields the security rule reads.

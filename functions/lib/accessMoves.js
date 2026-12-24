@@ -17,9 +17,13 @@
  * A failed pass is tried again, later each time, and is never given up.
  *
  * Collection (server-only; no rule opens it):
- *   accessMoves/{studentId}  { studentId, moveId, requestedAtMs, nextAtMs, attempts, keepRecommendation? }
+ *   accessMoves/{studentId}  { studentId, moveId, requestedAtMs, nextAtMs, attempts, taughtBy?, keepRecommendation? }
+ * `taughtBy`: every teacher the student has moved to since the job began. A new
+ * move keeps the list, so a teacher who had them only between two passes is
+ * still known (lib/testCycleStudents.js).
  */
 const crypto = require("node:crypto");
+const { FieldValue } = require("firebase-admin/firestore");
 const { districtStampFor } = require("./districtStamp");
 
 const ACCESS_MOVES_COLLECTION = "accessMoves";
@@ -44,11 +48,17 @@ const accessMoveJob = (studentId, { nowMs = Date.now(), keepRecommendation = fal
   studentId, moveId: crypto.randomUUID(), requestedAtMs: nowMs, nextAtMs: nowMs + MINUTE_MS, attempts: 0, ...(keepRecommendation ? { keepRecommendation: true } : {}),
 });
 
-/** Add each student's job to `writer`, a batch or a transaction that also changes their roster row. */
-function queueAccessMoves(writer, db, studentIds, { stamp, nowMs = Date.now() }) {
+/**
+ * Add each student's job to `writer`, a batch or a transaction that also changes their roster row.
+ * `teacherOf(studentId)` is the teacher that change gives them, if any.
+ */
+function queueAccessMoves(writer, db, studentIds, { stamp, teacherOf = () => null, nowMs = Date.now() }) {
   studentIds.forEach((studentId) => {
     const ref = db.collection(ACCESS_MOVES_COLLECTION).doc(studentId);
-    writer.set(ref, stamp(ref, accessMoveJob(studentId, { nowMs })));
+    const teacher = String(teacherOf(studentId) || "").trim().toLowerCase();
+    // Merged for `taughtBy` alone: every other field is this move's own.
+    const job = { ...accessMoveJob(studentId, { nowMs }), keepRecommendation: FieldValue.delete(), ...(teacher ? { taughtBy: FieldValue.arrayUnion(teacher) } : {}) };
+    writer.set(ref, stamp(ref, job), { merge: true });
   });
 }
 
@@ -75,7 +85,7 @@ const sameTarget = (left, right) => left.exists === right.exists
   && (left.classRecord?.teacherOfRecord ?? null) === (right.classRecord?.teacherOfRecord ?? null);
 
 /**
- * One pass over one student. `rewrite(db, studentId, classRecord, { movedAtMs, keepRecommendation })`
+ * One pass over one student. `rewrite(db, studentId, classRecord, { movedAtMs, keepRecommendation, taughtBy })`
  * changes the records and returns how many, by collection. Never throws for a
  * record it could not write: the job stays, and says when it is next due.
  */
@@ -89,7 +99,7 @@ async function runAccessMove(db, studentId, { rewrite, clock = Date.now }) {
   let failure = null;
   try {
     target = await accessTarget(db, studentId, (ref) => ref.get());
-    if (target.exists) counts = await rewrite(db, studentId, target.classRecord, { movedAtMs: job.requestedAtMs, keepRecommendation: job.keepRecommendation === true });
+    if (target.exists) counts = await rewrite(db, studentId, target.classRecord, { movedAtMs: job.requestedAtMs, keepRecommendation: job.keepRecommendation === true, taughtBy: job.taughtBy || [] });
   } catch (error) {
     failure = error;
   }
@@ -145,12 +155,16 @@ async function dueAccessMoves(db, { nowMs = Date.now(), limit = 200, walkDistric
   return due.docs.map((entry) => entry.id);
 }
 
-/** One student's change of teacher made outside a batch: their roster fields and their job, in one commit. */
-async function commitRosterMove(db, studentRef, fields, { auth = null, storedRow = null } = {}) {
+/**
+ * One student's change of teacher made outside a batch: their roster fields and
+ * their job, in one commit. `teacher` is the teacher those fields give them, null for nobody.
+ */
+async function commitRosterMove(db, studentRef, fields, { teacher, auth = null, storedRow = null } = {}) {
+  if (teacher === undefined) throw new TypeError("commitRosterMove needs the teacher this move gives the student (null for nobody).");
   const stamp = await districtStampFor(auth);
   const batch = db.batch();
   batch.set(studentRef, stamp(studentRef, fields, { stored: storedRow }), { merge: true });
-  queueAccessMoves(batch, db, [studentRef.id], { stamp });
+  queueAccessMoves(batch, db, [studentRef.id], { stamp, teacherOf: () => teacher });
   await batch.commit();
 }
 

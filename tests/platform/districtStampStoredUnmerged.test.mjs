@@ -74,7 +74,6 @@ const NOT_HELD_UNMERGED = Object.freeze({
   "functions/gradingFunctions.js :: teamsReportCardDoc(classRef, authority.classId, sectionRef)": [{ count: 1, kind: 'under', parent: "teamsSyncClasses/{classId}", parentHeld: 'outside-transaction' }],
   "functions/gradingFunctions.js :: teamsSyncMirrorDoc(classRef, classId, sectionRef)": [{ count: 1, kind: 'under', parent: "teamsSyncClasses/{classId}", parentHeld: 'caller-only' }],
   "functions/lib/assignmentKeyShadow.js :: keysRef": [{ count: 1, kind: 'none', who: 'noCaller', why: "field-masked read: transaction.getAll(keysRef, { fieldMask: VERSION_FIELDS }) omits district" }],
-  "functions/lib/accessMoves.js :: ref": [{ count: 1, kind: 'none', who: 'bulk', why: "a new move replaces the job of an earlier one whole, unread" }],
   "functions/lib/classRewardStore.js :: db.collection(LEDGER).doc(debitId)": [{ count: 1, kind: 'none', who: 'own' }],
   // A new queue entry per student, by batch or (with the checkpoint state, audit item 11) by transaction.
   "functions/lib/classroomPushQueue.js :: ref": [{ count: 2, kind: 'none', who: 'bulk' }],

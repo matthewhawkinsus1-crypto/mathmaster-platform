@@ -5140,6 +5140,10 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
       updatedAt: new Date(now).toISOString(),
     });
   }
+  const addedFrom = [...new Set(studentsToAdd.map((entry) => entry.classId))];
+  const teacherOfAdded = new Map((addedFrom.length
+    ? await db.getAll(...addedFrom.map((classId) => db.collection(CLASS_COLLECTION).doc(classId)), { fieldMask: ["teacherOfRecord"] })
+    : []).map((entry) => [entry.id, String(entry.data()?.teacherOfRecord || "").trim().toLowerCase()]));
   for (const { studentId, classId } of studentsToAdd) {
     try {
       // eslint-disable-next-line no-await-in-loop
@@ -5155,7 +5159,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
             record: {
               ...record,
               classId: record.classId || classId,
-              audience: { individual: true, withClassId: sitsWithClassId, addedBy: actor, addedAt: now },
+              audience: { individual: true, withClassId: sitsWithClassId, addedBy: actor, addedAt: now, ...(teacherOfAdded.get(classId) ? { classTeacher: teacherOfAdded.get(classId) } : {}) },
             },
           };
         },

@@ -1,3 +1,8 @@
 [
-{"key":"03972e06452d0979","at":"+1,52 (added)","box":"a","what":"which students of a Test are this teacher's: those they teach now, and one the administrator added from another teacher's class (tests/integration/studentMovedTest.test.mjs)"}
+{"key":"03972e06452d0979","at":"+1,52 (added)","box":"a","what":"which students of a Test are this teacher's: those they teach now, and one the administrator added from another teacher's class (tests/integration/studentMovedTest.test.mjs)"},
+{"key":"0c71864f07d251d6","at":"+11,11","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+{"key":"0d650004032e83e1","at":"+48,0","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+{"key":"515e0394155f99c8","at":"+41","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+{"key":"99712bdb4b358649","at":"+44,3","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+{"key":"e31ed2906fcac16e","at":"+36","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"}
 ]

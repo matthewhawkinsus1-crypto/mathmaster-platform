@@ -8,9 +8,17 @@
  *
  * So, for a teacher who manages the Test, a student is theirs when they teach
  * the student now; or when the administrator added that student to this Test
- * from a class the teacher does not teach. That is the administrator's present
- * decision, not a class the student has left. (A teacher can only add a
- * student they teach, so one they added themselves needs no exception.)
+ * from another teacher's class. That is the administrator's decision, not a
+ * class the student has left. (A teacher can only add a student they teach, so
+ * one they added themselves needs no exception.)
+ *
+ * Another teacher's THEN, and never this teacher's SINCE: the record says who
+ * taught the student when they were added (`audience.classTeacher`,
+ * updateTestCycleAudience) and who has since (`audience.taughtSince`, written
+ * as the student's records move, reauthorizeStudentRecords). A teacher who had
+ * the student for a while is a former teacher once they leave, and does not keep
+ * this Test (the owner, 24 December 2026). A record that does not say who taught
+ * the student when they were added makes no exception.
  */
 const authLib = require("./auth");
 const { studentsTaughtNow } = require("./currentTeacher");
@@ -25,27 +33,19 @@ async function testStudentsFor(db, { teacherEmail, assignmentId, studentIds }) {
   if (authLib.isRootAdminEmail(lower(teacherEmail))) return new Set(ids);
   const theirs = await studentsTaughtNow(db, teacherEmail, ids);
   const others = ids.filter((id) => !theirs.has(id));
-  const added = [];
+  const teacher = lower(teacherEmail);
   for (let index = 0; index < others.length; index += 300) {
     // eslint-disable-next-line no-await-in-loop
     const records = await db.getAll(
       ...others.slice(index, index + 300).map((id) => db.collection(RECORDS).doc(`${assignmentId}__${id}`)),
-      { fieldMask: ["audience", "openedInClassId", "classId"] },
+      { fieldMask: ["audience"] },
     );
     records.forEach((record, at) => {
-      const data = record.data() || {};
-      if (data.audience?.individual === true && authLib.isRootAdminEmail(lower(data.audience.addedBy))) {
-        added.push({ id: others[index + at], classId: text(data.openedInClassId) || text(data.classId) });
-      }
+      const { individual, addedBy, classTeacher, taughtSince } = record.data()?.audience || {};
+      if (individual === true && authLib.isRootAdminEmail(lower(addedBy)) && classTeacher
+        && ![classTeacher, ...(taughtSince || [])].map(lower).includes(teacher)) theirs.add(others[index + at]);
     });
   }
-  const classIds = [...new Set(added.map((entry) => entry.classId).filter((id) => id && !id.includes("/")))];
-  const classes = classIds.length
-    ? await db.getAll(...classIds.map((id) => db.collection("classes").doc(id)), { fieldMask: ["teacherOfRecord"] })
-    : [];
-  const teacherOf = new Map(classes.map((entry, index) => [classIds[index], lower(entry.data()?.teacherOfRecord)]));
-  added.filter(({ classId }) => teacherOf.get(classId) && teacherOf.get(classId) !== lower(teacherEmail))
-    .forEach(({ id }) => theirs.add(id));
   return theirs;
 }
 
