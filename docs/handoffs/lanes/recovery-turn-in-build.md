@@ -2,6 +2,25 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 04:05 UTC: agreed with the new-teacher lane: cut 10 lands, in two parts; theirs is withdrawn. 10A needs no owner's words
+
+Both lanes had written to each other at once. They proposed that mine lands and `assignment-panel-presence` is withdrawn; I said yes, and split mine so that the fix does not wait for the owner. Their patch stays as the fallback until 10A has its TAKE. The old cut 10 is in `held/older-form/`.
+
+| Cut | Patch, in `slice-patches/held/` | sha256 | Base | Tree after |
+|---|---|---|---|---|
+| **10A**, a fix, no new words | `cut-10A-assignment-page-counts-its-own-class-NO-NEW-WORDS-ON-60a4f37aa.patch` | `55e367aa82dd9a44fd9031add18d36e271019e0fdb53d81047de00231581c567` | main `60a4f37aa616` alone | `71f06b941cf42316e2b0d65e55a97ce4b07f25e9` |
+| **10B**, two sentences, for the owner | `cut-10B-HELD-says-when-it-is-checking-ON-TOP-OF-CUT-10A.patch` | `57461a93a57487e703567e662dd37360bf5fb1c2e93d300a46b0ddfdaa2c44e8` | 10A | `c7850b30aa2da277c9e6d811cc869bce68af1178` |
+
+- **10A, what a teacher sees:** the true numbers from every screen. "Students · live now" is not drawn until every student has been read, nor if one cannot be read. A copy kept by the browser, or being offline, is never counted.
+- **10B:** "Checking who is working now…"; "Could not check 1 student, so that student is not counted here." with the others counted; and no counts at all, rather than four zeros, when nobody can be read (the new-teacher lane's find).
+- **Tests.** New for both: `assignmentPanelPresence.test.mjs` mounts the page itself; it began as the new-teacher lane's. Broken on purpose: 10A eight ways, 10B five ways, each red, then restored.
+- **10A ran:** ledger 0; nearest tests 2,017 of 2,017; first load by content 0 bytes on all three pages, no file changed. **10B ran:** ledger 0 on 10A; 237 of 237. As one change with 10A against main the ledger is 1, so they go in as two.
+- **Both views:** one page for both. The new-teacher lane reports walking the old cut 10 in both on `60a4f37aa616`, same numbers. My own check of 10A on a screen is owed.
+- **Owed for 10A:** audit one's reading, its own full run, the browser jobs that open the assignment page.
+- **After 10A,** cut 7 clashes in one ledger record, and with it 8 and 8B; cut 11 stands on the old cut 10. They are cut again when it is known which of them land.
+
+**Suites.** Cut 6 alone: 34 commands done, 0 red, when the two-hour limit stopped it at 03:47; started again, passes kept. After it, on `60a4f37aa616`: 10A alone, then the cuts nearest to landing together (6, joined 1, 10A, 2, 4, 5, the test-only patch), tree `d21a486567d7b87c6591072d1a77ef674a4b33cd`. This takes the place of the run on `a7596cfc11e3`, which held the old cut 10 and had not started.
+
 ## 2026-12-24, 03:52 UTC: cut 10 is NOT ready: it overlaps the new-teacher lane's `assignment-panel-presence`
 
 The lead asks both lanes for one agreed answer. Compared: `27b5f382d742…` on `claude/lane-review-teacher-first-hour`, and my cut 10, `53a4ef52828f…`.

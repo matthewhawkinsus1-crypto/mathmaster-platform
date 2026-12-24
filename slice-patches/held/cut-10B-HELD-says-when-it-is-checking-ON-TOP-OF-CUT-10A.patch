@@ -1,0 +1,110 @@
+diff --git a/docs/plans/switch-ledger/notes/assignment-page-live-words.md b/docs/plans/switch-ledger/notes/assignment-page-live-words.md
+new file mode 100644
+index 000000000..cc04db672
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-page-live-words.md
+@@ -0,0 +1,9 @@
++# The assignment page says when it is still checking, and whom it could not check (cut 10B)
++
++On top of cut 10A, which draws no live counts until every student has been read, and none if one cannot be.
++
++- While it waits: "Checking who is working now…".
++- When a student cannot be read, the others are counted again, and the page says "Could not check 1 student, so that student is not counted here." or "Could not check 2 students, so they are not counted here."
++- If nobody can be read, there are no counts, rather than four zeros.
++- **Box (a): both sentences need the owner's yes, which is not given yet.**
++- Test: `tests/platform/assignmentPanelPresence.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index cd9bd98ff..b09a0ce45 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -4,10 +4,13 @@
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"3ccb15279327bdc7","at":"+381,6","box":"d","what":"The assignment page listens to its own class while it is open, so its live numbers are true on every screen, and are not drawn until they are known; no new words (tests/platform/assignmentPanelPresence.test.mjs, tests/platform/classPresence.test.mjs)"},
++{"key":"4f1be8a7cbb49939","at":"+401,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. While the assignment page checks who is working, and when a student cannot be read, it says so (tests/platform/assignmentPanelPresence.test.mjs)"},
+ {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"5a563edba5e7a4a1","at":"+13","box":"c","what":"the import"},
+ {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"93d70300d2bf4080","at":"+530,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. While the assignment page checks who is working, and when a student cannot be read, it says so (tests/platform/assignmentPanelPresence.test.mjs)"},
+ {"key":"a364dd9b3ff5f56d","at":"+401,2","box":"d","what":"The assignment page listens to its own class while it is open, so its live numbers are true on every screen, and are not drawn until they are known; no new words (tests/platform/assignmentPanelPresence.test.mjs, tests/platform/classPresence.test.mjs)"},
++{"key":"ae3dce246cd20741","at":"+534,5","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. While the assignment page checks who is working, and when a student cannot be read, it says so (tests/platform/assignmentPanelPresence.test.mjs)"},
+ {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 7888a37c5..92a24b0fe 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -398,8 +398,8 @@ export default function AssignmentHub({
+   const roster = classContext ? studentsInClass({ students, classes, classId: classContext.classId }) : [];
+   const lesson = classContext ? describeClassLesson({ assignment, classContext, schedule: classSchedule, nowValue, roster }) : null;
+   const nameOf = hubStudentName;
+-  // No counts until every student has been read, and none if one cannot be: "not signed in" is said only when it is known.
+-  const live = classContext && presence.ready && !presence.unread.length ? classLiveProgress({ assignment, roster, presenceById: presence.presenceById, nowValue, nameOf }) : null;
++  // A student who cannot be read is left out and named as such: "not signed in" is said only when it is known.
++  const live = classContext ? classLiveProgress({ assignment, roster: roster.filter((student) => !presence.unread.includes(student.id)), presenceById: presence.presenceById, nowValue, nameOf }) : null;
+   const fetched = classContext ? loadedGrades[classContext.classId] || null : null;
+   const grades = !classContext
+     ? null
+@@ -527,11 +527,15 @@ export default function AssignmentHub({
+               </section>
+             ));
+ 
++            // Nobody could be read: no counts, rather than four zeros.
++            const countsKnown = presence.ready && (live?.total > 0 || !presence.unread.length);
+             const liveSection = live && (!pastLesson || live.workingHere.length > 0) && (
+               <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-live">
+-                <h3 id="assignment-hub-live" className="tw-card__title">Students · live now <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{live.total} in class</span></h3>
+-                <StatGroup items={liveItems} openKey={liveKey} setOpenKey={setLiveKey} label="Live student counts" />
+-                {openLive && <div className="tw-card tw-card--muted"><NameList rows={openLive.rows} detail={openLive.detail} onOpenStudent={onOpenStudent} /></div>}
++                <h3 id="assignment-hub-live" className="tw-card__title">Students · live now <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{roster.length} in class</span></h3>
++                {!presence.ready && <div className="tw-small tw-muted" role="status">Checking who is working now…</div>}
++                {presence.unread.length > 0 && <div className="tw-small tw-muted" role="status">Could not check {presence.unread.length} student{presence.unread.length === 1 ? '' : 's'}, so {presence.unread.length === 1 ? 'that student is' : 'they are'} not counted here.</div>}
++                {countsKnown && <StatGroup items={liveItems} openKey={liveKey} setOpenKey={setLiveKey} label="Live student counts" />}
++                {countsKnown && openLive && <div className="tw-card tw-card--muted"><NameList rows={openLive.rows} detail={openLive.detail} onOpenStudent={onOpenStudent} /></div>}
+               </section>
+             );
+ 
+diff --git a/tests/platform/assignmentPanelPresence.test.mjs b/tests/platform/assignmentPanelPresence.test.mjs
+index ee979e99a..79b285c79 100644
+--- a/tests/platform/assignmentPanelPresence.test.mjs
++++ b/tests/platform/assignmentPanelPresence.test.mjs
+@@ -94,13 +94,35 @@ test('a copy this browser kept is not an answer, nor is being offline', async ()
+   assert.equal(counts(view).working, 3);
+ });
+ 
+-test('a student who cannot be read is never "not signed in": then the page gives no counts', async () => {
++const CHECKING = 'Checking who is working now…';
++const said = (view) => [CHECKING, 'Could not check'].map((words) => {
++  const line = findElement(view.output, (node) => node.props.role === 'status' && [node.props.children].flat().join('').startsWith(words));
++  return line && [line.props.children].flat().join('');
++}).filter(Boolean);
++
++test('it says it is checking until it knows, and no longer', async () => {
++  const view = open();
++  assert.deepEqual(said(view), [CHECKING]);
++  say(working, working, nobody);
++  await settle();
++  assert.deepEqual(said(view), []);
++});
++
++test('a student who cannot be read is left out and said so; if nobody can be, there are no counts at all', async () => {
+   const view = open();
+   say(working);
+   listeners.get('presence/s2').fail(new Error('refused'));
+-  listeners.get('presence/s3').next(working);
++  listeners.get('presence/s3').next(nobody);
++  await settle();
++  const { working: here, offline } = counts(view);
++  assert.deepEqual({ here, offline }, { here: 1, offline: 1 });
++  assert.deepEqual(said(view), ['Could not check 1 student, so that student is not counted here.']);
++  view.unmount();
++  const refused = open();
++  [...listeners.values()].forEach(({ fail }) => fail(new Error('refused')));
+   await settle();
+-  assert.equal(counts(view), null);
++  assert.equal(counts(refused), null, 'not four zeros');
++  assert.deepEqual(said(refused), ['Could not check 3 students, so they are not counted here.']);
+ });
+ 
+ test('what Home already has is shown at once, and a closed lesson reads nothing', () => {
