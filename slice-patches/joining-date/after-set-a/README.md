@@ -8,4 +8,4 @@
 | `../step-2b-screen-leaves-out-earlier-lessons.patch` | `0f5b79bf343be6d7` | `abe29342a364` | needs Home 6 |
 | `../rules-only-the-server-writes-past-classes.patch` | `69f179ab919c2726` | | `9732c060c540` |
 
-Ledger 0 after each. No patch removes a test. The full suite of everything together is queued, on the older base (`ddd3909d7de5`). On this base the whole stack is `ffebee553cc8`: lint 0, and 3,170 tests that name the files both sides touch passed.
+Ledger 0 after each. No patch removes a test. The full suite of everything together is queued, on the older base (`ddd3909d7de5`). On this base the whole stack is `bea0598abfac`. Lint (0) and 3,170 related tests (0 failed) were run on the base named just before it, `3641bbfb520f`, where the stack was `ffebee553cc8`; the two bases differ in four files, none of them touched here.
