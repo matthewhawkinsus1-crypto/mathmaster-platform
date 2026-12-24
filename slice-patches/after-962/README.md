@@ -1,15 +1,15 @@
 # Set A, for the main it lands on
 
-The lead's order, 24 December 2026: #954, #988, #990, `LATE-ANSWER-MOVES`, #955, #960, #962, then set A. That main was rebuilt here, tree `0f7be71e27d07814895e4fc5bca54792e5da2abd`. **Land the file here, not the one in `after-928/land/`.** Apply with `git am`. If main's tree is another one on the day, tell this lane first.
+The lead's order, 24 December 2026: #954, #988, #990, `LATE-ANSWER-MOVES`, `HOME-SAYS-LATE-ANSWERS-WAIT`, #955, #960, #962, then set A. That main was rebuilt here, tree `2ce0d630789f14ab7cd8784d365afe4c96fc1888`, as the blank-submit lane also states. **Land the file here, not the one in `after-928/land/`.** Apply with `git am`. If main's tree is another one on the day, tell this lane first.
 
-**How that tree was made.** `1429c922c794` (#928, #954, #988); the screens lane's three joins on it, which give their `7af5218d1f9b`; then `STUDENT-PURGE-SPEED-after-988.patch` (`60d19b1ca49c`) and `LATE-ANSWER-MOVES.patch` (`7d2f2210507c`). Neither of the last two touches a file the others do.
+**How that tree was made.** `1429c922c794` (#928, #954, #988); the screens lane's three joins on it, which give their `7af5218d1f9b`; then `STUDENT-PURGE-SPEED-after-988.patch` (`60d19b1ca49c`), `LATE-ANSWER-MOVES.patch` (`7d2f2210507c`) and `HOME-SAYS-LATE-ANSWERS-WAIT.patch` (`7453e1fca5ec`). They apply without a clash.
 
 | File | sha256 | Tree after it |
 |---|---|---|
-| `A-FILES-1-TO-4.patch` (here), 4 commits | `87c952e4fd9aa05a0b65a0526a855ecaa30c23751c56c1fdd408660a5d09274b` | `0bb41a1a240abd7840345475c0ad6806a577bd48` |
-| `../after-928/land/B-FILES-5-TO-7.patch`, as it is | `dfdcc6c54d2a…` | `83391452c8ffd7278dd5a72be4ce6fc0b9bd696f` |
-| `../after-928/next-two/8-…`, as it is | `48d28bc7f750…` | `59201a6ef3ff8e7e7d61f607506d53620fe518f3` |
-| `../after-928/next-two/9-…`, as it is | `00efe44a4a0d…` | `b3ee4b4e176d0f07aff15c84d5a10c7d2a0c66b5` |
+| `A-FILES-1-TO-4.patch` (here), 4 commits | `52e2d22c9925844397aabea254b3253eae98d9eccfb3c8bf3388a872d836a996` | `6cb11930929df176ae3429bdccfeef9ed10db8ff` |
+| `../after-928/land/B-FILES-5-TO-7.patch`, as it is | `dfdcc6c54d2a…` | `da1cc305da3abe62b56acc3801b9270df1e9ea9b` |
+| `../after-928/next-two/8-…`, as it is | `48d28bc7f750…` | `36ca8789ccf9f54bb5683fecaaed1b4c2a15aa1e` |
+| `../after-928/next-two/9-…`, as it is | `00efe44a4a0d…` | `6863b63fab7b0a9aeee5801d5fff1c801281ad62` |
 
 ## The joins: five source files, both sides kept
 
@@ -21,12 +21,16 @@ The lead's order, 24 December 2026: #954, #988, #990, `LATE-ANSWER-MOVES`, #955,
 | `ProctorLiveMonitor.jsx` | #954 | This set's buttons; #954's rules (`proctorSessionControls`) for when Unlock, Pause and +5 min show. Submit as before |
 | `AdaptivePreview.jsx` | #954 | Both imports |
 
+`HOME-SAYS-LATE-ANSWERS-WAIT` changes `NewTeacherHome.jsx` and `homeModel.js` too; both merge by themselves, with one ledger record joined.
+
 One browser check follows #960's words: `publishedComesFirstJourneys.mjs`. The other conflicts were ledger records: two boxes are joined (`ProctorLiveMonitor.jsx`, `workspaceAssignmentActions.js`).
 
-| Check, on tree `0bb41a1a240a` | Result |
+| Check, on tree `6cb11930929d` | Result |
 |---|---|
 | Ledger: A, B, 8, 9, each on the one before | Exit 0 |
 | Lint; color check; build; first-load budget | No errors; pass; builds; within baseline |
-| First load of A over that main, as downloaded | Sign-in 2 more, student Home 142 fewer, teacher Home 430 more |
-| 20 browser checks on the screens where these meet | Running |
+| First load of A over that main, as downloaded | Sign-in 6 more, student Home 172 fewer, teacher Home 412 more |
+| 19 browser checks, on the cut before (tree `0bb41a1a240a`, without `HOME-SAYS-LATE-ANSWERS-WAIT`) | Pass |
+| 139 platform tests of the new teacher view | Pass |
+| Five browser checks, the new teacher view's among them | Running |
 | Full platform run | Running |

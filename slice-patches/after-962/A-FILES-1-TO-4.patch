@@ -1,4 +1,4 @@
-From e860458e1f356d269c7ae53de9d903de2dd778dc Mon Sep 17 00:00:00 2001
+From 5b4785ac9dd443027a78cd8e89aa03d60dca9e33 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 08:54:33 +0000
 Subject: [PATCH 1/4] Polish: the twelve approved groups
@@ -1953,24 +1953,26 @@ index 000000000..6cb384547
 +{"key":"ab4cc4d3b56013e8","at":"+42","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-index 030813278..54398d05f 100644
+index 9ccbd8cf7..43f29e551 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
  [
+ {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 +{"key":"243a2e7a4468f500","at":"+75,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
  {"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
-@@ -10,12 +11,14 @@
- {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+@@ -14,6 +15,7 @@
+ {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 +{"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
+@@ -21,6 +23,7 @@
  {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
@@ -2075,19 +2077,19 @@ index 000000000..e42652397
 +{"key":"8d66bb656e99bc1a","at":"+55","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-index 410c98d3a..78d8fd555 100644
+index bde841691..126774d3b 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-@@ -7,7 +7,9 @@
- {"key":"41d7c00574264132","at":"+317,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+@@ -11,7 +11,9 @@
+ {"key":"4c25b68dc3807a41","at":"+171","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
  {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
 +{"key":"5e2377670d85ae36","at":"+112","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
 +{"key":"6960b8c6b6add3d1","at":"+106,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"6ce0288072d9baff","at":"+416,3","box":"a","what":"The new view's Grading card opens To review on every class, because its number counts every class; it kept the class at the top. Needs the owner's yes"},
  {"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
- {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
- {"key":"89e74ca78ff039d3","at":"+142,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"871b961510d2a545","at":"+397","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
 index 478c0bfa4..b0c36ab70 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
@@ -3611,10 +3613,10 @@ index 36a2836ec..1d1576142 100644
    );
  }
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index 2121e40d9..aee46fe5b 100644
+index 2d83caed0..1e69d3338 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
-@@ -27,6 +27,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
+@@ -28,6 +28,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
  import {
    ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
  } from '../../../platform/teacher/nextView/homeModel.js';
@@ -3622,7 +3624,7 @@ index 2121e40d9..aee46fe5b 100644
  import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
  import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
  import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
-@@ -59,7 +60,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
+@@ -63,7 +64,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
  export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
    const {
      allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
@@ -3631,7 +3633,7 @@ index 2121e40d9..aee46fe5b 100644
      onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
      onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
      warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
-@@ -79,8 +80,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -83,8 +84,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
    );
    const current = classInSession(day, activeClassId);
    const monitored = useMemo(
@@ -3903,7 +3905,7 @@ index 42a75d23d..17037c9f0 100644
    if (has(row, LIVE_FLAGS.NOT_STARTED)) {
      return {
 diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
-index 3b7c09d10..06fb7a93e 100644
+index 924ac1d9b..54e235e59 100644
 --- a/src/platform/teacher/nextView/homeModel.js
 +++ b/src/platform/teacher/nextView/homeModel.js
 @@ -111,12 +111,13 @@ export const buildHomeRoom = ({
@@ -8010,7 +8012,7 @@ index 000000000..318eb7d47
 +  assert.match(app, /onWeeklyGoals=\{setWeeklyGoalsByClass\}/);
 +});
 
-From 1ebce60f16091faf0d87facc8c63362db4cf7eda Mon Sep 17 00:00:00 2001
+From 1c76eb58755a715221be90fd9c1eb4b1f4d5b23d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 08:54:33 +0000
 Subject: [PATCH 2/4] Polish: the later set
@@ -22154,7 +22156,7 @@ index 000000000..48c84145e
 +  assert.deepEqual(printableQuestionFromResolved(solve).givens, ['Inequality: $2x + 1 < 7$']);
 +});
 
-From cc5e2c88a9851ce1974ffce64ba297e986f0bca8 Mon Sep 17 00:00:00 2001
+From 4d575c44efc60feb39214658271a10373b7fab0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 08:54:33 +0000
 Subject: [PATCH 3/4] My Math Path claims no recent work a student has not done
@@ -22435,7 +22437,7 @@ index 000000000..0cfea700f
 +  assert.match(view, /responsiveReview: 'Extra practice with a skill from the course\.'/);
 +});
 
-From 3130ed72154dee362c047f917f6fed0d191462ce Mon Sep 17 00:00:00 2001
+From f711b8e1acbc4197741ccf3b39a6d596eca271b6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 08:54:33 +0000
 Subject: [PATCH 4/4] A skill the class has not reached is not called review
