@@ -17,6 +17,25 @@ For the integrator's order of 24 December, 14:00 UTC: #990, #991, #992, LATE-ANS
 
 Row 480's file looks different from the last cut only in where its lines stand; the old file applies too. Use the files here.
 
+## New trees: LATE-ANSWERS-ON-RESULTS was cut again
+
+It is now `770f174d30e3`: one row more in the inventory of district queries, a plan's words, and tests. No program line changed, and no patch or join here touches those four files, so every file above stands. Main after set A is now `e583a335b045875cc7761329a02ed67aa8c96029` (after #962: `dd508debc3b3df99d87e5b123bac2110128bf92c`).
+
+| Patch | Tree in the table above | Tree now |
+|---|---|---|
+| `ROW-405-timing-off-stays-open` | `7f2528f7d9ec` | `db67f7c2a6aa4eb13a9e7666ad5ab68e97b96b3e` |
+| `STANDARDS-TEXT-AFTER-FIRST-PAINT` | `fb29102122a1` | `90dec953319468ea6c1155a1328bf2d8eb174215` |
+| `ROW-236-233-connection-words` | `a5e66c103d24` | `02b82e752c37952148ad472b16cbf08664ca70e4` |
+| `ROW-480-college-and-career-search` | `95f584aa2160` | `060ae0e882bd30ad3c2391c1d139d1b23500a12a` |
+| `QUESTION-BENCH-LESSONS` | `6fef06c1eb25` | `c8cb5b7b623dcc4546beece43a93b6830d68b0fc` |
+| `EXAM-SKILL-CARDS-FIT` | `86c0fc7abcb6` | `bc369e4fbee9ba1789502396396de791d1bad467` |
+| `YOUR-SCHOOL-FIRST-SLICE` | `69115526205c` | `b28cb03ec6adeba0e436a1c6b2b229bbcfbc5a06` |
+| `ROW-459-morning-after-a-lesson` | `88aea8b8f071` | `95685a2b217045590f0cc010b0d73d025a06b649` |
+| `TEST-IN-CLASS-TILES` | `812617803a5a` | `dd8c0ae761739ca0fb11a1116182035f33434183` |
+| `ROWS-663-664-STANDARDS-PAGE` | `43569fa8e9c2` | `1a783896e1e78c666bd35e1a166c3928b58484e0` |
+
+#993 adds one test file after #992, and moves every tree once more by that file.
+
 ## The three joined by hand
 
 **"Your school": test files only.** Set A and this patch each taught the browser tests' stand-in server (`fakeFunctions.js`) to list teacher accounts. Set A's is kept: it returns the records on file, as the deployed function does. This patch's walk now puts three accounts there, one revoked, and checks that the page counts two.
