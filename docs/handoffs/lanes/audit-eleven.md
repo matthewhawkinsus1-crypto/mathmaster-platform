@@ -5713,6 +5713,14 @@ live, and it reads what steps 1 and 2a save.
 **Not checked:** the Home page or the To review list in a browser with a moved student; a real database;
 a district in another time zone; a full suite.
 
+## #988 is on main, 24 December
+
+Main is `8397800f1`, tree `e27e20318380`: fetched and read here, and it is the tree I rebuilt beforehand.
+Every tree on this page stated on `e27e20318380` stands on today's main. The integrator reports the owner's
+"Accept Q467 to Q485" and names Q475 and Q480 as the two that concern me; I could not find the page that
+holds their words from here and have asked which patches they cover. Until I have read them, each row above
+that says "with the owner's yes" still says so.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
