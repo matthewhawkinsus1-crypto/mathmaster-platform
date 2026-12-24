@@ -111,7 +111,7 @@ EXAM-PRACTICE-COMES-LATER is not ready until both views are checked on `49867424
 The owner said yes to this row on 24 December (Q347). It stays held until a clean full test run and a finished audit are written down. The file is `ASVAB-1-ACROSS-A-BRACKET.patch`, `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7`.
 
 - **Audit: finished.** Audit two says TAKE on this same file: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, under "The five ASVAB questions".
-- **Clean full test run: owed.** It has only been run together with the other patches here. A run of ASVAB-1 alone on `main` `498674247` (tree `5878f32331d8`) is queued behind the browser list: the platform suite, tests/tools, the plain checks, lint, build, the emulator suites, and the 7 browser jobs CI picks for it.
+- **Clean full test run: going since 03:41 UTC, 24 December.** It runs the second cut, `ASVAB-1-ON-CONTENT-FIXES-2.patch`, on `main` `60a4f37aa` joined with #959 at `3c68e39ae` (tree `988390e10e32`): the platform suite, tests/tools, the plain checks, lint, build, the 38 emulator suites, and the 7 browser jobs CI picks for it.
 
 **What a student sees, beyond what the owner's page says.** The page names the key, 18 to 29, and the refresh button. The patch also does this:
 
@@ -174,8 +174,10 @@ Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTE
 - Platform suite, four parts: 22,555 tests, 22,553 pass, 0 fail, 2 skipped.
 - tests/tools, every plain check, the ledger, the writing check, lint, build and the first-load check: exit 0.
 - First load against `main` `5083a3cd6`, by content with file names held still: 0 bytes at sign-in, 0 on the student home, 0 on the teacher home.
-- Emulator and rules suites: 33 of 38 have finished, all exit 0.
-- **Not started:** CI's 70 browser jobs, which come next.
+- Emulator and rules suites: 38 of 38 exit 0.
+- **CI's browser jobs, the whole list, in CI's fonts: 65 of 70 pass. The other five are known local reds,** listed in `KNOWN-LOCAL-RESULTS.md` beside the shared runner. No real check failed.
+  - `teams-family-emails`: the driver answers an outside address itself, inside the browser, and the page block cannot tell that from a real answer. Every check in it says ok.
+  - The four `forced-colours` jobs: one case of the self-test, `math-fixed-colour`, light, finds nothing in this container's newer browser. The certification itself passes in all four. The same four were red on `main` alone on 23 December.
 
 On `716113f5d` (tree `969a429cb4bf`) the platform suite ran 22,529 tests: 22,526 pass, 2 skipped, and the 1 red explained above. Everything else that ran there exits 0. Its browser list was moved to `5083a3cd6` before any job had started.
 
