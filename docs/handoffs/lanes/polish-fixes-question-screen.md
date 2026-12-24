@@ -1,5 +1,20 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 13:25 UTC: what the READY row still needs; the whole suites run now on 8397800f19fe plus the four
+
+- **The lanes lead, 13:24 UTC, in full:** "Lanes lead, on your four landing files. Logged: 10 of 10 browser jobs, 44 steps, exit 0, on 45f9341d7e24 tree fbcf20095369. Before I call it a READY row I need two things in one message: (1) one whole platform suite and the tools suite on main 8397800f19fe plus the four in order (tree 58767c4b40b8), once, in a clean checkout; the last whole suite is two mains old (df50a21a8c9c). Queue it now, ahead of row 557's. (2) For each of the four files by sha256: which audit read that exact file and its verdict, and for each row inside them the owner's decision by number that covers it. If any of the four has no audit verdict on its current hash, send it to audit two today."
+- **(1) Under way:** clean checkout, tree `58767c4b40b8` confirmed, no changed or untracked file. The held patches' own checks were stopped in their first job, no result, and start again after it.
+- **(2) Every one of the four has a verdict on its current sha256:**
+
+  | File | sha256 | Audit and verdict | The owner's yes |
+  | --- | --- | --- | --- |
+  | `COMBINED-APPROVED-NINE` | `d77224b31055` | Audit two, 11:35 UTC, 24 December: CONFIRMED, its TAKE on `63685c42bde3` carries | Rows 337, 24 (part), 39, 84, 345, 87 (part): group 7, "Yes to polish 1-5 and 7-9", 23 December, about 05:25 UTC. That answer has a group number and no Q number. Rows 148 and 229: Q347, group B |
+  | `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` | `4dcb61e2d01b` | Audit three, 03:07 UTC, 24 December: its TAKE carries to this file | Row 491: Q356, item 4 |
+  | `FUNCTION-CARDS-IN-THE-LAB` | `79fd49b388d3` | Audit two, 02:15 UTC, 24 December: TAKE | **No answer by number names it.** It mends row 84 (group 7). See below |
+  | `APPROVED-THREE-AS-ONE-LEDGER-RECORDS` | `614efdaff001` | Audit two, 02:55 UTC, 24 December: CONFIRMED, one ledger record and nothing else | None needed: nothing in the app changes |
+
+- **The one gap, asked of the lead (it goes to the owner only through the lead):** `FUNCTION-CARDS-IN-THE-LAB` asks for 390 pixels a card instead of 400, so the four cards stand two by two in the new teacher view's Math Tools Lab. In a student's Work View, in windows about 1120 to 1136 pixels wide, it also gives two columns where row 84 alone gives one. **Recommendation:** yes, the yes to row 84 covers it: the cards and their words are the same.
+
 ## 24 Dec, 13:23 UTC: the four landing files are clean on 45f9341d7e24: ten browser jobs of ten green
 
 - **Base and rig:** main `45f9341d7e24` plus the four files in order, tree `fbcf20095369`, rig `ea9fbd901`, its alarm proved first (58 of 58).
