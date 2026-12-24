@@ -2,7 +2,7 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
-## 2026-12-24, 08:58 UTC: the saved-copy check found two false counts in cut 10; both are fixed in a new joined form
+## 2026-12-24, 08:48 UTC: the saved-copy check found two false counts in cut 10; both are fixed in a new joined form
 
 **New form: `held/ONE-PULL-REQUEST-cut-10-with-10A-10B-and-10C-ON-df50a21a8.patch`**, sha256 `4fbb7bbac433b05906a15cf532181e0a5fcd2bc809ebd7570ef5bf775d72487c`, base `df50a21a8c9c`, tree `a790eb6b6fa49e269dff322949f923ab1b23362c`. The earlier joined form (`a6b26b2b2895…`) and 10A and 10B alone are in `held/older-form/`: do not take them. The new form is held for audit one and for the owner's yes. **It has no new words,** so the question already asked is unchanged. No function changes, so no function to release.
 
@@ -22,7 +22,7 @@ Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its 
 - **Tests:** two are new in `assignmentPanelPresence.test.mjs` and one in `classPresence.test.mjs`. **Two of my own unmerged checks said the opposite and are replaced:** that Home's numbers show at once, and that the last answer stands when the line drops. Five breaks of the code each turned the tests red. Nearest tests and the ledger's own on `a790eb6b6fa4`: 2,019 of 2,019. Ledger on its base: exit 0.
 - **Not done on the new form:** its 69 commands and 12 browser jobs (the results on `6db7f9d6dd96` are the old form's), first load, and the new teacher view, which opens the same panel.
 
-**Landing stack, cut again with the new form,** `df50a21a8c9c`, tree `25a5a62e8dc26d4c649c98d0e15f0447105650f6`; each patch applies and its ledger is exit 0. I stopped the run on `0f6d842125e3` about 15 minutes in and started this one.
+**Landing stack, cut again with the new form,** `df50a21a8c9c`, tree `25a5a62e8dc26d4c649c98d0e15f0447105650f6`; each patch applies and its ledger is exit 0. I stopped the run on `0f6d842125e3` about 17 minutes in and started this one. (My messages about this entry said 08:58; the clock said 08:48.)
 
 ## 2026-12-24, 08:15 UTC: joined cut 10 passes its whole command list; `df50a21a8c9c` is green; the rig is now `ea9fbd901`
 
