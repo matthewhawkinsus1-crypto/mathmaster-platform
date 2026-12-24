@@ -6,6 +6,8 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Where each piece stands
 
+**On hold since 24 December.** The integrator's `docs/handoffs/priority-list.md` does not name these patches. Nothing is recut, and no full run is made, until the integrator calls a base firm and puts them on the list. Patches 6, 7 and 8 are finished: both audits take them and their full runs are clean. Patch 8 also needs a person's check of its facts before any question is switched on.
+
 | | Piece | State | Patch and note |
 |---|---|---|---|
 | 1 | The first batch: 25 questions (9 rewritten, 16 new) | Built | `slice-patches/GRADES-6-8-1-first-batch-delivery.md` |
@@ -14,13 +16,13 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
 | 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
-| 7 | 18 questions that named a picture, now drawn with what My Math Path already has | Written, in neither bank; lands after patch 5; with audits eight and ten | `slice-patches/GRADES-6-8-6-drawn-pictures-delivery.md` |
-| 8 | Five new kinds of picture (set diagram, number line, shaded grid, chips, squares on a right triangle), and 24 questions | Built, off (`PATH_DATA_DISPLAYS`); lands after patch 6; with audits eight and ten | `slice-patches/GRADES-6-8-7-pictures-delivery.md` |
-| 9 | 60 questions for the 12 money standards (Q363) | Built, off (every question marked inactive); lands after patch 7; with audits eight and ten. Facts for a person to check: `grades-6-8-money-facts.md` | `slice-patches/GRADES-6-8-8-money-delivery.md` |
+| 7 | 18 questions that named a picture, now drawn with what My Math Path already has | Written, in neither bank; lands after patch 5; both audits take it, full run clean | `slice-patches/GRADES-6-8-6-drawn-pictures-delivery.md` |
+| 8 | Five new kinds of picture (set diagram, number line, shaded grid, chips, squares on a right triangle), and 24 questions | Built, off (`PATH_DATA_DISPLAYS`); lands after patch 6; both audits take it, full run clean | `slice-patches/GRADES-6-8-7-pictures-delivery.md` |
+| 9 | 60 questions for the 12 money standards (Q363) | Built, off (every question marked inactive); lands after patch 7; both audits take it, full run clean. Facts for a person to check: `grades-6-8-money-facts.md` | `slice-patches/GRADES-6-8-8-money-delivery.md` |
 
 ## Five teacher faults
 
-The first five are on `main` since 23 December (#944). `delete-sees-moved-students` sits on `main` `0d0883f236ff` and goes in as its own pull request.
+All six are on `main`: the first five by #944, `delete-sees-moved-students` by #952.
 
 | Finding | What changes | Patch and note |
 |---|---|---|
