@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-24, 13:30 UTC: main is `8397800f19fe`; the eleven and all that applied before still apply
+
+**The lead, 13:12 UTC, in short:** #988 merged; main is `8397800f19fe` (tree `e27e20318380`), its CI only started. Try each patch; one message. Runs under way on `45f9341d7e24` stay; one not started goes once on the new main; no whole suite again only because main moved. #988 changes no file of mine.
+
+- **`APPROVED-ELEVEN-AFTER-954` `c18d77790cea`: same hash, plain `git am`,** tree `46ca529d5dd2`; stop after commit 20 for `54a98a60e594`; ledger 0, ledger-order test green, 1,531 of 1,531 own tests there. Its full runs on `45f9341d7e24` stand.
+- **The three walk drafts:** same hashes; trees O69 `caac179af5c4`, O70 `890771dbe2fe`, O71 `aeef585245f6`, together `3ba1c480bbd0`; 236 of 236 own tests.
+- **Also the same:** LIBRARY-FILTERS-SAID `8bbe0d979cab`, HELD-LIBRARY-OPENS-ITS-LESSON `e6d834ee5a72`, HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE `5e6d0047d765`, EXIT-TICKET-TIMING-ENDS alone `ede03a69fe46`. Own tests 145, 22, 341 of the same, and the eleven's. The two Library patches share one ledger record: whichever lands second has it joined.
+- **The seven that wait need the new cut they needed before,** no more; after the eleven land.
+- **The walk drafts' runs on `45f9341d7e24`, tree `f824c42a544f`:** first load 0 bytes on all three pages; the drive in both views at both widths shows the new words, and row 16's picture is taken again. Four browser jobs are running. Their platform suite and lint had not started, so they go on `8397800f19fe`, tree `3ba1c480bbd0`.
+
+**The lead, 13:22 UTC, in short:** with `--only`, a name that matches no job runs nothing and still exits 0. Check that the number of jobs that ran is the number asked for, and say it. Known chance reds on main alone: `secureExamNavigation.mjs` "the record keeps the points beside the answers", about 1 in 10, and `afterLastMiss.mjs`. **Checked here:** every browser log of mine says how many jobs it ran, and none is empty.
+
 ## 2026-12-24, 13:08 UTC: the approved eleven are run in full, all green
 
 **`APPROVED-ELEVEN-AFTER-954.patch`,** sha256 `c18d77790ceae89e301ea3fdeded139cdf9908bfcadffa34510ad7661a481849`, on main `45f9341d7e24` (green in its own CI, read by the lead), tree `efe09ce41900`. Audit two: CONFIRMED, TAKE. The owner's yes: polish group 3 of 23 December for rows 32, 28, 12 (part), 44, 340, 392 and 156 (its three phrases); Q347 and Q356 item 11 for rows 547 and 342.
