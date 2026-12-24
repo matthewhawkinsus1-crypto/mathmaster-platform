@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index bc9eff75536c460610af2890c6fd5397909ab8ac..f5e817a712d3cb5a7f6c84ebdd80c03e76cf702e 100644
+index 8f7e85e9f98c802ca2250e1c22296675acb472ac..0fefc55ba46e4942ecd04ae5ce2cc628274892ee 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -106,3 +106,53 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
@@ -72,27 +72,28 @@ index c5964c8c2f45c146103ea982d8872d126222a008..fa952bab5fbea81cc11f7e3fc0aa177f
 +{"key":"bd8ad600f02c28c7","at":"+115","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
-index 669e8643ec17fa44dc8b24d41fea705993e1fd45..5a8727b824120cc5e477a4d3c4e7e7a27e5630cf 100644
+index 68566ea646324f06064629cb0c63ed91eef6f5a0..7cc6099e67a3f0893a93b8353cce5873c2bf2d26 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
 @@ -1,8 +1,18 @@
  [
 +{"key":"0b1092d0d0cd2423","at":"+103","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"0d2937cde13c76b0","at":"+145","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
-+{"key":"11f1ad2f88e72488","at":"+221","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
- {"key":"14d4e7f60a4a26d8","at":"+19","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
++{"key":"11f1ad2f88e72488","at":"+227","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"20acdec41193fbec","at":"+118","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"29412da106615ea1","at":"+133","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"39f82fee47289357","at":"+43","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"4de9853a99a19e86","at":"+142","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"4e43f4319b11df57","at":"+12","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
 +{"key":"6c4436b0ef4b800c","at":"+35","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
- {"key":"7850bb81bce92251","at":"+217,2","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
+ {"key":"6e7d21b31a1edfc6","at":"+230,2","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
+ {"key":"6fcbaa4298dea4a4","at":"+19","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
  {"key":"8e103e2ad43363a5","at":"+1,217 (added)","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
- {"key":"96faff437a91cb91","at":"+210","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
- {"key":"c6f9276db08065db","at":"+224,2","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
-+{"key":"d8b9744894ec0bce","at":"+223","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
- {"key":"db84462f3e252b44","at":"+194,5","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
+ {"key":"96faff437a91cb91","at":"+215","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
+ {"key":"b3124d79287f048d","at":"+194,10","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
+-{"key":"c38927c13ac3ecc1","at":"+222,3","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
++{"key":"c38927c13ac3ecc1","at":"+222,3","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
++{"key":"d8b9744894ec0bce","at":"+229","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json
 index 06af2cbd70d1c2b454fbffdebaba3823ffef58d3..70c61810deb903487814504a834922ee67bad967 100644
@@ -108,27 +109,26 @@ index 06af2cbd70d1c2b454fbffdebaba3823ffef58d3..70c61810deb903487814504a834922ee
 +{"key":"badd6c68acc2dcef","at":"+45","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
-index c3fef7f31a67665c56e993c01e5c323a2cd3da02..9b2f9aee1fd74bfc80f5d255884f9fb64127365f 100644
+index a91ef434f0ad706c849762d44f018d2ef851b386..55eeaa305c6deab99d0725997efdaa282d2123e8 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
-@@ -19,16 +19,20 @@
+@@ -18,15 +18,19 @@
  {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
  {"key":"5544c7ba46c20605","at":"+455,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"57b0368bdb2a896d","at":"+397","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"5ec8c93b20122ea1","at":"+491,2","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"5ec8c93b20122ea1","at":"+486,2","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"63de2a04a148cdf6","at":"+506","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
  {"key":"6d699bce17c26eeb","at":"+471","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
-+{"key":"6ea9f2b103114d00","at":"+477,3","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"6ea9f2b103114d00","at":"+472,3","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"6f6cfbcfe2deead1","at":"+415,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"715d27f6453ffe4f","at":"+546","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"793ea284517e1d96","at":"+456","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
  {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
  {"key":"8021fb443f0bc101","at":"+452","box":"d","what":"Worksheet lane, patch 12: graphs to choose from print in the screen's order and by the screen's names, so Graph A on paper is Graph A on screen. No built-in question is changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
-+{"key":"9ad66aa8de216eaa","at":"+536,2","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
- {"key":"9fb02aae722d5f66","at":"+2,2","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
++{"key":"9ad66aa8de216eaa","at":"+531,2","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"a0029cb3a07aeb9b","at":"+457","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"a2454c6fb14f53f1","at":"+511","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
-+{"key":"a26ddc767a8c32f3","at":"+459,2","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
++{"key":"a26ddc767a8c32f3","at":"+454,2","box":"d","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"b81b8be10e09a504","at":"+450,7","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"bc8060a727ab5dc5","at":"+470","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"c845f25a7d13972d","at":"+488","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
@@ -204,7 +204,7 @@ index 9d149f10f8e9c8d6961ca6b1f82ce57fe8a1a847..0b0e4bca6d55a79842a3da990d0972bc
    return parts.length ? { parts } : {};
  };
 diff --git a/src/platform/resources/assignmentWorksheetModels.js b/src/platform/resources/assignmentWorksheetModels.js
-index 0efc3c756a9002c8c345ff2e35b5ee4364053aac..4add9870c364f88754e65e56a2027a6da467e003 100644
+index adf59a104a8cea6e804391d986354f3ce6a27d22..17654bdbfed21fb97471f4b7e4560fbac0d83d28 100644
 --- a/src/platform/resources/assignmentWorksheetModels.js
 +++ b/src/platform/resources/assignmentWorksheetModels.js
 @@ -9,6 +9,7 @@
@@ -273,9 +273,9 @@ index 0efc3c756a9002c8c345ff2e35b5ee4364053aac..4add9870c364f88754e65e56a2027a6d
      })),
    ];
  };
-@@ -217,9 +218,9 @@ const READERS = {
-  * situation gives it as the sheet's `scenario`, above everything. `screenNote`
-  * is the line a question needs that the paper may not hold all of.
+@@ -223,9 +224,9 @@ const READERS = {
+  * is the line a question needs that the paper may not hold all of, `givens` a
+  * value its words leave out.
   */
 -export const printedModels = (question = {}) => {
 +export const printedModels = (question = {}, seen = {}) => {
@@ -284,7 +284,7 @@ index 0efc3c756a9002c8c345ff2e35b5ee4364053aac..4add9870c364f88754e65e56a2027a6d
 +  const parts = typeof read === 'function' ? read(question, evenChoiceKey(seen)) : [];
    const situation = question.source?.kind === 'scenario' && read === lineBoard ? String(question.source.prompt ?? '').trim() : '';
    const screenNote = screenOnly(question);
-   return { ...(parts.length ? { parts, ...(situation ? { scenario: situation } : {}) } : {}), ...(screenNote ? { screenNote } : {}) };
+   return { ...(parts.length ? { parts, ...(situation ? { scenario: situation } : {}) } : {}), ...(screenNote ? { screenNote } : {}), ...startValue(question) };
 diff --git a/src/platform/resources/assignmentWorksheetParts.js b/src/platform/resources/assignmentWorksheetParts.js
 index f9fe5e3134e0cbe873e16d90e3f44590e5c32e4c..80189a4c52b6403905e26ac7d1b56d415eeae709 100644
 --- a/src/platform/resources/assignmentWorksheetParts.js
@@ -324,10 +324,10 @@ index f9fe5e3134e0cbe873e16d90e3f44590e5c32e4c..80189a4c52b6403905e26ac7d1b56d41
    return parts.length ? { parts } : {};
  };
 diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
-index b1a1bfeccb9a04f744e0ef5181ebef78f50f3c0a..76cc4c99707aa5f9e24c92300a8b43cd936d4ff4 100644
+index f96d951f91d67b2a602cd99c250d9c70bfe68dcd..65926c82205e8f755d1433d856459917d9a1a6af 100644
 --- a/src/platform/resources/assignmentWorksheetPdfModel.js
 +++ b/src/platform/resources/assignmentWorksheetPdfModel.js
-@@ -456,8 +456,8 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
+@@ -451,8 +451,8 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
  };
  
  // The question's own pictures, then what its screen gives. A graph the screen draws or orders by its own rule (`given`) stands in for the sheet's reading of it.
@@ -338,7 +338,7 @@ index b1a1bfeccb9a04f744e0ef5181ebef78f50f3c0a..76cc4c99707aa5f9e24c92300a8b43cd
    // An answer key has nothing to draw on.
    const own = printableVisualsFromResolvedQuestion(question, { includeAnswers }).filter(({ kind }) => kind !== 'blankGraph' || !includeAnswers || includeSolutions);
    const replaced = new Set(given.filter((visual) => visual.given).map(({ kind }) => kind));
-@@ -474,6 +474,9 @@ export const printableQuestionFromResolved = (question = {}, {
+@@ -469,6 +469,9 @@ export const printableQuestionFromResolved = (question = {}, {
    answerLinesFor = answerLinesFromResolvedQuestion,
    partsOf = () => ({}),
    workspacesOf = () => [],
@@ -348,7 +348,7 @@ index b1a1bfeccb9a04f744e0ef5181ebef78f50f3c0a..76cc4c99707aa5f9e24c92300a8b43cd
  } = {}) => ({
    sourceIndex,
    number,
-@@ -485,8 +488,8 @@ export const printableQuestionFromResolved = (question = {}, {
+@@ -480,8 +483,8 @@ export const printableQuestionFromResolved = (question = {}, {
    scenario: scenarioText(question),
    givens: structuredGivenLinesFromResolvedQuestion(question),
    choices: visibleChoices(question),
@@ -359,7 +359,7 @@ index b1a1bfeccb9a04f744e0ef5181ebef78f50f3c0a..76cc4c99707aa5f9e24c92300a8b43cd
    workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
    ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
    ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
-@@ -530,6 +533,8 @@ export const assignmentWorksheetModel = ({
+@@ -525,6 +528,8 @@ export const assignmentWorksheetModel = ({
        answerLinesFor,
        partsOf,
        workspacesOf,

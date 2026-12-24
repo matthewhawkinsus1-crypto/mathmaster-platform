@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index be5708d4e019849f8efc7ccf75598eaf1ac1362b..bc9eff75536c460610af2890c6fd5397909ab8ac 100644
+index 1dc6244eb1aeb692701f5a677fc6143771a68ebd..8f7e85e9f98c802ca2250e1c22296675acb472ac 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -104,3 +104,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s

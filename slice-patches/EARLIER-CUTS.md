@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 24 December 2026 (UTC): 22.R3 is withdrawn within the hour
+
+It added 58 bytes to a student's first load and 108 to a teacher's: one line stood in a file the pre-flight shares. R4 has the line in a file that loads with the print code; the paper is the same, and the first load is back to 0 bytes. Withdrawn: 22.R3 (`dda154ac`), `17.ON-22.R10` (`80b9717b`), `13.ON-17.R17` (`9ed8db58`), `4D.ON-13.R15` (`b0303e96`), `4B.ON-4D.R14` (`5f54dd33`), `4C.ON-4B.R11` (`135e15fc`).
+
 ## 24 December 2026 (UTC): 22 is cut a third time, and the five above it
 
 R2 looked for the shape of a formula in the words; a short prompt often names the form of the answer, which is one. R3 looks for the tool's own numbers. Withdrawn: 22.R2 (`188bd76f`), `17.ON-22.R9` (`ec5e6b9c`), `13.ON-17.R16` (`195cb184`), `4D.ON-13.R14` (`4592239c`), `4B.ON-4D.R13` (`afea2bbe`), `4C.ON-4B.R10` (`9d695858`). The code of the five is the same.
