@@ -22,7 +22,16 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **The full platform suite on `564db06320fa`, run by the lane:** 22,868 tests, 22,866 pass, 0 fail, 2 skipped; `tests/tools` 2,031 of 2,031; 17 of CI's 18 plain checks, `audit:theme-colors` red as on the bare preview.
 
-**Mine, on the same tree:** the 29 browser jobs that open the teacher harness this set changes are running, 14 in at 05:06 UTC: 13 pass, and `teams-family-emails` is the known local red. Of CI's 38 emulator suites `test:rules` is in, 481 of 481; the other 37 follow the browser jobs, one at a time, in a sealed network. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
+**Mine, on the same tree, all in at 07:08 UTC:**
+
+| Ran on `564db06320fa` | Result |
+| --- | --- |
+| 29 browser jobs, the ones that open the teacher harness this set changes, CI's fonts | 28 pass; `teams-family-emails` red as on this machine always, its own checks pass |
+| CI's 38 emulator suites, one at a time, in a sealed network | 38 pass, 0 failed tests |
+
+`test:challenge-finish` was stopped once by my own 15-minute limit: it began four minutes after midnight in Chicago, when it waits up to 24 minutes by design. Alone, with CI's limit: 712 of 712. The browser list was stopped once at a two-hour limit and went on from there.
+
+**So the set is through its audit: every patch TAKE, every run on the exact cut.** **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
 
 ### 24 December 2026, 03:57 UTC: the second forms on the newest preview
 
