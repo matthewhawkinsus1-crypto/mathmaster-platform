@@ -28,6 +28,33 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Eighteen approved patches in one file: TAKE, when the lane's full run is clean
+
+`claude/lane-polish-fixes` at `5e338f5c9`, `slice-patches/landing-third/13-EIGHTEEN-APPROVED-PATCHES.patch`.
+
+| sha256 | Base tree | Tree with it | Verdict |
+| --- | --- | --- | --- |
+| `3b22f0cb602a` | `aee02a257dd3` | `c3601852678e` | TAKE, after #958, #954, #934, #960, #962, row 405 and the twelve landing files, and with the lane's full platform and tool runs at 0 failures |
+
+**One decision is needed first about a neighbour.** This file and the "On Track" patch below both rewrite Weekly Path's Engagement column, and they do not agree:
+
+| A student who has done | This file (row 196) | "On Track" (Q323, Q328) |
+| --- | --- | --- |
+| 0 of 4, week still open | Not started yet | Not started |
+| 1 of 4 | In progress | On Track |
+| No sessions set | — | No goal this week |
+| The sessions could not be read | — | Unavailable |
+
+Whichever lands second conflicts in five files and needs a new cut. Someone must say which words win. The "On Track" patch also mends two other places (the learning profile, and Domain readiness), and those are needed either way.
+
+**The joins are right.** I rebuilt the base from the lanes' own recipes: every tree on the way matches the published one. Apart from the ledger and the workflow lists, every added and removed line is the same as in the eighteen patches as audited, except the two places in Grade Export the lane names. There, TEAMS sync on gives the approved words and sync off keeps "Final grades as CSV files".
+
+**Pairs that are fine alone and wrong together:** I looked for others in the product code and found none inside this file. The clash above is with a patch outside it.
+
+**Ran on the end tree:** ledger, lint, build and first load exit 0; the workflow file reads as YAML and loses no job; the platform tests it changes, 260 of 260; its 19 browser checks, all pass in GitHub's fonts. Of seven faults of mine, five turn a platform test red and the other two turn its browser checks red.
+
+**Not run by me:** the full platform suite, the tool tests and the five walks on this tree.
+
 ## The accessibility lane's finished merge of #928, on main `498674247c56`: TAKE
 
 Main now holds #901, #964, #925 and #926. Its tree is `74a92766b67d`, the one this page gave for that point.
@@ -76,7 +103,9 @@ Main now holds #901, #964, #925 and #926. Its tree is `74a92766b67d`, the one th
 
 **No new cut is needed if #958 lands next.** The lane's ledger check fails against today's main, but #958's pushed branch (`f0532101d841`) already has this patch's exact base tree. I applied the patch on that branch: same end tree, ledger exit 0. If anything else lands before it, check the tree again.
 
-**Both things I owed them are done.** One wrong answer in a domain now reads "Not enough evidence yet". When this week's sessions cannot be read, all three cells say "Unavailable" and one sentence says why; while they are being read, all three say "…". A week with nothing to do reads "No goal this week".
+**It clashes with row 196** in the eighteen-patch file above: both rewrite the Engagement column, in different words. The words must be settled before either lands. Landing this one early also changes every later tree in the queue.
+
+**Both changes I asked for are made.** One wrong answer in a domain now reads "Not enough evidence yet". When this week's sessions cannot be read, all three cells say "Unavailable" and one sentence says why; while they are being read, all three say "…". A week with nothing to do reads "No goal this week".
 
 **In the browser**, which the lane had not done: its own journey passes (eight students: read refused, answered, on its way). I also watched every change to the cells as the tab opens, at 1366 and 390 wide. They go from "…" to the answer or to "Unavailable", with no false "Unavailable" first and no sideways scroll. I did not drive changing the class while the tab is open.
 
