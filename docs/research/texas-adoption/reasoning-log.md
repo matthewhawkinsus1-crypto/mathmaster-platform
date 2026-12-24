@@ -197,7 +197,7 @@
 
 - **What changed.** The owner [decided](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/3ae908d2b/docs/commercial/owner-decisions.md) on 24 December 2026 that 39 lesson files stay out of anything shown or sold to another district. I read the decision on the decisions page before changing any number.
 - **What it did to the counts.** Only Algebra I moved. 13 of its parts have no practice bank question, so the visitor number is 120, not 133. Every "Yes" in the other four courses has a bank question.
-- **The ten parts I had to judge.** They also have a question in a district test review or a holiday packet. I left them out. Our notes do not tie those files to the state's lessons, but they do not say who wrote each question. Claiming too little can be fixed later. Claiming too much, in front of a district, cannot.
+- **The ten parts I had to judge.** They also have a question in a district test review or a holiday packet. I left them out. Our notes do not tie those files to the state's lessons, but they do not say who wrote each question. Claiming too little can be fixed later. Claiming too much, in front of a district, cannot. The legal lane later confirmed that these files are not among the 39, that it had not cleared them as ours, and that leaving the ten out is right for now.
 - **Why "being built" is a separate column.** Planned questions prove nothing to a reviewer. The column says what is coming, and the counts leave it out.
 
 ---

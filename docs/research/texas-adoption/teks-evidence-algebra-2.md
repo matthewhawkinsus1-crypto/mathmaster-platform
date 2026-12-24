@@ -314,7 +314,7 @@
 | That a state reviewer would agree with each "Yes" and each "Partly" | A Texas math specialist reads the table |
 | That students can open every one of these today. I read the files, not the running site. | Someone opens a sample on the live site |
 | Teacher materials. The state asks for coverage in student **and** teacher materials. I looked only at student questions. | A second pass over the teacher guides |
-| Which lesson files may be shown to other districts. The owner decided on 24 December 2026 that 39 files [stay out](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/3ae908d2b/docs/commercial/owner-decisions.md). I have not seen the list. | The list. The count above does not depend on it: every "Yes" has a practice bank question. |
+| Which lesson files may be shown to other districts. The owner decided on 24 December 2026 that 39 files [stay out](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/3ae908d2b/docs/commercial/owner-decisions.md). The test reviews and the packet are not among them, but nobody has confirmed who wrote those. | Someone confirms who wrote them. The count above does not depend on it: every "Yes" has a practice bank question. |
 | That this is the state's newest Algebra II list | See [the breakout lists](README.md#the-states-breakout-lists) |
 
 [ph3]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/publishers/imra-publisher-handbook/phase-3-instructional-materials-review

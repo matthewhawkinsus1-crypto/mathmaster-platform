@@ -47,7 +47,9 @@ So these 13 parts do not count for a visitor. They have no practice bank questio
 
 - These questions come from reviews for a district's own tests, and from a holiday packet. Our notes do not tie them to the state's open lessons.
 - The reviews follow a district's test plan. Our notes do not say who wrote each question.
-- **NOT VERIFIED:** whether those files are among the 39. I have asked the legal lane. If they are our own work, the ten can be counted, and the number becomes 130.
+- The legal lane checked on 24 December 2026. These files are not among the 39, but it did not clear them as our own work either.
+- **NOT VERIFIED:** who wrote the reviews and the packet, and whether a district's test plan may be used this way. If both are settled in our favor, the ten can be counted, and the number becomes 130.
+- **A surer way:** new practice bank questions for all 13 parts.
 
 ---
 
