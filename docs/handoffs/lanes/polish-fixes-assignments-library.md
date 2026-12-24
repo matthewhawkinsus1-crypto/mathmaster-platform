@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-24, 07:35 UTC: row 547 is covered; the approved ten as one file; rows 170 and 548 are not covered
+
+**The lead, 07:35 UTC, in short:** row 547 accepted; the lead read line 502 at `c3bb04704`. Cut APPROVED-TEN-TOGETHER, the nine plus 547, send it to audit two, run on that. Say exactly which rows of that table the answer of 00:37 covers; if rows 170 and 548 are covered they need no question (O45). PACING-THREE-PHRASES stays out of the ten until audit two has read it; row 156's question goes to the owner as written.
+
+**The form to land now: `APPROVED-TEN-TOGETHER.patch`,** sha256 `f0f5f3fb4e6ba2f86f9d2b85f6b434169116320f9e6db1e6fd9fcd9d36c29b4f`, base `df50a21a8c9c`, tree `f3a60ee99bc3`. Plain `git am`; ledger 0 and the ledger-order test 14 of 14 after each part; its 1,011 product, test and note lines are the ten audited patches' own, in order. The trees are the nine's below up to EXIT-TICKET-TIMING-ENDS `b5c490e87b47`, then rows 547 and 342 as EDITOR-TWO-TOGETHER, `f3a60ee99bc3`. PACING-THREE-PHRASES applies on top, tree `349dc550abc1`. No function, rule or index changes.
+
+- **Running on the ten:** own tests, first load, the six teacher browser jobs on rig `c37cab0f2`, the platform suite, the plain checks. The nine's runs were stopped at their start and have no result.
+
+**Which rows of group 39 the owner's answer covers.** Q347 (00:37 UTC) is a yes to "the eight groups A to H" on `owner-polish-eight-groups.md`, 117 rows. I counted them on the copy before the answer (`c3bb04704`): 7 in group A and 110 in the row lists of B to H. Of group 39's five rows:
+
+| Row | In the eight groups | Covered |
+| --- | --- | --- |
+| 547 | Group G | Yes; Q356 item 11 as well |
+| 342 | Group G | Yes; Q356 item 11 as well |
+| 53 | Group H | Yes; held by the lead for O3 |
+| 170 | In none | **No** |
+| 548 | In none | **No** |
+
+"Your yes can come first" stands above that table as an offer, not an answer. The polish walk's own page, 03:05 UTC, lists "39 | 170, 548" under "Still to answer", and the decisions page names neither row through Q453. **So the question for rows 170 and 548 (O45) stays open.**
+
 ## 2026-12-24, 07:32 UTC: the approved nine as one file; rows 547 and 156
 
 **The lead, 07:27 UTC, in full on what to do:** "Audit two: APPROVED-ELEVEN-TOGETHER 40cd9ac99504 and EDITOR-TWO-TOGETHER bdf9e138bb0c CONFIRMED as files (exactly the eleven audited, 1,049 lines identical, row 53 not in it). But two of the eleven go further than the words of the owner's yes, and a landing set is only what he approved: (1) Row 547: beyond showing Solve {{equation}}, it renames the tool label ("stepAlgebra" to "Step-by-step algebra workspace", and others) and rewords the box that asks before a question is removed; neither page he read mentions those. (2) Row 156, Curriculum Pacing: his page quotes three phrases; the patch rewords more of the page, and its new lines say plainly that the part a teacher chooses changes the timing of students' work, which is not true today (a student's app never reads that choice: row 501). So: cut APPROVED-NINE-TOGETHER without rows 547 and 156, same method, on df50a21a8c9c, and move your running suite, first load and six teacher jobs to THAT tree (stop the run on dc143f858bb9 if it has not passed the halfway mark; otherwise let it finish and run the nine after). For 547 and 156 give me, each, two things: a trimmed form holding only what his page says, and the one question for him covering the rest, before and after in plain words. For 156, do not ask him to approve a sentence that says pacing changes students' timing until row 501 is cured; propose words that are true today. Send the nine to audit two."
