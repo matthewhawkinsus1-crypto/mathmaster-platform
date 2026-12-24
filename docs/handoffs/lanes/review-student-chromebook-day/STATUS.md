@@ -1,9 +1,14 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 02:07 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 02:40 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
-**`main` is `498674247c56`** (tree `74a92766b67d`; #964, #925, #926; from `git ls-remote`). Nothing of this lane's is on `main`. **Four patches no longer applied, on ledger rows only,** and are cut again in
+**`main` is `60a4f37aa616`** (tree `65da90c03a85`; #966, #965; from `git ls-remote`). Every patch applies with the same sha256. One file is shared, in another place: `districtDataMapNotes.mjs` (and `data-map.md`, made from it), with
+slice 1. Ledger 0 against `main` for each and all together. Trees: slices 1 to 4 in order `79461a22cf44`, `13b60276a169`, `f4ec40587471`, `ec1709d35669`; own numbers `5f0c2da1ae57`; retry alone, filled in, `4cc0dc4922e7`; Q215
+`34d630f460c6`; Warm-Up `b5d597cf0a4d`; bell `4913cccd6780`; whole stack `61188f04a63d`, with the Warm-Up and bell words `aa0615e3fc8a`.
+**All that is listed below as waiting for `498674247c56` had not started, and runs on `60a4f37aa616` instead:** the move changed the calculator panel, which a question and a Test draw, and the student deletion code.
+
+**`main` was `498674247c56`** (green by its own CI, run 51477178190, by the lead) (tree `74a92766b67d`; #964, #925, #926; from `git ls-remote`). Nothing of this lane's is on `main`. **Four patches no longer applied, on ledger rows only,** and are cut again in
 `slice-patches/on-49867424/`; every line they add to or remove from code and tests is the same, and in three of the four the notes too. They go back to audit three as second forms:
 - `LATE-TEST-ANSWERS-3-DEVICE-COPY` `52da1b54e8f5d31c5b066165ce3588df4d7907e9afc60b1bc8127c1c6de1f6e6`
 - `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` `29e0e064f97299ed85db8fde126ffd240eecf62c612b3d0083c72468040a955b` (still HELD)
