@@ -1026,6 +1026,22 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
 
+## PR-13-FACTORED-AND-ZERO (`c02c058ddafd…`): the fault, keys and tests are good; the verdict waits for the final cut
+
+- **The fault is real on main `60a4f37aa`:** two live grade 6 questions that say "factor" mark the question typed back as right, 400 of 400 draws.
+- **How I tried it:** its base is not pushed, so I made its four bank changes on main's bank, and marked 23 ways to write the answer on 300 draws. With them, no multiplied-out form is right. All other ways a student would write the factored answer stay right, but one.
+- **The one lost: `(10+x)8`,** the number after a bracket that starts with a number. Right on main, wrong with the patch. `8(10+x)`, `(10+x)*8` and `(x+10)8` are right. Listing it as accepted opens the fault again, so the bank cannot mend it. I accept it; the page of the patch should say it. `2(4+x*3)` is lost as well.
+- **Why, for the marker's lane:** in My Math Path, any key or accepted form whose bracket starts with a number, `8(10+x)`, also takes `8x+80`. I typed the multiplied-out form into every live school question with a bracket in its key, 969 tries. Only these two ask for a factored answer and took it, and neither does now.
+- **The zero:** 1,500 draws at each of four levels. `0 + √(5x-6) = 3` came in 8 to 11 of 100, "subtracting 0" in 2 of 100. Now none, every draw still finds a question, and as many different ones come.
+- **Tests:** 62 of 62; with main's bank, 3 red, the right ones. Not run: the full suite, and the release files, which will be made again.
+
+## The eighteen AI patches on the main the queue leaves (tree `4b1cf8ec4728`): the TAKEs stand
+
+- I built that main from `60a4f37aa`, #958, #954, #934, #960 and #962 by their lanes' recipes, and put the eighteen on. The base and all eighteen trees are as the lane says, ending at `82e3aee420d8`. Every patch file is one I have already taken.
+- Ledger 0 after each, counted from that base; lint 0, build 0; 177 of 177 tests of the patches and of AI control; all 20 workflows parse, no job or step lost against main. The four switches are off in the code.
+- Two built files differ: `externalAiJson` and `LessonPreflightModal`, both for teachers.
+- **Left:** the lane's clean full run on `82e3aee420d8`. If another join is cut again, the trees change and this must be done again.
+
 ## DOL-QUIZ (`8ac3edcfc719…`) on main `60a4f37aa`
 
 It is #945, line for line outside docs. It applies. 319 of 319 Pre-Flight and repair tests; build 0. Two built files differ, both the teacher's review of an assignment, by about 0.2 KB each, gzip. No file only a student loads changes. The title of #945 says the quiz takes its marks from the server only. The patch does not do that: it stops a teacher from publishing a question the server cannot mark.
