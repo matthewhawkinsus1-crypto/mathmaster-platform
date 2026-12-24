@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 09:01 UTC: the earlier reds, run on `main` alone
+
+Rig `ea9fbd901`, its alarm proved first; `main` `df50a21a8c9c` with no patch of mine; one job at a time. No alarm rang.
+
+| Job that was red with my patches, switches on | On `main` alone |
+|---|---|
+| `teams-family-emails` | Passes. The red was the old rig's false alarm |
+| `student-teacher-journeys/student` | Passes. It was red once beside another job and passed alone; the cause of that one red is still unknown |
+| The four forced-colours jobs | **Red without my patches too**, by the known local row only: the self-test case `math-fixed-colour`, light. The certification itself exits 0 in all four |
+
+So none of the five reds points to a patch of mine. **Nothing of this lane is running.** Waiting for: the audit of row 508; the owner's answer on `EV-1`'s words, then its one re-cut.
+
 ## 24 December 2026, 08:25 UTC: row 508 is ready for its audit, held for the owner's yes
 
 `slice-patches/LEARNING-PROFILE-FITS-A-PHONE.patch`, sha256 `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae`, tree `f5152cfae762` on `main` `df50a21a8c9c`. What it does, what ran with counts, and what did not run: `slice-patches/README.md`.
@@ -11,8 +23,6 @@ New since the last entry, all on `df50a21a8c9c`:
 - **The 12 accessibility jobs with a student who has counted work:** 12 pass, old rig.
 - **The other 42 emulator suites:** 42 exit 0, 1,413 tests, 0 fail.
 - **The picture of the District tab on a phone at 200% text** is retaken: "Last week" now stands on the line of the other bars.
-
-**Running:** the earlier red jobs on `main` alone, on rig `ea9fbd901`. They are about `main`, not about a patch here.
 
 **The lanes lead, 08:12 UTC, to every lane:**
 
