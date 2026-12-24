@@ -13,7 +13,7 @@ index df2c6e395..2178beccd 100644
  /** What is behind "View Student Work": the first student of an equations lesson, and their page as the dialog draws it. */
 diff --git a/tests/browser/teacherWorkflow/demoOwnLessons.js b/tests/browser/teacherWorkflow/demoOwnLessons.js
 new file mode 100644
-index 000000000..6f081d734
+index 000000000..a969ebed2
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoOwnLessons.js
 @@ -0,0 +1,331 @@
@@ -243,7 +243,7 @@ index 000000000..6f081d734
 +  warmup: [
 +    drawn('own-div-w1', 'A2.7D', 1, 'Put {{r}} in place of $x$ in $x^2 + {{b}}x - {{c}}$. What number do you get?', { r: int(2, 5), b: int(3, 7), c: int(1, 5) }, { v: 'r*r+b*r-c' }, 'v', 'Put the number in for every x. Square before you add.'),
 +    { questionId: 'own-div-w2', ...tags('A2.7D', 1), studentActions: ['factorPolynomial'], prompt: 'Write the quadratic as two factors, $(x + p)(x + q)$.', polynomial: { coefficients: [1, '{{s}}', '{{p}}'] }, hints: ['Which two numbers multiply to the last term and add to the middle one?'], generator: { parameters: { m: int(2, 5), n: int(6, 9) }, derived: { s: 'm+n', p: 'm*n' }, constraints: [] }, questionFamily: { scope: 'assignment' } },
-+    drawn('own-div-w3', 'A2.7C', 1, '${{k}}$ goes into ${{n}}$ ${{q}}$ whole times. How much is left over?', { k: int(6, 9), q: int(11, 19), r: int(1, 5) }, { n: 'k*q+r' }, 'r', 'Multiply back, and see what is left over.'),
++    drawn('own-div-w3', 'A2.7C', 1, '${{n}}$ divided by ${{k}}$ is ${{q}}$, with some left over. How much is left over?', { k: int(6, 9), q: int(11, 19), r: int(1, 5) }, { n: 'k*q+r' }, 'r', 'Multiply back, and see what is left over.'),
 +  ],
 +  classwork: [
 +    divide('own-div-c1', 'A2.7D', 2, 'Divide by $x + 2$. Is $x + 2$ a factor?', [1, 9, 14], -2, ['value', 'factor'], 'x + 2 is zero when x is −2. That is the number for the box.'),
@@ -484,7 +484,7 @@ index 0a52c759a..bb70b5550 100644
    addDemoSchoolStates({ fixture, now, moving: { lesson: JSON.parse(read('tests/browser/teacherWorkflow/movingNotesLesson.json')), classworkNotes } });
 diff --git a/tests/platform/demoOwnLessons.test.mjs b/tests/platform/demoOwnLessons.test.mjs
 new file mode 100644
-index 000000000..f06fba69a
+index 000000000..c86a3178e
 --- /dev/null
 +++ b/tests/platform/demoOwnLessons.test.mjs
 @@ -0,0 +1,211 @@
@@ -543,7 +543,7 @@ index 000000000..f06fba69a
 +  'own-pwh-p7': () => near((1 / 2 + 1 / 6) * 3), 'own-pwh-p8': () => power(1 / 125, 5), 'own-pwh-p9': () => 6 ** 2, 'own-pwh-p10': () => near((3e4) ** 2 / 1e8), 'own-pwh-d1': (a, b) => power(X ** a * X ** b, X), 'own-pwh-d2': () => near(1 / 16 ** -0.5), 'own-pwh-d3': () => power((X ** 3) ** 4, X),
 +  'own-gro-w1': () => 40 * 2, 'own-gro-w2': () => 2 * 3 * 3 * 3, 'own-gro-w3': (a, d) => a + d + d + d + d, 'own-gro-c1': () => 54 / 18, 'own-gro-c2': () => 4 * 2 * 2 * 2 * 2, 'own-gro-c3': () => 14 / 7, 'own-gro-c4': () => 80 / 2 / 2 / 2, 'own-gro-c5': () => near((200 + 20) / 200), 'own-gro-c6': () => (640 - 160) - (640 - 160) / 4,
 +  'own-gro-p1': (a, r) => a * r * r * r, 'own-gro-p2': () => 48 * 4 * 4 * 4, 'own-gro-p4': () => 9 - 4, 'own-gro-p5': () => 50 * 2 ** 5, 'own-gro-p6': () => 1000 / 10 / 10 / 10, 'own-gro-d1': (a, r) => a * r * r, 'own-gro-d2': () => 5 * 9, 'own-gro-d3': () => 1200 / 8,
-+  'own-div-w1': (r, b, c) => r * r + b * r - c, 'own-div-w3': (k, whole, q) => whole - k * q, 'own-div-c4': () => 4, 'own-div-c6': () => 2 ** 3 - 5 * 2 + 6, 'own-div-c7': () => 0 - 3, 'own-div-c8': () => (10 - 2 ** 3) / 2,
++  'own-div-w1': (r, b, c) => r * r + b * r - c, 'own-div-w3': (whole, k, q) => whole - k * q, 'own-div-c4': () => 4, 'own-div-c6': () => 2 ** 3 - 5 * 2 + 6, 'own-div-c7': () => 0 - 3, 'own-div-c8': () => (10 - 2 ** 3) / 2,
 +  'own-div-c11': () => [-4].find((x) => x ** 3 - 2 * x ** 2 - 19 * x + 20 === 0), 'own-div-p5': () => 2 * -1 - 1 + 4, 'own-div-p7': () => 1 + 2 + 4, 'own-div-p8': () => [-2, 2, 3].filter((x) => x ** 3 - 2 * x ** 2 - 5 * x + 6 === 0).length, 'own-div-p9': (m, s) => s - m, 'own-div-p13': () => 0 * 7 + 4, 'own-div-d2': (b, c, r) => r * r + b * r + c,
 +  'own-fac-w1': () => 2, 'own-fac-w2': (m, n) => m + n, 'own-fac-w3': () => 49 / 7,
 +  'own-fac-c1': () => missing((x) => x ** 3 + 8, (x, k) => (x + 2) * (x * x - 2 * x + k)), 'own-fac-c2': () => missing((x) => x ** 3 - 27, (x, b) => (x - 3) * (x * x + b * x + 9)), 'own-fac-c3': () => missing((x) => 8 * x ** 3 + 1, (x, b) => (2 * x + 1) * (4 * x * x - b * x + 1)),
@@ -700,7 +700,7 @@ index 000000000..f06fba69a
 +  assert.deepEqual([one.replace('40', '55'), 'Near the old bridge two trains meet, after they leave a station at noon.', 'If my cousins leave the station at $5$ and meet after lunch, how many sandwiches, apples, drinks, maps, coats and tickets will they carry between them?', 'What is $x$ when the sum of both sides is even?'].map(like), [1, 1, 1, 0]);
 +});
 diff --git a/tests/platform/demoSchoolSupportWords.test.mjs b/tests/platform/demoSchoolSupportWords.test.mjs
-index 510fa226a..5305db942 100644
+index 510fa226a..6b9533a4a 100644
 --- a/tests/platform/demoSchoolSupportWords.test.mjs
 +++ b/tests/platform/demoSchoolSupportWords.test.mjs
 @@ -35,10 +35,12 @@ test('the words a visitor reads for something the demo does not have are a sente
@@ -716,7 +716,7 @@ index 510fa226a..5305db942 100644
 +// "Accept Q359 to Q363" (docs/commercial/owner-decisions.md): MathMaster writes its own lessons, and the three that were not
 +// ours are replaced (demoOwnLessons.js). Before: '702 4e145dc1cb2987e888a473fbe955b7a852e45f70c8044cb652a4cd3075070c6e'. The
 +// new number also has what the grader keeps since `main` 7ce89961f5ce (algebraState.progress), which no screen shows.
-+const VIDEO_SCHOOL = '702 1731ef93eb083296f5e69d9bfb93f5051591577a1e00f4a1e2caf4a89678cec6';
++const VIDEO_SCHOOL = '702 97c598c9b2fe7c7ed279918824492a84a4871e412814f44c9dffe5d840cd7413';
  test('the video school keeps every record it had', () => {
    const made = execFileSync(process.execPath, ['--input-type=module', '-e', `
      import fs from 'node:fs';

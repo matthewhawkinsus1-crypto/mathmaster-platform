@@ -2,7 +2,17 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
-## 24 December 2026, 03:56 UTC: SHOT 1 WORKS. My red on it was a false alarm
+## 24 December 2026, 03:52 UTC: THE FINAL CUT, on the preview's newest head `00ad99a0daa2`; the full suite is running on it
+
+**NOT WITHOUT `DEMO-OWN-LESSONS` AND `HELD-DEMO-OWN-LESSONS-PLACES`.** **Base:** `00ad99a0daa2b63ee0a6382955db4c435bc83c85` (one note differs from `4a1b7f517170`). **Trees:** the 25, `564db06320fa746f704449c2cf0c758062215c64`; with the course Test, `e5a68f675ed1dc694b963b87ff776af98ee99210`.
+
+**One patch changed: `DEMO-OWN-LESSONS`, now `3e21ead39bfa6ed1a51a01e394ef28aa2244b5798579978a9bbc1e5dd7e0e1f7`.** Three lines, compared with `1532b4cb0447`: the words of `own-div-w3`, its line in the test, and the pin, now `702 97c598c9b2fe7c7ed279918824492a84a4871e412814f44c9dffe5d840cd7413`. All others have the bytes of the 03:33 cut.
+
+**The audit, 03:45 UTC:** "everything is right but one sentence, and that one is my fault. own-div-w3 without 'exactly' is drawn as '8 goes into 91 11 whole times', which reads as 9111 ... All else is confirmed: the eleven new questions, the two new Test ones, 0 of 164 and 0 of 15 over the likeness line by my own script, the pin 1731ef93eb08, and 37 questions seen on a student's page, the closed lessons among them. The two README changes are right. HELD-DEMO-TEST-CYCLE da3c2cda7663: my two changes are in and right; TAKE follows when my run of the tests is in. If only that one sentence, its test line and the pin move, your new DEMO-OWN-LESSONS is TAKE."
+
+**Ran on this cut:** the own lessons' tests and the video school's, 9 of 9. **Running:** the full suite on `564db06320fa`; the one started on `e14fb6a2ce51` was stopped after a few minutes for this cut. **Not run yet:** the emulator suites, every screen, the preview's driver.
+
+## 24 December 2026, 03:49 UTC: SHOT 1 WORKS. My red on it was a false alarm
 
 **`demoSchoolJourneys.mjs` is green, every shot, on the video's own build** (`node scripts/demo-school.mjs --production`, 1280x720): on the bare new head `4a1b7f517170`, on the bare old head `770b4fa5a3aa`, and on this set (tree `e14fb6a2ce51`). Exit 0 all three times.
 
