@@ -41,6 +41,11 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 13:20 UTC: no browser result reported here came from an empty run
+
+- The shared runner exits 0 when `--only` matches no job. Every log behind a result on this page was checked for the number of jobs that ran: joined patches 32 and 48; row 437, 12; row 417, 12; the "0 of 4" follow-up, 13 and 4; the two-view drives, 1 each. All equal the number asked for, with 0 not run.
+- This lane's own runs now stop unless the names match the expected number of jobs, and again unless that many ran.
+
 ## 2026-12-24 13:13 UTC: every patch tried on the new main `8397800f19fe` (tree `e27e203183803cd03c9e0d183449ab699053570f`, not green yet when tried)
 
 | Row | sha256 | Applies unchanged | Tree on `8397800f19fe` | Ledger, ledger test and own tests |
