@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 072ccc4fd4924eb4973326c615d71331c816f764..909623cbc2439c8a73ce207f86d3d390acae896a 100644
+index 072ccc4fd4924eb4973326c615d71331c816f764..4aad0e3c878621e22626482fda56bf0f55aaf15c 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -98,3 +98,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
@@ -7,7 +7,7 @@ index 072ccc4fd4924eb4973326c615d71331c816f764..909623cbc2439c8a73ce207f86d3d390
  
  **Patch 21, a typed root** (on top of patch 20). Every hunk is box (d) and **waits for the owner's yes**. `answerLineWords.js` and `assignmentWorksheetPdf.js`: "sqrt(x + 4)" and "nthRoot(x - 6, 4)" in a formula print as roots, as the screen draws them. Ten built-in equations, one of them printed with its dollar signs. Held by `tests/platform/worksheetPagesAsRead.test.mjs`, on all 171 sheets.
 +
-+**Patch 22, what is on the screen only** (on top of patch 21). Every hunk is box (d) and **waits for the owner's yes**; its two sentences are the owner's to choose. `assignmentWorksheetModels.js`: a question about a system's three planes prints what it asks and its choices, in the screen's order. `worksheetScreenOnly.js` (new) lists the kinds of question that have been read on paper and print whole; any other kind, one added later among them, gets the line "Part of this question may be on the screen only. Open it in MathMaster to see all of it." `assignmentWorksheetPdfModel.js`: an equation a tool holds as numbers is not printed as "[object Object]". No built-in question gets a line. Held by `tests/platform/worksheetScreenOnly.test.mjs`.
++**Patch 22, what is on the screen only** (on top of patch 21). Every hunk is box (d) and **waits for the owner's yes**; its two sentences are the owner's to choose. `assignmentWorksheetModels.js`: a question about a system's three planes prints what it asks and its choices, in the screen's order. `worksheetScreenOnly.js` (new): "Part of this question may be on the screen only. Open it in MathMaster to see all of it.", for a kind of question nobody has read on paper, for a tool question whose words do not say what the tool holds, and for a picture or an expression beside it that the sheet cannot draw. `assignmentWorksheetPdfModel.js`: an equation a tool holds as numbers is not printed as "[object Object]". No built-in question gets a line. Held by `tests/platform/worksheetScreenOnly.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
 index 109e7afa2096d58a52ce16af162f1c6f77d079d3..669e8643ec17fa44dc8b24d41fea705993e1fd45 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
@@ -48,12 +48,12 @@ index 38c457f0c1c35103c091b89ecb957a1bac5deb05..a91ef434f0ad706c849762d44f018d2e
  {"key":"ff242ccdf561dd8d","at":"+478","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
 diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..17583839059c7a213baf5996872f496c3bc6a85a
+index 0000000000000000000000000000000000000000..d0190b7d7bfb623bcaa0c37728490f84bb62cea7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1158e30cda96c518","at":"+1,48 (added)","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
++{"key":"ee19b273747fe130","at":"+1,93 (added)","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
 +]
 diff --git a/src/platform/resources/assignmentWorksheetModels.js b/src/platform/resources/assignmentWorksheetModels.js
 index ce1e6520a94ad41d7cc68007d6ee3b1e4d7dbbd0..0efc3c756a9002c8c345ff2e35b5ee4364053aac 100644
@@ -133,21 +133,26 @@ index 7392912c13269955a95a2155965314754b580f94..f96d951f91d67b2a602cd99c250d9c70
    if (question.expression && question.expression !== question.equation) add(mathLine('Expression', question.expression));
 diff --git a/src/platform/resources/worksheetScreenOnly.js b/src/platform/resources/worksheetScreenOnly.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..f18b09a0066e5ac5e76c141090a45bf019002325
+index 0000000000000000000000000000000000000000..08c7cd8f5b09249f1eca2b9eca1f5952eab47a56
 --- /dev/null
 +++ b/src/platform/resources/worksheetScreenOnly.js
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,93 @@
 +/*
 + * WHAT THE PAPER CANNOT HOLD, SAID ON THE PAPER.
 + *
 + * A question prints whole, or the sheet says plainly that some of it is on the
-+ * screen. Below are the kinds of question it prints whole, by type and mode:
-+ * each has been read on paper against its screen, and a built-in lesson holds
-+ * most of them. Any other kind gets the line. A kind goes on the list once it
-+ * has been read, not before, so one added to the platform later is never
-+ * printed in part without a word.
++ * screen. It says so
++ *   - of a kind of question, by type and mode, that nobody has read on paper
++ *     against its screen. PRINTED_WHOLE lists those that have been read; a kind
++ *     goes on it once it has been read, not before, so one added to the platform
++ *     later is never printed in part without a word;
++ *   - where a tool holds what the question is about ("Solve and classify the
++ *     system.") and the words on the sheet do not;
++ *   - of a picture or an expression beside the question that the sheet has no
++ *     way to draw.
 + */
 +import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
++import { studentBuildInequalityEnabled, studentBuildInequalityTask } from '../../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
 +
 +const PLAIN = [''];
 +export const PRINTED_WHOLE = Object.freeze({
@@ -168,12 +173,50 @@ index 0000000000000000000000000000000000000000..f18b09a0066e5ac5e76c141090a45bf0
 +export const PART_ON_SCREEN = 'Part of this question may be on the screen only. Open it in MathMaster to see all of it.';
 +
 +const isWritten = (list) => Array.isArray(list) && list.length > 0 && list.every((text) => typeof text === 'string');
-+// Of those, the kinds that are whole or not by what their author wrote.
-+const BY_CONTENT = {
-+  system: ({ equations }) => isWritten(equations),
-+  fraction: ({ n1 }) => n1 === undefined,
++const strings = (values) => values.flat().filter((text) => typeof text === 'string');
++// The words and the lines under "Given" the sheet prints for a question (assignmentWorksheetPdfModel.js).
++const saidOf = ({ prompt, question, stem, scenario, context, equation, equationLatex, expression, equations, showEquations }) => strings([
++  prompt ?? question ?? stem, context?.scenario ?? scenario?.text ?? scenario, equation || equationLatex, expression, showEquations === false ? [] : equations ?? [],
++]).join(' ; ');
++
++const count = (said, pattern) => said.match(pattern)?.length ?? 0;
++const relations = (said) => count(said, /[=<>≤≥]+|\\(?:leq?|geq?|lt|gt)(?![a-z])/g);
++const numbers = (said) => count(said, /\d+(?:\.\d+)?/g);
++// "x^2", "3x", "x + 4", "√50", "y = …": not "the 8th term", nor "(2 points)".
++const FORMULA = /[=<>≤≥√∛]|\\(?:sqrt|frac|le|ge)|[a-z]\s*(?:\^|[²³⁴⁵⁶⁷⁸⁹])|\d\s*[a-z](?![a-z])|\b[a-z]\s*[+−-]\s*[\da-z]\b/i;
++const hasFormula = (said) => FORMULA.test(said);
++const hasFormulaOr = (pattern) => (said) => FORMULA.test(said) || pattern.test(said);
++
++// Is what the tool holds in the words on the sheet too? By type, and by mode where the modes differ. A kind that is not here
++// has it printed by the sheet itself: its graph, its table, its cards, its matrices.
++const systemSaid = (said, question) => {
++  const mode = resolveSystemsWorkspaceMode(question);
++  if (mode !== 'inequalities') return relations(said) >= 2;
++  const { interaction, inequalities, sourceConstraints } = question;
 +  // A region its author shaded, with a point to judge: the plane on paper is empty.
-+  systemsWorkspace: ({ interaction, sourceConstraints }) => interaction !== 'analyze' || isWritten(sourceConstraints),
++  if (interaction === 'analyze' && !isWritten(sourceConstraints)) return false;
++  // Printed under "Given".
++  if (Array.isArray(inequalities) && inequalities.length) return true;
++  // Written from a situation, by the student.
++  if (studentBuildInequalityEnabled(question) && studentBuildInequalityTask(question).modeling) return numbers(said) >= 3;
++  return relations(said) >= Math.max(1, sourceConstraints?.length ?? 0);
++};
++const SAID = {
++  algebra: hasFormula, literal: hasFormula, orderedPair: hasFormula, stepAlgebra: hasFormula, stepAlgebra2: hasFormula,
++  system: (said) => relations(said) >= 2, fraction: (said, { n1 }) => n1 === undefined && numbers(said) > 0,
++  systemsWorkspace: systemSaid, polynomialWorkshop: hasFormula, radicalWorkshop: hasFormula, signSolutionAnalyzer: hasFormula, inverseCompositionLab: hasFormula,
++  // "through (1, −3)"; "5, 15, 45, …".
++  graphing2: hasFormulaOr(/\(\s*[−-]?\d[\d.]*\s*,\s*[−-]?\d/), sequenceExplorer: hasFormulaOr(/\d\s*,\s*[−-]?\d[\d.]*\s*,/),
++  intervalNumberLine: (said) => hasFormula(said) || numbers(said) >= 2,
++  matrixLab: (said, { mode }) => ['operate', 'locate'].includes(mode) || relations(said) >= 2 || numbers(said) >= 3,
++  // The sheet draws the graph it starts from, and the target where the words name it (assignmentWorksheetWorkspaces.js).
++  transformationsLab: (said, { mode }) => (mode === 'pointMap' ? hasFormula(said) : (mode || 'match') !== 'match' || hasFormulaOr(/\b(?:dashed|target)\b/i)(said)),
++};
++// Beside the question on screen (QuestionVisual.jsx). A picture is told of by worksheetLongContent.js.
++const drawnBeside = ({ visual, graph, mathDisplay, supportingMath }, said) => {
++  const math = mathDisplay || supportingMath;
++  const written = typeof math === 'object' ? math?.value : math;
++  return Boolean(visual && visual.type !== 'image' && !graph) || Boolean(written && !said.includes(written));
 +};
 +
 +/** The line this question needs on paper, or '' for one that prints whole. */
@@ -181,16 +224,18 @@ index 0000000000000000000000000000000000000000..f18b09a0066e5ac5e76c141090a45bf0
 +  const type = String(question?.type || question?.toolId || '');
 +  const mode = type === 'systemsWorkspace' ? resolveSystemsWorkspaceMode(question) : String(question?.mode || '');
 +  if (mode === 'spatial') return MODEL_ON_SCREEN;
-+  // Words with choices, whatever their type is called.
-+  if (!type || isWritten(question.choices) || isWritten(question.options)) return '';
-+  return PRINTED_WHOLE[type]?.includes(mode) && (BY_CONTENT[type]?.(question) ?? true) ? '' : PART_ON_SCREEN;
++  const said = saidOf(question ?? {});
++  if (drawnBeside(question ?? {}, said)) return PART_ON_SCREEN;
++  // Words alone, or words with choices.
++  if (!type || type === 'multipleChoice') return '';
++  return PRINTED_WHOLE[type]?.includes(mode) && (SAID[type]?.(said, question) ?? true) ? '' : PART_ON_SCREEN;
 +};
 diff --git a/tests/platform/worksheetScreenOnly.test.mjs b/tests/platform/worksheetScreenOnly.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f3f86f31b6422ff26c00a265ac5ae77b80960e5b
+index 0000000000000000000000000000000000000000..5d49b770ea4452de789212f51d53c325d5d86a12
 --- /dev/null
 +++ b/tests/platform/worksheetScreenOnly.test.mjs
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,126 @@
 +/*
 + * THE PAPER HOLDS A QUESTION WHOLE, OR SAYS SO.
 + *
@@ -255,14 +300,49 @@ index 0000000000000000000000000000000000000000..f3f86f31b6422ff26c00a265ac5ae77b
 +  }
 +});
 +
++const every = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
++const kindOf = ({ type, mode }) => `${type} ${mode || ''}`.trim();
++
 +test('no built-in question needs the line', () => {
-+  const every = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
 +  assert.ok(every.length >= 1729);
 +  every.forEach(({ question, where }) => assert.equal(screenOnly(question), '', where));
 +});
 +
++test('every kind on the list has been read: a built-in lesson holds it, or it is named here', () => {
++  // No built-in lesson holds these. Each prints its words, with its equation, its number line or its graph, and asks no more.
++  const readByHand = ['algebra', 'literal', 'orderedPair', 'numberLine', 'graphStory', 'system', 'fraction', 'stepAlgebra2', 'stepAlgebra2 rigorous', 'transformationsLab'];
++  const held = new Set(every.map(({ question }) => kindOf(question)));
++  const listed = Object.entries(PRINTED_WHOLE).flatMap(([type, modes]) => modes.map((mode) => kindOf({ type, mode })));
++  assert.deepEqual(listed.filter((kind) => !held.has(kind)).sort(), readByHand.sort());
++});
++
++test('a tool question whose words do not say what the tool holds gets the line, in every kind the built-in lessons have', () => {
++  // These print what they give themselves: a graph, a table, cards, matrices, parts, or their equations under "Given".
++  const printsItsOwn = /^(?:contextInterpretation|dataModelingLab|expressionMeaning|figureMatch|function|graphAnalysis|graphChoicePreview|linearTableWorkbench|matrixLab (?:operate|locate|equation|completeSystem)|multiAnswer|openSortBoard|relation|representationBridge|responseFormats|stepAlgebra|systemsWorkspace algebraic|table|transformationsLab (?:describe|identify|plotTransform))/;
++  const bare = ['Do it. (2 points)', 'Solve and classify it. This is the 8th question.', 'Graph the solution on the plane, then answer question 3.'];
++  const seen = new Set();
++  every.forEach(({ question, where }) => {
++    const kind = kindOf(question);
++    if (printsItsOwn.test(kind) || (question.type === 'matrixLab' && question.showEquations !== false)) return;
++    seen.add(kind);
++    bare.forEach((prompt) => assert.equal(screenOnly({ ...question, prompt, scenario: undefined, context: undefined }), PART_ON_SCREEN, `${where}: ${prompt}`));
++  });
++  assert.equal(seen.size, 26, [...seen].sort().join(', '));
++});
++
++test('what stands beside a question on screen and is not on the sheet gets the line', () => {
++  const asked = { type: 'multiAnswer', prompt: 'Read it.', answerFields: [COUNT] };
++  assert.equal(screenOnly(asked), '');
++  assert.equal(screenOnly({ ...asked, visual: { type: 'graph', xMin: -5, xMax: 5 } }), PART_ON_SCREEN);
++  assert.equal(screenOnly({ ...asked, mathDisplay: { value: 'x^2 + 3x' } }), PART_ON_SCREEN);
++  assert.equal(screenOnly({ ...asked, supportingMath: 'x^2 + 3x' }), PART_ON_SCREEN);
++  assert.equal(screenOnly({ ...asked, prompt: 'Read x^2 + 3x.', mathDisplay: { value: 'x^2 + 3x' } }), '');
++  // The sheet has its own words for a picture (worksheetLongContent.js).
++  assert.equal(screenOnly({ ...asked, visual: { type: 'image', url: 'a.png' } }), '');
++});
++
 +test('a kind of question nobody has read on paper gets the line, whatever is added to the platform', () => {
-+  SUPPORTED_QUESTION_TYPES.forEach((type) => assert.equal(screenOnly({ type, mode: 'a mode added later', prompt: 'Do it.' }), PART_ON_SCREEN, type));
++  SUPPORTED_QUESTION_TYPES.forEach((type) => assert.equal(screenOnly({ type, mode: 'a mode added later', prompt: 'Solve y = 2x + 1 and 3x > 4.' }), PART_ON_SCREEN, type));
 +  SUPPORTED_QUESTION_TYPES.filter((type) => !PRINTED_WHOLE[type]).forEach((type) => assert.equal(screenOnly({ type, prompt: 'Do it.' }), PART_ON_SCREEN, type));
 +  assert.equal(screenOnly({ type: 'a type added later', prompt: 'Do it.' }), PART_ON_SCREEN);
 +  Object.keys(PRINTED_WHOLE).forEach((type) => assert.ok(SUPPORTED_QUESTION_TYPES.includes(type), `${type} is a kind of question`));
@@ -271,9 +351,9 @@ index 0000000000000000000000000000000000000000..f3f86f31b6422ff26c00a265ac5ae77b
 +test('one that loses what it gives says so, and one that is whole does not', () => {
 +  const { system, regressionCalculator, systemsWorkspaceMatrix3, systemsWorkspaceInequalities, systemsWorkspaceInequalityConstruct, algebra, relationMapping, graphing2 } = PATH_TOOL_QUESTIONS;
 +  // Its data, its matrix, its shaded region, its equations and its table are on the screen alone.
-+  [regressionCalculator, systemsWorkspaceMatrix3, systemsWorkspaceInequalities, system, REGISTRY_TOOL_QUESTIONS.representationBridge, { type: 'fraction', prompt: 'Add.', n1: 3, d1: 2, n2: 2, d2: 1 }]
++  [regressionCalculator, { ...regressionCalculator, choices: ['Positive', 'Negative'] }, systemsWorkspaceMatrix3, { ...systemsWorkspaceMatrix3, options: ['One', 'None'] }, systemsWorkspaceInequalities, PATH_TOOL_QUESTIONS.systemsWorkspace, { ...PATH_TOOL_QUESTIONS.systemsWorkspace, prompt: 'Where does y = 2x + 1 meet the other line?' }, system, REGISTRY_TOOL_QUESTIONS.representationBridge, { type: 'fraction', prompt: 'Add.', n1: 3, d1: 2, n2: 2, d2: 1 }]
 +    .forEach((question) => assert.equal(screenOnly(question), PART_ON_SCREEN, question.type));
-+  [algebra, relationMapping, graphing2, systemsWorkspaceInequalityConstruct, { ...system, equations: ['y = 2x + 1', 'y = -x + 4'] }, { type: 'fraction', prompt: 'Simplify 14/4.' }, { prompt: 'Explain it.' }, { type: 'anything', prompt: 'Which?', choices: ['A', 'B'] }]
++  [algebra, relationMapping, graphing2, systemsWorkspaceInequalityConstruct, { ...system, equations: ['y = 2x + 1', 'y = -x + 4'] }, { type: 'fraction', prompt: 'Simplify 14/4.' }, { prompt: 'Explain it.' }, { type: 'multipleChoice', prompt: 'Which?', choices: ['A', 'B'] }, { ...PATH_TOOL_QUESTIONS.systemsWorkspace, prompt: 'Solve y = 2x + 1 and y = -x + 7.' }]
 +    .forEach((question) => assert.equal(screenOnly(question), '', question.type));
 +});
 +

@@ -2,15 +2,16 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
-## 2026-12-24 (UTC): questions nobody can answer on paper, counted; 22, new
+## 2026-12-24 (UTC): what is missing from the paper, counted; 22, new
 
-**On `main`, 641 of the 1,729 built-in questions cannot be answered from the paper: 502 print without their choices, 82 without their cards or tiles, 57 without the graph they ask about. 467 more ask more than is printed. After this lane's patches: none.** 4 cures most, then 5, 7, 8 and 15; the count after each is in `slice-patches/README.md`. 1 to 3 cure none of it.
+**On `main`, 641 of the 1,729 built-in questions print without something the screen shows: 502 without their choices, 82 without their cards or tiles, 57 without a graph. 467 more ask more than is printed. After this lane's patches: none.** This page first said "cannot be answered", which was too much. The audit confirms the count by its own method and read 60 of its 587 questions without choices or cards: 29 cannot be answered from the sheet, 8 can in part, 23 can in the student's own words. 13 of the 57 graphs are not needed for the answer, and 151 of the 467 lose only a word such as "Simplified". 4 cures most, then 5, 7, 8 and 15; the count after each is in `slice-patches/README.md`. 1 to 3 cure none of it.
 
 **A correction.** "Every question prints whole" was true of the built-in lessons only. A teacher can write kinds of question that no built-in lesson holds, and some of those still lost a part without a word: a system's three planes, cards that match forms of a line, a scatterplot to run a regression on, a matrix to reduce.
 
 **22 mends that. It waits for the owner's yes.**
 
 - A question about three planes prints its choices. The lesson files in this repository hold six of these questions; the demo school's "Three Equations, Three Unknowns" has four.
+- **Cut again (R2) after its audit:** a tool question with bare words ("Solve and classify the system.") printed without its equations and got no line. It gets one now, in each of the 26 kinds the built-in lessons have; so does a picture or an expression beside a question that the sheet cannot draw.
 - Any kind of question that nobody has read on paper gets one line. The list of those that have been read is in `worksheetScreenOnly.js`. A kind added to the platform later gets the line by itself, and a new built-in lesson that holds one turns a test red until somebody has read it.
 - No built-in question gets a line.
 
@@ -25,7 +26,7 @@ The picture is drawn in the browser. In the PDF the work boxes have no lines, be
 | Where | Proposed |
 | --- | --- |
 | A question about three planes | The 3D model is on the screen only. Open this question in MathMaster to turn it. |
-| A kind of question not yet read on paper | Part of this question may be on the screen only. Open it in MathMaster to see all of it. |
+| A question the sheet may not hold all of | Part of this question may be on the screen only. Open it in MathMaster to see all of it. |
 
 **By lesson, on `main`:**
 

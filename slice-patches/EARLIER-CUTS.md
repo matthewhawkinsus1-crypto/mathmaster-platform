@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 24 December 2026 (UTC): 22 is cut again after its audit, and the five above it
+
+22 as first cut gave no line to a tool question with bare words. Withdrawn: 22 (`1758d547`), `17.ON-22.R8` (`5df3c5c3`), `13.ON-17.R15` (`fb5b5859`), `4D.ON-13.R13` (`7d03b36c`), `4B.ON-4D.R12` (`d7f5d79d`), `4C.ON-4B.R9` (`c8e846aa`). The code of the five is the same. The joins 1 to 22 and 1 to 13 keep their names and are new (`ad4532da`, `59f290fa` before).
+
 ## 24 December 2026 (UTC), later again: 22 goes in after 21, so five after it are cut again
 
 Same code in all five. Withdrawn: `17.ON-21.R7` (`9f960e7b`), `13.ON-17.R14` (`0871ca45`), `4D.ON-13.R12` (`b9a82446`), `4B.ON-4D.R11` (`2f175758`), `4C.ON-4B.R8` (`2c46698a`), and the join 1 to 21 (`5019ca80`), which 1 to 22 replaces. The join 1 to 13 keeps its name and is new (`f24488ef` before).
