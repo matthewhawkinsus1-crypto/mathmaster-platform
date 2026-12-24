@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): `main` is `45f9341d7e24`
+
+#954. It shares no file with this lane's patches 1 to 4D. Every patch file of this lane applies with the same sha256; whole-stack ledger 0 with each of the seven joins; the ledger-order test and the sheet's own tests pass after 4D (tree `0599b0276a6c`). **The choice-shuffle lane's first patch does not apply there** and is that lane's to cut again; 4B, 4C and 22 stand after it in the order, so their trees on this `main` wait. The trees in `slice-patches/README.md` are on `96734c77e0d3` until then.
+
 ## 2026-12-24 (UTC): `main` is `96734c77e0d3`
 
 #928, accessibility. It shares no file with this lane. Every patch applies with the same sha256, whole-stack ledger 0 with each of the seven joins; new trees are in `slice-patches/README.md`. It changes `LessonPreflightModal.jsx`, a screen the 16 pre-flight browser jobs open, so CI's run on the pull request is the word there. The runs below, on `df50a21a8c9c`, count.
