@@ -5,9 +5,9 @@ The owner's Q482, accepted 24 December 2026. One patch, one commit, behind `HELD
 | | |
 | --- | --- |
 | Patch | `HELD-RESULTS-WAIT.patch` |
-| sha256 | `460b88334d7dca56099b5ac2241a714634a7e4ac5fc6f44b48fc27e277ca2a61` |
+| sha256 | `654e93fe915dffa581834ab990683bb644c43c2e512855838ab36d4c465c16d6` |
 | Applies to tree | `c8c7f3daa0b0b8f90c34019446260c81ce04a128` (main after #988, then #990, #991, #955, #960, #962 and polish set A) |
-| Tree after | `e120d628f10e56352187d334d8deb806cde93b12` |
+| Tree after | `50234eac90da1e80e1cf301198c6efe866692703` |
 
 What it does, what is there while it is off, and the order to turn it on: `docs/plans/switch-ledger/notes/held-results.md`, inside the patch. It adds one collection, one server trigger, one rule and one index. No stored record is changed. No word on any page changes.
 
@@ -15,12 +15,17 @@ What it does, what is there while it is off, and the order to turn it on: `docs/
 
 - 17 emulator tests on the real server functions, 6 unit tests, 3 rules tests. All pass.
 - 12 planted faults, one at a time: all caught.
+- The whole rules suite: 484 pass.
+- The emulator suites for district records, backfill, student deletion and purge, combined accounts, export, callable isolation and boundaries, jobs, Warm-Up reopening and the two-district rehearsal: all pass.
+- The other integration files that load the changed functions: all pass but `liveChallengeLifecycle.test.mjs`. It fails 6 of 10 the same way without this patch, and no script in `package.json` names it.
 - Switch ledger and lint: exit 0.
 - The website built with the switch off: 803 files before and after. Two grow, by 53 and 84 bytes; the others differ only in the build's own stamp. No page names the new collection.
 
+The first full suite run found 7 failures, on an earlier cut. Six were lists and counts that had to name the new collection, trigger or file. One was how the trigger fetched the district stamp. All seven are fixed in this cut, and the full suite is running again on it.
+
 ## Not done
 
-- The full suite, then the audit.
+- The end of the second full suite run, then the audit.
 - No browser look with the switch on.
 
 ## Clashes to join by keeping both lines

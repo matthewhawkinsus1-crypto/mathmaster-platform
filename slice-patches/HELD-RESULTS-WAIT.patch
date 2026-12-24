@@ -1,6 +1,6 @@
-From 304728cb1be805ba64849b024106a07367b5e53f Mon Sep 17 00:00:00 2001
+From 47c44ce65aac2525a2e76ac13a2f54cdaf30f6ce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 13:59:05 +0000
+Date: Thu, 24 Dec 2026 15:28:09 +0000
 Subject: [PATCH] Held Quiz and Test results wait for the release, then count
  (switched off)
 
@@ -13,6 +13,7 @@ does not. Records already written stay as they are. Off as shipped.
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
  docs/commercial/data-map.md                   |   7 +-
+ .../2026-12-10-rules-permissions-sorted.md    | 578 +++++++++---------
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../functions/accountsFunctions.js.json       |   1 +
  .../functions/gradingFunctions.js.json        |   7 +
@@ -29,8 +30,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  firestore.rules                               |   9 +
  firestore.rules.district-draft                |   9 +
  functions/accountsFunctions.js                |   2 +
- functions/gradingFunctions.js                 |  67 +++-
- functions/lib/heldResults.js                  | 143 +++++++
+ functions/gradingFunctions.js                 |  68 ++-
+ functions/lib/heldResults.js                  | 143 +++++
  functions/shared/learningDesignSwitches.mjs   |  14 +
  functions/shared/studentAccountMerge.mjs      |   2 +
  scripts/lib/districtDataMapNotes.mjs          |   8 +
@@ -40,26 +41,30 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  src/components/teacher/StudentsRoster.jsx     |   4 +-
  src/platform/history/evidencePersistence.js   |  30 +-
  src/platform/history/teacherHistory.js        |  13 +
- tests/integration/accessMoves.test.mjs        |   2 +-
+ tests/integration/accessMoves.test.mjs        |   8 +-
  .../districtBackfill.test.mjs                 |   3 +-
  .../districtBackfillUndo.test.mjs             |   3 +-
- tests/integration/heldResults.test.mjs        | 373 ++++++++++++++++++
+ tests/integration/heldResults.test.mjs        | 373 +++++++++++
  .../recordDistrict/recordDistrict.test.mjs    |  26 +-
  .../studentDeletion/studentDeletionSeed.json  |  40 ++
+ tests/platform/caseReviewWiring.test.mjs      |   2 +-
+ tests/platform/districtAdminRules.test.mjs    |   3 +-
  tests/platform/districtRequest.test.mjs       |   2 +-
  .../platform/districtRequestCoverage.test.mjs |   6 +-
  .../platform/districtRulesDraft.manifest.json |   2 +
+ .../districtStampStoredUnmerged.test.mjs      |   4 +-
  tests/platform/districtStampTriggers.test.mjs |   5 +-
- tests/platform/heldResults.test.mjs           | 101 +++++
+ tests/platform/districtStamping.test.mjs      |   1 +
+ tests/platform/heldResults.test.mjs           | 101 +++
  tests/platform/studentAccountMerge.test.mjs   |   7 +
  tests/platform/tenancy/tenancyInventory.mjs   |   4 +-
  ...rictIsolationMatrix.enforced.expected.json |  43 ++
  .../districtIsolationMatrix.expected.json     |  43 ++
  tests/rules/districtIsolationMatrix.test.mjs  |  11 +-
- tests/rules/heldResultsRules.test.mjs         |  71 ++++
+ tests/rules/heldResultsRules.test.mjs         |  71 +++
  .../rules/helpers/districtIsolationSeeds.mjs  |   1 +
  vite.config.js                                |   3 +
- 47 files changed, 1116 insertions(+), 54 deletions(-)
+ 52 files changed, 1417 insertions(+), 348 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/heldResults.js.json
  create mode 100644 docs/plans/switch-ledger/notes/held-results.md
  create mode 100644 docs/plans/switch-ledger/src/platform/history/evidencePersistence.js.json
@@ -102,6 +107,616 @@ index 8754b907d..da46516aa 100644
  | `grades/latePassSolutionUnlocks` | A record that a teacher let one student use a Late Pass on one assignment after its solutions were opened. Record id: assignment id (slashes replaced). | ID, work | teacher email of who allowed it; when the student first opened the solutions | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `grades/misconceptionEvidence` | A misconception code observed in a student's answer to a recovery question, kept as teacher evidence. Record id: event key. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `grades/responseDetail` | The detailed record of one student's answers on one assignment: parts, steps, last response and support flags. Record id: assignment id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-10-rules-permissions-sorted.md b/docs/plans/2026-12-10-rules-permissions-sorted.md
+index 96ad555e8..5c96ac7d2 100644
+--- a/docs/plans/2026-12-10-rules-permissions-sorted.md
++++ b/docs/plans/2026-12-10-rules-permissions-sorted.md
+@@ -48,314 +48,318 @@ The script expands every helper function a condition calls, with its arguments,
+ ## The generated tables
+ 
+ <!-- generated:rules-permissions:start -->
+-Generated by `node scripts/list-rules-permissions.mjs` at commit `8cc0d52`. Do not edit by hand: run the script again.
++
++Generated by `node scripts/list-rules-permissions.mjs` at commit `91fa79023`. Do not edit by hand: run the script again.
+ 
+ ### Totals
+ 
+ | Kind | Permissions (`allow` statements) |
+ | --- | ---: |
+-| NOBODY | 136 |
++| NOBODY | 137 |
+ | OWNER-TIED | 24 |
+-| ROLE-WIDE | 20 |
+-| MIXED | 84 |
+-| **All** | **264** |
++| ROLE-WIDE | 19 |
++| MIXED | 86 |
++| **All** | **266** |
+ 
+-Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 7 in all, 6 on a district's records.
++Granting permissions (not `if false`): 129. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 7 in all, 6 on a district's records.
+ 
+ ### The role-wide pile: reads and lists open to a whole role
+ 
+ | Line | Path | Operations | Whose | Query sites | Browser files |
+ | ---: | --- | --- | --- | ---: | --- |
+-| 2123 | `/assignments/{assignmentId}` | get | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+-| 2129 | `/assignments/{assignmentId}` | list | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+-| 2198 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
+-| 2495 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
+-| 2523 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
+-| 2552 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
+-| 2582 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
+-| 2592 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
+-| 2605 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
+-| 2633 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
++| 2176 | `/assignments/{assignmentId}` | get | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2182 | `/assignments/{assignmentId}` | list | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2252 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
++| 2549 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
++| 2577 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
++| 2606 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
++| 2636 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
++| 2646 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
++| 2659 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
++| 2687 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
+ 
+ ### Reads and lists open to the platform administrator alone
+ 
+ | Line | Path | Operations | Whose |
+ | ---: | --- | --- | --- |
+-| 1390 | `/classRewardCatalogs/{classId}` | list | district |
+-| 1411 | `/latePassClassPolicies/{classId}` | list | district |
+-| 2170 | `/assignmentOverrideArchives/{archiveId}` | get, list | district |
+-| 2175 | `/platformMigrations/{migrationId}` | get, list | platform |
+-| 2542 | `/platformHealthDaily/{day}` | get, list | platform |
+-| 2613 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
+-| 2621 | `/pathReleaseJobs/{jobId}` | get, list | platform |
+-| 2626 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
++| 1400 | `/classRewardCatalogs/{classId}` | list | district |
++| 1421 | `/latePassClassPolicies/{classId}` | list | district |
++| 2224 | `/assignmentOverrideArchives/{archiveId}` | get, list | district |
++| 2229 | `/platformMigrations/{migrationId}` | get, list | platform |
++| 2596 | `/platformHealthDaily/{day}` | get, list | platform |
++| 2667 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
++| 2675 | `/pathReleaseJobs/{jobId}` | get, list | platform |
++| 2680 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
+ 
+ ### Every permission
+ 
+ | # | Line | Path | Operations | Kind | Branches | Whose (inventory) |
+ | ---: | ---: | --- | --- | --- | --- | --- |
+ | 1 | 6 | `/liveChallengeAchievementJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 2 | 990 | `/grades/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 3 | 991 | `/grades/{studentId}` | update | MIXED | admin, owner | district |
+-| 4 | 1006 | `/grades/{studentId}` | create | MIXED | owner, role | district |
+-| 5 | 1015 | `/grades/{studentId}` | delete | NOBODY | nobody | district |
+-| 6 | 1027 | `/grades/{studentId}/responseDetail/{assignmentId}` | get, list | MIXED | admin, owner | district |
+-| 7 | 1028 | `/grades/{studentId}/responseDetail/{assignmentId}` | create, update | MIXED | admin, owner | district |
+-| 8 | 1032 | `/grades/{studentId}/responseDetail/{assignmentId}` | delete | NOBODY | nobody | district |
+-| 9 | 1041 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | get, list | MIXED | admin, owner | district |
+-| 10 | 1042 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | create | OWNER-TIED | owner | district |
+-| 11 | 1043 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | update, delete | NOBODY | nobody | district |
+-| 12 | 1048 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 13 | 1049 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | create, update, delete | NOBODY | nobody | district |
+-| 14 | 1056 | `/grades/{studentId}/supportEvidence/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 15 | 1057 | `/grades/{studentId}/supportEvidence/{eventId}` | create | OWNER-TIED | owner | district |
+-| 16 | 1059 | `/grades/{studentId}/supportEvidence/{eventId}` | update | OWNER-TIED | owner | district |
+-| 17 | 1060 | `/grades/{studentId}/supportEvidence/{eventId}` | delete | NOBODY | nobody | district |
+-| 18 | 1066 | `/grades/{studentId}/supportServiceLog/{entryId}` | get, list | MIXED | admin, owner | district |
+-| 19 | 1067 | `/grades/{studentId}/supportServiceLog/{entryId}` | create | OWNER-TIED | owner | district |
+-| 20 | 1068 | `/grades/{studentId}/supportServiceLog/{entryId}` | update, delete | NOBODY | nobody | district |
+-| 21 | 1075 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | get, list | MIXED | admin, owner | district |
+-| 22 | 1076 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | create | OWNER-TIED | owner | district |
+-| 23 | 1077 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | update, delete | NOBODY | nobody | district |
+-| 24 | 1088 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | get, list | MIXED | admin, owner | district |
+-| 25 | 1089 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
+-| 26 | 1098 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 27 | 1099 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
+-| 28 | 1105 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | get, list | MIXED | admin, owner | district |
+-| 29 | 1106 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | create | OWNER-TIED | owner | district |
+-| 30 | 1107 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | update | OWNER-TIED | owner | district |
+-| 31 | 1108 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | delete | NOBODY | nobody | district |
+-| 32 | 1124 | `/grades/{studentId}/attemptSignals/{signalId}` | get, list | MIXED | admin, owner | district |
+-| 33 | 1125 | `/grades/{studentId}/attemptSignals/{signalId}` | create | OWNER-TIED | owner | district |
+-| 34 | 1126 | `/grades/{studentId}/attemptSignals/{signalId}` | update | OWNER-TIED | owner | district |
+-| 35 | 1127 | `/grades/{studentId}/attemptSignals/{signalId}` | delete | NOBODY | nobody | district |
+-| 36 | 1136 | `/grades/{studentId}/gradeOverrideAudits/{auditId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 37 | 1143 | `/grades/{studentId}/responseInspectionEvidence/{evidenceId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 38 | 1147 | `/grades/{studentId}/scratchpads/{scratchpadId}` | get, list | MIXED | admin, owner | district |
+-| 39 | 1148 | `/grades/{studentId}/scratchpads/{scratchpadId}` | create, update | MIXED | admin, owner | district |
+-| 40 | 1149 | `/grades/{studentId}/scratchpads/{scratchpadId}` | delete | MIXED | admin, owner | district |
+-| 41 | 1162 | `/grades/{studentId}/evidenceEvents/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 42 | 1163 | `/grades/{studentId}/evidenceEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
+-| 43 | 1174 | `/grades/{studentId}/misconceptionEvidence/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 44 | 1188 | `/studentSupportEvents/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 45 | 1189 | `/studentSupportEvents/{eventId}` | create | MIXED | admin, owner | district |
+-| 46 | 1213 | `/studentSupportEvents/{eventId}` | update, delete | NOBODY | nobody | district |
+-| 47 | 1220 | `/parentContactLogs/{contactId}` | get, list | MIXED | admin, owner | district |
+-| 48 | 1221 | `/parentContactLogs/{contactId}` | create | MIXED | admin, owner | district |
+-| 49 | 1243 | `/parentContactLogs/{contactId}` | update, delete | NOBODY | nobody | district |
+-| 50 | 1251 | `/studentPathInterventions/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 51 | 1252 | `/studentPathInterventions/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 52 | 1264 | `/studentCcmrPlans/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 53 | 1265 | `/studentCcmrPlans/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 54 | 1277 | `/studentGoals/{goalId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 55 | 1278 | `/studentGoalCheckIns/{checkInId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 56 | 1281 | `/studentGoalWords/{goalId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 57 | 1287 | `/studentSessionSummaries/{summaryId}` | get, list | MIXED | admin, owner | district |
+-| 58 | 1288 | `/studentSessionSummaries/{summaryId}` | create, update, delete | NOBODY | nobody | district |
+-| 59 | 1316 | `/classPointAccounts/{accountId}` | get, list | MIXED | admin, owner | district |
+-| 60 | 1320 | `/classPointAccounts/{accountId}` | create, update, delete | NOBODY | nobody | district |
+-| 61 | 1324 | `/classPointTransactions/{transactionId}` | get, list | MIXED | admin, owner | district |
+-| 62 | 1325 | `/classPointTransactions/{transactionId}` | create, update, delete | NOBODY | nobody | district |
+-| 63 | 1333 | `/classPointIdempotencyKeys/{idempotencyKey}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 64 | 1345 | `/classPointRewardRedemptions/{redemptionId}` | get, list | MIXED | admin, owner | district |
+-| 65 | 1349 | `/classPointRewardRedemptions/{redemptionId}` | create, update, delete | NOBODY | nobody | district |
+-| 66 | 1359 | `/rewardGrants/{grantId}` | get, list | MIXED | admin, owner | district |
+-| 67 | 1360 | `/rewardGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
+-| 68 | 1389 | `/classRewardCatalogs/{classId}` | get | MIXED | admin, owner | district |
+-| 69 | 1390 | `/classRewardCatalogs/{classId}` | list | ROLE-WIDE | admin | district |
+-| 70 | 1391 | `/classRewardCatalogs/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 71 | 1402 | `/latePassUses/{useId}` | get, list | MIXED | admin, owner | district |
+-| 72 | 1403 | `/latePassUses/{useId}` | create, update, delete | NOBODY | nobody | district |
+-| 73 | 1410 | `/latePassClassPolicies/{classId}` | get | MIXED | admin, owner | district |
+-| 74 | 1411 | `/latePassClassPolicies/{classId}` | list | ROLE-WIDE | admin | district |
+-| 75 | 1412 | `/latePassClassPolicies/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 76 | 1420 | `/classRewardRequests/{requestDocId}` | get, list | MIXED | admin, owner | district |
+-| 77 | 1424 | `/classRewardRequests/{requestDocId}` | create, update, delete | NOBODY | nobody | district |
+-| 78 | 1433 | `/presence/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 79 | 1437 | `/presence/{studentId}` | create, update | OWNER-TIED | owner | district |
+-| 80 | 1442 | `/presence/{studentId}` | delete | OWNER-TIED | owner | district |
+-| 81 | 1454 | `/helpAcknowledgements/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 82 | 1455 | `/helpAcknowledgements/{studentId}` | create, update | OWNER-TIED | owner | district |
+-| 83 | 1470 | `/helpAcknowledgements/{studentId}` | delete | NOBODY | nobody | district |
+-| 84 | 1574 | `/askTeacherQuestions/{questionId}` | get, list | MIXED | admin, owner | district |
+-| 85 | 1577 | `/askTeacherQuestions/{questionId}` | create | OWNER-TIED | owner | district |
+-| 86 | 1578 | `/askTeacherQuestions/{questionId}` | update | OWNER-TIED | owner | district |
+-| 87 | 1613 | `/askTeacherQuestions/{questionId}` | delete | NOBODY | nobody | district |
+-| 88 | 1623 | `/walkthroughSessions/{sessionId}` | get | MIXED | absent-record, admin, owner | district |
+-| 89 | 1627 | `/walkthroughSessions/{sessionId}` | list | MIXED | admin, owner | district |
+-| 90 | 1628 | `/walkthroughSessions/{sessionId}` | create | MIXED | admin, owner | district |
+-| 91 | 1636 | `/walkthroughSessions/{sessionId}` | update | MIXED | admin, owner | district |
+-| 92 | 1646 | `/walkthroughSessions/{sessionId}` | delete | MIXED | admin, owner | district |
+-| 93 | 1679 | `/liveSpotlightRequests/{requestId}` | create | MIXED | admin, owner | district |
+-| 94 | 1692 | `/liveSpotlightRequests/{requestId}` | get, list | MIXED | admin, owner | district |
+-| 95 | 1697 | `/liveSpotlightRequests/{requestId}` | update | MIXED | admin, owner | district |
+-| 96 | 1719 | `/liveSpotlightRequests/{requestId}` | delete | NOBODY | nobody | district |
+-| 97 | 1723 | `/liveSpotlightFrames/{requestId}` | get, list | MIXED | admin, owner | district |
+-| 98 | 1729 | `/liveSpotlightFrames/{requestId}` | create, update | OWNER-TIED | owner | district |
+-| 99 | 1754 | `/liveSpotlightFrames/{requestId}` | delete | MIXED | admin, owner | district |
+-| 100 | 1767 | `/liveChallengeInvites/{studentId}` | get, list | OWNER-TIED | owner | district |
+-| 101 | 1768 | `/liveChallengeInvites/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 102 | 1772 | `/liveChallengeRooms/{roomId}` | get, list | MIXED | admin, owner | district |
+-| 103 | 1777 | `/liveChallengeRooms/{roomId}` | create, update, delete | NOBODY | nobody | district |
+-| 104 | 1794 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | get, list | MIXED | admin, owner | district |
+-| 105 | 1800 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | create, update, delete | NOBODY | nobody | district |
+-| 106 | 1807 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | get, list | MIXED | admin, owner | district |
+-| 107 | 1812 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | create, update, delete | NOBODY | nobody | district |
+-| 108 | 1820 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
+-| 109 | 1825 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
+-| 110 | 1832 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
+-| 111 | 1834 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
+-| 112 | 1842 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | get | MIXED | admin, owner | district |
+-| 113 | 1845 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | list | MIXED | admin, owner | district |
+-| 114 | 1847 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 115 | 1855 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | get, list | MIXED | admin, owner | district |
+-| 116 | 1860 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
+-| 117 | 1866 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | get, list | MIXED | admin, owner | district |
+-| 118 | 1868 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | create, update, delete | NOBODY | nobody | district |
+-| 119 | 1875 | `/liveChallengeTeacherActive/{teacherEmail}` | get, list | MIXED | admin, owner | district |
+-| 120 | 1876 | `/liveChallengeTeacherActive/{teacherEmail}` | create, update, delete | NOBODY | nobody | district |
+-| 121 | 1888 | `/liveChallengeReports/{roomId}` | get, list | MIXED | absent-record, admin, owner | district |
+-| 122 | 1890 | `/liveChallengeReports/{roomId}` | create, update, delete | NOBODY | nobody | district |
+-| 123 | 1900 | `/liveChallengeClassMemory/{memoryId}` | get, list | MIXED | absent-record, admin, owner | district |
+-| 124 | 1902 | `/liveChallengeClassMemory/{memoryId}` | create, update, delete | NOBODY | nobody | district |
+-| 125 | 1911 | `/liveChallengeDryRuns/{dryRunId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 126 | 1919 | `/liveChallengeMatchResults/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 127 | 1925 | `/liveChallengePrivate/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 128 | 1928 | `/liveChallengePrivate/{roomId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 129 | 1938 | `/pathHistory/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 130 | 1939 | `/pathHistory/{studentId}` | create, update | MIXED | admin, owner | district |
+-| 131 | 1940 | `/pathHistory/{studentId}` | delete | MIXED | admin, owner | district |
+-| 132 | 2123 | `/assignments/{assignmentId}` | get | MIXED | absent-record, admin, owner, role | district |
+-| 133 | 2129 | `/assignments/{assignmentId}` | list | MIXED | owner, role | district |
+-| 134 | 2132 | `/assignments/{assignmentId}` | create | ROLE-WIDE | role | district |
+-| 135 | 2135 | `/assignments/{assignmentId}` | delete | ROLE-WIDE | admin | district |
+-| 136 | 2136 | `/assignments/{assignmentId}` | update | ROLE-WIDE | admin, role | district |
+-| 137 | 2162 | `/studentAssignmentOverrides/{overrideId}` | get, list | MIXED | admin, owner | district |
+-| 138 | 2163 | `/studentAssignmentOverrides/{overrideId}` | create, update, delete | NOBODY | nobody | district |
+-| 139 | 2170 | `/assignmentOverrideArchives/{archiveId}` | get, list | ROLE-WIDE | admin | district |
+-| 140 | 2171 | `/assignmentOverrideArchives/{archiveId}` | create, update, delete | NOBODY | nobody | district |
+-| 141 | 2175 | `/platformMigrations/{migrationId}` | get, list | ROLE-WIDE | admin | platform |
+-| 142 | 2176 | `/platformMigrations/{migrationId}` | create, update, delete | NOBODY | nobody | platform |
+-| 143 | 2198 | `/assignmentKeys/{assignmentId}` | get, list | ROLE-WIDE | admin, role | district |
+-| 144 | 2199 | `/assignmentKeys/{assignmentId}` | create, update, delete | NOBODY | nobody | district |
+-| 145 | 2238 | `/studentResponseCheckpoints/{checkpointId}` | get, list | MIXED | admin, owner | district |
+-| 146 | 2239 | `/studentResponseCheckpoints/{checkpointId}` | create | OWNER-TIED | owner | district |
+-| 147 | 2257 | `/studentResponseCheckpoints/{checkpointId}` | update | OWNER-TIED | owner | district |
+-| 148 | 2271 | `/studentResponseCheckpoints/{checkpointId}` | delete | NOBODY | nobody | district |
+-| 149 | 2314 | `/studentAnswerHistory/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 150 | 2322 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
+-| 151 | 2326 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
+-| 152 | 2336 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
+-| 153 | 2345 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
+-| 154 | 2365 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
+-| 155 | 2366 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
+-| 156 | 2383 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
+-| 157 | 2384 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
+-| 158 | 2408 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
+-| 159 | 2409 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
+-| 160 | 2417 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
+-| 161 | 2421 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
+-| 162 | 2425 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
+-| 163 | 2438 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
+-| 164 | 2443 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
+-| 165 | 2447 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
+-| 166 | 2453 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
+-| 167 | 2465 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
+-| 168 | 2470 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
+-| 169 | 2474 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
+-| 170 | 2495 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
+-| 171 | 2496 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
+-| 172 | 2509 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
+-| 173 | 2510 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
+-| 174 | 2511 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
+-| 175 | 2516 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
+-| 176 | 2523 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
+-| 177 | 2524 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
+-| 178 | 2542 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
+-| 179 | 2543 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
+-| 180 | 2545 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
+-| 181 | 2552 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
+-| 182 | 2553 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 183 | 2565 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
+-| 184 | 2571 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
+-| 185 | 2582 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
+-| 186 | 2583 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
+-| 187 | 2592 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
+-| 188 | 2593 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
+-| 189 | 2605 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
+-| 190 | 2606 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
+-| 191 | 2613 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
+-| 192 | 2614 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
+-| 193 | 2621 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
+-| 194 | 2622 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
+-| 195 | 2626 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
+-| 196 | 2627 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
+-| 197 | 2633 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
+-| 198 | 2644 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 199 | 2660 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 200 | 2661 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 201 | 2668 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 202 | 2669 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 203 | 2677 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 204 | 2678 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 205 | 2687 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 206 | 2688 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 207 | 2689 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 208 | 2697 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 209 | 2698 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 210 | 2699 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 211 | 2702 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 212 | 2706 | `/aiLessonImports/{importId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 213 | 2707 | `/aiUsageBudgets/{districtId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 214 | 2708 | `/aiUsageMonths/{monthId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 215 | 2709 | `/aiUsageLedger/{lineId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 216 | 2712 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 217 | 2716 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 218 | 2717 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 219 | 2725 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
+-| 220 | 2728 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
+-| 221 | 2736 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
+-| 222 | 2747 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
+-| 223 | 2752 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 224 | 2753 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 225 | 2754 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 226 | 2755 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 227 | 2756 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 228 | 2760 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 229 | 2761 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 230 | 2762 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 231 | 2763 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 232 | 2764 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 233 | 2765 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 234 | 2770 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 235 | 2771 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 236 | 2780 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 237 | 2781 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 238 | 2782 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 239 | 2792 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 240 | 2800 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 241 | 2804 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 242 | 2805 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 243 | 2806 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 244 | 2807 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 245 | 2808 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 246 | 2809 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 247 | 2810 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 248 | 2811 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 249 | 2812 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 250 | 2813 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 251 | 2814 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 252 | 2815 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 253 | 2816 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 254 | 2819 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 255 | 2826 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 256 | 2827 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 257 | 2832 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 258 | 2835 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 259 | 2836 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 260 | 2841 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 261 | 2842 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 262 | 2846 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 263 | 2847 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 264 | 2850 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
++| 2 | 991 | `/grades/{studentId}` | get, list | MIXED | admin, owner | district |
++| 3 | 992 | `/grades/{studentId}` | update | MIXED | admin, owner | district |
++| 4 | 1007 | `/grades/{studentId}` | create | MIXED | owner, role | district |
++| 5 | 1016 | `/grades/{studentId}` | delete | NOBODY | nobody | district |
++| 6 | 1028 | `/grades/{studentId}/responseDetail/{assignmentId}` | get, list | MIXED | admin, owner | district |
++| 7 | 1029 | `/grades/{studentId}/responseDetail/{assignmentId}` | create, update | MIXED | admin, owner | district |
++| 8 | 1033 | `/grades/{studentId}/responseDetail/{assignmentId}` | delete | NOBODY | nobody | district |
++| 9 | 1042 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | get, list | MIXED | admin, owner | district |
++| 10 | 1043 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | create | OWNER-TIED | owner | district |
++| 11 | 1044 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | update, delete | NOBODY | nobody | district |
++| 12 | 1049 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | get, list | MIXED | admin, owner | district |
++| 13 | 1050 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | create, update, delete | NOBODY | nobody | district |
++| 14 | 1057 | `/grades/{studentId}/supportEvidence/{eventId}` | get, list | MIXED | admin, owner | district |
++| 15 | 1058 | `/grades/{studentId}/supportEvidence/{eventId}` | create | OWNER-TIED | owner | district |
++| 16 | 1060 | `/grades/{studentId}/supportEvidence/{eventId}` | update | OWNER-TIED | owner | district |
++| 17 | 1061 | `/grades/{studentId}/supportEvidence/{eventId}` | delete | NOBODY | nobody | district |
++| 18 | 1067 | `/grades/{studentId}/supportServiceLog/{entryId}` | get, list | MIXED | admin, owner | district |
++| 19 | 1068 | `/grades/{studentId}/supportServiceLog/{entryId}` | create | OWNER-TIED | owner | district |
++| 20 | 1069 | `/grades/{studentId}/supportServiceLog/{entryId}` | update, delete | NOBODY | nobody | district |
++| 21 | 1076 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | get, list | MIXED | admin, owner | district |
++| 22 | 1077 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | create | OWNER-TIED | owner | district |
++| 23 | 1078 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | update, delete | NOBODY | nobody | district |
++| 24 | 1089 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | get, list | MIXED | admin, owner | district |
++| 25 | 1090 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
++| 26 | 1099 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | get, list | MIXED | admin, owner | district |
++| 27 | 1100 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
++| 28 | 1106 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | get, list | MIXED | admin, owner | district |
++| 29 | 1107 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | create | OWNER-TIED | owner | district |
++| 30 | 1108 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | update | OWNER-TIED | owner | district |
++| 31 | 1109 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | delete | NOBODY | nobody | district |
++| 32 | 1125 | `/grades/{studentId}/attemptSignals/{signalId}` | get, list | MIXED | admin, owner | district |
++| 33 | 1126 | `/grades/{studentId}/attemptSignals/{signalId}` | create | OWNER-TIED | owner | district |
++| 34 | 1127 | `/grades/{studentId}/attemptSignals/{signalId}` | update | OWNER-TIED | owner | district |
++| 35 | 1128 | `/grades/{studentId}/attemptSignals/{signalId}` | delete | NOBODY | nobody | district |
++| 36 | 1137 | `/grades/{studentId}/gradeOverrideAudits/{auditId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 37 | 1144 | `/grades/{studentId}/responseInspectionEvidence/{evidenceId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 38 | 1148 | `/grades/{studentId}/scratchpads/{scratchpadId}` | get, list | MIXED | admin, owner | district |
++| 39 | 1149 | `/grades/{studentId}/scratchpads/{scratchpadId}` | create, update | MIXED | admin, owner | district |
++| 40 | 1150 | `/grades/{studentId}/scratchpads/{scratchpadId}` | delete | MIXED | admin, owner | district |
++| 41 | 1163 | `/grades/{studentId}/evidenceEvents/{eventId}` | get, list | MIXED | admin, owner | district |
++| 42 | 1164 | `/grades/{studentId}/evidenceEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
++| 43 | 1172 | `/grades/{studentId}/heldEvidenceEvents/{eventId}` | get, list | MIXED | admin, owner | district |
++| 44 | 1173 | `/grades/{studentId}/heldEvidenceEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
++| 45 | 1184 | `/grades/{studentId}/misconceptionEvidence/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 46 | 1198 | `/studentSupportEvents/{eventId}` | get, list | MIXED | admin, owner | district |
++| 47 | 1199 | `/studentSupportEvents/{eventId}` | create | MIXED | admin, owner | district |
++| 48 | 1223 | `/studentSupportEvents/{eventId}` | update, delete | NOBODY | nobody | district |
++| 49 | 1230 | `/parentContactLogs/{contactId}` | get, list | MIXED | admin, owner | district |
++| 50 | 1231 | `/parentContactLogs/{contactId}` | create | MIXED | admin, owner | district |
++| 51 | 1253 | `/parentContactLogs/{contactId}` | update, delete | NOBODY | nobody | district |
++| 52 | 1261 | `/studentPathInterventions/{studentId}` | get, list | MIXED | admin, owner | district |
++| 53 | 1262 | `/studentPathInterventions/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 54 | 1274 | `/studentCcmrPlans/{studentId}` | get, list | MIXED | admin, owner | district |
++| 55 | 1275 | `/studentCcmrPlans/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 56 | 1287 | `/studentGoals/{goalId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 57 | 1288 | `/studentGoalCheckIns/{checkInId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 58 | 1291 | `/studentGoalWords/{goalId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 59 | 1297 | `/studentSessionSummaries/{summaryId}` | get, list | MIXED | admin, owner | district |
++| 60 | 1298 | `/studentSessionSummaries/{summaryId}` | create, update, delete | NOBODY | nobody | district |
++| 61 | 1326 | `/classPointAccounts/{accountId}` | get, list | MIXED | admin, owner | district |
++| 62 | 1330 | `/classPointAccounts/{accountId}` | create, update, delete | NOBODY | nobody | district |
++| 63 | 1334 | `/classPointTransactions/{transactionId}` | get, list | MIXED | admin, owner | district |
++| 64 | 1335 | `/classPointTransactions/{transactionId}` | create, update, delete | NOBODY | nobody | district |
++| 65 | 1343 | `/classPointIdempotencyKeys/{idempotencyKey}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 66 | 1355 | `/classPointRewardRedemptions/{redemptionId}` | get, list | MIXED | admin, owner | district |
++| 67 | 1359 | `/classPointRewardRedemptions/{redemptionId}` | create, update, delete | NOBODY | nobody | district |
++| 68 | 1369 | `/rewardGrants/{grantId}` | get, list | MIXED | admin, owner | district |
++| 69 | 1370 | `/rewardGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
++| 70 | 1399 | `/classRewardCatalogs/{classId}` | get | MIXED | admin, owner | district |
++| 71 | 1400 | `/classRewardCatalogs/{classId}` | list | ROLE-WIDE | admin | district |
++| 72 | 1401 | `/classRewardCatalogs/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 73 | 1412 | `/latePassUses/{useId}` | get, list | MIXED | admin, owner | district |
++| 74 | 1413 | `/latePassUses/{useId}` | create, update, delete | NOBODY | nobody | district |
++| 75 | 1420 | `/latePassClassPolicies/{classId}` | get | MIXED | admin, owner | district |
++| 76 | 1421 | `/latePassClassPolicies/{classId}` | list | ROLE-WIDE | admin | district |
++| 77 | 1422 | `/latePassClassPolicies/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 78 | 1430 | `/classRewardRequests/{requestDocId}` | get, list | MIXED | admin, owner | district |
++| 79 | 1434 | `/classRewardRequests/{requestDocId}` | create, update, delete | NOBODY | nobody | district |
++| 80 | 1443 | `/presence/{studentId}` | get, list | MIXED | admin, owner | district |
++| 81 | 1447 | `/presence/{studentId}` | create, update | OWNER-TIED | owner | district |
++| 82 | 1452 | `/presence/{studentId}` | delete | OWNER-TIED | owner | district |
++| 83 | 1464 | `/helpAcknowledgements/{studentId}` | get, list | MIXED | admin, owner | district |
++| 84 | 1465 | `/helpAcknowledgements/{studentId}` | create, update | OWNER-TIED | owner | district |
++| 85 | 1480 | `/helpAcknowledgements/{studentId}` | delete | NOBODY | nobody | district |
++| 86 | 1584 | `/askTeacherQuestions/{questionId}` | get, list | MIXED | admin, owner | district |
++| 87 | 1587 | `/askTeacherQuestions/{questionId}` | create | OWNER-TIED | owner | district |
++| 88 | 1588 | `/askTeacherQuestions/{questionId}` | update | OWNER-TIED | owner | district |
++| 89 | 1623 | `/askTeacherQuestions/{questionId}` | delete | NOBODY | nobody | district |
++| 90 | 1633 | `/walkthroughSessions/{sessionId}` | get | MIXED | absent-record, admin, owner | district |
++| 91 | 1637 | `/walkthroughSessions/{sessionId}` | list | MIXED | admin, owner | district |
++| 92 | 1638 | `/walkthroughSessions/{sessionId}` | create | MIXED | admin, owner | district |
++| 93 | 1646 | `/walkthroughSessions/{sessionId}` | update | MIXED | admin, owner | district |
++| 94 | 1656 | `/walkthroughSessions/{sessionId}` | delete | MIXED | admin, owner | district |
++| 95 | 1689 | `/liveSpotlightRequests/{requestId}` | create | MIXED | admin, owner | district |
++| 96 | 1702 | `/liveSpotlightRequests/{requestId}` | get, list | MIXED | admin, owner | district |
++| 97 | 1707 | `/liveSpotlightRequests/{requestId}` | update | MIXED | admin, owner | district |
++| 98 | 1729 | `/liveSpotlightRequests/{requestId}` | delete | NOBODY | nobody | district |
++| 99 | 1733 | `/liveSpotlightFrames/{requestId}` | get, list | MIXED | admin, owner | district |
++| 100 | 1739 | `/liveSpotlightFrames/{requestId}` | create, update | OWNER-TIED | owner | district |
++| 101 | 1764 | `/liveSpotlightFrames/{requestId}` | delete | MIXED | admin, owner | district |
++| 102 | 1777 | `/liveChallengeInvites/{studentId}` | get, list | OWNER-TIED | owner | district |
++| 103 | 1778 | `/liveChallengeInvites/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 104 | 1782 | `/liveChallengeRooms/{roomId}` | get, list | MIXED | admin, owner | district |
++| 105 | 1787 | `/liveChallengeRooms/{roomId}` | create, update, delete | NOBODY | nobody | district |
++| 106 | 1804 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | get, list | MIXED | admin, owner | district |
++| 107 | 1810 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | create, update, delete | NOBODY | nobody | district |
++| 108 | 1817 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | get, list | MIXED | admin, owner | district |
++| 109 | 1822 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | create, update, delete | NOBODY | nobody | district |
++| 110 | 1830 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
++| 111 | 1835 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
++| 112 | 1842 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
++| 113 | 1844 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
++| 114 | 1852 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | get | MIXED | admin, owner | district |
++| 115 | 1855 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | list | MIXED | admin, owner | district |
++| 116 | 1857 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 117 | 1865 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | get, list | MIXED | admin, owner | district |
++| 118 | 1870 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
++| 119 | 1876 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | get, list | MIXED | admin, owner | district |
++| 120 | 1878 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | create, update, delete | NOBODY | nobody | district |
++| 121 | 1885 | `/liveChallengeTeacherActive/{teacherEmail}` | get, list | MIXED | admin, owner | district |
++| 122 | 1886 | `/liveChallengeTeacherActive/{teacherEmail}` | create, update, delete | NOBODY | nobody | district |
++| 123 | 1898 | `/liveChallengeReports/{roomId}` | get, list | MIXED | absent-record, admin, owner | district |
++| 124 | 1900 | `/liveChallengeReports/{roomId}` | create, update, delete | NOBODY | nobody | district |
++| 125 | 1910 | `/liveChallengeClassMemory/{memoryId}` | get, list | MIXED | absent-record, admin, owner | district |
++| 126 | 1912 | `/liveChallengeClassMemory/{memoryId}` | create, update, delete | NOBODY | nobody | district |
++| 127 | 1921 | `/liveChallengeDryRuns/{dryRunId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 128 | 1929 | `/liveChallengeMatchResults/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 129 | 1935 | `/liveChallengePrivate/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 130 | 1938 | `/liveChallengePrivate/{roomId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 131 | 1948 | `/pathHistory/{studentId}` | get, list | MIXED | admin, owner | district |
++| 132 | 1949 | `/pathHistory/{studentId}` | create, update | MIXED | admin, owner | district |
++| 133 | 1950 | `/pathHistory/{studentId}` | delete | MIXED | admin, owner | district |
++| 134 | 2176 | `/assignments/{assignmentId}` | get | MIXED | absent-record, admin, owner, role | district |
++| 135 | 2182 | `/assignments/{assignmentId}` | list | MIXED | owner, role | district |
++| 136 | 2185 | `/assignments/{assignmentId}` | create | ROLE-WIDE | role | district |
++| 137 | 2188 | `/assignments/{assignmentId}` | delete | ROLE-WIDE | admin | district |
++| 138 | 2189 | `/assignments/{assignmentId}` | update | MIXED | admin, owner, role | district |
++| 139 | 2216 | `/studentAssignmentOverrides/{overrideId}` | get, list | MIXED | admin, owner | district |
++| 140 | 2217 | `/studentAssignmentOverrides/{overrideId}` | create, update, delete | NOBODY | nobody | district |
++| 141 | 2224 | `/assignmentOverrideArchives/{archiveId}` | get, list | ROLE-WIDE | admin | district |
++| 142 | 2225 | `/assignmentOverrideArchives/{archiveId}` | create, update, delete | NOBODY | nobody | district |
++| 143 | 2229 | `/platformMigrations/{migrationId}` | get, list | ROLE-WIDE | admin | platform |
++| 144 | 2230 | `/platformMigrations/{migrationId}` | create, update, delete | NOBODY | nobody | platform |
++| 145 | 2252 | `/assignmentKeys/{assignmentId}` | get, list | ROLE-WIDE | admin, role | district |
++| 146 | 2253 | `/assignmentKeys/{assignmentId}` | create, update, delete | NOBODY | nobody | district |
++| 147 | 2292 | `/studentResponseCheckpoints/{checkpointId}` | get, list | MIXED | admin, owner | district |
++| 148 | 2293 | `/studentResponseCheckpoints/{checkpointId}` | create | OWNER-TIED | owner | district |
++| 149 | 2311 | `/studentResponseCheckpoints/{checkpointId}` | update | OWNER-TIED | owner | district |
++| 150 | 2325 | `/studentResponseCheckpoints/{checkpointId}` | delete | NOBODY | nobody | district |
++| 151 | 2368 | `/studentAnswerHistory/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 152 | 2376 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
++| 153 | 2380 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
++| 154 | 2390 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
++| 155 | 2399 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
++| 156 | 2419 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
++| 157 | 2420 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
++| 158 | 2437 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
++| 159 | 2438 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
++| 160 | 2462 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
++| 161 | 2463 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
++| 162 | 2471 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
++| 163 | 2475 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
++| 164 | 2479 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
++| 165 | 2492 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
++| 166 | 2497 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
++| 167 | 2501 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
++| 168 | 2507 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
++| 169 | 2519 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
++| 170 | 2524 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
++| 171 | 2528 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
++| 172 | 2549 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
++| 173 | 2550 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
++| 174 | 2563 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
++| 175 | 2564 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
++| 176 | 2565 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
++| 177 | 2570 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
++| 178 | 2577 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
++| 179 | 2578 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
++| 180 | 2596 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
++| 181 | 2597 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
++| 182 | 2599 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
++| 183 | 2606 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
++| 184 | 2607 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 185 | 2619 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
++| 186 | 2625 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
++| 187 | 2636 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
++| 188 | 2637 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
++| 189 | 2646 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
++| 190 | 2647 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
++| 191 | 2659 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
++| 192 | 2660 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
++| 193 | 2667 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
++| 194 | 2668 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
++| 195 | 2675 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
++| 196 | 2676 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
++| 197 | 2680 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
++| 198 | 2681 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
++| 199 | 2687 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
++| 200 | 2698 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 201 | 2714 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
++| 202 | 2715 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 203 | 2722 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
++| 204 | 2723 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 205 | 2731 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
++| 206 | 2732 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 207 | 2741 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 208 | 2742 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 209 | 2743 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 210 | 2751 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 211 | 2752 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 212 | 2753 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 213 | 2756 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 214 | 2760 | `/aiLessonImports/{importId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 215 | 2761 | `/aiUsageBudgets/{districtId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 216 | 2762 | `/aiUsageMonths/{monthId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 217 | 2763 | `/aiUsageLedger/{lineId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 218 | 2766 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 219 | 2770 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 220 | 2771 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 221 | 2779 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
++| 222 | 2782 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
++| 223 | 2790 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
++| 224 | 2801 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
++| 225 | 2806 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 226 | 2807 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 227 | 2808 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 228 | 2809 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 229 | 2810 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 230 | 2814 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 231 | 2815 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 232 | 2816 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 233 | 2817 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 234 | 2818 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 235 | 2819 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 236 | 2824 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 237 | 2825 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 238 | 2834 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 239 | 2835 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 240 | 2836 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 241 | 2846 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 242 | 2854 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 243 | 2858 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 244 | 2859 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 245 | 2860 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 246 | 2861 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 247 | 2862 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 248 | 2863 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 249 | 2864 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 250 | 2865 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 251 | 2866 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 252 | 2867 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 253 | 2868 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 254 | 2869 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 255 | 2870 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 256 | 2873 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 257 | 2880 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 258 | 2881 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 259 | 2886 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 260 | 2889 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 261 | 2890 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 262 | 2895 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 263 | 2896 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 264 | 2900 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 265 | 2901 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 266 | 2904 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
++
+ <!-- generated:rules-permissions:end -->
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 68b37079f..0c3d61633 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -127,13 +742,14 @@ index 1c414a45c..888d788f9 100644
  {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"6e2d7e56d796f066","at":"+108,8","box":"a","what":"the further records whose list of readers follows the student's teacher (tests/integration/accessMoves.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 78548b3b6..13a113545 100644
+index 78548b3b6..2f3f0ab98 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -7,13 +7,16 @@
+@@ -7,13 +7,17 @@
  {"key":"1c2ceb254175d3f4","at":"+3727","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"24b98ed19db5da67","at":"+3735,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"2b8fd29cacc09816","at":"+559,30","box":"c","what":"countReleasedResults runs whatever the switch says; while it is off nothing waits, so it finds nothing (held-results.md)"},
 +{"key":"34a7a63d5ea47a96","at":"+1996","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too"},
  {"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
@@ -147,7 +763,7 @@ index 78548b3b6..13a113545 100644
  {"key":"4d0611dc35469959","at":"+3700","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"4e352ea88230e74f","at":"+3629,7","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"50a7bcf8484744dc","at":"+3686,14","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-@@ -34,17 +37,20 @@
+@@ -34,17 +38,20 @@
  {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
@@ -168,14 +784,6 @@ index 78548b3b6..13a113545 100644
  {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"d38bd9e729de8fba","at":"+3722","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-@@ -54,6 +60,7 @@
- {"key":"e809637e152c5dc7","at":"+3659","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
- {"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
- {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-+{"key":"f360014cadd47f97","at":"+559,30","box":"c","what":"countReleasedResults runs whatever the switch says; while it is off nothing waits, so it finds nothing (held-results.md)"},
- {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
- {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
- ]
 diff --git a/docs/plans/switch-ledger/functions/lib/heldResults.js.json b/docs/plans/switch-ledger/functions/lib/heldResults.js.json
 new file mode 100644
 index 000000000..bf617aa84
@@ -409,7 +1017,7 @@ index 5e5390920..9d781767c 100644
    // The history of a student's assignment controls (studentAssignmentOverrides.mjs).
    { path: (studentId) => `grades/${studentId}/assignmentOverrideEvents`, label: "assignmentOverrideEvents" },
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 7791e66ef..436a97fe9 100644
+index 7791e66ef..62d7b5c70 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -17,6 +17,7 @@ const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection
@@ -434,7 +1042,7 @@ index 7791e66ef..436a97fe9 100644
      }
      retire(decision.status, decision.reason, {
        cutoff: decision.cutoff ? new Date(decision.cutoff) : null,
-@@ -559,6 +559,36 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
+@@ -559,6 +559,37 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
    }),
  );
  
@@ -454,9 +1062,10 @@ index 7791e66ef..436a97fe9 100644
 +    const before = event.data?.before?.exists ? event.data.before.data() || {} : {};
 +    if (!await heldResults.resultsMayHaveBeenReleased(before, after)) return;
 +    const { assignmentId } = event.params;
++    const stamp = await districtStampFor();
 +    let result;
 +    try {
-+      result = await heldResults.countWaitingResults(getFirestore(), assignmentId, { stamp: await districtStampFor() });
++      result = await heldResults.countWaitingResults(getFirestore(), assignmentId, { stamp });
 +    } catch (error) {
 +      // Its index is not there yet (code 9): until the switch is on, nothing can be waiting, so there is nothing to retry for.
 +      const { heldResultsWaitOn } = await import("./shared/learningDesignSwitches.mjs");
@@ -471,7 +1080,7 @@ index 7791e66ef..436a97fe9 100644
  // Every attempt's answer (capture C1, functions/lib/studentAnswerHistoryStore.js):
  // written after the answer's own transaction commits, never inside it, and
  // nothing at all while district stamping or the capture's switch is off.
-@@ -1039,10 +1069,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -1039,10 +1070,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      if (built.evidenceEvent?.eventKey) {
        // Deterministic for this exact attempt, so a retry after a partial
        // failure repeats the same write rather than appending a second record.
@@ -485,7 +1094,7 @@ index 7791e66ef..436a97fe9 100644
      }
  
      // THE EXPLICIT SUBMISSION IS NEWER AUTHORITY THAN ITS OWN CHECKPOINT.
-@@ -1944,13 +1973,18 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+@@ -1944,13 +1974,18 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
    const draftRefs = assignmentIds.map((assignmentId) => db
      .collection(WORKSPACE_DRAFT_COLLECTION)
      .doc(workspaceDraftDocumentId({ studentId, assignmentId })));
@@ -511,7 +1120,7 @@ index 7791e66ef..436a97fe9 100644
      Promise.all(chunks.map((ids) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
        .where("studentId", "==", studentId)
        .where("assignmentId", "in", ids)
-@@ -1966,13 +2000,14 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+@@ -1966,13 +2001,14 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
        .get())),
    ]);
  
@@ -933,7 +1542,7 @@ index 000000000..a5f0809b2
 +  .sort((a, b) => (Number(b.occurredAt) || 0) - (Number(a.occurredAt) || 0))
 +  .slice(0, maxEvents);
 diff --git a/tests/integration/accessMoves.test.mjs b/tests/integration/accessMoves.test.mjs
-index fade060d0..02d398cde 100644
+index fade060d0..9e3253e4e 100644
 --- a/tests/integration/accessMoves.test.mjs
 +++ b/tests/integration/accessMoves.test.mjs
 @@ -38,7 +38,7 @@ const classFields = (classId, teacher) => ({ name: classId, course: 'algebra1',
@@ -945,6 +1554,26 @@ index fade060d0..02d398cde 100644
    const byField = ['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides', 'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'];
    const direct = ['studentMasteryProfiles', 'studentRetentionSchedules', 'studentMasteryHistory', 'studentCcmrPlans'];
    return Object.fromEntries([
+@@ -392,8 +392,8 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
+ 
+     const dry = run();
+     const plan = planOf(dry);
+-    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 22\./);
+-    assert.match(dry.stdout, /Would queue the move job for 2 students and set 22 records/);
++    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 23\./);
++    assert.match(dry.stdout, /Would queue the move job for 2 students and set 23 records/);
+     assert.doesNotMatch(dry.stdout, /left-behind|settled|gone|@|class-/, 'numbers only');
+ 
+     // Not without the whole yes, not with another plan, not once something has changed.
+@@ -415,7 +415,7 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
+     const gone = new Set(Object.keys(recordsOf('gone')));
+     assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, ...(where.startsWith('askTeacherQuestions/') ? { teacherEmail: null } : { authorizedTeacherEmails: [] }) } : data])), 'one job, and the lists of the student off the roster; nothing else');
+     assert.equal(job.keepRecommendation, true);
+-    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 22 records to nobody\./);
++    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 23 records to nobody\./);
+     const receiptText = fs.readFileSync(path.join(work, 'done', 'record-readers-receipt.json'), 'utf8');
+     const receipt = JSON.parse(receiptText);
+     assert.equal(receipt.status, 'done');
 diff --git a/tests/integration/districtBackfill/districtBackfill.test.mjs b/tests/integration/districtBackfill/districtBackfill.test.mjs
 index 42ae100dc..de08f6268 100644
 --- a/tests/integration/districtBackfill/districtBackfill.test.mjs
@@ -1497,6 +2126,33 @@ index 62fd87a13..604d064c9 100644
   "grades/zz-probe-7731/latePassSolutionUnlocks/zzp-assign-1": {
    "collection": "grades/latePassSolutionUnlocks",
    "data": {
+diff --git a/tests/platform/caseReviewWiring.test.mjs b/tests/platform/caseReviewWiring.test.mjs
+index 786340273..2af090152 100644
+--- a/tests/platform/caseReviewWiring.test.mjs
++++ b/tests/platform/caseReviewWiring.test.mjs
+@@ -99,7 +99,7 @@ test('the evidence callable is read-only, teacher-only, and authorizes before it
+   assert.doesNotMatch(code, /\.(?:set|update|add|delete|create)\(|\bbatch\(|runTransaction|FieldValue/, 'no writes of any kind');
+   const authorizedAt = code.indexOf('if (!decision.allowed)');
+   assert.ok(authorizedAt > 0);
+-  ['collection("evidenceEvents")', 'SUBMISSION_RECEIPT_COLLECTION', 'db.getAll(', 'collection("gradeOverrideAudits")'].forEach((read) => {
++  ['gradeRef.collection(name)', 'eventsIn(heldResults.HELD_EVIDENCE_EVENTS)', 'eventsIn(heldResults.EVIDENCE_EVENTS)', 'SUBMISSION_RECEIPT_COLLECTION', 'db.getAll(', 'collection("gradeOverrideAudits")'].forEach((read) => {
+     assert.ok(code.indexOf(read) > authorizedAt, `${read} happens after authorization`);
+   });
+   assert.match(code, /fieldMask: \["practice", "practiceUpdatedAt", "updatedAt"\]/, 'a draft\'s saved work is never read');
+diff --git a/tests/platform/districtAdminRules.test.mjs b/tests/platform/districtAdminRules.test.mjs
+index f4cc760ae..a9ada1646 100644
+--- a/tests/platform/districtAdminRules.test.mjs
++++ b/tests/platform/districtAdminRules.test.mjs
+@@ -88,7 +88,8 @@ test('no condition asks for today\'s administrator alone, except the named creat
+ test('every place today\'s administrator was let in now has one of the three, and the counts are pinned', () => {
+   // The same in every rules file (while two exist, a change goes into both).
+   // adminHere: 59 with an assignment's update, which a teacher makes only for a class they teach; the administrator still may.
+-  const expected = { adminHere: 59, adminOfParent: 26, platformAdminHere: 5 };
++  // adminOfParent: 27 with a waiting evidence record's read, which opens where a counted one's does.
++  const expected = { adminHere: 59, adminOfParent: 27, platformAdminHere: 5 };
+   assert.ok(FILES.includes('firestore.rules'));
+   FILES.forEach((file) => {
+     const text = read(file);
 diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
 index 7a43a3970..92f4697b3 100644
 --- a/tests/platform/districtRequest.test.mjs
@@ -1547,6 +2203,21 @@ index 225c285aa..c377cc260 100644
      "/grades/{studentId}/misconceptionEvidence/{recordId} get,list,create,update,delete: nobody",
      "/grades/{studentId}/responseDetail/{assignmentId} create,update: checked",
      "/grades/{studentId}/responseDetail/{assignmentId} delete: nobody",
+diff --git a/tests/platform/districtStampStoredUnmerged.test.mjs b/tests/platform/districtStampStoredUnmerged.test.mjs
+index f3c607ef7..b37b5d83e 100644
+--- a/tests/platform/districtStampStoredUnmerged.test.mjs
++++ b/tests/platform/districtStampStoredUnmerged.test.mjs
+@@ -61,8 +61,8 @@ const NOT_HELD_UNMERGED = Object.freeze({
+   "functions/gradingFunctions.js :: await studentOverrideEventRef(db, studentId, plan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+   "functions/gradingFunctions.js :: db.collection(\"teamsSyncLedger\").doc(teamsSyncDocId(authority.classId, key))": [{ count: 1, kind: 'none', who: 'named' }],
+   "functions/gradingFunctions.js :: db.collection(\"teamsSyncTargets\").doc(teamsSyncDocId(classId, target.key))": [{ count: 1, kind: 'none', who: 'bulk', why: "read outside the transaction that writes" }],
+-  "functions/gradingFunctions.js :: gradeRef.collection(\"evidenceEvents\").doc(String(built.evidenceEvent.eventKey))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+-  "functions/gradingFunctions.js :: gradeRef.collection(\"evidenceEvents\").doc(String(finalization.evidenceEvent.eventKey))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
++  // The two answer writers' evidence record: evidenceEvents, or heldEvidenceEvents beside it (functions/lib/heldResults.js).
++  "functions/gradingFunctions.js :: evidenceRef": [{ count: 2, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+   "functions/gradingFunctions.js :: gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION) .doc(String(built.gradingEvidenceDocumentId))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+   "functions/gradingFunctions.js :: gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION) .doc(String(finalization.gradingEvidenceDocumentId))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+   "functions/gradingFunctions.js :: gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(evidenceRecord.eventKey)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
 diff --git a/tests/platform/districtStampTriggers.test.mjs b/tests/platform/districtStampTriggers.test.mjs
 index c49421b68..16fc91cd6 100644
 --- a/tests/platform/districtStampTriggers.test.mjs
@@ -1573,6 +2244,18 @@ index c49421b68..16fc91cd6 100644
    const onAnyWrite = [...TRIGGERS.map((entry) => entry.name), 'shadowAssignmentKeys'].sort();
    const source = (file) => readFileSync(path.join(repoRoot, 'functions', file), 'utf8');
    const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js']
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index a44bad558..ae10ba8ed 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -623,6 +623,7 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
+ // set that is in neither list fails here: a new writer cannot arrive unstamped.
+ const NOT_WIRED = Object.freeze({
+   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
++  'functions/lib/heldResults.js': 'Takes the stamp as an argument: its one create is `transaction.create(ref, stamp(ref, record))`, a waiting evidence record copied as it was written, under the same student\'s record. Its caller, countReleasedResults, fetches the stamp (tests/integration/heldResults.test.mjs).',
+   'functions/lib/studentKeptRecords.js': 'Its one set adds a part to studentAccountMerges/{id}/parts, a document under a merge record, which is never stamped; it copies what the first part says, so whatever that says of a district the new one says too.',
+   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
+   'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',
 diff --git a/tests/platform/heldResults.test.mjs b/tests/platform/heldResults.test.mjs
 new file mode 100644
 index 000000000..f88c22ffb

@@ -36,7 +36,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
 | MASTERED 1 to 3, in order | `MASTERED-1-…`, `MASTERED-2-…`, `MASTERED-3-….patch` | two, both off | the tree after #954, `91a552ff0ea1` | n/a | `976bec699f89`, `b5daef40e065`, `353aabc12674` | `b836d3bf1cfa…`, `0b23601ae45b…`, `952c53f0f496…` | what counts as a harder question for Mastered: a recut of the lane `mastered-needs-right`; `MASTERED.md`; full suite clean; audit nine: TAKE, switched off, 24 December |
 | polish row 638, after polish set A | `LC-ROW-638-ONE-ROOM-COUNT.patch` | none: a fix; two numbers in the classic room change, so it needs the owner's yes | main after polish set A, `c8c7f3daa0b0` | n/a | `26c87b8902e7` | `f023c9be478a…` | why, and what a teacher sees change: `docs/plans/switch-ledger/notes/live-challenge-one-room-count.md`, inside the patch; full suite clean: 23,252 tests, 0 fail, 2 skipped; with audit eleven |
-| held results | `HELD-RESULTS-WAIT.patch` | `HELD_RESULTS_WAIT`, off | main after polish set A, `c8c7f3daa0b0` | n/a | `e120d628f10e` | `460b88334d7d…` | held Quiz and Test results and the skill record (Q482); `HELD-RESULTS.md`; full suite to run, then audit nine |
+| held results | `HELD-RESULTS-WAIT.patch` | `HELD_RESULTS_WAIT`, off | main after polish set A, `c8c7f3daa0b0` | n/a | `50234eac90da` | `654e93fe915d…` | held Quiz and Test results and the skill record (Q482); `HELD-RESULTS.md`; full suite to run, then audit nine |
 
 Full hashes are in the notes.
 
