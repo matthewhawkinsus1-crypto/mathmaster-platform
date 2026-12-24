@@ -22,6 +22,16 @@ Last updated: 24 December 2026, 14:40 UTC. Main is 6bb850097.
 | The real purge | After a clean practice purge, on the owner's yes |
 | District separation: the last switches | After the purge, each on the owner's yes |
 
+## 1b. Privacy and safety faults
+
+These rank with line 1 and go in as each is audited.
+
+| Work | State |
+|---|---|
+| A former teacher keeps access to some of a student's records: the parts still to build | Lane building |
+| Administrator address (#974) and administrator files 2 and 3 | Join ready; lands after set A and #961 |
+| The deletion leaves some Live Challenge and sync records behind | With its lane |
+
 ## 2. What a visiting teacher or coordinator sees first: the new teacher view and the new student view
 
 | Work | State |
