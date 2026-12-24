@@ -10,13 +10,13 @@ test server and nowhere else, on a 1366 x 768 laptop and a 360 x 740 phone.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
 ---
- tests/browser/movingNotesInNewView.mjs        | 119 +++++++++++++++++
+ tests/browser/movingNotesInNewView.mjs        | 128 ++++++++++++++++++
  .../browser/teacherWorkflow/fakeFirestore.js  |   5 +-
  tests/browser/teacherWorkflow/fixture.js      |   2 +
  .../teacherWorkflow/movingNotesLesson.js      |  33 +++++
- .../teacherWorkflow/movingNotesLesson.json    | 121 ++++++++++++++++++
+ .../teacherWorkflow/movingNotesLesson.json    | 121 +++++++++++++++++
  .../movingNotesNewView.vite.config.mjs        |  14 ++
- 6 files changed, 293 insertions(+), 1 deletion(-)
+ 6 files changed, 302 insertions(+), 1 deletion(-)
  create mode 100644 tests/browser/movingNotesInNewView.mjs
  create mode 100644 tests/browser/teacherWorkflow/movingNotesLesson.js
  create mode 100644 tests/browser/teacherWorkflow/movingNotesLesson.json
@@ -24,10 +24,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
 
 diff --git a/tests/browser/movingNotesInNewView.mjs b/tests/browser/movingNotesInNewView.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f586fbde0f3
+index 0000000000000000000000000000000000000000..825051fdcff55bcd4b9145aecc9b8903731b2e2a
 --- /dev/null
 +++ b/tests/browser/movingNotesInNewView.mjs
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,128 @@
 +// THE MOVING EXAMPLES AND THE NOTE CARDS INSIDE THE NEW STUDENT VIEW
 +// (docs/plans/2026-12-22-moving-mini-explanations-design.md and
 +// 2026-12-22-guided-notes-design.md, with NEW_STUDENT_VIEW).
@@ -61,16 +61,23 @@ index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f58
 +  if (!ok) failures.push(label);
 +};
 +// Which of these cannot be pressed at their middle as the screen stands, and by how much the page is too wide.
-+const covered = (page, selector) => page.evaluate((css) => ({
-+  bad: [...document.querySelectorAll(css)].filter((node) => node.getClientRects().length).flatMap((node) => {
++// Each one named must be drawn: a button that is not there cannot be pressed either.
++const covered = (page, selectors) => page.evaluate((list) => ({
++  bad: list.flatMap((css) => {
++    const nodes = [...document.querySelectorAll(css)].filter((node) => node.getClientRects().length);
++    return nodes.length ? nodes : [css];
++  }).flatMap((node) => {
++    if (typeof node === 'string') return [`no ${node} is drawn`];
 +    const box = node.getBoundingClientRect();
 +    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
 +    return top && (node === top || node.contains(top)) ? [] : [`"${node.innerText.trim().slice(0, 24)}" at ${Math.round(box.top)}-${Math.round(box.bottom)} is under ${top ? `${top.tagName.toLowerCase()}.${String(top.className).slice(0, 40)}` : 'the edge of the screen'}`];
 +  }),
 +  wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-+}), selector);
-+const canPress = async (page, selector, label) => {
-+  const { bad, wide } = await covered(page, selector);
++}), selectors);
++// The new view's own places, on the page as it stands: without them this is the classic view, and proves nothing here.
++const inNewView = (page) => page.locator('[data-student-frame-places]').first().waitFor({ state: 'attached' }).then(() => true, () => false);
++const canPress = async (page, selectors, label) => {
++  const { bad, wide } = await covered(page, selectors);
 +  check(bad.length === 0 && wide <= 1, label, [...bad, wide > 1 ? `${wide}px too wide` : ''].filter(Boolean).join('; '));
 +};
 +const moved = (page) => page.waitForFunction(() => { const board = document.querySelector('[data-moving-board]'); return Boolean(board) && board.dataset.movingBeat === board.dataset.movingLast; }, null, { timeout: 8000 }).then(() => true, () => false);
@@ -90,8 +97,8 @@ index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f58
 +
 +  const cards = page.locator('[data-classwork-notes]');
 +  await cards.waitFor();
-+  check(await cards.isVisible() && await page.locator('[data-student-frame-places]').count() > 0, `${name}: Classwork opens with the notes, inside the new view`);
-+  await canPress(page, '[data-classwork-notes] button, [data-notes-start]', `${name}: every word, Next note and Go to Classwork can be pressed`);
++  check(await cards.isVisible() && await inNewView(page), `${name}: Classwork opens with the notes, inside the new view`);
++  await canPress(page, ['[data-notes-word]', '[data-classwork-notes] button', '[data-notes-start]'], `${name}: every word, Next note and Go to Classwork can be pressed`);
 +  await shot('1-notes');
 +  await page.locator('[data-notes-word="equation"]').click();
 +  await page.locator('[data-notes-word="expressions"]').click();
@@ -102,7 +109,8 @@ index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f58
 +    if (index === 2) await page.goto(`${ORIGIN}/assignments/a-today/classwork/2?as=student&studentId=910006&questions=moving`, { waitUntil: 'load' });
 +    const player = page.locator('[data-example-dialog] [data-worked-example-player]');
 +    await player.waitFor();
-+    await canPress(page, '[data-example-next], [data-example-dialog] [data-support-sheet-close]', `${name}, ${what}: the example's Next and its way out can be pressed`);
++    check(await inNewView(page), `${name}, ${what}: the question is inside the new view`);
++    await canPress(page, ['[data-example-next]', '[data-example-dialog] [data-support-sheet-close]'], `${name}, ${what}: the example's Next and its way out can be pressed`);
 +    let moving = 0;
 +    for (let step = 1; step <= 14; step += 1) {
 +      if (!(await player.locator('[data-example-next]').count())) break;
@@ -115,7 +123,8 @@ index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f58
 +      if (start > 0) moving += 1;
 +      check(await moved(page), `${name}, ${what}, step ${step}: it moves and ends finished`);
 +      await page.waitForTimeout(450);
-+      const { bad, wide } = await covered(page, '[data-moving-play], [data-example-next]');
++      // Play stays for the whole of an example that moves, on its still steps too.
++      const { bad, wide } = await covered(page, ['[data-example-dialog] [data-moving-play]', '[data-example-dialog] [data-example-next]']);
 +      check(bad.length === 0 && wide <= 1, `${name}, ${what}, step ${step}: Play and Next are in view and can be pressed`, bad.join('; '));
 +      // The words are what the picture means: a student must not have to scroll to find them.
 +      const room = await player.evaluate((root) => ['[data-moving-words]', '[data-moving-board] svg, [data-moving-stage]'].map((css) => Math.round(
@@ -137,7 +146,7 @@ index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f58
 +      await notes.click();
 +      await page.locator('[data-notes-sheet] [data-classwork-notes]').waitFor();
 +      check(await page.locator('[data-notes-sheet] [data-notes-filled]').count() === 2, `${name}: the Notes button holds what was filled in`);
-+      await canPress(page, '[data-notes-sheet] [data-support-sheet-close]', `${name}: the notes sheet's way out can be pressed`);
++      await canPress(page, ['[data-notes-sheet] [data-support-sheet-close]'], `${name}: the notes sheet's way out can be pressed`);
 +      await shot('2-notes-sheet');
 +      await page.locator('[data-notes-sheet] [data-support-sheet-close]').click();
 +    }
@@ -148,7 +157,7 @@ index 0000000000000000000000000000000000000000..3b7ad92c5836346fee16017dd8b79f58
 +console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index e1566194c7e4cd6b929cde24cb1bd0e4d2a7a5a4..530644306861fdf6394431fc20bdb96960393e7a 100644
+index 163d4ed2acc415d58147083086f87867928f4988..6f8fecfa1b4ec9d5dea174abf7c2366b6d644d6c 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
 @@ -249,7 +249,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
@@ -171,10 +180,10 @@ index e1566194c7e4cd6b929cde24cb1bd0e4d2a7a5a4..530644306861fdf6394431fc20bdb969
    persist();
  };
 diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
-index d57b26c500deb41b09978f9d5989299babf17cfc..837198dd1dfcc9af99cde93c5368b78d34fe0fc1 100644
+index ecf8feab9f80ff4da78ae1df4c047a6407d6917f..182f906dcef603f6615b6b69aa48147530497ffd 100644
 --- a/tests/browser/teacherWorkflow/fixture.js
 +++ b/tests/browser/teacherWorkflow/fixture.js
-@@ -252,6 +252,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+@@ -254,6 +254,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
      : questionSet === 'lmr' ? lmrLessonSections
        : questionSet === 'systems' ? systemsLessonSections
          : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections

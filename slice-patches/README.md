@@ -1,6 +1,6 @@
 # Moving explanations and Classwork notes: the patches
 
-**24 December 2026.** Merged: TIPS-RENAME (#894), WRITING-STANDARD (#897), and MOVING-EQUATIONS, MOVING-GRAPHS, MOVING-BACK, NOTES-CLOZE and NOTES-TESTS together (#923). Left: PLATFORM-WORDS, and NEW-VIEW-CHECK (test files only). Each of the two applies by itself on `main` `498674247c56`. `main` has since moved to `60a4f37aa616`: both still apply there, alone and together, in either order (together: tree `e7d5df5a8696`). The full suite has not been run on that `main`. The merged patches' trees below are from the older `main` they were gated on.
+**24 December 2026.** Merged: TIPS-RENAME (#894), WRITING-STANDARD (#897), and MOVING-EQUATIONS, MOVING-GRAPHS, MOVING-BACK, NOTES-CLOZE and NOTES-TESTS together (#923). Left: PLATFORM-WORDS, and NEW-VIEW-CHECK (test files only). Each of the two applies by itself on `main` `498674247c56`. `main` has since moved to `60a4f37aa616`: both still apply there, alone and together, in either order (together: tree `25d71fdbd848`). The full suite has not been run on that `main`. The merged patches' trees below are from the older `main` they were gated on.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges? |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Raised by audit six, optional, not done: no test notices if a graph step shows i
 
 ## In the new student view
 
-Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up school. `NEW-VIEW-CHECK.patch` (sha256 `2608f7085af5deec9e98ef9e120afcc1796b405cafc4b6d5a2992e00e01655de`) is that check and its made-up lesson. It holds test files only and goes on top of the five; its full gate passed alone on `main` `498674247c56` (tree `33abb46e9c8d`): 22,549 tests, 22,547 pass, 0 fail, 2 skipped. Audit six has not read it. The first cut, `d7e88b05`, turned `workViewOpenerCover` red (found by the preview lane): it changed a line of `fixture.js` that test reads. The new lesson now has a line of its own.
+Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up school. `NEW-VIEW-CHECK.patch` (sha256 `f58ac550f67d76d66bbbd0468d135fa7e71acb5339be83d50fadd719354fde26`) is that check and its made-up lesson. It holds test files only and goes on top of the five; the cut before it, `2608f7085af5`, passed its full gate alone on `main` `498674247c56` (tree `33abb46e9c8d`): 22,549 tests, 22,547 pass, 0 fail, 2 skipped. Audit six read that cut and found two ways the check could pass wrongly: the graph's page in the classic view, and no Play button at all. The new cut changes only `movingNotesInNewView.mjs`: it looks for the new view on every page it opens, and a named button that is not drawn is a failure. It passes 76 of 76 on `main` `60a4f37aa616`, and is red for both faults and for Play going missing partway. The full suite was not run again. The first cut, `d7e88b05`, turned `workViewOpenerCover` red (found by the preview lane): it changed a line of `fixture.js` that test reads. The new lesson now has a line of its own.
 
 | Part | Where it sits | Result |
 | --- | --- | --- |
