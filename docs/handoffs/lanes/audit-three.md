@@ -2,6 +2,36 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 09:09 UTC: a parent follow-up taken back (row 6): TAKE WITH CHANGES, then the owner's yes
+
+**Covers:** `claude/lane-polish-top-twenty` at `340fdf2d4`, `first-hour/take-off-the-follow-up-list.patch` `a313aa46e030`, on main `df50a21a8c9c`. Tree from scratch `c8f3c509aa2d`, the lane's. Read in full, with every reader of the record it saves. The first cut, `00dd47f07df9`, I never read.
+
+**Two changes.**
+
+**1. Taking back today's slip also closes a follow-up the teacher meant.** The button answers every press this student ever had in the loaded history, not only those that put them on the list. A press older than 14 days no longer lists the student on this card, but the Action Center still owes it. I made one press 20 days ago and one today: two owed before, **none after**.
+
+- *Change,* `src/components/teacher/ParentFollowUpRows.jsx`, `pressesOf`: only events at stage `teacherConfirmed` and not older than the 14 days `buildParentFollowUpCandidates` itself uses.
+- *Tried:* the old follow-up stays owed. It also cures the other side: a student whose family was contacted 9 days ago, and who is then pressed by mistake, has no button today, and has one with the change. A note or an integrity incident within the 14 days still keeps the button away; an older incident is left untouched.
+
+**2. A double click takes the next student off too.** The row goes at once, the next student's row moves up, and the second click lands on the same button there. Both views, in the teacher harness with four students listed: Arden and Bellamy both gone, two records saved, nothing said about the second. Enter twice is safe: the keyboard is left on nothing.
+
+- *Change,* the same file: the button does nothing when `click.detail` is 2 or more.
+- *Tried:* one student gone in both views, and single presses still work.
+- **"Mark contacted" beside it does the same on main today:** a double click marks the next family contacted as well, and hides that student for a week. The patch moves those lines, so the same guard fits there. That one is main's fault, not a condition.
+
+**Tests to add,** one for each. The lane's test of when the button is offered rebuilds the code from its text, and must be given the new names.
+
+**What holds**
+
+- **The button closes only follow-ups.** The record names one event by its id. The integrity reviews' own reader and the server's reader for grade sending look for the ids of integrity marks, which this never is; Watch Practice and dismissed patterns stay as they were.
+- **It is not offered** for a day the teacher confirmed, a note, or an integrity incident on the list. It saves one new record and edits none.
+- First load by content, names held still: 0 at sign-in and student Home, 8 bytes less at teacher Home. My form of change 1 brought in a shared helper and made it 3 more than main; a date comparison inside the file itself should avoid that.
+- Ledger 0, the order test, and the support, Action Center, prefetch, integrity and new-view tests: 699 pass.
+
+**For the owner,** the lane's question, with one sentence more: *if the student was pressed twice in the last two weeks, once on purpose, the button takes both off.*
+
+**Not run:** the lane's `firstHour.mjs`, the emulators (it saves through today's function and today's rule, which I read), the full suite, 390 wide.
+
 ## 24 December 2026, 08:59 UTC: the Gradebook keeps its lesson (row 10): TAKE once the owner says yes
 
 **Covers:** `claude/lane-polish-top-twenty` at `6d9ad23c3`, `first-hour/gradebook-keeps-its-lesson.patch` `e97be90828d1`, on main `df50a21a8c9c`. Tree from scratch `0b1416bf4f53`, the lane's. Read in full. No server function, no stored record: ids only, in the page, until it is loaded again.
