@@ -321,7 +321,8 @@ The browser check was on the cut before this one: the way in opens on the server
 | --- | --- |
 | My own comparison with main: 9 made-up students, 2,164 records, seven kinds of run (first cut) | 0 differences in plans, runs, counts, what is left and traces |
 | Full platform suite, the same program code (first cut, tree `de76b15092f6`) | 22,901 tests, 22,899 pass, 0 fail, 2 skipped |
-| Deletion suite, this cut | 77 of 77 |
+| Full platform suite, this cut | 22,904 tests, 22,902 pass, 0 fail, 2 skipped |
+| Deletion suite and purge suite, this cut | 77 of 77, 49 of 49 |
 | Account merge, outside ids, roster links, this cut | 14, 11 and 20, all passed |
 | Lint, switch ledger | 0, 0 |
 | The three tests I asked for, each with its fault planted | 3 of 3 red |
