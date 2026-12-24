@@ -101,6 +101,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 13:29 UTC: Live Challenge, audit two: TAKE WITH ONE CHANGE, in the records only. Made.** Two reasons in the record file of `pathQuestionGeneration.mjs` said the owner had said yes by number. **He has not:** the decisions page has no such yes, and the patch's own note says it waits for one. The mistake was mine, and it was in every cut before. They now say it waits for his yes by number.
+  - The file is now `fe2eabe9d3e4797838c336f80382daf1d936abb5fd1d1de6007c0a8cd1a802dd`, on the labels on main `8397800f19fe`, tree `404588e094edc822c06737c40a2caf8f3b933282`. It replaces `76329432…`. Ledger 0, `switchLedger.test.mjs` 14 of 14. Two lines differ, no code and no test.
+  - The full run under way is on tree `8113bd02f4f7`, the cut before. Audit two says it can stand, as only two reasons differ.
+  - My other current patches make no such claim; each was searched.
+
 - **2026-12-24 13:16 UTC: audit two's word on typed words `6c08c163…` is in, by the lead: the change is in, TAKE once the owner says yes.** No ruling on its CI file, which is the integrator's. The new Live Challenge cut `76329432…` is sent to audit two with its tree.
 
 - **2026-12-24 13:15 UTC: main moved to `8397800f19fe` (#988). Live Challenge is cut again; every other set applies with the same sha256.** That main's CI has started and is not green yet.
