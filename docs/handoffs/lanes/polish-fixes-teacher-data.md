@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-24, 15:12 UTC: the set against set A, line by line; the ten lines seen on both screens on the firm base
+
+**Asked by the lead, 15:08 UTC, before a cut;** the cut had been made some minutes before the message was read. Set A is `A-FILES-1-TO-4.patch`, sha256 `52e2d22c9925` by the lead's word; compared was the firm base, which holds it. Each piece this lane's set adds or takes out was looked for there, 95 pieces in the eight shared screens: all found.
+
+| Of the thirteen patches | In the firm base |
+| --- | --- |
+| TEKS-ROW-4-BOTH, TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO, STUDENTS-LIST-READS-CLEAR, ANALYTICS-FITS-THE-CLASS, GRADES-DETAILS-QUESTION-TEXT, ACTION-CENTER-TABLE, ACTION-CENTER-NAMES-THE-LESSON, ACTION-CENTER-EMPTY-WORDS, PARENT-CONTACTS-FORM, SECURE-EXAMS-BUTTONS | **Whole** in product code. Of TEKS-ROW-4-BOTH one stricter check in a test was missing |
+| none | in part |
+| ACTION-CENTER-STILL-CHECKING (401), TEST-CHECKS-FOLD (147), TEKS-PATHWAY-TEST (a test) | **Not at all** |
+
+`02-WHAT-SET-A-LEAVES.patch` holds what is in the last row, less the old-view part of 401, and the one stricter check. Nothing in it is in the firm base.
+
+**The ten lines under today's headings,** firm base with A, tree `c30e6e8f7afe`: a local build of the made-up test school, no network, 1366 by 768, opened from the menu of each view, eight of eight pages, no sideways scroll, classic and new the same. In scratch only, the school is made to answer from the real check code.
+
+| Picture | Screen |
+| --- | --- |
+| `slice-patches/pictures/ten-lines-1-tests-new-view.png` | Grading, Tests, a good plan |
+| `slice-patches/pictures/ten-lines-2-before-publishing-new-view.png` | Review assignment, a good plan |
+| `slice-patches/pictures/ten-lines-3-before-publishing-one-crossed-new-view.png` | Review assignment, a kind of question the bank does not hold |
+
+**Corrected: this lane said today's headings "stay true" over the new lines. On the second screen that is not always so.** "Test Cycle server preflight passed" can stand over a crossed line, as in the third picture, because that line does not hold the Test back. Main does the same today over its own line; patch A neither causes nor mends it. It is what B's heading is for.
+
 ## 2026-12-24, 15:11 UTC: on the firm base: set A already has most of this lane's work; the rest is one small cut
 
 **Firm base, lanes lead, 15:03 UTC:** commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54`, main `0949942742b6` with polish set A on top. Not main, and no CI run on it is known. This lane is named for two things: row 147 patch A (apply check) and the screen looks without rows 169, 379 and the old-view part of 401.
