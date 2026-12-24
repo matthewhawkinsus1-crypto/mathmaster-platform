@@ -135,6 +135,26 @@ const ANSWER_CASES = [
   ['(1,2 ,(3,4', '\\left(1,2\\right),\\left(3,4\\right)'],
   ['(1, 2 , (3, 4', '\\left(1,2\\right),\\left(3,4\\right)'],
   ['(-3,1 U (2,5', '\\left(-3,1\\right)U\\left(2,5\\right)'],
+  // Absolute value bars typed with spaces (audit ten, 2026-12-23): the space
+  // after the x left them, and the closing bar opened an empty pair.
+  ['y = 2|x - 3| + 4', 'y=2\\left|x-3\\right|+4'],
+  ['|T - 37| = 3', '\\left|T-37\\right|=3'],
+  ['| x + 1 |', '\\left|x+1\\right|'],
+  ['|x- 3|^2', '\\left|x-3\\right|^2'],
+  ['|x - 1/2|', '\\left|x-\\frac12\\right|'],
+  ['|x - y| - |z + 1|', '\\left|x-y\\right|-\\left|z+1\\right|'],
+  ['(| x - 3 |, 1)', '\\left(\\left|x-3\\right|,1\\right)'],
+  ['|x + 1| |x - 2|', '\\left|x+1\\right|\\left|x-2\\right|'],
+  // One bar more, straight after an item: the space had closed the first pair.
+  ['|x + 2|y|', '\\left|x\\right|+2\\left|y\\right|'],
+  ['2|x + 3|y| = 6', '2\\left|x\\right|+3\\left|y\\right|=6'],
+  ['|x + (2|y|)', '\\left|x\\right|+\\left(2\\left|y\\right|\\right)'],
+  // But not after an operator or a power: these are two whole absolute values.
+  ['3|x + 1| - 2|y - 4|', '3\\left|x+1\\right|-2\\left|y-4\\right|'],
+  ['|x + 1|^2|y|', '\\left|x+1\\right|^2\\left|y\\right|'],
+  // Bars left with a space on purpose, and never closed, stay left.
+  ['|x +3', '\\left|x\\right|+3'],
+  ['|x + |y - 2|', '\\left|x\\right|+\\left|y-2\\right|'],
 ];
 
 // A set typed the way the box shows it, with spaces and with fractions, powers
@@ -152,6 +172,18 @@ const SET_ANSWERS = [
   ['{3,-2,1}', '{3, -2, 1}', '\\left\\lbrace3,-2,1\\right\\rbrace', true],
   ['{1,1/x}', '{1, 1/x}', '\\left\\lbrace1,\\frac{1}{x}\\right\\rbrace', true],
   ['{1,sqrt(2)}', '{1, sqrt 2}', '\\left\\lbrace1,\\sqrt2\\right\\rbrace', true],
+  // An absolute value in a set, and the bar of a rule, which is not one.
+  ['{1,|x+1|}', '{1, |x+1|}', '\\left\\lbrace1,\\left|x+1\\right|\\right\\rbrace', true],
+  ['{1,|x+1|}', '{1,|x + 1|}', '\\left\\lbrace1,\\left|x+1\\right|\\right\\rbrace', true],
+  ['{2|x|,1}', '{2|x|, 1}', '\\left\\lbrace2\\left|x\\right|,1\\right\\rbrace', true],
+  ['{x|x|,2}', '{x |x|, 2}', '\\left\\lbrace x\\left|x\\right|,2\\right\\rbrace', true],
+  ['{1,x}', '{x | x > 3|x|}', '\\left\\lbrace x\\,\\middle{\\vert}\\,x>3\\left|x\\right|\\right\\rbrace', false],
+  ['{1,x}', '{(x,2)|x>1}', '\\left\\lbrace\\left(x,2\\right)\\,\\middle{\\vert}\\,x>1\\right\\rbrace', false],
+  ['{1,x}', '{x | 2|x| > 3}', '\\left\\lbrace x\\,\\middle{\\vert}\\,2\\left|x\\right|>3\\right\\rbrace', false],
+  ['{1,x}', '{n | n in Z|}', '\\left\\lbrace n\\,\\middle{\\vert}\\,n\\in Z\\,\\middle{\\vert}\\,\\right\\rbrace', false],
+  ['{1,x}', '{x^2|x>1}', '\\left\\lbrace x^2\\,\\middle{\\vert}\\,x>1\\right\\rbrace', false],
+  ['{1,x}', '{x+1|x>3}', '\\left\\lbrace x+1\\,\\middle{\\vert}\\,x>3\\right\\rbrace', false],
+  ['{1,x}', '{x | |x| > 3}', '\\left\\lbrace x\\,\\middle{\\vert}\\,\\left|x\\right|>3\\right\\rbrace', false],
   // A mixed number in a set is one number (GR33), not 31/2. What the box holds:
   // the set's marking does not read a mixed number yet.
   ['{3 1/2,1}', '{3 1/2, 1}', '\\left\\lbrace3\\frac12,1\\right\\rbrace', null],
@@ -294,8 +326,10 @@ const typeInto = async (selector, text) => {
   await page.evaluate((sel) => { document.querySelector(sel).value = ''; }, selector);
   await page.click(selector);
   await page.waitForTimeout(120);
-  for (const part of text.split(/(\{[A-Za-z]+\})/).filter(Boolean)) {
-    if (/^\{[A-Za-z]+\}$/.test(part)) await page.keyboard.press(part.slice(1, -1));
+  for (const part of text.split(/(\{[A-Za-z]{2,}\}|\|)/).filter(Boolean)) {
+    // A bar is typed with Shift: without it MathLive reads the key as `\`.
+    if (part === '|') await page.keyboard.press('Shift+Backslash');
+    else if (/^\{[A-Za-z]{2,}\}$/.test(part)) await page.keyboard.press(part.slice(1, -1));
     else await page.keyboard.type(part, { delay: 15 });
   }
   await page.waitForTimeout(80);
