@@ -2,6 +2,29 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 15:17 UTC: on the firm base: what set A leaves of the screen looks, TAKE once the owner says yes; Grade Export and late answers CONFIRMED
+
+**Base of both:** `0ebb7031917e`, tree `62ee00308b54` (not main). Both trees are the lanes'.
+
+### `02-WHAT-SET-A-LEAVES`
+
+**Covers:** `claude/lane-polish-fixes-teacher-data`, sha256 `4742643ce7ab`, tree `251cd946ba07`. It replaces `01-SCREEN-LOOKS`, `8b30c9c8d812`. **TAKE once the owner says yes** to its two parts.
+
+1. **A Test's passed checks are one line.** The join with #960's words is right: the heading keeps its three forms, and a Test on hold is blocked, so its list is open. Seen at 1366 by 768, classic and new view (teacher harness, made-up answers from the server): all passed, closed; one not passed though the Test can be assigned, open; blocked, open. Errors and warnings stay outside the fold. Enter opens and closes it, and it stays as the teacher left it.
+2. **To review keeps a teacher's own retests** when the server refuses another Test in the shared list. New code, read whole. The two refusals it takes as "no rows" are the ones the server gives for a Test that is not this teacher's alone, or has no class. Every other error still stops the list, as on main. Read and tested, not driven.
+
+**Two things to know, neither a condition.** A Test given to classes of two teachers is refused to both, so its retests are still missing, without a word: main's rule. And if the server refused every Test for a reason of the teacher's own account, the list would be empty without a word, which is so on main too.
+
+**Its tests are as strict.** The two changed lines of `testChecksFold.test.mjs` follow #960's code; the two readings added to older tests ask for more than before. The five records say "for the owner's yes", as they should.
+
+**Tests:** ledger 0; order test and its own, 54, pass. Five breaks of mine, each red. The job `pass3-test-cycle-lifecycle`: 1 of 1 passes (rig `308fa23a51`, no alarm). **First load** by content, names held still: sign-in 0, student Home **+2 bytes**, teacher Home -1,893. The 2 come from how files are shared out, and are the lead's to weigh.
+
+### Grade Export says when a late answer waits
+
+**Covers:** `claude/lane-review-teacher-first-hour` at `6990a08df`, sha256 `fd78087eea1c` (was `c30a9f31c837`), tree `def8889abcb3`. **CONFIRMED;** it waits for the owner (O77). No line outside the records differs. The twelve records are the same places, and each now names O77 as the question it waits for. Ledger 0, order test and its own tests pass.
+
+**Not run:** the full suite, and the browser for the second one on this base.
+
 ## 24 December 2026, 15:07 UTC: the patches I audited, on the firm base: which apply, which need a new cut
 
 **Base:** `0ebb7031917e`, tree `62ee00308b54`, computed by me. It is not main. The cheap check only: apply, ledger, order test, own tests.
