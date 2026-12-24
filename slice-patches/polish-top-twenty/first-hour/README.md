@@ -92,9 +92,37 @@ Nothing on the page says so.
 - **Second cut.** The first, `cfaaa97a9e39`, kept all three boxes if any one had changed, so the first family's notes could go into the second family's record (audit two). Do not take it.
 - Own tests 5 of 5; without the change 3 red; with the first cut's rule 3 red; each box never emptied, 3 red.  Ledger exit 0 against `save-contact-once`. First load 0, 0, 0.
 
-**Still so on main and with the patch, no mend made:** if a teacher saves one family and, before the answer, chooses another and presses Save without looking at every box, the second record takes what the first left there. The form empties on the answer, not on the press.
+**Still so on main and with this patch:** the next section.
 
-**A draft for it, NOT READY, NOT AUDITED: `contact-form-empties-at-the-press.patch`,** sha256 `f76277a103dc824a6febb9f84832301e438179faba7fa507f7d45d60df044b36`, on top of `contact-form-keeps-the-next-words`. Do not take it. The fault above has only been read in the code; it is to be reproduced first, with what is stored for the second family (`nextFamilysRecord.mjs`). No byte count and no browser check yet. It would wait for the owner's yes.
+## One family's notes in the next family's record: a wrong record on main. Held draft
+
+`nextFamilysRecord.mjs`, main `8397800f19fe`, both views, a server that answers after four seconds. A teacher saves one family, chooses the next, writes only the outcome, and presses Save before the first answer. **What is stored for the second family:**
+
+| Field | Written for the second family | Stored on main, both views |
+| --- | --- | --- |
+| Student | Greer Ashdown | Greer Ashdown |
+| Outcome | Second family. | Second family. |
+| Notes | nothing | **"First notes: a private matter."**, the first family's |
+| Follow-up date | nothing | **2026-12-22**, the first family's |
+
+The history shows both under the second student, and nothing says so. `contact-form-keeps-the-next-words` does not mend it: 4 wrong there, as on main. How often it has happened is not known; nothing from production was read.
+
+**`contact-form-empties-at-the-press.patch`, HELD, with audit two.** sha256 `f76277a103dc824a6febb9f84832301e438179faba7fa507f7d45d60df044b36`; on top of `contact-form-keeps-the-next-words`; tree on `8397800f19fe`: `d8be9cafb9c2d172312785f823b5254d5f823c59`. One file, `ParentContactCenter.jsx`. No server function, rule or index. **Nothing stored is repaired.**
+
+**Question for the owner:** *On a slow connection, one family's private notes can be saved in the next family's record. May the contact form empty as soon as Save is pressed, not when the server answers? If the save fails, the words come back; if the teacher has begun another family by then, a line says which contact was not saved, with a button to put it back. With no connection at all the form is also empty, though nothing has reached the server yet; today the words stay in it. Yes or no.*
+
+| Today | Proposed |
+| --- | --- |
+| The form empties when the server answers | It empties at the press |
+| A failed save: the reason, the words still in the form | The same, if nothing new was begun |
+| (nothing) | If another family was begun: "The contact for (name) was not saved. (reason)" and the button "Put it back in the form", which can be pressed once the form is empty |
+
+- Browser, rig `ea9fbd901`: main 4 wrong, `contact-form-keeps-the-next-words` 4 wrong, this 0. `slowContact.mjs`: main 2 wrong, this 0. A double click on Save contact saves one.
+- Own tests 6 of 6; without the change 4 red; three breaks, each red. Ledger exit 0. First load 0, 0, 0; budget exit 0.
+- **Not covered:** while a save waits, nothing on the page says it is waiting, and closing the page or leaving the screen then loses the notice of a failure (on main leaving loses it too, but the words were still in sight until then). If a save fails after the teacher changed only the method or reason, the words come back beside the new choice.
+- Not run: the full suite and CI's browser jobs with this patch.
+- The check first counted wrong: it took the made-up school to begin with no contacts, and it begins with one. It now counts from what is there.
+- Pictures: `pictures/next-family-*-before.png`, `next-family-*-after.png`, `not-saved-*-after.png`.
 
 ## Landing order, and what cannot share a pull request
 
@@ -138,7 +166,9 @@ Position of the student's name in the window, on main `df50a21a8c9c` and on `967
 | First load by content, names still: sign-in, student home, teacher home | `96734c77e0d3` | once 0, 0, 0 (on `df50a21a8c9c`); row 6 on it 0, 0, -14; row 10 0, 0, 0; contact 0, 0, 0; all four 0, 0, -14 |
 | **Full platform suite, four shards** | `df50a21a8c9c`, all four together, tree `a9a181a3c50d` | **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint, ledger exit 0 |
 
-**The full suite again, on main `96734c77e0d3`, all six together, records joined, tree `2660b7125bd3`: 22,926 tests, 22,924 pass, 0 fail, 2 skipped;** `tests/tools` 2,035 of 2,035; the other 23 steps exit 0. It had `save-contact-once` in its first cut. The second cut has its own 4 tests and 52 of the contact form's, not the full suite. **On `45f9341d7e24`, running since 12:28 UTC:** the full suite on the four that need no owner's yes, records joined, tree `2f867dc248d5d88529dd727751a8efad69091047`, with `save-contact-once` in its second cut.
+**The full suite again, on main `96734c77e0d3`, all six together, records joined, tree `2660b7125bd3`: 22,926 tests, 22,924 pass, 0 fail, 2 skipped;** `tests/tools` 2,035 of 2,035; the other 23 steps exit 0. It had `save-contact-once` in its first cut. The second cut has its own 4 tests and 52 of the contact form's, not the full suite. 
+
+**And on main `45f9341d7e24`, the four that need no owner's yes, records joined, tree `2f867dc248d5d88529dd727751a8efad69091047`, all in the cuts above: 23,019 tests, 23,017 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,051 of 2,051; the other 23 steps exit 0.
 
 ### On main `45f9341d7e24`
 

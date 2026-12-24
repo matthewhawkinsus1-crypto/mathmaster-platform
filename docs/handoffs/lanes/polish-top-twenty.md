@@ -2,6 +2,14 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 13:48 UTC: the suite is clean on the four; one family's notes can go into the next family's record
+
+**Full platform suite,** main `45f9341d7e24`, the four that need no owner's yes, tree `2f867dc248d5`: **23,019 tests, 23,017 pass, 0 fail, 2 skipped;** `tests/tools` 2,051 of 2,051; every other step exit 0. Not run on `8397800f19fe`.
+
+**Reproduced on main `8397800f19fe`, both views, a wrong record:** with a slow connection, a family saved while the one before is still unanswered is stored with the first family's notes and follow-up date. What is stored, the owner's question and the pictures are in the first-hour README.
+
+**HELD, waits for the owner's yes, with audit two:** `contact-form-empties-at-the-press`, sha256 `f76277a103dc824a6febb9f84832301e438179faba7fa507f7d45d60df044b36`, on top of `contact-form-keeps-the-next-words`, tree `d8be9cafb9c2`. Main 4 wrong, the patch 0. Bytes 0, 0, 0. Nothing stored is repaired.
+
 ## 2026-12-24, 13:18 UTC: main is now `8397800f19fe` (#988): every patch unchanged
 
 Tree `e27e20318380`; its own CI had not finished. Each patch: `git apply`, ledger, `switchLedger.test.mjs`, own tests: all green with the same sha256. #988 changes no app file of these patches. No browser and no build on this main yet.

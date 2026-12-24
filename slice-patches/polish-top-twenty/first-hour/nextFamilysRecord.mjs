@@ -29,24 +29,25 @@ const form = async (view, fails) => {
     const { harnessStore } = await import('/tests/browser/teacherWorkflow/fakeFirestore.js');
     return harnessStore.paths('parentContactLogs/').map((one) => harnessStore.get(one)).map(({ studentName, notes, outcome, followUpDate }) => ({ studentName, notes, outcome, followUpDate }));
   });
+  const before = await stored(); console.log(`      ${view}: in the made-up school before anything is pressed: ${JSON.stringify(before)}`);
   await at.student.selectOption({ index: 1 }); await at.notes.fill('First notes: a private matter.'); await at.outcome.fill('First family.'); await at.date.fill('2026-12-22'); await at.save.click();
   await at.student.selectOption({ index: 2 }); await at.outcome.fill('Second family.');
-  return { page, at, stored };
+  return { page, at, stored, before: before.length };
 };
 for (const view of ['classic', 'new']) {
-  { const { page, at, stored } = await form(view, false);
+  { const { page, at, stored, before } = await form(view, false);
     await at.save.click(); await page.waitForTimeout(6000);
     const all = await stored(); const second = all.find((one) => one.outcome === 'Second family.');
     console.log(`      ${view}: stored for the second family: ${JSON.stringify(second)}`);
-    say(all.length === 2 && second && !second.notes && !second.followUpDate, `${view}: ${all.length} contacts stored; the second family's holds nothing of the first's`);
+    say(all.length === before + 2 && second && !second.notes && !second.followUpDate, `${view}: ${all.length - before} contacts added; the second family's holds nothing of the first's`);
     const history = page.locator('details').filter({ hasText: 'Second family.' }).last(); if (await history.count()) { await history.evaluate((e) => { e.open = true; }); await history.scrollIntoViewIfNeeded(); }
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `next-family-${view}.png`) });
     await page.context().close(); }
-  { const { page, at, stored } = await form(view, true);
+  { const { page, at, stored, before } = await form(view, true);
     await page.waitForTimeout(5000); const all = await stored(); const now = [await at.notes.inputValue(), await at.outcome.inputValue(), await at.date.inputValue()];
     const beside = page.locator('[data-contact-unsaved]'); const kept = await beside.count();
     if (SHOTS) { await at.save.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `not-saved-${view}.png`) }); }
-    console.log(`      ${view}: the first save failed; stored ${all.length}; the form, for the second family, holds ${JSON.stringify(now)}${kept ? `; beside it: "${(await beside.first().innerText()).replace(/\s+/g, ' ')}"` : ''}`);
+    console.log(`      ${view}: the first save failed; added ${all.length - before}; the form, for the second family, holds ${JSON.stringify(now)}${kept ? `; beside it: "${(await beside.first().innerText()).replace(/\s+/g, ' ')}"` : ''}`);
     say(now[0] === '' && now[1] === 'Second family.' && now[2] === '', `${view}: after a failed save the second family's form holds only its own words`);
     if (kept) { await at.outcome.fill(''); await beside.getByRole('button').click(); say(await at.notes.inputValue() === 'First notes: a private matter.' && /First family/.test(await at.outcome.inputValue()) && await beside.count() === 0, `${view}: and the first family's words are put back when asked for`); }
     await page.context().close(); }
