@@ -2,6 +2,28 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 14:47 UTC: runs stopped, on the lanes lead's word
+
+The integrator's priority list says no full run for work that is not on it. No patch here is named there, so every run under way is stopped. Nothing new is being built or cut.
+
+**Finished before the stop**
+
+| What | Base and tree | Result |
+| --- | --- | --- |
+| Row 37, `MASTERY-MATRIX-SAYS-WEIGHTED` alone, `f29288115706` | `45f9341d7e24`, tree `06a76bd0309b`, rig `ea9fbd901` | Platform suite 23,004 run, 23,002 pass, 0 fail, 2 skipped. 9 browser jobs asked for, 9 ran: 7 pass, 2 red (forced colours, desktop and phone). In both the red is the self-test's `math-fixed-colour` light, red here on `main` alone too; the certification beside it exits 0. No alarm |
+| `HELD-CASE-REVIEW-READS-HELD-RECEIPTS`, `d607bc2ed24d`, on `CASE-REVIEW-ANSWERS-WAITING` | `8397800f19fe`, tree `47022593c012` | Callable-boundaries emulator suite 134 of 134. Not sent back to its audit |
+| `ACTION-CENTER-GRADE-EXPORT-BUTTON` alone, `2e5c0ced9c7e` | `8397800f19fe`, tree `67630829709c` | Platform suite 23,036 run, 23,034 pass, 0 fail, 2 skipped |
+
+**Stopped, not finished**
+
+- The Grade Export button's 9 browser jobs: 1 passed (accessibility ratchet), 2 cut off part way, 6 not started.
+- The browser set for all held patches together, `96734c77e0d3`, tree `54f6e444b59a`: not started. Its platform suite and emulator suites had passed.
+- Pressing Submit in the Question Bench, on a screen: not done.
+
+**A repeat found.** `QUESTION-BENCH-LESSONS` of the student view screens lane, on the landing list, cures the same two faults in `src/components/teacher/PathSimulator.jsx` as `QUESTION-BENCH-READS-SECTIONS` and `QUESTION-BENCH-SUBMIT-COUNTS` here. Theirs should be the one that lands. The two here are proposed for withdrawal.
+
+**`main` is now `0949942742b6`.** Sixteen of the 18 patch files apply to it as they are. The other two are cut on top of another patch here and were not tried on it. Only `git apply --check` was run: no ledger, no tests, no trees.
+
 ## 24 December 2026, 13:16 UTC: `main` moved to `8397800f19fe`; one held draft cut again, records only
 
 Pull request 988, 168 files, mostly server code. Its own CI has not finished, so it is not known green.
