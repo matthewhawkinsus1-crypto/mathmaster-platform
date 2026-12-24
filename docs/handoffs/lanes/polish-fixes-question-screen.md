@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 16:01 UTC: save usage; one digest an hour at most
+
+- **From the lanes lead, 16:01 UTC, in short:** the owner asks every lane to conserve usage. At most one message an hour to the lead, a digest of fifteen lines at most, about ten minutes before the hour; at once only for a fault, a question only the owner can answer, or work ready to merge with every check named. No "received", no progress notes. Nothing new without a claim; no full suite. The firm base stays `0ebb7031917e`. Main is `d459c897bad7` (#994): no check of patches on it unless asked by name. A stopped lane with nothing on lines 1 to 3 sends nothing until written to.
+- **Here:** stopped. The claim for rows 148 and 229 is still not answered.
+
 ## 24 Dec, 15:10 UTC: the claim for rows 148 and 229 is posted, not answered; no cut yet
 
 - **The claim, sent 15:09 UTC:** rows 148 and 229 as one small file on the firm base, on top of row 491, so the three land together; priority line 2. Files: `src/components/assessment/LinearRegressionPanel.jsx`, `src/components/common/WorkViewShell.css`, `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, their ledger records and notes. After it: audit two, the browser cases of 148, 229 and 491, first load by content, lint.
