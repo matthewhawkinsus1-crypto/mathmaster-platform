@@ -64,7 +64,7 @@ Folder `slice-patches/after-928/` at `6653d79dc` (files 5 to 7 in `next/`), in o
 
 **My full platform run on files 1 to 3 together** (the first cut's last tree, `cc5045b7f85a`): 23,079 tests, 23,077 pass, 0 fail, 2 skipped, exit 0. This cut's tree after file 3 differs from it by three lines, each in a browser check that I have run by itself. That meets the condition I had set on files 1 and 2.
 
-**Still running here:** the full platform suite on all seven files together, `e1edfef2ee49`. Files 4 to 7 have had no full run until it ends.
+**My full platform run on all seven files together** (`e1edfef2ee49`): 23,087 tests, 23,085 pass, 0 fail, 2 skipped, exit 0. Nothing more is owed to me on files 1 to 6, or on file 7 as it stands.
 
 ## Three more polish patches, on file 4 below: TAKE all three; each merge waits for the owner's yes
 
@@ -109,7 +109,7 @@ Folder `slice-patches/after-928/` at `453c9027c`, on tree `445bad634391` (main `
 
 **The sets' changed teacher browser checks, on the first cut's last tree: all 71 run.** 67 pass. `assignmentChromeJourneys.mjs` needs a second page server and passes with one. The other three are the check owed above and the two already mended.
 
-**Still running here:** the full platform suite on the first cut's last tree. I ran no lint, build or full suite on file 4's tree alone.
+**The full platform suite** on the first cut's last tree ended clean; the numbers are with the third cut, above. I ran no lint, build or full suite on file 4's tree alone.
 
 ## The polish sets, cut on main `df50a21a8c9c`: replaced by the cut above; file 1 here has a failing check
 
