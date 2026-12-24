@@ -2,6 +2,10 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 13:20 UTC: no browser result of mine came from an empty run
+
+The rig's `ci.mjs --only` exits 0 when a name matches no job. I read the logs of every browser result I have reported: **5 of 5, 4 of 4, 12 of 12, 12 of 12, and the earlier 21, 32, 48 and 1, each ran the number of jobs asked for.** From here each result gives that number. The two sets now running and next match 5 and 2 jobs. The phone's hidden Submit is a row in Polish notes, as the lanes lead asked: no draft, no question.
+
 ## 2026-12-24, 13:20 UTC: main is now `8397800f19fe`: only cut 1 needed a new cut, for one ledger record
 
 `8397800f19fea62024cdef9401ab31f10c8258f4` (#988). Its CI run 51591620183 had just started when the lanes lead wrote: **not known green**. None of my patches is on it.
@@ -1657,6 +1661,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Student, a Recovery on a phone (390 x 844), just after saving an answer, not scrolled | "Answer saved… you can change it until you submit", but no Submit button: it is 434 px below the edge, and "Save answer" is out of sight too. On main `45f9341d7e24` alone (`recovery-turn-in-build/pictures/submit-or-save/side-by-side-one-saved-390.jpg`, left) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the last row of `AssessmentRunner` | demo-school test page, a made-up student, rig `ea9fbd901` |
 | Home and a class page, when the teacher's connection drops for more than 75 seconds, or is slow just after opening | The last known answers age: students who are working turn into "not signed in" or "Disconnected", and nothing says the connection is gone. Seen in the assignment panel over the class page; for Home itself read in the code, not watched | yes | teacher, visitor | `src/app/teacher/useTeacherPresence.js` | nine made-up students on the emulators |
 | A teacher whose lesson is also given to another teacher's class: Assignments, press the lesson | A button for the other teacher's class, and the page may open on it: "Students · live now, 0 in class", all zeros, as if the class were empty | no | teacher | `src/components/teacher/AssignmentHub.jsx`, `assignedClasses` | two made-up teachers sharing a lesson, on the emulators |
 | Student, a Recovery just turned in, phone, 200% text | "Original", "Recovery" and "Final" run into each other above the scores: "OriginaRecoveryFinal" (`recovery-turn-in-build/pictures/held/finished-phone-large-text.jpg`) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the three columns on the finished page | test school, tests/browser/teacherWorkflow fixture, behind the proved block |
