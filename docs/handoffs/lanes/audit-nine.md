@@ -32,7 +32,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## A teacher's lesson and another teacher's class: five commits, TAKE
 
-From the last-three-switches lane, on tree `62ee00308b54`; tree after them `a01704c9ca96`. The first four were TAKE WITH CHANGES; the fifth makes both changes. The detail is with the lane by message.
+From the last-three-switches lane, on tree `62ee00308b54`; tree after them `665b268097be`. The first four were TAKE WITH CHANGES; the fifth makes both changes. The detail is with the lane by message.
 
 ## Held Quiz and Test results and the skill record, second cut: `68f87d925d68`, TAKE
 
