@@ -955,6 +955,17 @@ Read against #991's head `8efe38d80380` (base main `8397800f19fe`). READ, not ru
 
 **What P82 needs after #991.** The server then lists an answer under the class its student is in now, and finds one that arrived in another class only if the page names its students. P82 names classes only, so for a student who has changed class the export could still say "ready to export".
 
+### `export-says-late-answers-wait-3-over-991` `c30a9f31c837`, 14:14 UTC, 24 December
+
+HELD; asked of the owner as O77. Cut on the lead's word on #991's head `8efe38d80380`, tree alone `c5094cc8522e`. **`-2` `ad53a1698906` is not to be used after #991.**
+
+- **New:** the export names the students now in its classes, by #991's own `lateAnswerStudentIds`, so the server also finds an answer that arrived while its student was in another class. Every sentence is as in `-2`.
+- **Asks again** only when a class or who is in it changes, not at each new grade.
+- **Own tests:** 9. The new one is red without the students' names. Five parts of the new code broken one at a time: red each time.
+- **First load, by content:** 0 bytes on all three pages. Ledger 0, `switchLedger.test.mjs` 0.
+- **With the three other held drafts,** in order, on the same base: `d42485133ce3`; 1,032 tests in the 72 files that name these screens pass.
+- **Not yet:** the full suite (under way on `d42485133ce3`), the browser jobs, a look in the app at a student who changed class.
+
 ## Second versions of the two late-answer drafts (P82, P81)
 
 **P81's latest cut is `grades-say-late-answer-waits-3` `9a947594d8e3`,** main `45f9341d7e24`, tree alone `07e37eee20fa`. The words are the same as in `-2`. On this main `-2` added 9 bytes to the first load of both Homes; `-3` adds 0 (two reasons written out, with a test that they are the model's own, and the order of three imports). P82's `-2` `ad53a1698906` is unchanged and adds 0. Both together: `f69d2d57e5e3`. **All five held drafts together** (these two, `student-record-opens-on-lessons-2`, `gradebook-with-no-lessons-over-928`, `case-skills-plain-words-2`): `bba9b9f6d28e`, 0 bytes.
