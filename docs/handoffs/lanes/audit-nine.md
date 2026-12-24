@@ -28,6 +28,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The polish files as two pull requests: TAKE both
+
+Folder `slice-patches/after-928/land/` at `4499340fb`. These replace the seven files below for landing.
+
+| Patch | sha256 | On tree | Tree after it | Verdict |
+| --- | --- | --- | --- | --- |
+| A, files 1 to 4 | `2f4f294b8803` | `445bad634391` | `e7b2076c871a` | TAKE |
+| B, files 5 to 7 | `dfdcc6c54d2a` | A's | `619e9be18d8c` | TAKE; it waits for the owner's yes on 5, 6 and 7, and on two wordings in 7 |
+
+**Owed: nothing.** The program and the tests are byte for byte the seven files I read. Only three switch-ledger records differ, the three named below, and each now holds one box for the joined line. Every box is still "visible, for the owner's yes".
+
+**Ran:** the ledger exits 0 for A, for B on A, and for both together, also with patch W on top. No workflow job lost. All 94 tests in the files that use the ledger pass. My full run on the seven files (23,087 tests, 0 fail) was on the same program and test lines, so I did not repeat it.
+
 ## Accessibility: "Assign to class" and the keyboard (patch W), new cut on #928: TAKE, with the owner's yes
 
 | Patch | sha256 | Base | Tree with it |
@@ -64,7 +77,7 @@ Folder `slice-patches/after-928/` at `6653d79dc` (files 5 to 7 in `next/`), in o
 
 **My full platform run on files 1 to 3 together** (the first cut's last tree, `cc5045b7f85a`): 23,079 tests, 23,077 pass, 0 fail, 2 skipped, exit 0. This cut's tree after file 3 differs from it by three lines, each in a browser check that I have run by itself. That meets the condition I had set on files 1 and 2.
 
-**How to land them, found late, and it was mine to find sooner:** file 1 in one pull request, file 2 in the next, then 3 to 7 together or apart, each opened on the one before once it is on main. The switch ledger passes that way. **Files 1 and 2 in one pull request fail it, and so does file 3 with file 2.** The later file changes a line the earlier one recorded: `PacingControls.jsx` and `TeacherQuestionReviewPanel.jsx` (1 with 2), `StudentLearningProfileView.jsx` (2 with 3). To land those together, the lane must write the three records again. This is bookkeeping; the code is not in question.
+**How to land these seven files as they are** (the two pull requests above settle this; I found it late, and it was mine to find sooner): file 1 in one pull request, file 2 in the next, then 3 to 7 together or apart, each opened on the one before once it is on main. The switch ledger passes that way. **Files 1 and 2 in one pull request fail it, and so does file 3 with file 2.** The later file changes a line the earlier one recorded: `PacingControls.jsx` and `TeacherQuestionReviewPanel.jsx` (1 with 2), `StudentLearningProfileView.jsx` (2 with 3). To land those together, the lane must write the three records again. This is bookkeeping; the code is not in question.
 
 **My full platform run on all seven files together** (`e1edfef2ee49`): 23,087 tests, 23,085 pass, 0 fail, 2 skipped, exit 0. Nothing more is owed to me on files 1 to 6, or on file 7 as it stands.
 
