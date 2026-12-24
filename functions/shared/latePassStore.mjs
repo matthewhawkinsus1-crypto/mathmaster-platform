@@ -574,7 +574,7 @@ export async function spendLatePass(db, {
       nowMs,
       storageMode: resolveOverrideStorageMode(storageSnap.exists ? storageSnap.data() : null),
     });
-    const teachers = classPointsAuthorizationContext({ classRecord, existingRecord: existing });
+    const teachers = classPointsAuthorizationContext({ classRecord, existingRecord: existing, studentRecord: gradeData });
     const reopenedIndices = decision.reopens.flatMap((role) => indicesByRole[role] || []);
     const use = {
       schemaVersion: LATE_PASS_USE_SCHEMA_VERSION,
@@ -730,7 +730,7 @@ export async function undoLatePassUse(db, {
     const cycle = Array.isArray(use.previousUses) ? use.previousUses.length : 0;
     const spent = spentSnap?.exists ? spentSnap.data() : null;
     const restoredId = restoredLatePassGrantId(id, cycle);
-    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: use });
+    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: use, studentRecord: gradeSnap.data() });
     const restored = buildRewardGrant({
       grantId: restoredId,
       rewardCode: LATE_PASS_REWARD_CODE,

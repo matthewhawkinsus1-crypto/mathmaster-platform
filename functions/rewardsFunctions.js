@@ -135,7 +135,7 @@ exports.awardClassPoints = onCall(withCallerDistrict("awardClassPoints", async (
 
     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
     const authorization = points.classPointsAuthorizationContext({
-      classRecord, existingRecord: existingAccount,
+      classRecord, existingRecord: existingAccount, studentRecord,
     });
 
     const transactionRef = db.collection(CLASS_POINT_TRANSACTIONS_COLLECTION).doc();
@@ -290,7 +290,7 @@ exports.reverseClassPointAward = onCall(withCallerDistrict("reverseClassPointAwa
     }
 
     const authorization = points.classPointsAuthorizationContext({
-      classRecord, existingRecord: accountSnap.data(),
+      classRecord, existingRecord: accountSnap.data(), studentRecord,
     });
     const reversalData = points.buildReversalTransaction({
       original: originalData,

@@ -8,11 +8,13 @@ const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
-const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
@@ -26,6 +28,13 @@ const studentSharedRecordScrub = () => require("./lib/studentSharedRecordScrub")
 const studentDeletionStages = () => require("./lib/studentDeletionStages");
 // A dry run of the deletion: every finder, not one write.
 const dryRunWrites = () => require("./lib/dryRunWrites");
+const severalAtOnce = (...args) => require("./lib/severalAtOnce").severalAtOnce(...args);
+/** How many of a deleted student's documents are deleted at a time, in all (the database is kept well under what it takes). */
+const DELETIONS_AT_ONCE = 60;
+let deleting = null;
+const oneDeletion = (work) => { deleting ??= require("./lib/severalAtOnce").newGate(DELETIONS_AT_ONCE); return deleting(work); };
+/** How many of the collections that hold only their own records are cleared at a time. */
+const COLLECTIONS_AT_ONCE = 8;
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -74,6 +83,8 @@ const {
   writeAdminAudit,
 } = require("./functionsCommon");
 
+const accessMoves = require("./lib/accessMoves");
+
 /** True when this email may hold the teacher role right now. */
 async function isAuthorizedTeacher(db, email) {
   if (!email) return false;
@@ -102,6 +113,14 @@ const AUTHORIZED_CHILD_COLLECTIONS = Object.freeze([
   { path: (studentId) => `grades/${studentId}/assignmentOverrideEvents`, label: "assignmentOverrideEvents" },
 ]);
 
+// More of a student's records whose readers follow their teacher. Only the list
+// changes on these: the class one names is part of what it says. The most
+// sensitive come first, so they move first.
+const ACCESS_LIST_CHILD_COLLECTIONS = Object.freeze([
+  "supportProfileRevisions", "supportEvidence", "supportServiceLog", "sisGradebookSnapshots", "attendanceExtensionGrants",
+]);
+const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
+
 /**
  * Move a student's existing records onto their new teacher.
  *
@@ -109,24 +128,27 @@ const AUTHORIZED_CHILD_COLLECTIONS = Object.freeze([
  * administrative action rather than on a read. See the policy note at the top
  * of shared/authorizationContext.mjs: the access list moves, the origin fields
  * never do.
+ *
+ * `movedAtMs` is when the teacher changed. A pass that runs later (lib/accessMoves.js)
+ * leaves alone what the new teacher has made since. `keepRecommendation`: nobody
+ * moved, so their My Path recommendation stays. `taughtBy`: the teachers they have
+ * moved to since the job began.
  */
-async function handOverOpenTeacherQuestions(db, studentId, classRecord, apply) {
+async function handOverTeacherQuestions(db, studentId, classRecord, apply) {
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
-  const waiting = await db.collection(lifecycle.ASK_TEACHER_COLLECTION)
+  const asked = await db.collection(lifecycle.ASK_TEACHER_COLLECTION)
     .where("studentId", "==", studentId)
-    .where("status", "==", "open")
     .get();
-  return apply(waiting.docs, (entry) => lifecycle.openQuestionHandover(entry.data() || {}, classRecord));
+  return apply(asked.docs, (entry) => lifecycle.questionHandover(entry.data() || {}, classRecord));
 }
 
-async function reauthorizeStudentRecords(db, studentId, classRecord) {
+async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null, keepRecommendation = false, taughtBy = [] } = {}) {
   const auth = await authorizationContext();
   const points = await classPoints();
   const counts = {};
 
   const apply = async (docs, computeChange) => {
     let updated = 0;
-    const stamp = await districtStampFor();
     for (let index = 0; index < docs.length; index += 400) {
       const chunk = docs.slice(index, index + 400);
       const batch = db.batch();
@@ -134,7 +156,8 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
       chunk.forEach((entry) => {
         const change = computeChange(entry);
         if (!change) return;
-        batch.set(entry.ref, stamp(entry.ref, change, { stored: entry }), { merge: true });
+        // update, not set: a record deleted since it was read stays deleted.
+        batch.update(entry.ref, change);
         queued += 1;
       });
       if (queued) {
@@ -147,6 +170,19 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
   };
   const reauthorizeChange = (entry) => auth.reauthorizeContext(entry.data() || {}, { classRecord });
   const classPointsChange = (entry) => points.reauthorizeClassPointsRecord(entry.data() || {}, { classRecord });
+  const currentTeachers = auth.currentTeacherList({ classRecord });
+  const listChange = (entry) => {
+    const stored = entry.data()?.authorizedTeacherEmails;
+    const right = Array.isArray(stored) && stored.length === currentTeachers.length && stored.every((email) => currentTeachers.includes(email));
+    return right ? null : { authorizedTeacherEmails: currentTeachers };
+  };
+
+  for (const name of ACCESS_LIST_CHILD_COLLECTIONS) {
+    // eslint-disable-next-line no-await-in-loop
+    const snapshot = await db.collection(`grades/${studentId}/${name}`).get();
+    // eslint-disable-next-line no-await-in-loop
+    counts[name] = await apply(snapshot.docs, listChange);
+  }
 
   for (const collectionSpec of AUTHORIZED_CHILD_COLLECTIONS) {
     // eslint-disable-next-line no-await-in-loop
@@ -181,60 +217,46 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     });
   }
 
-  // "Ask my teacher": a question still waiting goes to the new teacher of
-  // record, so it reaches a list someone reads (TT26).
-  counts.askTeacherQuestions = await handOverOpenTeacherQuestions(db, studentId, classRecord, apply);
-  const stamp = await districtStampFor();
-
+  // "Ask my teacher": a question goes to the new teacher of record, so a
+  // waiting one reaches a list someone reads (TT26) and the teacher before
+  // reads neither.
+  counts.askTeacherQuestions = await handOverTeacherQuestions(db, studentId, classRecord, apply);
   // Class Points accounts and transactions are scoped to studentId + classId
-  // and must never migrate between classes -- a wallet the student earned in
-  // a class they have since left stays exactly where it is, readable only by
-  // whoever taught them there. Only records for THIS class (whether the call
-  // is "the same class got a new teacher of record" or "the student moved
-  // here") are ever touched, and `reauthorizeClassPointsRecord` re-checks that
-  // itself as a second guard against ever rewriting a record's classId. See
-  // functions/shared/classPoints.mjs.
-  if (classRecord?.classId) {
-    // The account lives at a deterministic id, so it is a direct get() rather
-    // than a query -- no composite index needed for the common case.
-    const accountRef = db.collection("classPointAccounts").doc(points.accountId(studentId, classRecord.classId));
-    const accountSnapshot = await accountRef.get();
-    if (accountSnapshot.exists) {
-      const change = classPointsChange(accountSnapshot);
-      if (change) await accountRef.set(stamp(accountRef, change, { stored: accountSnapshot }), { merge: true });
-      counts.classPointAccounts = change ? 1 : 0;
-    } else {
-      counts.classPointAccounts = 0;
-    }
-
-    // A student can accumulate many transactions for one class over a school
-    // year, so this is a real query -- covered by the existing
-    // studentId+classId+createdAt composite index (this is a valid prefix of
-    // it) without needing an index of its own.
-    const transactionsSnapshot = await db.collection("classPointTransactions")
-      .where("studentId", "==", studentId)
-      .where("classId", "==", classRecord.classId)
-      .get();
-    counts.classPointTransactions = await apply(transactionsSnapshot.docs, classPointsChange);
-
-    // Class reward requests were paid from this same wallet, so they follow
-    // it: same class only, same helper. Without this a handed-over class's
-    // pending requests are invisible to the new teacher and unresolvable by
-    // the old one, and the student's points stay locked.
-    counts.classRewardRequests = await require("./lib/classRewardStore")
-      .reauthorizeClassRewardRequests(db, studentId, classRecord);
-  } else {
-    counts.classPointAccounts = 0;
-    counts.classPointTransactions = 0;
-    counts.classRewardRequests = 0;
+  // and must never migrate between classes: a wallet the student earned in a
+  // class they have since left keeps its class and its balance. Who may read
+  // it is their teacher now, like every other record of theirs, so every
+  // class's rows are visited (reauthorizeClassPointsRecord changes no other
+  // field). Reward requests were paid from those wallets and follow them.
+  for (const name of ["classPointAccounts", "classPointTransactions"]) {
+    // eslint-disable-next-line no-await-in-loop
+    const snapshot = await db.collection(name).where("studentId", "==", studentId).get();
+    // eslint-disable-next-line no-await-in-loop
+    counts[name] = await apply(snapshot.docs, classPointsChange);
   }
+  counts.classRewardRequests = await require("./lib/classRewardStore")
+    .reauthorizeClassRewardRequests(db, studentId, classRecord);
+  for (const name of ACCESS_LIST_COLLECTIONS) {
+    // eslint-disable-next-line no-await-in-loop
+    const snapshot = await db.collection(name).where("studentId", "==", studentId).get();
+    // eslint-disable-next-line no-await-in-loop
+    counts[name] = await apply(snapshot.docs, listChange);
+  }
+
+  // A Test the student was added to by name says who has taught them since
+  // (lib/testCycleStudents.js): one who then stops teaching them does not keep it.
+  const tests = await db.collection("testCycleRecords").where("studentId", "==", studentId).get();
+  counts.testCycleRecords = await apply(tests.docs, (entry) => {
+    const { individual, classTeacher, taughtSince = [] } = entry.data()?.audience || {};
+    const since = [...new Set([...taughtBy, ...currentTeachers])].filter((email) => email !== classTeacher && !taughtSince.includes(email));
+    return individual === true && since.length ? { "audience.taughtSince": FieldValue.arrayUnion(...since) } : null;
+  });
 
   // A temporary personal Path recommendation belongs to the current teacher /
   // class context. Clear it on a roster/teacher move instead of silently
   // carrying the old teacher's live intervention into a new class.
   const personalPathRef = db.collection("studentPathInterventions").doc(studentId);
   const personalPathSnapshot = await personalPathRef.get();
-  if (personalPathSnapshot.exists) {
+  if (personalPathSnapshot.exists && !keepRecommendation && (movedAtMs === null || !(Number(personalPathSnapshot.data()?.createdAt) > movedAtMs))) {
     await personalPathRef.delete();
     counts.studentPathInterventions = 1;
   } else {
@@ -243,7 +265,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
 
   // The derived per-student documents are single records, not collections.
   // The mastery history follows its profile: a new teacher reads it, and an
-  // earlier non-origin teacher stops reading it, on the same move.
+  // earlier teacher stops reading it, on the same move.
   // studentCcmrPlans is the student's own CCMR plan (shared/ccmrPlan.mjs).
   for (const collectionName of ["studentMasteryProfiles", "studentRetentionSchedules", "studentMasteryHistory", "studentCcmrPlans"]) {
     const ref = db.collection(collectionName).doc(studentId);
@@ -253,13 +275,35 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     const change = auth.reauthorizeContext(snapshot.data() || {}, { classRecord });
     if (change) {
       // eslint-disable-next-line no-await-in-loop
-      await ref.set(stamp(ref, change, { stored: snapshot }), { merge: true });
+      await ref.update(change);
     }
     counts[collectionName] = change ? 1 : 0;
   }
 
   return counts;
 }
+
+/** Move these students' records now, as many as fit in `budgetMs`; the scheduled job finishes the rest. */
+const moveStudentRecords = async (db, studentIds, { budgetMs }) => accessMoves.runAccessMoves(db, studentIds, {
+  rewrite: reauthorizeStudentRecords,
+  untilMs: Date.now() + budgetMs,
+  onFailure: (studentId, error) => logger.error("Moving a student's records to their teacher failed; it will be tried again", {
+    studentId, message: error?.message || String(error),
+  }),
+});
+
+/** Finish every change of teacher whose records have not all moved (lib/accessMoves.js). */
+exports.finishAccessMoves = onSchedule({
+  schedule: "every 5 minutes",
+  invoker: "private",
+  timeoutSeconds: 540,
+}, withEachDistrict("finishAccessMoves", undefined, async () => {
+  const db = getFirestore();
+  const due = await accessMoves.dueAccessMoves(db, { walkDistrict: await jobWalkDistrict() });
+  if (!due.length) return;
+  const result = await moveStudentRecords(db, due, { budgetMs: 7 * 60 * 1000 });
+  logger.info("Student records moved to their current teachers", { due: due.length, ...result });
+}));
 
 function translateClassError(error) {
   if (error?.name === "ClassInputError") return new HttpsError("invalid-argument", error.message);
@@ -1088,6 +1132,12 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
   const studentSnapshot = await studentRef.get();
   if (!studentSnapshot.exists) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
 
+  // A class says who teaches the students in it. Naming another teacher on the
+  // row alone would leave the two disagreeing about who may see the student.
+  if (String(studentSnapshot.data()?.classId || "").trim()) {
+    throw new HttpsError("failed-precondition", "This student is in a class, and the class sets their teacher. Move the student to another class, or change the class's teacher.");
+  }
+
   let assignedTeacherEmail = null;
   if (request.data?.teacherEmail) {
     try {
@@ -1100,25 +1150,9 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
     }
   }
   const classPeriod = String(request.data?.classPeriod || studentSnapshot.data()?.classPeriod || "Unassigned").trim().slice(0, 80) || "Unassigned";
-  const stamp = await districtStampFor(request.auth);
-  await studentRef.set(stamp(studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { stored: studentSnapshot }), { merge: true });
-  // A question still waiting follows the student to this teacher (TT26).
-  if (assignedTeacherEmail) {
-    await handOverOpenTeacherQuestions(db, studentId, {
-      teacherOfRecord: assignedTeacherEmail,
-      classId: studentSnapshot.data()?.classId ?? null,
-    }, async (docs, change) => {
-      const batch = db.batch();
-      let queued = 0;
-      const stamp = await districtStampFor();
-      docs.forEach((entry) => {
-        const patch = change(entry);
-        if (patch) { batch.set(entry.ref, stamp(entry.ref, patch, { stored: entry }), { merge: true }); queued += 1; }
-      });
-      if (queued) await batch.commit();
-      return queued;
-    });
-  }
+  await accessMoves.commitRosterMove(db, studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { teacher: assignedTeacherEmail, auth: request.auth, storedRow: studentSnapshot });
+  // Their records follow, a question still waiting (TT26) among them.
+  await moveStudentRecords(db, [studentId], { budgetMs: 30 * 1000 });
   await writeAdminAudit(db, actor, "student_teacher_assignment_changed", studentId, { assignedTeacherEmail, classPeriod });
   if (assignedTeacherEmail) await inviteStudentToClassLiveChallengeSafely(db, studentId);
   return { studentId, assignedTeacherEmail, classPeriod };
@@ -1183,6 +1217,8 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
   // here has to reach them in the same operation or the two disagree — which is
   // exactly the "admin says one thing, teacher sees another" failure.
   let rostersUpdated = 0;
+  // Students whose older records are still to be moved, by the scheduled job.
+  let recordsWaiting = 0;
   // The students' stored teachers as they are BEFORE the restamp: what says
   // which of them it newly puts under the class's teacher, and so who is
   // invited into that teacher's game below, if one is on (LC02).
@@ -1200,25 +1236,21 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
         updatedAt: FieldValue.serverTimestamp(),
       }, { stored: member }), { merge: true });
     });
+    const studentIds = members.docs.map((member) => member.id);
+    if (teacherChanged) accessMoves.queueAccessMoves(batch, db, studentIds, { stamp, teacherOf: () => record.teacherOfRecord });
     if (members.size) await batch.commit();
     rostersUpdated = members.size;
 
     // Handing a class to a different teacher moves every student's records in
     // it, for the same reason moving one student does.
-    if (teacherChanged) {
-      const moved = { ...record, classId: ref.id };
-      for (const member of members.docs) {
-        // eslint-disable-next-line no-await-in-loop
-        await reauthorizeStudentRecords(db, member.id, moved);
-      }
-    }
+    if (teacherChanged) ({ waiting: recordsWaiting } = await moveStudentRecords(db, studentIds, { budgetMs: 30 * 1000 }));
   }
 
-  await writeAdminAudit(db, actor, isNew ? "class_created" : "class_updated", ref.id, { ...record, rostersUpdated });
+  await writeAdminAudit(db, actor, isNew ? "class_created" : "class_updated", ref.id, { ...record, rostersUpdated, ...(recordsWaiting ? { recordsWaiting } : {}) });
   // The roster change is whole, and audited, before any game is asked; a game
   // that cannot be reached never fails it.
   await inviteStudentsToClassLiveChallengeSafely(db, (bulk) => bulk.movedByClassRestamp({ members: storedTeachers, teacherEmail: record.teacherOfRecord }));
-  return { classId: ref.id, ...record, rostersUpdated };
+  return { classId: ref.id, ...record, rostersUpdated, ...(recordsWaiting ? { recordsWaiting } : {}) };
 }));
 
 /**
@@ -1314,8 +1346,8 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
 
     // Batched in chunks: a Firestore batch takes 500 writes, and a district
     // roster is bigger than that.
-    for (let index = 0; index < plan.studentUpdates.length; index += 400) {
-      const chunk = plan.studentUpdates.slice(index, index + 400);
+    for (let index = 0; index < plan.studentUpdates.length; index += 200) {
+      const chunk = plan.studentUpdates.slice(index, index + 200);
       const batch = db.batch();
       chunk.forEach((update) => {
         const storedStudent = rosterById.get(update.studentId);
@@ -1324,6 +1356,9 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
           updatedAt: FieldValue.serverTimestamp(),
         }, { stored: storedStudent }), { merge: true });
       });
+      // Their records follow in the scheduled job: a whole roster is more than this call has time for.
+      const teachers = new Map(chunk.map((update) => [update.studentId, update.fields.assignedTeacherEmail]));
+      accessMoves.queueAccessMoves(batch, db, [...teachers.keys()], { stamp, teacherOf: (studentId) => teachers.get(studentId) });
       // eslint-disable-next-line no-await-in-loop
       await batch.commit();
     }
@@ -2027,18 +2062,20 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
   }
 
   const previous = studentSnapshot.data() || {};
-  const stamp = await districtStampFor(request.auth);
-  await studentRef.set(stamp(studentRef, {
+  await accessMoves.commitRosterMove(db, studentRef, {
     // membershipFieldsFor carries assignedTeacherEmail, so the roster record
     // and the security rule it feeds can never disagree with the class.
     ...model.membershipFieldsFor(classRecord),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { stored: studentSnapshot }), { merge: true });
+  }, { teacher: classRecord?.teacherOfRecord || null, auth: request.auth, storedRow: studentSnapshot });
 
   // The student's existing evidence, mastery and scratchpads move with them.
   // Without this the new teacher would hold a roster row for a child whose
   // work they cannot open.
-  const reauthorized = await reauthorizeStudentRecords(db, studentId, classRecord);
+  // If this stops part-way, the scheduled job finishes it (lib/accessMoves.js).
+  const { outcome: moveOutcome, counts: reauthorized, error: moveError } = await accessMoves.runAccessMove(db, studentId, { rewrite: reauthorizeStudentRecords })
+    .catch((error) => ({ outcome: "failed", counts: null, error }));
+  if (moveError) logger.error("Moving a student's records to their teacher failed; it will be tried again", { studentId, message: moveError.message || String(moveError) });
 
   await writeAdminAudit(db, actor, classRecord ? "student_class_assigned" : "student_removed_from_class", studentId, {
     fromClassId: previous.classId || null,
@@ -2056,6 +2093,7 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
     classPeriod: classRecord?.period || model.UNASSIGNED_PERIOD,
     assignedTeacherEmail: classRecord?.teacherOfRecord || null,
     reauthorized,
+    ...(moveOutcome === "failed" || moveOutcome === "again" ? { recordsWaiting: 1 } : {}),
   };
 }));
 
@@ -2228,8 +2266,9 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
       const userRecord = await getAuth().getUser(uid);
       await assignClaims(uid, { ...userRecord.customClaims, role: "teacher" }, existing.data() ?? null);
     } else {
-      // Disabling the Firebase user closes the gap in which an already-issued
-      // teacher token could otherwise retain access until its normal expiry.
+      // Every callable refuses them from now on, and they cannot sign in again.
+      // A sign-in already issued still passes the DATABASE RULES until it
+      // expires, up to an hour: the rules see the token, not this switch.
       await getAuth().updateUser(uid, { disabled: true });
       await assignClaims(uid, {}).catch(() => {});
       await getAuth().revokeRefreshTokens(uid).catch(() => {});
@@ -2300,8 +2339,8 @@ async function recursiveDeleteDocument(db, ref, deleted, label) {
  */
 async function removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted) {
   const { planStudentRemovalFromAssignment } = await import("./shared/assignmentPrivacy.mjs");
-  const snapshot = await db.collection("assignments")
-    .select("studentOverrides", "dol", "excusedStudentIds", "reopenedStudentIds").get();
+  const snapshot = await dryRunWrites().readOnce("assignments", () => db.collection("assignments")
+    .select("studentOverrides", "dol", "excusedStudentIds", "reopenedStudentIds").get());
   let updated = 0;
   for (const assignmentDoc of snapshot.docs) {
     const plan = planStudentRemovalFromAssignment({ assignment: assignmentDoc.data() || {}, studentId, receipt });
@@ -2310,7 +2349,7 @@ async function removeStudentFromAssignmentDocuments(db, studentId, receipt, dele
     plan.deletePaths.forEach((segments) => fieldsAndValues.push(new FieldPath(...segments), FieldValue.delete()));
     plan.arrayRemovals.forEach((field) => fieldsAndValues.push(new FieldPath(field), FieldValue.arrayRemove(studentId)));
     if (plan.recoveryAudit) fieldsAndValues.push(new FieldPath("dol", "recoveryAudit"), plan.recoveryAudit);
-    // Sequential for the same reason as recursiveDeleteQuery below.
+    // One at a time: a student is on few assignments.
     // eslint-disable-next-line no-await-in-loop
     await assignmentDoc.ref.update(...fieldsAndValues);
     updated += 1;
@@ -2334,12 +2373,9 @@ async function removeStudentFromAssignmentDocuments(db, studentId, receipt, dele
 
 async function recursiveDeleteQuery(db, query, deleted, label) {
   const snapshot = await query.get();
-  for (const documentSnapshot of snapshot.docs) {
-    // Sequential recursive deletion avoids turning one large student history
-    // into an unbounded burst of writes. Student deletion is rare and explicit.
-    // eslint-disable-next-line no-await-in-loop
-    await db.recursiveDelete(documentSnapshot.ref);
-  }
+  // Several at a time, never all: one large student history must not become an
+  // unbounded burst of writes, nor wait on the database once per document.
+  await severalAtOnce(snapshot.docs, DELETIONS_AT_ONCE, (documentSnapshot) => oneDeletion(() => db.recursiveDelete(documentSnapshot.ref)));
   if (snapshot.size) deleted[label] = Number(deleted[label] || 0) + snapshot.size;
   return snapshot.docs;
 }
@@ -2648,38 +2684,25 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
     for (const idChunk of points.chunkList(transactionIds, points.FIRESTORE_IN_QUERY_LIMIT)) {
       // eslint-disable-next-line no-await-in-loop
       const matches = await announcementsRef.where("awardTransactionId", "in", idChunk).get();
-      for (const match of matches.docs) {
-        // eslint-disable-next-line no-await-in-loop
-        await match.ref.delete();
-        announcementsDeleted += 1;
-      }
+      // eslint-disable-next-line no-await-in-loop
+      await severalAtOnce(matches.docs, DELETIONS_AT_ONCE, (match) => match.ref.delete());
+      announcementsDeleted += matches.size;
     }
   }
   if (announcementsDeleted) deleted.classPointAnnouncements = announcementsDeleted;
 
-  let idempotencyDeleted = 0;
-  for (const key of plan.idempotencyKeys) {
+  // In this order, so a run that stops is finished by running it again: the
+  // transactions name the announcements and the keys, and go after them.
+  for (const [ids, collectionName, label] of [
+    [plan.idempotencyKeys, CLASS_POINT_IDEMPOTENCY_COLLECTION, "classPointIdempotencyKeys"],
+    [plan.transactionIds, CLASS_POINT_TRANSACTIONS_COLLECTION, "classPointTransactions"],
+    [plan.accountIds, CLASS_POINT_ACCOUNTS_COLLECTION, "classPointAccounts"],
+  ]) {
+    const named = [...ids];
     // eslint-disable-next-line no-await-in-loop
-    await db.collection(CLASS_POINT_IDEMPOTENCY_COLLECTION).doc(key).delete();
-    idempotencyDeleted += 1;
+    await severalAtOnce(named, DELETIONS_AT_ONCE, (id) => db.collection(collectionName).doc(id).delete());
+    if (named.length) deleted[label] = named.length;
   }
-  if (idempotencyDeleted) deleted.classPointIdempotencyKeys = idempotencyDeleted;
-
-  let transactionsDeleted = 0;
-  for (const id of plan.transactionIds) {
-    // eslint-disable-next-line no-await-in-loop
-    await db.collection(CLASS_POINT_TRANSACTIONS_COLLECTION).doc(id).delete();
-    transactionsDeleted += 1;
-  }
-  if (transactionsDeleted) deleted.classPointTransactions = transactionsDeleted;
-
-  let accountsDeleted = 0;
-  for (const id of plan.accountIds) {
-    // eslint-disable-next-line no-await-in-loop
-    await db.collection(CLASS_POINT_ACCOUNTS_COLLECTION).doc(id).delete();
-    accountsDeleted += 1;
-  }
-  if (accountsDeleted) deleted.classPointAccounts = accountsDeleted;
 
   // Reward redemptions (Practice Pass and any future reward) are queryable
   // directly by studentId -- they need no transaction-derived id list the way
@@ -2688,13 +2711,8 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
     .collection(CLASS_POINT_REWARD_REDEMPTIONS_COLLECTION)
     .where("studentId", "==", studentId)
     .get();
-  let redemptionsDeleted = 0;
-  for (const redemptionDoc of redemptionsSnapshot.docs) {
-    // eslint-disable-next-line no-await-in-loop
-    await redemptionDoc.ref.delete();
-    redemptionsDeleted += 1;
-  }
-  if (redemptionsDeleted) deleted.classPointRewardRedemptions = redemptionsDeleted;
+  await severalAtOnce(redemptionsSnapshot.docs, DELETIONS_AT_ONCE, (redemptionDoc) => redemptionDoc.ref.delete());
+  if (redemptionsSnapshot.size) deleted.classPointRewardRedemptions = redemptionsSnapshot.size;
 }
 
 /*
@@ -2793,23 +2811,16 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   }
 
   const grantsSnapshot = await db.collection("rewardGrants").where("studentId", "==", studentId).get();
-  for (const grantDoc of grantsSnapshot.docs) {
-    // eslint-disable-next-line no-await-in-loop
-    await grantDoc.ref.delete();
-  }
+  await severalAtOnce(grantsSnapshot.docs, DELETIONS_AT_ONCE, (grantDoc) => grantDoc.ref.delete());
   if (grantsSnapshot.size) deleted.rewardGrants = grantsSnapshot.size;
 
   // Their own place in each match they played (liveChallengeRooms/{room}/
   // playerSummaries/{studentId}, keyed by their id): found through the match
   // results that list them, before the scrub below takes them off the list.
   const playedSnapshot = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).where("studentIds", "array-contains", studentId).get();
-  let summariesDeleted = 0;
-  for (const resultDoc of playedSnapshot.docs) {
-    // eslint-disable-next-line no-await-in-loop
-    await db.collection(LIVE_CHALLENGE_ROOMS).doc(resultDoc.id).collection("playerSummaries").doc(studentId).delete();
-    summariesDeleted += 1;
-  }
-  if (summariesDeleted) deleted.liveChallengePlayerSummaries = summariesDeleted;
+  await severalAtOnce(playedSnapshot.docs, DELETIONS_AT_ONCE, (resultDoc) => (
+    db.collection(LIVE_CHALLENGE_ROOMS).doc(resultDoc.id).collection("playerSummaries").doc(studentId).delete()));
+  if (playedSnapshot.size) deleted.liveChallengePlayerSummaries = playedSnapshot.size;
 
   // Their rows in the private round results (liveChallengePrivate/{room}/
   // rounds/{n}: named standings, SI13). A finished match's private state is
@@ -2825,27 +2836,24 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   playedSnapshot.docs.forEach((resultDoc) => (resultDoc.data()?.standings || []).forEach(keyOf));
   let roundsScrubbed = 0;
   const stamp = await districtStampFor();
-  for (const roomId of roomIds) {
-    // eslint-disable-next-line no-await-in-loop
+  // Several rooms at a time, and the rounds of a room together (a match has few).
+  await severalAtOnce(roomIds, COLLECTIONS_AT_ONCE, async (roomId) => {
     const rounds = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection("rounds").get();
-    for (const roundDoc of rounds.docs) {
+    await severalAtOnce(rounds.docs, COLLECTIONS_AT_ONCE, async (roundDoc) => {
       const standings = Array.isArray(roundDoc.data()?.standings) ? roundDoc.data().standings : [];
       standings.forEach(keyOf);
-      if (!standings.some((row) => row?.studentId === studentId)) continue;
-      // eslint-disable-next-line no-await-in-loop
+      if (!standings.some((row) => row?.studentId === studentId)) return;
       await roundDoc.ref.set(stamp(roundDoc.ref, { standings: standings.filter((row) => row?.studentId !== studentId) }, { stored: roundDoc }), { merge: true });
       roundsScrubbed += 1;
-    }
-  }
+    });
+  });
   if (roundsScrubbed) deleted.liveChallengePrivateRoundsScrubbed = roundsScrubbed;
 
   const scrub = async (collectionName, patchOf) => {
     const snapshot = await db.collection(collectionName).where("studentIds", "array-contains", studentId).get();
     const stamp = await districtStampFor();
-    for (const recordDoc of snapshot.docs) {
-      // eslint-disable-next-line no-await-in-loop
-      await recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {}), { stored: recordDoc }), { merge: true });
-    }
+    await severalAtOnce(snapshot.docs, DELETIONS_AT_ONCE, (recordDoc) => (
+      recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {}), { stored: recordDoc }), { merge: true })));
     return snapshot.size;
   };
   const resultsScrubbed = await scrub(LIVE_CHALLENGE_MATCH_RESULTS, (data) => ({
@@ -3028,22 +3036,21 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found, 
 /** One student's steps after the shared records: their own records, kept records, audit entry, identity records. */
 async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
   const { studentId, studentKey, rosterRef, receipt, deleted, deletedAuthUsers } = state;
+  // Several records are changed at a time, so the counts are said in the order of their names, not of the clock.
+  const inOrder = (counts) => Object.fromEntries(Object.entries(counts).sort(([left], [right]) => (left < right ? -1 : 1)));
   const stage = studentDeletionStages().deletionStage;
   stage("perStudentDocuments");
-  for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {
-    // eslint-disable-next-line no-await-in-loop
-    await recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), deleted, collectionName);
-  }
+  // Each collection is its own, so several are cleared at a time; the counts are written down in the lists' order.
+  const clear = async (collectionNames, one) => {
+    const counts = collectionNames.map(() => ({}));
+    await severalAtOnce(collectionNames, COLLECTIONS_AT_ONCE, (collectionName, index) => one(collectionName, counts[index]));
+    counts.forEach((counted) => Object.entries(counted).forEach(([label, number]) => { deleted[label] = Number(deleted[label] || 0) + number; }));
+  };
+  await clear(adminPolicy.STUDENT_DIRECT_COLLECTIONS, (collectionName, counted) => (
+    recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), counted, collectionName)));
   stage("perStudentQueries");
-  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {
-    // eslint-disable-next-line no-await-in-loop
-    await recursiveDeleteQuery(
-      db,
-      db.collection(collectionName).where("studentId", "==", studentId),
-      deleted,
-      collectionName,
-    );
-  }
+  await clear(adminPolicy.STUDENT_QUERY_COLLECTIONS, (collectionName, counted) => (
+    recursiveDeleteQuery(db, db.collection(collectionName).where("studentId", "==", studentId), counted, collectionName)));
 
   // What is kept, and why, is said in the result and the audit entry, so the receipt never reads as "everything".
   stage("keptRecords");
@@ -3058,7 +3065,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
   if (audited.empty) {
     await writeAdminAudit(db, actor, "student_permanently_deleted", `deleted-student:${receipt}`, {
       deletedAuthUsers,
-      deletedRecords: deleted,
+      deletedRecords: inOrder(deleted),
       keptRecords,
       auditTexts: state.auditTexts,
     });
@@ -3093,7 +3100,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
     success: true,
     studentId,
     deletedAuthUsers,
-    deletedRecords: deleted,
+    deletedRecords: inOrder(deleted),
     keptRecords,
     // The administrators' entries about somebody else that still hold the id in what somebody wrote.
     auditTexts: state.auditTexts,
@@ -4022,7 +4029,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
 
       // One commit: refused, not split, when Firestore could not take it.
       const docSets = plan.writes.keepDocs.filter((write) => !write.delete);
-      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 3 + goalsAtMerge.writeCount;
+      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 4 + goalsAtMerge.writeCount;
       const writeBytes = firestoreDocumentBytes(keepRef.path, plan.keepAfter)
         + parts.reduce((total, part) => total + Buffer.byteLength(part, "utf8") + 200, 0)
         + docSets.reduce((total, write) => total + firestoreDocumentBytes(`${keepRef.path}/${write.collection}/${write.id}`, write.data), 0);
@@ -4067,6 +4074,8 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
         ...(goalsAtMerge.writeCount ? { goalsAtMerge: { goalsSwitched: goalsAtMerge.goalsSwitched, goalWordsDeleted: goalsAtMerge.goalWordsDeleted } } : {}),
       }));
       goalsAtMerge.apply();
+      // The retired account's records leave its old teacher even if this stops after the commit.
+      accessMoves.queueAccessMoves(transaction, db, [retireId], { stamp });
       parts.forEach((text, index) => {
         transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), stamp(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text }));
       });

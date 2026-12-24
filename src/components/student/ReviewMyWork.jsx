@@ -23,6 +23,7 @@ import {
 
 import { LATE_PASS_OFFER, latePassHeldWords } from '../../platform/rewards/latePassCandidates.js';
 import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
+import { LATE_ANSWER_CHOICE } from '../../platform/student/lateAnswerWords.js';
 
 // The Late Pass confirm step (#694), loaded only when the student presses "Use a Late Pass instead".
 const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
@@ -54,6 +55,8 @@ const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
  * solutions and records nothing, and the student sees the choice. Only "See
  * the solutions anyway" asks for them (`latePass: 'seeSolutions'`), and only
  * then is it recorded. The server decides both; nothing here works it out.
+ * It asks the same way while an answer that arrived late waits for the teacher
+ * (LATE_ANSWER_CHOICE). "Not now" shows nothing; its button asks again.
  *
  * A Classwork or Practice row the student did not get right also offers
  * "Try one like this": the same unscored sibling as the closed card
@@ -242,11 +245,12 @@ export default function ReviewMyWork({ assignment, load, onClose = null, student
     attempt.current = ticket;
     setState({ status: 'loading', result: null });
     Promise.resolve()
-      .then(() => load(assignmentId, { latePass: choice === 'seeSolutions' ? 'seeSolutions' : 'ask' }))
+      .then(() => load(assignmentId, { latePass: choice === 'seeSolutions' ? 'seeSolutions' : 'ask', lateAnswers: 'ask' }))
       .then((result) => {
         if (attempt.current !== ticket) return;
         // The server sent the choice, not the solutions: nothing was recorded.
-        if (result?.latePassChoice) setState({ status: 'choice', result: null, choice: result.latePassChoice });
+        if (result?.latePassChoice) setState({ status: 'choice', result: null, choice: result.latePassChoice, lateAnswersWait: result.lateAnswersWaiting > 0 });
+        else if (result?.lateAnswersWaiting > 0) setState({ status: 'lateChoice', result: null });
         else setState({ status: 'ready', result });
       })
       .catch((error) => {
@@ -259,6 +263,16 @@ export default function ReviewMyWork({ assignment, load, onClose = null, student
     return () => { attempt.current += 1; };
   }, [fetchRows]);
 
+  // Focus goes to what took the place of the pressed button: the heading
+  // above, for "See the solutions".
+  const headingRef = useRef(null);
+  const lateChoiceRef = useRef(null);
+  const lateChoicePressed = useRef(false);
+  const answerLateChoice = (status) => { lateChoicePressed.current = true; setState({ status, result: null }); };
+  useEffect(() => {
+    if (lateChoicePressed.current) { lateChoicePressed.current = false; lateChoiceRef.current?.focus(); }
+  }, [state.status]);
+
   // Rows exist only once the server answered.
   const model = useMemo(
     () => (state.status === 'ready' ? buildReviewMyWorkModel({ result: state.result, assignment }) : null),
@@ -268,7 +282,7 @@ export default function ReviewMyWork({ assignment, load, onClose = null, student
   return (
     <section aria-label="Review my work" style={{ marginTop: 18, textAlign: 'left', minWidth: 0 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your answers and solutions</h2>
+        <h2 ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your answers and solutions</h2>
         {onClose ? <button type="button" style={buttonStyle} onClick={() => onClose()}>Close</button> : null}
       </div>
 
@@ -295,6 +309,7 @@ export default function ReviewMyWork({ assignment, load, onClose = null, student
             {state.choice?.windowEndsWords ? `Use a Late Pass and you can finish it for full credit until ${state.choice.windowEndsWords}. ` : ''}
             {latePassHeldWords(state.choice?.passesHeld)}
           </p>
+          {state.lateAnswersWait && <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>{LATE_ANSWER_CHOICE.stillCount}</p>}
           <p data-late-pass-warning="" style={{ margin: '8px 0 0', lineHeight: 1.5, fontWeight: 800 }}>{LATE_PASS_OFFER.solutionsWarning}</p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
             {latePass?.onCheck && latePass?.onUse && (
@@ -305,6 +320,19 @@ export default function ReviewMyWork({ assignment, load, onClose = null, student
             <button type="button" data-see-solutions-anyway="" style={buttonStyle} onClick={() => fetchRows('seeSolutions')}>{LATE_PASS_OFFER.solutionsAnywayLabel}</button>
           </div>
         </div>
+      )}
+      {state.status === 'lateChoice' && (
+        <div data-review-late-answers-choice="" role="group" aria-labelledby="review-late-answers-choice-title" style={{ marginTop: 12, padding: '14px 16px', borderRadius: 12, background: 'var(--mm-primary-soft)', border: '2px solid var(--mm-primary-text)', color: 'var(--mm-text)' }}>
+          <h3 id="review-late-answers-choice-title" ref={lateChoiceRef} tabIndex={-1} style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{LATE_ANSWER_CHOICE.title}</h3>
+          <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>{LATE_ANSWER_CHOICE.sentence}</p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+            <button type="button" style={buttonStyle} onClick={() => { headingRef.current?.focus(); fetchRows('seeSolutions'); }}>{LATE_ANSWER_CHOICE.seeLabel}</button>
+            <button type="button" style={buttonStyle} onClick={() => answerLateChoice('lateNotNow')}>{LATE_ANSWER_CHOICE.notNowLabel}</button>
+          </div>
+        </div>
+      )}
+      {state.status === 'lateNotNow' && (
+        <button ref={lateChoiceRef} type="button" style={{ ...buttonStyle, marginTop: 12 }} onClick={() => answerLateChoice('lateChoice')}>{LATE_ANSWER_CHOICE.seeLabel}</button>
       )}
       {reopened && <p role="status" data-review-reopened="" style={{ marginTop: 12, fontWeight: 800, color: 'var(--mm-text-strong)' }}>{LATE_PASS_OFFER.reopened}</p>}
       {latePassOpen && latePass && assignmentId && (

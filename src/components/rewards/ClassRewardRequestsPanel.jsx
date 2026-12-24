@@ -2,12 +2,14 @@ import React, { useRef, useState } from 'react';
 import { MAX_DECLINE_REASON_LENGTH } from '../../../functions/shared/classRewardCatalog.mjs';
 import {
   pendingSummary,
+  requestClassNote,
+  requestsForClass,
   sortPendingRequests,
   teacherRequestStudentName,
   teacherRewardActionError,
 } from '../../platform/rewards/classRewardsModel.js';
 import { formatRewardDate } from '../../platform/rewards/rewardWallet.js';
-import { usePendingClassRewardRequests } from '../../platform/rewards/useClassRewards.js';
+import { useClassNames, usePendingClassRewardRequests } from '../../platform/rewards/useClassRewards.js';
 import './rewards.css';
 
 /*
@@ -25,11 +27,14 @@ import './rewards.css';
  * double click or a second tab can never act on it twice — and the server
  * answers a repeat as already done.
  *
+ * A student who changed class keeps a request made in the earlier one. It is
+ * shown here, with the class it came from, and closed here.
+ *
  * Props: classId, teacherEmail (as the signed-in token carries it), and
  * optionally studentNames ({ [studentId]: 'Ava Martinez' }) for full names;
  * without it the panel shows the name-safe label stored on the request.
  */
-function RequestRow({ request, studentName, onResolve, nowMs }) {
+function RequestRow({ request, studentName, classNote, onResolve, nowMs }) {
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -62,6 +67,7 @@ function RequestRow({ request, studentName, onResolve, nowMs }) {
         <span className="rw-row__title">{studentName}</span>
         <span style={{ display: 'block' }}>{request.itemLabel} · {request.cost} points</span>
         <span className="rw-muted" style={{ display: 'block' }}>Asked {formatRewardDate(request.requestedAt, nowMs)}</span>
+        {classNote && <span className="rw-muted" style={{ display: 'block' }}>{classNote}</span>}
       </span>
       {!declining ? (
         <span className="rw-actions" style={{ marginTop: 0 }}>
@@ -103,10 +109,11 @@ function RequestRow({ request, studentName, onResolve, nowMs }) {
 
 export default function ClassRewardRequestsPanel({ classId, teacherEmail, studentNames = {}, nowMs = Date.now() }) {
   const { requests, loaded, unavailable, resolve } = usePendingClassRewardRequests({
-    classId, teacherEmail, enabled: Boolean(classId && teacherEmail),
+    teacherEmail, enabled: Boolean(classId && teacherEmail),
   });
   const [announcement, setAnnouncement] = useState('');
-  const pending = sortPendingRequests(requests);
+  const pending = sortPendingRequests(requestsForClass(requests, { classId, studentNames }));
+  const classNames = useClassNames(pending.map((request) => request.classId).filter((id) => id !== classId));
 
   const headingRef = useRef(null);
   const onResolve = async ({ request, resolution, reason, studentName }) => {
@@ -135,6 +142,7 @@ export default function ClassRewardRequestsPanel({ classId, teacherEmail, studen
               key={request.requestDocId}
               request={request}
               studentName={teacherRequestStudentName(request, studentNames)}
+              classNote={requestClassNote(request, { classId, classNames })}
               onResolve={onResolve}
               nowMs={nowMs}
             />

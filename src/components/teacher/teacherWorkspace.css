@@ -207,6 +207,19 @@ button.tw-stat[aria-pressed='true'] { border-color: var(--mm-focus); box-shadow:
 .tw-gradebook-bar label { display: grid; gap: 4px; min-width: 0; font-size: calc(12 * var(--mm-px)); font-weight: 900; color: var(--mm-text-muted); }
 .tw-gradebook-bar select { min-height: 40px; width: 100%; max-width: 100%; text-overflow: ellipsis; }
 
+/* A screen on its way (TeacherWorkspace's line): said from the first moment, seen only where the wait is long enough to
+   notice, and over the page, so nothing moves. */
+/* The screen before is on its way out: a press meant for the new one does not land on it. */
+.tw-opening + .mm-dashboard-content { pointer-events: none; }
+.tw-opening {
+  position: fixed; top: 12px; left: 50%; z-index: 11000; transform: translateX(-50%); margin: 0; padding: 8px 16px;
+  border: 1px solid var(--mm-border); border-radius: 999px; background: var(--mm-surface); color: var(--mm-text-strong);
+  font-weight: 700; animation: tw-opening 1ms 300ms backwards;
+}
+@keyframes tw-opening { from { opacity: 0; } }
+/* It never moves; for reduced motion it does not fade either, and still waits. */
+@media (prefers-reduced-motion: reduce) { .tw-opening { animation-duration: 0s; } }
+
 @media (max-width: 900px) {
   .tw-export-row { grid-template-columns: auto minmax(0, 1fr); }
   .tw-export-row__actions { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }

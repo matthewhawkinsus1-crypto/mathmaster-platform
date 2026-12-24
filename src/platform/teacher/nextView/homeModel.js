@@ -168,7 +168,7 @@ export const roomRowsFor = (room, filter) => {
  * (audit finding 3: 149 of 152 Action Center rows were that).
  */
 export const NEEDS_YOU_KIND = Object.freeze({
-  INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
+  LATE: 'late', INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
 });
 
 /** The alerts Home counts and lists: the students on no roster have a line of their own there, and so has a teacher with no class. */
@@ -181,12 +181,29 @@ export const attentionRows = (queue) => list(queue).filter((alert) => !SAID_ON_H
  * and every dated Parent Contact record, of any age. The live support history
  * (the newest 750 events of every kind) is not what is counted here: an older
  * open review or follow-up was in neither the count nor the rows.
+ *
+ * `lateWork`: answers that arrived after the close ({ count, more }, lateAnswers.js), one row for all of
+ * them, first, so a long list never folds it away: they are not in the grade until the teacher decides.
  */
-export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], allClasses = classes, isRootAdmin = false } = {}) => {
+export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], allClasses = classes, isRootAdmin = false, lateWork = null } = {}) => {
   const events = list(supportEvents);
   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
   const rows = [];
+
+  if (lateWork?.count > 0) {
+    rows.push({
+      key: 'late',
+      kind: NEEDS_YOU_KIND.LATE,
+      // The heading To review lists them under.
+      title: `Answers that arrived after the close (${lateWork.count}${lateWork.more ? '+' : ''})`,
+      studentId: null,
+      detail: 'Not in the grade until you count them',
+      action: 'Open To review',
+      // On every class: the count is of all of them, and To review lists only one while one is chosen.
+      target: { tab: 'actionCenter', allClasses: true },
+    });
+  }
 
   integrityReviewRows(events, openIntegrityReviews(events)).forEach((review) => {
     const classId = classIdOf(review.studentId);
@@ -273,12 +290,14 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
  * it while To review listed them (re-review, finding 2).
  */
 const NO_RETESTS = Object.freeze({ status: WAITING.READY, count: 0, slow: false });
+/* `late`: the answers that arrived after the close ({ status, count, more, slow }), counted as To review lists them. */
+const NO_LATE = Object.freeze({ status: WAITING.READY, count: 0, more: false, slow: false });
 export const FAMILIES_CARD_HOLDS = 'Follow-ups, failure notices, reward requests';
 // For a district without failure notices (the failureNotices switch).
 const FAMILIES_CARD_HOLDS_PLAIN = 'Follow-ups, reward requests';
 
 export const gradingWaiting = ({
-  needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
+  needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS, late = NO_LATE,
   // Held Recoveries are read from each student's grades: false where only the light roster is held.
   heldKnown = true,
 } = {}) => {
@@ -289,6 +308,8 @@ export const gradingWaiting = ({
   const questionCount = questionStatus === WAITING.READY ? Math.max(0, Number(questions.count) || 0) : 0;
   const retestStatus = known(retests?.status);
   const retestCount = retestStatus === WAITING.READY ? Math.max(0, Number(retests.count) || 0) : 0;
+  const lateStatus = known(late?.status);
+  const lateCount = lateStatus === WAITING.READY ? Math.max(0, Number(late.count) || 0) : 0;
   const olderUnread = reviewStatus === WAITING.READY && reviewsComplete !== true;
   const parts = [
     integrity ? `${integrity}${olderUnread ? '+' : ''} integrity review${integrity === 1 ? '' : 's'}` : '',
@@ -301,9 +322,12 @@ export const gradingWaiting = ({
     retestCount ? `${retestCount} retest or Recovery follow-up${retestCount === 1 ? '' : 's'}` : '',
     retestStatus === WAITING.LOADING ? (retests?.slow ? 'Retests: still loading…' : 'Checking retests…') : '',
     retestStatus === WAITING.FAILED ? 'Retest follow-ups could not be read' : '',
+    lateCount ? `Late answers: ${lateCount}${late.more ? '+' : ''}` : '',
+    lateStatus === WAITING.LOADING ? (late?.slow ? 'Late answers: still loading…' : 'Checking late answers…') : '',
+    lateStatus === WAITING.FAILED ? 'Late answers could not be read' : '',
   ].filter(Boolean);
   // A failure in either source is what the card says first; else loading while either is out.
-  const statuses = [reviewStatus, questionStatus, retestStatus];
+  const statuses = [reviewStatus, questionStatus, retestStatus, lateStatus];
   const status = statuses.includes(WAITING.FAILED) ? WAITING.FAILED : statuses.includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
   return {
     status,
@@ -314,9 +338,10 @@ export const gradingWaiting = ({
     questions: questionStatus === WAITING.READY ? questionCount : null,
     retestStatus,
     retests: retestStatus === WAITING.READY ? retestCount : null,
-    count: integrity + questionCount + retestCount,
+    lateStatus,
+    count: integrity + questionCount + retestCount + lateCount,
     line: parts.length ? parts.join(' · ') : heldKnown ? 'Nothing waiting' : 'No review, question or retest waiting',
-    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
+    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount + lateCount === 0,
   };
 };
 
@@ -361,7 +386,7 @@ export const teamsCardTarget = (attention = []) => {
  */
 export const buildHomeJobs = ({
   day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
-  retests = NO_RETESTS, teams = null,
+  retests = NO_RETESTS, late = NO_LATE, teams = null,
   // The district's feature switches; left out, the current district's. Tests pass another district's.
   switches = undefined, heldKnown = true,
 } = {}) => {
@@ -369,7 +394,7 @@ export const buildHomeJobs = ({
   const failureNotices = districtSwitchOn('failureNotices', switches);
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests, heldKnown });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests, late, heldKnown });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
   return [
     {
@@ -388,8 +413,9 @@ export const buildHomeJobs = ({
       hint: 'Gradebook, student work, regrades, Recovery',
       count: grading.count,
       // Always the queue the line counts (To review), with something waiting or with nothing: a card that
-      // said "open To review" opened the gradebook.
-      target: { tab: 'actionCenter' },
+      // said "open To review" opened the gradebook. On every class: the line counts all of them, and To
+      // review lists only one while one is chosen.
+      target: { tab: 'actionCenter', allClasses: true },
     },
     // A district with no gradebook sync keeps the card for MathMaster's own grade files, and nothing of a sync.
     !gradebookSync ? {

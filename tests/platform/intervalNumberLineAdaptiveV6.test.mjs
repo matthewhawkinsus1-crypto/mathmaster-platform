@@ -57,13 +57,15 @@ test('fraction endpoints are displayed as fractions when practical', () => {
 
 test('interval notation can be checked with exact fraction endpoints', () => {
   // The notation stage is marked by the tool's shared grader (the server runs
-  // the same one), so the promise in the placeholder is asserted against it.
+  // the same one), so the promise in the example above the box is asserted against it.
   const question = { intervals: [{ min: -1.625, max: 1.625, minClosed: true, maxClosed: false }], ask: ['interval'] };
   ['[-13/8, 13/8)', '\\left\\lbrack-\\frac{13}{8},\\frac{13}{8}\\right)', '[-1.625, 1.625)'].forEach((notation) => {
     assert.equal(intervalGrader.grade(question, { notation }).isCorrect, true, notation);
   });
   assert.equal(intervalGrader.grade(question, { notation: '[-13/8, 13/8]' }).isCorrect, false);
-  assert.match(src, /placeholder="\[-13\/8, 13\/8\)"/);
+  // Shown above the box, never in it (toolBoxExample.test.mjs draws it).
+  assert.match(src, /toolBoxExample\(\['\[-13\/8, 13\/8\)'/);
+  assert.doesNotMatch(src, /placeholder="\[-13/);
   // The tool's Check is marked by that grader.
   const code = executableSource(src);
   assert.match(region(code, 'const check = () =>', 'const message = () =>', 'the Check handler'), /gradeToolCheck\(intervalNumberLineGrader, questionData, work\)/);

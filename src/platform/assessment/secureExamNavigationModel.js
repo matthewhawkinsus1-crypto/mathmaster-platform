@@ -554,6 +554,23 @@ export function proctorSessionStatus(status) {
   }
 }
 
+/**
+ * The controls the server will accept for a session in the live proctor
+ * monitor (proctorExamAction, functions/testCycleFunctions.js): only a test in
+ * progress can be paused, only a locked one unlocked, and only a test with a
+ * time limit given more time. A button is offered for these and nothing else.
+ * `timed` is said outright by the server; a row without it keeps "+5 min".
+ */
+export function proctorSessionControls(session) {
+  const status = String(session?.status || '');
+  const open = !TERMINAL.has(status);
+  return {
+    canUnlock: status.startsWith('locked'),
+    canPause: status === SESSION_STATUS.IN_PROGRESS,
+    canAddTime: open && session?.timed !== false,
+  };
+}
+
 /** When this student's results arrive, said once on their list of tests. */
 export function resultsTimingText(session) {
   const status = String(session?.status || '');

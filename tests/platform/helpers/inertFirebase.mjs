@@ -27,6 +27,8 @@ export const query = handle;
 export const where = handle;
 export const orderBy = handle;
 export const limit = handle;
+// A listener that never reports: a screen that listens stays at its first answer.
+export const onSnapshot = () => () => {};
 export const serverTimestamp = handle;
 export const db = {};
 export const app = {};

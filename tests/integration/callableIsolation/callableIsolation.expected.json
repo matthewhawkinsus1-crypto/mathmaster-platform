@@ -6130,7 +6130,8 @@
     "reviewLateAnswers": {
       "module": "gradingFunctions.js",
       "takes": [
-        "classIds"
+        "classIds",
+        "studentIds"
       ],
       "teacher": {
         "outcome": "refused: permission-denied",

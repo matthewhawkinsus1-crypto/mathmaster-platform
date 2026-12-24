@@ -17,8 +17,12 @@ import {
 import { normalizeQuestionFamilyReference } from '../../../functions/shared/questionFamilyInstance.mjs';
 import { hasLocalFamilyTemplate, lostTemplatePlaceholders } from '../../../functions/shared/questionFamilyTemplate.mjs';
 import { isValidLogBase } from '../../../functions/shared/toolMath/exponentialLog/exponentialLogMath.mjs';
+import { buildCandidateModels } from '../../../functions/shared/toolMath/dataModeling/dataModelingMath.mjs';
+import { dataModelingPoints } from '../../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
+import { linearRegression } from '../../../functions/shared/toolMath/shared/toolMath.mjs';
 import { asksSingularReasonByDefault } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
 import { radicalEquationOpensRelationWorkspace } from './radicalEquationIntent.js';
+import { studentBuildInequalityEnabled } from '../../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
 import { lessonSupportsPassThroughErrors, validateLessonSupportsV5 } from './lessonSupportsV5.js';
 import { stepAlgebraReplayErrors } from '../supports/workedExample/stepAlgebraReplay.js';
 import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js';
@@ -293,6 +297,47 @@ const copyCommon = (source, target = {}) => {
 };
 
 /*
+ * DATA-MODEL-KEEPS-ITS-FAMILY. What the author says about how a data question
+ * is marked: the family that is right, the measure of fit, and how close is
+ * close enough. All of it was dropped, so an author's "linear" was marked wrong
+ * whenever a quadratic happened to fit closer. One that cannot be used is
+ * refused by name, never replaced by another family.
+ */
+const DATA_FAMILIES = ['linear', 'quadratic', 'exponential', 'squareRoot'];
+const FIT_MEASURES = ['rmse', 'mae', 'sse'];
+const DATA_MARKING_NUMBERS = [
+  'slopeTolerance', 'interceptTolerance', 'correlationTolerance',
+  'quadraticATolerance', 'quadraticBTolerance', 'quadraticCTolerance',
+  'exponentialATolerance', 'exponentialBaseTolerance',
+  'squareRootATolerance', 'squareRootHTolerance', 'squareRootKTolerance',
+  'slopeStep', 'interceptStep', 'fitChallengeClicks',
+];
+const dataModelMarking = (q, points, index) => {
+  const data = isObject(q.data) ? q.data : {};
+  const written = (key) => q[key] ?? data[key];
+  const refuse = (key, why) => { throw new Error(`V5 question ${index + 1}: \`${key}\` ${why}`); };
+  const out = {};
+  for (const [key, names] of [['expectedModel', DATA_FAMILIES], ['modelMetric', FIT_MEASURES]]) {
+    if (written(key) == null) continue;
+    out[key] = names.find((name) => normalizeToken(name) === normalizeToken(written(key)))
+      || refuse(key, `is "${clean(written(key))}", which the data tool does not know. Write one of: ${names.join(', ')}.`);
+  }
+  for (const key of DATA_MARKING_NUMBERS) {
+    const value = written(key);
+    if (value == null) continue;
+    if (clean(value) === '' || !(Number(value) >= 0)) refuse(key, 'must be a number that is 0 or more.');
+    out[key] = Number(value);
+  }
+  if (out.expectedModel && Array.isArray(points)) {
+    const pairs = dataModelingPoints({ points });
+    if (!buildCandidateModels(pairs, linearRegression(pairs)).some(({ id }) => id === out.expectedModel)) {
+      refuse('expectedModel', `is "${out.expectedModel}", and no such model can be fitted to these points. Change the points or the model.`);
+    }
+  }
+  return out;
+};
+
+/*
  * WHAT A REAL-WORLD TOOL'S AXES MEASURE ("Hours studied", "Total cost
  * (dollars)"): the data and table tools draw them as axis captions and column
  * headings (src/tools/shared/planeAxisTitles.js). Copied only when authored,
@@ -364,13 +409,72 @@ const hasGraphOrFunctionIntent = (q = {}) => (
   || isObject(q.visual?.graph)
 );
 
-const coreFunctionSpec = (raw = {}) => {
+/*
+ * A LINE KEEPS EVERY NUMBER ITS AUTHOR WROTE.
+ *
+ * A stored line is a slope and an intercept, so y = a(x − h) + k is worked out
+ * to y = ax + (k − ah): the same line. `h` used to be dropped, and 2(x − 3) + 5
+ * was drawn and marked as 2x + 5. Numbers that cannot be worked out (`b` beside
+ * a shift, or a family's {{h}}) are refused, naming them, never dropped.
+ */
+class FunctionNumbersError extends Error {}
+const isZero = (value) => value == null || value === '' || Number(value) === 0;
+const linearIntercept = (f, m) => {
+  const constant = f.b ?? f.intercept;
+  if (constant != null) {
+    const name = f.b != null ? 'b' : 'intercept';
+    const extra = ['h', 'k'].filter((key) => !isZero(f[key]) && !(key === 'k' && isZero(f.h) && String(f.k) === String(constant)));
+    if (extra.length) {
+      throw new FunctionNumbersError(`the linear function gives \`${name}\` and also ${extra.map((key) => `\`${key}\``).join(' and ')}, so its line is not certain. `
+        + 'Write it with `a`, `h` and `k`, or with `m` and `b`.');
+    }
+    return numberOrTemplateToken(constant);
+  }
+  const k = numberOrTemplateToken(f.k ?? 0);
+  if (isZero(f.h)) return k;
+  const shifted = Number(k) - Number(m) * Number(f.h);
+  if (!Number.isFinite(shifted)) {
+    throw new FunctionNumbersError('the linear function gives `h`, and its intercept cannot be worked out from these values. Write it with `m` and `b`.');
+  }
+  return Number(shifted.toFixed(10)) || 0;
+};
+
+/*
+ * A CURVE IS NEVER REPLACED BY ANOTHER (IMPORT-REFUSES-ANOTHER-CURVE).
+ *
+ * A stored curve is a, h and k, and a base for an exponential. What it is
+ * written in otherwise used to be dropped, and x² + 2x + 3 was drawn and marked
+ * as x². Those are refused, naming them.
+ */
+const OTHER_FORMS = ['coefficients', 'roots', 'zeros', 'factors', 'vertex', 'expression', 'equation', 'formula'];
+export const refuseOtherForms = (f, { readsB = false } = {}) => {
+  const lost = OTHER_FORMS.filter((key) => (Array.isArray(f[key]) ? f[key].length : f[key] != null && f[key] !== ''));
+  lost.push(...['c', 'd'].filter((key) => !isZero(f[key])));
+  // Beside h or k, a quadratic's b is not the b of ax² + bx + c. A drawn graph
+  // and the transformations tool read a lone b themselves (`readsB`).
+  if ((!readsB || !isZero(f.c)) && clean(f.family || f.type) === 'quadratic' && !isZero(f.b) && f.h == null && f.k == null) lost.unshift('b');
+  if (!lost.length) return;
+  const names = lost.map((key) => `\`${key}\``).join(' and ');
+  throw new FunctionNumbersError(`the function gives ${names}, which MathMaster does not read here, so students would get another graph. `
+    + `Write the function with \`a\`, \`h\` and \`k\` (and \`base\` for an exponential, or \`m\` and \`b\` for a line), and leave ${names} out.`);
+};
+
+const coreFunctionSpec = (raw = {}, reader = {}) => {
   const f = isObject(raw) ? raw : {};
+  refuseOtherForms(f, reader);
+  // a, h, k and a base belong to every family, so they do not say which. m or
+  // b says a line, and a function with no numbers yet is one, as it was.
+  if (!clean(f.family || f.type) && ['a', 'h', 'k', 'base'].some((key) => f[key] != null) && ['m', 'slope', 'b', 'intercept'].every((key) => f[key] == null)) {
+    throw new FunctionNumbersError('the function gives numbers but no `family`, so its graph is not certain. Write `family`, such as "linear" or "quadratic".');
+  }
   const family = clean(f.family || f.type || 'linear');
   const type = family === 'line' ? 'linear' : family;
   if (type === 'linear') {
+    // Number('') is 0: a blank slope would be a level line.
+    const blank = ['a', 'm', 'slope', 'b', 'intercept', 'h', 'k'].find((key) => typeof f[key] === 'string' && !f[key].trim());
+    if (blank) throw new FunctionNumbersError(`the linear function's \`${blank}\` is blank. Write its number, or leave \`${blank}\` out.`);
     const m = numberOrTemplateToken(f.m ?? f.slope ?? f.a ?? 1);
-    const b = numberOrTemplateToken(f.b ?? f.intercept ?? f.k ?? 0);
+    const b = linearIntercept(f, m);
     return { type: 'linear', m, b, ...(f.domain ? { domain: f.domain } : {}) };
   }
   const out = { type };
@@ -444,7 +548,7 @@ const exponentialLogFunctionWarnings = (question = {}, label = 'question') => {
 
 const staticFunctionSpec = (raw = {}) => {
   if (!hasFunctionIntent(raw)) return null;
-  const core = coreFunctionSpec(raw);
+  const core = coreFunctionSpec(raw, { readsB: true });
   if (core.type === 'linear') return { type: 'line', m: core.m, b: core.b, ...(core.domain ? { domain: core.domain } : {}) };
   return core;
 };
@@ -1095,6 +1199,41 @@ const compileFunctionWorkflow = (q, actions) => {
   return out;
 };
 
+/*
+ * IMPORT-KEEPS-THE-MARKING-FIELDS. Four fields a grader marks by, each dropped
+ * by the import: the question was then marked by the tool's own default. Kept
+ * only where that tool reads them; one it cannot use is refused by name.
+ */
+const INEQUALITY_ASKS = ['construction', 'testPoint', 'candidate'];
+const refuseField = (index, key, why) => { throw new Error(`V5 question ${index + 1}: \`${key}\` ${why}`); };
+const flatExponential = (q, e, out, index) => {
+  // 3·2^(x − 1) + 4 written as a, h and k beside base, with no `function`.
+  if (!['inverse', 'composition'].includes(out.mode) || out.function) return;
+  for (const key of ['a', 'h', 'k']) {
+    const value = q[key] ?? e[key];
+    if (value == null) continue;
+    if (clean(value) === '') refuseField(index, key, 'is blank. Write a number, or leave it out.');
+    out[key] = value;
+  }
+};
+const systemMarking = (q, out, index) => {
+  if (out.mode === 'algebraic' && q.exactSolution != null) {
+    if (typeof q.exactSolution !== 'boolean') refuseField(index, 'exactSolution', 'must be true or false.');
+    out.exactSolution = q.exactSolution;
+  }
+  if (out.mode === 'inequalities' && !studentBuildInequalityEnabled(out) && q.ask != null) {
+    const ask = asArray(q.ask).map((name) => INEQUALITY_ASKS.find((known) => normalizeToken(known) === normalizeToken(name)));
+    if (!ask.length || ask.includes(undefined)) refuseField(index, 'ask', `must be a list of what to ask for: ${INEQUALITY_ASKS.join(', ')}.`);
+    out.ask = [...new Set(ask)];
+  }
+};
+const auditTolerance = (q, r, out, index) => {
+  const value = q.tolerance ?? r.tolerance;
+  if (out.mode !== 'tableAudit' || value == null) return;
+  if (clean(value) === '' || !(Number(value) >= 0)) refuseField(index, 'tolerance', 'must be a number that is 0 or more.');
+  out.tolerance = Number(value);
+};
+
 const compileRelationshipModel = (q, actions) => {
   const relationship = q.relationship || q.model || {};
   const quantities = q.quantities || relationship.quantities;
@@ -1511,7 +1650,46 @@ const stampWorkflowProvenance = (out, source) => {
   };
 };
 
+// A function given only another way holds nothing the import knows for one, so
+// it never reaches coreFunctionSpec.
+const refuseUnreadFunctions = (q) => {
+  ['function', 'functionSpec', 'f', 'g'].forEach((name) => { if (isObject(q?.[name])) refuseOtherForms(q[name], { readsB: true }); });
+};
+
+// The modes of the data tools. A data set's own `mode` is its commonest value.
+const DATA_TOOL_MODES = new Set(['full', 'association', 'correlation', 'lineFit', 'linearFit', 'quadraticFit', 'exponentialFit', 'prediction',
+  'linearFitPrediction', 'quadraticFitPrediction', 'exponentialFitPrediction', 'squareRootFitPrediction', 'modelCompare']);
+
+// `mode` and `relationshipType` are read beside these objects, not inside them.
+// Inside, they were lost, and the tool ran in the mode it has by default.
+const refuseMisplacedFields = (q, out) => {
+  const misplaced = (holder, name) => {
+    const value = isObject(q?.[holder]) ? q[holder][name] : undefined;
+    return value != null && value !== '' && ![out?.[name], out?.continuity].includes(value);
+  };
+  const refuse = (holder, name) => {
+    throw new FunctionNumbersError(`\`${holder}.${name}\` is not read there. Write \`${name}\` beside \`${holder}\`, not inside it.`);
+  };
+  if (out?.mode !== undefined) {
+    if (misplaced('data', 'mode') && DATA_TOOL_MODES.has(q.data.mode)) refuse('data', 'mode');
+    ['polynomial', 'radical', 'rationalExponent'].forEach((holder) => { if (misplaced(holder, 'mode')) refuse(holder, 'mode'); });
+  }
+  ['relationship', 'model'].forEach((holder) => { if (misplaced(holder, 'relationshipType')) refuse(holder, 'relationshipType'); });
+};
+
 const compileOne = (q, index, repairs) => {
+  try {
+    refuseUnreadFunctions(q);
+    const out = compileIntent(q, index, repairs);
+    refuseMisplacedFields(q, out);
+    return out;
+  } catch (error) {
+    if (error instanceof FunctionNumbersError) throw new Error(`V5 question ${index + 1}: ${error.message}`);
+    throw error;
+  }
+};
+
+const compileIntent = (q, index, repairs) => {
   if (!isObject(q)) throw new Error(`V5 question ${index + 1} must be an object.`);
   // Assignment V5 is the only authoring contract. Renderer types remain an
   // internal compiler decision and may never substitute for mathematical intent.
@@ -2073,6 +2251,7 @@ const compileOne = (q, index, repairs) => {
       const data = q.data || {};
       out = copyCommon(q, { type, mode: q.mode || (actions.includes('fitDataModel') ? 'lineFit' : actions.includes('predictFromModel') ? 'prediction' : 'full'), points: q.points || data.points, predictionX: q.predictionX ?? data.predictionX, predictionTolerance: q.predictionTolerance ?? data.predictionTolerance });
       copyAxisLabels(q, out);
+      Object.assign(out, dataModelMarking(q, out.points, index));
       // Whether the study supports a causal claim: both graders key the
       // association question on it, and an import dropped it, so an imported
       // item could never accept "causation" (TL09). Copied only when authored,
@@ -2150,6 +2329,7 @@ const compileOne = (q, index, repairs) => {
       ].forEach((key) => {
         if (q[key] != null) out[key] = q[key];
       });
+      systemMarking(q, out, index);
       // A plane-exploration question can also ask for a written
       // interpretation (#359) — the answerFields grader must survive
       // alongside the spatial model, normalized the same way every other
@@ -2266,6 +2446,7 @@ const compileOne = (q, index, repairs) => {
     case 'exponentialLogBridge': {
       const e = q.exponentialLog || q.logarithm || {};
       out = copyCommon(q, { type, mode: q.mode || e.mode || (actions.includes('solveLogarithmic') ? 'solveLogarithmic' : actions.includes('solveExponential') ? 'solveExponential' : 'equivalentForms'), base: q.base ?? e.base, exponent: q.exponent ?? e.exponent, equation: q.equation || e.equation, function: q.function ? exponentialLogFunctionSpec(q.function) : e.function, x: q.x ?? e.x, y: q.y ?? e.y });
+      flatExponential(q, e, out, index);
       break;
     }
     case 'transformationsLab': {
@@ -2273,6 +2454,7 @@ const compileOne = (q, index, repairs) => {
       const transformationFunction = q.function
         ? { ...q.function, type: q.function.type || q.function.family }
         : t.function;
+      if (isObject(transformationFunction)) refuseOtherForms(transformationFunction, { readsB: true });
       out = copyCommon(q, {
         type,
         mode: q.mode || t.mode || 'identify',
@@ -2292,7 +2474,9 @@ const compileOne = (q, index, repairs) => {
     }
     case 'representationMatch': {
       const r = q.representations || {};
+      asArray(q.sets || r.sets).forEach((set) => { if (isObject(set?.graphSpec)) refuseOtherForms(set.graphSpec); });
       out = copyCommon(q, { type, mode: q.mode || r.mode || (actions.includes('findRepresentationMismatch') ? 'findMismatch' : 'completeSet'), task: q.task || r.task, targetId: q.targetId || r.targetId, sets: q.sets || r.sets, mixedSet: q.mixedSet || r.mixedSet, cardKinds: q.cardKinds || r.cardKinds, groupNoun: q.groupNoun || r.groupNoun, mismatchSetId: q.mismatchSetId || r.mismatchSetId, correctionOptions: q.correctionOptions || r.correctionOptions, correctionAnswerId: q.correctionAnswerId || r.correctionAnswerId, function: q.function ? toolFunctionSpec(q.function) : r.function, rows: q.rows || r.rows, graphBounds: q.graphBounds || r.graphBounds });
+      auditTolerance(q, r, out, index);
       break;
     }
     case 'openSortBoard': {

@@ -54,6 +54,7 @@ export const TENANCY_SCOPES = Object.freeze({
 /** Collection path (`name` or `parent/name`) -> scope. */
 export const TENANCY_COLLECTIONS = Object.freeze({
   // district (143)
+  accessMoves: 'district',
   activePathLocks: 'district',
   aiLessonImports: 'district',
   aiUsageBudgets: 'district',
@@ -312,7 +313,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport draftAssignmentFromLesson
     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
-    familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam
+    familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam finishAccessMoves
     finalizeStudentResponseCheckpoints finishLatePass finishLiveChallenge forceRepublishAssignmentToClassrooms
     getAssignmentByLaunchId getAssignmentEvidenceSummary getClassTeamsOutlook
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics

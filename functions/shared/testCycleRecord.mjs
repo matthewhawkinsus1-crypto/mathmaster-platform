@@ -144,6 +144,9 @@ export const normalizeTestCycleRecord = (record) => {
         withClassId: clean(source.audience.withClassId).slice(0, 180) || null,
         addedBy: clean(source.audience.addedBy).slice(0, 160) || null,
         addedAt: optionalNumber(source.audience.addedAt),
+        // Who taught the student when they were added, and who has since (lib/testCycleStudents.js).
+        ...(clean(source.audience.classTeacher) ? { classTeacher: clean(source.audience.classTeacher).slice(0, 160) } : {}),
+        ...(Array.isArray(source.audience.taughtSince) ? { taughtSince: source.audience.taughtSince.map((entry) => clean(entry).slice(0, 160)).filter(Boolean) } : {}),
       },
     } : {}),
     ...(studentAvailabilityOf(source.availability) ? { availability: studentAvailabilityOf(source.availability) } : {}),

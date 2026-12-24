@@ -216,6 +216,9 @@ function PinnedQuestion({
   // assignment, so its questions follow the same setting, by the same rules
   // (an assessment's setting only narrows; QuestionEngine resolves it).
   assignmentCalculatorMode = null,
+  // The Recovery that is turned in as a whole: here the question's button
+  // only saves, so it says that, never "Submit — your only try".
+  submitLabel = null,
 }) {
   // A stored plan item whose pin did not survive normalizeRecoveryRecord (a
   // pin from another build, a damaged record) is null here. Reading
@@ -277,6 +280,7 @@ function PinnedQuestion({
       assignmentId={assignmentId}
       showStandardBadge={false}
       hintCostNote={hintCostNote}
+      submitLabel={submitLabel}
       assignmentCalculatorMode={assignmentCalculatorMode}
       // Recovery is the student answering again: a multi-part answer opens one
       // part at a time, as on the assignment (MultiAnswerGrader, part by part;
@@ -661,7 +665,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
     // Only the student's answer is saved (recoveryAnswerDrafts.js
     // projectRecoveryAnswer): never the rendered question or its key.
     if (!saveAnswer(current, response)) {
-      return { blocked: true, message: 'MathMaster could not save that answer. Check it and press Submit again.' };
+      return { blocked: true, message: 'MathMaster could not save that answer. Check it and press Save answer again.' };
     }
     // Nothing about correctness: the Recovery is marked once, on submit.
     return { isCorrect: false, status: 'attempted', attemptCount: 0, remainingAttempts: maximumAttempts, expired: false };
@@ -913,6 +917,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
             noteDealt(delivery, rendered);
             markShown(current.itemId);
           }}
+          submitLabel="Save answer"
           onUnavailable={markUnavailable}
           onGrade={handleGrade}
           onStepGrade={handleStepGrade}

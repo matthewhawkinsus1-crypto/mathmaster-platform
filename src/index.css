@@ -264,6 +264,15 @@ html[data-mm-pinch-zoomed="true"] * {
   scroll-margin: 0 !important;
 }
 
+/* A CLOSED SECTION'S ANSWER BOX LOOKS CLOSED. It took no typing, and was drawn
+   white with the blue ring of the box being typed in. */
+[data-work-closed='true'] :is(math-field, input, textarea, select) {
+  background: var(--mm-surface-control) !important;
+  border: 1px dashed var(--mm-border-strong) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 math-field:focus-within {
   outline: 3px solid color-mix(in srgb, var(--mm-focus) 35%, transparent);
   outline-offset: 2px;

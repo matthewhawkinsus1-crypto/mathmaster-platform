@@ -347,8 +347,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
     // so is the whole fix: an x-intercept box and a zero box look
     // identical and reject each other's answers.
     const answerShape = describeAnswerFormat(field);
-    // The box keeps the example alone and the words sit above it, where
-    // they wrap ("for exampl…" was all a 127px box could show). An
+    // The words and the example sit above the box, where they wrap, and
+    // the box is empty: an example in it looked like a typed answer. An
     // inequality's example is in x and y when the prompt and the label
     // name both (answerFormatHints.js readsXAndY). A number box's example
     // is never one this box's grader would mark right (the 2026-11-06

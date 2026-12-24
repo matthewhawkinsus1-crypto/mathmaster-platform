@@ -18,6 +18,8 @@ import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 export const LATE_ARRIVAL_ALLOWANCE_MS = 10 * 60_000;
 export const LATE_ARRIVAL_REASON = 'arrived-after-close';
 export const LATE_ARRIVAL_DECLINED_REASON = 'teacher-did-not-count';
+/** The student moved between the teacher's press and the write: nothing was decided. */
+export const STUDENT_CHANGED_CLASS_REASON = 'student-changed-class';
 /** Firestore's limit is 1 MiB a document; past this the device keeps the answer. */
 export const MAX_HELD_ENVELOPE_LENGTH = 700_000;
 

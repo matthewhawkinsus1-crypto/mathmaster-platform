@@ -15,6 +15,7 @@ import { auditAssignmentSupportDifferentiation } from './supportDifferentiationP
 import { auditAssignmentQuestionGeneration } from './questionGenerationPreflight.js';
 import { auditAssignmentQuestionValues } from './questionValuePreflight.js';
 import { auditAssignmentProcessMode } from './processModePreflight.js';
+import { auditAssignmentDataModelNames } from './dataModelNamePreflight.js';
 import { auditAssignmentGraphAccessibility } from './graphAccessibilityPreflight.js';
 import { auditQuestionFigures } from '../figures/questionFigure.js';
 import { auditAssignmentSolutionReviews } from './solutionReviewPreflight.js';
@@ -101,7 +102,9 @@ const withRuntimeSectionMetadata = (section, index, assignment = null) => ({
 // an existing one (a setup edit, or a stored Library assignment re-assigned):
 // newAssignmentRulesApply, as LessonPreflightModal asks it. Only then are SP-5's
 // two authoring warnings looked for; every other caller gets none.
-export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = null, teacherReviewContext = null, classSize = null, isNewAssignment = false } = {}) => {
+// modelNamesRequired: true, or the ids of the questions, where a data question
+// with no `expectedModel` stops publishing; elsewhere it is a warning.
+export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = null, teacherReviewContext = null, classSize = null, isNewAssignment = false, modelNamesRequired = isNewAssignment === true } = {}) => {
   const normalizedSource = normalizeAssignmentV5({
     ...input,
     assignment: {
@@ -195,6 +198,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   const processMode = auditAssignmentProcessMode({ ...runtimeSource, sections }, questions);
   // Graph-reading items a screen reader cannot answer from (warning only).
   const graphAccessibility = auditAssignmentGraphAccessibility(questions, deliveredOnly);
+  const dataModelNames = auditAssignmentDataModelNames(questions, { ...deliveredOnly, required: modelNamesRequired });
   // A drawn figure (a triangle, angles on a line) it cannot draw, or with no
   // screen-reader description: BLOCKING, unlike a graph's warning, because a
   // figure is new and has no generated description to fall back on
@@ -298,6 +302,8 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
     { source: 'questionValue', severity: 'blocking', messages: questionValues.errors },
     { source: 'processMode', severity: 'blocking', messages: processMode.errors },
     { source: 'questionFigure', severity: 'blocking', messages: questionFigures.errors },
+    { source: 'dataModelName', severity: 'blocking', messages: dataModelNames.errors },
+    { source: 'dataModelName', severity: 'warning', messages: dataModelNames.warnings },
     { source: 'persistence', severity: 'warning', messages: persistenceWarnings },
     { source: 'structural', severity: 'warning', messages: asMessages(structural.warnings) },
     { source: 'semantic', severity: 'warning', messages: asMessages(semantic.warnings) },

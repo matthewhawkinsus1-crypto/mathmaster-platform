@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { formatDateTime } from '../../assignmentLifecycle.js';
 import { groupAssignmentsByGradingPeriod } from '../../platform/student/gradingPeriods.js';
 import { orderClassesForGradebook, suggestGradebookAssignmentId } from '../../platform/teacher/gradebookScope.js';
@@ -84,8 +84,17 @@ export default function GradebookAssignmentBar({
     { key: 'below', label: `Below ${PASSING_DISPLAY_THRESHOLD}%`, value: progress.belowThreshold.length, tone: progress.belowThreshold.length ? 'danger' : undefined },
   ] : [];
 
+  // Said when a filter is pressed, not when a score arrives: the table changes far from the button.
+  const [said, setSaid] = useState('');
+  const filterBy = (key) => {
+    const { value, label } = stats.find((stat) => stat.key === key);
+    onProgressFilter?.(key);
+    setSaid(`Showing ${value} student${value === 1 ? '' : 's'}${key === 'all' ? '' : `: ${label.toLowerCase()}`}.`);
+  };
+
   return (
     <section className="tw-stack" style={{ gap: 10, marginBottom: 18, textAlign: 'left' }} aria-label="Assignment and class summary">
+      <span role="status" className="mm-visually-hidden">{said}</span>
       <div className="tw-gradebook-bar">
         <label>
           Assignment{classLabel ? ` · ${classLabel}` : ''}
@@ -120,7 +129,7 @@ export default function GradebookAssignmentBar({
         <div className="tw-stack" style={{ gap: 6 }}>
           <div className="tw-stats" role="group" aria-label="Filter students by progress">
             {stats.map((stat) => (
-              <button key={stat.key} type="button" className="tw-stat" data-tone={stat.tone} aria-pressed={progressFilter === stat.key} onClick={() => onProgressFilter?.(stat.key)}>
+              <button key={stat.key} type="button" className="tw-stat" data-tone={stat.tone} aria-pressed={progressFilter === stat.key} onClick={() => filterBy(stat.key)}>
                 <div className="tw-stat__value">{stat.value}</div>
                 <div className="tw-stat__label">{stat.label}</div>
               </button>
@@ -129,7 +138,7 @@ export default function GradebookAssignmentBar({
           <div className="tw-small tw-muted">
             {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
-            {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => onProgressFilter?.('all')}>show everyone</button></>}
+            {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
           </div>
         </div>
       )}
