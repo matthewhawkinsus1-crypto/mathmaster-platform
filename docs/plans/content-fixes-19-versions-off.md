@@ -10,7 +10,11 @@ The owner approved these in Q362 (the first 25) and Q359 (the last three). Each 
 | `PR-12-ALGEBRA-1-PARTS` | 13, in eleven families | the ten parts with no question and the three partly covered |
 | `PR-13-ALGEBRA-1-OWN-QUESTIONS` | 3, in three families | A.3C(x), A.3E(iv) and A.11B(i), which rested on lessons alone |
 
-The three in PR-13 were written from the words of the state standard. No lesson file was used.
+**PR-13 is on hold. Do not merge it.** An earlier copy of this page said that no lesson file was used. That left out something important. The session that wrote the three questions did not open a lesson while writing them, but it had opened lessons and test reviews earlier, to fix faults in them. One was a lesson on moving linear graphs, the topic of A.3E(iv).
+
+The [writing rule](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-legal-research/docs/commercial/legal-research/25-writing-our-own-lessons.md) says that a writer who has seen another lesson on the topic should hand the writing to someone who has not. So these three, and the ten other parts with no practice question of our own, need a writer who has not seen those files.
+
+The same session wrote the 13 in PR-12. Whether the rule reaches them is a question for the lead.
 
 ## The thirteen in PR-12
 
