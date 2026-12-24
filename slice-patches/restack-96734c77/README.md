@@ -10,6 +10,8 @@ Main tree `445bad634391`. Its own CI (run 51557320966) was queued when last told
 
 #928 and 4 both change `LessonPreflightModal.jsx`, in different places: #928 marks the title and date boxes that have a problem, and whitens the ring of Close; ours is one import and one line that draws nothing while the district switch is off. They are the only two files that #928 shares with any of our patches. We touch neither `gradebookTabView.jsx` nor any other file of #928.
 
+**Audit three, 10:18: this cut and the whole set CONFIRMED on these trees.**
+
 ## Near tests
 
 Every `tests/platform` and `tests/tools` file that names a changed file, or that main changed: thirteen 4,971 tests in 428 files, letter pair 1,254 in 116, 0 fail, 0 skipped (10:09).
