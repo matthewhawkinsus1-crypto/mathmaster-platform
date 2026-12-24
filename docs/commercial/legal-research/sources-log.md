@@ -891,3 +891,57 @@ Pages 19 and 20 also use S40, S48, S49, S80, S81 and S82. For those pages the ag
   - "The district's cybersecurity coordinator shall provide notice to a parent of or person standing in parental relation to a student enrolled in the district"
 
 S07 (Business and Commerce Code chapter 521) was opened again on 2026-12-23 for the incident plan. Further words relied on: "not later than the 30th day after the date on which the person determines that the breach occurred if the breach involves at least 250 residents of this state".
+
+## Added 24 December 2026, for page 22
+
+### S101. Texas instructional materials review site, Bluebonnet Learning Secondary Mathematics, Algebra I
+
+- Opened: 2026-12-24, <https://im.tea.texas.gov/programs/bluebonnet-learning-secondary-mathematics-algebra-i>
+- Version: Official state site, as shown on the day read.
+- Words relied on:
+  - "Copyright Type Creative Commons"
+
+### S102. Texas Education Code §§31.07101 and 31.075
+
+- Opened: 2026-12-24, <https://tcss.legis.texas.gov/resources/ED/htm/ED.31.htm>
+- Version: Official server of the Texas Legislature, as shown on the day read.
+- Words relied on:
+  - "restricted to noncommercial or educational use qualifies under this subchapter"
+  - "must attribute the authorship of the material to the agency or another person specified by the commissioner"
+
+### S103. Texas Education Agency, K–5 Math Open Education Resources (OER) License
+
+- Opened: 2026-12-24, <https://tea.texas.gov/curriculum-and-instruction/instructional-materials/tea-available-materials/k-5-math-open-education-resources-oer-license>
+- Version: As shown on the day read. It covers K–5 math only.
+- Words relied on:
+  - "for Non-Commercial purposes only, as open education resource (OER) materials"
+
+### S104. Texas Education Agency, Site Policies, Copyright and Terms of Service
+
+- Opened: 2026-12-24, <https://tea.texas.gov/about-tea/welcome-and-overview/site-policies>
+- Version: As shown on the day read.
+- Words relied on:
+  - "Do not charge for the reproduced materials or any document containing them except to cover the cost of reproduction and distribution."
+
+### S105. 17 U.S.C. §102
+
+- Opened: 2026-12-24, <https://www.law.cornell.edu/uscode/text/17/102>
+- Version: Cornell Law School copy of the United States Code, not the official server, which is blocked here.
+- Words relied on:
+  - "In no case does copyright protection for an original work of authorship extend to any idea"
+
+### S106. 17 U.S.C. §103
+
+- Opened: 2026-12-24, <https://www.law.cornell.edu/uscode/text/17/103>
+- Version: Cornell Law School copy of the United States Code, not the official server, which is blocked here.
+- Words relied on:
+  - "extends only to the material contributed by the author of such work"
+
+### S107. 17 U.S.C. §107
+
+- Opened: 2026-12-24, <https://www.law.cornell.edu/uscode/text/17/107>
+- Version: Cornell Law School copy of the United States Code, not the official server, which is blocked here.
+- Words relied on:
+  - "whether such use is of a commercial nature or is for nonprofit educational purposes"
+
+**Looked for and could not open, page 22:** `bluebonnet.tea.texas.gov` and `accessbluebonnet.tea.texas.gov` (the lessons and their notices), `creativecommons.org` (the licence text), and a district's posted copy of the Algebra I year plan. The state's Bluebonnet FAQ (<https://tea.texas.gov/curriculum-and-instruction/instructional-materials/house-bill-1605/oer-imra-faqs-6.pdf>) was read and does not mention a licence.
