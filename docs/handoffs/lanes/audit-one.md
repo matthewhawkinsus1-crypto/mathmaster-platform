@@ -2,6 +2,23 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 01:05 UTC: SIGN-IN-STORAGE-REFUSED be522d925339: the verdict of record. It still stands
+
+VERDICT of 2026-12-23 03:34 UTC: TAKE, on the owner's yes to its sentence.
+- Patch: sign-in-storage-refused.patch, claude/lane-review-teacher-first-hour, sha256 be522d92533966ac6f777f0170f662e8170b7f0044a2eaf02861df74ba50d275.
+- Tree then: 04c50e502e78, on main 44403d0d1fe9 with sign-in-no-firebase-text and sign-in-numeric-error-code before it. Ledger 0.
+- It took the place of my verdict on the first cut, 5cc68fd39bc7 (TAKE with one change). The change is in it.
+
+DOES IT STILL STAND, on main 5083a3cd6aac? YES. Checked 24 December.
+- The same sha256. With the same two patches before it, 21b79b2b11f3 and 4f27de66ba39, it applies and gives tree 95f4bacfb356. Ledger 0 for each and for the three. I did not rebuild the tree of all ten.
+- Main has changed one thing it touches since: #936 clears what Live Challenge kept on the device when a student leaves. In a browser that refuses storage, that clearing works on the stand-in too, and leaves other keys alone. Tried by me.
+- Tests naming the sign-in, device storage and secure Test files: 594 pass, 0 fail. 17 plain checks 0.
+- Not run by me on this main: a browser, the full platform suite, the emulator suites. My look at the built app was on the old base.
+
+THE TICK BOX. Yes, I had seen it, though I did not say it in plain words. The patch's note says the sentence stands "in place of" the box, and its own test requires the box to be gone. My verdict said only that where sessionStorage alone is refused, "Keep me signed in" stays. In plain words now: where the browser refuses to keep the sign-in, the box "Keep me signed in on this device" is not shown, and this stands in its place: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." That is right: the box would offer something the browser will not do. In every other browser the box is there as before. The owner should know it when reading their yes.
+
+This closes the audit half of what Q347 asks. The other half, a clean full test run, is the lane's to write down.
+
 ## 2026-12-24 00:43 UTC: GATE RIDER 9E 04a4e917 and the new join cf422226: both READ RIGHT. ONE CHANGE for the stack, not for 9E: "Start over" drops a keyboard student's focus, as The Balance's did. From audit one, 24 Dec.
 
 VERDICT: GATE RIDER 9E 04a4e917 and the new join cf422226: both READ RIGHT. ONE CHANGE for the stack, not for 9E: "Start over" drops a keyboard student's focus, as The Balance's did. From audit one, 24 Dec.
