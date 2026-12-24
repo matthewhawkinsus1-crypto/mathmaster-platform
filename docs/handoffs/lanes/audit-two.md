@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| CONTACT-FORM-KEEPS-THE-NEXT-WORDS `cfaaa97a9e39…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **TAKE WITH CHANGES**, one, tried. As cut, the first family's notes and date can be saved on the **next** family's record |
 | NUMBER-BOX-KEEPS-TYPED-WORDS `6c08c163a3b5…`, on `45f9341d7e24` | **The change audit three asked for is in: TAKE**, once the owner says yes. Audit three had already said so of this same file |
 | SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE `7dd52be29e40…`, on LETTER-ALONE-FINISHES `7dcef7d59c60`, `45f9341d7e24` | **CONFIRMED**, records only; the pair still waits for the owner's yes to the wider rule. Replaces `6cda862d4f9a` |
 | EXAMPLE-ABOVE-IS-HEARD `048ac7e23ac1…`, on `45f9341d7e24` | **TAKE**, once the owner says yes to what is heard and the lane's platform suite and CI's browser jobs are in. It replaces ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97` |
@@ -145,6 +146,40 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The contact form and the next family's words (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `eea2e2bf7`, `first-hour/contact-form-keeps-the-next-words.patch`, sha256 `cfaaa97a9e398fd269568ee2cd451d67d7ee19f35b3cca8cf28ab2556e0f7e2e`, on SAVE-CONTACT-ONCE `e0ddd0c62c34`. Base main `45f9341d7e24`. My tree is the lane's, `a2c4c334638d`. Ledger clean on SAVE-CONTACT-ONCE; red against main with both at once, so two pull requests, one after the other.
+
+**Verdict: TAKE WITH CHANGES**, one; then the lane's platform suite and CI's browser jobs. No new word.
+
+**What it mends is real:** on main, when a slow save is answered, the form empties whatever it holds, and the next family's words go.
+
+**The fault.** It keeps **all three** boxes if **any one** of them has changed. I drew the real form: notes, outcome and a follow-up date for the first family, Save; then the second family chosen and only the outcome written over; then the answer comes, and Save:
+
+| | What is saved for the second family |
+| --- | --- |
+| Without the patch | nothing: the form was emptied, and asks for an outcome |
+| As cut | their own outcome, with the **first family's notes** and the first family's follow-up date |
+| With my change | their own outcome; no notes, no date |
+
+A quick answer has always emptied those boxes, so a teacher does not expect the old notes to be there. Words about one child on another child's record are worse than words lost.
+
+**The change,** in `src/components/teacher/ParentContactCenter.jsx`: judge each box by itself. A box that still holds what was saved is emptied; one written in since is kept.
+
+- `const emptied = (current) => Object.fromEntries(['notes', 'outcome', 'followUpDate'].filter((field) => current[field] === payload[field]).map((field) => [field, '']));` in `stillSaved`'s place
+- `setDraft((current) => ({ ...current, ...emptied(current) }));`
+- In `contactFormKeepsNextWords.test.mjs`, the three kept rows become `['', 'Second family.', '']`, `['Left a message.', '', '']` and `['', '', '2026-12-18']`.
+
+**What my change costs:** a teacher who means to use the same notes for two families, on a slow connection, finds that box emptied, as after any save.
+
+**Tried:** nine tests pass, and the lane's browser check passes in both teacher views, a normal save emptying the form included.
+
+**The lane's two questions.** Can a normal save leave old words? No, with the cut or with my change. Only the student changed before the answer: all three boxes empty, as on main.
+
+**Broken on purpose:** always emptied, and never emptied. Both red. Browser runs: 1366 by 768, my sealed rig, no real host tried.
+
+**Not run by me:** the whole platform suite, first load, CI's browser jobs.
 
 ## NUMBER-BOX-KEEPS-TYPED-WORDS: is the change in? (24 December)
 
