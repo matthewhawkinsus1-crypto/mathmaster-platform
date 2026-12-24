@@ -84,6 +84,15 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Forty-ninth gather, 13:12 UTC on 2026-12-24: 2 rows since the forty-eighth gather
+
+### lane-safari-firefox-walk @ `18412d310` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New teacher view on a phone, 390x844: open a screen with Find (Ctrl K, "Readiness") rather than by its tab | The row of tabs stays at its start, so the tab you are on is out of sight to the right and no tab looks chosen. At ordinary text size. Chromium and Firefox 155, `45f9341d7e24`. Picture: `pictures/phone-no-tab-marked.png` | no | teacher, visitor | `src/components/teacher/next/TeacherTopBar.jsx:85`; nothing in that file scrolls the row | main's made-up school |
+| New teacher view on a phone, 390x844, with the browser's text at 200%: Plan, Assignments and Library; Families, Failure notices; Setup, Schedule | The search boxes, the class list and the course-level lists run off the right edge and are cut there; the page does not scroll sideways to show the rest. Chromium and Firefox 155, `96734c77e0d3`. Picture: `pictures/phone-large-text-boxes-cut.png` | no | teacher | not looked up | main's made-up school |
+
 ## Forty-eighth gather, 11:57 UTC on 2026-12-24: 3 rows since the forty-seventh gather
 
 ### lane-review-student-chromebook-day @ `f0864dcc9` (2 new)
