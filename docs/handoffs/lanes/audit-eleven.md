@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Joining date, step 1, second cut (teacher view lane, at `675607bbc`) | `578d641c173928a9b1585002fd52b02b7fe319b5b6a8a82ac3373d198b5ac16e` | main `df50a21a8c9c` | `0a75f311ef30` (matches); after Home patch 8, `5244eedc88bb` (matches) | **TAKE when the lane's full suite on this tree is clean.** My one change is made: deleting the undo step is now red. Two comment lines and four test lines added, no code. Bytes not re-measured (comments only in a server file) (sixty-ninth round) |
 | LC-LANDING-4-DEMO-2-TO-9, recut for main `df50a21a8c9c` (Live Challenge lane, at `4916b893e`) | `0dd66df3dbabf20f9c0458f6b226d7b02e76416b6f5e6504fdb8cc1c8630f7e7` | main `df50a21a8c9c` | `4080f298f321` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite on this tree is clean. Outside the ledger, the same 859 lines as the cut I took (sixty-eighth round) |
 | LC-LANDING-2-CLOCKS, recut on the file above | `8c87ef3b45cf26752aa3e8bae8064ec1b223258e69a41c8a82e3290e06bf1724` | file 4 above | `57bc91d9834a` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite is clean. One file differs from the cut I took: the question-time table, 14 lines, which the script makes again to the same text (sixty-eighth round) |
 | LC-LANDING-3-TABLE-UPKEEP, recut on the file above | `aeb9eb9de17005240e752179366d0b2f94aabe92c780418b2796e06b6caf35e5` | file 2 above | `632704307531` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite is clean. The same 55 lines (sixty-eighth round) |
@@ -4460,6 +4461,21 @@ The Live Challenge platform tests on the end tree: 989 of 989 in 108 files.
 
 **Not checked on these trees:** a full suite, a browser, the emulator suites, first-load bytes, and file 2's
 switched-off build against its parent's. The lane has not done these either and says so.
+
+## Sixty-ninth round, 24 December: joining date, step 1, second cut
+
+Lane branch at `675607bbc`; sha256 `578d641c173928a9b1585002fd52b02b7fe319b5b6a8a82ac3373d198b5ac16e`. Tree on
+main `0a75f311ef3065bfe96852a3ee942c69e7382ed4`, after Home patch 8 `5244eedc88bb`: both as stated. Ledger 0,
+lint 0.
+
+Against the first cut, seven added lines in three files: the two comment lines in `migrateClassesFromPeriods`
+with their ledger record, and four test lines that hold the new undo step and its place after the step that
+puts the student back in a class. No code changed. Its tests: 53 of 53. **The undo step deleted: red.**
+
+**TAKE when the lane's full suite on `0a75f311ef30` is clean.** The lane has not run it yet.
+
+**Not re-done on this cut:** the build and bytes (the only non-test change is two comment lines in a server
+file; the first cut's build was identical to main's), the other seven faults, the emulator suites.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
