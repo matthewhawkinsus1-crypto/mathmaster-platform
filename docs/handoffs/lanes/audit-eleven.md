@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Joining date steps 1 and 2a on today's main (teacher view lane) | `step-1.patch` `67594157fa9749d5…`, then `step-2a.patch` `c37f3d42e281743c…` | main `45f9341d7e24`, tree `91a552ff0ea1` | `c7e22a6e199e` then `a41c7066f9b5` | **TAKE.** The condition is met by the lane's full suite on `a41c7066f9b5`: 25,065 passed, 0 failed, 2 skipped; lint 0. Its run, not mine; CI is the second run. Both steps in one functions release; the rules line live before step 2b |
 | Live Challenge clocks, the join for main after #988 (Live Challenge lane) | `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3` | main after #928, #954, #988 with the demo file | `7c5a80d62ff8` | **TAKE.** The condition is met by the lane's full suite on this tree: 23,117 tests, 23,115 pass, 0 fail, 2 skipped. Its run, not mine; CI is the second run |
 | The ten waiting screens patches, cut for main after #988 and the three joins (screens lane, at `3383130c3`, `slice-patches/after-988/`) | ten, each as the lane's table gives it (eighty-sixth round) | `7af5218d1f9b` | top `2d69b869aa0d`; all ten match | **Trees confirmed; outside the ledger every patch carries the lines of the cut I judged, 0 differing, ten times.** Each verdict stands and carries over to these files. One thing to know: Test tiles must be opened after row 459 is on main, not stacked on it in one branch (eighty-sixth round) |
 | ROWS-663-664-STANDARDS-PAGE, second cut (screens lane, at `3383130c3`) | `2ce68d0ee10a200b8c38ba7fcef477f27fc20fb9083b560c514c220330b36341` | row 480, tree `475cbe368ab9` | `7cc09a5a7b90` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes.** Both my changes are made and their faults are red. 0 / 0 / -9 bytes. Replaces `5acf177c9f12` (eighty-fifth round) |
@@ -5622,6 +5623,14 @@ Main is `45f9341d7e24`, tree `91a552ff0ea1`: fetched and read here, and it is th
 (seventy-eighth round). Every tree on this page stated "after #928 and #954" stands on today's main as
 written. The integrator's order now also names #990's cut, LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT
 ahead of #955; none of those three has been offered to me and I have not judged them.
+
+## Joining date steps 1 and 2a: TAKE recorded, 24 December
+
+The teacher view lane reports its full suite on `a41c7066f9b5` (steps 1 and 2a on main after #954, which is
+today's main): 25,065 passed, 0 failed, 2 skipped; lint 0. **TAKE** for the two files that go on a main
+without #988. For a main with #988, the one-file cut `9e8b34ec12fd19f6…` gives `dfd38c80f9e3` on
+`e27e20318380`, the tree I got myself; the lane's full suite on that tree is still running, so on that base
+it stays TAKE when the run is clean.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
