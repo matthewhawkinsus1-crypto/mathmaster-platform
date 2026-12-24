@@ -581,7 +581,7 @@ The audits wrote "take" for all five, and the full test runs are clean. Rows 533
 
 ## Group 44 (new): a Weekly Path choice that does nothing
 
-Audit two wrote "take". No first-load bytes. The lane has not finished its full test run on this one. Students see no change.
+Audit two wrote "take". No first-load bytes. The last of its browser checks were still running when I read its page. Students see no change.
 
 | Row | Today | After | Check |
 |---|---|---|---|
