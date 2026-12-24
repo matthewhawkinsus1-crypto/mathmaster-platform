@@ -4,6 +4,43 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Student screens: ROW-109 and ROW-212 cut again, and ROW-416, 2026-12-24, 09:15 UTC
+
+None has the owner's answer yet. Main `df50a21a8c9c`, which is green. Every browser run here: rig ea9fbd901, no alarm.
+
+| Patch | Tree | Verdict |
+| --- | --- | --- |
+| ROW-109-LIVE-NOT-CORRECT `713566990a65…` | `402c4a37735e` | **TAKE once the owner says yes.** Line for line the form I took |
+| ROW-212-PRACTICE-SPELLING `4f3ae57e3adf…` | `7de8dbd44521` | **TAKE once the owner says yes.** The same words; only ledger records and one line's place differ |
+| ROW-416-PATH-TABS-ONE-ROW `01e38a1fd358…` | `9a08c198aa48`, on set one | **TAKE once the owner says yes** |
+
+Ledger 0, the order test and lint pass on each.
+
+**ROW-109 and ROW-212,** together on `b4281bf40a05`: Live Challenge by keyboard 44, the topic browser 22, after the last miss 328, Path progress 12, all exit 0; 778 platform test files, 9,328 of 9,330, 0 failed, 2 skipped. The old words put back: each red in its browser check. First load by content: ROW-109 0; ROW-212 +1 byte on student and teacher Home. "Practise" stays in Recovery's sentences, one line the server also uses, and most teacher screens, as the patch's note says.
+
+**ROW-416,** a phone's five Path tabs, measured before and after:
+
+| Width, text | Rows of tabs before, after | The week starts |
+| --- | --- | --- |
+| 390 and 360 | 2, 1 | 66 px higher |
+| 390 at 200% | 2, 1 | 66 px higher |
+| 320 | 3, 2 | 74 px higher |
+| 195, a 390 phone zoomed to 200% | 5, 3 | 134 px higher |
+| 641 and 768 | 1, 1, the names in full | 14 px higher |
+| 1366 | 1, 1, the names in full | no change |
+| a teacher's read-only page, 390 and 360, classic view | 3, 2 | 74 px higher |
+
+- **To a screen reader** the five names are whole at 390: Path, Mastery Overview, My Progress, CCMR, Practice History. Each short word is part of its whole name, so speaking the word still finds the tab.
+- **Keyboard:** the ring round a tab is whole, though the tabs now touch. Nothing is cut or runs off the side at any size; every tab is 44 px tall.
+- **Checks:** its own, `myMathPathLandmarks`, 43; the teacher's student page 50; 579 nearby platform tests of 579. My fault, hiding the rest of each name from everyone: red on all three names.
+- **Not looked at by me:** the new teacher view. First load is +0 as the lane reports.
+
+**Main's own, seen on the way, not these patches':** the tabs' words do not grow when a student makes the text larger; and nothing tells a screen reader which tab is open, only its colour and underline do (`MyMathPathApp.jsx`).
+
+**Owner's questions, with the lanes lead:** the ones for ROW-109 and ROW-212 are as before. For ROW-416: "On a phone, may My Math Path's tabs be one row with shorter names, Path, Mastery, Progress, CCMR, History, so the week starts higher up?"
+
+**Set one on this main,** as the lane reports, tree `f5ed22fc5e45`, which I confirmed: platform suite 22,910 run, 0 failed, 2 skipped; 10 of 10 browser jobs on the old rig. Still provisional on how the label patch lands.
+
 ### Every tree on main `df50a21a8c9c`, 2026-12-24, 06:05 UTC
 
 Main moved by nine merges, 539 files; its own CI has only started. The ledger is 0 against the step before at each, and the ledger's order test passes at each.
