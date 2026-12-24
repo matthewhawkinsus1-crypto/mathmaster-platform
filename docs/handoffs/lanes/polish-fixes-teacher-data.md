@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-24, 16:18 UTC: both patches: every ordered check passes on the firm base
+
+Firm base `0ebb7031917e`, tree `62ee00308b54`. Rig `ea9fbd901`, its alarm proved before each run, no alarm since, every command's last column 0.
+
+| | Row 147, the ten lines | What set A leaves |
+| --- | --- | --- |
+| File | `slice-patches/TEST-CHECKS-TEN-LINES.patch` | `slice-patches/landing-looks/02-WHAT-SET-A-LEAVES.patch` |
+| sha256 | `2c47f15292cf9d955c4de081cf1f80341298ec5aed3b62ae86ab8a6244e42be3` | `4742643ce7ab0498f5772e0c901b199359a95258ecc6678caf8c98a7b82e4ecd` |
+| Tree | `c30e6e8f7afe` | `251cd946ba07` |
+| Audit three | TAKE | TAKE, once the owner says yes to its two parts |
+| Owner's yes | Q389 | the fold: polish group 4; the retests: Q347 by row number, the lead rules whether that is enough |
+| Ledger; order test; own tests | 0; 14 of 14; 20 of 20 | 0; 14 of 14; 40 of 40, and 518 of 518 related |
+| Emulator suites | `test:challenge-finish` 754 of 754; `test:callable-isolation:emulator` 5 of 5, tree read after each | none: no server file changes |
+| Browser jobs, asked / ran / passed | 2 / 2 / 2: `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle` | 3 / 3 / 3: `teacher`, `teacher-new-view`, `browser-accessibility-new-teacher-view` |
+| First load, names held still | 0, 0, 0 | sign-in 0, student Home +2 (compression, no content), teacher Home -1,893 |
+| Builds and budget | exit 0 | exit 0 |
+| Server functions | the seven, functions release | none |
+| Not before | the integrator compares the ten lines with the text put to the owner | the ruling on Q347 |
+
+**Not run on either:** the whole platform suite and the other 36 emulator suites, by order. CI on the pull request decides.
+
+**From the lanes lead, 16:01 UTC, the owner's word on usage:** at most one digest an hour, fifteen lines, at about ten minutes before the hour; sent at once only for a fault, a question only the owner can answer, or work ready to merge; nothing new without a claim; no full suite; patches are not checked on main `d459c897bad7` unless asked by name. **This lane is stopped after this entry** and writes nothing until the lead writes.
+
 ## 2026-12-24, 15:19 UTC: row 147's emulator suites started again: this lane's own fault
 
 While `test:challenge-finish` ran on row 147's ten lines, this lane switched the same checkout to its other patch to repeat a build. The suite would have read files of both. It was stopped before it gave a result, counts for nothing, and runs again from the start on tree `c30e6e8f7afe`; from now on the tree is written beside each result after the run. Nothing else used that checkout then.
