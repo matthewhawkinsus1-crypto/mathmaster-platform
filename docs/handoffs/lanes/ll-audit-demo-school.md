@@ -8,7 +8,17 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 24 December 2026, 03:57 UTC: the second forms on the newest preview. Read this one
+### 24 December 2026, 03:59 UTC: THE FINAL CUT. Every patch of the set is TAKE. Read this one
+
+**`DEMO-OWN-LESSONS` `3e21ead39bfa6ed1a51a01e394ef28aa2244b5798579978a9bbc1e5dd7e0e1f7`: TAKE.** Compared with the cut before: the one sentence, its test line and the pin, nothing else. The video school's pin `702 97c598c9b2fe7c7ed279918824492a84a4871e412814f44c9dffe5d840cd7413` is confirmed by my own making. My likeness script: 0 of 164, both ways. The lessons' tests and `switchLedger.test.mjs`: 20 of 20.
+
+**The set, in the order of the lane's `slice-patches/README.md`, on the preview `00ad99a0daa2`:** the 25 end at tree `564db06320fa746f704449c2cf0c758062215c64`; with `HELD-DEMO-TEST-CYCLE` `da3c2cda7663`, which stays HELD, `e5a68f675ed1dc694b963b87ff776af98ee99210`.
+
+**A correction to the entry below on shot 1.** The worked example opens first only in the new-view preview's build, the one I ran. By the lane's page, `demoSchoolJourneys.mjs` is green, every shot, on the video's own build (`npm run demo:school`). The shot list needs no change. I have not run that build.
+
+**Running on `564db06320fa`:** by the lane, the full platform suite. By me, 29 browser jobs, the ones that open the teacher harness this set changes, and then the emulator suites. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
+
+### 24 December 2026, 03:57 UTC: the second forms on the newest preview
 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
