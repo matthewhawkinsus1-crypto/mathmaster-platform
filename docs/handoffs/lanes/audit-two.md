@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Row 6, take-off-the-follow-up-list, third cut `cfeab1826ad4…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, once the owner says yes and CI's browser jobs are in. The only cut to use |
 | Row 10, gradebook-keeps-its-lesson `e97be90828d1…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes to a fuller question and CI's browser jobs are in |
-| Row 6, take-off-the-follow-up-list `a313aa46e030…`, on `df50a21a8c9c` | **TAKE WITH CHANGES** (two, both tried), then the owner's yes. As cut, one click can also close an older follow-up that the list does not show |
 | Ruling: `newStudentViewSecureTest.mjs` red beside COMBINED-APPROVED-NINE and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red as often. It no longer holds them back; CI's own job on the merge must still be green |
 | APPROVED-TEN-TOGETHER `f0f5f3fb4e6b…`, on `df50a21a8c9c`, in APPROVED-ELEVEN-TOGETHER's place | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. It is the eleven without row 156 |
 | PACING-THREE-PHRASES `2bce98107427…` (row 156 cut down), on `df50a21a8c9c` | **TAKE**, once its platform suite and browser jobs are in. It goes no further than the page the owner said yes to |
@@ -131,6 +131,20 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Row 6, third cut: both changes are in (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `19d91b422`, `first-hour/take-off-the-follow-up-list.patch`, sha256 `cfeab1826ad4cb8bb56c5d4c7bfa9904b65fe9364ee589bf591a03f19eb14feb`. Base main `df50a21a8c9c`. My tree is the lane's, `940e2613e97f`; with row 10 `4de2735d4bee`. Ledger clean on both.
+
+**Verdict: CONFIRMED, take it**, once the owner says yes and CI's browser jobs are in. It replaces `a313aa46e030`.
+
+- **Read as a difference from that cut.** The code differs only by change 1, as I wrote it. The tests gain change 2. One old line in them now gives the incident together with a press, which is the case that can happen; it is no weaker.
+- **The cases run again:** a mistaken press today no longer closes the one of 20 days ago, which stays owed, and a contact or a note of 60 days ago no longer hides the button.
+- **Broken on purpose:** the 14 days taken out, the student taken out, the day not passed to the rows. Each red.
+- **On the screen,** both teacher views, 1366 by 768, my sealed rig: the lane's driver, all lines ok.
+- **The question for the owner** now holds the offline sentence as well.
+
+**Not run by me:** the whole platform suite, first load on this cut, and CI's browser jobs.
 
 ## Row 10: the Gradebook keeps the lesson (24 December)
 
