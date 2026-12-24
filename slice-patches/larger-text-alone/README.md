@@ -18,5 +18,5 @@
 | Ledger | exit 0 |
 | On #928, before the last cut: accessibility cases | 30 of 30 |
 | On #928: the commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | every command exits 0 |
-| On #954: accessibility cases, CI job commands, full platform suite | running |
+| On main after #954 (`45f9341d7`, same tree): accessibility cases, CI job commands, full platform suite | 30 of 30; 21 of 21 exit 0; 23,001 pass, 0 fail, 2 skipped |
 | Audit | audit eight took M, and group 3 with N in it, on 24 December. It has not read this file |

@@ -12,7 +12,7 @@ The one-file patch: sha256 `80609b81dd525aca555a4019eda68d5971dccba75a3e5ef8ddea
 | Check, with groups 1, 2 and 3 on | Result |
 | --- | --- |
 | On #954: ledger | exit 0 |
-| On #954: accessibility cases, CI job commands, full platform suite | running |
+| On main after #954 (`45f9341d7`, same tree): accessibility cases, CI job commands, full platform suite, groups 2 and 3 together | 57 of 57; 21 of 21 exit 0; 23,004 pass, 0 fail, 2 skipped |
 | On #928: ledger, lint, build | exit 0 |
 | On #928: `accessibilityFixes.mjs` | all 57 pass: 54 in one run, and F13, F37-tools and F40 in a second one. In the first run those three were sent to a server that does not serve their pages |
 | On #928: first load, CI's check | within its baseline. A student's Home has 1,218 compressed bytes left (494 over on main `44403d0d1`) |

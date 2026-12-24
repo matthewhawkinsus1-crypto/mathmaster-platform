@@ -13,7 +13,7 @@ The one-file patch: sha256 `56185882ee3f05cd6739d00585045a1eaaa037e656e0312fa235
 | --- | --- |
 | Ledger | exit 0 |
 | First load, CI's check | not run on this group alone; passes with group 3 on top |
-| On #954: full platform suite, this group alone | to run |
+| On #954: full platform suite, this group alone | running |
 | On #928: full platform suite, this group alone | 22,895 pass, 0 fail, 2 skipped |
 | A fresh audit of this cut | audit eight: TAKE, with the owner's yes |
 
