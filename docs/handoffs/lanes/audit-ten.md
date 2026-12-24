@@ -109,7 +109,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SYSTEMS-3X3-LESSON-TEST `f93f0a3a6134…` | **TAKE**. Test file only |
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
-| GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE** with GRADER-READER-KNOWS-FUNCTIONS-TESTS `ca9dbc158258…`; full run clean. Marks go from right to wrong, so the owner's yes |
+| GRADER-READER-KNOWS-FUNCTIONS and its TESTS | Replaced by the next row. **My TAKE was wrong:** I did not try a function's name in capitals |
+| GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-TWO `f6670ba30c2e…`, on main `498674247` | **DO NOT TAKE yet.** `Sin x` for `sin(x)` is right on main and wrong after. The account of the 577 holds |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
 | GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE**; full run clean |
@@ -210,7 +211,38 @@ Raised only; none of these holds a patch unless its row says so.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
 
-## GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146b6f1…`): TAKE with its tests patch
+## GRADER-LOG-AFTER-A-LETTER (`a7d309a4fd0a…`) with GRADER-READER-KNOWS-FUNCTIONS-TWO (`f6670ba30c2e…`): DO NOT TAKE yet
+
+Both apply to main `498674247` and give the stated trees, `f76dc457bec9` and `7b7ccf49490b`.
+
+**The fault: right answers typed without brackets, with a capital, become wrong.** Marked by the assignment grader (device and server agree) and by My Math Path:
+
+| Typed | Key | Main | With the patches |
+| --- | --- | --- | --- |
+| `Sin x`, `Sinx` | `sin(x)` | right | wrong |
+| `Log x` | `log(x)` | right | wrong |
+| `Cos 2x` | `cos(2x)` | right | wrong |
+| `y=2 Sin x` | `y=2sin(x)` | right | wrong |
+| `sinA` | `sin(A)` | right | wrong |
+| `sin A`, `tan B` | `sin(A)`, `tan(B)` | right | right in a plain box, wrong where an equivalent expression or factored form is asked |
+
+With brackets all of them stay right, and so does the maths box's own `\sin A`. The cause: the part that reads a name without brackets knows small letters only, and the part with brackets knows both. I let it read both, on a copy: every row above was right again, `2 Sin x` stayed wrong for `sin(2x)`, and the 44 tests passed. I put the copy back.
+
+I missed this in my first audit of the same code, and marked it TAKE. The note's "847, what the patch is for" holds these too: they were not told apart. In 19,423 random answers of mine, 836 went from right to wrong in a plain box, and 201 of those were the same value by a strict reading, 172 with a capital. Most of the other 29 have four or more letters run together without brackets, or a letter after a space; nobody would write them.
+
+**Owed:** read a bare name and what follows it in any capitals; a test for the table above; and a count of the right-to-wrong answers by value, as was done for the 577.
+
+**The 577 (Q365).** The lane's list is not in its branch, so I checked its account, the 17 named answers, and random answers of my own.
+- The nine it calls the same value: I have not seen them, so I cannot confirm them.
+- The five it calls different are different by a strict reading, and so are the three more. Main already takes each shape when no letter stands in front: `log 44y`, `log 5nX^2`, `log 62`, `log -11x`, `log y^2^2`, `log 4sqrt(5y)`, `csc x^2^2`.
+- `sin(3h yt3)` for `sin(3h(yt3))` is refused before and after in all eight readers I tried.
+- My own: 2,115 went from wrong to right in a plain box. 2,055 are the same value (95 but for capitals), 19 are not sums anyone could read, and 41 are different. Of the 41, 28 have two powers in a row, 9 are like `ylog 2^3` for `ylog(2)^3`, and 4 are like `Xlog 9X` for `Xlog(9)X`: the same kinds the lane names.
+
+**One more thing for the note.** In the two readers that ask for a simplest radical, a few wrong answers with a letter before `log` become right, as they already are without the letter. No committed question is asked that way with a logarithm in its key. Not a condition.
+
+**Not run by me:** the full suite, the ledger, planted faults. They wait for the recut.
+
+## GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146b6f1…`): first marked TAKE, now replaced
 
 **The five tests came** in GRADER-READER-KNOWS-FUNCTIONS-TESTS (`ca9dbc158258…`, tests only). All five faults that stayed green are red, 36 of 36 pass. The patch itself caused no failure in the combined full run.
 
