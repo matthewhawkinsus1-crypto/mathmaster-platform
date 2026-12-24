@@ -40,6 +40,11 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 02:51 UTC: row 437 alone passes all 61 commands
+
+- **WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS `55ed974b8c05`, alone, main `498674247c56`, tree `99a0b0536e98`:** all 61 commands of `full-platform-suite.yml` exit 0, 01:26 to 02:50 UTC. tests/platform: 22,553 tests, 22,551 pass, 0 fail, 2 skipped. Its 12 browser jobs started 02:50.
+- **Ledger record order** (`tests/platform/switchLedger.test.mjs`): 14 of 14 pass on 437, on 417, on 26's second form, and on 417 and 26 joined.
+
 ## 2026-12-24 02:39 UTC: main moved to `60a4f37aa616` (#966, #965); all three patches apply as they are
 
 | Patch | sha256 | Tree on `60a4f37aa616` | Ledger |
