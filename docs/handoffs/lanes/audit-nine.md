@@ -30,6 +30,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Held Quiz and Test results and the skill record: `654e93fe915d`, TAKE WITH CHANGES
+
+From the Live Challenge lane. Tree on `62ee00308b54`: `cf554b3baf5b`. Two changes are owed; the detail is with the lane by message. No full run was made here, by the integrator's rule 8.
+
 ## Two patches on the main to come after set A, tree `62ee00308b54`: TAKE both
 
 I built that tree here and got the integrator's.
