@@ -52,6 +52,8 @@ The first contradicts the page's words on small phones. The other three are left
 | `TEST-SCRATCHPAD-KEEPS-DRAWING` | `2d9bd0073882`, **new** | `70b6eae2eb73` | 0, 0 |
 | the scratchpad patch alone, if the four still wait | the same file | `f046e0001557` | 0 |
 
+**On `60a4f37aa616`** (02:40 UTC), both with the same sha256: the four `c8c2aef00f17`, the scratchpad patch after them `7e549d0f5bfa`, the scratchpad patch alone `e2f7e2948cdc`. Ledger 0 on each step and against main, and no file shared with that move. **Every run not started yet uses this main, so read `7e549d0f5bfa` and `e2f7e2948cdc` for the two trees named below.** It carries the calculator's new Escape, which a secure Test and a question with the sheet open can both meet.
+
 **Why a new cut:** pull request 925 made a ledger record for `RichQuestionRuntime.jsx`, and the old patch made the same file. The new one keeps both entries. Every line outside the ledger is the same as in the audited cut. Either order gives the same tree. Its two platform test files pass, 15 of 15.
 
 **The browser run in progress** (51 jobs) is on `f02804896642`, main `5083a3cd6aac`, with the withdrawn file under it. By the lead's word it stands. Everything after it runs once on `498674247c56`.
