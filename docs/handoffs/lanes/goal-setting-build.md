@@ -40,6 +40,17 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 02:39 UTC: main moved to `60a4f37aa616` (#966, #965); all three patches apply as they are
+
+| Patch | sha256 | Tree on `60a4f37aa616` | Ledger |
+| --- | --- | --- | --- |
+| WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS | `55ed974b8c05` | `fc0df94e6c4a17da6d5930b1adaea6f431c47700` | 0 |
+| WEEKLY-PATH-NO-EMPTY-CHOICE | `838bdd7160d9` | `d052bde8358576c23ade056073aea6c671396b10` | 0 |
+| WEEKLY-PATH-PRACTICE-EXISTS-on-498674247 | `ed6e7f6f8482` | `e908ce38f31f94f7ecb26b13fb8f73f7a962df84` | 0 |
+
+- **No rerun needed:** the move changes student deletion, sign-in and the calculator. These patches touch none of those files or screens. By the lanes lead's rule the results on `498674247c56` count: that main is green (CI run `51477178190`, 102 pass, 0 fail, 3 skipped, as the lanes lead reports it).
+- **Row 437 alone, main `498674247c56`:** 45 of 61 commands done, all exit 0. Still running.
+
 ## 2026-12-24 01:52 UTC: audit two's verdicts on rows 417 and 26; their checks are queued behind row 437's
 
 Audit two, `f1a9270df`, on main `498674247c56`:
