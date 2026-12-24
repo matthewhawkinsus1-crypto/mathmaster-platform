@@ -944,4 +944,11 @@ S07 (Business and Commerce Code chapter 521) was opened again on 2026-12-23 for 
 - Words relied on:
   - "whether such use is of a commercial nature or is for nonprofit educational purposes"
 
+### S108. Texas Education Agency, Bluebonnet Learning: K–5 Math and Secondary Mathematics
+
+- Opened: 2026-12-24, <https://tea.texas.gov/curriculum-and-instruction/instructional-materials/bluebonnet-learning/bluebonnet-learning-k-5-math-and-secondary-mathematics>
+- Version: As shown on the day read. It links to `https://bluebonnet.tea.texas.gov/`.
+- Words relied on:
+  - "any individual can access digital versions of Bluebonnet Learning instructional materials for free"
+
 **Looked for and could not open, page 22:** `bluebonnet.tea.texas.gov` and `accessbluebonnet.tea.texas.gov` (the lessons and their notices), `creativecommons.org` (the licence text), and a district's posted copy of the Algebra I year plan. The state's Bluebonnet FAQ (<https://tea.texas.gov/curriculum-and-instruction/instructional-materials/house-bill-1605/oer-imra-faqs-6.pdf>) was read and does not mention a licence.
