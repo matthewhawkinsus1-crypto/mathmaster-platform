@@ -2,6 +2,42 @@
 
 Newest first.
 
+## 2026-12-24, 09:49 UTC: main moved to `96734c77e0d3` (#928): two patches need a new cut, the rest apply unchanged
+
+Tried by `git apply --check` on `96734c77e0d321606b80371dcf2bb1457fea74e2` (tree `445bad634391`; its CI was queued, not green yet, by the lead's word of 09:42 UTC), then the ledger against that main and `switchLedger.test.mjs` with each patch's own tests.
+
+**Same sha256, ledger 0, order test and own tests pass:**
+
+| Patch | Tree on `96734c77e0d3` |
+| --- | --- |
+| STUDENT-ASSIGNMENTS-OPENS | `643a4b2d04ef` |
+| FAILURE-NOTICES-NOT-READ | `80eb7187dba9` |
+| RESPONSE-HISTORY-TIMES | `a07b2dcd940d` |
+| NOT-ENOUGH-WORK-YET-WORDS | `f4212e0023ee` |
+| CASE-REVIEW-WORDS | `fc06d5243aae` |
+| GRADE-EXPORT-REASON-WORDS | `3472a542d9e5` |
+| GRADE-EXPORT-OPEN-GRADES-NAMES | `3a883e024ed3` |
+| GRADE-EXPORT-NEEDS-REVIEW-WORDS | `10ac7a9245c8` |
+| TEST-CHECKS-WORDS (the old form of row 147) | `1bc582e2bcf9` |
+
+**Need a new cut:**
+
+| Patch | Where it clashes | How it cuts again, tried in scratch |
+| --- | --- | --- |
+| `landing-looks/01-SCREEN-LOOKS` (`2fa89781c472`) | `gradebookTabView.jsx`, one long line that #928 also changes in another part, and that file's record | The two changes do not overlap. Every other changed line the same; ledger 0, order test 14 of 14, own 95 tests pass; tree `fcf25daaf11e` |
+| `TEST-CHECKS-WORDS-BOTH-SCREENS` (`b89200a11094`) | only the record of `LessonPreflightModal.jsx` | Every changed line outside the records the same; ledger 0, order test 14 of 14, own 56 tests pass; tree `394b89dfda13` |
+| `GRADES-DETAILS-WORDS` | the same line of `gradebookTabView.jsx` | Waits for the one words cut after the landing set, as before |
+
+The patches that already waited for the landing set or were replaced do not apply alone, as before.
+
+**#954 merges next and touches both again,** so both were also tried on its head as it stands, `ae3003d920f7`, which already holds this main. Row 147: only its records change; ledger 0, 56 tests pass. The landing set: the code goes together, ledger 0, **one of its 95 tests fails there**: `secureExamsButtons.test.mjs:45`. #954 shows Pause only for a test in progress, and the test's made-up student is not in that state. The made-up student needs the real state name at the cut; the expected buttons stay the same.
+
+**So both are cut once, after #954 is on main,** and go to audit three then, unless the lead wants a cut on `96734c77e0d3` now. Nothing new is under `slice-patches/` yet.
+
+**Both views, teachers:** the new cuts change nothing a teacher sees beyond the old ones.
+
+**Row 147 on `df50a21a8c9c`, tree `a75ba3f58771`:** the plain checks are all 0; the platform suite passed, 24 of 24 parts, 22,901 passed, 0 failed, 2 skipped. The emulator suites are under way there and finish there. **Its 13 browser jobs had not started:** they run once, on the new cut, rig `ea9fbd901`.
+
 ## 2026-12-24, 08:36 UTC: row 147 adds nothing to the first load
 
 - **`b89200a11094` on `df50a21a8c9c`:** builds and budget exit 0; first load by content, names held still: sign-in 0, student Home 0, teacher Home 0 bytes, and no first-load file changed.
