@@ -1,6 +1,6 @@
 # An unfinished answer uses no try: the design
 
-**Date:** 24 December 2026. **Status:** design only; no code. For audit eight and the lead first.
+**Date:** 24 December 2026. **Status:** design only; no code. Audit eight: good to build once four things change. Three are changed here; the fourth is the owner's (below).
 **Asked for by:** the owner (Q364), as the lead passed it on: an unfinished answer uses no try, and the student is told what is missing.
 **What was found:** [the list](../handoffs/lanes/new-courses.md#unfinished-answers-which-tools-use-a-try-24-december-2026): 14 tools on main and 3 behind `NEW_COURSES`.
 
@@ -21,11 +21,11 @@ At most three names, then "and 2 more". The message comes when they press, not w
 
 - Each tool says, beside its blank-answer rule, which parts are missing. The screen and the server ask that same function.
 - It reads only the question as the student has it, never the answer key. My Math Path never sends the key to the screen.
-- A tool's grader already reports "complete". The two must always agree; a generated test holds every tool and mode to that.
+- **It is its own function.** A tool's grader already reports "complete", and the job that closes an assignment reads that. The grader's report does not change. A generated test holds the two to each other in every tool and mode, but for a written list of differences: the excluded values and the corners.
 - **A missing part is named only if its box is on the screen, and never because of the answer.** Two graders break this today:
   - Function Operations calls an empty "Excluded x-value(s)" box complete only when there are none. Naming it would tell the student there are some. So the box is always needed, and the message adds "write none if there are none".
   - Systems Workspace does the same with the corners of a region. It needs its own "no corners" choice.
-- **Work that is right as it stands is never refused.** Where the server finds it right, it counts.
+- **Finished never depends on right.** An empty "Excluded x-value(s)" box is always unfinished, even when there are none and the rest is right. If right work were let through there, the refusal itself would tell the student that some exist, at no cost.
 - **Half typed** means it ends in `+ − × / ^ =` or has a bracket left open. `3/0` and `5.` are finished. Number boxes that drop the slash need ROW-556 first.
 
 ## How each tool meets it
@@ -56,9 +56,9 @@ At most three names, then "and 2 more". The message comes when they press, not w
 ## Tests, each seen to fail with a fault planted
 
 1. For every tool and mode, starting full and emptying one part at a time: that part and no other is named, and no try is used. *Fault: one tool's rule forgets a box.*
-2. The rule and the grader's "complete" agree on all of those. *Fault: change one of them.*
-3. The same work under two different answer keys names the same missing parts. *Fault: today's excluded-values rule.*
-4. Right work is never refused, in every tool. *Fault: make an optional box needed.*
+2. The rule and the grader's "complete" agree on all of those, but for the written differences. *Fault: change one of them.*
+3. The same work under two answer keys gets the same whole reply: the refusal, its words and its parts. The keys differ in how many there are (no excluded values or some, three corners or four). *Fault: today's excluded-values rule; and letting right work through.*
+4. Work with every needed part filled is never refused, right or wrong, in every tool. *Fault: make an optional box needed.*
 5. The server refuses it from an older screen, and the stored tries do not move. *Fault: skip the server's check.*
 6. A secure Test saves and marks unfinished work exactly as today. *Fault: apply the rule there.*
 7. Switch off: the build is the same, file by file.
@@ -73,8 +73,10 @@ At most three names, then "and 2 more". The message comes when they press, not w
 - **A blank answer is still blank:** nothing is recorded.
 - **Assignments that are already closed do not change.**
 - The five tools that already keep Submit closed get the same rule at the close.
-- Two places refuse unfinished work today: the saved draft's own "complete" mark and the grader's (`responseCheckpointFinalizer.mjs`). Both change, behind the switch.
+- Two places refuse unfinished work today: the saved draft's own "complete" mark and the grader's (`responseCheckpointFinalizer.mjs`). Behind the switch, the close job stops asking for either. What "complete" means does not change.
 - **Test 9:** three parts of five done, no Submit, then the close: credit for three, once, even if the close runs twice. *Fault: put either refusal back.* The same work after one submitted try changes nothing. *Fault: skip that check.*
+
+**A point for the owner, from audit eight.** A student who cannot do one part of five would never use a try, so would never reach what follows the last try, the worked solution included. Audit eight advises a second button after the message: "Submit it unfinished — uses a try". It can be added beside the owner's choice and does not replace it. **Not in this design unless the owner says so.**
 
 ## The order of building
 
