@@ -2,6 +2,25 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 01:25 UTC: CORRECTION: cut 3 turns one of main's tests red on `498674247c56`; both teacher views, read cut by cut
+
+**I told the lead "no new red" at 01:08. That was wrong.** My list of nearest tests did not hold `tests/platform/newTeacherView.test.mjs`.
+
+- **Red with cut 3, green on main alone (22 of 22):** "the room counts who needs the teacher…", line 200, which #926 added. It expects the row's label to be "Not started"; with cut 3 it is "No lesson open".
+- **It is a real difference on the screen, not only a test.** The new view's Home has a box "N not started" (`src/components/teacher/next/NewTeacherHome.jsx:179`) that opens to these students. With cut 3 each of them reads "No lesson open". Main's rule there is that the box and the labels agree (`homeModel.js`, by the count).
+- **Cut 3 is NOT ready on this main.** The box, the comment and that test belong to the new view, so I changed nothing. Asked of the lead: the box says "no lesson open", and the test's line expects the same; by the integrator, or by me in cut 3 with the lead's written word.
+- **Every other cut:** the 170 test files that name a file I change or the new view, on the whole stack (tree `776041824246`): 2,041 of 2,042 pass; the one red is this.
+
+| Cut | Teacher's classic view | New view, by reading the code | Seen on a screen |
+|---|---|---|---|
+| 2, 4, 5 | the gradebook's list and Details | the same screen. The new Class grid shows numbers only and none of these words | classic only |
+| 3 | Home's live tile | **differs, as above.** The wrap that keeps the name whole is in the classic tile only; the new row is laid out by its own styles | classic only |
+| 7, 8, 8B, 9, 10 | Assignment details | the same drawer; the new view makes its small buttons at least 32 pixels high | classic only |
+| 11 | the Recovery panel in Details | the same panel | classic only |
+| 1, 1C, 1D, 6 | nothing a teacher sees changes, except cut 1's words in the Recovery panel, the same panel in both | the same panel | classic only |
+
+**Owed before any of these is called ready:** my own check on a screen in the new view, on `498674247c56`, once the browser run under way has ended.
+
 ## 2026-12-24, 01:16 UTC: audit one's TAKE on cut 6 alone, with two conditions; cut 1 is ready on top of it
 
 **Cut 6 alone, `62f8c791…`: TAKE once its browser jobs are in and the owner has answered on the Warm-Up's 85%.** No changes asked. The audit's own breaks went red (always shown, fixed at 90, off the finishing page), and 3,814 tests naming Recovery pass. Its page: `claude/lane-rostering-designs` `dca9e216e`, `docs/handoffs/lanes/audit-one.md`.
