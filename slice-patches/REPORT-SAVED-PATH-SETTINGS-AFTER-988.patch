@@ -1,0 +1,473 @@
+diff --git a/docs/plans/report-saved-path-settings.md b/docs/plans/report-saved-path-settings.md
+new file mode 100644
+index 0000000000..989a002203
+--- /dev/null
++++ b/docs/plans/report-saved-path-settings.md
+@@ -0,0 +1,35 @@
++# The report of saved My Math Path settings
++
++**Only the owner runs this on the live project, or the one person the owner names. It changes nothing.**
++
++A teacher can save a class position, skill overrides and a weekly goal for My Math Path. The student's app has never read them. When it does, every old one starts to work at once. This lists which classes have any, so they can be looked at first.
++
++```
++node scripts/report-saved-path-settings.mjs --project <project-id> --confirm-project <project-id>
++```
++
++- **It says what it will read before it reads:** three settings documents, and five fields of each class record. No student record.
++- **It prints to the screen only.** It writes no file and has no way to change anything.
++- **Classes are shown by id, with counts.** `--names` adds each class's name and period.
++- It uses the operator's own Google sign-in, as the other reports under `scripts/` do.
++
++Made-up example:
++
++```
++Classes: 4. With something saved: 3, of which archived: 0. With nothing saved: 1.
++Classes whose weekly settings lock students out of each new week today: 1.
++
++Class position (grade8)
++  position: window 5 of 8. Would start to work.
++
++Class overrides (grade7)
++  skills: 1 hidden, oldest from 2026-08-20. Would start to work.
++
++Class raised (grade6)
++  weekly goal: 6, where the default is 4. LOCKS STUDENTS OUT of each new week today.
++```
++
++- Positions and goals hold no date, so their age cannot be shown.
++- A position does nothing for Algebra I and II, which follow the district calendar. The report says so.
++
++**To clear one:** the teacher, or an administrator, opens that class. In Curriculum Pacing, press "Return to automatic", or press an override again. In Weekly Path, press the goal wanted.
+diff --git a/scripts/lib/savedPathSettings.mjs b/scripts/lib/savedPathSettings.mjs
+new file mode 100644
+index 0000000000..82bddf5ca0
+--- /dev/null
++++ b/scripts/lib/savedPathSettings.mjs
+@@ -0,0 +1,141 @@
++// WHAT TEACHERS SAVED FOR MY MATH PATH, CLASS BY CLASS. READ ONLY.
++//
++// The student's app has never read these three settings, so a position, a
++// hidden skill or a raised goal saved long ago has had no effect on a student
++// (docs/plans/report-saved-path-settings.md). This lists what would
++// start to work, so the owner can see it first.
++//
++// It reads four things and no student record. It holds no write call, and
++// tests/platform/savedPathSettingsReport.test.mjs fails if one is added.
++import { normalizeClassPacing } from '../../src/platform/path/curriculumPacing.js';
++import { hasDistrictUnits } from '../../src/platform/path/districtUnits.js';
++import { SELECTION_MODE, WEEKLY_GOAL, normalizeWeeklyGoalConfig } from '../../src/platform/path/weeklyPathGoal.js';
++
++export const SETTINGS_DOCUMENTS = Object.freeze({
++  pacing: 'settings/classPacing',
++  overrides: 'settings/skillOverrides',
++  goals: 'settings/weeklyPathGoals',
++});
++/** All that is asked of a class record. Not its teacher, and not its students. */
++export const CLASS_FIELDS = Object.freeze(['name', 'period', 'course', 'courseLevel', 'status']);
++export const ACTIONS = Object.freeze(['hide', 'open', 'recommend', 'priority']);
++
++/** What is about to be read, said before anything is. */
++export const readingLines = (project, { names = false } = {}) => [
++  `READ ONLY. Project "${project}". This will read:`,
++  ...Object.values(SETTINGS_DOCUMENTS).map((where) => `  - ${where}`),
++  `  - each class record, for these fields only: ${CLASS_FIELDS.join(', ')}`,
++  'It reads no student record and writes nothing, to the project or to a file.',
++  names ? 'Class names WILL be shown (--names).' : 'Classes are named by id only. Add --names to see their names.',
++];
++
++export const gatherSavedPathSettings = async (db) => {
++  const [pacing, overrides, goals, classes] = await Promise.all([
++    ...Object.values(SETTINGS_DOCUMENTS).map((where) => db.doc(where).get()),
++    db.collection('classes').select(...CLASS_FIELDS).get(),
++  ]);
++  const held = (snapshot) => (snapshot.exists ? snapshot.data() : {}) || {};
++  return {
++    pacing: held(pacing).byClass || {},
++    overrides: Array.isArray(held(overrides).overrides) ? held(overrides).overrides : [],
++    goals: held(goals).byClass || {},
++    classes: classes.docs.map((entry) => ({ id: entry.id, ...entry.data() })),
++  };
++};
++
++const day = (value) => (Number.isFinite(Date.parse(value || '')) ? new Date(value).toISOString().slice(0, 10) : null);
++
++const describeOverrides = (entries, now) => {
++  const known = entries.filter((entry) => ACTIONS.includes(entry?.action) && entry?.skillId);
++  if (!known.length) return null;
++  const oldest = known.map((entry) => day(entry.createdAt)).filter(Boolean).sort()[0] || null;
++  return {
++    counts: Object.fromEntries(ACTIONS.map((action) => [action, known.filter((entry) => entry.action === action).length]).filter(([, count]) => count)),
++    pastTheirEndDate: known.filter((entry) => entry.expiresAt && Date.parse(entry.expiresAt) < now).length,
++    oldest,
++  };
++};
++
++const describePacing = (raw, course) => {
++  if (!raw) return null;
++  const { currentWindow, windowCount } = normalizeClassPacing(raw);
++  return { currentWindow, windowCount, followsCalendar: hasDistrictUnits(course) };
++};
++
++const describeGoal = (raw, honors) => {
++  if (!raw) return null;
++  const saved = normalizeWeeklyGoalConfig(raw, { honors });
++  const usual = honors ? WEEKLY_GOAL.HONORS_DEFAULT : WEEKLY_GOAL.REGULAR_DEFAULT;
++  const plain = normalizeWeeklyGoalConfig({}, { honors });
++  return {
++    sessions: saved.sessions,
++    usual,
++    // The server takes a shorter week when the teacher selects every session, and refuses any week on another start day.
++    locksOutToday: (saved.sessions > usual && saved.selectionMode !== SELECTION_MODE.TEACHER_SELECTED) || saved.weekStartsOn !== plain.weekStartsOn,
++    anotherWeekStart: saved.weekStartsOn !== plain.weekStartsOn,
++    chosenSkills: saved.pinnedSkills.length,
++    otherChoices: ['selectionMode', 'ccmrExpectation', 'framework', 'dueDayOfWeek', 'weekStartsOn', 'interventionMode'].filter((name) => saved[name] !== plain[name]).length,
++  };
++};
++
++/**
++ * One row for each class with something saved, and one for each saved key that
++ * is not a class id. A class's own settings win over those kept under its
++ * period, as the app reads them; an override kept under neither is for all.
++ */
++export const summarizeSavedPathSettings = ({ pacing, overrides, goals, classes }, { now = Date.now() } = {}) => {
++  const ids = classes.map((entry) => entry.id);
++  const periods = classes.map((entry) => entry.period).filter(Boolean);
++  const rows = classes.map((entry) => {
++    const honors = String(entry.courseLevel || '').toLowerCase() === 'honors';
++    const own = (map) => map[entry.id] || (entry.period && map[entry.period]) || null;
++    return {
++      id: entry.id,
++      name: entry.name || null,
++      period: entry.period || null,
++      course: entry.course || null,
++      honors,
++      archived: entry.status === 'archived',
++      pacing: describePacing(own(pacing), entry.course),
++      overrides: describeOverrides(overrides.filter((item) => item?.classId && [entry.id, entry.period].includes(item.classId)), now),
++      goal: describeGoal(own(goals), honors),
++    };
++  });
++  const saved = rows.filter((row) => row.pacing || row.overrides || row.goal);
++  const strays = [...new Set([...Object.keys(pacing), ...Object.keys(goals), ...overrides.map((item) => item?.classId).filter(Boolean)])]
++    .filter((key) => !ids.includes(key) && !periods.includes(key));
++  return {
++    classCount: classes.length,
++    rows: saved,
++    nothingSaved: rows.length - saved.length,
++    forEveryClass: describeOverrides(overrides.filter((item) => !item?.classId), now),
++    strayCount: strays.length,
++  };
++};
++
++const overrideWords = ({ counts, pastTheirEndDate, oldest }) => {
++  const said = { hide: 'hidden', open: 'opened', recommend: 'recommended', priority: 'made a priority' };
++  const list = Object.entries(counts).map(([action, count]) => `${count} ${said[action]}`).join(', ');
++  return `skills: ${list}${oldest ? `, oldest from ${oldest}` : ''}${pastTheirEndDate ? `, ${pastTheirEndDate} past their end date` : ''}`;
++};
++
++export const reportLines = (report, { names = false } = {}) => {
++  const active = report.rows.filter((row) => !row.archived);
++  const lines = [
++    `Classes: ${report.classCount}. With something saved: ${report.rows.length}, of which archived: ${report.rows.length - active.length}. With nothing saved: ${report.nothingSaved}.`,
++    `Classes whose weekly settings lock students out of each new week today: ${active.filter((row) => row.goal?.locksOutToday).length}.`,
++  ];
++  if (report.forEveryClass) lines.push(`Saved for EVERY class: ${overrideWords(report.forEveryClass)}.`);
++  if (report.strayCount) lines.push(`Saved under a class or period that no longer exists: ${report.strayCount}. No class uses it.`);
++  for (const row of report.rows) {
++    const called = names ? ` "${row.name || 'no name'}", ${row.period || 'no period'}` : '';
++    lines.push('', `Class ${row.id}${called} (${row.course || 'no course'}${row.honors ? ', Honors' : ''}${row.archived ? ', ARCHIVED' : ''})`);
++    if (row.pacing) lines.push(`  position: window ${row.pacing.currentWindow} of ${row.pacing.windowCount}. ${row.pacing.followsCalendar ? 'No effect: this course follows the district calendar.' : 'Would start to work.'}`);
++    if (row.overrides) lines.push(`  ${overrideWords(row.overrides)}. Would start to work.`);
++    if (row.goal) {
++      const more = [row.goal.chosenSkills && `${row.goal.chosenSkills} skills chosen by the teacher`, row.goal.otherChoices && `${row.goal.otherChoices} other choice${row.goal.otherChoices === 1 ? '' : 's'} changed`].filter(Boolean).join(', ');
++      lines.push(`  weekly goal: ${row.goal.sessions}, where the default is ${row.goal.usual}. ${row.goal.locksOutToday ? `LOCKS STUDENTS OUT of each new week today${row.goal.anotherWeekStart ? ', because its week does not start on Monday' : ''}.` : 'Already in use.'}${more ? ` Also ${more}: would start to work.` : ''}`);
++    }
++  }
++  return lines;
++};
+diff --git a/scripts/report-saved-path-settings.mjs b/scripts/report-saved-path-settings.mjs
+new file mode 100644
+index 0000000000..26a1756444
+--- /dev/null
++++ b/scripts/report-saved-path-settings.mjs
+@@ -0,0 +1,56 @@
++#!/usr/bin/env node
++/*
++ * LIST WHAT TEACHERS SAVED FOR MY MATH PATH, CLASS BY CLASS. READ ONLY.
++ * (scripts/lib/savedPathSettings.mjs; docs/plans/report-saved-path-settings.md)
++ *
++ * The student's app has never read a class's saved position, skill overrides
++ * or weekly goal. When it does, every old one starts to work at once. Run this
++ * first, to see which classes have any.
++ *
++ *   node scripts/report-saved-path-settings.mjs --project <project-id> --confirm-project <project-id>
++ *       # Says what it will read, reads it, and prints one entry for each
++ *       # class with something saved: its id, and counts.
++ *
++ *   ... the same with --names
++ *       # Also shows each class's name and period.
++ *
++ * It changes nothing: there is no --execute, and it writes no file. It prints
++ * to the screen only, and reads no student record.
++ *
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { gatherSavedPathSettings, readingLines, reportLines, summarizeSavedPathSettings } from './lib/savedPathSettings.mjs';
++
++const HELP = 'See the top of scripts/report-saved-path-settings.mjs for the two forms of this command. It only reads.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { flags: ['--names'], values: ['--project', '--confirm-project'] });
++const project = args.values['--project'] ?? '';
++const names = args.flags.has('--names');
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  readingLines(project, { names }).forEach((line) => console.log(line));
++  const report = summarizeSavedPathSettings(await gatherSavedPathSettings(db));
++  console.log('');
++  reportLines(report, { names }).forEach((line) => console.log(line));
++  console.log('\nNothing was changed.');
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was changed. The list above, if any, is not complete.');
++  process.exit(1);
++}
+diff --git a/tests/integration/myPathJourney/savedPathSettingsReport.test.mjs b/tests/integration/myPathJourney/savedPathSettingsReport.test.mjs
+new file mode 100644
+index 0000000000..1f42f01b8d
+--- /dev/null
++++ b/tests/integration/myPathJourney/savedPathSettingsReport.test.mjs
+@@ -0,0 +1,48 @@
++/*
++ * THE REPORT OF SAVED MY MATH PATH SETTINGS, IN THE EMULATOR
++ * (scripts/report-saved-path-settings.mjs): the real command, as the owner
++ * types it, on made-up classes. What it says is right, names stay out unless
++ * asked for, and every document is as it was afterwards.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import path from 'node:path';
++
++const h = await import('./journeyHarness.mjs');
++
++const everything = async () => {
++  const held = {};
++  for (const collection of await h.db.listCollections()) {
++    // eslint-disable-next-line no-await-in-loop
++    for (const entry of (await collection.get()).docs) held[entry.ref.path] = { data: entry.data(), changed: entry.updateTime.toMillis() };
++  }
++  return held;
++};
++const run = (...more) => spawnSync(process.execPath, ['scripts/report-saved-path-settings.mjs', '--project', h.PROJECT, '--confirm-project', h.PROJECT, ...more], { cwd: path.resolve(h.repo), encoding: 'utf8' });
++
++test('a saved position, overrides, a raised goal and a class with nothing saved', async () => {
++  await h.emptyProject();
++  const made = (id, course, more = {}) => [`classes/${id}`, { name: `Made-up ${id}`, period: `Period ${id}`, course, teacherOfRecord: 'made.up@example.test', ...more }];
++  await h.writeAll([
++    made('position', 'grade8'), made('overrides', 'grade7'), made('raised', 'grade6'), made('nothing', 'grade8'),
++    ['settings/classPacing', { byClass: { position: { currentWindow: 5, windowCount: 8 } } }],
++    ['settings/skillOverrides', { overrides: [{ classId: 'overrides', skillId: 'teks:7.2', action: 'hide', createdAt: '2026-08-20T10:00:00Z' }] }],
++    ['settings/weeklyPathGoals', { byClass: { raised: { sessions: 6 } } }],
++    ['grades/made-up-student', { studentId: 'made-up-student', name: 'NOBODY SHOULD SEE THIS', classId: 'raised' }],
++  ]);
++  const before = await everything();
++  const plain = run();
++  assert.equal(plain.status, 0, plain.stderr);
++  assert.ok(plain.stdout.indexOf('This will read:') < plain.stdout.indexOf('Classes: 4.'), 'it says what it will read before it reports');
++  assert.match(plain.stdout, /With something saved: 3, .*With nothing saved: 1\./);
++  assert.match(plain.stdout, /Class position \(grade8\)\n {2}position: window 5 of 8\. Would start to work\./);
++  assert.match(plain.stdout, /Class overrides \(grade7\)\n {2}skills: 1 hidden, oldest from 2026-08-20\. Would start to work\./);
++  assert.match(plain.stdout, /Class raised \(grade6\)\n {2}weekly goal: 6, where the default is 4\. LOCKS STUDENTS OUT/);
++  assert.doesNotMatch(plain.stdout, /Made-up|Period |NOBODY|example\.test|Class nothing/);
++  const named = run('--names');
++  assert.equal(named.status, 0, named.stderr);
++  assert.match(named.stdout, /Class position "Made-up position", Period position \(grade8\)/);
++  assert.doesNotMatch(named.stdout, /NOBODY|example\.test/);
++  assert.deepEqual(await everything(), before, 'a document changed');
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 2a6441ed40..ca49d37fe8 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -71,6 +71,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-record-readers.mjs': 'refuses',
+   'scripts/report-roster-file.mjs': 'refuses',
+   'scripts/report-sat-factor-regrade.mjs': 'refuses',
++  'scripts/report-saved-path-settings.mjs': 'refuses',
+   'scripts/report-step-key-credit-changes.mjs': 'refuses',
+   'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
+   'scripts/report-unverified-teacher-sign-ins.mjs': 'refuses',
+diff --git a/tests/platform/savedPathSettingsReport.test.mjs b/tests/platform/savedPathSettingsReport.test.mjs
+new file mode 100644
+index 0000000000..1f74037ced
+--- /dev/null
++++ b/tests/platform/savedPathSettingsReport.test.mjs
+@@ -0,0 +1,151 @@
++// THE REPORT OF SAVED MY MATH PATH SETTINGS ONLY READS
++// (scripts/report-saved-path-settings.mjs, scripts/lib/savedPathSettings.mjs).
++// The real command against the emulator is in
++// tests/integration/myPathJourney/savedPathSettingsReport.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import {
++  CLASS_FIELDS, SETTINGS_DOCUMENTS, gatherSavedPathSettings, readingLines, reportLines, summarizeSavedPathSettings,
++} from '../../scripts/lib/savedPathSettings.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const TOOL = 'scripts/report-saved-path-settings.mjs';
++const NOW = Date.parse('2026-12-23T12:00:00Z');
++
++const STORED = {
++  [SETTINGS_DOCUMENTS.pacing]: { byClass: { moved: { currentWindow: 5, windowCount: 8 }, algebra: { currentWindow: 3 }, 'Period 9': { currentWindow: 2 }, gone: { currentWindow: 4 } } },
++  [SETTINGS_DOCUMENTS.overrides]: { overrides: [
++    { classId: 'moved', skillId: 'teks:8.2A', action: 'hide', createdAt: '2026-08-20T10:00:00Z' },
++    { classId: 'moved', skillId: 'teks:8.2B', action: 'hide', createdAt: '2026-09-01T10:00:00Z', expiresAt: '2026-10-01T00:00:00Z' },
++    { classId: 'moved', skillId: 'teks:8.2C', action: 'priority', createdAt: '2026-11-01T10:00:00Z', note: 'A NOTE THAT MUST NOT BE SHOWN' },
++    { classId: '', skillId: 'teks:A.5A', action: 'open', createdAt: '2026-10-05T10:00:00Z' },
++  ] },
++  [SETTINGS_DOCUMENTS.goals]: { byClass: { raised: { sessions: 6 }, honors: { sessions: 5 }, lowered: { sessions: 3, pinnedSkills: ['teks:8.2A', 'teks:8.2B'], selectionMode: 'teacher' } } },
++};
++const CLASSES = [
++  { id: 'moved', name: 'First Class', period: 'Period 1', course: 'grade8' },
++  { id: 'algebra', name: 'Second Class', period: 'Period 2', course: 'algebra1' },
++  { id: 'byPeriod', name: 'Third Class', period: 'Period 9', course: 'grade6' },
++  { id: 'raised', name: 'Fourth Class', period: 'Period 4', course: 'grade7', status: 'archived' },
++  { id: 'honors', name: 'Fifth Class', period: 'Period 5', course: 'algebra1', courseLevel: 'honors' },
++  { id: 'lowered', name: 'Sixth Class', period: 'Period 6', course: 'grade8' },
++  { id: 'nothing', name: 'Seventh Class', period: 'Period 7', course: 'grade8' },
++];
++
++/** An object on which every member but the named ones throws. */
++const only = (name, allowed) => new Proxy(allowed, {
++  get(target, member) {
++    if (typeof member === 'symbol' || member === 'then') return undefined;
++    if (Object.hasOwn(target, member)) return target[member];
++    throw new Error(`The report reached for ${name}.${String(member)}: it may only read.`);
++  },
++});
++const readOnlyDatabase = (asked) => only('db', {
++  doc: (where) => only('document', { get: async () => { asked.push(where); return only('snapshot', { exists: where in STORED, data: () => STORED[where] }); } }),
++  collection: (name) => only('collection', { select: (...fields) => only('query', { get: async () => {
++    asked.push(`${name}(${fields})`);
++    return { docs: CLASSES.map(({ id, ...data }) => ({ id, data: () => data })) };
++  } }) }),
++});
++const report = async () => summarizeSavedPathSettings(await gatherSavedPathSettings(readOnlyDatabase([])), { now: NOW });
++
++test('it reads the three settings and the class records, by the fields it names, and nothing else', async () => {
++  const asked = [];
++  await gatherSavedPathSettings(readOnlyDatabase(asked));
++  assert.deepEqual(asked.sort(), [...Object.values(SETTINGS_DOCUMENTS), `classes(${CLASS_FIELDS})`].sort());
++  assert.deepEqual(CLASS_FIELDS, ['name', 'period', 'course', 'courseLevel', 'status'], 'no teacher and no student is asked for');
++  const said = readingLines('a-project').join('\n');
++  for (const where of [...Object.values(SETTINGS_DOCUMENTS), ...CLASS_FIELDS]) assert.ok(said.includes(where), `it does not say that it reads ${where}`);
++});
++
++test('neither file holds a write, or loads anything that could make one', () => {
++  const NAMES = '(?:set|add|create|update|delete|commit|batch|bulkWriter|runTransaction|recursiveDelete|write\\w*|append\\w*|createWriteStream|mkdir\\w*)';
++  const WRITE = new RegExp(`\\.\\s*${NAMES}\\b|\\[\\s*['"\`]${NAMES}['"\`]`);
++  const LOADS = {
++    [TOOL]: ['./lib/operatorLoadGuard.mjs', './lib/districtDataCli.mjs', './lib/savedPathSettings.mjs'],
++    'scripts/lib/savedPathSettings.mjs': ['../../src/platform/path/curriculumPacing.js', '../../src/platform/path/districtUnits.js', '../../src/platform/path/weeklyPathGoal.js'],
++  };
++  for (const [file, expected] of Object.entries(LOADS)) {
++    const source = fs.readFileSync(file, 'utf8');
++    const code = executableSource(source);
++    assert.deepEqual(code.split('\n').filter((line) => WRITE.test(line)), [], `${file} holds what looks like a write`);
++    assert.deepEqual([...source.matchAll(/^import (?:.* from )?'([^']+)';$/gm)].map((match) => match[1]), expected);
++    assert.doesNotMatch(code, /\bimport\s*\(|\brequire\b|\bfetch\s*\(|\bfs\b/);
++  }
++});
++
++test('each kind of saved setting is described, and what it would do', async () => {
++  const lines = reportLines(await report()).join('\n');
++  assert.match(lines, /Classes: 7\. With something saved: 6, of which archived: 1\. With nothing saved: 1\./);
++  assert.match(lines, /Class moved \(grade8\)\n {2}position: window 5 of 8\. Would start to work\.\n {2}skills: 2 hidden, 1 made a priority, oldest from 2026-08-20, 1 past their end date\. Would start to work\./);
++  assert.match(lines, /Class algebra \(algebra1\)\n {2}position: window 3 of 8\. No effect: this course follows the district calendar\./);
++  assert.match(lines, /Class byPeriod \(grade6\)\n {2}position: window 2 of 8/, 'a setting kept under the class\'s period is that class\'s');
++  assert.match(lines, /Class raised \(grade7, ARCHIVED\)\n {2}weekly goal: 6, where the default is 4\. LOCKS STUDENTS OUT of each new week today\./);
++  assert.match(lines, /Class honors \(algebra1, Honors\)\n {2}weekly goal: 5, where the default is 5\. Already in use\./);
++  assert.match(lines, /Class lowered \(grade8\)\n {2}weekly goal: 3, where the default is 4\. Already in use\. Also 2 skills chosen by the teacher/);
++  assert.match(lines, /Saved for EVERY class: skills: 1 opened, oldest from 2026-10-05\./);
++  assert.match(lines, /no longer exists: 1\./);
++  assert.match(lines, /lock students out of each new week today: 0\./, 'an archived class is not counted');
++  assert.doesNotMatch(lines, /Class nothing/);
++});
++
++/** One class with only these weekly settings saved. */
++const oneGoal = (goal) => {
++  const found = summarizeSavedPathSettings({ pacing: {}, overrides: [], goals: { one: goal }, classes: [{ id: 'one', period: 'P 1', course: 'grade8' }] }, { now: NOW });
++  return { goal: found.rows[0].goal, line: reportLines(found).join('\n') };
++};
++
++test('each weekly choice beside the goal is counted when it is the only one saved', () => {
++  for (const saved of [{ selectionMode: 'hybrid' }, { ccmrExpectation: 'recommended' }, { framework: 'act' }, { dueDayOfWeek: 5 }, { weekStartsOn: 0 }, { interventionMode: true }]) {
++    assert.equal(oneGoal(saved).goal.otherChoices, 1, JSON.stringify(saved));
++  }
++});
++
++test('a due day or Intervention mode saved alone is listed as something that would start to work', () => {
++  for (const saved of [{ dueDayOfWeek: 5 }, { interventionMode: true }]) {
++    const { goal, line } = oneGoal(saved);
++    assert.equal(goal.locksOutToday, false);
++    assert.match(line, /Already in use\. Also 1 other choice changed: would start to work\./, JSON.stringify(saved));
++  }
++});
++
++test('a class whose teacher chooses every session is not called locked out: the server takes its shorter week', () => {
++  const { goal, line } = oneGoal({ sessions: 6, selectionMode: 'teacherSelected' });
++  assert.equal(goal.locksOutToday, false);
++  assert.doesNotMatch(line, /LOCKS STUDENTS OUT/);
++});
++
++test('a class whose week does not start on Monday is called locked out, with the reason: the server refuses its week', () => {
++  const { goal, line } = oneGoal({ weekStartsOn: 0 });
++  assert.equal(goal.locksOutToday, true);
++  assert.match(line, /LOCKS STUDENTS OUT of each new week today, because its week does not start on Monday\./);
++});
++
++test('a class\'s own setting wins over its period\'s, and an override kept under its period is its own', () => {
++  const { rows: [row] } = summarizeSavedPathSettings({
++    pacing: { one: { currentWindow: 5 }, 'Period 1': { currentWindow: 2 } }, goals: {},
++    overrides: [{ classId: 'Period 1', skillId: 'teks:8.2A', action: 'hide' }], classes: [{ id: 'one', period: 'Period 1', course: 'grade8' }],
++  }, { now: NOW });
++  assert.equal(row.pacing.currentWindow, 5);
++  assert.deepEqual(row.overrides.counts, { hide: 1 });
++});
++
++test('names are shown only when asked for, and a teacher\'s note never', async () => {
++  const found = await report();
++  const plain = reportLines(found).join('\n');
++  for (const { name, period } of CLASSES) assert.ok(!plain.includes(name) && !plain.includes(period), `${name} is shown without --names`);
++  const named = reportLines(found, { names: true }).join('\n');
++  assert.match(named, /Class moved "First Class", Period 1 \(grade8\)/);
++  for (const text of [plain, named]) assert.doesNotMatch(text, /MUST NOT BE SHOWN|teks:|8\.2A/);
++});
++
++test('it refuses without the project typed twice, and any flag it does not know', () => {
++  const run = (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8', env: { PATH: process.env.PATH } });
++  for (const args of [[], ['--project', 'demo-a'], ['--project', 'demo-a', '--confirm-project', 'demo-b'], ['--project', 'demo-a', '--confirm-project', 'demo-a', '--execute'], ['--project', 'demo-a', '--confirm-project', 'demo-a', '--out', 'x']]) {
++    const { status, stderr } = run(...args);
++    assert.equal(status, 2, args.join(' '));
++    assert.match(stderr, /Nothing was read\./);
++  }
++});

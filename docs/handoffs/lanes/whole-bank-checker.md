@@ -12,6 +12,8 @@
 
 ## Where it stands
 
+**`main` is now `8397800f1` (#988, 24 December).** One patch is cut again: REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, because #988 added lines beside its one line in a shared list. No line it adds has changed. It goes back to audit two. Every other live patch applies with the same sha256, with the ledger and its own tests clean. [The trees](../../../slice-patches/README.md).
+
 **`main` is now `45f9341d7` (#954, 24 December).** Every live patch applies with the same sha256, with the ledger and its own tests clean. None touches a file #954 changed. The checker still finds no new fault, though #954 changes shared grading code. [The trees](../../../slice-patches/README.md).
 
 **ASVAB-WATER-LEVEL with the checker on it is run, with no red (24 December), on `df50a21a8`, tree `409a7d90bcb3`.** The platform suite has 22,945 pass, 0 fail, 2 skipped, and the checker's test is green. 7 of 7 browser jobs pass (rig `ea9fbd901`). The emulator suites did not run on this tree. Both patches stay held for the owner. [What ran and what did not](../../../slice-patches/README.md).

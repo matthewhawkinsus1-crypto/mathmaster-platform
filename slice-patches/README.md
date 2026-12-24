@@ -44,9 +44,32 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `8397800f1` (#988, 24 December): one new cut, the rest apply as they are
+
+**REPORT-SAVED-PATH-SETTINGS is cut again. Every other file and sha256 in the `df50a21a8` table below stands.** Each was tried on `8397800f19fea62024cdef9401ab31f10c8258f4` (tree `e27e20318380`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` had no CI result yet when this was written.
+
+| Patch | Tree on `8397800f1` |
+|---|---|
+| ASVAB-1, then 2, 3, 5, 6, each on the one before | `26093dabcd2e`, `f687f489ebe4`, `1819e9d94d2d`, `57c5c374b8ad`, `a47fe510b8cf` |
+| ASVAB-WATER-LEVEL | `dbe8b83e6e9b` |
+| on it, the two SECURE-TEST patches | `dfa24f62174a`, `44e2528c6f72` |
+| on them, WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL | `aca95a720885` |
+| EXAM-PRACTICE-COMES-LATER | `536f87e5f66f` |
+| STORED-RECORDS-FIT | `1f74d9cf97a3` |
+| **REPORT-SAVED-PATH-SETTINGS-AFTER-988, new** | `73848ac7b96d` |
+
+**`REPORT-SAVED-PATH-SETTINGS-AFTER-988.patch`**, sha256 `49de86155e806a4e60308aa178f285847711d1661f31f05c75b896e89d580437`, replaces `0e2a3ef21070…`. For audit two.
+
+- **Why:** #988 added two commands to the list in `tests/platform/operatorToolDefaults.test.mjs`, right beside the line this patch adds. The same one line goes back in, on `main`'s file. No line this patch adds is different from the audited cut.
+- **Ran:** 2,356 near tests pass, in 203 files of the platform suite that name the scripts folder or the operator tools. The ledger, lint and the writing check are clean. Its emulator suite: 37 of 37 pass.
+- **Not run:** the full suite, on this cut.
+- No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
+
+**The others:** none touches a file #988 changed. PATH-B is still **DO NOT TAKE** and was not tried. #988 changes `functions/mathPathFunctions.js` and `firestore.indexes.json`, but does not add the index entry PATH-B needs.
+
 ### On `main` `45f9341d7` (#954, 24 December): every patch applies as it is
 
-**Nothing is cut again. Every file and sha256 in the `df50a21a8` table below stands.** Each was tried on `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` had no CI result yet when this was written.
+**Nothing is cut again. Every file and sha256 in the `df50a21a8` table below stands.** Each was tried on `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` is green: CI run 51573339698, 102 passed, 0 failed, 3 skipped, as read by the lanes lead.
 
 | Patch | Tree on `45f9341d7` |
 |---|---|
