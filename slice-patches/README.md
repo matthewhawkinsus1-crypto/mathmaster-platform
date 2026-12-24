@@ -142,13 +142,16 @@ digit the same way (3 of 3 each, on main). It gets its own patch and needs its o
   1b346cf3542d: 22,897 tests, 22,895 passed, 0 failed, 2 skipped, exit 0.
 - In the repository one lesson has a step (Algebra 2 Honors Thanksgiving packet, Unit 8, in Classwork). Lessons teachers made were not looked at.
 
-## `STEP-BOX-CURSOR-2.patch`: the same in My Math Path and Corrections (BEING GATED, do not open yet)
+## `STEP-BOX-CURSOR-2.patch`: the same in My Math Path and Corrections (at audit eight)
 
-sha256 `e2ef0e91b79d7c4cfae5d3e82417de25684b3dcc81ed4740e3e0f74539689eb7`, on `STEP-BOX-CURSOR`'s tree, resulting tree `b9d63561908177be7c43dd9a053b2366d1ba8469`.
-Over #978, SECURE-ONE-SLIP-2 and STEP-BOX-CURSOR: `254b600220811c8dcb7201da06a882006adc8564`. It must land after STEP-BOX-CURSOR.
-The owner's yes to building it: Q457. **Its merge needs his yes by number.** Not yet audited.
+sha256 `c968b6b2d9c2c1649ee40dc1379c21c613548b8d8d0b7c3ec932206adfb1c132`, on main 96734c77e with SECURE-ONE-SLIP, SECURE-ONE-SLIP-2 and STEP-BOX-CURSOR on it (tree
+`d20ebea7cb344260733387c3e1ed5adb6ac5e2d8`), resulting tree `62590b02f07043d520a443e4bddc8ef795a20c31`. It must land after STEP-BOX-CURSOR.
+The owner's yes to building it: Q457. **Its merge needs his yes by number.**
 
 After "Check my step" says right, a step cleared and typed again no longer loses a digit into the answer. "Check my step" still moves the cursor to the box.
 
-- The new browser checks were red without the fix and green with it, on an earlier form of this patch with the same checks and the same behaviour.
-- First load as written is the same as main's (the earlier form added 62 bytes; the code moved to a file loaded later). Ledger 0 on its base, lint 0.
+- Shared files: `RichQuestionRuntime.jsx`, `PathResponseFields.jsx`, `checkpointShape.js`.
+- The new browser checks are red without the fix and green with it (the red run was on an earlier form with the same checks).
+- Gate on the old base (tree b9d635619081, main df50a21a8): full suite 22,901 tests, 22,899 passed, 0 failed, 2 skipped; `showTheStep.mjs` 175 of 175;
+  `secureResults.mjs` 354 of 354; `secureExamNavigation.mjs` 655 of 655. Recut since because main added a ledger record for the same file.
+- On the new base: ledger 0, lint 0, the related tests pass, first load as written the same as main's with all four patches on. The full suite has not been run there.
