@@ -2,6 +2,31 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 14:52 UTC: the cheap check on `main` `0949942742b6`
+
+Apply, ledger, the ledger's own test and own platform tests, nothing more. No cut was made. **Fifteen of the sixteen waiting patches pass, same sha256: ledger exit 0 and order test 14 of 14 for each. One needs a new cut and is left, as ordered.** `main` was not yet known green.
+
+**All sixteen show in both views.** The last column names what was read: polish set A, polish files 5 to 11, and pull requests 960, 971, 982 to 985 and 994. By file list only, for the other open pull requests.
+
+| Patch | sha256 | Tree after | Own tests | Does another do it? |
+| --- | --- | --- | --- | --- |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | `bccdb2a634fd` | 1 of 1 | No. Set A changes the same file (table, lesson name, filters), not these words |
+| `ACTION-CENTER-GRADE-EXPORT-BUTTON` | `2e5c0ced9c7e` | `aac028ab9186` | 1 of 1 | No, as above |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `7e22847997da` | 1 of 1 | No. Set B (files 5 to 11) says "not open yet" in the narrative and the timeline; this is the Attention tab |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `6bc39de61d35` | 3 of 3 | No, as above; this is the Attention and Summary tabs |
+| `CASE-REVIEW-SUPPORT-LINE` | `1bb4302295d3` | `e3d1773d0b74` | 3 of 3 | No. Accessibility group 3 changes the same two files |
+| `CASE-REVIEW-ANSWERS-WAITING` | `09ee7b8ad8bd` | `630f590e15e3` | 6 of 6 | No. #994 is the student's results page |
+| `HELD-CASE-REVIEW-READS-HELD-RECEIPTS, on it` | `d607bc2ed24d` | NEEDS A NEW CUT | not run | No. Its record for `gradingFunctions.js` no longer applies |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `8ad88ecd6b0a` | `825d040f4aec` | 22 of 22 | No. Row 610 on the polish walk page reads NOBODY |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `d82bc7f49363` | 3 of 3 | No. Set A and Teacher Home 08 change the same file |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `b45dfec5050c` | 3 of 3 | No. Row 440 names this patch |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `5b20c9992b32` | 4 of 4 | No |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `f29288115706` | `d19bc12589f5` | 2 of 2 | No. Set A, #971 and rows 663/664 change the same file |
+| `QUESTION-BENCH-READS-SECTIONS` | `156fedfe668d` | `40f22a700275` | 8 of 8 | **Yes:** QUESTION-BENCH-LESSONS, student view screens lane |
+| `QUESTION-BENCH-SUBMIT-COUNTS, on it` | `af92b432e522` | `d3f969b8e494` | 2 of 2 | **Yes:** the same patch |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `87949e6e4349` | 4 of 4 | No. GIVEN-QUESTIONS-COUNTED-ONCE (polish fixes) cures the same kind of fault in the Gradebook |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `9a8b7253a7fb` | `82bb38a33559` | 10 of 10 | No. Same file as the matrix |
+
 ## 24 December 2026, 14:47 UTC: runs stopped, on the lanes lead's word
 
 The integrator's priority list says no full run for work that is not on it. No patch here is named there, so every run under way is stopped. Nothing new is being built or cut.
