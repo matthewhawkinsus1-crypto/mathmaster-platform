@@ -40,6 +40,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
+import { describeStop, keepStopPicture } from './journeyStop.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
 import { TEAMS_EXTRA_CREDIT_EXPLAINED, TEAMS_EXTRA_CREDIT_OFF_NOTE } from '../../../src/platform/gradeTransfer/teamsGradebookMirror.js';
 import { TEAMS_EXTRA_NAMES } from '../../platform/fixtures/myTeamsExtraCredit.mjs';
@@ -281,8 +282,7 @@ for (const viewport of VIEWPORTS) {
       }
       await body(page, viewport);
     } catch (error) {
-      findings.push({ journey: name, detail: `stopped: ${error.message.split('\n')[0]}` });
-      await shot(page, `stopped-${label}`);
+      findings.push({ journey: name, detail: `${describeStop(error, import.meta.url)} | ${await keepStopPicture(page, path.join(ARTIFACTS, `stopped-${label}-${page.viewportSize().width}.png`), { repo })}` });
     }
     errors.forEach((message) => findings.push({ journey: name, detail: `page error: ${message}` }));
     unimplemented().forEach((callable) => findings.push({ journey: name, detail: `unimplemented callable: ${callable}` }));
