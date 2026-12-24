@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-24, 01:15 UTC: the lead's rule for main `498674247c56`
+
+**The lead, 00:55 and 00:56 UTC, in short:** try every patch on the new main; write hash, tree and ledger; say which are on main through #925, #926 or #964; one that no longer applies is cut again once and goes back to its audit as a second form. A run under way stays on its main. What had not started runs once on the new main: the suites, the plain checks, first load, and of the browser jobs only those that hold a patch's own checks or open a screen it changes. No READY on a tree whose suite did not run on the exact cut. For EDITOR-THREE-TOGETHER, `question-editor` and `teacher` here are enough; CI runs the rest on the pull request. Main's own CI on `498674247c56` had not finished at 00:55 UTC.
+
+- **None of my twenty-one is on main through those merges:** each still brings its own change there. The rest was done at 01:12 UTC, in the section below.
+- **The risk, in one line:** the student jobs and the other jobs that passed on `5083a3cd6aac` are not run again here with the new main's student and calculator changes; no patch of mine is on a student's screen, and CI on the pull request runs them all.
+
 ## 2026-12-24, 01:13 UTC: main is `498674247c56`; three re-cut, one of them in code
 
 Main moved at 00:53 UTC (#964, #925, #926: the teacher reads the week, fourteen polish fixes, the new teacher view's path to standard; the default view is unchanged).
