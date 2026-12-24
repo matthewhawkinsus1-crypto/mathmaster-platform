@@ -43,6 +43,19 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 - Set one and set two together differ from the 26 in four product files only: `LiteralGrader.jsx`, `grandPrixTheme.js`, `GradeSectionBreakdown.jsx` and `wholeShares.js`: the three withdrawn patches.
 - **Run on set one so far:** five platform test files, 76 of 76. **Not run yet, and nothing is READY:** ROW-24's own browser check on the new cut, the platform suite, the plain checks, the bytes, `build:firebase`, the 38 emulator suites, and the browser jobs an import comparison names. They start when the running list ends.
 
+**SET ONE on the newest main, `498674247c56`** (#964, #925 and #926 merged). The table above is for the main before; **this is the set that lands and is tested.**
+
+| | |
+| --- | --- |
+| Now on main through #925 | none of the 23 |
+| Set one, unchanged | ROW-24 `9a4e192bd170`, ROW-168, ROW-55, ROW-246, INTERVAL, ROW-368, ROW-235 |
+| Set one, cut again, a ledger record only, the same code and test lines | ROW-23 `de313d828628d7c3783839715508c1e4af102dc29d2273574529deee2d0c4e99`; PATH-MENU-AT-THE-LEFT `3517b32ef5301ae4a066c93f61f1618342c27490b200d090f25563a63c216f5e` |
+| Set two, cut again when the owner answers | ROW-212 (its sentence in `WeeklyPathGoalPanel.jsx` moved); FOCUS-ON-ONE-BOX and WORDS-START-AT-THE-LEFT (a ledger record). The other eleven apply as they are |
+| LABEL-BESIDE-ITS-BOX `7cef6ad5f5bb`, not this lane's | **does not apply.** Two lists each gained a line where #925 added one: `student-teacher-journeys.yml` and `pass3BrowserDriversInCi.test.mjs`. Its code is untouched. For testing only, this lane kept both sides: tree `32f8985554d1`. Its own lane has to cut it again |
+| Set one, tree | `344495a4528bb6db884d7d000265f2d7d9367ef0` on `32f8985554d1`, ledger 0. `SET-ONE-STACKED.patch` `5e4c7c4c687090ff8485e4825acd52ad678a1b5d49a9755db388c1a3488c45ca` |
+
+**The browser jobs on set one: a short list of 18, by the lanes lead's ruling.** An import comparison names nearly every job, because nearly every one draws `QuestionEngine.jsx`. Run here: `submit-and-finish`, `app-urls`, `student-teaching`, `every-question-renders`, `student-runtime` 1 to 4, `radical-workshop`, `pass3-student-screens` 1 and 2, `question-family-cases`, student large text 1 to 3, contrast and targets, keyboard and names, focus not obscured. **The risk: a red in a job left out shows first on the pull request, not here.** CI's own run there is the last word.
+
 **Row 416, the rest** (two rows of buttons and two of tabs on a phone): this lane takes it. What it changes comes back for its own yes.
 
 ## Batch 4, 23 December: five patches from a second walk of the student's day, each HELD for the owner's yes

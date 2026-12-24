@@ -1,4 +1,4 @@
-From 479fadb31fc1e5afad106ee81e9b753c816c0705 Mon Sep 17 00:00:00 2001
+From 4c3eecebd96684e8f5fb4de45d78ddb121d1a7c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:49:38 +0000
 Subject: [PATCH 1/9] The equation box says "Your answer", not the tool's name
@@ -110,9 +110,9 @@ index 68da9bff8..089515a72 100644
 2.43.0
 
 
-From 09d207660b4021d8cb6d4a4eb0c054cfe0aa9bc1 Mon Sep 17 00:00:00 2001
+From 534dd0aca5412174c69f8cfeefc04604ba11bd3e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:18:24 +0000
+Date: Thu, 24 Dec 2026 00:57:05 +0000
 Subject: [PATCH 2/9] One Continue button when a section is finished
 
 Polish walk row 23, the rest, and the card half of row 256. Waits for the owner's yes.
@@ -120,7 +120,7 @@ Polish walk row 23, the rest, and the card half of row 256. Waits for the owner'
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../notes/student-screens-one-continue.md     | 16 +++++++++++++
- docs/plans/switch-ledger/src/App.css.json     |  4 ++++
+ docs/plans/switch-ledger/src/App.css.json     |  2 ++
  .../switch-ledger/src/QuestionEngine.jsx.json |  2 ++
  .../interaction/closedQuestionEnter.js.json   |  3 +++
  src/App.css                                   | 23 -------------------
@@ -129,9 +129,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
  .../submitAndFinishJourneys.mjs               |  4 ++++
  .../sectionCompletionAchievement.test.mjs     |  6 ++++-
  tests/platform/submitAndFinish.test.mjs       | 19 ++++++++++++++-
- 10 files changed, 55 insertions(+), 31 deletions(-)
+ 10 files changed, 53 insertions(+), 31 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-one-continue.md
- create mode 100644 docs/plans/switch-ledger/src/App.css.json
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-one-continue.md b/docs/plans/switch-ledger/notes/student-screens-one-continue.md
@@ -157,29 +156,35 @@ index 000000000..fc107f767
 +
 +Held by `tests/platform/submitAndFinish.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-new file mode 100644
-index 000000000..1c2c3cb43
---- /dev/null
+index 986124b72..38bb7bf36 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,6 +1,8 @@
+ [
 +{"key":"5986edadee0f95cf","at":"+2432,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
-+{"key":"baf3fb5ba540052c","at":"+2392,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"}
-+]
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"baf3fb5ba540052c","at":"+2392,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index eea6d80e9..06480fa9d 100644
+index 948fe61c9..956592dd1 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,9 +1,11 @@
+@@ -1,5 +1,6 @@
  [
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"123fdffa64bc3977","at":"+3809","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
- {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
- {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
- {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+@@ -10,6 +11,7 @@
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 +{"key":"d5804daee16488d3","at":"+3813,2","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
@@ -192,10 +197,10 @@ index 000000000..9f1e6d8ee
 +{"key":"652cd5540a50c964","at":"+17,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"}
 +]
 diff --git a/src/App.css b/src/App.css
-index 0b21a4a6d..e27567ebb 100644
+index a0e01d2de..c8414de6d 100644
 --- a/src/App.css
 +++ b/src/App.css
-@@ -2390,28 +2390,6 @@
+@@ -2400,28 +2400,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
    font-weight: 750;
  }
  
@@ -224,7 +229,7 @@ index 0b21a4a6d..e27567ebb 100644
  .mathmaster-section-completion-done {
    max-width: 190px;
    padding: 8px 10px;
-@@ -2452,7 +2430,6 @@
+@@ -2462,7 +2440,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
      font-size: calc(18 * var(--mm-px));
    }
  
@@ -233,10 +238,10 @@ index 0b21a4a6d..e27567ebb 100644
      grid-column: 1 / -1;
      width: 100%;
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 743d586d3..922d23849 100644
+index 85fdf3d6e..2ce8fc88a 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -3820,14 +3820,12 @@ function QuestionEngineBody({
+@@ -3827,14 +3827,12 @@ function QuestionEngineBody({
            <div className="mathmaster-section-completion-copy">
              <span>Section milestone</span>
              <strong>{String(sectionLabel || 'Section').toUpperCase()} COMPLETE</strong>
@@ -339,7 +344,7 @@ index 44bc0b292..f3990fc1d 100644
 2.43.0
 
 
-From e36fef3cf0459b0d4d7145534e2f748ce99b1db3 Mon Sep 17 00:00:00 2001
+From e4238b26ce004a7f5226c8cf2e1d7740205e751e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:17:07 +0000
 Subject: [PATCH 3/9] Assignments opens on Upcoming when nothing is active yet
@@ -519,7 +524,7 @@ index 1cd0c7dc7..d12e6b11e 100644
 2.43.0
 
 
-From 7f4d7a91c490762497c79900cf7b0ad9d21e0744 Mon Sep 17 00:00:00 2001
+From 03855a3c8f9d7e20142575d26f912fc69cadf868 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:18:56 +0000
 Subject: [PATCH 4/9] Home does not say "Due today" four times for one lesson
@@ -735,7 +740,7 @@ index 0c374a3dd..aec46aca9 100644
 2.43.0
 
 
-From 79849efdaf6dc3c274f07cee84bb79f8592fb0da Mon Sep 17 00:00:00 2001
+From a4270dd95b089a20e45cbdbd6aa2f6ca91870526 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:21:10 +0000
 Subject: [PATCH 5/9] Radical Workshop: two factors stay on one line on a phone
@@ -881,7 +886,7 @@ index 076a75f4b..4d58bd017 100644
 2.43.0
 
 
-From 4d206f40f8990d7a5ea2b18413cbc3e43752f98a Mon Sep 17 00:00:00 2001
+From 4820b2cd41996dbfc76d1909af4519232e355fba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:46:12 +0000
 Subject: [PATCH 6/9] An interval is drawn with both its ends
@@ -1131,7 +1136,7 @@ index 000000000..ff180c3a0
 2.43.0
 
 
-From 3d5978552d652d13e34b3c1e4ed3adfd2aefe253 Mon Sep 17 00:00:00 2001
+From 3bf85532657d35d797e079fc98837ff8c6b8fc6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:51:04 +0000
 Subject: [PATCH 7/9] My Math Path says when an answer is not correct
@@ -1265,7 +1270,7 @@ index 5d18f59e7..737fdff93 100644
 2.43.0
 
 
-From 798594ed78d7297ce1696f02ae88bba83c9d96ed Mon Sep 17 00:00:00 2001
+From bd05e8f4f0662be6beea916cbc1d73d35f723b33 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:40:13 +0000
 Subject: [PATCH 8/9] My Math Path says what to do when the server fails
@@ -1433,9 +1438,9 @@ index 81a1c9e6e..565b99411 100644
 2.43.0
 
 
-From 483ca9e4697395dd9a8bd76f67ac3abf1b330829 Mon Sep 17 00:00:00 2001
+From 79165cbe3f99a7f881cc5ec701feab428e56c636 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:38:38 +0000
+Date: Thu, 24 Dec 2026 00:57:19 +0000
 Subject: [PATCH 9/9] My Math Path on a phone: the menu starts at the left
 
 Second walk of the student's day. Waits for the owner's yes.
@@ -1443,12 +1448,11 @@ Second walk of the student's day. Waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../notes/student-screens-path-menu-left.md           | 11 +++++++++++
- .../src/components/student/MyMathPathApp.jsx.json     |  4 ++++
+ .../src/components/student/MyMathPathApp.jsx.json     |  2 ++
  src/components/student/MyMathPathApp.jsx              |  4 ++--
  tests/browser/myMathPathLandmarks.mjs                 | 11 +++++++++++
- 4 files changed, 28 insertions(+), 2 deletions(-)
+ 4 files changed, 26 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
- create mode 100644 docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
 new file mode 100644
@@ -1468,20 +1472,26 @@ index 000000000..3b64446cd
 +
 +Held by `tests/browser/myMathPathLandmarks.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-new file mode 100644
-index 000000000..9282483a9
---- /dev/null
+index fb570fc1f..77da7c543 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,9 +1,11 @@
+ [
 +{"key":"1a6e32639bb84e30","at":"+811","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
-+{"key":"aae4d1f687d50560","at":"+789","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"}
-+]
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"aae4d1f687d50560","at":"+789","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
+ ]
 diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
-index 4ab777c4d..27eabbff3 100644
+index 777e8e011..374f03b2c 100644
 --- a/src/components/student/MyMathPathApp.jsx
 +++ b/src/components/student/MyMathPathApp.jsx
-@@ -786,7 +786,7 @@ export const MyMathPathExperience = ({
+@@ -803,7 +803,7 @@ export const MyMathPathExperience = ({
      <div style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)' }}>
        {activeTab !== 'session' && (
          <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1490,7 +1500,7 @@ index 4ab777c4d..27eabbff3 100644
              ? <h1 style={PATH_HEADER_H1_STYLE}><strong>My Math Path</strong></h1>
              : <strong>{readOnly ? `${studentName || 'Student'} · My Math Path` : 'My Math Path'}</strong>}{readOnly && <span style={{ padding: '3px 7px', borderRadius: 999, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEACHER · READ ONLY</span>}</div>
            {/*
-@@ -808,7 +808,7 @@ export const MyMathPathExperience = ({
+@@ -825,7 +825,7 @@ export const MyMathPathExperience = ({
                  // The same name as on every other student screen ("Student
                  // navigation", the component's default): the skip link finds
                  // the nav by that name, and lands on the first heading after it.
