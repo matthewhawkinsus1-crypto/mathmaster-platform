@@ -1682,14 +1682,26 @@ const watchQuestion = (handle) => handle.page.evaluate(() => {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+  // A question already on screen has its first place written down before the
+  // watch counts as begun. A busy machine can go a while without drawing a
+  // frame: a phone was once taken offline and read before its first one, and
+  // the empty record was reported as a question that moved.
+  return new Promise((resolve) => {
+    const until = performance.now() + 10_000;
+    const ready = () => (watch.entries.length || !document.querySelector('[data-live-challenge-engine]') || performance.now() > until
+      ? resolve()
+      : setTimeout(ready, 10));
+    ready();
+  });
 });
 // Every place the question on screen has been since the watch began (or since it
 // appeared): one, to a pixel, when nothing moved it.
 const questionPlaces = (handle) => handle.page.evaluate(() => window.__mmQuestionWatch?.entries.at(-1)?.tops || []);
 const heldSince = async (S, handle, moments) => {
   const tops = await questionPlaces(handle);
-  const spread = tops.length ? Math.max(...tops) - Math.min(...tops) : null;
-  check(S, spread !== null && spread <= 1, `${handle.studentId} (${handle.device}): ${moments} moved the question (its top, in the page, was at ${JSON.stringify(tops)})`);
+  // Nothing written down is a watch that saw no question, not a question that moved.
+  if (!check(S, tops.length > 0, `${handle.studentId} (${handle.device}): ${moments}: the question's place was never read, so whether it held is not known`)) return;
+  check(S, Math.max(...tops) - Math.min(...tops) <= 1, `${handle.studentId} (${handle.device}): ${moments} moved the question (its top, in the page, was at ${JSON.stringify(tops)})`);
 };
 const bankedLine = (handle) => handle.page.evaluate(() => {
   const line = document.querySelector('[data-mm-banked-line]');

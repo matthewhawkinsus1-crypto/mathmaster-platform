@@ -72,7 +72,7 @@ export default function AssignmentIntake(props) {
       setRepairDraftId(saved.id);
       toastInfo?.(
         'Saved to Incomplete Assignments',
-        `${saved.authoringReview?.blockingCount || result.errors?.length || 1} blocking question issue${(saved.authoringReview?.blockingCount || result.errors?.length || 1) === 1 ? '' : 's'} found. The assignment was preserved and its Repair Center is open below; only the questions that need attention block publication.`,
+        `${saved.authoringReview?.blockingCount || result.errors?.length || 1} thing${(saved.authoringReview?.blockingCount || result.errors?.length || 1) === 1 ? '' : 's'} to fix before you can assign it. Its Repair Center is open below.`,
       );
       // Salvage is a third outcome, and it needs to stay one. It is not a
       // rejection: the draft is saved and its Repair Center is open below, so
@@ -116,7 +116,7 @@ export default function AssignmentIntake(props) {
       } else if (canSalvageV5IntakeResult(result)) {
         toastInfo?.('This draft still needs repair', `${result.errors?.length || 1} blocking issue${result.errors?.length === 1 ? '' : 's'} remain. The saved draft is still safe in Incomplete Assignments.`);
       } else {
-        toastError?.('Draft could not be reopened', result?.errors?.[0] || 'The saved assignment is no longer a repairable Assignment V5 object.');
+        toastError?.('Draft could not be reopened', result?.errors?.[0] || 'This saved draft can no longer be opened.');
       }
     } catch (error) {
       toastError?.('Could not open incomplete assignment', error?.message || 'MathMaster could not restore this draft.');
@@ -186,7 +186,7 @@ export default function AssignmentIntake(props) {
           <div>
             <h3 style={{ margin: 0, color: 'var(--mm-warning-text)', fontSize: 'calc(18 * var(--mm-px))' }}>Incomplete Assignments</h3>
             <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>
-              Parseable assignments with blocking question issues are saved here automatically instead of being discarded. They stay out of the normal Library until repaired and reviewed.
+              An assignment with questions that still need fixing is kept here. No student can get it, and it stays out of the Library until you fix and review it.
             </p>
           </div>
           {!loadingDrafts && draftSummary.count > 0 && (

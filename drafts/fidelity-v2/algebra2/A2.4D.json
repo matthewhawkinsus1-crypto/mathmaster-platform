@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-positive-complete-square",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,13 +21,17 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Transform $f(x)={{a}}x^2{{b|signed}}x{{c|signed}}$ from standard form to vertex form by completing the square. Then identify the vertex and axis of symmetry.",
+      "prompt": "Transform $f(x)={{a|coef}}x^2{{b|xterm}}{{c|term}}$ from standard form to vertex form by completing the square. Then identify the vertex and axis of symmetry.",
       "responseFields": [
         {
           "id": "factored",
           "label": "After factoring {{a}} from the quadratic and linear terms",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})"
+          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})",
+          "accepted": [
+            "y={{a}}(x^2+({{innerB}})x)+({{c}})",
+            "{{a}}(x^2+({{innerB}})x)+({{c}})"
+          ]
         },
         {
           "id": "square-add",
@@ -39,7 +43,11 @@
           "id": "vertex-form",
           "label": "Complete vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",
@@ -57,9 +65,9 @@
       "solutionReview": {
         "headline": "Factor the leading coefficient before completing the square.",
         "reasoning": [
-          "Factoring {{a}} from the x² and x terms gives ${{a}}(x^2+({{innerB}})x)+({{c}})$.",
+          "Factoring {{a}} from the x² and x terms gives ${{a}}(x^2{{innerB|xterm}}){{c|term}}$.",
           "Half the inside x-coefficient is ${{negH}}$, so add {{squareAdd}} inside the grouping and compensate outside.",
-          "The result is $f(x)={{a}}(x-({{h}}))^2+({{k}})$."
+          "The result is $f(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$."
         ],
         "answerSummary": "Vertex $({{h}},{{k}})$; axis $x={{h}}$."
       },
@@ -82,7 +90,10 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
@@ -110,13 +121,17 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "symbolic",
-          "prompt": "Transform $f(x)=4x^2{{b|signed}}x{{c|signed}}$ from standard form to vertex form by completing the square. The vertex has a half-integer x-coordinate. Show the factored setup, the value added inside, the vertex form, vertex, and axis.",
+          "prompt": "Transform $f(x)=4x^2{{b|xterm}}{{c|term}}$ from standard form to vertex form by completing the square. The vertex has a half-integer x-coordinate. Show the factored setup, the value added inside, the vertex form, vertex, and axis.",
           "responseFields": [
             {
               "id": "factored",
               "label": "Factored setup",
               "inputProfile": "equation",
-              "expected": "f(x)=4(x^2+({{innerB}})x)+({{c}})"
+              "expected": "f(x)=4(x^2+({{innerB}})x)+({{c}})",
+              "accepted": [
+                "y=4(x^2+({{innerB}})x)+({{c}})",
+                "4(x^2+({{innerB}})x)+({{c}})"
+              ]
             },
             {
               "id": "square-add",
@@ -129,7 +144,20 @@
               "id": "vertex-form",
               "label": "Vertex form",
               "inputProfile": "equation",
-              "expected": "f(x)=4(x-({{h}}))^2+({{k}})"
+              "expected": "f(x)=4(x-({{h}}))^2+({{k}})",
+              "accepted": [
+                "y=4(x-({{h}}))^2+({{k}})",
+                "4(x-({{h}}))^2+({{k}})",
+                "f(x)=4(x-({{n}}/2))^2+({{k}})",
+                "y=4(x-({{n}}/2))^2+({{k}})",
+                "4(x-({{n}}/2))^2+({{k}})",
+                "f(x)=4(x{{negN|sign}}{{n|abs}}/2)^2+({{k}})",
+                "y=4(x{{negN|sign}}{{n|abs}}/2)^2+({{k}})",
+                "4(x{{negN|sign}}{{n|abs}}/2)^2+({{k}})",
+                "f(x)=4(x{{negN|sign}}\\frac{{{n|abs}}}{2})^2+({{k}})",
+                "y=4(x{{negN|sign}}\\frac{{{n|abs}}}{2})^2+({{k}})",
+                "4(x{{negN|sign}}\\frac{{{n|abs}}}{2})^2+({{k}})"
+              ]
             },
             {
               "id": "vertex",
@@ -145,11 +173,11 @@
             }
           ],
           "solutionReview": {
-            "headline": "A half-integer vertex makes the arithmetic harder without changing the completing-square procedure.",
+            "headline": "Half of the x-coefficient can be a fraction. Square it exactly.",
             "reasoning": [
               "After factoring 4, the inside x-coefficient is {{innerB}}.",
               "Half of that coefficient is {{negH}}, so the square-add value is {{squareAdd}}.",
-              "The completed form is $4(x-({{h}}))^2+({{k}})$."
+              "The completed form is $4{{h|xshift}}^2{{k|term}}$."
             ],
             "answerSummary": "Vertex $({{h}},{{k}})$ with axis $x={{h}}$."
           },
@@ -185,7 +213,8 @@
               "c": "n*n+k",
               "innerB": "-n",
               "squareAdd": "n*n/4",
-              "negH": "-n/2"
+              "negH": "-n/2",
+              "negN": "-n"
             }
           }
         }
@@ -199,7 +228,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-negative-maximum-range",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -208,7 +237,7 @@
       "difficultyBand": 3,
       "dok": 3,
       "taskType": "interpretation",
-      "prompt": "Starting from standard form, transform $f(x)={{a}}x^2{{b|signed}}x{{c|signed}}$ to vertex form. Use the transformed form to identify the vertex, opening direction, maximum value, and range.",
+      "prompt": "Starting from standard form, transform $f(x)={{a|coef}}x^2{{b|xterm}}{{c|term}}$ to vertex form. Use the transformed form to identify the vertex, opening direction, maximum value, and range.",
       "stimulus": {
         "kind": "table",
         "title": "Standard-form coefficients",
@@ -244,7 +273,11 @@
           "id": "vertex-form",
           "label": "Complete vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",
@@ -284,7 +317,7 @@
       "solutionReview": {
         "headline": "A negative leading coefficient makes the vertex a maximum.",
         "reasoning": [
-          "Completing the square gives $f(x)={{a}}(x-({{h}}))^2+({{k}})$.",
+          "Completing the square gives $f(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$.",
           "Because a<0, the parabola opens downward.",
           "The vertex y-coordinate {{k}} is the maximum, so the range is $y\\le {{k}}$."
         ],
@@ -309,7 +342,10 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
@@ -332,7 +368,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-coefficient-table-to-attributes",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -371,13 +407,21 @@
           "id": "standard-form",
           "label": "Standard-form function from the table",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}x^2+({{b}})x+({{c}})"
+          "expected": "f(x)={{a}}x^2+({{b}})x+({{c}})",
+          "accepted": [
+            "y={{a}}x^2+({{b}})x+({{c}})",
+            "{{a}}x^2+({{b}})x+({{c}})"
+          ]
         },
         {
           "id": "vertex-form",
           "label": "Transformed vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",
@@ -411,10 +455,10 @@
       "solutionReview": {
         "headline": "The coefficient table is still standard form; completing the square reveals the attributes.",
         "reasoning": [
-          "The coefficients give $f(x)={{a}}x^2+({{b}})x+({{c}})$.",
-          "Completing the square produces $f(x)={{a}}(x-({{h}}))^2+({{k}})$.",
+          "The coefficients give $f(x)={{a|coef}}x^2{{b|xterm}}{{c|term}}$.",
+          "Completing the square produces $f(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$.",
           "The vertex is $({{h}},{{k}})$ and the axis is $x={{h}}$.",
-          "Because the generated leading coefficient is positive, the vertex is a minimum."
+          "Because the leading coefficient is positive, the vertex is a minimum."
         ],
         "answerSummary": "Vertex $({{h}},{{k}})$; axis $x={{h}}$."
       },
@@ -437,7 +481,10 @@
           "h": {
             "type": "int",
             "min": -4,
-            "max": 4
+            "max": 4,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
@@ -459,7 +506,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-context-maximum-height",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -468,13 +515,18 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "application",
-      "prompt": "A projectile's height is $H(t)={{a}}t^2{{b|signed}}t{{c|signed}}$. Transform the standard-form model to vertex form, then identify when the maximum height occurs and the maximum height.",
+      "prompt": "A ball's height in feet after $t$ seconds is $H(t)={{a|coef}}t^2{{b|signed}}t{{c|term}}$. Transform the standard-form model to vertex form, then identify when the maximum height occurs and the maximum height.",
       "responseFields": [
         {
           "id": "vertex-form",
           "label": "Vertex form of the height model",
           "inputProfile": "equation",
-          "expected": "H(t)={{a}}(t-({{h}}))^2+({{k}})"
+          "expected": "H(t)={{a}}(t-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(t-({{h}}))^2+({{k}})",
+            "{{a}}(t-({{h}}))^2+({{k}})",
+            "H={{a}}(t-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "time",
@@ -499,11 +551,11 @@
       "solutionReview": {
         "headline": "Vertex form turns the algebraic transformation into model meaning.",
         "reasoning": [
-          "Completing the square gives $H(t)={{a}}(t-({{h}}))^2+({{k}})$.",
+          "Completing the square gives $H(t)={{a|coef}}(t-({{h}}))^2{{k|term}}$.",
           "Because a is negative, the vertex is the maximum.",
-          "The projectile reaches height {{k}} at t={{h}} seconds."
+          "The projectile reaches a height of {{k}} feet at $t={{h}}$ second{{h|plural}}."
         ],
-        "answerSummary": "Maximum {{k}} at t={{h}}."
+        "answerSummary": "Maximum height {{k}} feet at $t={{h}}$."
       },
       "attemptFeedback": [
         "The time and height come from the vertex only after the standard-form model has been transformed."
@@ -547,7 +599,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4D:v2-factoring-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -556,7 +608,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "Starting from standard form: A student transforms $f(x)={{a}}x^2{{b|signed}}x{{c|signed}}$ by completing the square, but makes the factoring mistake shown below. Diagnose it, repair the completing-square setup, finish vertex form, and identify the corrected vertex and extreme value.",
+      "prompt": "Starting from standard form: A student transforms $f(x)={{a|coef}}x^2{{b|xterm}}{{c|term}}$ by completing the square, but makes the factoring mistake shown below. Diagnose it, repair the completing-square setup, finish vertex form, and identify the corrected vertex and extreme value.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's completing-square work",
@@ -564,7 +616,7 @@
           {
             "id": "s1",
             "label": "Student factoring",
-            "work": "$f(x)={{a}}(x^2+({{b}})x)+({{c}})$"
+            "work": "$f(x)={{a|coef}}(x^2{{b|xterm}}){{c|term}}$"
           },
           {
             "id": "s2",
@@ -599,7 +651,11 @@
           "id": "factored",
           "label": "Correct factored setup before completing the square",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})"
+          "expected": "f(x)={{a}}(x^2+({{innerB}})x)+({{c}})",
+          "accepted": [
+            "y={{a}}(x^2+({{innerB}})x)+({{c}})",
+            "{{a}}(x^2+({{innerB}})x)+({{c}})"
+          ]
         },
         {
           "id": "square-add",
@@ -611,7 +667,11 @@
           "id": "vertex-form",
           "label": "Correct complete vertex form",
           "inputProfile": "equation",
-          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})"
+          "expected": "f(x)={{a}}(x-({{h}}))^2+({{k}})",
+          "accepted": [
+            "y={{a}}(x-({{h}}))^2+({{k}})",
+            "{{a}}(x-({{h}}))^2+({{k}})"
+          ]
         },
         {
           "id": "vertex",
@@ -631,7 +691,7 @@
         "reasoning": [
           "The correct inside x-coefficient is $b/a={{innerB}}$.",
           "Half of {{innerB}} is {{negH}}; squaring gives {{squareAdd}}.",
-          "The corrected vertex form is $f(x)={{a}}(x-({{h}}))^2+({{k}})$."
+          "The corrected vertex form is $f(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$."
         ],
         "answerSummary": "Vertex $({{h}},{{k}})$; extreme value {{k}}."
       },

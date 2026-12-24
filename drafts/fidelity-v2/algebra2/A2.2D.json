@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2D:v2-linear-two-way-proof",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Use composition in BOTH directions to determine whether $f(x)={{a}}x{{b|signed}}$ and $g(x)=\\frac{x-({{b}})}{{{a}}}$ are inverse functions.",
+      "prompt": "Use composition in BOTH directions to determine whether $f(x)={{a|coef}}x{{b|term}}$ and $g(x)=\\frac{x{{neg_b|term}}}{{{a}}}$ are inverse functions.",
       "responseFields": [
         {
           "id": "fog",
@@ -59,7 +59,7 @@
       "solutionReview": {
         "headline": "A two-sided composition check verifies the inverse relationship.",
         "reasoning": [
-          "Substituting $g(x)$ into $f$ cancels the division by {{a}} and the shift {{b|signed}}, so $f(g(x))=x$.",
+          "Substituting $g(x)$ into $f$ cancels the division by {{a}} and the shift {{b|term}}, so $f(g(x))=x$.",
           "Substituting $f(x)$ into $g$ reverses the same scale and shift, so $g(f(x))=x$.",
           "Because both compositions return the original input on their domains, the functions are inverses."
         ],
@@ -91,6 +91,9 @@
             "min": -9,
             "max": 9
           }
+        },
+        "derived": {
+          "neg_b": "-b"
         }
       }
     },
@@ -102,7 +105,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2D:v2-table-counterexample",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -234,7 +237,11 @@
           "fog": "a*gt+b",
           "ft": "a*t+b",
           "gof": "(ft-b)/a+d"
-        }
+        },
+        "constraints": [
+          "(t-b)%a==0",
+          "(a*t)%1==0"
+        ]
       },
       "variants": [
         {
@@ -248,35 +255,55 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "table",
-          "prompt": "Use the table to evaluate BOTH composition orders at two different starting inputs. Decide whether the proposed functions can be inverses. A single failed composition is enough to reject the claim, but calculate all four values.",
+          "prompt": "Use the table of values of $f$ and $g$ to find BOTH composition orders at two different starting inputs. Decide whether the proposed functions can be inverses. A single failed composition is enough to reject the claim, but calculate all four values.",
           "stimulus": {
             "kind": "table",
-            "title": "Two-input composition evidence",
+            "title": "Values of f and g",
             "table": {
               "headers": [
-                "Start",
-                "Composition",
-                "Result"
+                "Function",
+                "Input",
+                "Output"
               ],
               "rows": [
                 [
+                  "$g$",
                   "{{t}}",
-                  "f(g({{t}}))",
+                  "{{gT}}"
+                ],
+                [
+                  "$f$",
+                  "{{gT}}",
                   "{{fogT}}"
                 ],
                 [
+                  "$f$",
                   "{{t}}",
-                  "g(f({{t}}))",
+                  "{{fT}}"
+                ],
+                [
+                  "$g$",
+                  "{{fT}}",
                   "{{gofT}}"
                 ],
                 [
+                  "$g$",
                   "{{u}}",
-                  "f(g({{u}}))",
+                  "{{gU}}"
+                ],
+                [
+                  "$f$",
+                  "{{gU}}",
                   "{{fogU}}"
                 ],
                 [
+                  "$f$",
                   "{{u}}",
-                  "g(f({{u}}))",
+                  "{{fU}}"
+                ],
+                [
+                  "$g$",
+                  "{{fU}}",
                   "{{gofU}}"
                 ]
               ]
@@ -286,25 +313,25 @@
           "responseFields": [
             {
               "id": "fog-t",
-              "label": "f(g(t))",
+              "label": "f(g({{t}}))",
               "inputProfile": "number",
               "expected": "{{fogT}}"
             },
             {
               "id": "gof-t",
-              "label": "g(f(t))",
+              "label": "g(f({{t}}))",
               "inputProfile": "number",
               "expected": "{{gofT}}"
             },
             {
               "id": "fog-u",
-              "label": "f(g(u))",
+              "label": "f(g({{u}}))",
               "inputProfile": "number",
               "expected": "{{fogU}}"
             },
             {
               "id": "gof-u",
-              "label": "g(f(u))",
+              "label": "g(f({{u}}))",
               "inputProfile": "number",
               "expected": "{{gofU}}"
             },
@@ -328,8 +355,8 @@
           "solutionReview": {
             "headline": "Inverse verification is a two-sided identity test, not a similarity test.",
             "reasoning": [
-              "At t={{t}}, the compositions return {{fogT}} and {{gofT}} rather than both returning {{t}}.",
-              "At u={{u}}, they return {{fogU}} and {{gofU}} rather than both returning {{u}}.",
+              "At x={{t}}, the compositions return {{fogT}} and {{gofT}} rather than both returning {{t}}.",
+              "At x={{u}}, they return {{fogU}} and {{gofU}} rather than both returning {{u}}.",
               "The proposed pair therefore fails the inverse test."
             ],
             "answerSummary": "Not inverses."
@@ -381,11 +408,19 @@
               }
             },
             "derived": {
+              "gT": "(t-b)/a+d",
+              "fT": "a*t+b",
+              "gU": "(u-b)/a+d",
+              "fU": "a*u+b",
               "fogT": "t+a*d",
               "gofT": "t+d",
               "fogU": "u+a*d",
               "gofU": "u+d"
-            }
+            },
+            "constraints": [
+              "(t-b)%a==0",
+              "(u-b)%a==0"
+            ]
           }
         }
       ]
@@ -398,7 +433,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2D:v2-right-quadratic-root-composition",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -407,14 +442,14 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "reverseReasoning",
-      "prompt": "Let $f(x)=(x-({{h}}))^2{{k|signed}}$ and $g(x)=\\sqrt{x-({{k}})}+{{h}}$. Use composition and the needed domain restrictions to determine whether they are inverses.",
+      "prompt": "Let $f(x)={{h|xshift}}^2{{k|term}}$ and $g(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$. Use composition and the needed domain restrictions to determine whether they are inverses.",
       "stimulus": {
         "kind": "expressions",
         "title": "Proposed inverse pair",
         "expressions": [
-          "$f(x)=(x-({{h}}))^2{{k|signed}}$",
-          "$g(x)=\\sqrt{x-({{k}})}+{{h}}$",
-          "$g(f(x))=\\sqrt{(x-({{h}}))^2}+{{h}}$"
+          "$f(x)={{h|xshift}}^2{{k|term}}$",
+          "$g(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$",
+          "$g(f(x))=\\sqrt{{{h|xshift}}^2}{{h|term}}$"
         ]
       },
       "responseFields": [
@@ -495,8 +530,8 @@
         "headline": "The principal square root reverses only the right branch of the quadratic.",
         "reasoning": [
           "$f(g(x))=x$ where the square root is defined, so that composition uses $x\\ge {{k}}$.",
-          "$g(f(x))=\\sqrt{(x-({{h}}))^2}+{{h}}=|x-{{h}}|+{{h}}$.",
-          "Restricting $f$ to $x\\ge {{h}}$ makes $|x-{{h}}|=x-{{h}}$, so the reverse composition also becomes x."
+          "$g(f(x))=\\sqrt{{{h|xshift}}^2}{{h|term}}=|x{{neg_h|term}}|{{h|term}}$.",
+          "Restricting $f$ to $x\\ge {{h}}$ makes $|x{{neg_h|term}}|=x{{neg_h|term}}$, so the reverse composition also becomes x."
         ],
         "answerSummary": "They are inverses when $f$ is restricted to $x\\ge {{h}}$."
       },
@@ -521,7 +556,11 @@
         },
         "constraints": [
           "h!=k"
-        ]
+        ],
+        "derived": {
+          "neg_h": "-h",
+          "neg_k": "-k"
+        }
       },
       "variants": [
         {
@@ -633,7 +672,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2D:v2-left-quadratic-root-composition",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -642,7 +681,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "reverseReasoning",
-      "prompt": "Let $f(x)=(x-({{h}}))^2{{k|signed}}$ and $g(x)={{h}}-\\sqrt{x-({{k}})}$. Use both compositions and the necessary domain restrictions to decide whether $g=f^{-1}$.",
+      "prompt": "Let $f(x)={{h|xshift}}^2{{k|term}}$ and $g(x)={{h}}-\\sqrt{x{{neg_k|term}}}$. Use both compositions and the necessary domain restrictions to decide whether $g=f^{-1}$.",
       "responseFields": [
         {
           "id": "fog",
@@ -721,8 +760,8 @@
         "headline": "The negative square-root expression reverses the left branch.",
         "reasoning": [
           "$f(g(x))=x$ for inputs in the square-root domain $x\\ge {{k}}$.",
-          "$g(f(x))={{h}}-\\sqrt{(x-({{h}}))^2}={{h}}-|x-{{h}}|$.",
-          "When $x\\le {{h}}$, $|x-{{h}}|={{h}}-x$, so the reverse composition becomes x."
+          "$g(f(x))={{h}}-\\sqrt{{{h|xshift}}^2}={{h}}-|x{{neg_h|term}}|$.",
+          "When $x\\le {{h}}$, $|x{{neg_h|term}}|={{h}}-x$, so the reverse composition becomes x."
         ],
         "answerSummary": "They are inverses when $f$ is restricted to $x\\le {{h}}$."
       },
@@ -744,6 +783,10 @@
             "min": -5,
             "max": 5
           }
+        },
+        "derived": {
+          "neg_h": "-h",
+          "neg_k": "-k"
         }
       }
     },
@@ -755,7 +798,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2D:v2-unrestricted-quadratic-error-analysis",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -764,7 +807,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student claims $f(x)=(x-({{h}}))^2{{k|signed}}$ on all real x and $g(x)=\\sqrt{x-({{k}})}+{{h}}$ are inverses because $f(g(x))=x$. Analyze the claim using the other composition.",
+      "prompt": "A student claims $f(x)={{h|xshift}}^2{{k|term}}$ on all real x and $g(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$ are inverses because $f(g(x))=x$. Analyze the claim using the other composition.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's inverse check",
@@ -782,10 +825,10 @@
           {
             "id": "s3",
             "label": "Missing check",
-            "work": "$g(f(x))=\\sqrt{(x-({{h}}))^2}+{{h}}$"
+            "work": "$g(f(x))=\\sqrt{{{h|xshift}}^2}{{h|term}}$"
           }
         ],
-        "note": "Use the generated input $x={{testX}}$, which lies left of the vertex, to test the missing composition."
+        "note": "Use $x={{testX}}$, which is left of the vertex, to test the other composition."
       },
       "responseFields": [
         {
@@ -795,7 +838,7 @@
           "choices": [
             {
               "id": "absolute",
-              "label": "$|x-{{h}}|+{{h}}$"
+              "label": "$|x{{neg_h|term}}|{{h|term}}$"
             },
             {
               "id": "always-x",
@@ -858,7 +901,7 @@
       "solutionReview": {
         "headline": "Both composition orders matter, and domain restrictions can be essential.",
         "reasoning": [
-          "$g(f(x))=\\sqrt{(x-({{h}}))^2}+{{h}}=|x-{{h}}|+{{h}}$.",
+          "$g(f(x))=\\sqrt{{{h|xshift}}^2}{{h|term}}=|x{{neg_h|term}}|{{h|term}}$.",
           "At $x={{testX}}$, that composition gives {{composition}}, not {{testX}}, so the all-real inverse claim is false.",
           "Restricting the quadratic to $x\\ge {{h}}$ makes the principal square root undo that branch."
         ],
@@ -890,7 +933,9 @@
         },
         "derived": {
           "testX": "h-d",
-          "composition": "h+d"
+          "composition": "h+d",
+          "neg_h": "-h",
+          "neg_k": "-k"
         }
       }
     }

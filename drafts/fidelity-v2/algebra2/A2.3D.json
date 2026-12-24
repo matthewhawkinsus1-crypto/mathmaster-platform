@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3D:v2-exact-valid-candidate",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "A solver proposes $({{x}},{{y}})$ for the system $y={{m}}x{{b|signed}}$ and $y=x^2{{A|signed}}x{{B|signed}}$. Check the candidate in BOTH equations and determine whether it is a reasonable exact solution.",
+      "prompt": "A solver proposes $({{x}},{{y}})$ for the system $y={{m|coef}}x{{b|term}}$ and $y=x^2{{A|xterm}}{{B|term}}$. Check the candidate in BOTH equations and determine whether it is a reasonable exact solution.",
       "responseFields": [
         {
           "id": "line-output",
@@ -113,7 +113,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3D:v2-table-invalid-candidate",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -341,7 +341,7 @@
             "Do not let one successful equation validate a point for the whole system."
           ],
           "supportHints": [
-            "Check two residuals per candidate."
+            "A residual is the distance between the candidate's y and the equation's output. Find two residuals for each candidate."
           ],
           "generator": {
             "parameters": {
@@ -403,7 +403,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3D:v2-context-domain-rejection",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -412,7 +412,7 @@
       "difficultyBand": 3,
       "dok": 3,
       "taskType": "application",
-      "prompt": "In a motion model, $x$ represents time in seconds, so $x\\ge 0$. Algebra proposes $({{x}},{{y}})$ for $y={{m}}x{{b|signed}}$ and $y=x^2{{A|signed}}x{{B|signed}}$. Check the equations AND the model restriction to determine reasonableness.",
+      "prompt": "In a motion model, $x$ represents time in seconds, so $x\\ge 0$. Algebra proposes $({{x}},{{y}})$ for $y={{m|coef}}x{{b|term}}$ and $y=x^2{{A|xterm}}{{B|term}}$. Check the equations AND the model restriction to determine reasonableness.",
       "responseFields": [
         {
           "id": "line-output",
@@ -511,7 +511,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3D:v2-rounded-residual-tolerance",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "basic",
@@ -525,8 +525,8 @@
         "kind": "expressions",
         "title": "System and tolerance",
         "expressions": [
-          "$y={{m}}x{{b|signed}}$",
-          "$y=x^2{{A|signed}}x{{B|signed}}$",
+          "$y={{m|coef}}x{{b|term}}$",
+          "$y=x^2{{A|xterm}}{{B|term}}$",
           "Reasonable numerical residual: ≤ 0.05"
         ]
       },
@@ -572,9 +572,9 @@
       "solutionReview": {
         "headline": "Rounded numerical solutions are judged against an appropriate tolerance.",
         "reasoning": [
-          "The candidate lies exactly on the line because yc was generated from the line output.",
-          "The quadratic differs from the candidate y by only {{residual}}.",
-          "That residual is below 0.05, so the rounded candidate is reasonable under the stated tolerance."
+          "At $x={{xc}}$ the line gives {{line}}. That is the candidate y-value, so the line residual is 0.",
+          "The quadratic gives {{quad}}, so its residual is {{residual}}.",
+          "Both residuals are at most 0.05, so the rounded candidate is reasonable."
         ],
         "answerSummary": "Reasonable approximation under residual tolerance 0.05."
       },
@@ -610,13 +610,13 @@
         },
         "derived": {
           "v": "u+2",
-          "xc": "u+0.02",
-          "yc": "m*xc+b",
+          "xc": "round(100*(u+0.02))/100",
+          "yc": "round(100*(m*xc+b))/100",
           "A": "m-u-v",
           "B": "b+u*v",
-          "line": "m*xc+b",
-          "quad": "xc*xc+A*xc+B",
-          "residual": "abs(yc-quad)"
+          "line": "round(100*(m*xc+b))/100",
+          "quad": "round(10000*(xc*xc+A*xc+B))/10000",
+          "residual": "round(10000*abs(yc-quad))/10000"
         }
       }
     },
@@ -628,7 +628,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3D:v2-error-perform-missing-check",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -637,7 +637,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student keeps $({{x}},{{y}})$ after checking only the line in the system $y={{m}}x{{b|signed}}$ and $y=x^2{{A|signed}}x{{B|signed}}$. Perform the missing quadratic check and correct the student's reasonableness decision.",
+      "prompt": "A student keeps $({{x}},{{y}})$ after checking only the line in the system $y={{m|coef}}x{{b|term}}$ and $y=x^2{{A|xterm}}{{B|term}}$. Perform the missing quadratic check and correct the student's reasonableness decision.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's check",
@@ -645,7 +645,7 @@
           {
             "id": "line",
             "label": "Line check",
-            "work": "${{m}}({{x}}){{b|signed}}={{y}}$ ✓"
+            "work": "${{m}}({{x}}){{b|term}}={{y}}$ ✓"
           },
           {
             "id": "claim",

@@ -109,7 +109,7 @@ const RECIP_ANALYSIS = [
 // One row per effective variant: [coverageKey, dok, band, taskType, functionSpec.type, point ids, analysis].
 const PINNED = {
   'mm_A2_2A_v2_exponential-graph-attributes': {
-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-exponential-graph-attributes', taskType: 'representationTranslation', difficultyBand: 3, dok: 2,
+    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-exponential-graph-attributes', familyVersion: 5, taskType: 'representationTranslation', difficultyBand: 3, dok: 2,
     // The committed family had no variants; growth and decay both keep its cell and its tasks.
     rows: [
       ['core-d2b3-exponential-growth', 2, 3, 'representationTranslation', 'exponential', 'p0,p1,p2,pm1', EXP_ANALYSIS],
@@ -117,7 +117,7 @@ const PINNED = {
     ],
   },
   'mm_A2_2A_v2_logarithmic-graph-attributes': {
-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-logarithmic-graph-attributes', taskType: 'errorAnalysis', difficultyBand: 4, dok: 3,
+    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-logarithmic-graph-attributes', familyVersion: 6, taskType: 'errorAnalysis', difficultyBand: 4, dok: 3,
     rows: [
       ['core-d3b4-log-base2', 3, 4, 'errorAnalysis', 'logarithmic', 'p1,pbase,pinv', LOG_ANALYSIS],
       ['core-d3b4-log-alt-1', 3, 4, 'errorAnalysis', 'logarithmic', 'p1,pbase,pinv', LOG_ANALYSIS],
@@ -126,14 +126,14 @@ const PINNED = {
     ],
   },
   'mm_A2_2A_v2_reciprocal-graph-attributes': {
-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-reciprocal-graph-attributes', taskType: 'interpretation', difficultyBand: 3, dok: 2,
+    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-reciprocal-graph-attributes', familyVersion: 5, taskType: 'interpretation', difficultyBand: 3, dok: 2,
     rows: [
       ['core-d2b3', 2, 3, 'interpretation', 'rational', 'p1,p2,pm1,pm2', RECIP_ANALYSIS],
       ['adaptive-d2b4-reciprocal-fractional-inputs', 2, 4, 'interpretation', 'rational', 'p1,p2,phalf,pmhalf,pmn1,pmn2,pmquarter,pquarter', RECIP_ANALYSIS],
     ],
   },
   'mm_A2_2A_v2_root-family-graph': {
-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-root-family-graph', taskType: 'representationTranslation', difficultyBand: 2, dok: 2,
+    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-root-family-graph', familyVersion: 5, taskType: 'representationTranslation', difficultyBand: 2, dok: 2,
     rows: [
       [undefined, 2, 2, 'representationTranslation', 'squareRoot', 'p0,p1,p4,p9', [
         A('domain', 'Domain', 'domain', ['[0,∞)']), A('range', 'Range', 'range', ['[0,∞)']),
@@ -144,15 +144,15 @@ const PINNED = {
     ],
   },
   'mm_A2_2A_v2_symmetry-family-graph': {
-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-symmetry-family-graph', taskType: 'interpretation', difficultyBand: 3, dok: 2,
+    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-symmetry-family-graph', familyVersion: 6, taskType: 'interpretation', difficultyBand: 3, dok: 2,
     rows: [
       [undefined, 2, 3, 'interpretation', 'absolute', 'p0,p1,p2,pm1,pm2', [
         A('range', 'Range', 'range', ['[0,∞)']),
-        A('symmetry', 'Line of symmetry', 'value', ['x=0', 'y-axis', 'y axis']),
+        A('symmetry', 'Line of symmetry', 'value', ['x=0', 'y-axis', 'y axis'], { acceptedAnswers: ['x=0', 'y-axis', 'y axis', 'the y-axis', 'the y axis', 'the line x=0'] }),
       ]],
       [undefined, 2, 3, 'interpretation', 'cubic', 'p0,p1,p2,pm1,pm2', [
         A('range', 'Range', 'range', ['(-∞,∞)', 'all real numbers']),
-        A('symmetry', 'Center of rotational symmetry', 'value', ['(0,0)'], { acceptedAnswers: ['(0,0)', '0,0', 'origin'] }),
+        A('symmetry', 'Center of rotational symmetry', 'value', ['(0,0)'], { acceptedAnswers: ['(0,0)', '0,0', 'origin', 'the origin', 'the point (0,0)'] }),
       ]],
     ],
   },
@@ -218,7 +218,7 @@ test('the fields the widening must not change keep their committed values', () =
         assert.deepEqual(merged.analysisRequests.map(pickAnalysis), parts, `${label} analysis requests`);
         // A point label still only says which input to plot.
         for (const task of merged.pointTasks) {
-          assert.match(task.label, /^(Plot x = \S+|Plot the (y-intercept|x-intercept|endpoint|vertex))$/, `${label} ${task.id} label`);
+          assert.match(task.label, /^(Plot (the point at )?x = \S+|Plot the (y-intercept|x-intercept|endpoint|vertex))$/, `${label} ${task.id} label`);
         }
       } else {
         assert.deepEqual(
@@ -278,7 +278,7 @@ const visibleFunction = (question) => {
 const labelX = (label, fn) => {
   if (/the (y-intercept|endpoint|vertex)$/.test(label)) return 0;
   if (label.endsWith('the x-intercept')) return math.pow(fn.base, 0); // log_b(x) = 0  <=>  x = b^0
-  const text = /^Plot x = (\S+)$/.exec(label)?.[1];
+  const text = /^Plot (?:the point at )?x = (\S+)$/.exec(label)?.[1];
   if (text === 'e') return math.e;
   if (text === '1/e') return 1 / math.e;
   const fraction = /^(-?\d+)\/(\d+)$/.exec(text || '');

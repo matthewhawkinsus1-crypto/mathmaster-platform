@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6A:v2-cubic-combined-symbolic-effects",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Compared with $y=x^3$, analyze ALL major effects of $g(x)={{a}}[{{b}}(x-({{h}}))]^3{{k|signed}}$ using the model $a\\,f(b(x-h))+k$.",
+      "prompt": "Compared with $y=x^3$, analyze ALL major effects of $g(x)={{a}}[{{b}}{{h|xshift}}]^3{{k|term}}$ using the model $a\\,f(b(x-h))+k$.",
       "responseFields": [
         {
           "id": "vertical-scale",
@@ -133,7 +133,7 @@
           "difficultyBand": 2,
           "taskType": "interpretation",
           "representation": "symbolic",
-          "prompt": "Compared with $y=x^3$, analyze $g(x)=-2[2(x-({{h}}))]^3{{k|signed}}$. Identify the two scale factors, reflection effects, and transformed center.",
+          "prompt": "Compared with $y=x^3$, analyze $g(x)=-2[2{{h|xshift}}]^3{{k|term}}$. Identify the two scale factors, reflection effects, and transformed center.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -222,7 +222,7 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "multipleRepresentation",
-          "prompt": "Compared with $y=x^3$, analyze $g(x)=-3[4(x-({{h}}))]^3{{k|signed}}$. Determine all a-b-h-k effects and the image of parent point $(1,1)$.",
+          "prompt": "Compared with $y=x^3$, analyze $g(x)=-3[4{{h|xshift}}]^3{{k|term}}$. Determine all a-b-h-k effects and the image of parent point $(1,1)$.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -325,7 +325,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6A:v2-cube-root-negative-b-point-map",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -334,7 +334,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Map parent cube-root points through $g(x)={{a}}\\sqrt[3]{{{{b}}(x-({{h}}))}}{{k|signed}}$ and use the mapping to analyze the negative inside parameter.",
+      "prompt": "Map parent cube-root points through $g(x)={{a}}\\sqrt[3]{{{{b}}{{h|xshift}}}}{{k|term}}$ and use the mapping to analyze the negative inside parameter.",
       "stimulus": {
         "kind": "table",
         "title": "Parent points to transform",
@@ -463,7 +463,7 @@
           "difficultyBand": 3,
           "taskType": "representationTranslation",
           "representation": "table",
-          "prompt": "Map the parent cube-root points $(-8,-2)$, $(0,0)$, and $(8,2)$ through $g(x)=\\sqrt[3]{-4(x-({{h}}))}{{k|signed}}$, then use the mapped x-order to explain the negative inside parameter.",
+          "prompt": "Map the parent cube-root points $(-8,-2)$, $(0,0)$, and $(8,2)$ through $g(x)=\\sqrt[3]{-4{{h|xshift}}}{{k|term}}$, then use the mapped x-order to explain the negative inside parameter.",
           "responseFields": [
             {
               "id": "left-parent-image",
@@ -556,7 +556,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6A:v2-cubic-graph-horizontal-stretch",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -565,7 +565,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "The graph compares parent cubic points with $g(x)=2[0.5(x-({{h}}))]^3{{k|signed}}$. Analyze the vertical and horizontal scale by comparing distances from the center.",
+      "prompt": "The graph compares parent cubic points with $g(x)=2[0.5{{h|xshift}}]^3{{k|term}}$. Analyze the vertical and horizontal scale by comparing distances from the center.",
       "stimulus": {
         "kind": "graph",
         "title": "Parent and transformed cubic point sets",
@@ -705,7 +705,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6A:v2-cube-root-reverse-parameters",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -766,7 +766,7 @@
         },
         {
           "id": "effects",
-          "label": "Which combined effects match a=-2 and b=0.5?",
+          "label": "Which combined effects match your a and b?",
           "inputProfile": "choice",
           "choices": [
             {
@@ -829,7 +829,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6A:v2-two-negative-parameter-error",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -838,7 +838,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "For either odd parent $f(u)=u^3$ or $f(u)=\\sqrt[3]{u}$, a student analyzes $g(x)=-3f(-4(x-({{h}}))){{k|signed}}$ and says, “The two negatives mean there are no reflections, and 4 is the horizontal scale factor.” Diagnose the parameter effects correctly.",
+      "prompt": "For either odd parent $f(u)=u^3$ or $f(u)=\\sqrt[3]{u}$, a student analyzes $g(x)=-3f(-4{{h|xshift}}){{k|term}}$ and says, “The two negatives mean there are no reflections, and 4 is the horizontal scale factor.” Diagnose the parameter effects correctly.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's claims",

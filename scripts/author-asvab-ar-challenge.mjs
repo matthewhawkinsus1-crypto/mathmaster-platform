@@ -46,8 +46,9 @@ const MACHINES = contextParam(['press', 'labeler', 'sorter', 'stamping machine',
 // smallest or largest of four; the third moves it between the middle ranks.
 
 arc('6.4B', 'fuel-cost-for-a-longer-trip', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A {{vehicle}} uses {{g1}} gallons to travel {{m1}} miles. Fuel costs $\\${{price}}$ a gallon. What is the fuel cost of a {{m2}}-mile trip?',
+  prompt: 'A {{vehicle}} uses {{g1}} gallons to travel {{m1}} miles. Fuel costs $\\${{price}}$ a gallon. What does the fuel cost for {{m2}} miles?',
   generator: {
     parameters: {
       vehicle: VEHICLES,
@@ -160,6 +161,7 @@ arc('6.4B', 'reading-the-log-row-that-is-wrong', {
 // Ratios and comparative relationships.
 
 arc('6.4C', 'smaller-share-after-reinforcement', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A {{crew}} of {{total}} people is split {{a}} to {{b}} between loading and driving. Then {{extra}} more join the driving side. How many drive now?',
   generator: {
@@ -186,15 +188,16 @@ arc('6.4C', 'smaller-share-after-reinforcement', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{a}} to {{b}} splits {{total}} into {{a}}+{{b}} shares of {{unit}}, so driving starts with {{d_forgotFinalStep}}.', 'With {{extra}} more that is {{answer}}.'],
+  reasoning: ['{{a}} to {{b}} splits {{total}} into equal shares of {{unit}}, so driving starts with {{d_forgotFinalStep}}.', 'With {{extra}} more that is {{answer}}.'],
   answerSummary: { headline: 'Split first, then add the reinforcement.', text: 'There are ${{answer}}$ driving.' },
   hint: 'The two numbers in the ratio say how many equal shares the crew makes.',
-  feedback: 'The roster figure is the paper strength, not the number on this job.',
+  feedback: 'Find the size of one share first, then add the ${{extra}}$ who joined driving.',
 });
 
 arc('6.4C', 'total-crew-from-one-side', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'verbal',
-  prompt: 'A {{crew}} booked for {{booked}} keeps {{first}} to {{second}} at {{a}} to {{b}}. It has {{secondCount}} {{second}}. After {{extra}} more {{first}} arrive, how many are there?',
+  prompt: 'A {{crew}} booked for {{booked}} keeps {{first}} to {{second}} at {{a}} to {{b}}. It has {{secondCount}} {{second}}. After {{extra}} more {{first}} arrive, how many people are there in all?',
   generator: {
     parameters: {
       crew: WORKERS,
@@ -224,7 +227,7 @@ arc('6.4C', 'total-crew-from-one-side', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{secondCount}} {{second}} is {{b}} shares, so one share is {{unit}} and there are {{firstCount}} {{first}}.', 'With {{extra}} more that is {{answer}} people.'],
+  reasoning: ['{{secondCount}} {{second}} is {{b}} shares, so one share is {{unit}} and there are {{firstCount}} {{first}}.', 'All together that is {{firstCount}} + {{secondCount}} + {{extra}} = {{answer}} people.'],
   answerSummary: { headline: 'One share first, then both sides, then the arrivals.', text: 'There are ${{answer}}$ people.' },
   hint: 'Find what one share of the ratio is worth before scaling the other side.',
   feedback: 'Multiplying the smaller count by the whole ratio number skips the share size.',
@@ -347,6 +350,7 @@ arc('6.4D', 'hours-to-clear-a-backlog', {
 });
 
 arc('6.4D', 'which-supplier-is-cheaper-and-by-how-much', {
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two suppliers quote as shown. On an order of {{want}} {{item}}, how much does the cheaper one save?',
   stimulus: {
@@ -361,7 +365,7 @@ arc('6.4D', 'which-supplier-is-cheaper-and-by-how-much', {
       eachB: { type: 'int', min: 4, max: 15 },
       nA: { type: 'int', min: 5, max: 12 },
       nB: { type: 'int', min: 5, max: 12 },
-      want: { type: 'int', min: 10, max: 40, step: 10 },
+      want: { type: 'int', min: 20, max: 60, step: 10 },
     },
     derived: {
       pA: 'nA*eachA',
@@ -371,7 +375,7 @@ arc('6.4D', 'which-supplier-is-cheaper-and-by-how-much', {
       d_partialTotal: 'abs(pA-pB)*want',
       d_usedGivenValue: 'pA+pB',
     },
-    constraints: ['eachA!=eachB', 'abs(eachA-eachB)>1'],
+    constraints: ['eachA!=eachB', 'abs(eachA-eachB)>1', 'nA!=nB'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -379,7 +383,7 @@ arc('6.4D', 'which-supplier-is-cheaper-and-by-how-much', {
     { label: money('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Supplier A works out at $\\${{eachA}}$ each and B at $\\${{eachB}}$ each.', 'Over {{want}} {{item}} the gap of the two unit prices comes to $\\${{answer}}$.'],
+  reasoning: ['Supplier A comes to $\\${{eachA}}$ each and B at $\\${{eachB}}$ each.', 'Over {{want}} {{item}} the gap of the two unit prices comes to $\\${{answer}}$.'],
   answerSummary: { headline: 'Compare the prices each, not the quoted totals.', text: 'The saving is $\\${{answer}}$.' },
   hint: 'The two quotes cover different counts, so the totals cannot be compared directly.',
   feedback: 'The two quoted totals added together is what the samples cost, not the saving.',
@@ -420,8 +424,9 @@ arc('6.5A', 'two-stage-scale-conversion', {
 });
 
 arc('6.5A', 'drawn-length-from-a-budget', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'A plan uses 1 inch to {{feet}} feet. Fencing runs $\\${{rate}}$ a foot, $\\${{budget}}$ is available and {{allowance}} inches are already fenced. How many more inches can be fenced?',
+  prompt: 'A plan uses 1 inch to {{feet}} feet. Fencing runs $\\${{rate}}$ a foot, $\\${{budget}}$ is available and {{allowance}} inches are already fenced. How many more inches on the plan can be fenced?',
   generator: {
     parameters: {
       feet: { type: 'int', min: 3, max: 10 },
@@ -452,6 +457,7 @@ arc('6.5A', 'drawn-length-from-a-budget', {
 });
 
 arc('6.5A', 'which-scale-row-is-wrong', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'A plan is drawn to one scale, but one row of this schedule does not fit it. What should that row read in feet?',
   stimulus: {
@@ -479,7 +485,7 @@ arc('6.5A', 'which-scale-row-is-wrong', {
       d_offByOneStep: 'r2',
       d_usedGivenValue: 'listed',
     },
-    constraints: ['off!=feet', 'a3>a1+2', 'listed!=answer', 'rBad!=r4'],
+    constraints: ['off!=feet', 'a3>a1+2', 'listed!=answer', 'rBad!=r4', 'a3!=a1+4', 'a3!=a1'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -607,11 +613,12 @@ arc('6.4E', 'gap-between-two-written-forms', {
 // Benchmark percents.
 
 arc('6.4F', 'two-markdowns-in-sequence', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A {{tool}} listed at $\\${{list}}$ is cut {{p}}%, then the sale price is cut {{q}}% more. What is the final price?',
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       hundreds: { type: 'int', min: 2, max: 9 },
       p: { type: 'int', min: 10, max: 50, step: 10 },
       q: { type: 'int', min: 10, max: 50, step: 10 },
@@ -640,11 +647,12 @@ arc('6.4F', 'two-markdowns-in-sequence', {
 });
 
 arc('6.4F', 'list-price-behind-a-benchmark-cut', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'verbal',
   prompt: 'After {{p}}% was taken off, a {{tool}} sold for $\\${{sale}}$ and the {{shop}} kept $\\${{fee}}$ of that as a fee. What was the list price?',
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       shop: SHOPS,
       hundreds: { type: 'int', min: 2, max: 9 },
       p: { type: 'int', min: 10, max: 60, step: 10 },
@@ -721,8 +729,9 @@ arc('6.4F', 'which-claim-the-figures-support', {
 // Percents and money.
 
 arc('6.4G', 'bill-with-tip-and-split', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A {{crew}} of {{people}} splits a $\\${{bill}}$ bill evenly after adding a {{p}}% tip. What does each person pay?',
+  prompt: 'A {{crew}} of {{people}} splits a $\\${{bill}}$ bill evenly after adding a {{p}}% tip. To the nearest dollar, what does each person pay?',
   generator: {
     parameters: {
       crew: WORKERS,
@@ -739,7 +748,7 @@ arc('6.4G', 'bill-with-tip-and-split', {
       d_forgotFinalStep: 'withTip',
       d_usedGivenValue: 'each',
     },
-    constraints: ['each!=answer', 'withTip>people'],
+    constraints: ['each!=answer', 'withTip>people', 'withTip==round(withTip)'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -754,11 +763,12 @@ arc('6.4G', 'bill-with-tip-and-split', {
 });
 
 arc('6.4G', 'ticket-price-inside-a-total', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'A receipt of $\\${{total}}$ covers a {{tool}}, {{p}}% sales tax on it, and an untaxed $\\${{fee}}$ delivery. What did the {{tool}} cost?',
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       hundreds: { type: 'int', min: 1, max: 8 },
       p: { type: 'int', min: 5, max: 25, step: 5 },
       fee: { type: 'int', min: 10, max: 45, step: 5 },
@@ -788,6 +798,7 @@ arc('6.4G', 'ticket-price-inside-a-total', {
 });
 
 arc('6.4G', 'total-cost-of-a-payment-plan', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two ways to pay for a $\\${{price}}$ {{tool}} are shown. What does plan A cost in total?',
   stimulus: {
@@ -797,7 +808,7 @@ arc('6.4G', 'total-cost-of-a-payment-plan', {
   },
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       hundreds: { type: 'int', min: 4, max: 12 },
       p: { type: 'int', min: 20, max: 40, step: 10 },
       q: { type: 'int', min: 5, max: 20, step: 5 },
@@ -821,18 +832,19 @@ arc('6.4G', 'total-cost-of-a-payment-plan', {
     { label: money('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The deposit is {{p}}% of $\\${{price}}$, and the {{months}} payments add {{months}}x$\\${{monthly}}$.', 'Together plan A costs $\\${{answer}}$.'],
-  answerSummary: { headline: 'A deposit and instalments are both part of the plan.', text: 'Plan A costs $\\${{answer}}$.' },
-  hint: 'The deposit is a percentage of the ticket price, not of the instalments.',
-  feedback: 'The instalments alone leave the deposit unpaid.',
+  reasoning: ['The deposit is {{p}}% of $\\${{price}}$, and the {{months}} payments add $\\${{d_forgotFinalStep}}$.', 'Together plan A costs $\\${{answer}}$.'],
+  answerSummary: { headline: 'A deposit and installments are both part of the plan.', text: 'Plan A costs $\\${{answer}}$.' },
+  hint: 'The deposit is a percentage of the ticket price, not of the installments.',
+  feedback: 'The installments alone leave the deposit unpaid.',
 });
 
 // ================================================================ 6.4H
 // Measurement conversion within a system.
 
 arc('6.4H', 'material-in-two-units', {
+  familyVersion: 4,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A job needs {{pieces}} lengths of {{part}} at {{feetEach}} feet {{inchEach}} inches each. How many whole feet of material is that?',
+  prompt: 'A job needs {{pieces}} lengths of {{part}} at {{feetEach}} feet {{inchEach}} inches each. How many full feet is that, leaving out any extra inches?',
   generator: {
     parameters: {
       part: contextParam(['conduit', 'trim', 'channel', 'rail', 'edging']),
@@ -856,8 +868,8 @@ arc('6.4H', 'material-in-two-units', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Each length is {{feetEach}}x12+{{inchEach}} inches, so {{pieces}} of them come to {{totalInches}} inches.', 'That is {{answer}} whole feet.'],
-  answerSummary: { headline: 'Work in one unit before totalling.', text: 'It is ${{answer}}$ whole feet.' },
+  reasoning: ['Each length is ${{feetEach}} \\times 12 + {{inchEach}}$ inches, so {{pieces}} of them come to {{totalInches}} inches.', 'That is {{answer}} full feet, with any extra inches left out.'],
+  answerSummary: { headline: 'Work in one unit before totaling.', text: 'It is ${{answer}}$ whole feet.' },
   hint: 'The spare inches on each length add up to more feet.',
   feedback: 'Counting only the whole feet on each length loses the inches.',
 });
@@ -894,6 +906,7 @@ arc('6.4H', 'pieces-a-roll-yields', {
 });
 
 arc('6.4H', 'conversion-row-that-does-not-fit', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'This conversion chart should use one steady rate. One row does not. What should that row read?',
   stimulus: {
@@ -920,7 +933,7 @@ arc('6.4H', 'conversion-row-that-does-not-fit', {
       d_offByOneStep: 'o2',
       d_usedGivenValue: 'printed',
     },
-    constraints: ['off!=16', 'a3>a1+3', 'printed!=answer', 'oBad!=o4'],
+    constraints: ['off!=16', 'a3>a1+3', 'printed!=answer', 'oBad!=o4', 'a3!=a1+4'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -1006,8 +1019,9 @@ arc('6.5B', 'batch-size-from-a-failure-rate', {
 });
 
 arc('6.5B', 'which-shift-cleared-the-larger-share', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
-  prompt: 'Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the larger shift really clear?',
+  prompt: 'Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the shift that cleared more really clear?',
   stimulus: {
     kind: 'table',
     columns: ['Shift', 'Batch', 'Cleared'],
@@ -1032,7 +1046,7 @@ arc('6.5B', 'which-shift-cleared-the-larger-share', {
       d_wrongPercentBase: 'abs(pA-pB)',
       d_usedGivenValue: 'reported',
     },
-    constraints: ['reported!=answer', 'cA!=cB', 'abs(cA-cB)>19', 'pA!=pB'],
+    constraints: ['reported!=answer', 'cA!=cB', 'abs(cA-cB)>19', 'pA!=pB', 'hA!=hB'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -1041,7 +1055,7 @@ arc('6.5B', 'which-shift-cleared-the-larger-share', {
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
   reasoning: ['Early cleared {{cA}} and Late cleared {{cB}}.', 'The gap between them is {{answer}} {{item}}.'],
-  answerSummary: { headline: 'A percentage of a bigger batch is a bigger count.', text: 'The gap is ${{answer}}$ {{item}}.' },
+  answerSummary: { headline: 'Turn each percentage into a count before comparing.', text: 'The gap is ${{answer}}$ {{item}}.' },
   hint: 'The two percentages describe batches of different sizes.',
   feedback: 'The reported gap is what the log claims, not what the figures give.',
 });
@@ -1050,6 +1064,7 @@ arc('6.5B', 'which-shift-cleared-the-larger-share', {
 // Equivalent forms of one share.
 
 arc('6.5C', 'three-forms-of-one-order', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Of {{total}} {{item}}, {{p}}% went to one depot and $\\frac{{{num}}}{{{den}}}$ to another, with {{held}} expected to stay. How many actually stayed?',
   generator: {
@@ -1059,9 +1074,9 @@ arc('6.5C', 'three-forms-of-one-order', {
       p: { type: 'int', min: 10, max: 20, step: 10 },
       num: { type: 'int', min: 1, max: 1 },
       den: { type: 'int', min: 4, max: 5 },
-      held: { type: 'int', min: 100, max: 470 },
+      heldShare: { type: 'int', min: 6, max: 17 },
     },
-    derived: {
+    derived: { held: 'hundreds*5*heldShare',
       total: 'hundreds*100',
       first: 'total*p/100',
       second: 'total*num/den',
@@ -1122,12 +1137,13 @@ arc('6.5C', 'order-size-behind-two-shares', {
 });
 
 arc('6.5C', 'correcting-the-record-that-disagrees', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Three clerks recorded the same share of {{total}} {{item}} and one disagrees. What should clerk C have recorded?',
   stimulus: {
     kind: 'table',
     columns: ['Clerk', 'Record'],
-    rows: [['A', '{{p}}%'], ['B', '$\\frac{{{num}}}{{{den}}}$'], ['C', '{{cCount}} {{item}}'], ['Noted', '{{noted}} {{item}}']],
+    rows: [['A', '{{p}}%'], ['B', '$\\frac{{{num}}}{{{den}}}$'], ['C', '{{cCount}} {{item}}']],
   },
   generator: {
     parameters: {
@@ -1136,7 +1152,6 @@ arc('6.5C', 'correcting-the-record-that-disagrees', {
       num: { type: 'int', min: 1, max: 3 },
       den: { type: 'int', min: 4, max: 5 },
       off: { type: 'int', min: 8, max: 60, step: 4 },
-      noted: { type: 'int', min: 30, max: 400 },
     },
     derived: {
       total: 'hundreds*100',
@@ -1146,9 +1161,9 @@ arc('6.5C', 'correcting-the-record-that-disagrees', {
       cCount: 'answer+off',
       d_forgotFinalStep: 'cCount',
       d_exponentError: 'round(answer*num/den)',
-      d_usedGivenValue: 'noted',
+      d_usedGivenValue: 'total-answer',
     },
-    constraints: ['num<den', 'noted!=answer', 'round(answer*num/den)!=answer'],
+    constraints: ['num<den', 'round(answer*num/den)!=answer'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -1200,6 +1215,7 @@ arc('7.4B', 'pay-across-two-rates', {
 });
 
 arc('7.4B', 'hours-behind-a-pay-packet', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'A {{worker}} earning $\\${{rate}}$ an hour, then $\\${{over}}$ after {{plain}} hours, took home $\\${{answerPay}}$. How many hours were worked?',
   generator: {
@@ -1227,13 +1243,14 @@ arc('7.4B', 'hours-behind-a-pay-packet', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The first {{plain}} hours pay {{plain}}x$\\${{rate}}$, leaving the rest at $\\${{over}}$ an hour.', 'That is {{extra}} more hours, so {{answer}} in all.'],
+  reasoning: ['The first {{plain}} hours pay ${{plain}} \\times {{rate}}$ dollars, leaving the rest at $\\${{over}}$ an hour.', 'That is {{extra}} more hours, so {{answer}} in all.'],
   answerSummary: { headline: 'Take off the basic block before dividing the remainder.', text: 'It was ${{answer}}$ hours.' },
   hint: 'Some of the packet is earned before the higher rate starts.',
   feedback: 'Dividing the whole packet by the basic rate ignores the higher rate.',
 });
 
 arc('7.4B', 'which-quote-is-cheapest-per-unit', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Three suppliers quote as shown. What does the cheapest one charge for {{want}} {{item}}?',
   stimulus: {
@@ -1271,7 +1288,7 @@ arc('7.4B', 'which-quote-is-cheapest-per-unit', {
     { label: money('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Per {{item}} the quotes work out at $\\${{low}}$, $\\${{eachB}}$ and $\\${{eachC}}$.', 'The cheapest is $\\${{low}}$, so {{want}} cost $\\${{answer}}$.'],
+  reasoning: ['The prices for one are $\\${{low}}$, $\\${{eachB}}$ and $\\${{eachC}}$.', 'The cheapest is $\\${{low}}$, so {{want}} cost $\\${{answer}}$.'],
   answerSummary: { headline: 'The lowest quoted total is not the lowest price each.', text: 'It costs $\\${{answer}}$.' },
   hint: 'The three quotes cover different counts, so compare the price of one.',
   feedback: 'Adding two of the quotes prices their samples, not this order.',
@@ -1313,6 +1330,7 @@ arc('7.4C', 'two-machines-running-together', {
 });
 
 arc('7.4C', 'time-to-finish-with-a-head-start', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'An order of {{order}} {{item}} is due. {{already}} are done and a {{machine}} adds {{k}} an hour. How many more hours are needed?',
   generator: {
@@ -1339,18 +1357,19 @@ arc('7.4C', 'time-to-finish-with-a-head-start', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{order}} less the {{already}} done leaves {{k}}x{{hours}} still to make.', 'At {{k}} an hour that is {{answer}} hours.'],
+  reasoning: ['{{order}} less the {{already}} done leaves ${{k}} \\times {{hours}}$ still to make.', 'At {{k}} an hour that is {{answer}} hours.'],
   answerSummary: { headline: 'Only the unfinished part still takes time.', text: 'It needs ${{answer}}$ more hours.' },
   hint: 'Part of the order is already behind you.',
   feedback: 'Dividing the whole order by the rate ignores what is already done.',
 });
 
 arc('7.4C', 'steady-rate-row-that-fails', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
-  prompt: 'A pump is supposed to move a steady number of litres a minute. One reading does not fit. What should it read?',
+  prompt: 'A pump is supposed to move a steady number of liters a minute. One reading does not fit. What should it read?',
   stimulus: {
     kind: 'table',
-    columns: ['Minutes', 'Litres'],
+    columns: ['Minutes', 'Liters'],
     rows: [['{{m1}}', '{{l1}}'], ['{{m2}}', '{{l2}}'], ['{{m3}}', '{{lBad}}'], ['{{m4}}', '{{l4}}']],
   },
   generator: {
@@ -1381,8 +1400,8 @@ arc('7.4C', 'steady-rate-row-that-fails', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The readings that agree give {{k}} litres a minute.', '{{m3}} minutes should read {{answer}} litres, not {{lBad}}.'],
-  answerSummary: { headline: 'Recover the rate from the readings that agree.', text: 'It should read ${{answer}}$ litres.' },
+  reasoning: ['The readings that agree give {{k}} liters a minute.', '{{m3}} minutes should read {{answer}} liters, not {{lBad}}.'],
+  answerSummary: { headline: 'Recover the rate from the readings that agree.', text: 'It should read ${{answer}}$ liters.' },
   hint: 'Three readings share one rate. Use them to test the fourth.',
   feedback: 'The reading on the gauge is not what this row should show.',
 });
@@ -1391,6 +1410,7 @@ arc('7.4C', 'steady-rate-row-that-fails', {
 // Measures of centre and spread.
 
 arc('6.12C', 'average-across-two-weeks', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A {{crew}} averaged {{m1}} {{item}} a day over {{d1}} days, then {{m2}} a day over {{d2}} days. What is the average over all the days?',
   generator: {
@@ -1409,7 +1429,7 @@ arc('6.12C', 'average-across-two-weeks', {
       d_meanMedianSwap: 'round((m1+m2)/2)',
       d_usedGivenValue: 'min(m1,m2)',
     },
-    constraints: ['d1!=d2', 'm1!=m2', 'min(m1,m2)!=answer', 'round((m1+m2)/2)!=answer'],
+    constraints: ['d1!=d2', 'm1!=m2', 'min(m1,m2)!=answer', 'round((m1+m2)/2)!=answer', 'total%(d1+d2)==0'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -1424,6 +1444,7 @@ arc('6.12C', 'average-across-two-weeks', {
 });
 
 arc('6.12C', 'run-needed-to-lift-an-average', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'verbal',
   prompt: '{{n}} runs averaged {{mean}} minutes and {{posted}} was posted as the next target. To lift the average of all {{np1}} runs to {{goal}}, how long must the next run take?',
   generator: {
@@ -1449,13 +1470,14 @@ arc('6.12C', 'run-needed-to-lift-an-average', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{np1}} runs at {{goal}} minutes need {{goal}}x{{np1}} minutes in total.', 'The first {{n}} used {{mean}}x{{n}}, so the next must take {{answer}}.'],
+  reasoning: ['{{np1}} runs at {{goal}} minutes need ${{goal}} \\times {{np1}}$ minutes in total.', 'The first {{n}} used ${{mean}} \\times {{n}}$, so the next must take {{answer}}.'],
   answerSummary: { headline: 'Work with the totals the averages stand for.', text: 'It must take ${{answer}}$ minutes.' },
   hint: 'An average is a total shared out, so start from the totals.',
   feedback: 'The posted target is what was asked for, not what the arithmetic requires.',
 });
 
 arc('6.12C', 'average-pulled-by-one-large-load', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Five loads were logged as shown and {{logged}} was entered as the average. What is the average really?',
   stimulus: {
@@ -1486,7 +1508,7 @@ arc('6.12C', 'average-pulled-by-one-large-load', {
       d_meanMedianSwap: 'v3',
       d_usedGivenValue: 'logged',
     },
-    constraints: ['answer>v3', 'logged!=answer'],
+    constraints: ['answer>v3', 'logged!=answer', 'total%5==0'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -1574,6 +1596,7 @@ arc('6.3B', 'original-run-behind-a-cut', {
 });
 
 arc('6.3B', 'scaling-row-that-does-not-hold', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Every run below was scaled by the same fraction, except one. What should that run have finished at?',
   stimulus: {
@@ -1604,7 +1627,7 @@ arc('6.3B', 'scaling-row-that-does-not-hold', {
       d_offByOneStep: 'a2',
       d_usedGivenValue: 'sheet',
     },
-    constraints: ['off!=num', 'sheet!=answer', 'aBad!=a4'],
+    constraints: ['off!=num', 'sheet!=answer', 'aBad!=a4', 'u3!=u1+4'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -1759,6 +1782,7 @@ arc('7.13A', 'tax-charged-only-above-an-allowance', {
 });
 
 arc('7.13A', 'gross-behind-a-pay-slip', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'After {{p}}% income tax and a flat $\\${{dues}}$ deduction, a {{worker}} took home $\\${{net}}$. What was the gross pay?',
   generator: {
@@ -1789,12 +1813,13 @@ arc('7.13A', 'gross-behind-a-pay-slip', {
   reasoning: ['Adding the $\\${{dues}}$ back gives $\\${{d_percentNotApplied}}$, which is {{pctLeft}}% of the gross.', 'That makes the gross $\\${{answer}}$.'],
   answerSummary: { headline: 'Put the flat deduction back before undoing the percentage.', text: 'The gross was $\\${{answer}}$.' },
   hint: 'The dues came off after the tax, so they go back on first.',
-  feedback: 'The dues came out of the gross, so adding them on top overstates it.',
+  feedback: 'Add the $\\${{dues}}$ back first. What is left is {{pctLeft}}% of the gross, not all of it.',
 });
 
 arc('7.13A', 'which-bracket-the-receipt-shows', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
-  prompt: 'Two earners were taxed at the same rate, but one line is wrong. What tax should that line show?',
+  prompt: 'Three earners were taxed at the same rate, but one line of the table is wrong. What tax should that line show?',
   stimulus: {
     kind: 'table',
     columns: ['Earner', 'Gross', 'Tax'],
@@ -1871,6 +1896,7 @@ arc('7.13E', 'interest-then-a-further-deposit', {
 });
 
 arc('7.13E', 'principal-behind-the-interest', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'verbal',
   prompt: 'An account paying {{r}}% simple interest a year earned $\\${{interest}}$ over {{years}} years. What was put in at the start?',
   generator: {
@@ -1895,20 +1921,21 @@ arc('7.13E', 'principal-behind-the-interest', {
     { label: money('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Over {{years}} years at {{r}}% the account earns {{r}}x{{years}}% of the principal.', '$\\${{interest}}$ is that share, so the principal was $\\${{answer}}$.'],
+  reasoning: ['Over {{years}} years at {{r}}% the account earns {{years}} times {{r}}% of the principal.', '$\\${{interest}}$ is that share, so the principal was $\\${{answer}}$.'],
   answerSummary: { headline: 'The rate applies once for every year.', text: '$\\${{answer}}$ was put in.' },
   hint: 'Total simple interest is the yearly rate multiplied by the number of years.',
   feedback: 'The interest earned is not the amount that was put in.',
 });
 
 arc('7.13E', 'compound-balance-after-two-years', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'context',
   prompt: 'A {{worker}} put $\\${{principal}}$ into an account paying {{r}}% compounded yearly. What is the balance after two years?',
   generator: {
     parameters: {
       worker: contextParam(['mechanic', 'technician', 'driver', 'fitter', 'welder']),
       hundreds: { type: 'int', min: 10, max: 40 },
-      r: { type: 'int', min: 5, max: 25, step: 5 },
+      r: { type: 'int', min: 5, max: 10, step: 5 },
       posted: { type: 'int', min: 1000, max: 5600, step: 40 },
     },
     derived: {
@@ -1919,7 +1946,7 @@ arc('7.13E', 'compound-balance-after-two-years', {
       d_partialTotal: 'answer+principal*r/100',
       d_usedGivenValue: 'posted',
     },
-    constraints: ['posted!=answer'],
+    constraints: ['posted!=answer', 'answer==round(answer)', 'year1==round(year1)'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -1937,15 +1964,16 @@ arc('7.13E', 'compound-balance-after-two-years', {
 // Discounts, coupons and what is actually paid.
 
 arc('7.13F', 'sale-then-coupon-then-tax', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A {{tool}} listed at $\\${{price}}$ is cut {{p}}%, then a $\\${{coupon}}$ coupon comes off. Sales tax of {{t}}% is added. What is paid?',
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       hundreds: { type: 'int', min: 2, max: 9 },
       p: { type: 'int', min: 10, max: 40, step: 10 },
       coupon: { type: 'int', min: 10, max: 50, step: 10 },
-      t: { type: 'int', min: 5, max: 25, step: 5 },
+      t: { type: 'int', min: 5, max: 10, step: 5 },
       posted: { type: 'int', min: 90, max: 700, step: 10 },
     },
     derived: {
@@ -1957,7 +1985,7 @@ arc('7.13F', 'sale-then-coupon-then-tax', {
       d_percentNotApplied: '(price-coupon)*(100+t)/100',
       d_usedGivenValue: 'posted',
     },
-    constraints: ['sale-coupon>0', 'posted!=answer'],
+    constraints: ['sale-coupon>0', 'posted!=answer', 'answer==round(answer)', 'd_percentNotApplied==round(d_percentNotApplied)'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -1972,11 +2000,12 @@ arc('7.13F', 'sale-then-coupon-then-tax', {
 });
 
 arc('7.13F', 'list-price-behind-a-till-receipt', {
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'After {{p}}% was taken off and a $\\${{coupon}}$ coupon applied, a {{tool}} came to $\\${{paid}}$. The ticket read $\\${{ticket}}$. What was the list price?',
+  prompt: 'After {{p}}% was taken off and a $\\${{coupon}}$ coupon applied, a {{tool}} came to $\\${{paid}}$. A newer model lists at $\\${{ticket}}$. What was the list price of this one?',
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       hundreds: { type: 'int', min: 2, max: 9 },
       p: { type: 'int', min: 10, max: 40, step: 10 },
       coupon: { type: 'int', min: 10, max: 50, step: 10 },
@@ -2006,6 +2035,7 @@ arc('7.13F', 'list-price-behind-a-till-receipt', {
 });
 
 arc('7.13F', 'how-many-the-budget-buys-on-sale', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'The sale below runs while $\\${{budget}}$ is available to spend. How many {{tool}}s can be bought?',
   stimulus: {
@@ -2015,7 +2045,7 @@ arc('7.13F', 'how-many-the-budget-buys-on-sale', {
   },
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       tens: { type: 'int', min: 6, max: 20 },
       p: { type: 'int', min: 10, max: 40, step: 10 },
       cut: { type: 'int', min: 5, max: 30, step: 5 },
@@ -2082,6 +2112,7 @@ arc('8.12A', 'total-repaid-on-a-simple-loan', {
 });
 
 arc('8.12A', 'term-behind-the-interest-charged', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'verbal',
   prompt: 'A $\\${{principal}}$ loan at {{r}}% simple interest was charged $\\${{interest}}$ in interest. The agreement listed {{stated}} years. How many years did it run?',
   generator: {
@@ -2089,7 +2120,7 @@ arc('8.12A', 'term-behind-the-interest-charged', {
       hundreds: { type: 'int', min: 5, max: 30 },
       r: { type: 'int', min: 4, max: 12 },
       years: { type: 'int', min: 2, max: 9 },
-      stated: { type: 'int', min: 1, max: 9 },
+      stated: { type: 'int', min: 2, max: 9 },
     },
     derived: {
       principal: 'hundreds*100',
@@ -2115,8 +2146,9 @@ arc('8.12A', 'term-behind-the-interest-charged', {
 });
 
 arc('8.12A', 'monthly-payment-on-a-loan', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
-  prompt: 'A loan is set out below. What is the monthly payment?',
+  prompt: 'A loan is set out below. What is the monthly payment, to the nearest dollar?',
   stimulus: {
     kind: 'table',
     columns: ['Item', 'Value'],
@@ -2157,12 +2189,13 @@ arc('8.12A', 'monthly-payment-on-a-loan', {
 // Repaying what is owed.
 
 arc('8.12B', 'card-balance-across-two-months', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A card balance of $\\${{balance}}$ is charged {{r}}% each month. A payment of $\\${{payment}}$ is made after the first month. What is owed after the second?',
   generator: {
     parameters: {
       hundreds: { type: 'int', min: 5, max: 20 },
-      r: { type: 'int', min: 10, max: 20, step: 10 },
+      r: { type: 'int', min: 5, max: 10, step: 5 },
       payment: { type: 'int', min: 100, max: 600, step: 100 },
       statement: { type: 'int', min: 300, max: 2200, step: 100 },
     },
@@ -2175,7 +2208,7 @@ arc('8.12B', 'card-balance-across-two-months', {
       d_percentNotApplied: 'balance-payment',
       d_usedGivenValue: 'statement',
     },
-    constraints: ['month1-payment>0', 'balance-payment>0', 'statement!=answer'],
+    constraints: ['month1-payment>0', 'balance-payment>0', 'statement!=answer', 'answer==round(answer)', 'd_partialTotal==round(d_partialTotal)'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -2190,6 +2223,7 @@ arc('8.12B', 'card-balance-across-two-months', {
 });
 
 arc('8.12B', 'months-to-clear-a-balance', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'A balance of $\\${{balance}}$ carries no further interest and $\\${{already}}$ has been paid. At $\\${{payment}}$ a month, how many more months clear it?',
   generator: {
@@ -2214,7 +2248,7 @@ arc('8.12B', 'months-to-clear-a-balance', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The $\\${{already}}$ already paid leaves $\\${{payment}}$x{{months}} outstanding.', 'At $\\${{payment}}$ a month that is {{answer}} more months.'],
+  reasoning: ['The $\\${{already}}$ already paid leaves ${{payment}} \\times {{months}}$ dollars outstanding.', 'At $\\${{payment}}$ a month that is {{answer}} more months.'],
   answerSummary: { headline: 'Only the unpaid part still takes months.', text: 'It takes ${{answer}}$ more months.' },
   hint: 'Part of the balance has already gone.',
   feedback: 'Dividing the whole balance ignores what has been paid.',
@@ -2262,11 +2296,12 @@ arc('8.12B', 'extra-paid-over-the-amount-borrowed', {
 // Percent increase and decrease.
 
 arc('7.4D', 'worth-once-two-years-of-loss-are-applied', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Bought for $\\${{value}}$, a {{tool}} sheds {{p}}% over twelve months and a further {{q}}% of whatever remains. Where does its worth end up?',
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       hundreds: { type: 'int', min: 4, max: 20 },
       p: { type: 'int', min: 10, max: 40, step: 10 },
       q: { type: 'int', min: 10, max: 40, step: 10 },
@@ -2295,11 +2330,12 @@ arc('7.4D', 'worth-once-two-years-of-loss-are-applied', {
 });
 
 arc('7.4D', 'value-before-a-rise-and-a-fee', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'After rising {{p}}% and a $\\${{fee}}$ fitting charge, a {{tool}} stands at $\\${{after}}$. What was it before?',
   generator: {
     parameters: {
-      tool: contextParam(['drill', 'compressor', 'welder', 'generator', 'grinder']),
+      tool: contextParam(['drill', 'compressor', 'sander', 'generator', 'grinder']),
       hundreds: { type: 'int', min: 3, max: 18 },
       p: { type: 'int', min: 10, max: 50, step: 10 },
       fee: { type: 'int', min: 20, max: 120, step: 10 },
@@ -2371,8 +2407,9 @@ arc('7.4D', 'percent-rise-between-two-readings', {
 // Converting between measurement systems.
 
 arc('7.4E', 'drums-then-cost-from-a-tank', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'Using 1 gallon = 4 litres, a {{litres}}-litre tank is emptied into {{size}}-gallon drums. Each drum costs $\\${{each}}$ to ship. What is the shipping bill?',
+  prompt: 'Using 1 gallon = 4 liters, a tank of {{liters}} liters is emptied into {{size}}-gallon drums. Each drum costs $\\${{each}}$ to ship. What is the shipping bill?',
   generator: {
     parameters: {
       size: { type: 'int', min: 2, max: 6 },
@@ -2382,9 +2419,9 @@ arc('7.4E', 'drums-then-cost-from-a-tank', {
     },
     derived: {
       gallons: 'size*drums',
-      litres: 'gallons*4',
+      liters: 'gallons*4',
       answer: 'drums*each',
-      d_unitConversion: 'litres*each',
+      d_unitConversion: 'liters*each',
       d_forgotFinalStep: 'drums',
       d_usedGivenValue: 'billed',
     },
@@ -2396,15 +2433,16 @@ arc('7.4E', 'drums-then-cost-from-a-tank', {
     { label: money('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{litres}} litres is {{gallons}} gallons, which fills {{drums}} drums of {{size}} gallons.', 'At $\\${{each}}$ a drum that is $\\${{answer}}$.'],
-  answerSummary: { headline: 'Litres to gallons to drums, then price the drums.', text: 'The bill is $\\${{answer}}$.' },
-  hint: 'The shipping is charged per drum, not per litre.',
-  feedback: 'Pricing every litre charges far more than the drums cost.',
+  reasoning: ['{{liters}} liters is {{gallons}} gallons, which fills {{drums}} drums of {{size}} gallons.', 'At $\\${{each}}$ a drum that is $\\${{answer}}$.'],
+  answerSummary: { headline: 'Liters to gallons to drums, then price the drums.', text: 'The bill is $\\${{answer}}$.' },
+  hint: 'The shipping is charged per drum, not per liter.',
+  feedback: 'Pricing every liter charges far more than the drums cost.',
 });
 
 arc('7.4E', 'litres-needed-to-fill-an-order', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'Using 1 gallon = 4 litres, an order needs {{drums}} drums holding {{size}} gallons each. {{have}} litres are already in store. How many more litres are needed?',
+  prompt: 'Using 1 gallon = 4 liters, an order needs {{drums}} drums holding {{size}} gallons each. {{have}} liters are already in store. How many more liters are needed?',
   generator: {
     parameters: {
       size: { type: 'int', min: 2, max: 6 },
@@ -2428,10 +2466,10 @@ arc('7.4E', 'litres-needed-to-fill-an-order', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{drums}} drums of {{size}} gallons is {{gallons}} gallons, or {{needLitres}} litres.', 'With {{have}} already in store, {{answer}} more are needed.'],
-  answerSummary: { headline: 'Convert the order to litres before subtracting the stock.', text: '${{answer}}$ more litres are needed.' },
-  hint: 'The stock is measured in litres, so the order has to be too.',
-  feedback: 'Subtracting litres from gallons compares two different units.',
+  reasoning: ['{{drums}} drums of {{size}} gallons is {{gallons}} gallons, or {{needLitres}} liters.', 'With {{have}} already in store, {{answer}} more are needed.'],
+  answerSummary: { headline: 'Convert the order to liters before subtracting the stock.', text: '${{answer}}$ more liters are needed.' },
+  hint: 'The stock is measured in liters, so the order has to be too.',
+  feedback: 'Subtracting liters from gallons compares two different units.',
 });
 
 arc('7.4E', 'heavier-load-across-two-systems', {
@@ -2548,8 +2586,9 @@ arc('7.3B', 'stock-before-four-adjustments', {
 });
 
 arc('7.3B', 'two-stages-against-a-shrinking-run', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'context',
-  prompt: 'Out of {{total}} {{item}}, a {{machine}} completed {{n1}} in {{d1}}, and later {{n2}} in {{d2}} of the untouched balance. Against a sheet reading {{expected}}, how many stand unfinished?',
+  prompt: 'A {{machine}} finishes $\\frac{{{n1}}}{{{d1}}}$ of {{total}} {{item}}, then $\\frac{{{n2}}}{{{d2}}}$ of what is left. A log sheet predicts {{expected}} left. How many are really left?',
   generator: {
     parameters: {
       machine: MACHINES,
@@ -2571,7 +2610,7 @@ arc('7.3B', 'two-stages-against-a-shrinking-run', {
       d_forgotFinalStep: 'leftAfterFirst',
       d_usedGivenValue: 'expected',
     },
-    constraints: ['n1<d1', 'n2<d2', 'total-firstDone-total*n2/d2>0', 'expected!=answer'],
+    constraints: ['n1<d1', 'n2<d2', 'total-firstDone-total*n2/d2>0', 'expected!=answer', 'expected<total'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -2589,8 +2628,9 @@ arc('7.3B', 'two-stages-against-a-shrinking-run', {
 // Rate of change.
 
 arc('A.3B', 'hours-until-a-tank-reaches-a-level', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A tank held {{start}} litres and {{end}} litres {{hours}} hours later. At that rate, how many more hours until it holds {{floor}} litres?',
+  prompt: 'A tank held {{start}} liters and {{end}} liters {{hours}} hours later. At that rate, how many more hours until it holds {{floor}} liters?',
   generator: {
     parameters: {
       rate: { type: 'int', min: 6, max: 30 },
@@ -2615,18 +2655,19 @@ arc('A.3B', 'hours-until-a-tank-reaches-a-level', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The tank falls {{rate}} litres an hour, and {{end}} less {{floor}} is {{rate}}x{{moreHours}}.', 'That takes {{answer}} more hours.'],
+  reasoning: ['The tank falls {{rate}} liters an hour, and {{end}} less {{floor}} is ${{rate}} \\times {{moreHours}}$.', 'That takes {{answer}} more hours.'],
   answerSummary: { headline: 'Only the fall still to come takes more time.', text: 'It takes ${{answer}}$ more hours.' },
   hint: 'Work out the hourly fall from the two readings first.',
   feedback: 'Emptying the tank altogether goes further than the level asked for.',
 });
 
 arc('A.3B', 'level-the-tank-started-from', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'table',
   prompt: 'A tank falls by the same amount every hour. Using the readings below, how much did it hold at hour zero?',
   stimulus: {
     kind: 'table',
-    columns: ['Hour', 'Litres'],
+    columns: ['Hour', 'Liters'],
     rows: [['{{h1}}', '{{l1}}'], ['{{h2}}', '{{l2}}']],
   },
   generator: {
@@ -2654,15 +2695,16 @@ arc('A.3B', 'level-the-tank-started-from', {
     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Between the readings the tank loses {{rate}} litres an hour.', 'Adding {{h1}} hours of that back to {{l1}} gives {{answer}}.'],
-  answerSummary: { headline: 'Run the rate backwards to hour zero.', text: 'It held ${{answer}}$ litres.' },
+  reasoning: ['Between the readings the tank loses {{rate}} liters an hour.', 'Adding {{h1}} hours of that back to {{l1}} gives {{answer}}.'],
+  answerSummary: { headline: 'Run the rate backwards to hour zero.', text: 'It held ${{answer}}$ liters.' },
   hint: 'The first reading is already some hours into the fall.',
   feedback: 'The first reading is not the starting level.',
 });
 
 arc('A.3B', 'faster-of-a-rising-and-a-falling-tank', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
-  prompt: 'Two tanks were logged over the same {{hours}} hours. How many litres an hour does the falling one lose?',
+  prompt: 'Two tanks were logged over the same {{hours}} hours. How many liters an hour does the falling one lose?',
   stimulus: {
     kind: 'table',
     columns: ['Tank', 'Start', 'End'],
@@ -2694,8 +2736,8 @@ arc('A.3B', 'faster-of-a-rising-and-a-falling-tank', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Tank A goes from {{aStart}} to {{aEnd}}, a fall of {{d_forgotFinalStep}} litres over {{hours}} hours.', 'That is {{answer}} litres an hour.'],
-  answerSummary: { headline: 'A rate is the change shared over the time.', text: 'It loses ${{answer}}$ litres an hour.' },
+  reasoning: ['Tank A goes from {{aStart}} to {{aEnd}}, a fall of {{d_forgotFinalStep}} liters over {{hours}} hours.', 'That is {{answer}} liters an hour.'],
+  answerSummary: { headline: 'A rate is the change shared over the time.', text: 'It loses ${{answer}}$ liters an hour.' },
   hint: 'One tank rises and one falls; only the falling one is asked about.',
   feedback: 'The rising tank\'s rate answers about the wrong tank.',
 });
@@ -2704,6 +2746,7 @@ arc('A.3B', 'faster-of-a-rising-and-a-falling-tank', {
 // Inverse variation, in practical terms.
 
 arc('A2.6L', 'hours-after-the-crew-changes', {
+  familyVersion: 4,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A {{crew}} of {{w1}} would finish a job in {{h1}} hours. After {{worked}} hours, {{extra}} more people join. How many more hours does it take?',
   generator: {
@@ -2712,8 +2755,8 @@ arc('A2.6L', 'hours-after-the-crew-changes', {
       w1: { type: 'int', min: 2, max: 6 },
       h1: { type: 'int', min: 8, max: 24, step: 2 },
       worked: { type: 'int', min: 2, max: 6 },
-      extra: { type: 'int', min: 1, max: 4 },
-      quoted: { type: 'int', min: 2, max: 14 },
+      extra: { type: 'int', min: 2, max: 4 },
+      quoted: { type: 'int', min: 2, max: 10 },
     },
     derived: {
       totalWork: 'w1*h1',
@@ -2725,7 +2768,7 @@ arc('A2.6L', 'hours-after-the-crew-changes', {
       d_offByOneStep: 'round(leftWork/(w2+extra))',
       d_usedGivenValue: 'quoted',
     },
-    constraints: ['worked<h1', 'quoted!=answer', 'round(leftWork/w2)>0', 'round(leftWork/(w2+extra))!=round(leftWork/w2)'],
+    constraints: ['worked<h1', 'quoted!=answer', 'round(leftWork/w2)>0', 'round(leftWork/(w2+extra))!=round(leftWork/w2)', 'leftWork%w2==0'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -2851,6 +2894,7 @@ arc('6.9C', 'stock-before-an-arrival-and-a-sale', {
 });
 
 arc('6.9C', 'how-many-fit-in-each-case', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'A {{crew}} packed {{total}} {{item}} into {{groups}} equal cases with {{extra}} left over. The label says {{perCase}}. How many are in each case?',
   generator: {
@@ -2877,15 +2921,16 @@ arc('6.9C', 'how-many-fit-in-each-case', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The {{extra}} left over never went into a case, leaving {{groups}}x{{each}} packed.', 'Shared between {{groups}} cases that is {{answer}} each.'],
+  reasoning: ['The {{extra}} left over never went into a case, leaving ${{groups}} \\times {{each}}$ packed.', 'Shared between {{groups}} cases that is {{answer}} each.'],
   answerSummary: { headline: 'Set the leftovers aside before dividing.', text: 'Each case holds ${{answer}}$.' },
   hint: 'Not everything counted went into a case.',
   feedback: 'Dividing the whole count spreads the leftovers into the cases.',
 });
 
 arc('6.9C', 'space-left-on-a-shelf', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
-  prompt: 'A shelf is described below and stock arrives in boxes of {{per}}. How many more {{item}} fit?',
+  prompt: 'A shelf is described below. Stock arrives in boxes of {{per}} but goes on the shelf one at a time. How many more {{item}} fit?',
   stimulus: {
     kind: 'table',
     columns: ['Shelf', 'Amount'],
@@ -2923,11 +2968,12 @@ arc('6.9C', 'space-left-on-a-shelf', {
 // Two-step relationships in a situation.
 
 arc('7.10C', 'bill-with-call-out-labour-and-parts', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A {{worker}} charges $\\${{fee}}$ to call out plus $\\${{rate}}$ an hour, and fitted $\\${{parts}}$ of parts. What is a {{hours}}-hour bill?',
+  prompt: 'A {{worker}} charges $\\${{fee}}$ to come out plus $\\${{rate}}$ an hour, and used $\\${{parts}}$ of parts. What is the bill for {{hours}} hours?',
   generator: {
     parameters: {
-      worker: contextParam(['mechanic', 'technician', 'plumber', 'fitter', 'electrician']),
+      worker: contextParam(['mechanic', 'technician', 'plumber', 'fitter', 'roofer']),
       fee: { type: 'int', min: 30, max: 90, step: 10 },
       rate: { type: 'int', min: 25, max: 70, step: 5 },
       hours: { type: 'int', min: 2, max: 8 },
@@ -2948,15 +2994,16 @@ arc('7.10C', 'bill-with-call-out-labour-and-parts', {
     { label: money('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{hours}} hours at $\\${{rate}}$ is $\\${{rate}}$x{{hours}}, plus $\\${{parts}}$ of parts.', 'With the $\\${{fee}}$ call-out the bill is $\\${{answer}}$.'],
-  answerSummary: { headline: 'The call-out is charged once, whatever the hours.', text: 'The bill is $\\${{answer}}$.' },
+  reasoning: ['{{hours}} hours at $\\${{rate}}$ is $\\${{rate}} \\times {{hours}}$, plus $\\${{parts}}$ of parts.', 'With the $\\${{fee}}$ service charge the bill is $\\${{answer}}$.'],
+  answerSummary: { headline: 'The service charge is charged once, whatever the hours.', text: 'The bill is $\\${{answer}}$.' },
   hint: 'Three separate charges make up the bill.',
-  feedback: 'Leaving the call-out out understates the bill.',
+  feedback: 'Leaving out the service charge understates the bill.',
 });
 
 arc('7.10C', 'hours-inside-a-bill', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'context',
-  prompt: 'A bill of $\\${{total}}$ covers a $\\${{fee}}$ call-out, $\\${{parts}}$ of parts and labour at $\\${{rate}}$ an hour. How many hours were worked?',
+  prompt: 'A bill of $\\${{total}}$ covers a $\\${{fee}}$ service charge, $\\${{parts}}$ of parts and labor at $\\${{rate}}$ an hour. How many hours were worked?',
   generator: {
     parameters: {
       fee: { type: 'int', min: 30, max: 90, step: 10 },
@@ -2980,19 +3027,20 @@ arc('7.10C', 'hours-inside-a-bill', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Taking off the call-out and the parts leaves $\\${{rate}}$x{{hours}} of labour.', 'At $\\${{rate}}$ an hour that is {{answer}} hours.'],
+  reasoning: ['Taking off the service charge and the parts leaves $\\${{rate}} \\times {{hours}}$ of labor.', 'At $\\${{rate}}$ an hour that is {{answer}} hours.'],
   answerSummary: { headline: 'Strip the fixed charges before dividing by the rate.', text: 'It was ${{answer}}$ hours.' },
   hint: 'Only part of the bill was earned by the hour.',
-  feedback: 'Dividing the whole bill counts the call-out and parts as labour.',
+  feedback: 'Dividing the whole bill counts the service charge and parts as labor.',
 });
 
 arc('7.10C', 'hours-a-budget-covers', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
-  prompt: 'A job is costed below. How many whole hours of labour can be paid for?',
+  prompt: 'A job is costed below. How many whole hours of labor can be paid for?',
   stimulus: {
     kind: 'table',
     columns: ['Item', 'Amount'],
-    rows: [['Budget', '$\\${{budget}}$'], ['Permit', '$\\${{permit}}$'], ['Labour', '$\\${{rate}}$ an hour']],
+    rows: [['Budget', '$\\${{budget}}$'], ['Permit', '$\\${{permit}}$'], ['Labor', '$\\${{rate}}$ an hour']],
   },
   generator: {
     parameters: {
@@ -3017,16 +3065,17 @@ arc('7.10C', 'hours-a-budget-covers', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The permit comes out first, leaving $\\${{rate}}$x{{hours}} and a little over.', 'That pays for {{answer}} whole hours.'],
-  answerSummary: { headline: 'The permit is paid before any labour.', text: '${{answer}}$ whole hours can be paid for.' },
-  hint: 'Not all of the budget is available for labour.',
-  feedback: 'Spending the whole budget on labour leaves the permit unpaid.',
+  reasoning: ['The permit comes out first, leaving $\\${{rate}} \\times {{hours}}$ and a little over.', 'That pays for {{answer}} whole hours.'],
+  answerSummary: { headline: 'The permit is paid before any labor.', text: '${{answer}}$ whole hours can be paid for.' },
+  hint: 'Not all of the budget is available for labor.',
+  feedback: 'Spending the whole budget on labor leaves the permit unpaid.',
 });
 
 // ================================================================ 8.8B
 // Two plans, compared.
 
 arc('8.8B', 'cost-of-a-plan-after-a-joining-fee', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Plan A costs $\\${{feeA}}$ to join then $\\${{rateA}}$ a month, and adds a $\\${{yearly}}$ charge once a year. What does {{months}} months cost?',
   generator: {
@@ -3052,7 +3101,7 @@ arc('8.8B', 'cost-of-a-plan-after-a-joining-fee', {
     { label: money('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['{{months}} months at $\\${{rateA}}$ plus the $\\${{feeA}}$ joining fee is $\\${{d_forgotFinalStep}}$.', 'The yearly charge applies {{years}} times, giving $\\${{answer}}$.'],
+  reasoning: ['{{months}} months at $\\${{rateA}}$ plus the $\\${{feeA}}$ joining fee is $\\${{d_forgotFinalStep}}$.', 'The yearly charge is paid {{years}} time{{years|plural}}, giving $\\${{answer}}$.'],
   answerSummary: { headline: 'The joining fee is paid once and the yearly charge once a year.', text: 'It costs $\\${{answer}}$.' },
   hint: 'Three different charges run on three different clocks.',
   feedback: 'Leaving the yearly charge out understates the plan.',
@@ -3092,6 +3141,7 @@ arc('8.8B', 'month-the-two-plans-level', {
 });
 
 arc('8.8B', 'total-paid-on-the-better-plan', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Over {{months}} months, which of the two plans below costs less, and what is its total?',
   stimulus: {
@@ -3125,7 +3175,7 @@ arc('8.8B', 'total-paid-on-the-better-plan', {
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
   reasoning: ['Over {{months}} months plan A costs $\\${{costA}}$ and plan B costs $\\${{costB}}$.', 'The cheaper of the two is $\\${{answer}}$.'],
-  answerSummary: { headline: 'A lower joining fee does not always mean a lower total.', text: 'The cheaper plan costs $\\${{answer}}$.' },
+  answerSummary: { headline: 'Total both plans over the whole period.', text: 'The cheaper plan costs $\\${{answer}}$.' },
   hint: 'Total each plan over the whole period before comparing.',
   feedback: 'The monthly payments alone leave the joining fee unpaid.',
 });
@@ -3168,6 +3218,7 @@ arc('8.12C', 'total-saved-with-a-raise-partway', {
 });
 
 arc('8.12C', 'monthly-amount-a-target-needs', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'A {{worker}} wants $\\${{target}}$ in {{years}} years and has $\\${{start}}$ now. How much must be put away each month?',
   generator: {
@@ -3197,10 +3248,11 @@ arc('8.12C', 'monthly-amount-a-target-needs', {
   reasoning: ['The $\\${{start}}$ already saved leaves $\\${{target}}$-$\\${{start}}$ to find over {{months}} months.', 'That is $\\${{answer}}$ a month.'],
   answerSummary: { headline: 'What is already saved reduces what must be found.', text: 'It is $\\${{answer}}$ a month.' },
   hint: 'The target is not all still to be saved.',
-  feedback: 'Spreading the whole target ignores the money already put by.',
+  feedback: 'Spreading the whole target ignores the money already saved.',
 });
 
 arc('8.12C', 'months-still-to-go', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'A savings plan stands as below. How many more months until the target is reached?',
   stimulus: {
@@ -3232,7 +3284,7 @@ arc('8.12C', 'months-still-to-go', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['$\\${{target}}$ less the $\\${{saved}}$ already put by leaves $\\${{monthly}}$x{{months}}.', 'At $\\${{monthly}}$ a month that is {{answer}} months.'],
+  reasoning: ['$\\${{target}}$ less the $\\${{saved}}$ already saved leaves $\\${{monthly}} \\times {{months}}$.', 'At $\\${{monthly}}$ a month that is {{answer}} months.'],
   answerSummary: { headline: 'Only the shortfall still takes months.', text: 'It takes ${{answer}}$ more months.' },
   hint: 'Part of the target is already met.',
   feedback: 'Dividing the whole target ignores what is already saved.',
@@ -3242,14 +3294,14 @@ arc('8.12C', 'months-still-to-go', {
 // Compound growth.
 
 arc('8.12D', 'compounding-around-a-mid-term-withdrawal', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'An investment of $\\${{principal}}$ grows {{r}}% a year. $\\${{wd}}$ is drawn out once year one has been credited. Where does it stand a year later?',
   generator: {
     parameters: {
       hundreds: { type: 'int', min: 10, max: 40 },
-      // 10 or 20 per cent on hundreds, and a withdrawal in hundreds, keeps every
-      // balance a whole number of dollars through two years of compounding.
-      r: { type: 'int', min: 10, max: 20, step: 10 },
+      // The constraints keep every balance a whole number of dollars.
+      r: { type: 'int', min: 5, max: 10, step: 5 },
       wd: { type: 'int', min: 100, max: 500, step: 100 },
       posted: { type: 'int', min: 1600, max: 5200, step: 100 },
     },
@@ -3264,7 +3316,7 @@ arc('8.12D', 'compounding-around-a-mid-term-withdrawal', {
     },
     // principal*r/100 above the withdrawal keeps the simple-interest reading
     // dependably below the compound one.
-    constraints: ['year1-wd>0', 'posted!=answer', 'principal*r/100>wd'],
+    constraints: ['year1-wd>0', 'posted!=answer', 'principal*r/100>wd', 'answer==round(answer)', 'd_partialTotal==round(d_partialTotal)'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -3279,12 +3331,13 @@ arc('8.12D', 'compounding-around-a-mid-term-withdrawal', {
 });
 
 arc('8.12D', 'deposit-behind-a-two-year-balance', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'reverseReasoning', representation: 'context',
   prompt: 'An account compounding yearly at {{r}}% holds $\\${{balance}}$ after two years. The statement listed $\\${{listed}}$. What was deposited?',
   generator: {
     parameters: {
       hundreds: { type: 'int', min: 8, max: 40 },
-      r: { type: 'int', min: 10, max: 20, step: 10 },
+      r: { type: 'int', min: 5, max: 10, step: 5 },
       listed: { type: 'int', min: 800, max: 4000, step: 100 },
     },
     derived: {
@@ -3295,7 +3348,7 @@ arc('8.12D', 'deposit-behind-a-two-year-balance', {
       d_offByOneStep: 'round(answer*100/(100+r))',
       d_usedGivenValue: 'listed',
     },
-    constraints: ['listed!=answer'],
+    constraints: ['listed!=answer', 'balance==round(balance)'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },

@@ -1504,7 +1504,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept, b",
               "answer": "-5",
               "inputProfile": "number"
             },
@@ -1869,7 +1869,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept, b",
               "answer": "100",
               "inputProfile": "number"
             },
@@ -3643,7 +3643,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept, b",
               "answer": "3",
               "inputProfile": "number"
             },
@@ -3819,9 +3819,9 @@
         {
           "questionId": "m3t2l4h-p-17",
           "familyId": "mathmaster:sat:A.3D:ccmr-challenge-parameter-boundary-point",
-          "familyVersion": 1,
+          "familyVersion": 3,
           "standard": "A.3D",
-          "prompt": "The point $({{x}},{{y}})$ lies on the boundary line of $y\\le kx+{{b}}$. What is the value of $k$?",
+          "prompt": "The point $({{x}},{{y}})$ lies on the boundary line of $y\\le kx{{b|term}}$. What is the value of $k$?",
           "studentActions": [
             "multipleResponses"
           ],
@@ -3902,8 +3902,8 @@
           "solutionReview": {
             "headline": "On the boundary the inequality is an equation; substitute the point: k={{k}}.",
             "reasoning": [
-              "On the boundary line, y=kx {{b|signed}} holds exactly.",
-              "Substitute ({{x}},{{y}}): {{y}}=k· {{x}} {{b|signed}}.",
+              "On the boundary line, y=kx {{b|term}} holds exactly.",
+              "Substitute ({{x}},{{y}}): {{y}}=k· {{x}} {{b|term}}.",
               "Solve for k: {{y}}-{{b|paren}}={{kx}}. The coefficient of k is {{x}}, so k={{k}}."
             ],
             "commonError": "Forgetting to subtract {{b}} before dividing by {{x}}.",
@@ -3922,7 +3922,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3D_challenge_1_parameter-boundary-point_v21",
             "familyId": "mathmaster:sat:A.3D:ccmr-challenge-parameter-boundary-point",
-            "familyVersion": 1
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. A point on the boundary line of y ≤ kx + 2 makes…",
@@ -3939,7 +3939,7 @@
         {
           "questionId": "m3t2l4h-p-18",
           "familyId": "mathmaster:sat:A.3D:ccmr-challenge-minimum-integer-y",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.3D",
           "prompt": "For an integer value of $y$, the point $({{x}},y)$ must satisfy $y>{{m}}x {{b|signed}}$. What is the least possible value of $y$?",
           "studentActions": [
@@ -4063,7 +4063,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3D_challenge_3_minimum-integer-y_v21",
             "familyId": "mathmaster:sat:A.3D:ccmr-challenge-minimum-integer-y",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. For y > 4, is y = 4 a solution?",

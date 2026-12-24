@@ -298,7 +298,7 @@
               "match": [
                 "{{bxn}}"
               ],
-              "message": "An exponent counts factors: {{b}}^{{n}} is {{b}} times itself {{n}} times, not {{b}} · {{n}}."
+              "message": "An exponent counts factors. {{b}}^{{n}} is {{n}} factors of {{b}} multiplied together, not {{b}} · {{n}}."
             },
             {
               "field": "negativePower",
@@ -2202,7 +2202,10 @@
               "label": "Simplified",
               "answer": "x/2",
               "inputProfile": "expression",
-              "gradingMode": "simplestRadicalForm"
+              "gradingMode": "simplestRadicalForm",
+              "acceptedAnswers": [
+                "0.5x"
+              ]
             }
           ],
           "hints": [
@@ -2493,7 +2496,7 @@
         {
           "questionId": "m4t1l1h-prh-4",
           "familyId": "mathmaster:sat:A.11B:ccmr-challenge-missing-exponent-parameter",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.11B",
           "prompt": "For $x\\ne0$, $\\dfrac{(x^{ {{p}} })^{ {{q}} }}{x^k}=x{{r|pow}}$. What is the value of $k$?",
           "studentActions": [
@@ -2559,9 +2562,9 @@
               "answer": "{{k}}",
               "optionRationales": {
                 "{{k}}": "Right: (x^{{p}})^{{q}} = x^({{p}}·{{q}}), and dividing by x^k subtracts k.",
-                "{{dAdded}}": "This adds k. Dividing by x^k subtracts k from the exponent.",
+                "{{dAdded}}": "This subtracts in the wrong order: {{p}}·{{q}} − k must equal {{r}}.",
                 "{{dNoSubtraction}}": "This leaves out the division by x^k.",
-                "{{dReversed}}": "This subtracts in the wrong order: {{p}}·{{q}} − k must equal {{r}}."
+                "{{dReversed}}": "This adds k. Dividing by x^k subtracts k from the exponent."
               }
             }
           ],
@@ -2617,7 +2620,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11B_challenge_2_missing_exponent_parameter_v21",
             "familyId": "mathmaster:sat:A.11B:ccmr-challenge-missing-exponent-parameter",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. (x²)³ equals…",
@@ -2634,7 +2637,7 @@
         {
           "questionId": "m4t1l1h-prh-5",
           "familyId": "mathmaster:sat:A.11B:power-exponent-law",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.11B",
           "prompt": "For $x\\ne0$, $(x^{ {{a}} })^{ {{b}} }=x^n$. What is the value of $n$?",
           "studentActions": [
@@ -2743,7 +2746,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11B_2_power_exponent_law_v21",
             "familyId": "mathmaster:sat:A.11B:power-exponent-law",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. (x²)³ means…",
@@ -2951,7 +2954,8 @@
               "id": "zero",
               "label": "{{c}}x⁰ =",
               "answer": "{{c}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "gradingMode": "simplestRadicalForm"
             }
           ],
           "misconceptions": [

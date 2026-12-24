@@ -350,7 +350,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     resolveDisciplineFormState resolveFamilyMessage resolveHeldSectionRecovery
     resolveStudentPersistenceHold resolveTeamsNotice resolveWeeklyPathGoalSnapshot
     retryAllClassroomGradeSyncs retryClassroomGradeSync retryLiveChallengeAchievementJobs
-    reverseClassPointAward reviewRetroactiveAccommodation revokeRewardGrant runTestCycleBulkAction
+    reverseClassPointAward reviewLateAnswers reviewRetroactiveAccommodation revokeRewardGrant runTestCycleBulkAction
     runWeeklyPathClassroomSyncNow saveClass saveClassRewardCatalog saveClassroomCourseMapping
     saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
     setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail

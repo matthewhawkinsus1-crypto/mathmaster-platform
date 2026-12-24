@@ -14,13 +14,23 @@ const lesson = { title: 'Lines', assignedClassIds: ['c1', 'c2'] };
 const classes = { c1: { teacherOfRecord: TEACHER }, c2: { teacherOfRecord: 'co.teacher@harness.example' }, c9: { teacherOfRecord: 'new.teacher@harness.example' } };
 let store = {};
 let masks = [];
+let deleted = [];
 
 const at = (data, segments) => segments.reduce((value, key) => value?.[key], data);
 const collection = (name, filters = [], mask = null) => ({
   where: (field, _op, value) => collection(name, [...filters, [field, value]], mask),
   select: (...fields) => collection(name, filters, fields),
   limit: () => collection(name, filters, mask),
-  doc: (id) => ({ id, get: async () => ({ id, exists: store[name]?.[id] !== undefined, data: () => store[name]?.[id] }) }),
+  doc: (id) => {
+    const ref = {
+      id,
+      path: `${name}/${id}`,
+      set: async () => {},
+      delete: async () => { deleted.push(ref.path); },
+      get: async () => ({ id, ref, exists: store[name]?.[id] !== undefined, data: () => store[name]?.[id] }),
+    };
+    return ref;
+  },
   get: async () => {
     if (name === 'grades') masks.push(mask);
     const docs = Object.entries(store[name] || {})
@@ -29,7 +39,10 @@ const collection = (name, filters = [], mask = null) => ({
     return { docs, size: docs.length };
   },
 });
-const db = { collection: (name) => collection(name) };
+const db = {
+  collection: (name) => collection(name),
+  batch: () => ({ delete: (ref) => { deleted.push(ref.path); }, commit: async () => {} }),
+};
 
 const Module = require('node:module');
 const loadModule = Module._load;
@@ -43,7 +56,7 @@ Module._load = loadModule;
 const ask = (email, data = { assignmentId: LESSON, everyStudent: true }) => backend.getAssignmentEvidenceSummary.run({
   auth: { uid: `u-${email}`, token: { role: 'teacher', email, email_verified: true } }, data,
 });
-const school = (grades, extra = {}) => { masks = []; store = { assignments: { [LESSON]: lesson }, classes, grades, ...extra }; };
+const school = (grades, extra = {}) => { masks = []; deleted = []; store = { assignments: { [LESSON]: lesson }, classes, grades, ...extra }; };
 const worked = { gradesByAssignment: { [LESSON]: { 0: { status: 'correct' } } } };
 
 test('a student who moved to another teacher after working on the lesson is found', async () => {
@@ -76,9 +89,39 @@ test('a teacher of any one of the lesson\'s classes may ask; another teacher may
   assert.equal(masks.length, 0, 'refused before a student record is read');
 });
 
-test('the delete dialog\'s own question is as it was', async () => {
-  school({ s1: { classId: 'c1', ...worked } }, { classes: { ...classes, c2: { teacherOfRecord: TEACHER } } });
+const mine = { classes: { ...classes, c2: { teacherOfRecord: TEACHER } } };
+const lifecycle = (data) => backend.manageAssignmentLifecycle.run({
+  auth: { uid: 'u-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } }, data: { assignmentId: LESSON, ...data },
+});
+
+test('the delete dialog is told of a moved student\'s work, and counts each student once', async () => {
+  school({ s1: { classId: 'c1' }, moved: { classId: 'c9', ...worked } }, mine);
   const answer = await ask(TEACHER, { assignmentId: LESSON });
   assert.deepEqual([answer.studentsWithWork, answer.canDelete, answer.everyStudent], [1, false, undefined]);
-  assert.equal(masks.length, 2, 'one read for each of its classes');
+  assert.equal(masks.length, 1, 'one read of the students');
+  school({ s1: { classId: 'c1', ...worked }, moved: { classId: 'c9', ...worked } }, mine);
+  assert.equal((await ask(TEACHER, { assignmentId: LESSON })).studentsWithWork, 2);
+});
+
+test('delete itself is refused for a moved student\'s work, and nothing is deleted', async () => {
+  school({ moved: { classId: 'c9', ...worked } }, mine);
+  await assert.rejects(lifecycle({ action: 'delete', confirmTitle: 'Lines' }), (error) => (
+    error.code === 'failed-precondition' && /^1 student has work on this assignment\. Archive it instead/.test(error.message)
+  ));
+  assert.deepEqual([deleted, Boolean(store.assignments[LESSON])], [[], true]);
+});
+
+test('each kind of work a moved student can have stops the delete', async () => {
+  for (const kind of ['gradesByAssignment', 'dolGradesByAssignment', 'classworkGradesByAssignment', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment']) {
+    school({ moved: { classId: 'c9', [kind]: { [LESSON]: { 0: { answer: 'x = 2' } } } } }, mine);
+    await assert.rejects(lifecycle({ action: 'delete', confirmTitle: 'Lines' }), { code: 'failed-precondition' }, kind);
+    assert.deepEqual(deleted, [], kind);
+  }
+});
+
+test('a lesson nobody has worked on is still deleted', async () => {
+  school({ s1: { classId: 'c1', gradesByAssignment: { other: { 0: {} } } } }, mine);
+  assert.equal((await ask(TEACHER, { assignmentId: LESSON })).canDelete, true);
+  assert.equal((await lifecycle({ action: 'delete', confirmTitle: 'Lines' })).deleted, true);
+  assert.ok(deleted.includes(`assignments/${LESSON}`));
 });

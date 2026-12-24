@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-combined-effects",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Analyze $g(x)={{a}}|{{b}}(x-({{h}}))|{{k|signed}}$ relative to $y=|x|$.",
+      "prompt": "Analyze $g(x)={{a}}|{{b}}{{h|xshift}}|{{k|term}}$ relative to $y=|x|$.",
       "responseFields": [
         {
           "id": "vertical-scale",
@@ -77,7 +77,10 @@
           "id": "range",
           "label": "Range",
           "inputProfile": "inequality",
-          "expected": "y<={{k}}"
+          "expected": "y<={{k}}",
+          "accepted": [
+            "g(x)<={{k}}"
+          ]
         }
       ],
       "generator": {
@@ -125,7 +128,7 @@
           "difficultyBand": 2,
           "taskType": "interpretation",
           "representation": "symbolic",
-          "prompt": "Analyze $g(x)=-1.5|2(x-({{h}}))|{{k|signed}}$ relative to $y=|x|$. Identify the scale factors, opening, vertex, and range.",
+          "prompt": "Analyze $g(x)=-1.5|2{{h|xshift}}|{{k|term}}$ relative to $y=|x|$. Identify the scale factors, opening, vertex, and range.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -181,7 +184,10 @@
               "id": "range",
               "label": "Range",
               "inputProfile": "inequality",
-              "expected": "y<={{k}}"
+              "expected": "y<={{k}}",
+              "accepted": [
+                "g(x)<={{k}}"
+              ]
             }
           ],
           "solutionReview": {
@@ -220,7 +226,7 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "multipleRepresentation",
-          "prompt": "Analyze $g(x)=-3|4(x-({{h}}))|{{k|signed}}$ relative to $y=|x|$. Determine the scale factors, opening, vertex, range, and effective arm-slope magnitude.",
+          "prompt": "Analyze $g(x)=-3|4{{h|xshift}}|{{k|term}}$ relative to $y=|x|$. Determine the scale factors, opening, vertex, range, and effective arm-slope magnitude.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -276,7 +282,10 @@
               "id": "range",
               "label": "Range",
               "inputProfile": "inequality",
-              "expected": "y<={{k}}"
+              "expected": "y<={{k}}",
+              "accepted": [
+                "g(x)<={{k}}"
+              ]
             },
             {
               "id": "effective-slope",
@@ -324,7 +333,10 @@
           "A downward-opening absolute-value graph with vertex height {{k}} has range $y\\le {{k}}$."
         ],
         "answerSummary": "Vertical scale {{va}}, horizontal scale {{hb}}, x-axis reflection, vertex $({{h}},{{k}})$, opens down, range $y\\le {{k}}$."
-      }
+      },
+      "supportHints": [
+        "The outside number changes heights, and the inside number changes widths. Find the x that makes the inside 0."
+      ]
     },
     {
       "id": "mm_A2_6C_v2_negative-b-point-map",
@@ -334,7 +346,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-point-map",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -343,7 +355,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Map parent points through $g(x)=2|-4(x-({{h}}))|{{k|signed}}$ and analyze b=-4.",
+      "prompt": "Map parent points through $g(x)=2|-4{{h|xshift}}|{{k|term}}$ and analyze b=-4.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -440,7 +452,7 @@
           "difficultyBand": 3,
           "taskType": "representationTranslation",
           "representation": "table",
-          "prompt": "Map parent points through $g(x)=|-4(x-({{h}}))|{{k|signed}}$ and explain why b=-4 does not create a distinct visible reflection for the even absolute-value parent.",
+          "prompt": "Map parent points through $g(x)=|-4{{h|xshift}}|{{k|term}}$ and explain why b=-4 does not create a distinct visible reflection for the even absolute-value parent.",
           "stimulus": {
             "kind": "table",
             "title": "Parent points to map",
@@ -551,7 +563,10 @@
           "The horizontal scale is $1/4$. Because $|x|$ is even, the negative inside factor swaps the two arms without creating a visibly different reflection."
         ],
         "answerSummary": "Images $({{hp1}},{{ay}})$, $({{h}},{{k}})$, $({{hm1}},{{ay}})$; horizontal scale $1/4$; no distinct visible reflection."
-      }
+      },
+      "supportHints": [
+        "Set the inside equal to each parent x, and solve for x. Then work out the height."
+      ]
     },
     {
       "id": "mm_A2_6C_v2_graph-horizontal-stretch",
@@ -561,7 +576,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-graph-horizontal-stretch",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -570,7 +585,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "For $g(x)=0.5|0.5(x-({{h}}))|{{k|signed}}$, analyze the horizontal stretch and vertical compression.",
+      "prompt": "For $g(x)=0.5|0.5{{h|xshift}}|{{k|term}}$, analyze the horizontal stretch and vertical compression.",
       "stimulus": {
         "kind": "graph",
         "graph": {
@@ -647,7 +662,10 @@
           "For an absolute-value graph the arm slope magnitude is $|ab|=0.5(0.5)=0.25$."
         ],
         "answerSummary": "Horizontal stretch 2, vertical scale 0.5, vertex $({{h}},{{k}})$, arm slope magnitude 0.25."
-      }
+      },
+      "supportHints": [
+        "Width and height change separately. The inside number sets the width: is it more or less than 1?"
+      ]
     },
     {
       "id": "mm_A2_6C_v2_reverse-sequence",
@@ -657,7 +675,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-reverse-sequence",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -731,7 +749,10 @@
           "The vertex is $({{h}},{{k}})$ and the arm slope magnitude is $|ab|=6$. For $|x|$, negative b only swaps symmetric arms."
         ],
         "answerSummary": "$a=-3$, $b=-2$, vertex $({{h}},{{k}})$, arm slope magnitude 6, no distinct visible inside reflection."
-      }
+      },
+      "supportHints": [
+        "Outside numbers change heights, and inside numbers change widths. Which clues tell you a sign?"
+      ]
     },
     {
       "id": "mm_A2_6C_v2_negative-b-error",
@@ -741,7 +762,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6C:v2-negative-b-error",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -750,7 +771,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student says $g(x)=-2|-3(x-({{h}}))|{{k|signed}}$ has two visible reflections that cancel and a horizontal stretch by 3. Repair the analysis.",
+      "prompt": "A student says $g(x)=-2|-3{{h|xshift}}|{{k|term}}$ has two visible reflections that cancel and a horizontal stretch by 3. Repair the analysis.",
       "responseFields": [
         {
           "id": "reflection",
@@ -832,7 +853,10 @@
           "For the even parent $|x|$, negative b swaps the arms rather than producing a second visible reflection. The arm slope magnitude is $|-2(-3)|=6$ and the vertex is $({{h}},{{k}})$."
         ],
         "answerSummary": "Horizontal scale $1/3$, vertical scale 2, opens down, arm slope magnitude 6, vertex $({{h}},{{k}})$."
-      }
+      },
+      "supportHints": [
+        "Does an absolute value change when its inside changes sign? Use that to test each claimed reflection."
+      ]
     }
   ]
 }

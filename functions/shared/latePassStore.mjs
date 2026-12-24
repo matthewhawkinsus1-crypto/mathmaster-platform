@@ -34,6 +34,7 @@
  * conflict: Firestore retries the later one, which then sees the first's
  * open window and is refused (tests/platform/latePassConcurrency.test.mjs).
  */
+import { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION } from './solutionsOpened.mjs';
 import { createHash } from 'node:crypto';
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { authorizeClassPointsActor, classPointsAuthorizationContext } from './classPoints.mjs';
@@ -1110,7 +1111,7 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
  * again, the lock is written again.
  * ========================================================================= */
 
-export const LATE_PASS_SOLUTION_UNLOCKS_COLLECTION = 'latePassSolutionUnlocks';
+export { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION };
 /** How many locks and unlocks a teacher is shown for one student (most recent first). */
 export const LATE_PASS_SOLUTION_LOCKS_SHOWN = 30;
 const UNLOCK_HISTORY_KEPT = 20;
@@ -1163,6 +1164,7 @@ export async function allowLatePassAfterSolutions(db, {
       byEmail: teacherEmail,
       byRootAdmin: teacher.isRootAdmin === true,
       solutionsFirstOpenedAtMs: Number.isFinite(Number(lockSnap.data()?.firstOpenedAtMs)) ? Number(lockSnap.data().firstOpenedAtMs) : null,
+      ...(Number(lockSnap.data()?.lastOpenedAtMs) > 0 ? { solutionsLastOpenedAtMs: Number(lockSnap.data().lastOpenedAtMs) } : {}),
     };
     transaction.delete(lockRef);
     transaction.set(unlockRef, districtStamp(unlockRef, {

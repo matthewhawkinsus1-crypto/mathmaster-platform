@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-write-from-vertex-a",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26,14 +26,17 @@
           "id": "answer",
           "label": "Vertex-form equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+          "accepted": [
+            "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          ]
         }
       ],
       "solutionReview": {
         "headline": "Vertex form places the vertex directly inside the equation.",
         "reasoning": [
           "Use $y=a(x-h)^2+k$ with a={{a}}, h={{h}}, and k={{k}}.",
-          "That gives $y={{a}}(x{{nh|signed}})^2{{k|signed}}$."
+          "That gives $y={{a|coef}}(x{{nh|term}})^2{{k|term}}$."
         ]
       },
       "attemptFeedback": [
@@ -76,7 +79,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-vertex-point-full-equation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -91,14 +94,17 @@
           "id": "answer",
           "label": "Quadratic equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+          "accepted": [
+            "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+          ]
         }
       ],
       "solutionReview": {
         "headline": "The extra point determines the vertical stretch/reflection a.",
         "reasoning": [
-          "Substitute the vertex into $y=a(x-h)^2+k$, then use $({{x2}},{{y2}})$ to solve ${{y2}}={{a}}({{offset}})^2{{k|signed}}$.",
-          "The resulting coefficient is a={{a}}, so the complete model is $y={{a}}(x{{nh|signed}})^2{{k|signed}}$."
+          "Substitute the vertex into $y=a(x-h)^2+k$, then use $({{x2}},{{y2}})$ to solve ${{y2}}={{a}}({{offset}})^2{{k|term}}$.",
+          "The resulting coefficient is a={{a}}, so the complete model is $y={{a|coef}}(x{{nh|term}})^2{{k|term}}$."
         ]
       },
       "attemptFeedback": [
@@ -161,15 +167,18 @@
               "id": "answer",
               "label": "Complete vertex-form equation",
               "inputProfile": "equation",
-              "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}"
+              "expected": "y={{a}}(x{{nh|signed}})^2{{k|signed}}",
+              "accepted": [
+                "f(x)={{a}}(x{{nh|signed}})^2{{k|signed}}"
+              ]
             }
           ],
           "solutionReview": {
             "headline": "A point one unit from the vertex makes the scale coefficient especially accessible.",
             "reasoning": [
-              "Since x-h=1, the point satisfies {{y2}}=a(1)^2{{k|signed}}.",
+              "Since x-h=1, the point satisfies {{y2}}=a(1)^2{{k|term}}.",
               "Subtracting {{k}} gives a={{a}}.",
-              "The complete equation is y={{a}}(x{{nh|signed}})^2{{k|signed}}."
+              "The complete equation is y={{a|coef}}(x{{nh|term}})^2{{k|term}}."
             ],
             "answerSummary": "a={{a}} and the complete vertex-form equation."
           },
@@ -219,7 +228,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-vertex-to-standard-full",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -228,7 +237,7 @@
       "assessedConstruct": "A.6B",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "Convert $y={{a}}(x{{nh|signed}})^2{{k|signed}}$ to COMPLETE standard form $y=ax^2+bx+c$.",
+      "prompt": "Convert $y={{a|coef}}(x{{nh|term}})^2{{k|term}}$ to COMPLETE standard form $y=ax^2+bx+c$.",
       "responseFields": [
         {
           "id": "answer",
@@ -241,7 +250,7 @@
         "headline": "Conversion means expanding the entire square and combining every term.",
         "reasoning": [
           "$(x-h)^2=x^2-2hx+h^2$; multiplying by {{a}} gives the quadratic and linear coefficients.",
-          "After adding {{k}}, the standard form is $y={{a}}x^2{{bcoef|signed}}x{{ccoef|signed}}$."
+          "After adding {{k}}, the standard form is $y={{a|coef}}x^2{{bcoef|xterm}}{{ccoef|term}}$."
         ]
       },
       "attemptFeedback": [
@@ -286,7 +295,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-graph-to-vertex-equation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -309,26 +318,74 @@
             {
               "label": "Quadratic",
               "points": [
-                [
-                  "{{xm2}}",
-                  "{{ym2}}"
-                ],
-                [
-                  "{{xm1}}",
-                  "{{ym1}}"
-                ],
-                [
-                  "{{h}}",
-                  "{{k}}"
-                ],
-                [
-                  "{{xp1}}",
-                  "{{yp1}}"
-                ],
-                [
-                  "{{xp2}}",
-                  "{{yp2}}"
-                ]
+                {
+                  "x": "{{quax0}}",
+                  "y": "{{quay0}}"
+                },
+                {
+                  "x": "{{quax1}}",
+                  "y": "{{quay1}}"
+                },
+                {
+                  "x": "{{quax2}}",
+                  "y": "{{quay2}}"
+                },
+                {
+                  "x": "{{quax3}}",
+                  "y": "{{quay3}}"
+                },
+                {
+                  "x": "{{quax4}}",
+                  "y": "{{quay4}}"
+                },
+                {
+                  "x": "{{quax5}}",
+                  "y": "{{quay5}}"
+                },
+                {
+                  "x": "{{quax6}}",
+                  "y": "{{quay6}}"
+                },
+                {
+                  "x": "{{quax7}}",
+                  "y": "{{quay7}}"
+                },
+                {
+                  "x": "{{quax8}}",
+                  "y": "{{quay8}}"
+                },
+                {
+                  "x": "{{quax9}}",
+                  "y": "{{quay9}}"
+                },
+                {
+                  "x": "{{quax10}}",
+                  "y": "{{quay10}}"
+                },
+                {
+                  "x": "{{quax11}}",
+                  "y": "{{quay11}}"
+                },
+                {
+                  "x": "{{quax12}}",
+                  "y": "{{quay12}}"
+                },
+                {
+                  "x": "{{quax13}}",
+                  "y": "{{quay13}}"
+                },
+                {
+                  "x": "{{quax14}}",
+                  "y": "{{quay14}}"
+                },
+                {
+                  "x": "{{quax15}}",
+                  "y": "{{quay15}}"
+                },
+                {
+                  "x": "{{quax16}}",
+                  "y": "{{quay16}}"
+                }
               ]
             }
           ]
@@ -345,7 +402,7 @@
       "solutionReview": {
         "headline": "A graph gives h and k at the vertex, then another point determines a.",
         "reasoning": [
-          "The vertex is $({{h}},{{k}})$, so begin with $y=a(x{{nh|signed}})^2{{k|signed}}$.",
+          "The vertex is $({{h}},{{k}})$, so begin with $y=a(x{{nh|term}})^2{{k|term}}$.",
           "Using the point one unit from the vertex gives output {{yp1}}, so a={{a}}."
         ]
       },
@@ -385,7 +442,41 @@
           "ym2": "4*a+k",
           "ym1": "a+k",
           "yp1": "a+k",
-          "yp2": "4*a+k"
+          "yp2": "4*a+k",
+          "quax0": "h+(-2.0)",
+          "quay0": "a*(-2.0)*(-2.0)+k",
+          "quax1": "h+(-1.75)",
+          "quay1": "a*(-1.75)*(-1.75)+k",
+          "quax2": "h+(-1.5)",
+          "quay2": "a*(-1.5)*(-1.5)+k",
+          "quax3": "h+(-1.25)",
+          "quay3": "a*(-1.25)*(-1.25)+k",
+          "quax4": "h+(-1.0)",
+          "quay4": "a*(-1.0)*(-1.0)+k",
+          "quax5": "h+(-0.75)",
+          "quay5": "a*(-0.75)*(-0.75)+k",
+          "quax6": "h+(-0.5)",
+          "quay6": "a*(-0.5)*(-0.5)+k",
+          "quax7": "h+(-0.25)",
+          "quay7": "a*(-0.25)*(-0.25)+k",
+          "quax8": "h+(0.0)",
+          "quay8": "a*(0.0)*(0.0)+k",
+          "quax9": "h+(0.25)",
+          "quay9": "a*(0.25)*(0.25)+k",
+          "quax10": "h+(0.5)",
+          "quay10": "a*(0.5)*(0.5)+k",
+          "quax11": "h+(0.75)",
+          "quay11": "a*(0.75)*(0.75)+k",
+          "quax12": "h+(1.0)",
+          "quay12": "a*(1.0)*(1.0)+k",
+          "quax13": "h+(1.25)",
+          "quay13": "a*(1.25)*(1.25)+k",
+          "quax14": "h+(1.5)",
+          "quay14": "a*(1.5)*(1.5)+k",
+          "quax15": "h+(1.75)",
+          "quay15": "a*(1.75)*(1.75)+k",
+          "quax16": "h+(2.0)",
+          "quay16": "a*(2.0)*(2.0)+k"
         }
       }
     },
@@ -397,7 +488,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6B:v2-error-forgets-square-offset",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -419,7 +510,7 @@
         "headline": "The distance from the vertex is squared in vertex form.",
         "reasoning": [
           "After subtracting k, the remaining value equals $a({{offset}})^2$, not a by itself.",
-          "Dividing by {{offset}}² gives a={{a}}, so the correct equation is $y={{a}}(x{{nh|signed}})^2{{k|signed}}$."
+          "Dividing by {{offset}}² gives a={{a}}, so the correct equation is $y={{a|coef}}(x{{nh|term}})^2{{k|term}}$."
         ]
       },
       "attemptFeedback": [
@@ -480,11 +571,11 @@
               "choices": [
                 {
                   "id": "square",
-                  "label": "The student forgot to divide by (x-h)^2={{offset2}}."
+                  "label": "The student forgot to divide by the square of the horizontal distance, {{offset2}}."
                 },
                 {
                   "id": "linear",
-                  "label": "The student should divide only by x-h={{offset}}."
+                  "label": "The student should divide by the horizontal distance, {{offset}}, once."
                 }
               ],
               "expected": "square"
@@ -521,7 +612,7 @@
             "Use the entire squared horizontal distance when isolating a."
           ],
           "supportHints": [
-            "Compute (x2-h)^2 before dividing."
+            "Find the horizontal distance from the vertex to the point. Square it before you divide."
           ],
           "generator": {
             "parameters": {

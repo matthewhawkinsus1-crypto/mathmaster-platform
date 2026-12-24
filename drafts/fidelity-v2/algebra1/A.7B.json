@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-zeros-from-factors",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.7B",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Find the greater zero of $(x-{{r1}})(x-{{r2}})=0$.",
+      "prompt": "Find the greater zero of ${{r1|xshift}}{{r2|xshift}}=0$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -33,7 +33,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "A product is zero when one factor is zero. Solve for both zeros, then compare them."
       ],
       "generator": {
         "parameters": {
@@ -66,7 +66,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-factor-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -88,7 +88,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "Write one factor for each zero. Which parts of the factors multiply to make the constant?"
       ],
       "generator": {
         "parameters": {
@@ -152,7 +152,7 @@
           "solutionReview": {
             "headline": "Zeros translate to factors, and the constant comes from multiplying the factor constants.",
             "reasoning": [
-              "The zeros give factors x-({{r1}}) and x-({{r2}}).",
+              "The zeros give factors x-{{r1}} and x-{{r2}}.",
               "The constant term is (-{{r1}})(-{{r2}})={{c}}, equal to the product of the zeros."
             ],
             "answerSummary": "Constant term {{c}}."
@@ -191,7 +191,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-context-roots",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -200,7 +200,7 @@
       "assessedConstruct": "A.7B",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A height function is $h(t)=-{{a}}t(t-{{r}})$. At what positive time does the object return to height 0?",
+      "prompt": "A height function is $h(t)=-{{a|coef}}t(t-{{r}})$. At what positive time does the object return to height 0?",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -213,7 +213,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "The height is 0 when one factor is 0. Which factor gives a time after the start?"
       ],
       "generator": {
         "parameters": {
@@ -246,7 +246,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-check-factor",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -259,7 +259,7 @@
       "solutionReview": {
         "headline": "Set the factor equal to zero instead of copying its visible sign.",
         "reasoning": [
-          "Solve $x-{{r}}=0$.",
+          "Solve ${{r|xshift}}=0$.",
           "Adding {{r}} to both sides gives the zero $x={{r}}$."
         ],
         "answerSummary": "Zero {{r}}."
@@ -268,7 +268,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "Set the factor equal to zero and solve. Does your x make the factor 0?"
       ],
       "generator": {
         "parameters": {
@@ -296,7 +296,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-missing-root-from-sum",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -318,7 +318,7 @@
         "Connect each linear factor to the x-value that makes that factor equal zero."
       ],
       "supportHints": [
-        "A factor x-r produces the zero x=r; the sign inside the factor is opposite the zero's sign."
+        "The two zeros add to the given sum. What must you add to the known zero to reach it?"
       ],
       "generator": {
         "parameters": {
@@ -402,11 +402,13 @@
             },
             {
               "id": "equation",
-              "label": "Corresponding monic factored equation",
+              "label": "Corresponding monic factored equation, starting with y =",
               "inputProfile": "equation",
               "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
               "accepted": [
-                "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+                "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+                "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+                "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
               ]
             }
           ],

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-two-case-complete",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve $|x-({{h}})|={{d}}$. Write both linear cases, then give both real solutions.",
+      "prompt": "Solve $|x{{neg_h|term}}|={{d}}$. Write both linear cases, then give both real solutions.",
       "responseFields": [
         {
           "id": "case-plus",
@@ -63,7 +63,8 @@
         },
         "derived": {
           "left": "h-d",
-          "right": "h+d"
+          "right": "h+d",
+          "neg_h": "-h"
         }
       },
       "variants": [
@@ -78,7 +79,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "symbolic",
-          "prompt": "Solve $|{{m}}x{{b|signed}}|={{D}}$. Write both linear cases and solve completely. This is harder algebra, but the reasoning demand remains routine DOK 2.",
+          "prompt": "Solve $|{{m|coef}}x{{b|term}}|={{D}}$. Write both linear cases and solve completely.",
           "responseFields": [
             {
               "id": "case-plus",
@@ -106,11 +107,11 @@
             }
           ],
           "solutionReview": {
-            "headline": "A harder absolute-value equation can still be routine two-case solving.",
+            "headline": "An absolute-value equation splits into two linear cases.",
             "reasoning": [
-              "Split the equation into {{m}}x{{b|signed}}={{D}} and {{m}}x{{b|signed}}=-{{D}}.",
+              "Split the equation into {{m|coef}}x{{b|term}}={{D}} and {{m|coef}}x{{b|term}}=-{{D}}.",
               "Solving those two linear equations gives x={{left}} and x={{right}}.",
-              "The extra coefficient increases algebraic difficulty without changing the reasoning structure."
+              "Check both answers in the original equation."
             ],
             "answerSummary": "Solutions: x={{left}} and x={{right}}."
           },
@@ -142,7 +143,8 @@
               "b": "-m*h",
               "D": "m*s",
               "left": "h-s",
-              "right": "h+s"
+              "right": "h+s",
+              "neg_h": "-h"
             }
           }
         }
@@ -150,11 +152,14 @@
       "solutionReview": {
         "headline": "A positive absolute-value equation splits into two linear cases.",
         "reasoning": [
-          "$|x-{{h}}|={{d}}$ means the inside expression can equal {{d}} or -{{d}}.",
-          "Solving $x-{{h}}={{d}}$ and $x-{{h}}=-{{d}}$ gives the two symmetric solutions {{right}} and {{left}}."
+          "$|x{{neg_h|term}}|={{d}}$ means the inside expression can equal {{d}} or -{{d}}.",
+          "Solving ${{h|xshift}}={{d}}$ and ${{h|xshift}}=-{{d}}$ gives the two symmetric solutions {{right}} and {{left}}."
         ],
-        "answerSummary": "Cases $x-{{h}}={{d}}$ and $x-{{h}}=-{{d}}$; solutions {{left}} and {{right}}."
-      }
+        "answerSummary": "Cases ${{h|xshift}}={{d}}$ and ${{h|xshift}}=-{{d}}$; solutions {{left}} and {{right}}."
+      },
+      "supportHints": [
+        "The inside is that far from zero, on either side. Write one equation for each side."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_scaled-linear-inside",
@@ -164,7 +169,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-scaled-linear-inside",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -173,7 +178,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "procedural",
-      "prompt": "Solve ${{a}}|{{m}}x{{b|signed}}|{{k|signed}}={{y}}$. First isolate the absolute value, then write both linear cases and solve.",
+      "prompt": "Solve ${{a}}|{{m|coef}}x{{b|term}}|{{k|term}}={{y}}$. First isolate the absolute value, then write both linear cases and solve.",
       "responseFields": [
         {
           "id": "isolated",
@@ -255,7 +260,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student correctly isolates $|2x{{b|signed}}|={{D}}$ but then writes the positive case twice, so both branches are $2x{{b|signed}}={{D}}$. Diagnose the reasoning error, write the correct positive and negative cases, and finish both real solutions.",
+          "prompt": "A student solving ${{a}}|2x{{b|term}}|{{k|term}}={{y}}$ isolates the absolute value correctly but then writes the positive case twice. Diagnose the reasoning error, write the isolated equation and the correct positive and negative cases, and finish both real solutions.",
           "responseFields": [
             {
               "id": "isolated",
@@ -271,11 +276,11 @@
               "choices": [
                 {
                   "id": "negative-branch",
-                  "label": "The second branch must set the inside expression equal to -{{D}}, not +{{D}} again."
+                  "label": "The second branch must set the inside expression equal to the opposite number, not the same number again."
                 },
                 {
                   "id": "same",
-                  "label": "Both branches should use +{{D}}."
+                  "label": "Both branches should use the same positive number."
                 },
                 {
                   "id": "none",
@@ -312,8 +317,8 @@
           "solutionReview": {
             "headline": "A positive absolute-value target produces two opposite linear cases.",
             "reasoning": [
-              "The isolated equation is $|2x{{b|signed}}|={{D}}$.",
-              "The two cases are $2x{{b|signed}}={{D}}$ and $2x{{b|signed}}=-{{D}}$.",
+              "The isolated equation is $|2x{{b|term}}|={{D}}$.",
+              "The two cases are $2x{{b|term}}={{D}}$ and $2x{{b|term}}=-{{D}}$.",
               "Solving both gives x={{left}} and x={{right}}."
             ],
             "answerSummary": "Correct both branches; solutions x={{left}}, {{right}}."
@@ -335,13 +340,27 @@
                 "type": "int",
                 "min": 1,
                 "max": 6
+              },
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "k": {
+                "type": "int",
+                "min": -5,
+                "max": 5,
+                "exclude": [
+                  0
+                ]
               }
             },
             "derived": {
               "b": "-2*h",
               "D": "2*s",
               "left": "h-s",
-              "right": "h+s"
+              "right": "h+s",
+              "y": "a*D+k"
             }
           }
         }
@@ -349,12 +368,15 @@
       "solutionReview": {
         "headline": "Isolate the absolute value before splitting into cases.",
         "reasoning": [
-          "Undo the outside addition and multiplication first to obtain $|{{m}}x{{b|signed}}|={{D}}$.",
-          "Because {{D}} is positive, use the two cases ${{m}}x{{b|signed}}={{D}}$ and ${{m}}x{{b|signed}}=-{{D}}$.",
+          "Undo the outside addition and multiplication first to obtain $|{{m|coef}}x{{b|term}}|={{D}}$.",
+          "Because {{D}} is positive, use the two cases ${{m|coef}}x{{b|term}}={{D}}$ and ${{m|coef}}x{{b|term}}=-{{D}}$.",
           "Solving the two linear equations gives {{left}} and {{right}}."
         ],
-        "answerSummary": "$|{{m}}x{{b|signed}}|={{D}}$; solutions {{left}} and {{right}}."
-      }
+        "answerSummary": "$|{{m|coef}}x{{b|term}}|={{D}}$; solutions {{left}} and {{right}}."
+      },
+      "supportHints": [
+        "Undo the numbers outside the bars before you split. Start with what was added or subtracted."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_zero-distance-one-solution",
@@ -364,7 +386,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-zero-distance-one-solution",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -373,7 +395,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Solve ${{a}}|{{m}}x{{b|signed}}|{{k|signed}}={{k}}$. Use the table to record what happens after isolating the absolute value.",
+      "prompt": "Solve ${{a}}|{{m|coef}}x{{b|term}}|{{k|term}}={{k}}$. Use the table to record what happens after isolating the absolute value.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -384,7 +406,7 @@
           "rows": [
             [
               "Original",
-              "${{a}}|{{m}}x{{b|signed}}|{{k|signed}}={{k}}$"
+              "${{a}}|{{m|coef}}x{{b|term}}|{{k|term}}={{k}}$"
             ],
             [
               "Isolated absolute value",
@@ -464,12 +486,15 @@
       "solutionReview": {
         "headline": "Absolute value equals zero only when its inside is zero.",
         "reasoning": [
-          "After isolation the equation is $|{{m}}x{{b|signed}}|=0$.",
-          "An absolute value is zero only at zero, so the single remaining equation is ${{m}}x{{b|signed}}=0$.",
+          "After isolation the equation is $|{{m|coef}}x{{b|term}}|=0$.",
+          "An absolute value is zero only at zero, so the single remaining equation is ${{m|coef}}x{{b|term}}=0$.",
           "That equation gives the one real solution $x={{h}}$."
         ],
         "answerSummary": "One real solution: $x={{h}}$."
-      }
+      },
+      "supportHints": [
+        "Get the bars alone, then look at the number on the other side. How far from zero is it?"
+      ]
     },
     {
       "id": "mm_A2_6E_v2_context-two-times",
@@ -479,7 +504,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-context-two-times",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -568,7 +593,10 @@
           "The two solutions are times {{early}} and {{late}}, both of which satisfy the original reading target."
         ],
         "answerSummary": "Earlier time {{early}}; later time {{late}}."
-      }
+      },
+      "supportHints": [
+        "Set the model equal to the target reading. Get the bars alone before you write two cases."
+      ]
     },
     {
       "id": "mm_A2_6E_v2_negative-isolated-error",
@@ -578,7 +606,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6E:v2-negative-isolated-error",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -587,7 +615,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student solves ${{a}}|{{m}}x{{b|signed}}|{{k|signed}}={{y}}$, isolates $|{{m}}x{{b|signed}}|=-{{d}}$, and then creates two linear cases anyway. Diagnose the error and finish the real solution set.",
+      "prompt": "A student solves ${{a}}|{{m|coef}}x{{b|term}}|{{k|term}}={{y}}$, isolates $|{{m|coef}}x{{b|term}}|=-{{d}}$, and then creates two linear cases anyway. Diagnose the error and finish the real solution set.",
       "responseFields": [
         {
           "id": "isolated",
@@ -671,12 +699,15 @@
       "solutionReview": {
         "headline": "An absolute value cannot equal a negative number.",
         "reasoning": [
-          "The correct isolated equation is $|{{m}}x{{b|signed}}|=-{{d}}$.",
+          "The correct isolated equation is $|{{m|coef}}x{{b|term}}|=-{{d}}$.",
           "Every absolute value is at least zero, while -{{d}} is negative.",
           "Therefore splitting into two linear cases would be invalid and the real solution set is empty."
         ],
         "answerSummary": "No real solutions."
-      }
+      },
+      "supportHints": [
+        "Look at the isolated equation. Can a distance be equal to that number?"
+      ]
     }
   ]
 }

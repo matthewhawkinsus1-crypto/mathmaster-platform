@@ -615,7 +615,8 @@
               "id": "quotient",
               "label": "(2x³ − 3x² − 11x + 6) ÷ (x − 3) =",
               "answer": "2x^2+3x-2",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "gradingMode": "equivalentExpression"
             },
             {
               "id": "factored",
@@ -1007,14 +1008,14 @@
             },
             {
               "id": "big",
-              "label": "Larger irrational zero",
+              "label": "Larger irrational zero, in simplest radical form",
               "answer": "1+√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "small",
-              "label": "Smaller irrational zero",
+              "label": "Smaller irrational zero, in simplest radical form",
               "answer": "1-√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1667,7 +1668,7 @@
         {
           "questionId": "rfh-p-8",
           "familyId": "mathmaster:sat:A2.7D:parameter-factor-theorem",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.7D",
           "prompt": "The polynomial $P(x)=x^3-{{r}}x^2+kx-{{c}}$ has factor $x-{{a}}$. What is the value of $k$?",
           "studentActions": [
@@ -1759,7 +1760,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Use polynomial operations, factor structure, or polynomial division as appropriate."
+            "The factor tells you a zero of the polynomial. Put that x in and solve for k."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1768,7 +1769,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7D_parameter_factor_theorem_v21",
             "familyId": "mathmaster:sat:A2.7D:parameter-factor-theorem",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"
@@ -1813,14 +1814,14 @@
             },
             {
               "id": "big",
-              "label": "Larger irrational zero",
+              "label": "Larger irrational zero, in simplest radical form",
               "answer": "2+√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "small",
-              "label": "Smaller irrational zero",
+              "label": "Smaller irrational zero, in simplest radical form",
               "answer": "2-√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1831,7 +1832,7 @@
             "Use the quadratic formula on the quadratic factor."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. Irrational zeros of a polynomial with integer coefficients come in pairs of the form…",
+            "prompt": "Let’s back up. a + √b is an irrational zero, and every coefficient is an integer. What else is a zero?",
             "options": [
               "a + √b and a − √b",
               "a + √b and −a + √b"
@@ -2005,7 +2006,7 @@
         {
           "questionId": "rfh-p-12",
           "familyId": "mathmaster:sat:A2.7C:dividend-constant-parameter",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.7C",
           "prompt": "For $x\\ne-{{p}}$, $\\dfrac{x^3+{{A}}x^2+{{B}}x+k}{x+{{p}}}=x^2+{{q}}x+{{r}}$. What is the value of $k$?",
           "studentActions": [
@@ -2100,7 +2101,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Use polynomial operations, factor structure, or polynomial division as appropriate."
+            "Multiply the quotient by the bottom. Which two numbers make the constant term?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2109,7 +2110,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7C_dividend_constant_parameter_v21",
             "familyId": "mathmaster:sat:A2.7C:dividend-constant-parameter",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"

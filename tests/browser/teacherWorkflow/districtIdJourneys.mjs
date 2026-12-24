@@ -146,7 +146,7 @@ const run = async (page, context, viewport) => {
   // D1 ------------------------------------------------------------------------
   await sidebar(page, 'Student Access');
   const intro = await text(page.locator('body'));
-  expect('D1', /Each student has a MathMaster ID — they sign in with it, and all of their work stays attached to it — and a district ID, the only number grade exports to TEAMS use\./.test(intro), 'Student Access says which ID is for what');
+  expect('D1', /Each student has a MathMaster ID — they sign in with it, and all of their work stays attached to it — and a district ID, the only number grade exports use\./.test(intro), 'Student Access says which ID is for what');
   let row = await findInAccess(page, ACCOUNT);
   expect('D1', row.includes(`${CASE.lastName}, ${CASE.firstName} · MathMaster ID ${ACCOUNT}`), `her row names her MathMaster ID (${row.slice(0, 200)})`);
   expect('D1', row.includes('District ID: same as the MathMaster ID'), 'before: her district ID is the same number');

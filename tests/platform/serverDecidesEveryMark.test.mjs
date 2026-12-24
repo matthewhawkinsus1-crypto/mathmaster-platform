@@ -164,6 +164,9 @@ test('nothing that follows from a state the server did not check earns credit', 
       const again = sendSteps(question, [move(start, good, ...goodArgs)], on);
       assert.equal(again.stepGrades.at(-1).earned > 0, true, `${name} ${route}: from the question's own state`);
       assert.equal(again.algebraState.unchecked, undefined);
+      // What the question has used of its allowances is not renewed by it.
+      const used = sendSteps(question, [move(start, good, ...goodArgs)]);
+      assert.deepEqual(sendSteps(question, opening, used).algebraState.progress, used.algebraState.progress, `${name} ${route}: the allowances`);
     }
     // One the record does not hold is not recorded as a state at all.
     const astray = sendSteps(question, [rewrite(elsewhere, make(LONG, '9'))]);

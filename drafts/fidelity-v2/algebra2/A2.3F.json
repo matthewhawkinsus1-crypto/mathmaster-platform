@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3F:v2-two-inclusive-overlap",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -27,7 +27,7 @@
       "ask": [
         "construction"
       ],
-      "prompt": "Solve the system by constructing both inequality graphs and shading ONLY their overlap: $y\\ge {{m1}}x{{b1|signed}}$ and $y\\le {{m2}}x{{b2|signed}}$.",
+      "prompt": "Solve the system by constructing both inequality graphs and shading ONLY their overlap: $y\\ge {{m1|coef}}x{{b1|term}}$ and $y\\le {{m2|coef}}x{{b2|term}}$.",
       "inequalities": [
         {
           "m": "{{m1}}",
@@ -47,15 +47,15 @@
         "yMax": 12
       },
       "solutionReview": {
-        "headline": "Draw both boundaries solid, shade above $y={{m1}}x{{b1|signed}}$ and below $y={{m2}}x{{b2|signed}}$, and keep only the overlap.",
+        "headline": "Draw both boundaries solid, shade above $y={{m1|coef}}x{{b1|term}}$ and below $y={{m2|coef}}x{{b2|term}}$, and keep only the overlap.",
         "reasoning": [
-          "$y\\ge{{m1}}x{{b1|signed}}$: graph the line through $(0,{{b1}})$ with slope {{m1}}. The symbol $\\ge$ includes equality, so the line is solid; shade the side above it.",
-          "$y\\le{{m2}}x{{b2|signed}}$: graph the line through $(0,{{b2}})$ with slope {{m2}}. The symbol $\\le$ includes equality, so this line is solid too; shade below it.",
-          "The solution is only where both shadings overlap. Test $(0,1)$: $1\\ge{{m1}}(0){{b1|signed}}={{b1}}$ and $1\\le{{m2}}(0){{b2|signed}}={{b2}}$ are both true, so $(0,1)$ is in the solution.",
+          "$y\\ge {{m1|coef}}x{{b1|term}}$: graph the line through $(0,{{b1}})$ with slope {{m1}}. The symbol $\\ge$ includes equality, so the line is solid; shade the side above it.",
+          "$y\\le {{m2|coef}}x{{b2|term}}$: graph the line through $(0,{{b2}})$ with slope {{m2}}. The symbol $\\le$ includes equality, so this line is solid too; shade below it.",
+          "The solution is only where both shadings overlap. Test $(0,1)$: $1\\ge{{m1}}(0){{b1|term}}={{b1}}$ and $1\\le{{m2}}(0){{b2|term}}={{b2}}$ are both true, so $(0,1)$ is in the solution.",
           "The first line rises and the second falls, so the overlap is the wedge to the left of where they cross, edges included."
         ],
         "commonError": "Shading everything either inequality shades (the union) instead of only the overlap, or dashing a boundary even though $\\ge$ and $\\le$ include their lines.",
-        "answerSummary": "Solid $y={{m1}}x{{b1|signed}}$ shaded above and solid $y={{m2}}x{{b2|signed}}$ shaded below; the solution is the overlap, which contains $(0,1)$."
+        "answerSummary": "Solid $y={{m1|coef}}x{{b1|term}}$ shaded above and solid $y={{m2|coef}}x{{b2|term}}$ shaded below; the solution is the overlap, which contains $(0,1)$."
       },
       "attemptFeedback": [
         "A correct boundary is not enough; each line needs the correct style and the final shading must satisfy both inequalities."
@@ -96,7 +96,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3F:v2-mixed-strict-overlap",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -111,7 +111,7 @@
       "ask": [
         "construction"
       ],
-      "prompt": "Solve the system graphically: $y>{{m1}}x{{b1|signed}}$ and $y\\le {{m2}}x{{b2|signed}}$. Construct the strict and inclusive boundaries correctly and shade only the overlap.",
+      "prompt": "Solve the system graphically: $y>{{m1|coef}}x{{b1|term}}$ and $y\\le {{m2|coef}}x{{b2|term}}$. Construct the strict and inclusive boundaries correctly and shade only the overlap.",
       "inequalities": [
         {
           "m": "{{m1}}",
@@ -131,15 +131,15 @@
         "yMax": 12
       },
       "solutionReview": {
-        "headline": "Dash the strict boundary $y={{m1}}x{{b1|signed}}$, draw $y={{m2}}x{{b2|signed}}$ solid, and keep only where the two shadings overlap.",
+        "headline": "Dash the strict boundary $y={{m1|coef}}x{{b1|term}}$, draw $y={{m2|coef}}x{{b2|term}}$ solid, and keep only where the two shadings overlap.",
         "reasoning": [
-          "$y>{{m1}}x{{b1|signed}}$: graph the line through $(0,{{b1}})$ with slope {{m1}}. Points on it give equality, not $>$, so the line is dashed; shade above it.",
-          "$y\\le{{m2}}x{{b2|signed}}$: graph the line through $(0,{{b2}})$ with slope {{m2}}. Equality is allowed, so this line is solid; shade below it.",
-          "Test $(0,1)$: $1>{{m1}}(0){{b1|signed}}={{b1}}$ and $1\\le{{m2}}(0){{b2|signed}}={{b2}}$, so $(0,1)$ is in the solution.",
+          "$y>{{m1|coef}}x{{b1|term}}$: graph the line through $(0,{{b1}})$ with slope {{m1}}. Points on it give equality, not $>$, so the line is dashed; shade above it.",
+          "$y\\le {{m2|coef}}x{{b2|term}}$: graph the line through $(0,{{b2}})$ with slope {{m2}}. Equality is allowed, so this line is solid; shade below it.",
+          "Test $(0,1)$: $1>{{m1}}(0){{b1|term}}={{b1}}$ and $1\\le{{m2}}(0){{b2|term}}={{b2}}$, so $(0,1)$ is in the solution.",
           "Keep only the overlap: the wedge to the left of where the lines cross, including the solid edge but not the dashed one."
         ],
-        "commonError": "Making both boundaries the same style: points on $y={{m1}}x{{b1|signed}}$ fail the strict $>$ and are excluded, while points on $y={{m2}}x{{b2|signed}}$ satisfy $\\le$ and are included.",
-        "answerSummary": "Dashed $y={{m1}}x{{b1|signed}}$ shaded above and solid $y={{m2}}x{{b2|signed}}$ shaded below; the solution is the overlap, which contains $(0,1)$."
+        "commonError": "Making both boundaries the same style: points on $y={{m1|coef}}x{{b1|term}}$ fail the strict $>$ and are excluded, while points on $y={{m2|coef}}x{{b2|term}}$ satisfy $\\le$ and are included.",
+        "answerSummary": "Dashed $y={{m1|coef}}x{{b1|term}}$ shaded above and solid $y={{m2|coef}}x{{b2|term}}$ shaded below; the solution is the overlap, which contains $(0,1)$."
       },
       "attemptFeedback": [
         "Check both the side you shaded and whether each boundary should be solid or dashed."
@@ -189,7 +189,7 @@
           "ask": [
             "construction"
           ],
-          "prompt": "Solve the THREE-inequality system by constructing every boundary with the correct solid/dashed style and shading ONLY the common overlap: $y>{{m1}}x{{b1|signed}}$, $y\\le{{m2}}x{{b2|signed}}$, and $y\\ge{{c}}$.",
+          "prompt": "Solve the THREE-inequality system by constructing every boundary with the correct solid/dashed style and shading ONLY the common overlap: $y>{{m1|coef}}x{{b1|term}}$, $y\\le {{m2|coef}}x{{b2|term}}$, and $y\\ge{{c}}$.",
           "inequalities": [
             {
               "m": "{{m1}}",
@@ -214,15 +214,15 @@
             "yMax": 12
           },
           "solutionReview": {
-            "headline": "Three boundaries: dashed $y={{m1}}x{{b1|signed}}$, solid $y={{m2}}x{{b2|signed}}$ and solid $y={{c}}$; the solution is the region all three shadings share.",
+            "headline": "Three boundaries: dashed $y={{m1|coef}}x{{b1|term}}$, solid $y={{m2|coef}}x{{b2|term}}$ and solid $y={{c}}$; the solution is the region all three shadings share.",
             "reasoning": [
-              "$y>{{m1}}x{{b1|signed}}$: line through $(0,{{b1}})$ with slope {{m1}}, dashed because the inequality is strict; shade above it.",
-              "$y\\le{{m2}}x{{b2|signed}}$: line through $(0,{{b2}})$ with slope {{m2}}, solid because equality is allowed; shade below it.",
+              "$y>{{m1|coef}}x{{b1|term}}$: line through $(0,{{b1}})$ with slope {{m1}}, dashed because the inequality is strict; shade above it.",
+              "$y\\le {{m2|coef}}x{{b2|term}}$: line through $(0,{{b2}})$ with slope {{m2}}, solid because equality is allowed; shade below it.",
               "$y\\ge{{c}}$: the horizontal line $y={{c}}$, solid; shade above it.",
               "Keep only the points that satisfy all three. Test $(0,1)$: $1>{{b1}}$, $1\\le{{b2}}$ and $1\\ge{{c}}$ all hold, so $(0,1)$ lies in the common region."
             ],
             "commonError": "Keeping a region that satisfies only two of the inequalities: a system means AND, so every retained point must also be on or above $y={{c}}$.",
-            "answerSummary": "Dashed $y={{m1}}x{{b1|signed}}$ shaded above, solid $y={{m2}}x{{b2|signed}}$ shaded below, solid $y={{c}}$ shaded above; the common region contains $(0,1)$."
+            "answerSummary": "Dashed $y={{m1|coef}}x{{b1|term}}$ shaded above, solid $y={{m2|coef}}x{{b2|term}}$ shaded below, solid $y={{c}}$ shaded above; the common region contains $(0,1)$."
           },
           "attemptFeedback": [
             "Check boundary style and shading direction for all three before identifying the overlap."
@@ -270,7 +270,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3F:v2-three-constraint-region",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -285,7 +285,7 @@
       "ask": [
         "construction"
       ],
-      "prompt": "Solve the THREE-inequality system. Construct every boundary and shade the region satisfying all three at once: $y\\ge {{m1}}x{{b1|signed}}$, $y\\le {{m2}}x{{b2|signed}}$, and $y>{{c}}$.",
+      "prompt": "Solve the THREE-inequality system. Construct every boundary and shade the region satisfying all three at once: $y\\ge {{m1|coef}}x{{b1|term}}$, $y\\le {{m2|coef}}x{{b2|term}}$, and $y>{{c}}$.",
       "inequalities": [
         {
           "m": "{{m1}}",
@@ -310,12 +310,13 @@
         "yMax": 12
       },
       "solutionReview": {
-        "headline": "“Two or more” means every half-plane must be satisfied simultaneously.",
+        "headline": "A system means AND: a point must satisfy all three inequalities.",
         "reasoning": [
-          "Construct the first solid lower boundary and the second solid upper boundary.",
-          "The horizontal constraint y>{{c}} has a dashed boundary and shades above.",
-          "The final solution is the intersection of all three half-planes."
-        ]
+          "The first boundary is solid; shade above it. The second is solid; shade below it.",
+          "The line $y={{c}}$ is dashed; shade above it.",
+          "Keep only the points inside all three shaded parts. Test $(0,1)$: $1\\ge {{b1}}$, $1\\le {{b2}}$ and $1>{{c}}$ are all true."
+        ],
+        "answerSummary": "The region above both $y={{m1|coef}}x{{b1|term}}$ and $y={{c}}$ and below $y={{m2|coef}}x{{b2|term}}$."
       },
       "attemptFeedback": [
         "Do not stop after finding the overlap of two constraints; the third inequality can remove part of that region."
@@ -361,7 +362,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3F:v2-context-no-solution-policy",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -376,7 +377,7 @@
       "ask": [
         "construction"
       ],
-      "prompt": "A planning model requires $y\\ge x+{{upper}}$, $y\\le x+{{lower}}$, and $y\\ge {{floor}}$. Solve the THREE-inequality system by constructing every boundary and the common solution region.",
+      "prompt": "A planning model requires $y\\ge x{{upper|term}}$, $y\\le x{{lower|term}}$, and $y\\ge {{floor}}$. Solve the THREE-inequality system by constructing every boundary and the common solution region.",
       "inequalities": [
         {
           "m": 1,
@@ -450,7 +451,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3F:v2-union-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -465,7 +466,7 @@
       "ask": [
         "construction"
       ],
-      "prompt": "A student shades the UNION of the half-planes for $y>{{m1}}x{{b1|signed}}$, $y\\le {{m2}}x{{b2|signed}}$, and $y\\ge {{c}}$. Repair the error by constructing all three boundaries and showing ONLY the intersection that solves the system.",
+      "prompt": "A student shades the UNION of the half-planes for $y>{{m1|coef}}x{{b1|term}}$, $y\\le {{m2|coef}}x{{b2|term}}$, and $y\\ge {{c}}$. Repair the error by constructing all three boundaries and showing ONLY the intersection that solves the system.",
       "inequalities": [
         {
           "m": "{{m1}}",

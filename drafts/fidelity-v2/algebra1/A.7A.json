@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7A:v2-vertex-form-construct-and-analyze",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -21,8 +21,8 @@
       "taskType": "representationTranslation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Graph $y={{a}}(x-({{h}}))^2{{k|signed}}$ by plotting the three requested points and sketching the parabola. Then report the axis of symmetry and whether the vertex is a minimum or maximum.",
-      "equationLatex": "y={{a}}(x-({{h}}))^2{{k|signed}}",
+      "prompt": "Graph $y={{a|coef}}{{h|xshift}}^2{{k|term}}$ by plotting the three requested points and sketching the parabola. Then report the axis of symmetry and whether the vertex is a minimum or maximum.",
+      "equationLatex": "y={{a|coef}}{{h|xshift}}^2{{k|term}}",
       "functionSpec": {
         "type": "quadratic",
         "a": "{{a}}",
@@ -44,7 +44,8 @@
           "expected": [
             "{{xl}}",
             "{{yl}}"
-          ]
+          ],
+          "role": "key"
         },
         {
           "id": "vertex",
@@ -53,7 +54,8 @@
           "expected": [
             "{{h}}",
             "{{k}}"
-          ]
+          ],
+          "role": "key"
         },
         {
           "id": "right",
@@ -62,7 +64,8 @@
           "expected": [
             "{{xr}}",
             "{{yr}}"
-          ]
+          ],
+          "role": "key"
         }
       ],
       "analysisRequests": [
@@ -77,7 +80,7 @@
         },
         {
           "id": "extremumType",
-          "label": "Enter MINIMUM",
+          "label": "Is the vertex a minimum or a maximum? Type one word.",
           "kind": "value",
           "responseMode": "text",
           "expected": [
@@ -89,7 +92,7 @@
         "headline": "Vertex form gives both the center of the graph and its symmetry.",
         "reasoning": [
           "The vertex is $({{h}},{{k}})$. Points one unit to either side have the same output, so they anchor the symmetric parabola.",
-          "The axis of symmetry is $x={{h}}$. Because $a>0$ in this family, the parabola opens upward and the vertex is a minimum."
+          "The axis of symmetry is $x={{h}}$. The number in front, {{a}}, is positive, so the parabola opens up and the vertex is a minimum."
         ],
         "answerSummary": "Axis $x={{h}}$; vertex type: minimum."
       },
@@ -137,7 +140,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7A:v2-zeros-intercepts-full-attributes",
-      "familyVersion": 3,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -147,8 +150,8 @@
       "taskType": "interpretation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Construct the graph of $y={{a}}(x-({{h}}))^2{{k|signed}}$. After the sketch is complete, identify BOTH zeros, the $y$-intercept, the vertex, and the axis of symmetry.",
-      "equationLatex": "y={{a}}(x-({{h}}))^2{{k|signed}}",
+      "prompt": "Construct the graph of $y={{a|coef}}{{h|xshift}}^2{{k|term}}$. After the sketch is complete, identify BOTH zeros, the $y$-intercept, the vertex, and the axis of symmetry.",
+      "equationLatex": "y={{a|coef}}{{h|xshift}}^2{{k|term}}",
       "functionSpec": {
         "type": "quadratic",
         "a": "{{a}}",
@@ -170,7 +173,8 @@
           "expected": [
             "{{xl}}",
             "{{yl}}"
-          ]
+          ],
+          "role": "key"
         },
         {
           "id": "vertex",
@@ -179,7 +183,8 @@
           "expected": [
             "{{h}}",
             "{{k}}"
-          ]
+          ],
+          "role": "key"
         },
         {
           "id": "p2",
@@ -188,7 +193,8 @@
           "expected": [
             "{{xr}}",
             "{{yr}}"
-          ]
+          ],
+          "role": "key"
         }
       ],
       "analysisRequests": [
@@ -199,7 +205,11 @@
           "responseMode": "text",
           "acceptedAnswers": [
             "{{r1}},{{r2}}",
-            "{{r2}},{{r1}}"
+            "{{r2}},{{r1}}",
+            "x={{r1}},x={{r2}}",
+            "x={{r2}},x={{r1}}",
+            "x={{r1}},{{r2}}",
+            "x={{r2}},{{r1}}"
           ]
         },
         {
@@ -234,7 +244,7 @@
       "solutionReview": {
         "headline": "The key quadratic features all come from the same graph.",
         "reasoning": [
-          "The generated value $k=-a s^2$ makes the zeros exactly $x={{r1}}$ and $x={{r2}}$, symmetric around $x={{h}}$.",
+          "Set $y=0$: ${{h|xshift}}^2={{ss}}$, so x is {{s}} away from {{h}}. The zeros are $x={{r1}}$ and $x={{r2}}$.",
           "Substituting $x=0$ gives the $y$-intercept {{yint}}, while the vertex remains $({{h}},{{k}})$."
         ],
         "answerSummary": "Zeros {{r1}}, {{r2}}; y-intercept {{yint}}; vertex $({{h}},{{k}})$; axis $x={{h}}$."
@@ -275,7 +285,8 @@
           "xr": "h+1",
           "yl": "a+k",
           "yr": "a+k",
-          "yint": "a*h*h+k"
+          "yint": "a*h*h+k",
+          "ss": "s*s"
         }
       }
     },
@@ -287,7 +298,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7A:v2-standard-form-to-graph",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -297,8 +308,8 @@
       "taskType": "representationTranslation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Graph $y={{A}}x^2{{B|signed}}x{{C|signed}}$. Use the equation to construct the parabola, then identify the vertex and axis of symmetry.",
-      "equationLatex": "y={{A}}x^2{{B|signed}}x{{C|signed}}",
+      "prompt": "Graph $y={{A|coef}}x^2{{B|xterm}}{{C|term}}$. Use the equation to construct the parabola, then identify the vertex and axis of symmetry.",
+      "equationLatex": "y={{A|coef}}x^2{{B|xterm}}{{C|term}}",
       "functionSpec": {
         "type": "quadratic",
         "a": "{{A}}",
@@ -329,7 +340,8 @@
           "expected": [
             "{{h}}",
             "{{k}}"
-          ]
+          ],
+          "role": "key"
         },
         {
           "id": "right",
@@ -417,8 +429,8 @@
           "coverageKey": "adaptive-d2b4-half-unit-vertex-standard-form-graph",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "Graph $y={{A}}x^2{{B|signed}}x{{C|signed}}$. The axis of symmetry is a HALF-UNIT value, so use $x=-B/(2A)$ exactly, plot the vertex and symmetric points on the 0.5 grid, then report the vertex and axis.",
-          "equationLatex": "y={{A}}x^2{{B|signed}}x{{C|signed}}",
+          "prompt": "Graph $y={{A|coef}}x^2{{B|xterm}}{{C|term}}$. The axis of symmetry is a HALF-UNIT value, so use $x=-B/(2A)$ exactly, plot the vertex and symmetric points on the 0.5 grid, then report the vertex and axis.",
+          "equationLatex": "y={{A|coef}}x^2{{B|xterm}}{{C|term}}",
           "functionSpec": {
             "type": "quadratic",
             "a": "{{A}}",
@@ -449,7 +461,8 @@
               "expected": [
                 "{{h}}",
                 "{{k}}"
-              ]
+              ],
+              "role": "key"
             },
             {
               "id": "right",
@@ -543,7 +556,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7A:v2-error-vertex-is-yintercept",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -553,8 +566,8 @@
       "taskType": "errorAnalysis",
       "representation": "verbal",
       "type": "functionInvestigation",
-      "prompt": "A student says, “The vertex of $y={{a}}(x-({{h}}))^2{{k|signed}}$ must also be the $y$-intercept.” Correct the claim by constructing the graph, then report the actual vertex and $y$-intercept value.",
-      "equationLatex": "y={{a}}(x-({{h}}))^2{{k|signed}}",
+      "prompt": "A student says, “The vertex of $y={{a|coef}}{{h|xshift}}^2{{k|term}}$ must also be the $y$-intercept.” Correct the claim by constructing the graph, then report the actual vertex and $y$-intercept value.",
+      "equationLatex": "y={{a|coef}}{{h|xshift}}^2{{k|term}}",
       "functionSpec": {
         "type": "quadratic",
         "a": "{{a}}",
@@ -585,7 +598,8 @@
           "expected": [
             "{{h}}",
             "{{k}}"
-          ]
+          ],
+          "role": "key"
         },
         {
           "id": "mirror",
@@ -676,7 +690,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7A:v2-projectile-context-full-features",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -721,7 +735,8 @@
           "expected": [
             "{{v}}",
             "{{maxh}}"
-          ]
+          ],
+          "role": "key"
         },
         {
           "id": "after",

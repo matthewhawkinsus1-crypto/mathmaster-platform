@@ -110,7 +110,7 @@ const warmup = [
     prompt: tex`Conjugates. Multiply $(x + {{a}})(x - {{a}})$. Then multiply $(\sqrt{ {{k}} } + {{a}})(\sqrt{ {{k}} } - {{a}})$ the same way. What happens to the radical?`,
     directionSteps: ['Multiply the first pair of binomials.', 'Multiply the second pair the same way.', 'Decide what happens to the radical.'],
     responses: [
-      expression('binomials', '(x + {{a}})(x − {{a}}) =', 'x^2-{{a2}}', { gradingMode: 'equivalentExpression' }),
+      expression('binomials', '(x + {{a}})(x − {{a}}) =', 'x^2-{{a2}}', { gradingMode: 'simplestRadicalForm' }),
       number('radicals', '(√{{k}} + {{a}})(√{{k}} − {{a}}) =', '{{d}}'),
       choice('why', 'The product has no radical because…', [
         'the middle terms cancel, and √{{k}} · √{{k}} = {{k}}',
@@ -375,7 +375,7 @@ const classwork = [
     prompt: tex`Multiply radicals. Simplify $5\sqrt[3]{100a^2}\cdot\sqrt[3]{10a}$, then $3\sqrt[3]{16a^2}\cdot 2\sqrt[3]{4a}$.`,
     directionSteps: ['Multiply the radicands of the first product.', 'Take the cube root and multiply.', 'Simplify the second product the same way.'],
     responses: [
-      expression('radicand', '100a² · 10a =', '1000a^3'),
+      expression('radicand', '100a² · 10a =', '1000a^3', { gradingMode: 'simplestRadicalForm' }),
       // Math boxes: the box chooser reads 50a, with no sign it knows, as words.
       simplest('first', '5∛(100a²) · ∛(10a) =', '50a', { type: 'math' }),
       simplest('second', '3∛(16a²) · 2∛(4a) =', '24a', { type: 'math' }),
@@ -519,7 +519,7 @@ const classwork = [
       'A conjugate pair multiplies to a difference of squares. What is (a√2)²?',
       '(a√2)² − a² = 2a² − a². Factor out the common factor a (or x) and cancel it.',
     ],
-    scaffold: backUp('The conjugate of √3 + 1 is…', ['√3 − 1', '1 − √3 · 1'], '√3 − 1'),
+    scaffold: backUp('The conjugate of √3 + 1 is…', ['√3 − 1', '−√3 − 1'], '√3 − 1'),
     guidedNotes: guidedNotes(['Conjugate', 'a√b + c√d and a√b − c√d are conjugates. Multiplying a binomial denominator by its conjugate clears the radical.']),
     solutionReview: review(
       'Multiply by the conjugate, then cancel the common factor.',
@@ -631,7 +631,7 @@ const practice = [
     prompt: tex`Simplify \${{c1}}\sqrt[3]{ {{u}}a^2 }\cdot {{c2}}\sqrt[3]{ {{w}}a }$.`,
     directionSteps: ['Multiply the radicands.', 'Take the cube root.', 'Multiply by the coefficients.'],
     responses: [
-      expression('radicand', '{{u}}a² · {{w}}a =', '{{w3}}a^3'),
+      expression('radicand', '{{u}}a² · {{w}}a =', '{{w3}}a^3', { gradingMode: 'simplestRadicalForm' }),
       // A math box, as its neighbours are: the box chooser reads a key with no
       // sign it knows (48a) as words, and drew a plain text box.
       simplest('product', 'Simplified', '{{r}}a', { type: 'math' }),
@@ -660,7 +660,7 @@ const practice = [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: tex`Simplify $({{p}} + {{q|coef}}\sqrt{ {{m}} })({{r}} + {{s|coef}}\sqrt{ {{m}} })$.`,
+    prompt: tex`Multiply and simplify $({{p}} + {{q|coef}}\sqrt{ {{m}} })({{r}} + {{s|coef}}\sqrt{ {{m}} })$.`,
     directionSteps: ['Find the four products.', 'Combine the whole numbers and the like radicals.'],
     responses: [
       number('last', 'The last product, {{q|coef}}√{{m}} · {{s|coef}}√{{m}} =', '{{L}}'),
@@ -844,7 +844,7 @@ const practice = [
       number('areaA', 'Area of bed A (m²)', '13'),
       number('areaB', 'Area of bed B (m²)', '23'),
       number('areaC', 'Area of bed C (m²)', '11'),
-      simplest('perimeterC', 'Perimeter of bed C (m)', '8√3'),
+      simplest('perimeterC', 'Perimeter of bed C (m), in simplest radical form', '8√3'),
       choice('why', 'Every area is a whole number because…', [
         'length and width are conjugates, so their product has no radical',
         'radicals always multiply to whole numbers, so any length times width does',
@@ -912,7 +912,7 @@ const practice = [
     documentId: 'mm_sat_A2_7G_challenge_2_radical-quotient-variable_v21',
     questionId: 'a2r2-p-14',
     scaffold: backUp('√(x⁵)/√x equals, for x > 0…', ['x²', 'x⁴'], 'x²'),
-    commonError: 'Dividing the exponents (x⁵ ÷ x = x⁵ˑ¹) or forgetting to take the square root of the coefficient after combining under one radical.',
+    commonError: 'Dividing the exponents (x⁵ ÷ x is x⁴, not x⁵) or forgetting to take the square root of the coefficient after combining under one radical.',
     // One try: a reason for each option, in the bank's option order.
     optionRationales: {
       answer: [
@@ -934,8 +934,8 @@ const practice = [
     directionSteps: ['Substitute the mass and evaluate.', 'For the second part, divide by 0.46.', 'Then cube.'],
     responses: [
       number('length', 'L for M = 30 (meters, nearest hundredth)', '1.43'),
-      number('divided', 'For L = 2: ∛M = 2 ÷ 0.46 ≈ (nearest thousandth)', '4.348', { numericTolerance: 0.001 }),
-      number('mass', 'M ≈ (kilograms, nearest tenth)', '82.2', { numericTolerance: 0.1 }),
+      number('divided', 'For L = 2: ∛M = 2 ÷ 0.46 ≈ (nearest thousandth)', '4.348', { numericTolerance: 0.0005 }),
+      number('mass', 'M ≈ (kilograms, nearest tenth)', '82.2', { numericTolerance: 0.05 }),
     ],
     hints: [
       'In L = 0.46∛M, what do you work out first when you know M?',

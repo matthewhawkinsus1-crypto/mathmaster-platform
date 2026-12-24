@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6A:v2-graph-domain-range",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -21,7 +21,7 @@
       "taskType": "representationTranslation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Graph $f(x)={{a}}(x-{{h}})^2{{k|signed}}$ by plotting its vertex, then write the domain and range.",
+      "prompt": "Graph $f(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$ by plotting its vertex, then write the domain and range.",
       "functionSpec": {
         "type": "quadratic",
         "a": "{{a}}",
@@ -36,7 +36,8 @@
           "expected": [
             "{{h}}",
             "{{k}}"
-          ]
+          ],
+          "role": "key"
         }
       ],
       "analysisRequests": [
@@ -172,7 +173,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6A:v2-restricted-domain-range",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -181,7 +182,7 @@
       "assessedConstruct": "A.6A",
       "taskType": "application",
       "representation": "symbolic",
-      "prompt": "For $q(x)={{a}}(x-{{h}})^2{{k|signed}}$ restricted to ${{h}}\\le x\\le {{hi}}$, write BOTH the domain and range as compound inequalities.",
+      "prompt": "For $q(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$ restricted to ${{h}}\\le x\\le {{hi}}$, write BOTH the domain and range as compound inequalities.",
       "responseFields": [
         {
           "id": "domain",
@@ -194,11 +195,13 @@
         },
         {
           "id": "range",
-          "label": "Range inequality",
+          "label": "Range inequality, using y",
           "inputProfile": "inequality",
           "expected": "{{k}}<=y and y<={{top}}",
           "accepted": [
-            "{{k}}<=y<={{top}}"
+            "{{k}}<=y<={{top}}",
+            "{{k}}<=q(x)<={{top}}",
+            "{{k}}<=q(x) and q(x)<={{top}}"
           ]
         }
       ],
@@ -253,7 +256,7 @@
           "coverageKey": "adaptive-d2b4-domain-crosses-vertex-range",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "For $q(x)={{a}}(x-{{h}})^2{{k|signed}}$ restricted to ${{lo}}\\le x\\le {{hi}}$, determine the domain and range as inequalities. The restricted domain crosses the vertex, so evaluate the vertex and BOTH endpoints before deciding the maximum output.",
+          "prompt": "For $q(x)={{a|coef}}{{h|xshift}}^2{{k|term}}$ restricted to ${{lo}}\\le x\\le {{hi}}$, determine the domain and range as inequalities. The restricted domain crosses the vertex, so evaluate the vertex and BOTH endpoints before deciding the maximum output.",
           "responseFields": [
             {
               "id": "domain",
@@ -284,11 +287,13 @@
             },
             {
               "id": "range",
-              "label": "Range inequality",
+              "label": "Range inequality, using y",
               "inputProfile": "inequality",
               "expected": "{{k}}<=y and y<={{yleft}}",
               "accepted": [
-                "{{k}}<=y<={{yleft}}"
+                "{{k}}<=y<={{yleft}}",
+                "{{k}}<=q(x)<={{yleft}}",
+                "{{k}}<=q(x) and q(x)<={{yleft}}"
               ]
             }
           ],
@@ -353,7 +358,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6A:v2-downward-range-error",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -362,7 +367,7 @@
       "assessedConstruct": "A.6A",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "For $g(x)=-{{a}}(x-{{h}})^2{{k|signed}}$, a student writes $y\\ge {{k}}$ because the vertex y-value is {{k}}. Correct the range inequality.",
+      "prompt": "For $g(x)=-{{a|coef}}{{h|xshift}}^2{{k|term}}$, a student writes $y\\ge {{k}}$ because the vertex y-value is {{k}}. Correct the range inequality.",
       "responseFields": [
         {
           "id": "answer",
