@@ -14,4 +14,4 @@ With Home patches 1 to 4 there first: `837d84b6c268` (no #988), `99abf7e1293c` (
 
 Checked: ledger 0 for each file, lint 0. Related tests: 432 passed on steps 1 and 2a, 395 on the #988 cut, 0 failed. **Full suite on steps 1 and 2a (tree `a41c7066f9b5`): 25,065 passed, 0 failed, 2 skipped.**
 
-**#988 has gained one line since** (head `9e2fbd236`, a browser test's stand-in), so main after it will be `e27e20318380`. The #988 file applies there unchanged and gives `dfd38c80f9e367fab75ee3b417c5d594d4820c2c`: ledger 0; on the emulator, account merge 16 and student deletion 76 passed, 0 failed. Its full suite is running.
+**#988 has gained one line since** (head `9e2fbd236`, a browser test's stand-in), so main after it will be `e27e20318380`. The #988 file applies there unchanged and gives `dfd38c80f9e367fab75ee3b417c5d594d4820c2c`: ledger 0; on the emulator, account merge 16 and student deletion 76 passed, 0 failed. **Its full suite: 25,098 passed, 0 failed, 2 skipped; lint 0. Audit eleven's condition for that cut is met: take.**
