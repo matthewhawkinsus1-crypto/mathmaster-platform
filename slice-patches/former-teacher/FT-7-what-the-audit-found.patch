@@ -1,42 +1,44 @@
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 2eed78745946f348a49d88a400382412182043e8..e4855080eeed6b8a74cba4794d92f705de015750 100644
+index 440b534f577d70536854d049feb6d1cb200fdb66..c639fc6ade78d9941037329980f5ebec7e1d1d07 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"004646cd631e5c6a","at":"+211,4","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
- {"key":"1520e08c51a6db07","at":"+1318,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
- {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
-@@ -9,10 +10,12 @@
- {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+@@ -15,12 +16,14 @@
+ {"key":"314d257fed51faf7","at":"+3117","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
  {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
 +{"key":"384409decf9664f1","at":"+130","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"38c850b39e722da3","at":"+125,2","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
  {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
  {"key":"3ef7db79a9ddf4a6","at":"+123,3","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
 +{"key":"463a054f5423661d","at":"+133","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"5a8b98cc9f24756e","at":"+241","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
  {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
-@@ -23,6 +26,7 @@
- {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+@@ -34,6 +37,7 @@
+ {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
  {"key":"8dcd8f82da281c30","at":"+1328,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
 +{"key":"912ce951a79fec4d","at":"+128","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"9922c52a9222d4d1","at":"+267,22","box":"a","what":"the scheduled job finishAccessMoves and the shared passes it and the callables use (tests/integration/accessMoves.test.mjs)"},
  {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
- {"key":"9d2f5016d8d8d1cb","at":"+3975","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
-@@ -40,6 +44,7 @@
+ {"key":"9baa4c9b44f199f8","at":"+3092","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+@@ -57,6 +61,7 @@
  {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
  {"key":"ce017298e3440bc3","at":"+240","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
 +{"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
  {"key":"e5e39cdcd7d75485","at":"+2034","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
- {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
 diff --git a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
 index 8b67efff7109431063f0527a80149c4e6cfc35c5..7d56046611ea45880916edb919655f4feef158f3 100644
 --- a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
@@ -192,15 +194,17 @@ index 0000000000000000000000000000000000000000..19ad65204e2be5b9500b88274145515f
 +{"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..494c49f1a47056977936f962c3ea231d48804ff6
---- /dev/null
+index 89a906f225e8bd2e689f85ff3dd36a42c1e1804f..4d7e7251d5dc790e0ab5244bf3c68332c1e6d22b 100644
+--- a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
 +{"key":"0345f806f4acac90","at":"+400","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
-+{"key":"27d6932fc6debc3d","at":"+345","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
-+]
+ {"key":"19d57321176b841a","at":"+561,3","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
++{"key":"27d6932fc6debc3d","at":"+345","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"33938ade6b5e240d","at":"+610,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
+ {"key":"8d3091d3d2079a40","at":"+590,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
+ {"key":"a63806e21e55a6b5","at":"+615,6","box":"d","what":"A rewards job loses the student whether its awards or only its list names them, one transaction a job; nobody else's award is touched."},
 diff --git a/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json b/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..f1f91b5cc9601cab64a6f9e1871731484c523cce
@@ -214,7 +218,7 @@ index 0000000000000000000000000000000000000000..f1f91b5cc9601cab64a6f9e187173148
 +{"key":"89cd73d9e135529e","at":"+584","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
 +]
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index 37c6a1ba01bae14fef48100026ff11372d8d692f..1cce78a3a8b6c1c49f6abb69aa21a3c54b384f27 100644
+index 6dcfc3191a1eb118bf7aa94f50d6d518b0e15679..711e920b33417300e5d02b321b25e506194a6fa1 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -126,13 +126,12 @@ const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
@@ -544,7 +548,7 @@ index fb48924d57889d8b1235153a542b621cf701489c..2d4259eeca10bca8fdda8edab614478e
        grantId: restoredId,
        rewardCode: LATE_PASS_REWARD_CODE,
 diff --git a/functions/shared/liveChallengeClassPoints.mjs b/functions/shared/liveChallengeClassPoints.mjs
-index 2ffbf6846589e2c79d9f6a923b2a67e4c213dc3f..4eeabf22aa27b6126fbfaed8862b604c3ed02bcd 100644
+index a5d620211b0f830d401dadf004285785a2560688..18edac06d089cfe30a19017cde802ecdc80d788c 100644
 --- a/functions/shared/liveChallengeClassPoints.mjs
 +++ b/functions/shared/liveChallengeClassPoints.mjs
 @@ -345,7 +345,7 @@ async function deliverClassPointsAward(db, award) {
@@ -1071,7 +1075,7 @@ index 885ad78f641fee1c5440ff2fd9aa68f4076ae837..fabf9da891c31cc69475b52e36e356c8
    // Verify lane, integrity: a numeric incidentId made the grade guard throw
    // and stopped the whole run.
 diff --git a/tests/platform/liveChallengeRewards.test.mjs b/tests/platform/liveChallengeRewards.test.mjs
-index ac2317fc9caf2dc830905d5c39780bfd359d560d..eb71e5e7119b8721c41a27c1ee1cb457944f07b8 100644
+index 9d25f1766c5551c9a675fc7a47d503a6a4b21bf6..f53ad2b1ecb635c8159a2db6313e12c93dab0115 100644
 --- a/tests/platform/liveChallengeRewards.test.mjs
 +++ b/tests/platform/liveChallengeRewards.test.mjs
 @@ -324,7 +324,7 @@ test('an award reaches only a student still on the class roster of record', asyn

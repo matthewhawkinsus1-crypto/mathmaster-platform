@@ -10,8 +10,8 @@ today's students see, and the owner said yes to it.
 ## Also in this lane, 23 December
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
-- **A former teacher keeps access to some of a student's records:** all eight patches, cut on `main` 498674247, are in `slice-patches/former-teacher/`, for the audit. Their full run is not done yet. Nothing is merged or released.
-- **The browser uses the server's answer for Administration:** cut again on `main` 498674247 with the tests the audit asked for; full platform suite 0 failed. File 1 in `slice-patches/administrator-address/`, for the audit. Not merged.
+- **A former teacher keeps access to some of a student's records:** ten files on `main` 60a4f37aa in `slice-patches/former-teacher/`, for the audit. 1 to 7: nothing owed. 8 and 9 are new. The full run that counts follows the final cut. Nothing is merged or released.
+- **The browser uses the server's answer for Administration:** audited, take, on `main` 60a4f37aa. File 1 in `slice-patches/administrator-address/`. May merge when green (the owner, 24 December); not merged.
 - **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
 
 ## First, on `main` 4d3a1e29f, before every other slice

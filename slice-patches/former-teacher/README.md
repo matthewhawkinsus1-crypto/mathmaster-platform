@@ -1,38 +1,41 @@
 # A former teacher keeps access to some of a student's records
 
-Eight patches, one stack. Nothing here is merged, released or live. **None of them is released without all of 1 to 4 and 7.**
+Ten files, one stack, to be merged as one pull request. Nothing here is merged, released or live. **None of them is released without all of 1 to 4, 7 and 8.**
 
 ## The gate: before a second teacher account is ever added
 
 **The complete fix must be live before a second teacher account is added:**
 
-1. these eight patches;
+1. these ten files;
 2. the database rules patch;
 3. the browser-copy patch;
 4. the change to records already stored (patch 6 is its tool), after a dry run with counts and the owner's own yes;
 5. the owner's answer on archived classes, built.
 
-Each merge, each release and each rules deploy needs the owner's yes of its own. Patches 1 to 4 and 7 are released together.
+Each merge, each release and each rules deploy needs the owner's yes of its own. Patches 1 to 4, 7 and 8 are released together, after the two database indexes they need.
 
 ## Apply in this order
 
-Base: `main` `498674247c569b94e9da6727ccc016f237c7aba6`. Check each with `sha256sum`, then `git apply --index`, then `git write-tree`.
-The cut of 1 to 3 published before this one, on an older `main`, is replaced.
+Base: `main` `60a4f37aa6169f4d318b66ae6d9a402c39324525`. Check each with `sha256sum`, then `git apply --index`, then `git write-tree`.
+This replaces every earlier cut. Since the last one, 1, 3, 3T, 4 and 5 are the same files; 2, 6 and 7 changed only in ledger records
+and one line of the data map beside theirs, for #966; 8 and 9 are new.
 
 | # | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| 1 | `FT-1-who-teaches-a-student-now.patch` | `20a33b16fd06d1bb571d6c26a4b32a8530968a9c61dd4f82380847d53b6e6174` | `472bb85e6d1c54d51ad2abd1cb14257e617b5056` |
-| 2 | `FT-2-a-change-of-teacher-finishes.patch` | `317e339e7d4b47e44dc77518426cacf6f602b612e346ef942ae05fa676a7a8f6` | `2e6286fefce71ffb2c82a8224084702bf0886f47` |
-| 3 | `FT-3-the-server-asks-first.patch` | `7c4e65dc5bf60c4abf57de86429dc5ee83186dce4b7396f52b8d1cce9e9974dd` | `25057a2c311eafc5176d6678e5554a7215f83501` |
-| 3T | `FT-3T-a-test-goes-with-the-student.patch` | `1dc6d1a31d32afc30d26d561586533159e74d9ae4be6a8b7a5a2e9bce2cd00c2` | `2d033b0c870dd75d90910c61fda7f00916461895` |
-| 4 | `FT-4-records-that-name-a-class.patch` | `02227ab75202dd0b48426fdbe6686fdf33a19a848cb270d247dcc0363b6a5b30` | `ce99f5c921574cefecdf04a44325fb8920edb917` |
-| 5 | `FT-5-count-the-stored-records.patch` | `ad73056fd8dcedb5cf28f7d42b26ce0b189fce7f6c04832f2ebaf712404feabd` | `71beada0df32aa32abbda57ae6bbc29b06eadb2c` |
-| 6 | `FT-6-put-stored-records-right.patch` | `3785d817c4a14931d62389423312b2b5564b07bf5e44ae4e4ca369db26820592` | `31178559a1eda0187246cf7a07e3df87aa08847f` |
-| 7 | `FT-7-what-the-audit-found.patch` | `43e5a87fd640eda65887a58c6a9321674dbf32f8e7d83571d9194468f6ab1377` | `be0d3e0d31a85c3f4bab31d46a4dbb91aaeee858` |
+| 1 | `FT-1-who-teaches-a-student-now.patch` | `20a33b16fd06d1bb571d6c26a4b32a8530968a9c61dd4f82380847d53b6e6174` | `6d7b03f44945d175f0c90a292b9a5848a32a4aa9` |
+| 2 | `FT-2-a-change-of-teacher-finishes.patch` | `0350a0aec4cf3593638c66585b11082ae6bedc0f5a419088b84763d15e793236` | `70ecadecfca3644be7abc2a55f2a9118efb6c3b0` |
+| 3 | `FT-3-the-server-asks-first.patch` | `7c4e65dc5bf60c4abf57de86429dc5ee83186dce4b7396f52b8d1cce9e9974dd` | `35662a8ab5209a86e4e3c5a84291450ab75f7e3b` |
+| 3T | `FT-3T-a-test-goes-with-the-student.patch` | `1dc6d1a31d32afc30d26d561586533159e74d9ae4be6a8b7a5a2e9bce2cd00c2` | `a87079a87473745733e9a04b7f6031d02f2d8e0e` |
+| 4 | `FT-4-records-that-name-a-class.patch` | `02227ab75202dd0b48426fdbe6686fdf33a19a848cb270d247dcc0363b6a5b30` | `09f2ec62a29afa947e967ebba6477f1a2960e6d5` |
+| 5 | `FT-5-count-the-stored-records.patch` | `ad73056fd8dcedb5cf28f7d42b26ce0b189fce7f6c04832f2ebaf712404feabd` | `45371dfe36f987407eb34e76c5eb2164a439d66b` |
+| 6 | `FT-6-put-stored-records-right.patch` | `bf7dceb22dfaf47cb3bb4195b2d008e3726f72408ef8c570e1cc6bb83f258c74` | `6606c3abd1ffcac7bbf75729cc4d5b396030162a` |
+| 7 | `FT-7-what-the-audit-found.patch` | `13c0e0d81a70c1be5c73fb4b70919c824336fc6803b93252006b3a3c7ec4af2f` | `841265ff61fd620fde7b370b5f0c5be7f8466da3` |
+| 8 | `FT-8-a-student-the-administrator-added.patch` | `32a5bebbb18709225225ebfbc560cc6a045f0f6f2ba38e681832aa9219c0056c` | `8b42e1b9a0c22ebe0ba436d74542d39078124698` |
+| 9 | `FT-9-records-for-one-pull-request.patch` | `268d24989c07d3ac7afd3e4e4dd7e858c92cf7d6cda705362772d283c356dda8` | `7c96d3f728a134eb1410d9fb1058a9c930b79988` |
 
-**Joined by hand for this `main`:** in 3T, `updateTestCycleAvailability` in `functions/testCycleFunctions.js` keeps `main`'s refusal to open
+**Joined by hand:** in 3T, `updateTestCycleAvailability` in `functions/testCycleFunctions.js` keeps `main`'s refusal to open
 a Test that is on hold beside the patch's own check of who the student's teacher is. Every other patch's code is the same as before the
-move. In four patches a switch-ledger record file holds both sides' entries.
+move. In some patches a switch-ledger record file holds both sides' entries.
 
 ## What each one does
 
@@ -47,16 +50,29 @@ move. In four patches a switch-ledger record file holds both sides' entries.
 5. **A count of stored records.** Read only, numbers only.
 6. **The tool that puts stored records right.** A dry run, then a named confirmation. Running it is the owner's own yes.
 7. **What the audit found in 1 to 3.** The gaps audit seven found, with a test for each.
+8. **A student the administrator added to a Test.** The Test's teacher keeps such a student only if they have never been the student's
+   teacher, that day or since (the owner, 24 December 2026). The job that moves a student's records remembers every teacher they have
+   moved to since it began, so one who had them for a moment is known. A stored list that names the right teacher twice, or in capitals,
+   is put right too. Deleting a student removes their waiting job, tested with #966.
+9. **Records for one pull request.** Switch-ledger records only, no code and no test. With it the ledger exits 0 for the whole change
+   from `main`. Patch by patch, it exits 0 for each of 1 to 8 against the one before it.
 
 An archived class behaves exactly as today; the one place that would change is marked in the code.
 
 ## Checked
 
-On this cut: each patch applies in order and gives the tree above; the switch ledger exits 0 on each. On the whole stack: lint 0; the 893 closest
-platform tests and 66 closest emulator tests pass. **The full run on this cut is not done yet**; its numbers will be added here.
+**On this cut:** each patch applies in order and gives the tree above; lint 0; the ledger exits 0 for the whole change.
+Before the last merge into `main` (#965, which shares no file with these): 1,362 related platform tests and the emulator suites patch 8
+touches pass.
 
-Planted faults, on the older `main`: 16, 25 and 34 on patches 1 to 3, 12 on patch 6 and 19 on patch 7, all caught. Emulator and made-up
-people only; no live data was read.
+**Before the last changes to patch 8:** integration 752, rules 481, student deletion 75, account merge 15, callable boundaries 113,
+district jobs 15, My Path 12 and Classroom push 6 all pass. Its full platform run, the callable isolation suite and the purge suite are
+still running. **The full run that counts is not done yet**; it follows the final cut, when `main` is still.
 
-**Audit seven on 1 to 3, as first published:** the design and code are sound, but not a take on their own; they need patch 7. The audit of this
-cut has not been done.
+Planted faults: 16, 25 and 34 on patches 1 to 3, 12 on patch 6, 19 on patch 7 and 15 on patch 8, all caught. Emulator and made-up people
+only; no live data was read.
+
+First load of the whole stack, as written / as downloaded, in bytes, before to after: sign-in 431,838 / 137,019 to 431,838 / 137,016;
+student home 2,169,887 / 706,569 to 2,169,882 / 706,528; teacher home 2,518,584 / 821,140 to 2,518,625 / 821,101.
+
+**Audit seven on 1 to 7:** 20 of 20 of its own planted faults caught, and nothing owed. It has not read 8 and 9 yet, so this is not a take.

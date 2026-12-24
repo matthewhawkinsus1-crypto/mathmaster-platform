@@ -7,8 +7,8 @@ To read one: `git fetch slice-patches/administrator-address/<file> refs/tags/<ta
 
 | File | Tag | Commit | Tree | On | State |
 | --- | --- | --- | --- | --- | --- |
-| `0-test-addresses.bundle` | `adm-0` | `293239a9b9525d581532fed808e64382dc343b66` | `e1452c033fe4e20d5320f3a2a9de4784f58f88ce` | `main` 498674247 | Audited: take; the same change, moved to this `main` |
-| `1-browser-uses-the-servers-answer.bundle` | `adm-1` | `8fb936b46c931a971238d24b1b91e6e5f845b8b4` | `31a6be5d88a7acf575f778f3ed2974f10b42d815` | `adm-0` (fetch file 0 first) | Audited before the move: the change is right. This cut, with the tests the audit asked for, is to be audited |
+| `0-test-addresses.bundle` | `fadm-0` | `29f5e924d831efcf2717b5b336366b6224f8fa39` | `e2aff1af48a3a3bfc5e0cc76a0c76ae2f1203b73` | `main` 60a4f37aa | Audited: take |
+| `1-browser-uses-the-servers-answer.bundle` | `fadm-1` | `566f371263ced8a718a66e2156d61223c6846bd6` | `e33eb1b3ddb4fae78e52f5ede8c574e5d2a6a7ca` | `fadm-0` (fetch file 0 first) | Audited: take, on this tree |
 
 **0. Test addresses.** 55 files: tests and two certification scripts, no program code. Made-up people now have `example.com` addresses.
 On the earlier `main` 5083a3cd6: full platform suite 22,485 tests, 22,483 passed, 0 failed, 2 skipped; integration 710, rules 481, deletion 48, district guard 11,
@@ -21,9 +21,10 @@ an ordinary teacher sees no Administration, tested, and the server refuses them 
 New tests run the sign-in itself, and draw the Test controls from the dashboard down for an administrator and a teacher.
 **Joined by hand** after #964, #925 and #926: `TeacherWorkspace.jsx` keeps #926's administrator labels beside the server's answer; the
 dashboard keeps #926's heading and passes the answer on; the browser tests' stand-in functions keep both sides.
-On this cut, files 0 and 1 together: full platform suite 22,555 tests, 22,553 passed, 0 failed, 2 skipped; callable boundaries 113 passed;
-8 of 8 planted faults caught; lint 0; switch ledger 0.
-First load as written / as downloaded, in bytes, before to after: sign-in 431,817 / 137,008 to 431,812 / 137,000;
-student home 2,169,866 / 706,592 to 2,169,709 / 706,395; teacher home 2,518,563 / 821,173 to 2,518,382 / 820,949.
+Before the move past #966 and #965, files 0 and 1 together: full platform suite 22,555 tests, 22,553 passed, 0 failed, 2 skipped; callable
+boundaries 113 passed; 8 of 8 planted faults caught. The audit's full run with #966 in: 22,561 tests, 22,559 passed, 0 failed, 2 skipped, and
+10 of 10 of its own faults caught. On this tree: 420 related tests passed; lint 0; switch ledger 0. No full run on this exact tree yet.
+First load as written / as downloaded, in bytes, before to after: sign-in 431,838 / 137,019 to 431,833 / 137,019;
+student home 2,169,887 / 706,569 to 2,169,730 / 706,426; teacher home 2,518,584 / 821,140 to 2,518,403 / 820,995.
 
 Nothing here is merged or released.

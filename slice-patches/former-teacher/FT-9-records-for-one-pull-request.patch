@@ -1,0 +1,282 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index aee774c9d7d2fa8711949849d4c002d144f7b02a..7f7f32f2bcc00ea54db2d8983c7aab4b6ae14bf2 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,61 +1,51 @@
+ [
+-{"key":"004646cd631e5c6a","at":"+211,4","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+-{"key":"09ad32b32cc0e37c","at":"+1222","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+ {"key":"1520e08c51a6db07","at":"+1318,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
+ {"key":"1578a600a66ddd2d","at":"+3099,13","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
+-{"key":"18572d9e72b7f663","at":"+137","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
+ {"key":"1d342a65f2b7e39e","at":"+249","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"1fb9af3a68a8787c","at":"+1220","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+-{"key":"262d300ea55c5907","at":"+237,9","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
++{"key":"2c76e4402beec668","at":"+137","box":"a","what":"the move of a student's records is told when they moved, and whether to keep the recommendation (tests/integration/accessMoves.test.mjs)"},
+ {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+ {"key":"314d257fed51faf7","at":"+3117","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
++{"key":"3322d42000089a81","at":"+123,5","box":"c","what":"says what movedAtMs, keepRecommendation and taughtBy mean"},
+ {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"384409decf9664f1","at":"+130","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+-{"key":"38c850b39e722da3","at":"+125,2","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
++{"key":"3882e32192e45ca4","at":"+1339,3","box":"a","what":"a student a class migration puts under another teacher has their records moved (tests/integration/studentAccountMerge/periodMigrationMoves.test.mjs)"},
+ {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
+-{"key":"3ef7db79a9ddf4a6","at":"+123,3","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"463a054f5423661d","at":"+133","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+-{"key":"5a8b98cc9f24756e","at":"+241","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+-{"key":"6115030d08b50306","at":"+126,2","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"66cfe9b3de1e75b4","at":"+1340,2","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"69f64d670fa39d2d","at":"+1217","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"6e2d7e56d796f066","at":"+108,8","box":"a","what":"the further records whose list of readers follows the student's teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"72f9336a5b78f9ee","at":"+259","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
+-{"key":"7995a8ca6750a8a9","at":"+137","box":"a","what":"a move notes on each Test a student was added to by name who teaches them now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+-{"key":"8dcd8f82da281c30","at":"+1328,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
+ {"key":"912ce951a79fec4d","at":"+128","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"9922c52a9222d4d1","at":"+267,22","box":"a","what":"the scheduled job finishAccessMoves and the shared passes it and the callables use (tests/integration/accessMoves.test.mjs)"},
+ {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+ {"key":"9baa4c9b44f199f8","at":"+3092","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"9d2f5016d8d8d1cb","at":"+3975","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
+-{"key":"9d8de0469a6886a8","at":"+213,0","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+-{"key":"9e233c1ea2ca4b5a","at":"+136","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+-{"key":"9edc028284b733c8","at":"+1210,2","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
++{"key":"9edc2523532fce9d","at":"+251","box":"a","what":"a recommendation the new teacher made since the move stays (tests/integration/accessMoves.test.mjs)"},
+ {"key":"a100cf02387e4a71","at":"+1191,2","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"a6607475d8f5ad14","at":"+2039,4","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"a794427ec248b476","at":"+3127","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"a7f0fa68d38e5ce3","at":"+2886","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"ae3a34790bc71ad2","at":"+2029","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
+-{"key":"af7da0ab77e09e92","at":"+215,18","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
++{"key":"b0320fc5bad74d46","at":"+212,4","box":"a","what":"a question to a teacher moves with the student, answered or not (askTeacherLifecycle.test.mjs)"},
+ {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"b71bbc26f256be24","at":"+1126,3","box":"a","what":"assignStudentToTeacher moves the student's records too, not only a waiting question (tests/integration/accessMoves.test.mjs)"},
+ {"key":"b98962ad41c2a88d","at":"+1108,6","box":"a","what":"assignStudentToTeacher, which no screen calls, refuses a student who is in a class: the class sets their teacher (tests/integration/accessMoves.test.mjs)"},
+@@ -64,7 +54,6 @@
+ {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
+ {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
+-{"key":"ce017298e3440bc3","at":"+240","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+@@ -73,11 +62,14 @@
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+ {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
+ {"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
++{"key":"e8420f4256ddd863","at":"+217,10","box":"a","what":"points records of every class the student was in are read by their teacher now (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
+ {"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
+ {"key":"ed8d6fda7edf8432","at":"+3112","box":"d","what":"Reads the standings rule the deletion is handed."},
+ {"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"faae83c118295492","at":"+11","box":"a","what":"imports for the scheduled job that finishes a move"},
+-{"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."}
++{"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"fdf7f1de57dfc1ac","at":"+1221,2","box":"a","what":"a class given to another teacher has its students' records moved (tests/integration/accessMoves.test.mjs)"},
++{"key":"fe3bee7257958230","at":"+228,17","box":"a","what":"points, passes, grants and reward requests follow the student to their teacher now, and a Test they were added to by name notes who teaches them (tests/integration/accessMoves.test.mjs, studentMovedTest.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
+index e6d6c03c0017bd4396f1f0c52687c548e5c7ced8..c72bf8223d0041d041641851585f732c3d8f515f 100644
+--- a/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
++++ b/docs/plans/switch-ledger/functions/lib/accessMoves.js.json
+@@ -1,16 +1,3 @@
+ [
+-{"key":"052957c1bfaa92ca","at":"+161","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"1b809fa8c3fa12eb","at":"+87","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"26ca0d7e0dc4cb39","at":"+36,10","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+-{"key":"3f5d84d644259b52","at":"+26","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"41336c2487c44e03","at":"+91","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+-{"key":"43d5477d6995cf2f","at":"+57,4","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"482856ce0b4ace7b","at":"+101","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"4b9421ca8fd98fff","at":"+50,5","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"771a02b92b4b4107","at":"+77","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+-{"key":"88dfeb5c6dc8322f","at":"+155","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+-{"key":"b6575c9778de1fab","at":"+20,4","box":"a","what":"the job that moves a student's records keeps the teachers they have moved to since it began (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"bbe745317aa126f2","at":"+1,145 (added)","box":"a","what":"the student's records name their teacher now when the teacher changes; the job written with the roster change, and the passes that finish it (tests/integration/accessMoves.test.mjs)"},
+-{"key":"e775ebef56af8a4e","at":"+50","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"},
+-{"key":"e8a1496f430c043a","at":"+20","box":"a","what":"a move job queued only to put stored lists right keeps the student's current My Path recommendation; a real change of teacher clears it as before (tests/integration/accessMoves.test.mjs)"}
++{"key":"2e0118984b6a79bb","at":"+1,165 (added)","box":"a","what":"the job that finishes a change of teacher (tests/integration/accessMoves.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+index 8436d02c095fae66724694d25cd24e35fa514e74..a4b37f139f8383058791ea44ba26b994a4461265 100644
+--- a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+@@ -3,9 +3,8 @@
+ {"key":"1a035c0a56e4908f","at":"+382","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+ {"key":"1dff446c671b311d","at":"+249","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"272159d9d94115b1","at":"+330","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"44d7734c085be8bd","at":"+362,6","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+-{"key":"4f8b656e8eee1c4d","at":"+365","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A refund is read by the teacher the student has when it is paid. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"5b81320bd8fd6042","at":"+370","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
++{"key":"636b48b115be9467","at":"+383,6","box":"c","what":"says that a reward request's list is the student's teacher now"},
+ {"key":"7041320b3d96b2c3","at":"+104,20","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"754399285fb77fb1","at":"+32","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"8ca77fee19ef3d6a","at":"+373,0","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
+index 8bc34689d611c43d58bc6bb0a99fc8ce1934ec4f..0191f113d7ebe1b3bcf4dfe19ae6d373527cbc00 100644
+--- a/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
++++ b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"0c7ac5f527b2b3e5","at":"+1,39 (added)","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A new server file: the current teacher of the students a queued message was about, read in its transaction. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"14717cc281f73c64","at":"+5,2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"27fcc03d2f1e1121","at":"+27","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"4a96225002e999e5","at":"+11","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"71b9446bd079a86f","at":"+39,24","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"a3ff8fd48ac6f5f5","at":"+2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"ca3c478123342f30","at":"+24,2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"ee31fb0af9e7c6f6","at":"+30","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"}
++{"key":"0eddf09ce115f45f","at":"+1,62 (added)","box":"a","what":"who teaches each of these students now, asked before the server answers (currentTeacherOnly.test.mjs, tests/integration/accessMoves.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+index f07025b639812f672d0bd272690257f7e271e9a1..12dc981beabfc731292caf89482d3c62746476a6 100644
+--- a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
++++ b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+@@ -6,15 +6,14 @@
+ {"key":"30fe8c55ff7c8bc8","at":"+397,8","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"3366859c12d83fa1","at":"+532,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"3ea8e74195b0e6c5","at":"+395","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"423d52cbc43b25e2","at":"+36","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"42d096ec2bc28ef4","at":"+500","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"4c3fb11dbf149716","at":"+503,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"8d50fc5a1e36e5c2","at":"+382,4","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a2e0ddf52017b54b","at":"+150,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a3c76058f95156f5","at":"+549,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"bb86a82d7fa72bc4","at":"+36","box":"a","what":"a family message goes by who teaches the student now"},
+ {"key":"bddaf122e5b4a793","at":"+367,7","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"c4a92fb9d029bf3c","at":"+393","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"c4a92fb9d029bf3c#2","at":"+462","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"cb8a61fa407dbb95","at":"+36","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"ce936be88b7fdb94","at":"+489,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+index 02e9ac9ac4c983db7b84e57727912e8ca010f5c5..ba90b0cc094d0a0e43285ab7ab5aa36fbe04394d 100644
+--- a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
++++ b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+@@ -1,17 +1,15 @@
+ [
+-{"key":"0d9de4cc2f95750a","at":"+38","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"2c70a07792b8faa9","at":"+366,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"33ae7b0fb6bc48a7","at":"+373,6","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"33cf489b1cf4e3af","at":"+362,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"366ac252cd7ba007","at":"+230","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"3f5f3ba308090878","at":"+465,2","box":"a","what":"a Teams notice's answer and parent records go by who teaches the student now"},
++{"key":"4cf28944aa261d0c","at":"+38","box":"a","what":"a Teams notice goes by who teaches the student now"},
+ {"key":"58f3d7d41856af2a","at":"+381","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"58f3d7d41856af2a#2","at":"+427","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"5ebad879d0001092","at":"+478","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"68b3cd7b3de3f8fa","at":"+360","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"6e3753225fec808c","at":"+480,2","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"76a7c1cb76593388","at":"+469","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"93b17d077a470bc3","at":"+145,25","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"98fffe2e9ce12cb6","at":"+442,7","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"c012fb3c104b70ce","at":"+38","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+-{"key":"edd9d3abf25935a0","at":"+466","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"}
++{"key":"98fffe2e9ce12cb6","at":"+442,7","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/testCycleStudents.js.json b/docs/plans/switch-ledger/functions/lib/testCycleStudents.js.json
+index fdd64cb33b1ea1cc7752bae2fa25070f16a56f2a..98cf52c5db47224063dfcaa9a7e63c9a742761ed 100644
+--- a/docs/plans/switch-ledger/functions/lib/testCycleStudents.js.json
++++ b/docs/plans/switch-ledger/functions/lib/testCycleStudents.js.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"03972e06452d0979","at":"+1,52 (added)","box":"a","what":"which students of a Test are this teacher's: those they teach now, and one the administrator added from another teacher's class (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"0c71864f07d251d6","at":"+11,11","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"0d650004032e83e1","at":"+48,0","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"515e0394155f99c8","at":"+41","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"99712bdb4b358649","at":"+44,3","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"e31ed2906fcac16e","at":"+36","box":"a","what":"a Test's teacher keeps a student the administrator added only when that teacher has not taught them, that day or since (tests/integration/studentMovedTest.test.mjs)"}
++{"key":"9f6cba76d6da113b","at":"+1,52 (added)","box":"a","what":"which students of a Test are this teacher's (tests/integration/studentMovedTest.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index d0e8b9868c1098d3aef56eb35d9ee8005c457692..62a408a1ec290baf09912e7df8da0bfcd2bcb708 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -1,9 +1,8 @@
+ [
+-{"key":"189596288eafda2d","at":"+2991","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b51c90f01285ca9d","at":"+16","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"bf556f4fa8eeb4f5","at":"+2990,2","box":"a","what":"a game's report names only the students the teacher teaches now"},
+ {"key":"cd4126d9b542bfed","at":"+2980,5","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+-{"key":"ec11bcf1536c59d3","at":"+2973","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"}
++{"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+index 1688d3bd83cc3525cbd910c7efcae03078083876..1e47fb07bddd8066b11b4262517067e820a37c3f 100644
+--- a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+@@ -1,15 +1,13 @@
+ [
+-{"key":"0cb47fb6377dd39f","at":"+51,26","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"208f2f6b88b75f2d","at":"+18,5","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"25518a84af0dcb87","at":"+33,4","box":"a","what":"The owner's rule (23 December 2026): the shared answer to who teaches a student now asks rosterMembership.mjs. The field list beside it is marked pure, so the browser build drops it: the first load is 102 bytes smaller than main's (two exact builds)."},
+ {"key":"2c47f53a2dd2bf16","at":"+44,3","box":"a","what":"the fields that answer who teaches a student, named once; the browser build drops it"},
+ {"key":"2ee1ecde98c3dd99","at":"+120,2","box":"a","what":"a stored list of readers is rewritten unless it is exactly the right one (currentTeacherOnly.test.mjs)"},
+ {"key":"564cdeab5ac09682","at":"+114","box":"a","what":"a stored list of readers is rewritten unless it is exactly the right one (currentTeacherOnly.test.mjs)"},
+ {"key":"815c39e3d9599885","at":"+106,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"8587162a285f4cfa","at":"+73","box":"a","what":"a student in no class is not answered for by a class's teacher (currentTeacherOnly.test.mjs)"},
+ {"key":"96aa780c5509f963","at":"+125,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"b13d1f627f4a4bfd","at":"+173","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"b3ce66aef9f27b98","at":"+86","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"d590ff7de8effbb3","at":"+61","box":"a","what":"a student in no class is not answered for by a class's teacher (currentTeacherOnly.test.mjs)"},
++{"key":"dc936f5b14bc29cd","at":"+54,27","box":"a","what":"the one answer to who teaches a student now (currentTeacherOnly.test.mjs)"},
+ {"key":"e2832c822db61ff0","at":"+131,0","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
+index e75c0ee0293220577fb5578fb956b3634183353f..e4d74542442f842a2d8d67dfa1df4fdb87568a08 100644
+--- a/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
+@@ -1,15 +1,11 @@
+ [
+-{"key":"3cfb8da3dad71296","at":"+404","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"2f65d2b99bd0e5f8","at":"+415,4","box":"c","what":"says that who may read a points record follows the student"},
++{"key":"3c542a13854e4c42","at":"+402,2","box":"a","what":"a points record names nobody without the student's roster row (classPoints.test.mjs)"},
+ {"key":"3d38d796aab94a50","at":"+430","box":"a","what":"a stored list of readers is rewritten unless it is exactly the right one (currentTeacherOnly.test.mjs)"},
+-{"key":"42e227c83b5752be","at":"+416,4","box":"a","what":"a wallet or points entry from another class names the student's teacher now; its class and balance are never changed (tests/platform/classPoints.test.mjs)"},
+ {"key":"463f3188510cd34a","at":"+430,2","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+-{"key":"540bc8a5df85183b","at":"+422,5","box":"a","what":"a wallet or points entry from another class names the student's teacher now; its class and balance are never changed (tests/platform/classPoints.test.mjs)"},
+-{"key":"792e594877a02236","at":"+419","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"793218615e69300c","at":"+423","box":"a","what":"a stored list of readers is rewritten unless it is exactly the right one (currentTeacherOnly.test.mjs)"},
++{"key":"71417de7a13b6336","at":"+421,5","box":"a","what":"a stored list of readers is rewritten unless it is exactly the right one (currentTeacherOnly.test.mjs)"},
+ {"key":"86c0d8db92dd44e9","at":"+3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"beaeb2098dec1b4f","at":"+394,7","box":"c","what":"says that a points record's list is the student's teacher now"},
+ {"key":"c7f3fd00243518e9","at":"+119,2","box":"a","what":"a stored list of readers is rewritten unless it is exactly the right one (currentTeacherOnly.test.mjs)"},
+-{"key":"d9b874ea5574a276","at":"+397,6","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"dc206743e7944b3a","at":"+407","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"f780ccc52e8f3281","at":"+401,3","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+-{"key":"fe3903c76dcede9e","at":"+406","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
++{"key":"dc206743e7944b3a","at":"+407","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index f3ce0d6d4260b3eb5a755cef7c5a081d4f126f2a..6db499dd9ee39f7762613763961715417d9da619 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -10,6 +10,7 @@
+ {"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"1eb6d45e1b569a9a","at":"+585","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"1eb6d45e1b569a9a#2","at":"+4423","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"1eb6d45e1b569a9a#3","at":"+4479","box":"a","what":"the Test action knows which teacher asked, so it can leave out students they no longer teach (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"22314daffe816f4d","at":"+3887","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"23ec9f4192d15b26","at":"+34,2","box":"a","what":"imports for the changes below (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"273ad7b3bdf19f2a","at":"+3499","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
