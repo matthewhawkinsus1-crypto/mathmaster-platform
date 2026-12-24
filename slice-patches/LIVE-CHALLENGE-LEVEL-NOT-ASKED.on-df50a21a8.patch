@@ -48,7 +48,7 @@ index 051697091..4d60a9255 100644
  {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
 new file mode 100644
-index 000000000..59e19d04a
+index 000000000..13a2e31f3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
 @@ -0,0 +1,111 @@
@@ -133,7 +133,7 @@ index 000000000..59e19d04a
 +- **Why the old lines read the wrong list.** Such a version still inherits the family's shared options, which its boxes do not use. The key belongs to the box's own options, so the old lines did not find it. The question is right.
 +- **What stays.** Every assertion: the question can be drawn, the key is among the options, and no position holds more than 40% of the keys. The 2,274 questions with shared options are read exactly as before.
 +- **Two mutations, both red:** the key removed from a box's own options ("expected answer is not one of its generated options"), and the shared options no longer shuffled, key first ("100% of choice items share one answer position").
-+- **What this test does not catch.** The server shuffles shared options but never a box's own options, on main as well. In all 984 such boxes in the banks and secure tests, the right option sits in the same place in every draw, and in 577 it is first. That is a separate finding, not changed here.
++- **What this test does not check.** Where the right option stands in a box with its own list of options. The server mixes that order (`functions/shared/boxOptionOrder.mjs`), and this patch does not change it.
 +
 +## Release step: no round or dry run open at the deploy
 +

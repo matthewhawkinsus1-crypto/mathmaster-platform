@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 07:16 UTC: audit two takes the labels `d62fd23b…`, Live Challenge `09f6da0e…` and regression `05090919…`, each once the owner says yes,** and confirms the secure Test pair's tree `9cba4b091c54` on main `df50a21a8c9c`.
+  - **Two sentences in my notes were wrong.** Live Challenge: the note said the server never mixes a box's own options. It does now. Put right at once, before its full run: the patch is `a5fe6f5cbc20666db5ee5a2d5a8599fadedf8702613938dbbebcfe66a2038679`, tree `9473ba41d603`, that one sentence and nothing else, sent back to audit two. Regression: one sentence about worked examples, to be put right when the patch is next cut.
+  - **The secure Test pair alone on `df50a21a8c9c`:** platform suite 22,905 tests, 22,903 pass, 0 fail, 2 skipped; tools 2,035 pass; 16 plain checks and lint exit 0; the first-load check passes. Its two browser jobs are running, on rig `c37cab0f2`.
+
 - **2026-12-24 06:36 UTC: set a, `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch` alone, is clean** on main `60a4f37aa616`, tree `f94ea37b9760`: platform suite 22,559 tests, 0 fail, 2 skipped; tools 2,031 pass; 16 plain checks and lint exit 0; the first-load check passes; `student-teaching` and `every-question-renders` pass. On `df50a21a8c9c` (tree `0e02b5f95318`) its own tests, ledger and `switchLedger` are green, and its two browser jobs run once more. **It waits for the owner's yes.** The byte count against its main is still to be written.
   - **Running:** the secure Test pair alone, tree `9cba4b091c54`. **Queued after it:** the labels alone, tree `955b4156e917`; then Live Challenge on the labels, tree `37590522ec8f`, with the 38 emulator suites.
 
