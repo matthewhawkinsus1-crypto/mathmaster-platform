@@ -28,17 +28,38 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## The accessibility lane's finished merge of #928, after #958: TAKE, once one full run ends clean
+## The accessibility lane's finished merge of #928, after #958: TAKE
 
 | File | sha256 | Base | Tree with it | Verdict |
 | --- | --- | --- | --- | --- |
-| `slice-patches/after-group-3/FINISHED-MERGE-928-AFTER-958.patch`, at `4ef126640` | `a357de9205a7` | #958's pushed branch, `660aea7dd4ea` | `e8dc70d42374` | TAKE once a full platform run on this tree has 0 failures. Mine is running |
+| `slice-patches/after-group-3/FINISHED-MERGE-928-AFTER-958.patch`, at `4ef126640` | `a357de9205a7` | #958's pushed branch, `660aea7dd4ea` | `e8dc70d42374` | TAKE. Owed: nothing |
 
-With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree is `45b6c5572fa3`, as the lane says.
+**My full platform run on that tree:** 22,581 tests, 22,579 pass, 0 fail, 2 skipped, exit 0.
+
+With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree is `45b6c5572fa3`, as the lane says. I did not run the suite on that one.
 
 **Read:** across its 44 files, every added and removed line is the same as in the merge I passed on `498674247c56`. In `src/App.jsx` the two patches touch different places. Ledger exit 0; no workflow job lost.
 
 **The earlier cut** (`855e701f4c4a`) on main `60a4f37aa616`, without #958, gives `25922faa61f2`. TAKE, if the order changes.
+
+## Polish fixes, files 18 and 19
+
+`claude/lane-polish-fixes`, `slice-patches/if-196-stays-out/`. Both start from file 17's tree, `1cd5b9dff69b`.
+
+| File | sha256 | Tree with it | Verdict |
+| --- | --- | --- | --- |
+| `18-REFUSED-CONTROLS-IN-WORDS` | `0a0095035233` | `91293afa303e` | TAKE WITH CHANGES, and the owner's yes |
+| `19-TEACHER-ACCOUNTS-WORDS` | `4e0b914f4023` | `013d58ef38be`; after file 18, `dada1564dfa0` | TAKE |
+
+**File 18, owed, one thing.** `refusedInWords.js` says it is "the same as `teacherErrorSentence`". For a server failure with no message it is not: it says "Can't reach MathMaster right now. Check the Wi-Fi and try again.", where the other says "Something went wrong on our side. Try again in a moment." I ran both. No control changed here reaches that case today, but the next one to use it could send a teacher to check Wi-Fi that works. Add the early return and a test for it.
+
+**Raised, not owed:** one more attempt for a single student can still show the server's bare word, from `dolAttemptGrantClient.js:108`. So can archiving, pausing, marking periods, attendance and course settings, which this file does not claim to cover.
+
+**File 19:** the words are the owner's. They are true today. "Only the root administrator sees every student" will need another look when a district administrator is first named: the rules already let one read every student of the district.
+
+**Ran, with both in:** ledger, lint, colour check and build exit 0; first load within baseline; no workflow job lost; three browser journeys pass. With four of the changed lines put back to the old words, both files' checks fail as they should.
+
+**Not run by me:** the full platform suite with both in. The lane's is to come.
 
 ## Polish fixes, four files without row 196: TAKE, and a new cut is needed on the main of the day
 
@@ -52,6 +73,8 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 | `17-DELETION-IN-THE-CHECK` | `49963a7b368d` | `1cca690d1291` | `1cd5b9dff69b` | TAKE |
 
 **Owed before landing:** the set starts from a tree without #966. In a trial merge of its end tree with #958's pushed branch, which holds #966, the product code joins by itself and three ledger records conflict (`SignInAccess.jsx.json`, `TeacherHome.jsx.json`, `saveStatusModel.js.json`). I will read only the joins.
+
+**A limit on "ledger exit 0" here:** it is true of each file against the one before it, which is all I ran. The lane found that files 13 and 15 together, against the tree they start from, exit 1: two lines both change have no record. The landing cut needs a ledger-only commit for them. The product code does not change.
 
 **File 13** differs from the cut I passed only by row 196 leaving and one colour: the printed title now takes the page's own ink. The first cut failed `npm run audit:theme-colors`, and I had not run that check. The lane found it.
 
