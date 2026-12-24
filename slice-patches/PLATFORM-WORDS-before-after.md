@@ -1,20 +1,20 @@
 # The platform's own hints and tips: before and after
 
-For the owner to read. Nothing here is live: PLATFORM-WORDS waits for your yes.
+Approved by the owner on 24 December 2026 (Q354), except four places that stay as they are. Nothing here is live: the merge is a separate question.
 
-- **349 hint wordings and 15 tips changed.** On average a changed hint went from 26 words to 16.
+- **336 hint wordings and 15 tips change.** (It was 349; 13 rows went out with the four places.) On average a changed hint went from 26 words to 16.
 - The limits you accepted: a hint is at most 20 words and 2 sentences, a tip at most 25 words.
 - These are the platform's own words only. No lesson's own hints, steps or questions change.
 - Each question keeps as many hints as it had (6,281 questions compared).
 - Each row is one example. The numbers and equations come from the question a student is on.
 - "Seen" is how many of those 6,281 questions showed it. Most seen come first in each part.
 
-Rows worth a closer look, because more than the wording changed:
+Four places stay word for word as they were, in English and Spanish, because the short wording said less:
 
-- **Systems:** "Check your pair in both equations" gave its place, on the systems that can have no solution or many, to "If both variables cancel, is what is left true or false?" That advice used to be the end of a longer hint.
-- **Increasing and decreasing:** the hint no longer says that the turning x-value belongs to neither interval.
-- **Absolute value:** the hint no longer says that zero gives only one equation.
-- **Story problems:** the hint no longer repeats the story back; it asks the question about it.
+- **Systems:** on a question that asks how many solutions there are, the hint that ends "If both variables cancel, decide whether the statement that is left is true or false…", and the last hint, "Check your pair in both equations".
+- **Increasing and decreasing:** on a graph that turns, the hint that says the turning x-value belongs to neither interval.
+- **Absolute value:** the hint that says zero gives only one equation.
+- **Story problems:** the domain hint that repeats the story.
 
 ## Straight lines and slope
 
@@ -31,7 +31,6 @@ Rows worth a closer look, because more than the wording changed:
 | 26 | Write each intercept as an ordered pair: the x-intercept has the form (x, 0) and the y-intercept has the form (0, y). | Write each intercept as an ordered pair. The x-intercept is (x, 0); the y-intercept is (0, y). |
 | 24 | An x-intercept is a point on the x-axis, so its y-coordinate is zero: look for every place the graph meets that axis and write each as an ordered pair. The zeros are just the x-values of those points. | Find every place the graph meets the x-axis. Write each as a point with y-coordinate zero. |
 | 24 | The y-intercept is the point where the graph meets the y-axis, where x is zero; write it as an ordered pair with x-coordinate zero. | Find where the graph meets the y-axis. Write it as a point with x-coordinate zero. |
-| 23 | Find the x-value where the graph turns around; on each side of it, decide whether the graph rises or falls as x increases. The turning x-value itself belongs to neither open interval. Solve -(x + 6)² + 1 = 0 to find where the graph meets the x-axis; then test one x-value in each piece to see whether the graph is above or below the axis there. | Find the turn: rise or fall on each side? Find the x-intercepts, then test one x-value in each piece. |
 | 21 | Check: one more rise-and-run step from your second point should land on the same straight line. | Check: one more rise-and-run step should land on the same straight line. |
 | 20 | Start from the given slope-intercept equation: in the form y = mx + b you can read the slope and the y-intercept straight off it. | Start from the given equation. In y = mx + b, m is the slope and b is the y-intercept. |
 | 20 | Slope = (y₂ − y₁) ÷ (x₂ − x₁): the change in y over the change in x, with both subtractions in the same order. | Slope = (y₂ − y₁) ÷ (x₂ − x₁). Subtract in the same order both times. |
@@ -55,7 +54,6 @@ Rows worth a closer look, because more than the wording changed:
 | 3 | Decide whether an input in between makes sense here, for example one and a half of the input. If only whole-number inputs make sense, the graph is separate points; if every value in between makes sense, it is one connected piece. | Does an input of one and a half make sense? If not, draw separate points; if so, connect them. |
 | 3 | This question asks about the x-intercepts, the y-intercept and how the graph behaves from left to right. Take them one at a time, in that order: each one reads a different feature of the same relationship. | Take one part at a time, in order. Start with the x-intercepts. |
 | 3 | Start from (-1, 5) and (2, -1): the slope is (change in y) ÷ (change in x) between them. | Start from (-1, 5) and (2, -1). The slope is (change in y) ÷ (change in x). |
-| 3 | Find the x-value where the graph turns around; on each side of it, decide whether the graph rises or falls as x increases. The turning x-value itself belongs to neither open interval. | Find the x-value where the graph turns. Does it rise or fall on each side? |
 | 3 | Graph $5s + 10a = 3000$: plot its y-intercept on the y-axis, then use its slope to find another point. | Graph $5s + 10a = 3000$ from its y-intercept. Use its slope to find another point. |
 | 2 | The slope -1/2 is rise over run: rise -1 and run 2. From (-2, 4), make that move to reach a second point. | The slope -1/2 is rise over run: rise -1 and run 2. From (-2, 4), make that move. |
 | 2 | Check: a positive slope goes up from left to right, and a negative slope goes down. | Check: a positive slope goes up from left to right; a negative one goes down. |
@@ -179,7 +177,6 @@ Rows worth a closer look, because more than the wording changed:
 | Seen | Before | After |
 | ---: | --- | --- |
 | 47 | An absolute value measures a distance, so it is never negative. Once it is alone, check the sign of the number it equals before you split anything. | An absolute value is a distance, so it is never negative. Check its number before you split. |
-| 42 | If \|x - 3\| equals a positive number, split it into two equations: x - 3 equals that number, or x - 3 equals its opposite. (If it equals zero, there is only one equation.) Solve each one. | If the number is positive, split it into two. x - 3 equals that number or its opposite. |
 | 29 | Check every value you find by substituting it into the original equation 3\|x - 3\| - 4 = 5. | Check every value by substituting it into 3\|x - 3\| - 4 = 5. |
 | 22 | If the constant term is negative, p and q have opposite signs; if it is positive, they have the same sign as the x-coefficient. | A negative constant means p and q have opposite signs. A positive one means both match the x-coefficient. |
 | 19 | You need two numbers p and q with p + q = 7 and p × q = 12, because (x + p)(x + q) = x² + (p + q)x + pq. | Find p and q with p + q = 7 and p × q = 12. They give (x + p)(x + q). |
@@ -195,7 +192,6 @@ Rows worth a closer look, because more than the wording changed:
 | 7 | Enter the coefficients from x² down to the constant. Check by substituting any value of x into both the original product and your polynomial: the results must match. | Enter the coefficients from x² down to the constant. Check by trying one x-value in both forms. |
 | 6 | Every term of -x² - 13x - 40 shares the factor -1: factor it out first, so the quadratic left inside starts with x². | Every term of -x² - 13x - 40 shares the factor -1: factor it out first. |
 | 6 | Every term shares the leading coefficient as a factor: factor it out first, so the quadratic left inside starts with x². | Every term shares the leading coefficient as a factor. Factor it out first. |
-| 5 | If the absolute value equals a positive number, split it into two equations: the expression inside the bars equals that number, or it equals the opposite of that number. (If it equals zero, there is only one equation.) Solve each one. | If the number is positive, split it into two. The inside equals that number or its opposite. |
 | 5 | Get \|x - 8\| alone first: in \|x - 8\| + 5 = 12, subtract 5 from both sides. | Get \|x - 8\| alone in \|x - 8\| + 5 = 12. Subtract 5 from both sides. |
 | 5 | Write the quadratic as a product of two factors, set each factor equal to zero and solve; check each zero by substituting it into f(x). | Set each factor equal to zero and solve. Check each zero by substituting it into f(x). |
 | 3 | Get \|x - 6\| alone first: in \|x - 6\| - 3 = -2, add 3 to both sides. | Get \|x - 6\| alone in \|x - 6\| - 3 = -2. Add 3 to both sides. |
@@ -210,31 +206,24 @@ Rows worth a closer look, because more than the wording changed:
 
 | Seen | Before | After |
 | ---: | --- | --- |
-| 44 | Solve for $b$, then put that value into your expression for $t$. If both variables cancel, decide whether the statement that is left is true or false: that tells you how many solutions the system has. | Solve for $b$, then put that value into your expression for $t$. |
-| 39 | Solve the new equation for $x$: distribute, combine like terms, then undo the constant and the coefficient. Put that value back into $y = 2x$ to find $y$. If both variables cancel, decide whether the statement that is left is true or false: that tells you how many solutions the system has. | Solve the new equation for $x$. Put that value back into $y = 2x$ to find $y$. |
 | 36 | Line up the two equations so the $x$-terms, the $y$-terms and the constants sit in columns. | Line up the two equations. The $x$-terms, $y$-terms and constants each sit in a column. |
 | 32 | Solve the new equation for $x$: distribute, combine like terms, then undo the constant and the coefficient. Put that value back into $y = -5x + 23$ to find $y$. | Solve the new equation for $x$. Put that value back into $y = -5x + 23$ to find $y$. |
 | 28 | Once $y$ cancels, solve the equation that is left for $x$, then substitute that value into $3x + y = -27$ to find $y$. | Once $y$ cancels, solve for $x$. Substitute that value into $3x + y = -27$ to find $y$. |
 | 25 | A solution has to make both $y = −3x − 3$ and $3x + y = 7$ true: check any point you read from the graph in both equations. | A solution makes both $y = −3x − 3$ and $3x + y = 7$ true. Check any point you read in both. |
-| 21 | Check your pair in both equations: it has to make each one true. | If both variables cancel, is what is left true or false? That tells you how many solutions. |
 | 21 | Replace $y$ in the other equation with $(-5x + 23)$, so only $x$ is left. | Replace $y$ in the other equation with $(-5x + 23)$. Only $x$ is left. |
-| 14 | Once $y$ cancels, solve the equation that is left for $x$, then substitute that value into $x + y = -9$ to find $y$. If both variables cancel, decide whether the statement that is left is true or false: that tells you how many solutions the system has. | Once $y$ cancels, solve for $x$. Substitute that value into $x + y = -9$ to find $y$. |
 | 12 | Once $y$ cancels, solve the equation that is left for $x$, then substitute that value into either original equation to find $y$. | Once $y$ cancels, solve for $x$. Substitute that value into either original equation to find $y$. |
 | 12 | If $x$ is still in the equation, divide both sides by its coefficient. If the $x$-terms cancel, decide whether the statement that is left is always true or never true. | If $x$ is still there, divide by its coefficient. If not, is what is left always true or never true? |
 | 10 | Multiply the first equation by $3$ so the $y$-terms become $3y$ and $-3y$; then add the equations to eliminate $y$. | Multiply the first equation by $3$. Then add to eliminate $y$. |
 | 10 | Pick a method: substitute when one variable is already by itself, or add or subtract the equations so one variable cancels. | If one variable is already by itself, substitute. If not, add or subtract the equations so one cancels. |
 | 9 | A solution has to make both equations true: check any point you read from the graph in both of them. | A solution makes both equations true. Check any point you read in both. |
-| 9 | Solve the new equation for $y$: distribute, combine like terms, then undo the constant and the coefficient. Put that value back in to find $x$. If both variables cancel, decide whether the statement that is left is true or false: that tells you how many solutions the system has. | Solve the new equation for $y$. Put that value back in to find $x$. |
 | 8 | Solve the new equation for $x$: distribute, combine like terms, then undo the constant and the coefficient. Put that value back in to find $y$. | Solve the new equation for $x$. Put that value back in to find $y$. |
 | 7 | Multiply the first equation by $4$ so the $x$-terms become $4x$ and $4x$; then subtract the second equation from the first to eliminate $x$. | Multiply the first equation by $4$. Then subtract to eliminate $x$. |
-| 7 | Once $x$ cancels, solve the equation that is left for $y$, then substitute that value into either original equation to find $x$. If both variables cancel, decide whether the statement that is left is true or false: that tells you how many solutions the system has. | Once $x$ cancels, solve for $y$. Substitute that value into either original equation to find $x$. |
 | 7 | Multiply the second equation so the $x$-terms match in size; then add the equations to eliminate $x$. | Multiply the second equation by $2$. Then add to eliminate $x$. |
 | 5 | Multiply the second equation by $2$ so the $x$-terms become $2x$ and $-2x$; then add the equations to eliminate $x$. | Multiply the second equation by $2$. Then add to eliminate $x$. |
 | 5 | Multiply the first equation by $4$ and the second equation by $3$ so the $y$-terms become $12y$ and $12y$; then subtract the second equation from the first to eliminate $y$. | Multiply the first equation by $4$ and the second equation by $3$. Then subtract to eliminate $y$. |
 | 4 | Multiply the second equation by $3$ so the $y$-terms become $6y$ and $6y$; then subtract the second equation from the first to eliminate $y$. | Multiply the second equation by $3$. Then subtract to eliminate $y$. |
 | 4 | In f(x) = √x, which x-values keep the expression under the square root, x, from being negative? The graph exists only for those x-values; where is x exactly zero? | In f(x) = √x, which x-values keep x from being negative? Where is it zero? |
 | 3 | Multiply the first equation so the $y$-terms match in size; then add the equations to eliminate $y$. | Multiply the first equation by $2$. Then add to eliminate $y$. |
-| 3 | Solve $7x = 7x - 10.5$ for $x$: get the $x$-terms on one side and the constants on the other. Then substitute into either equation to find $y$. If both variables cancel, decide whether the statement that is left is true or false: that tells you how many solutions the system has. | Solve $7x = 7x - 10.5$ for $x$. Then substitute into either equation to find $y$. |
 | 2 | Multiply the second equation so the $y$-terms match in size; then add the equations to eliminate $y$. | Multiply the second equation so the $y$-terms match in size. Then add to eliminate $y$. |
 | 2 | Multiply the first equation by $3$ and the second equation by $2$ so the $y$-terms become $12y$ and $-12y$; then add the equations to eliminate $y$. | Multiply the first equation by $3$ and the second equation by $2$. Then add to eliminate $y$. |
 | 1 | Multiply the first equation so the $y$-terms match in size; then subtract the second equation from the first to eliminate $y$. | Multiply the first equation so the $y$-terms match in size. Then subtract to eliminate $y$. |
@@ -315,7 +304,6 @@ Rows worth a closer look, because more than the wording changed:
 | 23 | Check every pair, not only the first: each pair of the original needs a partner in your answer. | Check every pair, not only the first. Each one needs a partner in your answer. |
 | 22 | In $t + b = 40$ the $t$-term has no coefficient to divide by, so solve that equation for $t$ first. | In $t + b = 40$ the $t$-term has no coefficient to divide by. Solve that equation for $t$ first. |
 | 21 | For f(g(4)), find g(4) among the statements you are given; then look for the statement that uses that number as the input of f. | For f(g(4)), find g(4) among the statements you are given. Then find f of that number. |
-| 20 | Check your pair in both $-5x + 4y = -7$ and $-5x + 2y = -21$: it has to make each one true. | If both variables cancel, is what is left true or false? That tells you how many solutions. |
 | 17 | Then combine like terms on each side: add the $x$-terms together and the constants together. | Then combine like terms on each side. Add the $x$-terms, then the constants. |
 | 11 | Start by naming the input and the output quantities; every later step (rule, table, graph, domain, range) builds on that choice. | Name the input and the output first. Every later step builds on that choice. |
 | 11 | Look for a turning point: a single highest or lowest point where the graph changes direction. Check first whether the graph ever changes direction; if it does, decide from the shape which kind of point it is, then read its x-coordinate before its y-coordinate. | Look for a turn: see whether the graph ever changes direction. If so, read that point: x first, then y. |
@@ -340,7 +328,6 @@ Rows worth a closer look, because more than the wording changed:
 | 4 | Do the same for another pair, such as x = 2 and x = 4, and compare the two rates. | Do the same for another pair, such as x = 2 and x = 4. Compare the two rates. |
 | 4 | The output (dependent) quantity is the result: it depends on the input (independent) quantity, which you choose or which changes on its own. | The output depends on the input. The input is what you choose, or what changes on its own. |
 | 4 | The output (dependent) quantity depends on the input (independent) one: does “Money collected in dollars” depend on “Number of chocolate bars sold”, or the other way around? | Does “Money collected in dollars” depend on “Number of chocolate bars sold”, or the reverse? Whatever depends is the output. |
-| 3 | Reread the situation: “A school bus can carry at most 48 students. Let x be the number of students riding the bus.” What is the smallest input that makes sense, and what is the largest the situation allows? | What is the smallest input that makes sense here? What is the largest? |
 | 3 | Work from the graph of f(x) = x²: the domain is read along the x-axis (left to right) and the range along the y-axis (bottom to top); each point you mark is a feature of the graph: read its x-coordinate first, then its y-coordinate. | Domain is along the x-axis; range is along the y-axis. Read each point’s x-coordinate first, then y. |
 | 3 | Is there any input you could not substitute into the rule, or does the situation limit the inputs? | Is there any input the rule cannot take? Does the situation limit the inputs? |
 | 3 | In f(x) = 1/(x + 1), which x-value would make the denominator x + 1 zero, and what does the graph do near it? What value do the outputs get close to far to the left and right? | In f(x) = 1/(x + 1), which x-value makes x + 1 zero? What do the outputs get close to far out? |

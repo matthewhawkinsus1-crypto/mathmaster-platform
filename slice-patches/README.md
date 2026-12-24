@@ -1,6 +1,6 @@
 # Moving explanations and Classwork notes: the patches
 
-Eight patches from `claude/lane-design-moving-explanations`. TIPS-RENAME is merged. The other seven apply in the order below, with no conflict, on `main` `53cb8403c`. WRITING-STANDARD, MOVING-EQUATIONS and MOVING-GRAPHS were gated on `73f7c5aeb75b`, and their trees below are from there. The rest are cut on `53cb8403c`, and their gates run there. WRITING-STANDARD carries the two designs and the mock, because its page and its code point to them.
+**24 December 2026.** Merged: TIPS-RENAME (#894), WRITING-STANDARD (#897), and MOVING-EQUATIONS, MOVING-GRAPHS, MOVING-BACK, NOTES-CLOZE and NOTES-TESTS together (#923). Left: PLATFORM-WORDS, and NEW-VIEW-CHECK (test files only). Each of the two applies by itself on `main` `498674247c56`. The merged patches' trees below are from the older `main` they were gated on.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges? |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Eight patches from `claude/lane-design-moving-explanations`. TIPS-RENAME is merg
 | MOVING-BACK | the patch above | the same switch, off | No. Back stops Play; CI runs the moving checks. |
 | NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds up to 61 bytes to the first load, which the owner accepted (below). |
 | NOTES-TESTS | the patch above | nothing | No. Three more tests for the notes, asked for by audit six. |
-| PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
+| PLATFORM-WORDS | `main` (498674247c56) | **no switch** | **Yes.** The wording is approved (Q354) except four hints, which stay as they were: [the table](PLATFORM-WORDS-before-after.md). Its merge is a separate question. |
 | TIPS-RENAME | `main`, alone | **no switch** | **Merged** on 22 December (#894). |
 
 Order: top to bottom. MOVING-BACK answers audit six and must be in before `MOVING_EXPLANATIONS` is turned on: without it, Back pressed while an example plays is undone two seconds later. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way.
@@ -79,7 +79,7 @@ Each on its own checkout of the exact tree. 0 means passed.
 | MOVING-BACK | `34a1cd5a19497fc91f12c7dcd48bfa33135bc6f6c0204f196eedc9e4e4a1a55c` | `09c2111b19f07d9a8ee2a367245aba01c6f1d0c1` | ledger 0, lint 0, build 0, first load 0, suite 0: 22102 pass, 0 fail, 2 skipped |
 | NOTES-CLOZE | `7a57299d89ff87a6b98b28b4215cb95e452c6c3957b54296f76bbdb5df388a46` | `b09f677c55a728659ef7637f26007cbc7b2db481` | ledger 0, lint 0, build 0, first load 0, suite 0: 22111 pass, 0 fail, 2 skipped |
 | NOTES-TESTS | `01fab9a47e0a7faeecdf06051ab0198edbf9156fad8ea17137d1edb9ab9d7e33` | `1c5a6b663614840c2cfb6e20e85f1c424353158b` | ledger 0, lint 0, build 0, first load 0, suite 0: 22112 pass, 0 fail, 2 skipped |
-| PLATFORM-WORDS | `5f4f338bed78d412a30c98f827024ed934782310f226d204ec90355125abc1dc` | `1a2f6c089cc636b8a80630357a16e7f32ae95d3d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22113 pass, 0 fail, 2 skipped |
+| PLATFORM-WORDS | `19af8422392b50f34cc5204be639478d7b8a29f453604e832c8b77697aebab7e` | `d972b8e9da66c2560c51f77b28a6ce0f6b0ff4a1` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.
@@ -132,7 +132,7 @@ Each fault was put in, the tests were run, and it was taken out. Every one turne
 | MOVING-GRAPHS | 3 | an old point moves again; the line is drawn before the rise |
 | TIPS-RENAME | 2 | the old name comes back on the card, or in Pre-Flight |
 | NOTES-CLOZE | 10 | a wrong word is kept; notes show on a DOL practised late; a card reports work to the gradebook |
-| PLATFORM-WORDS | 5 | a hint grows; a hint loses its Spanish; a hint gives a wrong product |
+| PLATFORM-WORDS | 10 | a hint grows; a hint loses its Spanish; a hint gives a wrong product; one of the four kept hints is shortened |
 
 Two of these (the picture read aloud in MOVING-EQUATIONS, and "start" not saved in NOTES-CLOZE) first stayed green. I made the test stricter each time.
 
@@ -162,7 +162,7 @@ For the lane that drafts the solver changes. This is what MOVING-EQUATIONS and M
 - **The words that fill the notes travel with the lesson**, so a student who reads the page's code can find them. They are ungraded.
 - The tips have no Spanish, as before. Each changed hint has, except one that quotes the lesson's own two labels, as before.
 - Read aloud and Translate were checked by tests, not by a Spanish speaker. The 683 new Spanish lines are mine and need one to read them.
-- PLATFORM-WORDS changes tests that quote the old sentences: the quotes now say the new ones, and check as much. It adds one test, that no platform hint or tip is over a limit.
+- PLATFORM-WORDS changes tests that quote the old sentences: the quotes now say the new ones, and check as much. It adds one test, that no platform hint or tip is over a limit. The four hints the owner kept long (Q354) are named in that test, whole: it fails if one of them is shortened, or if a fifth is long.
 - The browser checks of the moving picture and the notes passed on this code (for the notes, with TIPS-RENAME in as well). They were run by hand and are not a step in the automatic checks.
 - Not mine, seen on the way: on a phone at 200% text, the Notes sheet's title and "Skip to my question" overlap.
 
