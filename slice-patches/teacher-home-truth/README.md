@@ -63,7 +63,7 @@ File sha256 (first 16): `10de4d644055319b`. Base: the tree after patch 5. Tree a
 
 ## 07-practice-test-student-box.patch and 08-class-page-no-classes.patch
 
-**Not audited. Neither has the owner's yes. Both change Classic too.** Each builds, and its ledger exits 0. First load: 0 bytes for all three, on top of patch 6. Both seen in the browser, new view.
+**Audit eleven: take, when the full suite is clean. The owner said yes to both changes, Classic too (Q434, Q435); each merge is a later yes.** Each builds, and its ledger exits 0. First load: 0 bytes for all three, on top of patch 6. Both seen in the browser, new view.
 
 | Patch | Tree after it | File sha256 (first 16) |
 |---|---|---|
@@ -73,6 +73,8 @@ File sha256 (first 16): `10de4d644055319b`. Base: the tree after patch 5. Tree a
 - 07 (N51), Grading, Tests, "Create a practice test": the Student box lists and starts on the chosen class's students. Before, it listed everyone and started on the first of them, so a test could be made for a student of another class. "All classes" is unchanged.
 - 08 (N10), Class page: a school with no classes reads "No classes yet. Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one." (Home's words) instead of eight empty cards, "Period 1" to "Period 8". A school whose students have periods but no class records keeps the cards of those periods. The empty school was given by script in the browser.
 - Full suite and five browser journeys on 6, 7 and 8 together: running.
+
+Pictures of 6, 7 and 8, all in the made-up test school: `pictures/`. For 6, finished work was taken away from students by script; for 8, the classes were.
 
 ## Audit eleven's note on patch 1
 
