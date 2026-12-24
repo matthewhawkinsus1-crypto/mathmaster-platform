@@ -30,6 +30,22 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Polish files 5 to 11, with the owner's words: TAKE
+
+`claude/lane-polish-fixes` at `890023bf0`, `slice-patches/after-A/B-FILES-5-TO-11.patch`, sha256 `ef8d3cc98643`, seven commits after set A. It replaces set B (`dfdcc6c54d2a`), 8 (`48d28bc7f750`) and 9 (`00efe44a4a0d`), which no longer land.
+
+| On tree | Tree after it |
+| --- | --- |
+| `c8c7f3daa0b0`, where I ran it | `52da60412482` |
+| `3641bbfb520f`, set A in the integrator's new order | `fbc3dc9ba0c5` |
+
+- **What changed since I took 5 to 9:** file 7 says "Of the 9 assigned, ..." and file 8 "The 4 questions answered so far were delivered exactly as authored.", the owner's words. 5, 6 and 9 have no change in code. New: 10, "the official gradebook"; 11, the list at the foot of the new Home is "Waiting for you". The record of the owner's yes is on `docs/commercial/owner-decisions.md` (Q467, Q474, Q477, Q478, Q481; the lane names Q460 to Q462 for the rest).
+- **Ran:** sha256 and tree match; ledger exit 0 after each of the seven and across them; lint, build, first load and four plain checks exit 0; no workflow job lost; no test name removed. Four faults of mine each turn a test red.
+- **Browser checks, all pass:** 108 journeys comparing the two teacher views, 40 through the case review, its printed pages, the gradebook table, and "no recent work".
+- **The full platform suite:** exit 0; 23,258 tests, 23,256 pass, 0 fail, 2 skipped. **Owed: nothing.**
+
+**In the new order,** the base `3641bbfb520f` is what I get too. On it, this file, then patch W (`c4d68c29dd99`), then the three patches of the entry below (`45a9a34e7be4`) apply unchanged, ledger exit 0. The accessibility patch F23 does not, once #955, #960 and #962 are in: one ledger record needs a join, no program line.
+
 ## #988 is on main, and the next two give the trees named
 
 Main is `8397800f1`, tree `e27e20318380`, as computed before the merge. With #990 (head `462e535f0`) it is `adf6ade0f360`; with #991 (head `8efe38d80`) after that, `970b418ca9c1`. I merged them here and got the same trees. The three patches below and the accessibility patch F23 were cut on the main before; each still applies with nothing to join, on this main and on `970b418ca9c1`. That is a check that they apply, not a new test run.
