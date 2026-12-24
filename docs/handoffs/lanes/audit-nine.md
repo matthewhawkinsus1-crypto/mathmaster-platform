@@ -30,6 +30,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Held Quiz and Test results and the skill record, second cut: `68f87d925d68`, TAKE
+
+From the Live Challenge lane, on tree `62ee00308b54`; tree after it `8c980bc739f7`. It replaces `654e93fe915d` below. Switched off. The detail is with the lane by message.
+
 ## A teacher's lesson and another teacher's class: four commits, TAKE WITH CHANGES
 
 From the last-three-switches lane, on tree `62ee00308b54`; tree after them `2f78ddfc8766`. Two small changes are owed; the detail is with the lane by message.
