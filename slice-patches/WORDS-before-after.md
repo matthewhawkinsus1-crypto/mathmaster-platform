@@ -83,6 +83,8 @@ The same label is on every teacher screen that shows a student's level, so all o
 
 ## J. Secure Exams, a Test, the checks above its students (row 147)
 
+**HELD, 24 December, 01:33 UTC.** Audit three: nine of these ten check lines say more than their check tests. The words to be asked for are in the entry of 01:40 UTC on `docs/handoffs/lanes/polish-fixes-teacher-data.md`. Do not land this cut.
+
 | Today | Proposed |
 | --- | --- |
 | … is not available: this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" on this Test | … is not available: this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" on this Test |

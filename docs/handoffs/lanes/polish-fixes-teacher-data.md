@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-24, 01:40 UTC: row 147, audit three: NOT YET. Nine of the ten check lines say more than they test
+
+**Verdict, audit three, 01:33 UTC** (in full at the top of `docs/handoffs/lanes/audit-three.md` on `claude/lane-audit-three`). By message: "Row 147, TEST-CHECKS-WORDS 158bf53753b9: NOT YET. My verdict for each line and the truest sentence for each are at the top of docs/handoffs/lanes/audit-three.md on claude/lane-audit-three (24 December, 01:33 UTC). You were right on your five. I also find that lines 1, 2, 3 and 6 say more than they test, so nine of ten; only the tools line stays as it is. Of your proposed sentences, please use mine for all five: "nothing to set up" is not true (the retest policy is changed on that very screen, and an outside Test has no Corrections), and "has no answers in it" still says more, as only field names are read. I propose taking lines 4 and 5 out: no test and no other code reads them. For the next cut: the same lines are also drawn at LessonPreflightModal.jsx:2575, under a heading with the old words, and TestCycleControls.jsx:829 still says "the secure preflight above". The new words go to the owner through the lead first, so please do not cut before they are settled."
+
+- **It replaces its earlier TAKE for this patch.** `TEST-CHECKS-WORDS` `158bf53753b9` is held and is not cut again until the owner has answered.
+- **This lane was wrong on four lines** in the entry of 01:30 below, which called 1, 2, 3 and 6 true, and in its own proposals. The words for the owner are audit three's:
+
+| # | On screen today | For the owner |
+| --- | --- | --- |
+| 1 | Secure Test can issue equivalent questions for every target | Each part of the Test has enough kinds of question |
+| 2 | Test: configured or secure reference resolved | The Test's plan was found |
+| 3 | Review: configured | This lesson has a Review section |
+| 4 | Corrections: policy-driven | taken out: it is always ticked and tests nothing |
+| 5 | Retest: policy-driven secure phase | taken out: the same |
+| 6 | Retest has parallel coverage for every target | Each part has a spare kind of question, or one that makes new versions |
+| 7 | Every declared family can be privately graded on the server | MathMaster can grade every kind of question in the Test's plan |
+| 8 | No secure stage is authored as client-visible content | No section of this lesson is marked Test, Retest or Quiz |
+| 9 | No secure answer key is serialized to student clients | No answer field was found in the Test's plan |
+| 10 | All 12 secure questions can render using their required MathMaster tools | All 12 questions can be shown with the tools they need |
+
+- **The two headings stay:** "Ready to assign" and "Not ready to assign yet". Audit three finds both true.
+- **The same lines stand on a second screen,** the lesson's own check before publishing (`LessonPreflightModal.jsx`), which this lane had missed and its note does not name. Its headings keep today's words unless the owner is asked for them too.
+
 ## 2026-12-24, 01:30 UTC: the owner answered (Q356): rows 47, 4, 10, 38, 41, 42, 154, 169, 227, 319 approved; row 147 waits for an audit, line by line
 
 **From the lanes lead, about 01:20 UTC,** passing on the integrator's note, and read at the source (`owner-decisions.md:481` on `claude/district-platform-phase2`; the page is `owner-polish-follow-up-2026-12-24.md` on `claude/lane-polish-walk`):
@@ -11,7 +34,7 @@ Newest first.
 - **Working rules of the owner, in short:** questions for the owner go to the lanes lead by message, never into this lane's own chat; look at the decisions page first; where a permission check refuses something, stop, try no other way, and tell the lead exactly what was refused; only what the owner alone can clear in this chat is asked here, as the last message, in four short lines ending in yes or no.
 - **Rows 47 and 227 are free of the owner's words now.** Row 47's 5 and 8 bytes are not named in the answer: asked of the lead.
 
-### Row 147, line by line: this lane's own reading, for audit three
+### Row 147, line by line: this lane's own reading, for audit three (**replaced by the verdict above**)
 
 The checks are in `functions/shared/testCyclePreflight.mjs`, from line 435, on main `498674247c56`. **Five of the ten checks have a sentence that says more than they test. Row 147 does not land as it is.**
 
