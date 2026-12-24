@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, 07:26 UTC: the set's journeys on `df50a21a8c9c`: 4 of 8 pass, 2 red and run again, 2 under way
+
+Tree `2f21e062b53d`, old rig (`5b720c821`), no REACHED line.
+
+- **Passed:** the new teacher view's accessibility, `teacher`, `teacher-case-review`, `district-id`.
+- **Red, one finding each:** `private-controls`, 844 checks passed, "P5 1366: the journey could not finish, locator.waitFor: Timeout 15000ms"; `app-urls`, "page.goto: Timeout 30000ms" on a student's results address, the other four commands of the job passed.
+- **What speaks for a stall of this machine:** both are waits that ran out; P5 passed at 1440, 820 and 390; both fell at about 07:20 UTC, when the next journey took 54 seconds where it takes 10. **That is not proof.** Both jobs run again, one at a time, on the set and then on main alone, before anything else of this lane's, on rig `c37cab0f2`.
+- **Under way:** `pass3-student-journeys`, `teacher-new-view`.
+
 ## 2026-12-24, 06:57 UTC: row 147's new cut seen on both screens; the new rig from the next browser run on
 
 **On `df50a21a8c9c` with `b89200a11094`,** a local build and a made-up school, the network sealed, 1366 by 768, classic and new view the same:
