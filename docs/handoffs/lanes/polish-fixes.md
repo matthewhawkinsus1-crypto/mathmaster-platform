@@ -267,3 +267,10 @@ Seen while fixing, and not fixed here. New ones go to the polish walk lane.
 | Secure Test, question page | The large gap between the work and Previous / Next is still there (walk row 89) | The way on is out of sight |
 | Google Classroom, step 1 | "Not connected" is indented away from its heading | Looks like a slip |
 | Teacher screens, usual view | The menu's group names are centred over left-aligned items | Looks unplanned |
+
+## From the tester after the merge (main `60a4f37aa`, 24 December)
+
+| Finding | State |
+| --- | --- |
+| After a student is permanently deleted, the sentence saying so is above the window | Reproduced: about 5,000 pixels up at 1366x768. Already cured by `ADMIN-ANSWER-IN-SIGHT` in `landing-approved/04-BATCH-EIGHT.patch`; the deletion is now in its browser check (`if-196-stays-out/17`) |
+| Teacher accounts says each listed teacher gets "the full roster, every grade and every student's work" | Not true of what the code grants: a teacher reads the students assigned to them. Facts sent to the lead; the words are the owner's |

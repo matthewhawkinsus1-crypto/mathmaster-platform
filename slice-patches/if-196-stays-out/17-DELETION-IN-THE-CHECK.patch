@@ -1,0 +1,77 @@
+From 3d0a6f0901fccea87fc67aa1317930acfd227d2d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 04:00:51 +0000
+Subject: [PATCH] The administration check also erases a student
+
+The browser check for answers seen where the person is now permanently
+deletes a student too: on the old page the words land about 5,000 pixels
+above a laptop's window. Tests only.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../teacherWorkflow/adminAnswerInSightJourneys.mjs  | 13 ++++++++++++-
+ tests/browser/teacherWorkflow/fakeFunctions.js      | 13 ++++++++++++-
+ 2 files changed, 24 insertions(+), 2 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+index 6920da198..6bb132260 100644
+--- a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
++++ b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+@@ -9,7 +9,7 @@
+ // Classes & rosters and Accounts & sign-in say what happened in a box at the top
+ // of a long page. Pressing Delete on a class with students was refused 2,500
+ // pixels up: the button seemed to do nothing. Here: a refusal, a save and a saved
+-// name are each on the screen after the press, and an answer whose box is already
++// name are each on the screen after the press, so is a student's permanent deletion, and an answer whose box is already
+ // in sight is not said twice.
+ //
+ // Exit code 1 on any finding.
+@@ -67,6 +67,17 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 118
+   const named = await press('Save name', 'Name saved');
+   check(named.some((box) => box.seen), `${label}: a saved name says so on the screen`, JSON.stringify(named));
+   await shot(page, `named-${label}`);
++  // A student erased for good: the dialog closes, and the words are on the screen.
++  const erase = page.getByRole('button', { name: 'Permanently delete', exact: true }).last();
++  await erase.evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
++  const dialog = page.getByRole('dialog', { name: 'Permanent student deletion' });
++  await dialog.locator('input').fill(await dialog.locator('code').innerText());
++  await dialog.getByRole('button', { name: 'Permanently Delete Student' }).click();
++  await dialog.waitFor({ state: 'detached', timeout: 20000 });
++  await page.waitForTimeout(700);
++  const erased = await inSight(page, 'were permanently deleted.');
++  check(erased.some((box) => box.seen), `${label}: a student permanently deleted says so on the screen`, JSON.stringify(erased));
++  await shot(page, `erased-${label}`);
+   // In sight already: once.
+   await page.locator('.mm-toast').first().waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
+   await page.waitForFunction(() => !document.querySelector('.mm-toast'), null, { timeout: 30000 });
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 6b3759e95..d7a0a9cfd 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -730,7 +730,7 @@ const handlers = {
+     const memberCount = rosterPaths().filter((where) => harnessStore.get(where).classId === classId).length;
+     if (action === 'delete') {
+       if (memberCount) throw callableError('failed-precondition', `${memberCount} student${memberCount === 1 ? ' is' : 's are'} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`);
+-      harnessStore.delete(path);
++      harnessStore.remove(path);
+       return { classId, deleted: true, memberCount: 0 };
+     }
+     const status = action === 'restore' ? 'active' : 'archived';
+@@ -767,6 +767,17 @@ const handlers = {
+     });
+     return { studentId, ...next };
+   },
++  // permanentlyDeleteStudent (functions/accountsFunctions.js): the root
++  // administrator, the typed words, and the student's row gone afterwards.
++  // Only the row is erased here; what else a deletion takes is the server's own tests'.
++  permanentlyDeleteStudent: ({ studentId: rawId, confirmation } = {}) => {
++    if (harness.rootAdmin !== true) throw callableError('permission-denied', 'Root administrator access is required.');
++    const studentId = String(rawId || '').trim();
++    if (!harnessStore.get(`grades/${studentId}`)) throw callableError('not-found', 'That student account is not present in MathMaster.');
++    if (confirmation !== `DELETE ${studentId}`) throw callableError('failed-precondition', `Permanent deletion requires the exact confirmation DELETE ${studentId}.`);
++    harnessStore.remove(`grades/${studentId}`);
++    return { success: true, studentId, auditTexts: 0 };
++  },
+   // The Discipline Tracker (functions/disciplineFunctions.js). The harness has
+   // no Google Form: Send now marks taps sent, and nothing leaves the browser.
+   recordDisciplineIncident: ({ classId, studentId, type, detail = '', tapId, source = '' } = {}) => {

@@ -1,6 +1,6 @@
 # The files to land after the twelve: row 196 stays out
 
-The owner answered on 24 December 2026: the other lane's Weekly Path words win, so row 196 is not here (Q399); and a right answer says "Correct" when a student comes back to it (Q384). **These three files take the place of `../landing-third/13` and `../landing-fourth/15`.** It is no release.
+The owner answered on 24 December 2026: the other lane's Weekly Path words win, so row 196 is not here (Q399); and a right answer says "Correct" when a student comes back to it (Q384). **These files take the place of `../landing-third/13` and `../landing-fourth/15`.** It is no release.
 
 **To land:** after `../landing-approved/` and `../landing-waiting/`, in this order, with `git am`, once their full run is clean and audit nine has taken them.
 
@@ -9,12 +9,14 @@ The owner answered on 24 December 2026: the other lane's Weekly Path words win, 
 | `13-SEVENTEEN-APPROVED-PATCHES.patch` | `63a0d48ad3d6c279622aa3867e9d76d3bfde81fc67068e205a7643f1c879eae0` | `b382c548a8ede9a3370e2dd8ecdf6dee5abba41d` |
 | `15-OLDER-GROUPS.patch` | `b7ee1ea53685d6b403415658fd5181cd502d70d00bbf02d998909ea7ee2a30dd` | `0039f157f1c968a8cc74358ef39decb1eb3f5576` |
 | `16-RIGHT-ANSWER-NO-STAMP.patch` | `1c8fae4228cdc1f730391f5fae71c3a313d55304d8489c06947e7162bcba270b` | `1cca690d1291d796ce207822d4cb3d2c4ec72232` |
+| `17-DELETION-IN-THE-CHECK.patch` | `49963a7b368d1afc7d42a018b8fffe2c98b10e9bd097987d83438cd6dd576dc4` | `1cd5b9dff69b5b4a74f2773cbf1c54cc15abfe5c` |
 
 The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 
 - **File 13** holds what `../landing-third/README.md` lists, less row 196. Its joins are described there.
 - **File 15** holds what `../landing-fourth/README.md` lists.
 - **File 16** is row 23. The large tilted "CORRECT" is no longer drawn over a right answer. When the student comes back to that question, a small green "Correct" stands where a missed question says "Incorrect". It shows on every kind of question, on a laptop and a phone. It is not shown right after answering, when the page already says "Correct! This question is complete.", nor where results are held.
+- **File 17** is tests only; nothing a person sees changes. The check that Administration's answers are seen now also deletes a student. With main's page it fails at all three widths: the words land about 5,000 pixels above a laptop's window. With `ADMIN-ANSWER-IN-SIGHT` (in `../landing-approved/04-BATCH-EIGHT.patch`) it passes.
 
 ## Checks
 
@@ -24,7 +26,8 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | File 16: ledger, lint, build, color check | Clean |
 | File 16: related platform tests | 86 of 86 |
 | File 16: browser checks (finishing a section, the verdict chip, one Next button), in GitHub's fonts | 3 pass |
-| Full platform run on the tree after file 15 | Running |
+| Full platform run on the tree after file 15 | 22,866 of 22,868 pass, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
+| File 17: ledger, browser check at three widths, the 40 tests that read the pretend server | Pass |
 | Full platform run with file 16 | Waiting its turn |
 
 First load for file 16, against file 15: no change as written on any page.
