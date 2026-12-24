@@ -33,6 +33,7 @@ Any. Once each is joined to this main, they merge one after another with no furt
 - Ledger 0 on each join, and on the three together.
 - Outside the ledger, each pull request adds and removes the same lines as before its join.
 - First load with the three, downloaded: student Home 707,184 (2,443 left), teacher Home 822,202 (6,474 left).
+- Audit eleven: all four joins and the seven recuts below them confirmed, trees rebuilt, no ledger record of either side lost. Each still waits on its full suite. Row 459 has been sent to it.
 - Full platform suite on the three together, `9383d3fe02d7`: running.
 
 ## This lane's other patches, on top of the three
