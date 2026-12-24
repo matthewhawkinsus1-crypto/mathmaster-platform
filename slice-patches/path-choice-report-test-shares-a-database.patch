@@ -1,0 +1,43 @@
+diff --git a/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs b/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
+index 66e639357..9a1cc4339 100644
+--- a/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
++++ b/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
+@@ -187,9 +187,20 @@ const fixtures = {};
+ let windowStart;
+ let windowEnd;
+ 
++// A right answer recorded just before the window opens: what another test file leaves in a database this one is
++// made to share. The report reads the whole database, so an answer like it INSIDE the window is (rightly) proof
++// that the window is wrong, and the window used to open a second early and take such leftovers in.
++let leftBehind;
++
+ test.before(async () => {
+-  windowStart = Date.now() - 1000;
+   await db.collection('pathQuestionBank').doc(authored.id).set(authored);
++  leftBehind = await answer({ tag: 'left-behind', label: RIGHT, served: 'fixed' });
++  assert.equal(leftBehind.isCorrect, true);
++  leftBehind.createdAt = (await db.collection('pathSubmissions').doc(leftBehind.docId).get()).data().createdAt;
++  // The window opens (inclusive) after everything already recorded, by the clock that stamps the answers.
++  await new Promise((resolve) => { setTimeout(resolve, 5); });
++  windowStart = Date.now();
++  assert.ok(leftBehind.createdAt < windowStart);
+   fixtures.oldRight = await answer({ tag: 'old-right', label: RIGHT, served: 'pre-fix' });
+   fixtures.oldWrong = await answer({ tag: 'old-wrong', label: WRONG, served: 'pre-fix' });
+   fixtures.oldBare = await answer({ tag: 'old-bare', label: RIGHT, served: 'pre-fix' });
+@@ -237,6 +248,16 @@ test('the report lists exactly the answers graded through pre-fix ids, and never
+   assert.equal(new Date(event.data().occurredAt).toISOString(), bare.submittedAt);
+   assert.equal(report.windowCheck.holds, true);
+   assert.equal(report.windowCheck.afterUntil.recordedRightChoiceAt, new Date(fixtures.newRight.createdAt).toISOString());
++  // The right answer left just before the window is outside it: seen by the probe, never taken as disproof.
++  assert.equal(report.windowCheck.beforeSince.recordedRightChoiceAt, new Date(leftBehind.createdAt).toISOString());
++  assert.ok(!ours(report.flagged).some((entry) => entry.submissionDocId === leftBehind.docId));
++});
++
++test('a window that opens early enough to take in that leftover right answer does not hold: why the window opens where it does', async () => {
++  const report = await runPathChoiceIdRegradeReport({ db: readOnly(db), since: leftBehind.createdAt, until: windowEnd });
++  assert.deepEqual(writeAttempts, []);
++  assert.equal(report.windowCheck.holds, false);
++  assert.ok(!ours(report.flagged).some((entry) => entry.submissionDocId === fixtures.oldBare.docId));
+ });
+ 
+ test('a window that runs past the fix is disproved by a recap-recorded right answer: nothing listed on the window alone', async () => {

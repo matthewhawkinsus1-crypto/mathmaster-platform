@@ -564,3 +564,24 @@ Things learned that are not on a page:
   `test:live-challenge`, `test:path-release`).
 - **#953** is still open and now conflicts with main. Until it merges, "CI queue"
   fails at startup on main.
+
+## 16. 24 December, 04:00 to 07:15 UTC
+
+Main moved to `df50a21a8c9c` (nine merges). Every patch below is cut on it. Each has a page in `slice-patches/`.
+
+| Patch | State |
+| --- | --- |
+| `emulator-suites-do-not-ask-cloud-metadata-4` (tests only) | Audit four: TAKE. Cuts 2 and 3 withdrawn. |
+| `forced-colours-self-test-own-math-defect-2` | Audit four: TAKE. Opened as #979. |
+| `colour-alone-reading-has-its-own-time-limit-2` (tests only) | First cut TAKE WITH CHANGES; second cut sent, verdict awaited. |
+| `package-test-runs-load-the-guard` (package.json; Q429, Q433) | Sent. Stacks on six patches. Must land after the metadata patch. |
+| `path-choice-report-test-shares-a-database` (tests only) | Sent. Low priority. |
+
+Measured: with the guard refusing, the only place the emulator suites reached was the cloud metadata service (36 of 40 suites). With the metadata patch and the flag, all 44 scripts pass, 1,970 tests, nothing refused.
+
+Not covered by any patch: the Firebase command-line tool itself asks the metadata service once per emulator script. The new browser script from #963 has no guard flag.
+
+Mistakes of mine in this stretch, all told to the integrator: I stopped a process that was a live test file of a measuring run; I said the integration suites ran with plain node (they use `node --test`); I read a warning in #971's log as a test's when it may have been the tool's.
+
+#971: one job failed on a known flaky standings repair, one was cancelled when the colour-alone step went silent. Neither touched #971's files.
+
