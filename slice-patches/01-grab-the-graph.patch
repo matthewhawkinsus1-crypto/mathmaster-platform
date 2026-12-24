@@ -1,16 +1,16 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 3dd4620db353d176321da0e96d75643372c4e765..a7f554da7efc89f2e4b2d01251ec90c738fea1d3 100644
+index 68b37079fe549b8c39cb1670a8f0eee64483009b..3e74c89aeab6a7d4a2d8489a7948cb028c626f3e 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -163,6 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
- | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+@@ -165,6 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 +| `GRAB_THE_GRAPH` | `src/tools/transformations/grabTheGraphSwitch.js` (the build defines `globalThis.__GRAB_THE_GRAPH__` from it, `vite.config.js`; the owner's yes to Q211, 2026-12-22) | off | in the Transformations Lab's "match" of an absolute value graph whose target is on the grid (A2.6C), let a student drag the vertex and an arm, by mouse or arrow keys, with the equation rewriting itself; the a, h and k boxes stay as the equal way in, and what is sent and graded does not change | `grabTheGraphFold.test.mjs` (the shape of the fold); the build is byte for byte `main`'s (`diff -r` of two exact builds, `slice-patches/README.md` on `claude/lane-build-grab-the-graph`) |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
-@@ -191,6 +192,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -193,6 +194,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
  | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
@@ -1120,7 +1120,7 @@ index 0000000000000000000000000000000000000000..f816bd5ae60ff97688c845053584c3f6
 +  };
 +});
 diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
-index 4ac9bbb610e3b0d4a111bdcd4d2e03529bd865c6..cd6cc4f30ff6bd87cba5f5af568fd1b5b8975ee9 100644
+index e71a2da6a87288898c6a8023d5ee10de45fea35b..407830fe80eaa3e4962b7a140588117ca22b53fb 100644
 --- a/tests/platform/forcedColorsStylesheet.test.mjs
 +++ b/tests/platform/forcedColorsStylesheet.test.mjs
 @@ -487,6 +487,7 @@ const DRAWINGS = [
@@ -1429,21 +1429,21 @@ index 0000000000000000000000000000000000000000..4d1b0e33ca85df1c1b3dfb5d97b1a953
 +  assert.equal(canGrab(undefined), false);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 06c878d4c556f065ac048ed2e9e9b82441276d6e..27f17c629ea63e036eb7418dc0b26eec0efbc8fb 100644
+index 16c5e9072d08999ea84a888eb1c00a0ac6609089..680509cd2ee5bc026111b0d3a5b9085b87bca7a7 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -8,6 +8,7 @@ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculator
+@@ -10,6 +10,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
- import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 +import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
  
  /*
   * A BUILD MUST BE ABLE TO NAME ITSELF.
-@@ -59,6 +60,8 @@ export default defineConfig(() => {
-       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
-       // as shipped: the tool and every technique branch fold out of the build.
-       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+@@ -65,6 +66,8 @@ export default defineConfig(() => {
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
 +      // Grab the Graph (src/tools/transformations/grabTheGraphSwitch.js), OFF as shipped.
 +      'globalThis.__GRAB_THE_GRAPH__': JSON.stringify(GRAB_THE_GRAPH),
      },

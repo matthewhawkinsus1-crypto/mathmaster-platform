@@ -1,11 +1,11 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 01f19a0f2bda157234bb18898ba9b3c4b010d4d4..90fcca6a7f220375544a4a9c84b2f77be21fb359 100644
+index 4ec78c60b32a6bf4c41f2a754d255affabe79498..03b09f19d24994fc1c453db319b21cd04292fe1e 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -664,6 +664,11 @@ jobs:
+@@ -669,6 +669,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/newStudentViewBarText.mjs
+         run: node tests/browser/newStudentViewSecureTest.mjs
 +      - name: Grab the Graph by mouse and by keyboard alone (the build switch forced on for this test only)
 +        if: ${{ !cancelled() }}
 +        env:
@@ -15,12 +15,12 @@ index 01f19a0f2bda157234bb18898ba9b3c4b010d4d4..90fcca6a7f220375544a4a9c84b2f77b
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 345e6a6b98415e8fa42007d8f86caeae6fcdad19..d6516fdf49f36a4d52231202c9107712496269a3 100644
+index 6927b4cfe272a0c196b6df4c37b3a89da6eddbec..b7516ad40578f4b5361ae64e27e8d5d7be5c1582 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -310,6 +310,8 @@ export const CI_AREAS = {
-     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
-     'tests/browser/newStudentViewBarText.mjs',
+@@ -317,6 +317,8 @@ export const CI_AREAS = {
+     // Its Assignments list and assignment page (slice 3), on the same harness.
+     'tests/browser/newStudentViewScreens.mjs',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
 +    // Grab the Graph (pass3-student-screens-2): the driver, its page and its two configs, the switch forced on.
 +    'tests/browser/grabTheGraph*',

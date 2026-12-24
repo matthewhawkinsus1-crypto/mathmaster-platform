@@ -1,5 +1,7 @@
 # The Transformations Lab's graph with equal units
 
+**Landed with pull request 968.** Grab the Graph's current files and trees are in [grab-the-graph-on-df50a21a8.md](grab-the-graph-on-df50a21a8.md). The tables below are for older mains.
+
 The lanes lead's finding on its board (00:39 UTC, 23 Dec), given to this lane by the integrator. Built on main `06dfdc163`. Nothing is merged or deployed, and nothing was written to production data.
 
 **What was wrong:** the lab drew a unit up shorter than a unit across. On its usual window it was 54%, so y = |x| did not stand at 45 degrees. A student reads steepness off this graph.
