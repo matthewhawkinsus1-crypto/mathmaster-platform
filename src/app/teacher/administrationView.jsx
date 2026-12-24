@@ -17,7 +17,7 @@
 import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
 import { app } from '../../firebaseApp.js';
 import { adminSectionsFor, isLiveProject } from '../../platform/runtime/liveProject.js';
-import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
+import { tabKeyTarget, tabStopId } from '../../platform/interaction/tabListKeys.js';
 
 // The administrator's five sections, as a tab list (TT27): the selected tab is
 // the one Tab stop, the arrow keys, Home and End move focus between the tabs
@@ -31,6 +31,8 @@ const LIVE_SCHOOL = isLiveProject(app?.options?.projectId);
 const ADMIN_TABS = adminSectionsFor(ADMIN_SECTIONS, { live: LIVE_SCHOOL });
 const ADMIN_PANEL_ID = 'admin-section-panel';
 const adminTabId = (id) => `admin-tab-${id}`;
+// The one Tab stop: the selected tab, or the first when the open section is not a tab (the reset, on the live school).
+const adminTabStop = (adminTab) => tabStopId(ADMIN_TABS.map(([id]) => id), adminTab);
 const moveBetweenAdminTabs = (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]')];
@@ -89,7 +91,7 @@ export function renderAdministration(scope) {
                 id={adminTabId(id)}
                 aria-selected={adminTab === id}
                 aria-controls={ADMIN_PANEL_ID}
-                tabIndex={adminTab === id ? 0 : -1}
+                tabIndex={adminTabStop(adminTab) === id ? 0 : -1}
                 onClick={() => setAdminTab(id)}
                 style={{ minHeight: 40, padding: '8px 16px', borderRadius: '9px 9px 0 0', cursor: 'pointer', border: '1px solid var(--mm-border)', borderBottom: 0, background: adminTab === id ? 'var(--mm-surface)' : 'var(--mm-surface-control)', color: adminTab === id ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: 900, fontSize: 'calc(14 * var(--mm-px))' }}
               >
