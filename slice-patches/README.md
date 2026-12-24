@@ -61,6 +61,17 @@ Turning either on REMOVES access: a student can then open and list only their ow
 
 Neither is a line on the readiness report today.
 
+### A rule that goes by a lesson's school (not built; a design only)
+
+One more precondition, noted now so that it is not lost (the lead's ruling, 24 December): **both assignment read switches above must already be on.** A teacher's read of a lesson passes through the same branches of the rules as a student's, so the two cannot be narrowed apart; a school rule turned on while either read switch is off would not hold for teachers either.
+
+### Counts the operator takes by hand before a release (numbers only, nothing written)
+
+| Count | For | How | Must read |
+| --- | --- | --- | --- |
+| Students whose row holds a class id with a space before or after it | the two assignment read switches | `scripts/count-read-scope-students.mjs` (in `assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch`) | 0 |
+| Lessons already stamped by the Library's old repair-on-open (`contentRepair.kind == 'libraryCanonicalWorkflowRestore'`) | the repair fix (`REPAIR-READS-THE-RECORDS`, not yet delivered) | **No script yet.** A read-only count of `assignments` where that field has that value, printed as one number, to be written with the same guard and output rules as the count above. Owed by this lane | any number: it is not a stop. It says how many stored lessons the fix does not mend, since the fix repairs no stored work. The server-side clearing of those stamps is a separate design, not started |
+
 ### The pacing calendar by district (`pacing-calendar-by-district/`, the owner's yes to Q324)
 
 Audit nine's TAKE named three things. They change nothing for the current district; each must be closed before a SECOND district is paced by this code:
