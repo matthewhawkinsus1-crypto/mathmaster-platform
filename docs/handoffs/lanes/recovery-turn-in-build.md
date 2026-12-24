@@ -2,6 +2,16 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 04:32 UTC: CUT 6 ALONE IS THROUGH ITS FULL RUN; it waits only for the owner's word on 85%
+
+`slice-patches/cut-6-recovery-limit-said-ALONE-ON-MAIN-5083a3cd6.patch`, `62f8c7911c29150e41a03cb8c5f4f615c4c6b4257c5db7c6228e951d3fd7fed9`, on `498674247c56` (a green main), tree `71e24956ef3e5dcc8634dcdb3c7b1f593f29623a`:
+
+- **69 commands, every one exit 0,** each code read from the command itself: the platform suite 22,552 tests, 0 fail, 2 skipped; the tools tests 2,031; the plain checks; both builds; the budget; lint; and the 40 emulator commands (rules 481, `test:challenge-finish` 710, callable boundaries 113, student deletion 48 among them). No test failed anywhere.
+- **Browser, in CI's fonts: 5 of 5 jobs pass.** First load by content: 0 bytes, no file changed.
+- **Audit one:** TAKE, on two conditions: the browser jobs, now in, and the owner's word.
+- It changes no server function.
+- **Still to do, by the rule for #965:** on `60a4f37aa616`, tree `ec4f3b870115`, the three jobs that open a student's Recovery (`teacher`, `teacher-case-review`, `pass3-student-journeys`). They follow the runs for cut 10, which have started.
+
 ## 2026-12-24, 04:15 UTC: audit one CONFIRMS the joined cut 10
 
 `a6b26b2b…`, tree `6db7f9d6dd96`, takes the place of 10A and 10B; its TAKE stands when the browser jobs that open the page are in and the owner has said yes to the two sentences. **On a real Firestore:** on 23 December the audit ran the older hook, with its own edit, in a browser on the emulator: with saved copies "Checking…", then the true six after 0.14 s; offline with nothing kept, "Checking…". That was not my final file, so the check is still owed on it.
