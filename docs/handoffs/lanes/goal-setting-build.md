@@ -40,6 +40,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 04:08 UTC: seen from a teacher's screen to a student's: a class's picks do not reach the week; row 26 checked in both views
+
+Main `60a4f37aa616` alone, on the emulators in the sealed rig, one made-up Algebra I student, a fresh week each time. No error on any page.
+
+| What the teacher did | The student's week |
+| --- | --- |
+| Nothing | A.12A, A.2A, A.3A, A.9A |
+| Weekly Path: chose "Your picks first, then MathMaster" (saved) | the same four |
+| And Curriculum Pacing: pressed Recommend on A.9D for the class (saved) | **the same four** |
+| Control: A.9D recommended to this one student (written straight to the emulator's database, not from a screen) | A.9D first, then A.12A, A.2A, A.3A |
+
+- So "Your picks first, then MathMaster" does nothing, and neither does Recommend in Curriculum Pacing, for a student's week. The control shows the student's app follows a pick when it gets one. The student's page shows the same as the saved week: session 1 is "Deciding whether a relation is a function" after the class pick, and "Graphing exponential functions" (A.9D) in the control.
+- Script, scripts for the school and pictures: `slice-patches/weekly-path-settings/picks/`. Audit two drove the same fault with Hide, with the same result.
+
+**Row 26 in both views, now complete:** Weekly Path's sentence, the Learning Profile and the Path Simulator say the same in the classic and the new view, at 1366 and 390 wide, in the same colour and size. In this made-up school the sentence was brought up by a class recommendation, the very case in which it is only partly true today: "It comes back when practice is added" does not hold for a pick that never arrives. The lanes lead has been told.
+
+**Row 417:** its builds, 61 commands and 12 browser jobs have started on tree `3b41dbabdc31`.
+
 ## 2026-12-24 04:04 UTC: READY: row 437, WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS
 
 | | |
