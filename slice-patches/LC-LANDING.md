@@ -11,7 +11,7 @@ File 1 is on main (#956). Files 2 and 3 are recut on top of the demo file, `LC-L
 
 - **What changed in file 2:** two new commits. The question-time table is made again after #959 (14 lines of numbers, each time moved by 6 seconds or less), and the ledger is joined. Every other line outside the ledger is the same as in the approved cut.
 - **File 3:** the same change, line for line.
-- **Checks:** ledger and lint pass; 1,371 of 1,371 related tests pass with both on. **File 2's full suite on its tree: 22,979 tests, 22,977 pass, 0 fail, 2 skipped.** File 3's is running.
+- **Checks:** ledger and lint pass; 1,371 of 1,371 related tests pass with both on. **File 2's full suite on its tree: 22,979 tests, 22,977 pass, 0 fail, 2 skipped.** **File 3's: 22,980 tests, 22,978 pass, 0 fail, 2 skipped.**
 - **Switched-off build, on these trees:** the website built with file 2, or with files 2 and 3, is the same as without them: 793 files, no byte differs. So they add nothing to the first load. (Build time and commit id held fixed.)
 - **Audit eleven has read the joins:** trees, ledger and lint agree on all three files; TAKE for each once its full suite is clean.
 
@@ -29,7 +29,7 @@ I rebuilt both future mains and got the trees named. Each file was put on the on
 - The ledger passes at every step. With all four files on the second main, 3,060 of 3,060 related tests pass, and lint. On the first main: 3,003 of 3,003, and lint.
 - **Shared files:** the clocks file and the former-teacher files both change `functions/liveChallengeFunctions.js` and its ledger record. Nothing else is shared.
 - **The join file:** `LC-LANDING-2-CLOCKS-AFTER-FORMER-TEACHER.patch`, sha256 `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3`, 18 commits. Use it in place of the clocks file, only on that second main. Git joined the code by itself: the added and removed lines are exactly the audited ones. Only the ledger record clashed: 43 entries, none lost.
-- **Audit eleven has read the join:** TAKE once its full suite is clean. That suite is still to run.
+- **Audit eleven has read the join:** TAKE once its full suite is clean. That suite is running.
 - **The owner said yes to file 3 (Q452):** after file 2, as its own merge.
 - **Content PR-8 is not on this main.** If it lands before file 2, the table is made again once more. If it lands after file 3, its own build command makes the table.
 
