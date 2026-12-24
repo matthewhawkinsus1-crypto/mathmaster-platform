@@ -91,3 +91,17 @@ student home 2,170,790 / 707,027 to 2,170,785 / 707,007; teacher home 2,519,860 
 
 **Audit seven:** file 10, take, nothing owed (it also compared all 39 stand-ins). Files 1 to 9: take, all ten, as one pull request, nothing owed. Its own full platform run on this cut: 22,930 tests, 22,928 passed,
 0 failed, 2 skipped; ten server suites, 1,568 passed, 0 failed. Pull request #988.
+
+## After the merge: one test
+
+Files 1 to 10 are on `main` with #988 (24 December 2026, the owner's Q470). Not released.
+
+`FT-11-a-student-the-test-was-never-given-to.patch`, sha256 `d1fb328b64ea88a87c4de32a3d152a07d274d61cc649b75010848a8977c8fb91`, tests only, on `main` after #990 and #991
+(`970b418ca9c1e8f68db674cd800a79b8313aa440`), tree after it `2fcb2aa4c0b1baabe811eb9cb9d2a41bef0636a1`. It also applies as it is on `main` today and after
+polish set A, #961 and #974.
+
+`teacherForStudentTest` refuses a student the Test was never given to; #988 took out an assertion on the older check and nothing took its
+place. The test calls all five callables that use it (six calls: `updateTestCycleAvailability` has two actions for one student), as the
+Test's teacher and as the administrator, for a student that teacher teaches now. Each is refused with that message and nothing is written.
+The same calls go through for a student of the Test's class. Emulator: 15 of 15 in `studentMovedTest.test.mjs`. With the check turned off:
+the new test fails, for each of the six calls alone too, and the other 14 pass. With only the administrator let past it: fails.
