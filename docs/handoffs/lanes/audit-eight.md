@@ -264,7 +264,7 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Where.** `RichQuestionRuntime.jsx:494`: `autoFocus` is true for the open part while `walk.focus === 0`, and the box is mounted new each time the step opens it. A box that opens because of the step should not take the cursor.
 - **Who can meet it.** A secure Test question whose part has a `checkpoint`. A teacher's imported lesson may carry them. In the repository, only one question in a teacher import file does. Whether any class has one in a Test, I cannot see from here.
 - **The question frame lane found the same fault by itself.** With its steps (Rise -20, Run 10, real keys at 180 ms) I saw it 6 of 6 times: Run keeps 1 and the 0 is saved as the answer. Its fix is in its full run. The lane reports that on main the pair of numbers and the table row also lose their last digit into the answer; I have not tried those two yet.
-- **By reading only:** the pair of numbers and the table row steps open the box the same way. The DOL screen (`MultiAnswerGrader.jsx`) moves the cursor only when the student changes part, so it should be safe. My Math Path opens the box from the "Check my step" button. All were tried later; see the fix, below.
+- **By reading only:** the pair of numbers and the table row steps open the box the same way. The DOL screen (`MultiAnswerGrader.jsx`) moves the cursor only when the student changes part, so it should be safe. My Math Path opens the box from the "Check my step" button. The steps and My Math Path were tried later; see the fix, below. The DOL I have still only read; the lane typed it and reports it keeps every key.
 
 ### The follow-up: resuming a Test while the student is away (`SECURE-ONE-SLIP-2`)
 
