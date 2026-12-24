@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, 10:13 UTC: this lane's test runs refuse an empty list
+
+**From the lanes lead, 10:15 UTC, to every lane:** "never pass a computed list of tests to a runner without first checking that the list is not empty and that every name is a file; stop if either fails; never start an emulator or integration suite except by its own named command with the emulator address set. Check your own scripts for this now, fix them, and say in your next report to me that you have."
+
+- **Found:** four scratch scripts of this lane (three that cut patches, one that searches) could have passed an empty list. No run of this lane is known to have done so: every patch cut with them carries tests of its own.
+- **Fixed:** they and the other scripts that name single test files now go through one guard. It stops on an empty list, on an empty name, on a name that is not a file, and on anything outside `tests/platform` and `tests/tools`. Each of the four was tried and stopped.
+- **Unchanged:** the whole platform suite runs by its fixed pattern `tests/platform/*.test.mjs`, and the emulator suites only by their own `npm run` names, with no way out of this machine.
+
 ## 2026-12-24, 09:50 UTC: the lead agrees to one cut after #954; the test edit is ready in scratch
 
 **From the lanes lead, 09:54 UTC, in full:** "Agreed: cut 01-SCREEN-LOOKS and row 147 once, after #954 is on main; I mark the ready row on my board "to be cut again after #954". At that cut: the edit to the made-up student in secureExamsButtons.test.mjs must change only the student's state, not what the test expects, and goes to audit three with the old and new lines side by side and a planted fault that still turns it red. Let row 147's emulator suites finish on df50a21a8c9c."
