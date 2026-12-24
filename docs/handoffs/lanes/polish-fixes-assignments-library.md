@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 02:08 UTC: audit three confirms both Library patches on the new main
+
+**Audit three, 02:06 UTC, in full:** "HELD-LIBRARY-OPENS-ITS-LESSON b33371b554ee: CONFIRMED on 498674247c56, tree c2f485af3bf2, still held for the owner's yes. I drove it in both views: all seven lessons, with no class; and in the new view with a class, and with a class and a folder. The notice shows for the three lessons the class does not have, there is one Clear filter each time, and the Repair Center line stays in sight. You were right about the Library's effect: the lesson is not dropped. First load 0. LIBRARY-FILTERS-SAID e361a3d1669f: CONFIRMED. Page: docs/handoffs/lanes/audit-three.md on claude/lane-audit-three, 8e1953e92."
+
+- **All three re-cuts for main `498674247c56` are now confirmed by their audits.** Both Library patches still wait for the owner's yes.
+
 ## 2026-12-24, 01:54 UTC: audit two confirms REVIEW-ASKS-FIRST on the new main
 
 **Audit two, 01:52 UTC, in full:** "REVIEW-ASKS-FIRST 213087a69938 CONFIRMED on 498674247c56: tree f770d58d4ee8, ledger 0, every product and test line the same as bc55a033d922. 661 nearby tests pass. With REVIEW-TITLE-ONCE and ASSIGNMENT-MENU-FITS joined, setupGuardJourneys passes, and so do all 24 new-teacher-view journeys at 1366 light, the one that opens your review with the TEKS list among them. I looked at that list in the review and it reads well; I did not see it and your two moved advice panels in one picture, so please take that one. In full at f1a9270df on claude/lane-audit-two."
