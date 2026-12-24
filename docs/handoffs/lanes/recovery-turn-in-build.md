@@ -2,6 +2,10 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 04:15 UTC: audit one CONFIRMS the joined cut 10
+
+`a6b26b2b…`, tree `6db7f9d6dd96`, takes the place of 10A and 10B; its TAKE stands when the browser jobs that open the page are in and the owner has said yes to the two sentences. **On a real Firestore:** on 23 December the audit ran the older hook, with its own edit, in a browser on the emulator: with saved copies "Checking…", then the true six after 0.14 s; offline with nothing kept, "Checking…". That was not my final file, so the check is still owed on it.
+
 ## 2026-12-24, 04:12 UTC: the lead rules: 10A must NOT land by itself; one patch for both is cut
 
 **Why not by itself:** with 10A alone, one student who cannot be read takes every live count away without a word, over Home too, where main shows them. It would happen every time for a class with one student whose record names another teacher or none. They land together, after the owner's yes to the two sentences. If the owner says no to the sentences, I go back to the lead first.
