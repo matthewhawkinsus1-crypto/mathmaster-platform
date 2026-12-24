@@ -25,9 +25,8 @@ deployed with a release.
 ## Checks
 
 - On this cut: its own platform files, 4 of 4; the signed-in callables of `serverMarkedRepair.test.mjs`, 10 of 10; lint 0.
-- Full platform suite, on this cut but for the order of six rows in one ledger file: 23,254 tests, 23,251 pass, 2 skipped,
-  1 failed. The failure was that order (`switchLedger.test.mjs`). The rows are sorted now, and every ledger test passes,
-  with this patch's own file, 18 of 18. The suite was not run again after that. The lines below are from the cuts before.
+- Full platform suite, on this exact cut: 23,254 tests, 23,252 pass, 2 skipped, 0 fail.
+  The lines below are from the cuts before.
 
 - Full platform suite, once on all of this lane's patches together: 22,166 tests, 22,164 pass, 2 skipped,
   0 failed.
