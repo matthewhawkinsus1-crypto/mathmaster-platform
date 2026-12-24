@@ -21,6 +21,15 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The #972 join: PLATFORM-WORDS with main `df50a21a8`
+
+**JOIN-972-df50a21a8 `d5c74b91ef9c`: TAKE, nothing owed.** The three steps on `3ac9caa73252` give tree `0d0a29d39be9`, as the lane says. The full platform suite on it is running and is not in this verdict yet.
+
+- **The join changes nothing that was approved.** Outside the list of long texts and the three saved copies, every line the pull request adds or removes is the same before and after it.
+- **The list is what the tool makes.** I started from main's list and ran `check:writing -- --shrink`: the same file, byte for byte. 1,374 lines out, none in. The three saved copies differ from the new main in "hints" alone.
+- **The hints, on the new main and on the join:** the four places the owner kept are the same in all 93 showings in the lesson files, in English and Spanish, and in all of theirs in 5,066 other questions. No hint or tip is less translated. The same 16 My Math Path questions lose their one empty hint, and nothing else changes in number.
+- Ledger, lint and writing check clean.
+
 ## NEW-VIEW-CHECK-IN-CI, after NEW-VIEW-CHECK
 
 **NEW-VIEW-CHECK-IN-CI `09661af1f482`: TAKE, with the owner's own yes, because it changes a workflow.** After `f58ac550f67d` on main `60a4f37aa616`, tree `56c332eae596`; with PLATFORM-WORDS `da149bc55922` too, tree `ec32adcaad05`; both match. Nothing owed. Three files, no product code.
