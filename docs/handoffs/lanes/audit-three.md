@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 06:58 UTC: solver slice 1, cut again: TAKE; the solver set stands on main `df50a21a8c9c`
+
+**Covers:** `claude/lane-solver-anywhere-design` at `35f6c7513`, `slice-patches/restack-df50a21a/`, all thirteen and the alternative records, applied from scratch on main `df50a21a8c9c`. Every tree is the lane's. This replaces the NOT YET of 06:27.
+
+| Cut | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| 1, the resolver | `8228b719998c` | `7587825411e6` | **TAKE** |
+| 1B | `3bb429c71d98` | `1f68e86c8a2c` | **CONFIRMED**, one ledger record moved |
+| 5A | `6a3774464b95` | `b9d1399f9891` | **CONFIRMED**, no added or removed line differs |
+| Alternative records, one pull request | `6ce5c1f8fdf6` | `ef45f68802a7` | **CONFIRMED**, two ledger records |
+| The other ten, 3B `b83b483a3edc` among them | unchanged | last `a045feacb157` | **CONFIRMED** on the new trees |
+
+- **The fault is mended the right way.** The question that asks for the equation after one move is on the never-offered list, with its reason. Grade 7 still reaches 4 families: the number did not move.
+- **The edited test is stricter.** Six families are seven, and a new line shows that the same question by another family is offered.
+- **My breaks:** the family taken off the list turns two tests red. The second, standard 7.11A taken off the solving standards, turns **none** red, on this cut or the one before: no family in the banks reaches the solver by it now, and the new line's made-up question still carries another standard's key.
+- **One small thing, not a condition:** in `solverSupportPolicy.test.mjs:147` (the tree with all thirteen) the made-up question should also say `alignmentKeys: ['texas:7.11A']`. Tried: the test passes, and then goes red when 7.11A is taken off.
+- Ledger 0 and the order test clean at each of the thirteen steps, and for the whole set as one change with the alternative records. All 278 of the solver's platform tests pass, none skipped.
+
+**Not run by me on this cut:** emulators (3B's file passed 10 of 10 on the earlier tree, and slice 1 is not read by it), the full platform suite, browser, first load. The lane has them queued. The set is still held by its switch, off for every district.
+
 ## 24 December 2026, 06:52 UTC: the rig's third alarm patch: TAKE, with the other two
 
 **Covers:** `claude/lane-safari-firefox-walk` at `43f318d590`, `alarm-more-NOT-IN-USE.patch` `7a09a62402e1`, on top of `2f96d59deb0a` and `c6bf7207b587`. All three on that branch's `2820acc56d`: tree `6e431c1c3426`, the lane's. Read in full. Lane tooling only: nothing of it is on main or in the app.
