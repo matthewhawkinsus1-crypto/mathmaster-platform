@@ -1,19 +1,14 @@
 [
-{"key":"0b12e48298128acc","at":"+188,4","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
-{"key":"19d821f26a952ee5","at":"+183,4","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
 {"key":"21d82c11d38b1a79","at":"+8","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
 {"key":"45c59788a6128b5b","at":"+148,2","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
 {"key":"5eb686c739d45812","at":"+134,13","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
-{"key":"6a11901830e600a1","at":"+196,3","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
-{"key":"7806b362ca6143fd","at":"+25","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
-{"key":"7ff325732bf844f0","at":"+28,4","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
+{"key":"838befb1aecc9c4b","at":"+196,4","box":"d","what":"Joined in this whole copy from the groups' records: Speed only: the check after a purge reads documents in groups, several at a time."},
 {"key":"86c27849456a037d","at":"+17","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
-{"key":"a3eeacb0c32b7ed7","at":"+159,22","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
-{"key":"c68d1a413f396c7c","at":"+25","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
-{"key":"c7b433c52747c925","at":"+185","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
+{"key":"91799ceb33c98c8a","at":"+159,14","box":"d","what":"Joined in this whole copy from the groups' records: Speed only: the check after a purge reads documents in groups, several at a time."},
+{"key":"98f291b45892c7ed","at":"+28,9","box":"d","what":"Joined in this whole copy from the groups' records: Speed only: the check after a purge reads documents in groups, several at a time."},
+{"key":"b195b809b8609506","at":"+25,2","box":"d","what":"Joined in this whole copy from the groups' records: Speed only: the check after a purge reads documents in groups, several at a time."},
 {"key":"d2ecf11c8d763c2a","at":"+193","box":"d","what":"Speed only: the check after a purge reads documents in groups, several at a time."},
-{"key":"dcb8c2453838e1c8","at":"+27,5","box":"d","what":"Fix: the search for students still named covers the audit log too, whose entries now name none."},
 {"key":"dd23d80b7f67fed4","at":"+87,2","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
-{"key":"e7df8506215bd68c","at":"+160,15","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
-{"key":"eecf4d4f3519ff62","at":"+43,86","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."}
+{"key":"eecf4d4f3519ff62","at":"+43,86","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
+{"key":"f384cd64ec2a4510","at":"+176,16","box":"d","what":"Joined in this whole copy from the groups' records: Speed only: the check after a purge reads documents in groups, several at a time."}
 ]

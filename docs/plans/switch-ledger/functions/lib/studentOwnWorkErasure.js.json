@@ -1,20 +1,17 @@
 [
 {"key":"0272e13ff4b6222d","at":"+172","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
 {"key":"1e40cb7705b3807a","at":"+111,2","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
-{"key":"1eda917d5a745eb8","at":"+193","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
 {"key":"27deb90009f3eb81","at":"+21","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
 {"key":"28ffc52056981c1d","at":"+43,2","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
-{"key":"35aef3c3ba0fc940","at":"+215","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
+{"key":"3503d47624008e6c","at":"+38,4","box":"d","what":"Joined in this whole copy from the groups' records: Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
 {"key":"36e864f56e4e80da","at":"+101,2","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
 {"key":"44f43f0035ed525d","at":"+66,2","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
-{"key":"4648e7b4d834c645","at":"+38,2","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
+{"key":"4a4e191faface0c4","at":"+215","box":"d","what":"Joined in this whole copy from the groups' records: Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
+{"key":"599c84284294e464","at":"+98,19","box":"d","what":"Joined in this whole copy from the groups' records: Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
 {"key":"6011a677d1ab5879","at":"+163","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
 {"key":"64aadf9e246c89ef","at":"+184","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
 {"key":"8cf15733b072a84b","at":"+117","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
-{"key":"8e960bee96533336","at":"+98,20","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
 {"key":"a9eddd448ea536a3","at":"+60","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
 {"key":"b32fc55bbf40388f","at":"+69","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."},
-{"key":"ec29bc9e8132e334","at":"+95,0","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
-{"key":"f462ffb39ac3c006","at":"+186","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."},
-{"key":"f95784e41876e5a7","at":"+38,2","box":"d","what":"Speed only: pages are read once per batch of dry runs, and a document several students are in is rewritten once for them all."}
+{"key":"f462ffb39ac3c006","at":"+186","box":"d","what":"Fix: a row or a cell goes only when it is the deleted student's and nobody else's who stays."}
 ]
