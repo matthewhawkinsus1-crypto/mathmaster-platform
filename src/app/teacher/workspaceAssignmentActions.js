@@ -20,6 +20,7 @@
 import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
 import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
 import { db } from '../../firebase';
+import { inLessonClassOrder, lessonSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
 import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
 import { exitTicketTimingSaved } from '../../platform/assessment/exitTicketTimingSetting.js';
 import { updateAssignmentClassroomPublications } from '../../classroomApi';
@@ -727,7 +728,7 @@ export function createAssignmentActions(scope) {
       throw new Error(`This setup cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
     }
 
-    const assignedClassIds = [...new Set((draft.assignedClassIds || []).filter(Boolean))];
+    const assignedClassIds = inLessonClassOrder(existing.assignedClassIds, (draft.assignedClassIds || []).filter(Boolean));
     const selectedClassRecords = assignedClassIds.length
       ? classes.filter((entry) => assignedClassIds.includes(entry.classId) && entry?.status !== 'archived')
       : [];
@@ -879,10 +880,15 @@ export function createAssignmentActions(scope) {
     // `dol` as the fields this edit changed, not the whole map from this tab's
     // copy (which would carry students' grants with it).
     const { dol: editedDol, ...patchWithoutDol } = patch;
-    await updateDoc(doc(db, 'assignments', existing.id), {
-      ...patchWithoutDol,
-      ...classDolFieldPatch(existing.dol, editedDol, { deleteValue: deleteField() }),
-    });
+    try {
+      await updateDoc(doc(db, 'assignments', existing.id), {
+        ...patchWithoutDol,
+        ...classDolFieldPatch(existing.dol, editedDol, { deleteValue: deleteField() }),
+      });
+    } catch (error) {
+      toastError('Assignment setup not saved', lessonSaveRefusal(error, { storedClassIds: existing.assignedClassIds, savedClassIds: assignedClassIds }));
+      return;
+    }
     // Then the contract, through the server, which checks the teacher of record
     // and refuses a change that would contradict released results or open
     // secure sessions. Its refusal is reported, not swallowed: the rest of the
@@ -1416,9 +1422,7 @@ export function createAssignmentActions(scope) {
       return;
     }
 
-    const editedClassIds = Array.isArray(editingAssignmentDates.assignedClassIds)
-      ? editingAssignmentDates.assignedClassIds
-      : [];
+    const editedClassIds = inLessonClassOrder(assignment.assignedClassIds, editingAssignmentDates.assignedClassIds);
     const editedClassRecords = editedClassIds.length
       ? classes.filter((entry) => editedClassIds.includes(entry.classId) && entry?.status !== 'archived')
       : [];
@@ -1526,10 +1530,15 @@ export function createAssignmentActions(scope) {
     // `dol` as the fields this edit changed (enabled, its day), never the
     // whole map from this tab's copy, which would carry students' grants.
     const { dol: editedDol, ...patchWithoutDol } = patch;
-    await updateDoc(doc(db, 'assignments', assignmentId), {
-      ...patchWithoutDol,
-      ...(editedDol ? classDolFieldPatch(assignment?.dol, editedDol, { deleteValue: deleteField() }) : {}),
-    });
+    try {
+      await updateDoc(doc(db, 'assignments', assignmentId), {
+        ...patchWithoutDol,
+        ...(editedDol ? classDolFieldPatch(assignment?.dol, editedDol, { deleteValue: deleteField() }) : {}),
+      });
+    } catch (error) {
+      toastError('Dates and classes not saved', lessonSaveRefusal(error, { storedClassIds: assignment.assignedClassIds, savedClassIds: editedClassIds }));
+      return;
+    }
 
     const nextAssignment = {
       ...assignment,

@@ -166,7 +166,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3A:v2-table-to-three-equations",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -282,7 +282,7 @@
           "difficultyBand": 4,
           "taskType": "representationTranslation",
           "representation": "table",
-          "prompt": "Each row gives signed coefficients of x, y, and z and a measured total. Formulate all three equations exactly as represented. The mixed signs increase arithmetic/reading difficulty but do not change the modeling reasoning.",
+          "prompt": "Each row gives signed coefficients of x, y, and z and a measured total. Write the three equations. Keep the sign of every coefficient.",
           "stimulus": {
             "kind": "table",
             "title": "Signed coefficient measurements",
@@ -345,13 +345,13 @@
               "Row 1 becomes 2x-3y+z={{r1}}.",
               "Rows 2 and 3 preserve their negative coefficients as written."
             ],
-            "answerSummary": "Three signed linear equations."
+            "answerSummary": "$2x-3y+z={{r1}}$; $-x+4y+2z={{r2}}$; $3x+y-2z={{r3}}$"
           },
           "attemptFeedback": [
             "Treat each negative table entry as part of that variable's coefficient."
           ],
           "supportHints": [
-            "Do not move terms or solve; this standard asks you to formulate the system."
+            "Write the equations only. Do not solve."
           ],
           "generator": {
             "parameters": {
@@ -388,7 +388,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3A:v2-graph-linear-quadratic-system",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -428,24 +428,72 @@
               "label": "Parabola",
               "points": [
                 {
-                  "x": "{{hm2}}",
-                  "y": "{{kp4}}"
+                  "x": "{{parx0}}",
+                  "y": "{{pary0}}"
                 },
                 {
-                  "x": "{{hm1}}",
-                  "y": "{{kp1}}"
+                  "x": "{{parx1}}",
+                  "y": "{{pary1}}"
                 },
                 {
-                  "x": "{{h}}",
-                  "y": "{{k}}"
+                  "x": "{{parx2}}",
+                  "y": "{{pary2}}"
                 },
                 {
-                  "x": "{{hp1}}",
-                  "y": "{{kp1}}"
+                  "x": "{{parx3}}",
+                  "y": "{{pary3}}"
                 },
                 {
-                  "x": "{{hp2}}",
-                  "y": "{{kp4}}"
+                  "x": "{{parx4}}",
+                  "y": "{{pary4}}"
+                },
+                {
+                  "x": "{{parx5}}",
+                  "y": "{{pary5}}"
+                },
+                {
+                  "x": "{{parx6}}",
+                  "y": "{{pary6}}"
+                },
+                {
+                  "x": "{{parx7}}",
+                  "y": "{{pary7}}"
+                },
+                {
+                  "x": "{{parx8}}",
+                  "y": "{{pary8}}"
+                },
+                {
+                  "x": "{{parx9}}",
+                  "y": "{{pary9}}"
+                },
+                {
+                  "x": "{{parx10}}",
+                  "y": "{{pary10}}"
+                },
+                {
+                  "x": "{{parx11}}",
+                  "y": "{{pary11}}"
+                },
+                {
+                  "x": "{{parx12}}",
+                  "y": "{{pary12}}"
+                },
+                {
+                  "x": "{{parx13}}",
+                  "y": "{{pary13}}"
+                },
+                {
+                  "x": "{{parx14}}",
+                  "y": "{{pary14}}"
+                },
+                {
+                  "x": "{{parx15}}",
+                  "y": "{{pary15}}"
+                },
+                {
+                  "x": "{{parx16}}",
+                  "y": "{{pary16}}"
                 }
               ]
             }
@@ -478,9 +526,9 @@
         "headline": "Form one equation for each graph.",
         "reasoning": [
           "The line's slope from the two marked points is {{m}} and its y-intercept is {{b}}.",
-          "The parabola has vertex $({{h}},{{k}})$ and unit scale, so vertex form is $y=(x-({{h}}))^2{{k|signed}}$."
+          "The parabola has vertex $({{h}},{{k}})$ and unit scale, so vertex form is $y={{h|xshift}}^2{{k|term}}$."
         ],
-        "answerSummary": "$y={{m}}x{{b|signed}}$ and $y=(x-({{h}}))^2{{k|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{b|term}}$ and $y={{h|xshift}}^2{{k|term}}$"
       },
       "attemptFeedback": [
         "Treat the line and parabola as two separate equations before writing the system."
@@ -523,7 +571,41 @@
           "hp1": "h+1",
           "hp2": "h+2",
           "kp1": "k+1",
-          "kp4": "k+4"
+          "kp4": "k+4",
+          "parx0": "h+(-2.0)",
+          "pary0": "k+(-2.0)*(-2.0)",
+          "parx1": "h+(-1.75)",
+          "pary1": "k+(-1.75)*(-1.75)",
+          "parx2": "h+(-1.5)",
+          "pary2": "k+(-1.5)*(-1.5)",
+          "parx3": "h+(-1.25)",
+          "pary3": "k+(-1.25)*(-1.25)",
+          "parx4": "h+(-1.0)",
+          "pary4": "k+(-1.0)*(-1.0)",
+          "parx5": "h+(-0.75)",
+          "pary5": "k+(-0.75)*(-0.75)",
+          "parx6": "h+(-0.5)",
+          "pary6": "k+(-0.5)*(-0.5)",
+          "parx7": "h+(-0.25)",
+          "pary7": "k+(-0.25)*(-0.25)",
+          "parx8": "h+(0.0)",
+          "pary8": "k+(0.0)*(0.0)",
+          "parx9": "h+(0.25)",
+          "pary9": "k+(0.25)*(0.25)",
+          "parx10": "h+(0.5)",
+          "pary10": "k+(0.5)*(0.5)",
+          "parx11": "h+(0.75)",
+          "pary11": "k+(0.75)*(0.75)",
+          "parx12": "h+(1.0)",
+          "pary12": "k+(1.0)*(1.0)",
+          "parx13": "h+(1.25)",
+          "pary13": "k+(1.25)*(1.25)",
+          "parx14": "h+(1.5)",
+          "pary14": "k+(1.5)*(1.5)",
+          "parx15": "h+(1.75)",
+          "pary15": "k+(1.75)*(1.75)",
+          "parx16": "h+(2.0)",
+          "pary16": "k+(2.0)*(2.0)"
         }
       }
     },
@@ -535,7 +617,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3A:v2-linear-quadratic-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -552,12 +634,12 @@
           {
             "id": "line",
             "label": "Line",
-            "work": "$y={{m}}x{{b|signed}}$"
+            "work": "$y={{m|coef}}x{{b|term}}$"
           },
           {
             "id": "quad",
             "label": "Parabola",
-            "work": "$y=(x+({{h}}))^2{{k|signed}}$"
+            "work": "$y=(x{{h|term}})^2{{k|term}}$"
           }
         ]
       },
@@ -602,7 +684,7 @@
           "The line already matches the stated slope and intercept.",
           "Vertex form $y=(x-h)^2+k$ uses the opposite sign of the vertex x-coordinate inside the parentheses."
         ],
-        "answerSummary": "$y={{m}}x{{b|signed}}$ and $y=(x-({{h}}))^2{{k|signed}}$"
+        "answerSummary": "$y={{m|coef}}x{{b|term}}$ and $y={{h|xshift}}^2{{k|term}}$"
       },
       "attemptFeedback": [
         "After diagnosing the error, still write both equations of the corrected system."
@@ -660,7 +742,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A line has slope 2 and y-intercept {{b}}. A unit parabola has vertex $(2,{{k}})$. A student models the parabola as $y=(x+2)^2{{k|signed}}$. Diagnose the horizontal-shift error and write the corrected two-equation system.",
+          "prompt": "A line has slope 2 and y-intercept {{b}}. A unit parabola has vertex $(2,{{k}})$. A student models the parabola as $y=(x+2)^2{{k|term}}$. Find the mistake and write the corrected two-equation system.",
           "stimulus": {
             "kind": "steps",
             "title": "Student model",
@@ -668,12 +750,12 @@
               {
                 "id": "line",
                 "label": "Line",
-                "work": "$y=2x{{b|signed}}$"
+                "work": "$y=2x{{b|term}}$"
               },
               {
                 "id": "quad",
                 "label": "Parabola",
-                "work": "$y=(x+2)^2{{k|signed}}$"
+                "work": "$y=(x+2)^2{{k|term}}$"
               }
             ]
           },
@@ -712,9 +794,9 @@
             "headline": "The sign inside vertex form is opposite the vertex x-coordinate.",
             "reasoning": [
               "The line is already correct.",
-              "For vertex (2,{{k}}), use $(x-2)^2+{{k}}$."
+              "For vertex (2,{{k}}), use $(x-2)^2{{k|term}}$."
             ],
-            "answerSummary": "Correct line plus corrected vertex-form parabola."
+            "answerSummary": "$y=2x{{b|term}}$ and $y=(x-2)^2{{k|term}}$"
           },
           "attemptFeedback": [
             "Use the stated vertex to check the inside sign."

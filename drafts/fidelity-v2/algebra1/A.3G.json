@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-pricing-estimate",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -50,7 +50,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Find the point where the two lines cross. Move straight down to read the hours first."
       ],
       "generator": {
         "parameters": {
@@ -99,7 +99,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-savings-estimate",
-      "familyVersion": 5,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -138,7 +138,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "The balances are equal where the lines cross. Read the weeks below it and the dollars beside it."
       ],
       "generator": {
         "parameters": {
@@ -206,7 +206,7 @@
             "yMax": 36
           },
           "solutionReview": {
-            "headline": "Harder graphical estimation can stay DOK 2 when the reasoning process is unchanged.",
+            "headline": "The balances are equal where the two lines cross.",
             "reasoning": [
               "The two fractional-rate models cross at approximately ({{xstar}},{{ystar}}).",
               "Read both coordinates from the crossing point to about the nearest tenth."
@@ -275,7 +275,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-transport-estimate",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -314,7 +314,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Equal cost means the lines meet. From that point, go down for miles and across for dollars."
       ],
       "generator": {
         "parameters": {
@@ -363,7 +363,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-error-read-intersection",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -402,7 +402,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Equal models share one point. Is the student's point on both lines, or only on one?"
       ],
       "generator": {
         "parameters": {
@@ -451,7 +451,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3G:v2-graph-then-verify",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -490,7 +490,7 @@
         "Read both coordinates from the crossing point, not from where either line crosses an axis."
       ],
       "supportHints": [
-        "Trace both lines to their intersection, then project to the x- and y-axes."
+        "Read the crossing point between the grid lines. Then put your x into both equations to check it."
       ],
       "generator": {
         "parameters": {

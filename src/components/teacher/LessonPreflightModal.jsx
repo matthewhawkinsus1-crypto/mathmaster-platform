@@ -83,6 +83,7 @@ import {
   describePreflightAction, stepIndex, summarizePreflightReadiness,
 } from './preflightSteps';
 import AdaptivePreview from './AdaptivePreview.jsx';
+import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
 import { QUESTION_LOCK_WORDS } from './questionLockWords.js';
 import { calculatorRuleLineFor } from './calculatorRuleLine.js';
 import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
@@ -99,6 +100,8 @@ import {
   replaceQuestionAtFlatIndex,
 } from '../../platform/preflight/preflightQuestionRepair.js';
 import { scrollMotion } from '../../motionPreference.js';
+import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.js';
+import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
 import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
 
 // The full student preview of a Test Cycle mounts the secure question player
@@ -260,6 +263,9 @@ export const LessonPreflightModal = ({
   initialDraft = {},
   classPeriods = [],
   classes = [],
+  // Every class of the school: only to name, and keep, the ones other teachers teach.
+  allClasses = classes,
+  isRootAdmin = false,
   courseProfiles = {},
   sourceLabel = '',
   sourceQuestions = [],
@@ -399,6 +405,9 @@ export const LessonPreflightModal = ({
   const hasAuthoredWarmup = activityRoles.includes('warmup');
   const hasAuthoredDOL = activityRoles.includes('dol');
   const previewQuestions = preflightModel.questions;
+  // The new teacher view only (<html data-teacher-view="new">): the TEKS of each question, read-only.
+  const showsTeks = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
+  const teks = useMemo(() => (showsTeks ? lessonTeks(previewQuestions) : null), [showsTeks, previewQuestions]);
   const testCyclePreview = useMemo(() => {
     if (!isTestCycleAssignment(effectiveAssignmentV5)) return null;
     const record = { review: { required: true }, test: { examSessionId: 'teacher-preview-secure-test', state: 'assigned' } };
@@ -537,8 +546,9 @@ export const LessonPreflightModal = ({
 
   const activeClassChoices = useMemo(() => (Array.isArray(classes) ? classes : []).filter((entry) => entry?.status !== 'archived' && entry?.classId), [classes]);
   const selectedClassChoices = useMemo(
-    () => activeClassChoices.filter((entry) => (draft.assignedClassIds || []).includes(entry.classId)),
-    [activeClassChoices, draft.assignedClassIds],
+    // From every class: another teacher's Honors class on this lesson is still Honors here.
+    () => (Array.isArray(allClasses) ? allClasses : []).filter((entry) => entry?.status !== 'archived' && entry?.classId && (draft.assignedClassIds || []).includes(entry.classId)),
+    [allClasses, draft.assignedClassIds],
   );
   const rigorDestinations = useMemo(() => ({
     standard: selectedClassChoices.filter((entry) => entry.courseLevel !== 'honors').map((entry) => entry.name || entry.period),
@@ -1158,8 +1168,11 @@ export const LessonPreflightModal = ({
     else delete next[period];
     return { ...current, dolInstructionDatesByClassPeriod: next };
   });
-  const setSelectedClassIds = (ids) => setDraft((current) => {
-    const selected = activeClassChoices.filter((entry) => ids.includes(entry.classId));
+  // Classes other teachers teach stay on the assignment whatever is ticked here ("Clear" included).
+  const otherTeachersHere = otherTeachersClasses({ assignedClassIds: draft.assignedClassIds, classes, allClasses });
+  const setSelectedClassIds = (chosen) => setDraft((current) => {
+    const ids = lessonClassesAfterPick({ lessonClassIds: initialDraft?.assignedClassIds, assignedClassIds: current.assignedClassIds, chosen, classes, allClasses });
+    const selected = allClasses.filter((entry) => entry?.status !== 'archived' && ids.includes(entry?.classId));
     return {
       ...current,
       assignedClassIds: ids,
@@ -1587,7 +1600,9 @@ export const LessonPreflightModal = ({
         </div>
         {!activeClassChoices.length && (
           <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))' }}>
-            No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.
+            {isRootAdmin
+              ? 'No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.'
+              : 'You have no active class to assign this to. Save this assignment to the Library, then ask your administrator to give you a class.'}
           </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -1601,6 +1616,7 @@ export const LessonPreflightModal = ({
             );
           })}
         </div>
+        {otherTeachersHere.length > 0 && <p style={{ margin: '9px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
         <div style={{ marginTop: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Assignments are targeted by MathMaster class ID. Period is derived from the selected class only for bell-schedule timing.</div>
       </fieldset>
 
@@ -2070,7 +2086,7 @@ export const LessonPreflightModal = ({
               <span style={{ fontSize: 'calc(11 * var(--mm-px))', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '3px 8px', borderRadius: 12, fontWeight: 800 }}>{currentActivity.role.toUpperCase()} MODE</span>
               <h3 style={{ margin: '4px 0 0', fontSize: 'calc(17 * var(--mm-px))' }}>{currentActivity.title}</h3>
             </div>
-            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}</div>
+            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}{showsTeks && questionTeksLine(currentQuestion)}</div>
           </div>
           {honorsOnlyLabel && (
             <div data-preview-honors-only="true" style={{ marginBottom: 12, padding: '7px 10px', borderRadius: 8, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, lineHeight: 1.45, overflowWrap: 'anywhere', ...HONORS_TONES.note }}>
@@ -2155,6 +2171,21 @@ export const LessonPreflightModal = ({
   const renderCheck = () => (
     <section aria-label="Check">
       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
+
+      {teks && (
+        <details data-lesson-teks="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)' }}>
+          <summary style={{ cursor: 'pointer', minHeight: 24 }}><strong>TEKS, question by question</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{teks.line}</span></summary>
+          <ul style={{ margin: '9px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+            {teks.rows.map((row) => (
+              <li key={row.number} style={{ marginBottom: 6 }}>
+                <strong>Question {row.number}</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{row.section}</span>
+                {row.teks.length === 0 && <div>{NO_TEKS}</div>}
+                {row.teks.map((entry) => <div key={entry.code}><strong>{entry.code}</strong>{entry.words && ` ${entry.words}`}</div>)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
         <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>

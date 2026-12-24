@@ -92,7 +92,9 @@ test('zoom is bounded at both ends', () => {
   // already restores the authored window, so a bigger multiple only makes the
   // axes small again — the exact problem this feature exists to fix.
   assert.match(plane, /const MAX_DOMAIN_MULTIPLE = 2;/);
-  assert.match(plane, /Math\.max\(span, minorStep \* MIN_SPAN_STEPS\)/);
+  assert.match(plane, /Math\.max\(span, step \* MIN_SPAN_STEPS\)/);
+  assert.match(plane, /domainXMax - domainXMin, xMinorStep\)/);
+  assert.match(plane, /domainYMax - domainYMin, yMinorStep\)/);
 });
 
 /* ---------- everything a pinch does, a button does ---------- */

@@ -307,7 +307,9 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
 .staar-qheader {
   position: sticky;
   top: 0;
-  z-index: 5;
+  /* Over the question's pinned task card (72) and work bar (70): the header's
+     menu opens across them. */
+  z-index: 80;
   display: flex;
   align-items: flex-end;
   gap: 8px;

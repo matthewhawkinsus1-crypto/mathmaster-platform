@@ -77,6 +77,8 @@ const DRIVERS = [
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'a11yApp', ['secureExamToolFocus']],
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', [
     'teacherWorkflow/assignmentChromeJourneys', 'teacherWorkflow/studentNameJourneys',
+    // A student's panel opens that student's own record, from every way in.
+    'teacherWorkflow/fullStudentRecordJourneys',
     'teacherWorkflow/draftSaveNoticeReloadJourneys', 'teacherWorkflow/phoneSaveLineJourneys',
     // LC23: the Practice Passes switch in the real Review, desktop and phone.
     'teacherWorkflow/practicePassSwitchJourneys',
@@ -84,10 +86,18 @@ const DRIVERS = [
     'teacherWorkflow/matrixLabPhoneJourneys',
   ]],
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+  // The support evidence report, read from the PDF it prints.
+  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
+  // Create and Assign speaks to a teacher, first try included.
+  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+  // The Google Classroom page counts its steps in order.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+  // The calculator's number keys, read where they are on the screen, in every mode.
+  ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],

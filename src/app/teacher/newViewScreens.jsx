@@ -20,6 +20,7 @@
  *   actionCenter         Grading → To review
  *   grades (view grid)   Grading → Class grid
  *   rewards              Families → Points & passes
+ *   classes (view classSettings)   Setup → Class settings (phase 6)
  *   parentContacts       Families → the contact to-do, above the classic
  *                        Parent Contact screen (the workspace draws that);
  *                        view failureNotices: Failure notices
@@ -28,9 +29,13 @@
  * student's profile (components/teacher/StudentProfileDrawer.jsx `page`):
  * 'studentActions' (Contact family, + Points) and 'studentSections' (the
  * gradebook average, what is open about the student, family and conduct).
+ *
+ * `part` 'attendance': Class → Attendance, drawn by the classic Attendance
+ * History in its own place, with what that screen is given (`given`).
+ * `part` 'assignmentFilters': the one filter of Plan → Assignments and Library.
  */
 import { Suspense, lazy } from 'react';
-import { hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
+import { classToOpenOn, hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
 
 const NewTeacherHome = lazy(() => import('../../components/teacher/next/NewTeacherHome.jsx'));
 const ToReview = lazy(() => import('../../components/teacher/next/ToReview.jsx'));
@@ -38,6 +43,18 @@ const GradebookGrid = lazy(() => import('../../components/teacher/next/Gradebook
 const PointsAndPasses = lazy(() => import('../../components/teacher/next/PointsAndPasses.jsx'));
 const FamiliesContact = lazy(() => import('../../components/teacher/next/FamiliesContact.jsx'));
 const FamiliesFailureNotices = lazy(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'));
+const ClassSettingsList = lazy(() => import('../../components/teacher/next/ClassSettingsList.jsx'));
+const AssignmentFilters = lazy(() => import('../../components/teacher/next/AssignmentFilters.jsx'));
+const ClassAttendance = lazy(() => import('../../components/teacher/next/ClassAttendance.jsx'));
+// The Late Pass panels Points & passes draws; each arrives in its own place. The workspace hands over the others.
+const inItsPlace = (load) => {
+  const Panel = lazy(load);
+  return (props) => <Suspense fallback={null}><Panel {...props} /></Suspense>;
+};
+const LATE_PASS_PARTS = {
+  LatePassClassSettings: inItsPlace(() => import('../../components/rewards/LatePassClassSettings.jsx')),
+  LatePassClassLine: inItsPlace(() => import('../../components/rewards/LatePassClassLine.jsx')),
+};
 const studentPageParts = () => import('../../components/teacher/next/StudentPageParts.jsx');
 const StudentPageActions = lazy(() => studentPageParts().then((module) => ({ default: module.StudentPageActions })));
 const StudentPageSections = lazy(() => studentPageParts().then((module) => ({ default: module.StudentPageSections })));
@@ -50,6 +67,7 @@ export const newViewScreenFor = (teacherTab, view = null) => {
   if (teacherTab === 'rewards') return 'rewards';
   // Failure notices is a screen only for a district that has them; without, the view reads as Contact.
   if (teacherTab === 'parentContacts') return view === 'failureNotices' && hasScreen('parentContacts', 'failureNotices') ? 'failureNotices' : 'contact';
+  if (teacherTab === 'classes') return view === 'classSettings' ? 'classSettings' : null;
   return null;
 };
 
@@ -89,13 +107,15 @@ function StudentPagePart({ w, part }) {
   );
 }
 
-export default function NewViewScreens({ w, part = null }) {
+export default function NewViewScreens({ w, part = null, given = null }) {
   const { teacherTab, view, handOff, selectTeacherTab, setActiveClass, activeClass, classes, user, now } = w;
+  if (part === 'attendance') return <Suspense fallback={null}><ClassAttendance {...given} nv={w} /></Suspense>;
+  if (part === 'assignmentFilters') return <Suspense fallback={null}><AssignmentFilters {...given} filter={w.libraryNavigation} onFilter={w.setLibraryNavigation} assignments={w.assignments} /></Suspense>;
   if (part) return <Suspense fallback={null}><StudentPagePart w={w} part={part} /></Suspense>;
   const screen = newViewScreenFor(teacherTab, view);
   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<p role="status" className="tn-opening">Opening…</p>}>
       {screen === 'home' && w.home && (
         <NewTeacherHome
           homeProps={w.home}
@@ -121,7 +141,7 @@ export default function NewViewScreens({ w, part = null }) {
       {/* Grading → Class grid: the top bar's class at a glance, read-only. A view of the gradebook's tab. */}
       {screen === 'grid' && (
         <GradebookGrid
-          classRecord={w.classesById[activeClass.classId] || null}
+          classRecord={classes.find((entry) => entry.classId === activeClass.classId) || null}
           students={w.studentsInActiveClass}
           assignments={w.assignments}
           gradingPeriodSettings={w.gradingPeriodSettings}
@@ -131,6 +151,9 @@ export default function NewViewScreens({ w, part = null }) {
           onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
           onOpenStudent={w.setProfileDrawerStudentId}
           onOpenTeams={() => selectTeacherTab('gradeTransfer')}
+          nowMs={now}
+          classes={classes}
+          onSelectClass={setActiveClass}
         />
       )}
 
@@ -146,7 +169,7 @@ export default function NewViewScreens({ w, part = null }) {
           nowMs={now}
           onOpenAssignment={w.openAssignmentHub}
           onChangeAssignment={w.beginEditAssignmentSetup}
-          parts={w.parts}
+          parts={{ ...w.parts, ...LATE_PASS_PARTS }}
         />
       )}
 
@@ -178,6 +201,19 @@ export default function NewViewScreens({ w, part = null }) {
           onCompleteFollowUp={w.completeParentFollowUp}
           onOpenStudent={w.setProfileDrawerStudentId}
           onOpenTab={selectTeacherTab}
+        />
+      )}
+
+      {/* Setup → Class settings: every per-class setting in one list. A view of the Schedule's tab. */}
+      {screen === 'classSettings' && (
+        <ClassSettingsList
+          classRecord={classes.find((entry) => entry.classId === activeClass.classId) || null}
+          // As the navigation opens a screen: a one-class screen (Weekly Path, Pacing) with no class chosen opens on a real class.
+          onOpenTab={(tab, tabView = null) => {
+            const scopedClass = classToOpenOn(tab, classes, activeClass.classId);
+            if (scopedClass) setActiveClass(scopedClass);
+            selectTeacherTab(tab, tabView, scopedClass || undefined);
+          }}
         />
       )}
     </Suspense>

@@ -265,18 +265,18 @@ test('every writer of a question record passes the switch, read from settings/se
   assert.match(grading, /splitInlineRecords\(\{ db, studentId, settings: serverGradingSettings \}\)/);
   assert.match(grading, /\(recordPolicy\.splitAll \|\| recordPolicy\.nearCap\)/, 'records are moved only when they would split');
 
-  // The scheduler, a teacher's sweep, the submission queue and a teacher's
-  // draft recovery each read the switch once and hand it to every finalizer
+  // The scheduler, a teacher's sweep, the submission queue, a teacher's draft
+  // recovery and their decision on late answers each read the switch once and hand it to every finalizer
   // and every ingestion they run.
   // Read through the shared settings accessor (settings design, step 1): settings/serverGrading.
-  assert.equal((grading.match(/const serverGradingSettings = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\};/g) || []).length, 4);
+  assert.equal((grading.match(/const serverGradingSettings = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\};/g) || []).length, 5);
   const finalizerCalls = callsOf(grading, 'await finalizeOneResponseCheckpoint');
   assert.equal(finalizerCalls.length, 2);
   finalizerCalls.forEach((call) => assert.match(call, /serverGradingSettings/));
   const ingestionCalls = callsOf(grading, 'await ingestOneSubmission');
-  assert.equal(ingestionCalls.length, 2, 'the submission queue and a teacher\'s draft recovery');
+  assert.equal(ingestionCalls.length, 3, 'the submission queue, a teacher\'s draft recovery and the late answers they count');
   ingestionCalls.forEach((call) => assert.match(call, /\bserverGradingSettings\b/));
-  assert.equal(grading.split('ingestOneSubmission(').length - 1, 3, 'its definition and those two calls: no other caller');
+  assert.equal(grading.split('ingestOneSubmission(').length - 1, 4, 'its definition and those three calls: no other caller');
 
   const trackerCalls = callsOf(authoring, 'writeSplitTracker', ');');
   assert.equal(trackerCalls.length, 2, 'the content upgrade and a teacher\'s question repair');

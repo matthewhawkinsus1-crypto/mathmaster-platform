@@ -429,7 +429,7 @@ const ITEMS = Object.freeze([
   {
     files: [L2],
     questionId: 'l2-cw-6',
-    parts: { uSimplified: [0, '2x − 5'], vSimplified: [1, '2x − 3'], same: [2, 'No — they are parallel lines 2 units apart.'], rule: [3, 'Only when the slope is 1'] },
+    parts: { uSimplified: [0, '2x − 5'], vSimplified: [1, '2x − 3'], same: [2, 'No — one is 2 units above the other.'], rule: [3, 'Only when the slope is 1'] },
     define: ['j(x) = 2x - 1', 'u(x) = j(x - 2)', 'v(x) = j(x) - 2'],
     claims: [
       [0, 'j(x − 2) = 2(x − 2) − 1 = 2x − 4 − 1 = 2x − 5'], [1, 'j(x) − 2 = (2x − 1) − 2 = 2x − 3'], [2, '−3 − (−5) = 2'],
@@ -437,7 +437,7 @@ const ITEMS = Object.freeze([
     ],
     // The intercepts the comparison reads are u(0) and v(0).
     check: ({ review }) => {
-      assert.ok(review.reasoning[2].includes('u(x) crosses the y-axis at −5 and v(x) at −3'), review.reasoning[2]);
+      assert.ok(review.reasoning[0].endsWith('The y-intercept is −5.') && review.reasoning[1].endsWith('The y-intercept is −3.'), review.reasoning.join(' '));
       assert.ok(claimHolds('u(0) = −5', { define: ['j(x) = 2x - 1', 'u(x) = j(x - 2)'] }) && claimHolds('v(0) = −3', { define: ['j(x) = 2x - 1', 'v(x) = j(x) - 2'] }));
     },
   },

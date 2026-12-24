@@ -12,7 +12,11 @@
 /* The classic page is a 1126px root with a padded, rounded card in it. The new view uses the window. */
 html[data-teacher-view='new'] #root { width: auto; max-width: none; border-inline: 0; }
 html[data-teacher-view='new'] div:has(> .mm-dashboard-shell) { padding: 0 !important; background: var(--mm-page-bg) !important; }
+/* The rail stays beside the page down to the phone layout below (760px). App.css stacks the classic navigation over
+   the page at 860px with an !important rule, and only another one answers it: without it an upright iPad began every
+   screen half a screen down (tests/browser/teacherWorkflow/newTeacherViewWidths.mjs). */
 html[data-teacher-view='new'] .mm-dashboard-shell {
+  flex-direction: row !important;
   max-width: none !important; border-radius: 0 !important; box-shadow: none !important; min-height: 100vh;
   background: var(--mm-page-bg) !important;
 }
@@ -102,6 +106,13 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
 .tn-find .tn-icon { width: 17px; height: 17px; }
 .tn-find__key { padding: 1px 5px; border: 1px solid var(--mm-border); border-radius: 4px; font: inherit; font-size: calc(11 * var(--mm-px)); }
 .tn-find:focus-visible, .tn-menu__button:focus-visible, .tn-class__select:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+/* Too narrow for the class, the tabs and Find on one line (six tabs need 664px): the tabs take a line of their own. */
+@media (min-width: 761px) and (max-width: 1240px) {
+  html[data-teacher-view='new'] { scroll-padding-top: 116px; }
+  .tn-top { flex-wrap: wrap; row-gap: 2px; }
+  .tn-tabs { order: 3; flex: 1 1 100%; }
+  .tn-tab { padding: 0 11px; }
+}
 .tn-menu { position: relative; }
 .tn-menu__button {
   display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; cursor: pointer; list-style: none;
@@ -120,6 +131,7 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
 .tn-menu__item:hover { background: var(--mm-surface-hover); }
 .tn-menu__item:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
 .tn-menu__item--danger { color: var(--mm-danger-text); }
+.tn-menu__build { padding: 8px 10px 4px; border-top: 1px solid var(--mm-divider); font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); user-select: text; }
 
 /* ------------------------------------------------------------ Home */
 .tn-home { text-align: left; display: grid; gap: 14px; }
@@ -262,13 +274,13 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
 .tn-grid__corner { left: 0; z-index: 3; padding: 8px 10px !important; text-align: left; min-width: 170px; color: var(--mm-text-muted); }
 .tn-grid__name { position: sticky; left: 0; z-index: 1; background: var(--mm-surface); text-align: left; padding: 0 10px !important; min-width: 170px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .tn-grid__head {
-  display: block; width: 76px; height: 64px; padding: 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
+  width: 104px; padding: 0; margin: 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
   font: inherit; font-size: calc(11.5 * var(--mm-px)); font-weight: 700; line-height: 1.25; color: var(--mm-text-strong); overflow: hidden;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow-wrap: break-word;
 }
 .tn-grid__head:hover { color: var(--mm-primary-text); text-decoration: underline; }
 .tn-grid__score {
-  display: block; width: 76px; min-height: 36px; border: 0; background: transparent; cursor: pointer;
+  display: block; width: 100%; min-height: 36px; border: 0; background: transparent; cursor: pointer;
   font: inherit; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--mm-text-strong); text-align: center;
 }
 .tn-grid__cell[data-tone='low'] { background: var(--mm-error-bg); }
@@ -298,3 +310,162 @@ html[data-teacher-view='new'] [data-teams-focus] .tw-card { gap: 6px; }
 .tn-student__head { gap: 8px; }
 .tn-student__actions { gap: 8px; margin-right: 8px; }
 .tn-student__records { display: grid; gap: 8px; }
+
+/* ------------------------------------------------------------ Class: Attendance (phase 6) */
+.tn-att__failed { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--mm-error-subtle); color: var(--mm-error-text); font-size: calc(14 * var(--mm-px)); font-weight: 700; }
+.tn-att__day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.tn-att__date .tw-input { min-height: 36px; }
+.tn-att__counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: calc(14 * var(--mm-px)); color: var(--mm-text); }
+.tn-att__counts strong { font-size: calc(17 * var(--mm-px)); color: var(--mm-text-strong); }
+.tn-att__list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); text-align: left; }
+.tn-att__row {
+  display: grid; grid-template-columns: minmax(150px, 1fr) calc(205 * var(--mm-px)) calc(195 * var(--mm-px)) calc(205 * var(--mm-px)); grid-template-areas: 'who marks excused more' 'body body body body';
+  align-items: center; gap: 4px 14px; padding: 6px 12px; border-bottom: 1px solid var(--mm-divider);
+}
+.tn-att__row:last-child { border-bottom: 0; }
+.tn-att__row[data-mark='absent'] { box-shadow: inset 3px 0 0 var(--mm-danger); }
+.tn-att__row[data-mark='late'] { box-shadow: inset 3px 0 0 var(--mm-warning); }
+.tn-att__who { grid-area: who; min-width: 0; display: grid; }
+.tn-att__said { font-size: calc(13 * var(--mm-px)); color: var(--mm-text); }
+.tn-att__marks { grid-area: marks; display: inline-flex; gap: 4px; }
+.tn-att__excused { grid-area: excused; }
+.tn-att__mark {
+  min-height: 34px; padding: 0 12px; border: 1px solid var(--mm-border-strong); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text);
+  font: inherit; font-size: calc(13.5 * var(--mm-px)); font-weight: 700; cursor: pointer;
+}
+.tn-att__mark:hover:not(:disabled) { background: var(--mm-surface-hover); }
+.tn-att__mark:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 1px; }
+.tn-att__mark[aria-pressed='true'] { background: var(--mm-primary-soft); border-color: var(--mm-primary-text); color: var(--mm-primary-text); box-shadow: inset 0 0 0 1px var(--mm-primary-text); }
+.tn-att__more { grid-area: more; font-size: calc(13 * var(--mm-px)); }
+.tn-att__more[open] { grid-area: body; padding-bottom: 6px; }
+.tn-att__more > summary { cursor: pointer; padding: 6px 0; color: var(--mm-primary-text); font-weight: 700; }
+.tn-att__more > summary:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 4px; }
+.tn-att__more-body { display: grid; gap: 8px; }
+.tn-att__more-body label { display: grid; gap: 4px; max-width: 420px; }
+.tn-att__more-body p { margin: 0; }
+.tn-att__trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+@media (max-width: 1000px) {
+  .tn-att__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who who' 'marks marks' 'excused excused' 'more more' 'body body'; }
+}
+@media (max-width: 760px) {
+  .tn-att__marks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .tn-att__mark { min-height: 44px; }
+  .tn-att__more > summary { padding: 11px 0; }
+  .tn-att__date .tw-input { min-height: 44px; }
+}
+
+/* ------------------------------------------------------------ Plan: one filter for Assignments and Library (phase 6) */
+.tn-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 0 0 14px; text-align: left; }
+.tn-filters label { display: grid; gap: 4px; min-width: 0; font-size: calc(13 * var(--mm-px)); font-weight: 700; color: var(--mm-text); }
+.tn-filters select { min-height: 36px; min-width: 180px; max-width: 100%; }
+.tn-filters__repair { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 10px 12px; border: 1px solid var(--mm-primary-border); border-radius: 10px; background: var(--mm-primary-soft); color: var(--mm-text-strong); font-size: calc(14 * var(--mm-px)); }
+@media (max-width: 760px) {
+  .tn-filters label { flex: 1 1 100%; }
+  .tn-filters select { min-height: 44px; width: 100%; }
+}
+
+/* ------------------------------------------------------------ The lesson strip, compact */
+/* ClassLessonControls, the one renderer Home and the class page share with the classic view: every row, word and
+   button it has, with a line between rows in place of a box around each, and the state in the size of the text. */
+html[data-teacher-view='new'] .tw-control {
+  padding: 7px 2px 7px 10px; gap: 4px 12px; border-width: 1px 0 0; border-color: var(--mm-border); border-radius: 0; background: none;
+}
+html[data-teacher-view='new'] .tw-control__title { font-size: calc(14 * var(--mm-px)); line-height: 1.35; }
+html[data-teacher-view='new'] .tw-control .tw-pill { padding-block: 1px; }
+html[data-teacher-view='new'] .tw-control__meta { margin-top: 1px; line-height: 1.35; }
+html[data-teacher-view='new'] article[data-lesson-group] { padding: 10px 12px 4px !important; }
+html[data-teacher-view='new'] article[data-lesson-group] > .tw-stack { gap: 0 !important; }
+
+/* ------------------------------------------------------------ A phone: every control big enough to tap */
+/* The shared screens' small buttons (a name, a filter, an export) are 21 to 31 px high. A bare checkbox is 24, the
+   least WCAG 2.2 (2.5.8) allows; its row or label is what most of them answer to. */
+@media (max-width: 760px) {
+  html[data-teacher-view='new'] .mm-dashboard-content button,
+  html[data-teacher-view='new'] .mm-dashboard-content summary,
+  html[data-teacher-view='new'] .mm-dashboard-content select,
+  html[data-teacher-view='new'] .mm-dashboard-content input:not([type='checkbox']):not([type='radio']),
+  html[data-teacher-view='new'] .tw-drawer button,
+  html[data-teacher-view='new'] .tw-drawer summary,
+  html[data-teacher-view='new'] .tw-drawer select,
+  html[data-teacher-view='new'] .tw-drawer input:not([type='checkbox']):not([type='radio']) { min-height: 32px !important; }
+  html[data-teacher-view='new'] .mm-dashboard-content input[type='checkbox'],
+  html[data-teacher-view='new'] .mm-dashboard-content input[type='radio'],
+  html[data-teacher-view='new'] .tw-drawer input[type='checkbox'],
+  html[data-teacher-view='new'] .tw-drawer input[type='radio'] { min-width: 24px; min-height: 24px !important; }
+}
+
+/* ------------------------------------------------------------ Routes & make-ups, one line a lesson */
+.tn-filters input[type='search'] { min-height: 36px; width: 260px; max-width: 100%; box-sizing: border-box; }
+.tn-routes { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--mm-border); text-align: left; }
+.tn-routes > li { border-bottom: 1px solid var(--mm-border); border-left: 3px solid transparent; }
+.tn-routes > li[data-unmatched] { border-left-color: var(--mm-warning-border); }
+.tn-routes__line {
+  display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 300px) 14px; gap: 2px 12px; align-items: center; width: 100%; min-height: 36px;
+  padding: 3px 8px; border: 0; background: none; color: var(--mm-text); font: inherit; font-size: calc(14 * var(--mm-px)); text-align: left; cursor: pointer;
+}
+.tn-routes__line:hover, .tn-routes__line[aria-expanded='true'] { background: var(--mm-surface-muted); }
+.tn-routes__line::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.tn-routes__line[aria-expanded='true']::after { transform: rotate(225deg) translate(-2px, -2px); }
+.tn-routes__name { font-weight: 700; color: var(--mm-text-strong); overflow-wrap: anywhere; }
+.tn-routes__due { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); }
+.tn-routes__facts { display: flex; flex-wrap: wrap; gap: 4px; }
+.tn-routes__facts .tw-pill { padding-block: 1px; }
+.tn-routes .tw-route__list { padding: 2px 8px 10px; }
+@media (max-width: 760px) {
+  .tn-routes__line { grid-template-columns: minmax(0, 1fr) auto 14px; padding-block: 7px; }
+  .tn-routes__facts { grid-column: 1 / 3; }
+  .tn-routes__line::after { grid-column: 3; grid-row: 1; }
+  .tn-filters input[type='search'] { min-height: 44px; width: 100%; }
+}
+
+/* Home → Needs you → "See who": the classic list, under its line. */
+.tn-needs__row:has(> .tn-needs__more) { flex-wrap: wrap; }
+.tn-needs__more { flex: 1 1 100%; min-width: 0; margin-top: 6px; }
+.tn-needs__more > section { margin-bottom: 0; }
+
+/* ------------------------------------------------------------ Gradebook, Tests and Mastery, tidied */
+/* The same tables and tools as the classic view. These three read from the left, as every other screen here does. */
+html[data-teacher-view='new'] .mm-dashboard-content:has([aria-label='Gradebook scores by student']) { text-align: left; }
+html[data-teacher-view='new'] .mm-dashboard-content:has([data-screen]) { text-align: left; }
+/* A gradebook row: the name and its band on one line where they fit, the ID under them; the activity's three facts on three lines. */
+html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] th { padding: 6px 8px !important; line-height: 1.25; font-size: calc(12.5 * var(--mm-px)); text-align: left; }
+html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td { padding: 5px 8px !important; }
+html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:first-child { font-size: calc(14 * var(--mm-px)); }
+@media (min-width: 761px) { html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:first-child { white-space: nowrap; } }
+html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:first-child > div { margin: 0 !important; line-height: 1.3; }
+html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:nth-child(8) { font-size: calc(11.5 * var(--mm-px)) !important; line-height: 1.3 !important; white-space: nowrap; }
+html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:last-child button { padding: 6px 10px !important; }
+/* Tests and Mastery: a control the screen leaves bare looks like one of this view's own. */
+html[data-teacher-view='new'] [data-screen] button { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 11px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(12.5 * var(--mm-px)); font-weight: 700; line-height: 1.4; cursor: pointer; }
+html[data-teacher-view='new'] [data-screen] select { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
+html[data-teacher-view='new'] [data-screen] input[type='number'] { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
+html[data-teacher-view='new'] [data-screen] section p { font-size: calc(13.5 * var(--mm-px)); }
+html[data-teacher-view='new'] [data-screen] th { font-size: calc(12.5 * var(--mm-px)); }
+html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student mastery matrix'] td { padding: 5px 10px !important; line-height: 1.35; }
+
+/* Home runs the class in session; the top bar is on another. */
+.tn-elsewhere {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
+  border: 1px solid var(--mm-primary-border); border-radius: 10px; background: var(--mm-primary-soft); color: var(--mm-text); font-size: calc(14 * var(--mm-px));
+}
+
+/* A screen whose code is still on its way: said only once the wait can be seen. */
+.tn-opening { margin: 0; padding: 14px 0; color: var(--mm-text-muted); font-size: calc(14 * var(--mm-px)); animation: tn-appear 0s linear 500ms backwards; }
+@keyframes tn-appear { from { visibility: hidden; } }
+/* Nothing moves above: it waits, then shows. Asked for no animation, it shows at once. */
+@media (prefers-reduced-motion: reduce) { .tn-opening { animation: none; } }
+
+/* On paper: the screen, without the menus around it. */
+@media print {
+  .tn-rail, .tn-top, html[data-teacher-view='new'] .mm-skip-link { display: none !important; }
+}
+
+/* Home before a class, or its bell times, exist. */
+.tn-first {
+  display: grid; gap: 8px; justify-items: start; margin: 0 0 16px; padding: 16px; text-align: left;
+  border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); color: var(--mm-text);
+}
+.tn-first > * { margin: 0; }
+
+/* Work not due yet: the score so far, not a grade to act on. */
+.tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }

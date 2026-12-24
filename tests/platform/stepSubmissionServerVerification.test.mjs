@@ -47,12 +47,14 @@ import {
   equationMoveStepGrade,
   equationRewriteStepGrade,
   equationStatePatch,
+  equationStepWithProgress,
   equationStepWork,
   interceptStepGrade,
   interceptStepWork,
   rejectedMoveStatePatch,
   relationStatePatch,
   relationStepGrade,
+  relationStepWithProgress,
   relationStepWork,
   stepActionCountsAttempt,
 } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
@@ -169,6 +171,12 @@ const honestStep = (s, payload, label) => {
 
 // --- What the workspaces report (the shared builders they call) ------------
 
+/** What the workspace does last with a committed equation step: the progress it made. */
+const committed = (s, payload, before, after, move = null) => ({
+  ...payload,
+  ...equationStepWithProgress(payload, { record: normalizeQuestionRecord(s.browser), move, before, after, start: parseEquationInput(s.workspaceQuestion) }),
+});
+
 const balancedPayload = (s, operation, operand) => {
   const move = { ...applyBalancedOperation({ equationState: s.equation, operation, operand, placementBySide: {} }), placementBySide: {} };
   const after = resolveEquationAfterMove(move, 3, move.requiredCancellationSides);
@@ -179,7 +187,7 @@ const balancedPayload = (s, operation, operand) => {
     statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
     stepWork: equationStepWork({ action, before: s.equation, after, move, supportLevel: 3 }),
   };
-  return { payload, after, move };
+  return { payload: committed(s, payload, s.equation, after, move), after, move };
 };
 
 const rejectedPayload = (s, move) => ({
@@ -189,12 +197,12 @@ const rejectedPayload = (s, move) => ({
   stepWork: equationStepWork({ action: STEP_ACTIONS.REJECTED_MOVE, before: s.equation, move, supportLevel: 3 }),
 });
 
-const rewritePayload = (s, after, kind = 'student-rewrite', label = 'Simplified the right side') => ({
+const rewritePayload = (s, after, kind = 'student-rewrite', label = 'Simplified the right side') => committed(s, {
   stepGrade: equationRewriteStepGrade({ kind, label, supportLevel: 3, before: s.equation, after, question: s.workspaceQuestion }),
   countsAttempt: false,
   statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
   stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind, label, before: s.equation, after, supportLevel: 3 }),
-});
+}, s.equation, after);
 
 const balanced = (s, operation, operand, label) => {
   const { payload, after } = balancedPayload(s, operation, operand);
@@ -237,9 +245,11 @@ test('an inequality solve and an intercept check are credited the same way', () 
   relation.relation = parseRelationSource(INEQUALITY.equation, 'x');
   const relationStep = (after, { kind = 'relation-step', label, transition }) => {
     honestStep(relation, {
-      stepGrade: relationStepGrade({ kind, label, before: relation.relation, after, question: INEQUALITY }),
+      ...relationStepWithProgress({
+        stepGrade: relationStepGrade({ kind, label, before: relation.relation, after, question: INEQUALITY }),
+        statePatch: relationStatePatch(after),
+      }, { record: normalizeQuestionRecord(relation.browser), transition, before: relation.relation, after, start: parseRelationSource(INEQUALITY.equation, 'x') }),
       countsAttempt: false,
-      statePatch: relationStatePatch(after),
       stepWork: relationStepWork({ kind, label, before: relation.relation, after, transition }),
     }, label);
     relation.relation = after;
@@ -288,12 +298,12 @@ test('a placed move is credited by the server as the browser credits it — and 
       placementBySide: wire.operation.placementBySide || {},
     });
     assert.deepEqual(rebuilt.unsimplified, placed.unsimplified, `${label}: the server rebuilds the move the student placed`);
-    honestStep(s, {
+    honestStep(s, committed(s, {
       stepGrade: equationMoveStepGrade({ action, move, supportLevel: 3, before: s.equation, after, question: s.workspaceQuestion }),
       countsAttempt: stepActionCountsAttempt(action),
       statePatch: equationStatePatch({ equation: after, supportLevel: 3, stepNumber: 1 }),
       stepWork,
-    }, label);
+    }, s.equation, after, move), label);
   }
 });
 
@@ -419,16 +429,17 @@ test('an honest solve that outgrows the server\'s budget keeps its place: credit
     const action = STEP_ACTIONS.BALANCED_MOVE;
     return {
       after,
-      payload: {
+      payload: committed(s, {
         stepGrade: equationMoveStepGrade({ action, move, supportLevel: LEVEL, before: s.equation, after, question: s.workspaceQuestion }),
         countsAttempt: stepActionCountsAttempt(action),
         statePatch: equationStatePatch({ equation: after, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
         stepWork: equationStepWork({ action, before: s.equation, after, move, supportLevel: LEVEL }),
-      },
+      }, s.equation, after, move),
     };
   };
   const uncheckedStep = (payload, label, reason = STEP_BEYOND_SERVER_BUDGET) => {
     const earned = Number(s.server.partialCredit);
+    const { progress } = s.server.algebraState;
     // The device claims the most a step record can: none of it is read.
     const { built } = submitStep(s, payload, { recordOverride: { ...s.browser, partialCredit: 90, bestPartialCredit: 90 } });
     assert.equal(built.gradedBy, 'server', label);
@@ -437,6 +448,7 @@ test('an honest solve that outgrows the server\'s budget keeps its place: credit
     assert.deepEqual([step.kind, step.earned, step.possible], [UNCHECKED_STEP_KIND, 0, 0], label);
     assert.deepEqual([built.record.partialCredit, built.record.attemptCount], [earned, 0], `${label}: no credit, no try`);
     assert.deepEqual(built.record.algebraState.equation, s.browser.algebraState.equation, `${label}: the state it reached`);
+    assert.deepEqual(built.record.algebraState.progress, progress, `${label}: what the question has used is kept`);
     // The device takes the server's record, as it does once the step is sent.
     s.browser = normalizeQuestionRecord(built.record);
   };
@@ -463,20 +475,27 @@ test('an honest solve that outgrows the server\'s budget keeps its place: credit
   // Undo to the last state it checked: it derives this step's credit itself.
   s.equation = checked;
   const back = { ...checked, left: '3 x + 6', right: '21 + 0' };
-  honestStep(s, {
+  honestStep(s, committed(s, {
     ...rewrite,
     stepGrade: equationRewriteStepGrade({ kind: 'student-rewrite', label: 'Simplified the left and right sides', supportLevel: LEVEL, before: checked, after: back, question: LINEAR }),
     statePatch: equationStatePatch({ equation: back, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
     stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'Simplified the left and right sides', before: checked, after: back, supportLevel: LEVEL }),
-  }, 'a step from the last checked state');
+  }, checked, back), 'a step from the last checked state');
   assert.equal(s.server.gradedBy, 'server');
-  assert.equal(s.server.stepGrades.at(-1).earned, 1);
   assert.equal(s.server.stepGrades.length, 12);
+  // The kept moves went nowhere; clearing them away earns from the question's
+  // reshaping allowance (stepProgress.mjs), and the next move toward x in full.
+  assert.equal(s.server.stepGrades.at(-1).earned, 1);
+  assert.equal(s.server.partialCredit, 17);
+  s.equation = back;
+  balanced(s, 'subtract', '6', 'the next move');
+  assert.equal(s.server.stepGrades.at(-1).earned, 2);
+  assert.equal(s.server.partialCredit, 50);
 });
 
 test('a question the server does not hold as delivered keeps the sanitized path, step work or not', () => {
-  const s = session(GENERATED);
-  s.equation = parseEquationInput({ equation: '2x + 5 = 11' });
+  const s = session(GENERATED, { workspaceQuestion: { ...GENERATED, equation: '2x + 5 = 11' } });
+  s.equation = parseEquationInput(s.workspaceQuestion);
   const { built } = submitStep(s, balancedPayload(s, 'subtract', '5').payload);
   assert.equal(built.gradedBy, 'client');
   assert.equal(built.record.serverGradingReason, 'generated-question');

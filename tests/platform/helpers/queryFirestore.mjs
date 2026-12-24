@@ -21,6 +21,7 @@ const matches = (row, { field, op, value }) => {
 export const queryFirestore = (collections = {}, { offline = false } = {}) => {
   const queries = [];
   const state = { offline };
+  const listeners = new Set();
   const run = async (target) => {
     queries.push(target);
     if (state.offline) throw Object.assign(new Error('Failed to get documents from server.'), { code: 'unavailable' });
@@ -40,5 +41,14 @@ export const queryFirestore = (collections = {}, { offline = false } = {}) => {
     limit: (count) => ({ kind: 'limit', count }),
     query: (base, ...constraints) => ({ name: base.name, constraints: [...base.constraints, ...constraints] }),
     getDocsFromServer: run,
+    // A live query: its first answer at once, and the collection as it then stands on each `changed()`.
+    onSnapshot: (target, onNext, onError) => {
+      const tell = () => run(target).then((snapshot) => { if (listeners.has(tell)) onNext(snapshot); }, (error) => { if (listeners.has(tell)) onError(error); });
+      listeners.add(tell);
+      tell();
+      return () => { listeners.delete(tell); };
+    },
+    changed: () => Promise.all([...listeners].map((tell) => tell())),
+    listening: () => listeners.size,
   };
 };
