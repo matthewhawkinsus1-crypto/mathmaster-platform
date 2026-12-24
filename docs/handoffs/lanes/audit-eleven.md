@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The eight Teacher Home patches for main after #928 and #954, and after #988 too (teacher view lane, at `1030eb78a`; new files for patches 1 and 6 only) | `d8fa15ad7f0a5952…` (1), `5eee146f938869ac…` (6); the other six as before | `91a552ff0ea1`, and `1429c922c794` | after 4: `b65b12182ff8` and `35a2b7f47c4c`; after 8: `937357617478` and `e8d793d24967`; all sixteen match | **Trees confirmed.** Patches 1 and 6 carry the same lines as the cuts judged; the one joined ledger record lost nothing. The verdicts stand; no full suite has run on these bases (eighty-third round) |
 | Joining date step 2a, the server keeps the class a student left (teacher view lane, at `0a35dc4a2`) | `6e07e59183dd24ed…` (first 16, as the lane gives it) | main `df50a21a8c9c` with step 1's second cut, tree `0a75f311ef30` | `b56afc440c20` (matches) | **TAKE when the lane's related tests and full suite are clean.** Nine faults red; my same-period case is held. No file of the app changes. Goes out in the same functions release as step 1 (eighty-second round) |
 | The same, steps 1 and 2a in one, for #988 | `16be996060f3da43…` | #988's head `36cde31e2180` | `c1f8f828ebd7` (matches) | **Confirmed on #988's own head. NOT YET for the main the integrator expects:** on main after #928, #954 and #988 (tree `1429c922c794`) it does not apply; one ledger record clashes. It needs a cut for that main (eighty-second round) |
 | The rules line, only the server writes `pastClasses` | `69f179ab919c2726…` | main `df50a21a8c9c` | `53aad7303c47` (matches) | **TAKE when the lane's whole rules suite is clean.** Its test 4 of 4 on the emulator; both faults red. Live before step 2b (eighty-second round) |
@@ -5441,6 +5442,35 @@ back to the joining date alone: red.
 
 **Not checked:** the account-merge and deletion suites on the emulator (the lane ran them); two moves at once
 on a real database; the district-draft rules under test; the demo-people writer; a full suite.
+
+## Eighty-third round, 24 December: the Teacher Home patches after #954
+
+Teacher view lane, `slice-patches/teacher-home-truth/after-954/` at `1030eb78a`. #954 now lands before Home
+patches 1 to 4, so patches 1 and 6 have new files; the other six are the files I hold. All eight checksums
+are as the lane's table gives them.
+
+| After patch | On main after #928 and #954 (`91a552ff0ea1`) | On main after #988 too (`1429c922c794`) |
+| --- | --- | --- |
+| 1 | `23995cfdeb8f` | `3a168cb00ff4` |
+| 2 | `ce3e9201be87` | `6882b2722284` |
+| 3 | `9612842b784e` | `0bd4ac5e7a8f` |
+| 4 | `b65b12182ff8` | `35a2b7f47c4c` |
+| 5 | `f3216f1a204e` | `95866d31a40e` |
+| 6 | `b0261fd8b64a` | `c701686c2bca` |
+| 7 | `e72bef9c2657` | `ed5b80c5e653` |
+| 8 | `937357617478` | `e8d793d24967` |
+
+**All sixteen are as stated.** Both bases are ones I rebuilt myself (seventy-third and seventy-eighth
+rounds).
+
+- Ledger: each patch on the one before 0, on both bases; patches 1 to 4 together from the base 0, on both.
+- **Patches 1 and 6:** outside the ledger their lines are the same as the cuts after #928 that I judged, 0
+  differing. The one joined record, `src/App.jsx.json`: 22 rows and 23 give 24, none lost, none changed.
+- On the tree after patch 4 on `91a552ff0ea1`: lint 0; 598 of 598 platform tests that name the Home files.
+
+**Confirmed.** My verdicts on the eight patches stand. No full suite has run on these bases; the lane's clean
+runs were on main `df50a21a8c9c`. **Not checked:** builds and bytes here (the lane gives them), browser
+journeys, the joining step on top.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
