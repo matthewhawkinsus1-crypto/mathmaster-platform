@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 05:55 UTC: row 147's second screen, now opened in a browser: my TAKE stands; the editor's three together: tree CONFIRMED
+
+**Covers:** `TEST-CHECKS-WORDS-BOTH-SCREENS.patch` `b89200a11094`, on main `60a4f37aa616`, tree `fedc128aac0f`. On main `d8eef90ed5ac` it applies too: tree `08909b5dd3b3`. This fills the gap I named under 05:24.
+
+**How I reached it:** the teacher harness at 1366 by 768, block-and-log on, nothing outside asked. Classic view: Assignments, then Create and Assign. New view: Plan, then Create and Assign. Then Upload Assignment File, with the repository's own Algebra II Honors unit test. The harness skips the server's check, so in my scratch copy I sent that one call to the real check code, `testCyclePreflight.mjs`, with made-up question kinds. The rest of the screen is the patch's.
+
+| Case, the same in both views | Heading | Button |
+| --- | --- | --- |
+| Every line ticked | Nothing in this list stops publishing | on |
+| One line crossed, nothing blocked | Nothing in this list stops publishing | on |
+| Three kinds missing | Not ready to publish yet | off |
+| The server not yet answering | Checking the Test… | off |
+| The server fails | Not ready to publish yet | off |
+| **Blocker elsewhere: no title** | Nothing in this list stops publishing | off; "Give the assignment a title." and "1 thing still to fix." |
+| **Blocker elsewhere: late date before the due date** | Nothing in this list stops publishing | off; that date is named, and "1 thing still to fix." |
+
+The sentence is true in every case. With a blocker elsewhere, the red box and the bar at the foot say what holds the lesson back, and the heading does not contradict them. All eight new lines draw whole. No page errors. **Still TAKE once the owner says yes to O28.**
+
+**Two older faults on this screen, main's and not this patch's:**
+
+- **The bar at the foot says "Ready to create" while the Test is blocked and the button is off.** It reads only the review's own list, not the Test's (`LessonPreflightModal.jsx`, the foot). Beside "Not ready to publish yet" the two contradict each other.
+- **When the check fails on the server, the teacher reads one bare word from the server** under the heading (I sent "internal"), and no advice to try again.
+
+**The editor's three together:** `EDITOR-THREE-TOGETHER` `c5e46b44e995`, applied from scratch on main `60a4f37aa616`: tree `712e98eb4f5c`, the lane's. **CONFIRMED**, the tree only. It applies on main `d8eef90ed5ac` as well: tree `e4b62db7c215`.
+
+**Not run:** the first screen again, the full suite, the editor's tests on this main.
+
 ## 24 December 2026, 05:49 UTC: the rig's alarm, both patches: TAKE, together
 
 **Covers:** `claude/lane-safari-firefox-walk` at `88be9c1ac704`, `docs/handoffs/lanes/safari-firefox-walk/`. Lane tooling only: nothing here is on main or in the app. Both patches read in full.
