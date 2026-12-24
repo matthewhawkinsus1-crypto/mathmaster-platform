@@ -2,6 +2,29 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 04:02 UTC: RECOVERY CUTS 10A AND 10B: both READ RIGHT. Better together: 10A alone can lose the counts
+
+- Covers: claude/lane-recovery-turn-in-build, slice-patches/held/. 10A 55e367aa82dd9a44fd9031add18d36e271019e0fdb53d81047de00231581c567, tree 71f06b941cf4 on main 60a4f37aa616. 10B 57461a93a57487e703567e662dd37360bf5fb1c2e93d300a46b0ddfdaa2c44e8 on it, tree c7850b30aa2d. Rebuilt. Ledger 0 for each on the one before it, 1 for the two as one change, so two pull requests in that order, or a joined record. They replace cut 10, 53a4ef52, which I had taken.
+- classPresence.js and useClassPresence.js are the same, line for line, as in the cut I took.
+
+**IN THE REAL APP, BOTH TEACHER VIEWS.** A made-up class of 30 with 23 at work, the lesson's panel opened over Assignments, 1366 by 768 and 390 by 844, main beside each cut. Classic and new say the same.
+| | main | with 10A | with 10A and 10B |
+|---|---|---|---|
+| over Assignments | "0 working now, 30 not signed in", untrue | 21 working, 1 stuck, 1 on other work, 8 not signed in | the same, after "Checking who is working now…" |
+| one student cannot be read | the same untrue line | no live section, and no word why | "Could not check 1 student, so that student is not counted here.", and the other 29 |
+| nobody can be read | the same untrue line | no live section | "Could not check 30 students, so they are not counted here.", no zeros |
+| over Home | right | the same as main | the same as main |
+The "stuck" student is one of the 21. A false count was never drawn, watched frame by frame. No page errors.
+
+**THE ONE THING TO KNOW ABOUT 10A ALONE.** If one student in the class cannot be read, every count goes, without a word. Over Home that is a loss: main shows the counts there, and 10A shows them for a moment and then takes them away (seen). The rules let a teacher read a student's presence only when that student's record names them as the teacher, so one such student in a class would do it each time. I do not know whether the district has any. 10B cures it. So I would land the two together, once the owner has said yes to the two sentences. 10A alone is still better than main over every other screen, and it is the lead's to choose.
+
+- Broken by me, each red: not waiting for every student; an unread student ignored; the device's old copy counted; listening on a closed lesson; four zeros when nobody can be read; the "Checking…" line taken out.
+- 1,164 tests with 10A and 1,165 with both (the panel, presence, switchLedger), 0 fail. 17 plain checks 0 on each. First load 0 bytes on all three pages for both. No existing test on main is edited.
+- What a teacher pays: while the panel is open on a lesson in session, one listener for each student of the class, as Home has. It stops when the panel closes.
+- Not run: any of CI's browser jobs, the emulator suites, the full platform suite. The real rules by reading only.
+- Cut 11 sat on top of the old cut 10 and has not been tried on these.
+- TAKE for each when the lane's browser jobs that open this panel are in; 10B also on the owner's yes to its two sentences. No polish rows.
+
 ## 2026-12-24 03:42 UTC: GATE RIDER, the whole stack, switched off: TAKE
 
 My condition was the lane's full suites and browser jobs. They are in.
