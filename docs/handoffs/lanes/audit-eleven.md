@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-665-CARD-STAYS-IN-VIEW, second cut (public pages lane, at `e0258080b`) | `7955b54bf067f566c1652600f4a468159e392c9d4eb1ecba90cb313d4d5c1e2b` | the firm base `0ebb7031917e` | `4254663e0dd8` (matches) | **TAKE, with the owner's yes** (its ledger record says it waits for that). The one change is made: ledger 0. Against the first cut only the ledger record and its note differ; program and tests are the same. No full suite was run by anyone, by the integrator's rule; CI is the run. Replaces `631a6df4ea18` |
 | ROW-665-CARD-STAYS-IN-VIEW, the student's card stays beside the name pressed in the Student Matrix (public pages lane, at `5604fbb0b`) | `631a6df4ea18243e62c793cb4e7974bbee9fc684b317a9dc66623390ae858aa3` | the firm base `0ebb7031917e`, tree `62ee00308b54` | `2cb88c15cbcf` (matches) | **TAKE WITH ONE CHANGE:** the patch's own hunk in `TexasStandardsDashboard.jsx` has no ledger record, so the ledger exits 1 for it (the lane's note says it adds none; it adds one). The fix is right, works in the real teacher page in both views, and adds 0 bytes to the first load. No full suite was run by anyone. Test names removed: 0 (ninety-third round) |
 | TEST-IN-CLASS-TILES for the base after set A, second cut (screens lane, at `1503e203a`) | `4c10f187a03b…` (first 12, as fetched) | row 459's second cut on `3641bbfb520f` | `7efdb5bcad52` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** for bytes and for the new rule in a Test. Only context lines of one test file moved. The edge is now held by a test in row 459's patch: my fault is red. Replaces `a2a111385e4a` |
 | ROW-459-morning-after-a-lesson for the base after set A, second cut | `df5d26a7192f…` | "Your school" on `3641bbfb520f` | `895ae0ef174a` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** as before. Both changes made, tests only: 21 lines in two test files, no program line. Walk 52 of 52; the order reversed in the new Home is red, 4. Replaces `cdea2a9edf04` |
@@ -6222,6 +6223,14 @@ high in a long class; a card taller than the screen has no browser check.
 
 **Not checked:** a card taller than the screen, in a browser; dark colours; the demo school; a full suite,
 which neither the lane nor I ran, by the integrator's rule.
+
+## Row 665, second cut, 24 December
+
+Public pages lane at `e0258080b`. Sha256 `7955b54bf067…` on the firm base gives `4254663e0dd8`, as stated.
+Ledger 0, lint 0. Against the first cut two files differ, both under `docs/plans/switch-ledger`: one record
+(box a, for the owner's yes) and its note. The patch's test with the ledger's tests: 71 of 71. Everything in
+the ninety-third round stands for the program and the tests, which did not change. **TAKE, with the owner's
+yes.** The browser check, the build and the bytes were not run again.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
