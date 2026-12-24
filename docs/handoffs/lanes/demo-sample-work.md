@@ -2,6 +2,25 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 06:07 UTC: `main` is `df50a21a8c9c` (nine merges, its CI not finished): no patch changes
+
+**These patches do not go on `main` by itself:** they stand on the preview, and `main` does not hold the preview's files. So they were tried on a scratch join of the preview's `c8b6caff9e92` with `main` `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, for testing only.
+
+- **The join itself clashes in 129 files, with none of these patches.** Three of them are files of this set too: `scripts/lib/ciAreas.mjs`, `fakeFunctions.js`, `fixture.js`. On the scratch join (`main`'s side for the question banks, the server and the docs; the preview's side elsewhere, and both where only one side has lines) **all 25 and the held course Test apply with the same bytes.** Trees there, for this scratch join only: before `557e365b6f2e`, after `ed3a699a91e9`.
+- **Shared with the nine merges:** `package.json` and `fakeFunctions.js`, in other lines.
+- **For the integrator, at the clash in `fakeFunctions.js`:** keep `main`'s new `reviewLateAnswers`; the preview has no lines there.
+- **#959 and #967:** this lane has no form cut "after" either.
+
+| Ran on the join with all 26 | Result |
+| --- | --- |
+| The demo school's tests | 143 of 143 |
+| `switchLedger.test.mjs`; this set's own ledger against the join | green; exit 0 |
+| Every teacher screen, both views; the preview's driver | exit 0; exit 0 |
+| `lint` | red, one error, in `newStudentViewFold.test.mjs`: a name declared twice by the scratch join itself; no file of this set |
+| `ledger:switches` for the whole join | red: it asks for the preview's records to be joined, which is the integrator's work |
+
+**Not run there:** the full suite. It would test the scratch join and not what lands; it runs once more when the preview holds this `main`, if the lanes lead wants it.
+
 ## 24 December 2026, 05:55 UTC: THE FULL SUITE IS GREEN with the held course Test on
 
 | Ran on `e5a68f675ed1dc694b963b87ff776af98ee99210` (the 25 and `HELD-DEMO-TEST-CYCLE` `da3c2cda7663`, on the preview's `00ad99a0daa2`) | Result |
