@@ -13,7 +13,7 @@ Newest first.
 
 - **Not seen yet:** the case with something else to fix on the same review. This lane's page script stopped on it, in all four tries, because it found two title boxes. The script is mended and runs after the browser jobs under way.
 - **From the lanes lead, 06:58 UTC:** the rig has a new version with an alarm, `fc02cf5eb` on `claude/lane-safari-firefox-walk`, to be taken at the start of the next browser run and never in the middle of one. On it `teams-family-emails` is no longer a known local red: a REACHED line means stop and tell the lead. `forced-colours` on `math-fixed-colour` (light) stays known. A browser result says which rig it ran on.
-- **This lane's results up to now, and the eight jobs under way, are on the old rig** (`5b720c821`). Row 147's thirteen browser jobs will be on rig `fc02cf5eb`.
+- **This lane's results up to now, and the eight jobs under way, are on the old rig** (`5b720c821`). Row 147's thirteen browser jobs will be on rig `c37cab0f2`: the lead's correction of 06:57 UTC, the same rig with one README section more. An alarm is a line in `log.txt` that begins `!!! REACHED`, or anything but 0 in the last column of `commands.tsv`; this lane reads both.
 
 ## 2026-12-24, 06:54 UTC: the landing set's 22 browser jobs: 13 pass, 2 known local rows, 7 void by this lane's own fault
 
