@@ -80,10 +80,12 @@ TEAMS sends an entry date for each student in a linked class. MathMaster reads i
 
 ## Step 1 as built
 
-Base: main `df50a21a8c9c`, tree `1219022437d2`. Tree after: `3d571e5e6db35aed0e80c4a2eba36e4867a333e0`. File sha256 starts `97d5c8f29ee8c11f`. It also applies after the eight teacher patches (tree `2fe2c1ac6067`), ledger exit 0 there too.
+Base: main `df50a21a8c9c`, tree `1219022437d2`. Tree after: `0a75f311ef3065bfe96852a3ee942c69e7382ed4`. File sha256 starts `578d641c173928a9`. It also applies after the eight teacher patches (tree `5244eedc88bb`), ledger exit 0 there too.
 
 - The two functions run as written in five new tests; a fault planted for each rule was caught.
 - Emulator: account merge 14 passed, demo-people writer 21 passed, 0 failed.
 - 3,470 related tests passed, 0 failed. Ledger 0, lint 0, build 0. Data map up to date. First load: 0 bytes, as written and as downloaded.
 - The demo-people writer saves the date too, because it copies what `createStudentAccount` writes.
-- **Not done: the full suite. Not audited.**
+- Audit eleven: take with one change, a test that the merge's last undo step is there and comes after the student is back in the class. Made, with a comment they asked for in the migration. **Take when the full suite on this tree is clean.**
+- The two emulator suites and the 3,470 tests ran before that change, which added only the test, the comment and its record. After it: 3,183 related tests passed, 0 failed.
+- **Not done: the full suite.**

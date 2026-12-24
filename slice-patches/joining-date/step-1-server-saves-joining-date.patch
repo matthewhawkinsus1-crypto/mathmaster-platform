@@ -25,7 +25,7 @@ index 914f11abe..83d940995 100644
  **It holds only in the demo's world:** R1 to R7 on (critical path, steps 7 to 17). The rehearsal turns them on through the test hook. If stamping were off, a trainee's PIN and class code would carry no district, so the export would not hold them and the purge would leave them behind. The two-district rehearsal (5a4) measured the same for its district B.
  
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 2f52d2a73..7dddbe85b 100644
+index 2f52d2a73..306063b6c 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 @@ -7,6 +7,7 @@
@@ -36,7 +36,15 @@ index 2f52d2a73..7dddbe85b 100644
  {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
  {"key":"314d257fed51faf7","at":"+3117","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
-@@ -28,6 +29,7 @@
+@@ -17,6 +18,7 @@
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
++{"key":"79c2d13be972fe26","at":"+1307,2","box":"c","what":"Comment only: why the period-to-class migration saves no joining time"},
+ {"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+@@ -28,6 +30,7 @@
  {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
  {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
  {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
@@ -82,7 +90,7 @@ index 000000000..95a70984d
 +- Nothing reads the field yet. Each reader is its own change, with its own yes.
 +- Nothing is saved until those two functions are released.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index 0907f42ad..3865d6c5c 100644
+index 0907f42ad..1433c9dc8 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -1006,6 +1006,8 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
@@ -94,7 +102,16 @@ index 0907f42ad..3865d6c5c 100644
      classPeriod,
      status: model.ACCOUNT_STATUS.ACTIVE,
      assignedTeacherEmail,
-@@ -2032,6 +2034,8 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
+@@ -1319,6 +1321,8 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
+       const batch = db.batch();
+       chunk.forEach((update) => {
+         const storedStudent = rosterById.get(update.studentId);
++        // No classJoinedAt here: the migration places the students already in a period into
++        // that period's class; they did not join it (classModel.classJoinFields).
+         batch.set(db.collection("grades").doc(update.studentId), stamp("grades", {
+           ...update.fields,
+           updatedAt: FieldValue.serverTimestamp(),
+@@ -2032,6 +2036,8 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
      // membershipFieldsFor carries assignedTeacherEmail, so the roster record
      // and the security rule it feeds can never disagree with the class.
      ...model.membershipFieldsFor(classRecord),
@@ -323,10 +340,10 @@ index babf1c4f3..5467bb842 100644
      // one is on. That is Live Challenge machinery (transactions, rooms), run
      // against the emulator in tests/integration/liveChallengeServerSweep; here
 diff --git a/tests/platform/studentAccountMerge.test.mjs b/tests/platform/studentAccountMerge.test.mjs
-index fe93b8efa..9efe59fc5 100644
+index fe93b8efa..c195c4eda 100644
 --- a/tests/platform/studentAccountMerge.test.mjs
 +++ b/tests/platform/studentAccountMerge.test.mjs
-@@ -406,6 +406,10 @@ test('the snapshot splits into parts under the size limit and joins back whole',
+@@ -406,6 +406,14 @@ test('the snapshot splits into parts under the size limit and joins back whole',
    assert.deepEqual(back.keepFieldsBefore.sisStudentId, { value: TYPO });
    assert.deepEqual(back.retireFieldsBefore.classId, { value: 'class-p6' });
    assert.deepEqual(back.retireFieldsBefore.deactivatedAt, { absent: true });
@@ -334,6 +351,10 @@ index fe93b8efa..9efe59fc5 100644
 +  // A join time the retired account had is kept, so the way back can set it again (UNDO_STEPS' last step).
 +  const joinedAt = { seconds: 1797000000, nanoseconds: 0 };
 +  assert.deepEqual(merge.fieldsBefore({ ...retireAccount().data, classJoinedAt: joinedAt }, merge.RETIRE_FIELDS_CHANGED).classJoinedAt, { value: joinedAt });
++  // The steps are stored with every merge: the time is put back AFTER setStudentClass, which writes a new one.
++  const putBackInClass = merge.UNDO_STEPS.findIndex((step) => step.includes('setStudentClass (this gives its teacher back'));
++  const putBackTime = merge.UNDO_STEPS.findIndex((step) => /classJoinedAt back from retireFieldsBefore, or delete it/.test(step));
++  assert.ok(putBackInClass >= 0 && putBackTime > putBackInClass);
    assert.deepEqual(back.keepRootBefore, JSON.parse(JSON.stringify(result.before.keepRoot)));
    assert.deepEqual(back.keepDocsBefore, JSON.parse(JSON.stringify(result.before.keepDocs)));
    assert.ok(merge.SNAPSHOT_PART_MAX_BYTES < 1_048_576 * 0.8, 'a part stays far below Firestore\'s 1 MiB');
