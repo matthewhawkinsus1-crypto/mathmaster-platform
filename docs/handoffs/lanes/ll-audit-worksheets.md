@@ -4,7 +4,18 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## The new order at `efcfb7cea`, on `main` `716113f5d045`, 23 December (read this first)
+## On `main` `60a4f37aa616`, 24 December (read this first)
+
+Read at the worksheet lane's commit `345d273f8`. All 38 files apply strictly in the README's order, every sha256 and every tree is the README's.
+
+- **1 (`2852ebe6`), 2.R2 (`3acdf64e`), 2B (`c3472633`) and 3 (`a9c934d1`): TAKE stands.** The code and tests are, line for line, the ones I passed; `main` has changed none of the files they touch since. On each: the ledger against the patch before, `audit:theme-colors`, `switchLedger.test.mjs` and `mathLiveCompat.test.mjs` exit 0. As one pull request with the join 1 to 3: whole ledger exit 0. **The full platform suite, `tests/tools`, the plain checks and first load on this tree are running here; the result will be written in this line.**
+- **20-WHERE-THE-GRAPH-IS (`180bd972`): NOT YET, withdrawn by its lane for a new cut.** The built-in sheets are right: 74 lines, every page they name holds the thing, by comparing the drawings. A made-up long question is not: a given graph on page 21 and a part with an empty plane on page 24 leave pages 22 and 23 with no word, and pages 25 to 27 point to the empty plane. A table over pages 64 to 69 is said to be on 69. And one planted fault stayed green: naming a graph that is drawn again on the same page.
+- **21-TYPED-ROOTS (`df2b50ad`): no fault found; no verdict yet,** the suites have not run on it. All five faults planted in it are red. Read on paper: the roots are drawn, money stays as typed.
+- **4 to 19, 17, 13, 4D, 4B, 4C: code and tests the same** as the cuts I passed. Those above 20 will be cut again.
+- **Worksheet tests on the tree after 21:** 300 of 300. Student, teacher and key pages after 21, in CI's fonts: 1087, 1291, 740; nothing over the foot, no sheet refused.
+- **CI's browser list started at 18:56 UTC on 23 December, on the tree after 13, has NO result.** The container was restarted and none of its 79 jobs had finished. Nothing may rest on it. In its place, 14 jobs that open a screen these patches change are running on `60a4f37aa616`, tree after 13 `110bed5d264e`. Risk in one line: the other jobs are left to CI on the pull request.
+
+## The new order at `efcfb7cea`, on `main` `716113f5d045`, 23 December
 
 **Everything in it is TAKE:** 1 to 16, 18, 19; then 17 and 13; then 4D; then the shuffle pair 1 + 2C, 4B and 4C; and the joins to 4E, 15, 16, 19 and 13. The conditions of the next section still hold; the second patch of the shuffle pair is now 2C (`3a71548a`), not 2C-MIN.
 
@@ -12,7 +23,7 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 - **17.ON-19.R5, 13.ON-17.R12, 4D.ON-13.R10, 4B.ON-4D.R10 and 4C.ON-4B.R7 are the code and the tests I read:** the lines each adds and takes away, outside `docs/`, are the same as in the cuts I passed. So are 1 to 16 and 18.
 - **Trees** on `716113f5d045`, all as the README says: after 13 `a0050a732cc6`, after 4D `c3f9601fc751`, after 4B `53a1f27279a9`, after 4C `0cfb0cdaab25`.
 - Ledger against the patch before and `audit:theme-colors`: exit 0 on 18, 19, 17, 13, 4D, 4B and 4C. Whole stack with each of the five joins, and `switchLedger.test.mjs` there: exit 0. The new test of that `main`, `stepAlgebraOddRootPowers.test.mjs`, passes after 4C.
-- **CI's whole browser list on the tree after 13, running here:** 79 jobs, 243 commands, nothing filtered out, two at a time, on the shared rig at `5b83179a9`, in CI's fonts. Base `716113f5d045`, tree `a0050a732cc6`. Results are written here as they come.
+- **CI's whole browser list on the tree after 13 (no result: the container restarted, see above):** 79 jobs, 243 commands, nothing filtered out, two at a time, on the shared rig at `5b83179a9`, in CI's fonts. Base `716113f5d045`, tree `a0050a732cc6`.
 - **Not in that list:** 4D, 4B and 4C, which stand above the tree it runs on. The full platform suite has not been run on this `main`.
 
 ## Verdicts at `f3bd3841b`, earlier the same day
