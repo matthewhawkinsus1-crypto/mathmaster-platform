@@ -28,6 +28,28 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The polish sets, cut on main `df50a21a8c9c`: TAKE, all three
+
+Folder `slice-patches/main-df50a21a8/` at `f54208782`. They go on in this order.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `1-THE-TWELVE` | `2ce9da979b91` | `c8decc857e47` | TAKE, once the lane's full run on this tree ends clean |
+| `2-THE-LATER-SET` (13, 15 to 20) | `0c2fb3b4a92f` | `1f1fe818c867` | TAKE, on the same condition. File 20 inside it also waits for the owner's yes |
+| `3-PATH-CLAIMS-NO-RECENT-WORK`, new | `09c022881645` | `251ada459cb6` | TAKE. Its three sentences are the owner's; the merge itself waits for the owner's yes |
+
+**The joins.** I compared every added and removed line in files 1 and 2 with the cuts I had passed. Outside the ledger records, three files differ: `workspaceAssignmentActions.js`, `ClassesAdmin.jsx` and `ProctorLiveMonitor.jsx`. All three are joins the lane named, and each reads right. Notices about Google Classroom keep main's words and come after "Published"; the missing import is there; the proctor buttons keep main's rules for which one shows.
+
+**Anything that joined silently?** I looked for names the patches use that only the older queue supplied. Nothing in the product is left without its source.
+
+**File 3.** My Math Path told a brand-new student how their "recent work" went. It now says "Extra practice with a skill from your course." The swap list and the teacher's page are mended the same way. Which skills are chosen, their order and grades do not change. A week already made keeps its old sentence. **Faults of mine:** each old sentence put back in turn; all three caught.
+
+**Ran, on each of the three trees:** ledger against the one before, lint, build, first load within baseline, colour check: all exit 0. No workflow job lost. All 563 tests in the test files the sets change pass on the last tree. Nine browser checks there pass: file 3's own, and eight on the screens where the joins are.
+
+**Beside the other two patches waiting on this main.** With On Track, only three ledger records conflict. With #928, file 1 conflicts only in two ledger records; with files 2 and 3 on as well, product code conflicts too, in `LoginScreen.jsx`, `gradebookTabView.jsx`, `GradebookAssignmentBar.jsx` and `LessonPreflightModal.jsx`. Whichever lands second needs a new cut, and I read those joins.
+
+**Not run by me:** the full platform suite on these trees, and the other browser checks. The lane is running both.
+
 ## The accessibility lane's finished merge of #928, after #958: TAKE
 
 | File | sha256 | Base | Tree with it | Verdict |
