@@ -943,7 +943,19 @@ Written 10:02 UTC, 24 December. HELD. Cut on main `96734c77e0d3` on the lead's w
 | Own tests | 8 | 8 |
 | Ledger, `switchLedger.test.mjs` | 0, 0 | 0, 0 |
 
-Both together: ledger 0; 957 tests in the files that name these screens pass. Each new part, broken, turns a test red (11 of 11). **Not run yet:** the full suite, any browser job, any look on the emulators.
+Both together: ledger 0; 957 tests in the files that name these screens pass. Each new part, broken, turns a test red (11 of 11).
+
+**The full suite on both,** main `96734c77e0d3`, tree `10a440e6884c`, finished 12:02 UTC, 24 December: **22,913 unit tests: 22,911 pass, 0 fail, 2 skipped** (emulator only). Lint, build, the 22 plain checks and `tests/tools` exit 0. P81 has a later cut, `-3`; its own suite is under way with all five drafts.
+
+**Seen in the app on the emulators,** all five drafts on main `45f9341d7e24` (tree `bba9b9f6d28e`), rig `ea9fbd901` unmodified, real clock, 1366 wide, 12:17 to 12:43 UTC, 24 December. Eli and Fay each answered Practice wrongly before the close and rightly without a connection; the right answers reached the server 12 minutes after the close.
+
+| Step | Usual view | New view | Student |
+|---|---|---|---|
+| Both wait | "Late answers are waiting: decide before you export." and "2 students have answers waiting for your decision: Eli Frost, Fay Lund. … Decide on Home after class, under …". The window: "Late answers", the same names | The same, with "in Grading, To review" | Grades and results: 0%, "An answer arrived after this closed and is not in this grade yet. Your teacher will decide if it counts." Results: "The grade above can still change: …" |
+| Eli counted | "1 student has an answer waiting for your decision: Fay Lund." | Not looked at | Eli: 20%, Practice 100%, no sentence |
+| Fay not counted | "Final grades are ready to export." | Not looked at | Fay: 0%, no sentence; results: "so the grade above can no longer change" |
+
+**Two moments when a screen is behind (SHOWN).** (1) The first time Grades and the results opened after the student reconnected, they showed the device's own mark, 20% and Practice 100%, beside "is not in this grade yet". After a reload, and on a second device, both said 0%. READ, not run on main alone: the drafts change no number, so main shows that first number too; the sentence beside it is new. (2) An Export screen opened before the answers arrived says "Final grades are ready to export." until it is opened again. READ: its window asks again.
 
 **Every sentence that differs from the first version**
 
