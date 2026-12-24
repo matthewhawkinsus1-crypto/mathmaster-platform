@@ -2,6 +2,29 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 13:23 UTC: main 8397800f19fe: the landing set and the late Test answers CONFIRMED; row 147's earlier confirmation VOID
+
+**Row 147, my mistake.** I confirmed `8e60c3ccabf3` and wrote that its records differed only in place. I had not compared what each record says. One, for a sentence the owner has not answered (O28), said the owner had said yes. The lane found it, not I. That confirmation is void. By the lane's word the patch is being cut again, and I hold my reading of `c59aa1e82dce`.
+
+**So I went back** over every re-cut I confirmed today on the last three mains, 27 of them, and compared each record's file, key, box and reason, old against new. All are the same but that one, and two of the landing set, whose keys are new because their line is and whose reasons are not. From now on that comparison is part of every records-only check.
+
+**Covers,** each tree the lane's:
+
+| Patch | Was | Now | Tree | |
+| --- | --- | --- | --- | --- |
+| `01-SCREEN-LOOKS`, the landing set | `d469bdde3d20` | `8b30c9c8d812` | `8c29d734ec32` | CONFIRMED |
+| Late Test answers 1 | `23ed250f2609` | `ac03985b0a86` | `dc6f2b533df9` | CONFIRMED |
+| Late Test answers 2 | `b238ae0a6f21` | `5298576a984a` | `d1d44fcc8096` | CONFIRMED |
+| Late Test answers 3 | `52da1b54e8f5` | `2bf247312637` | `b9506cb053fc` | CONFIRMED |
+| Late Test answers 4, same file | | `0a7ea5298e85` | `13e0f9a61b49` | CONFIRMED |
+| The on-hold test on top, same file | | `e5b743a749f5` | `426851b54beb` | CONFIRMED |
+
+**Landing set:** no line outside the records differs; its 50 records have the reasons they had in the cut I took, 48 under the same key. Ledger 0; order test and own tests, 109, pass. It still lands after `teacherNext.css:439-441`.
+
+**Late Test answers with #988.** #988 takes a student who has another teacher now out of the Test's table. The late answers are put on the row before that, so they go with it. I read it and tried it: on the Firestore emulator, behind the block, with a scratch step in the lane's own test, a student with a late answer was moved to another teacher. The former teacher's list has no row for the student, no late answer and no name; moved back, both late answers are there again. The lane's file and #988's own file pass together, 19 of 19. The four slices against main: ledger 0; slices 2, 3 and 4 alone on their own parent exit 1, so they land as one pull request.
+
+**Not run on this main:** the full suite, CI's browser jobs, the other emulator suites, the browser, first load.
+
 ## 24 December 2026, 13:19 UTC: the solver set on main 8397800f19fe: CONFIRMED
 
 **Covers:** `claude/lane-solver-anywhere-design` at `e6d4f1822`, `slice-patches/restack-8397800f`, on main `8397800f19fe` (its CI not green when I read this). All thirteen trees and the alternative are the lane's: 3B `ca283dec792d`, last `ce0ba8716d6a`, alternative `e4183b493b93`. Ledger 0 at each step.
