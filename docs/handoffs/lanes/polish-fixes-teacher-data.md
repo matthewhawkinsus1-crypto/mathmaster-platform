@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 02:55 UTC: the ledger test on every form cut again today: green
+
+**Order, lanes lead, 02:50 UTC, in short:** a record joined out of key order passes `ledger:switches` and fails `tests/platform/switchLedger.test.mjs`; run that test now on every second form cut on `498674247c56` or `60a4f37aa616`.
+
+14 of 14 on each of these, on both mains: the landing set `2fa89781c472`, `GRADE-EXPORT-REASON-WORDS` `d1e626d9b1e3`, `GRADE-EXPORT-OPEN-GRADES-NAMES` `5d2b48a6a66c`. 14 of 14 too on the set with rows 407, 468, 97, 47 and 227 on top, on `498674247c56`. No new cut is needed.
+
 ## 2026-12-24, 02:50 UTC: every screen of the landing set opened in both teacher views; the buttons check run on three trees; main `60a4f37aa616`
 
 **How:** the plain made-up test school of `tests/browser/teacherWorkflow`, a teacher, 1366 by 768, through the menu of each view, CI's fonts, in a space with no way out; three outside hosts, two of them real Firebase ones, were refused first. Main `498674247c56`, and that main with the landing set and rows 407, 468 and 97 (tree `dfd0f78fbcf7`). No page error, no sideways scroll, in either view.
