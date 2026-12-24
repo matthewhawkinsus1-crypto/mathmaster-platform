@@ -128,14 +128,18 @@ commit that has them is ce5c988f3. The 1-of-637 failure above was this fault, so
 
 ## `CORRECTIONS-STEP-CHECK.patch`: a test only, after #961
 
-sha256 `56feb789156c8ecf79f56718ced9900f1126f69542b4f27e2f0535bb9a389d5c`, on #961 joined to main 96734c77e (tree `25a9a45af7ffaab91240f020e5034355202ba1bd`), resulting tree `721c3269cb1387c0265d4c3cb7c3fbf3bc48951e`.
+sha256 `d17b47ad33e85afaf614bbce076c0f5a271353b5f333e2cd1c4d6189f3777c9a`, on #961 joined to main 96734c77e (tree `25a9a45af7ffaab91240f020e5034355202ba1bd`), resulting tree `a2f65f5fc15e7332b5a061d3d0c26116e0c967cd`.
 #961 has no typed check in Corrections. This adds it to `secureResults.mjs`: an accepted step typed again as a longer number stays in its own box. Audit eight ran
 these lines on #961: they pass. No product code, ledger 0.
 
-## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (gate clean, at audit eight)
+It also guards #961's two cursor lines in `PathResponseFields.jsx`. `showTheStep.mjs` is 163 of 163; with the word box's condition taken out, the two new
+"an answer in words" checks fail; with the math box's taken out, #961's own two "pick points" checks fail.
+On main after #954 and #988 (9e2fbd236634), #961 joined is tree `9c164ec209c98199815e845d6b46c2fac6ea5e3a`, and this makes it `ef6add238212958646d7d6c481d150b582e70bfb`.
+
+## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (audit eight TAKE; waits for the owner's yes)
 
 sha256 `19b14d0047ec73d564126f7bcd6e97c1e2b5d50f0b802b7ddd1614022477bf2a`, on main 96734c77e, resulting tree `d7d88cb0a2c4f9be8c8ba77afab8a0edf7bb86b6`. Independent of the four patches above.
-On no switch, and students see it: **it needs the owner's yes.** Audit eight's find, not yet audited.
+On no switch, and students see it: **it needs the owner's yes.** Audit eight's find, and its TAKE on these bytes. Accessibility group 3 adds the same ledger page: whichever lands second keeps both records.
 
 - On a phone, the button sat hard against the bottom of a fraction in the task, 0 px apart ("Write 6/8 in lowest terms.", the made-up school at 390 wide).
   The 8 was whole, not cut. Now there are 6 px, only when the task has mathematics in it. A laptop does not change.
