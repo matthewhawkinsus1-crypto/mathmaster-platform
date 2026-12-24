@@ -41,7 +41,25 @@ confirming "Do not count" (row 581). **Box (d).** Merging needs the owner's yes 
 - `tests/platform/lateArrivals.test.mjs` 12 of 12. Lint 0.
 - The first full run found that an earlier cut of this broke three tests that read the code. The code was put right,
   and the tests were not changed.
-- **Under way:** the full platform suite, the other emulator suites, and the first-load bytes on this tree.
+- Full platform suite on this tree: 23,037 tests, 23,035 pass, 2 skipped, 0 failed.
+- Emulator suites on this tree: 151 of 151 for the callable boundaries, 136 of 136 for the submission files. The
+  callable isolation table was made again and is unchanged.
+- First load, downloaded, against its base: sign in 6 bytes less, student Home 28 less, teacher Home 36 less.
+- Audit seven: TAKE, nothing owed.
+
+`reviewLateAnswers` is a teacher's callable with one part for the administrator, so it is not on the list of
+administrator-only operations that `tests/platform/rolePolicy.test.mjs` pins. It asks the same `isRootAdmin` rule
+itself, and the boundary tests fail if that check goes.
+
+## Where it applies
+
+The patch file applies unchanged on each of these. The landing order is #988, then #990, then this.
+
+| Base tree | What it is | Tree after |
+| --- | --- | --- |
+| `1429c922c794` | #928, #954 and the former-teacher files | `d93a0fae5d46`, all the checks above |
+| `e22434cfb1c2` | the same, then student deletion runs faster (#990) | `3ba4f7794bd6`: late arrivals 30 of 30 and six platform files, 85 of 85 |
+| `dfb14f067971` | main `96734c77e` with #988 and #990, without #954 | `50e2bdcb7286`: applied only, no test run |
 
 ## Limits
 
