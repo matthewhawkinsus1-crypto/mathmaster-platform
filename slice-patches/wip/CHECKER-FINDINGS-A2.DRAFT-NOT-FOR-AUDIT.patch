@@ -36,7 +36,7 @@ index 5a0fe4bf9..02f5f8922 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-a2.md b/docs/plans/switch-ledger/notes/checker-findings-a2.md
 new file mode 100644
-index 000000000..630c97a04
+index 000000000..8b36eb475
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/checker-findings-a2.md
 @@ -0,0 +1,10 @@
@@ -46,7 +46,7 @@ index 000000000..630c97a04
 +
 +Box d (a fix to live grading; the hunks that are only comments are box c). `functions/shared/answerEquivalence.mjs`. No switch is possible: the lesson screen, the server, My Math Path and the secure tests share this file.
 +
-+- **The fix.** `7x+5y=2,768` is right for `7x+5y=2768`; the page prints $2,768. Only a correctly grouped number, only in an entry with a letter or `=`, and only outside brackets. Lists, points, intervals and sets keep their commas.
++- **The fix.** `7x+5y=2,768` is right for `7x+5y=2768`; the page printed $2,768 when this was found (the lesson's total was corrected to $2,767 on 24 December, and the test now reads it from the lesson). Only a correctly grouped number, only in an entry with a letter or `=`, and only outside brackets. Lists, points, intervals and sets keep their commas.
 +- **Not in a box marked by simplest radical form.** That box has a reader of its own, which this change does not touch. One shipped box is affected, `a2r2-cw-8`: `1,000a^3` is still refused for `1000a^3`, as it is on main. A test pins it as a known gap.
 +- **Only the typed answer, never the key** (audit one). A key with a comma of its own outside brackets is a list, so `x=-5,100` is still right for `x=-5, 100`, and `x=2500` is still wrong for `x=2,500`. 150,000 random answers and keys against main: none right becomes wrong.
 +- **Three second copies are gone, and no verdict changes with them.** `braceGroupEnd` did part of what `closingGroupEnd` does, `wrappedInOnePair` was `wholeBracketBody` again, and `invertInequalityOperator` was four entries of `REVERSED_RELATION`. The bracket helpers were compared with main's on every text of up to eight characters made from `( ) { }`, `x` and a space: 2,015,539 texts, no difference. That pays for the fix: 21 bytes fewer on the student and teacher homes, on main `06dfdc163`.
@@ -226,14 +226,15 @@ index 84c8d96d9..f7444029a 100644
    if (!arithmetic && looksLikeArithmetic(left)) return false;
 diff --git a/tests/platform/thousandsCommaInEquation.test.mjs b/tests/platform/thousandsCommaInEquation.test.mjs
 new file mode 100644
-index 000000000..a254cd29c
+index 000000000..b22c3d004
 --- /dev/null
 +++ b/tests/platform/thousandsCommaInEquation.test.mjs
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,172 @@
 +/*
 + * A THOUSANDS COMMA INSIDE AN EQUATION (row 11 of
 + * docs/plans/2026-12-22-checker-findings-triage.md): `7x+5y=2,768` for
-+ * `7x+5y=2768`, on a page that prints $2,768.
++ * `7x+5y=2768`, on a page that prints $2,768. (The lesson's total was corrected
++ * to 2767 on 2026-12-24, so it is read from the lesson here, not written down.)
 + *
 + * Each lesson answer goes through the screen's grader and the server's, on the
 + * bytes the screen sends, and the two must agree. The key is the control.
@@ -264,6 +265,12 @@ index 000000000..a254cd29c
 +  .flatMap((name) => parseAssignmentBlueprintText(readFileSync(path.join(ROOT, 'teacher-import-jsons', name), 'utf8')).questions)
 +  .map((authored) => plain(authored.questionFamily ? resolveFamilyPreviewInstance(authored, { index: 0 }).question : authored));
 +const question = (id) => lessonQuestions.find((entry) => entry.questionId === id);
++/** The fair of m3t2l2-cw-12, whose key is 7x + 5y = its total: the total as keyed, and as the page prints it. */
++const fairAndTotal = () => {
++  const fair = question('m3t2l2-cw-12');
++  const [, total] = /^7x \+ 5y = ([1-9]\d{3})$/.exec(fair.answerFields.find((entry) => entry.id === 'fees').answer);
++  return { fair, total, printed: `${total[0]},${total.slice(1)}` };
++};
 +/** One box answered, the others holding their keys: 'held', 'right' or 'wrong', the same on both graders. */
 +const verdict = (asked, boxId, value) => {
 +  const field = asked.answerFields.find((entry) => entry.id === boxId);
@@ -282,9 +289,9 @@ index 000000000..a254cd29c
 +};
 +
 +test('a thousands comma inside an equation or an expression is read, in a lesson and on My Math Path (row 11)', async () => {
-+  const fair = question('m3t2l2-cw-12');
-+  assert.match(fair.prompt, /\$2,768/, 'the page prints the comma');
-+  for (const value of ['7x + 5y = 2768', '7x+5y=2,768', '7x+5y=2{,}768', '2,768=7x+5y', '5y=2,768-7x']) {
++  const { fair, total, printed } = fairAndTotal();
++  assert.ok(fair.prompt.includes(`$${printed} `), 'the page prints the comma');
++  for (const value of [`7x + 5y = ${total}`, `7x+5y=${printed}`, `7x+5y=${printed.replace(',', '{,}')}`, `${printed}=7x+5y`, `5y=${printed}-7x`]) {
 +    assert.equal(verdict(fair, 'fees', value), 'right', value);
 +  }
 +  const band = question('m3t2l2-cw-15');
@@ -310,9 +317,12 @@ index 000000000..a254cd29c
 +});
 +
 +test('…and another number, a wrong grouping or a space is still wrong', () => {
-+  const fair = question('m3t2l2-cw-12');
-+  for (const value of ['7x+5y=2,769', '7x+5y=27,68', '7x+5y=2,7680', '7x+5y=2, 768', '7x+5y=0,768', '7x+5y=2,768,']) {
-+    assert.equal(verdict(fair, 'fees', value), 'wrong', value);
++  // The right total each time, and one thing wrong with it.
++  const { fair, total, printed } = fairAndTotal();
++  const [thousands, rest] = printed.split(',');
++  const another = `${thousands},${String((Number(rest) + 1) % 1000).padStart(3, '0')}`;
++  for (const value of [another, `${total.slice(0, 2)},${total.slice(2)}`, `${printed}0`, `${thousands}, ${rest}`, `0,${rest}`, `${printed},`]) {
++    assert.equal(verdict(fair, 'fees', `7x+5y=${value}`), 'wrong', value);
 +  }
 +});
 +

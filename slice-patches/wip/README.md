@@ -2,22 +2,31 @@
 
 **Nothing may apply these files.** The audit may read them. They are not delivered: the table says what each still waits for.
 
-## The current files: tried on main `60a4f37aa616`, in this order
+## The current files: on main `df50a21a8c9c`, in this order
 
-**This table replaces every tree and sha256 further down for A1 to B6.** Base tree `65da90c03a8533175c0045a90330d60c80fed0bd`. Each patch goes on the one before it. The files are the ones cut on `c31cb695c453`; nothing has needed a new cut since, and the trees below are what they give on this main. With the join A1-TO-B6 on top the tree is `47751a763eb4b77f2be688635239c9b6875d0c40`; that is the tree every check of 24 December ran on.
+**This table replaces every tree and sha256 further down for A1 to B6.** Base tree `1219022437d207805610eaa78e33c4acf79bf1bd`. Each patch goes on the one before it. With the join A1-TO-B6 on top the tree is `c1d495b1fdfbdd10ae7316cbb7fb9cedf18b3376`. Both joins are the same files.
+
+**Why A2 has a new cut.** One of the nine merges of 24 December (commit `17e621a3c`) corrected the fair in `m3t2l2-cw-12`: its total is now $2,767, not $2,768. A2's test had the old total typed in and went red. The product code and the ledger records of A2 are the same; its test now reads the total from the lesson, and its note says so.
+
+| In `thousandsCommaInEquation.test.mjs` | Old | New |
+|---|---|---|
+| Right | `'7x+5y=2,768'` and four like it, typed in | the same five forms, with the lesson's own total |
+| Wrong | `'2,769'`, `'27,68'`, `'2,7680'`, `'2, 768'`, `'0,768'`, `'2,768,'` | the same six faults, made from the lesson's own total, so each has one thing wrong with it. Left as they were they would have passed for the wrong reason |
+
+One comment in `answerEquivalence.mjs` still gives $2,768 as its example. It is left, so that no product line changes.
 
 | Patch | File, against the last cut | Tree it gives | sha256 of the file |
 |---|---|---|---|
-| A1 | the same file | `12427e04a62e08e90742d6d88e450a005866ea63` | `bcf1c87c6c315a3b3fee3c15415fe1988d092097c3c1a7c149cb8ec14e727cde` |
-| A2 | the same file | `8f966b29c4b2871d24f3dca7433efeac4a5d3529` | `72868ca1cad8acfd1446c3182a84d92530d419a7d5ea6526c0e2ee2d80230b8a` |
-| A3 | the same file | `6a18f058b9bb613f3d438d508d4eb6de36232975` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
-| A4 | the same file | `2f790c6b3bc3b61ed06c7ed662a0889dc30c590e` | `6a3ab12f0ef9f1675af2a9fd84979d56e0fced3c100d23ab462e6394319839ee` |
-| B1 | the same file | `2d5abf63447276819a27bde2fd9c7cefdd41f6fd` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
-| B2 | the same file | `bf5bfa3315990456e126dc80e181be4a5b0cfaa0` | `8e4ed6daefa769e99c360482ef97f8490d3bd451d3f0a3dc6de50206e4153d9c` |
-| B3 | the same file | `82f8a86cdb58c92c8869ff432a390e2d89a4898d` | `7097dfb9d3a05dd8df565672dca2f163af362040fdd61ce37f6fbd7bcf402314` |
-| B4 | the same file | `2fa5f9c88b201ae7649a9b00d1de58878b53f2e1` | `7bb3c659f811234709c5dc293c9ce712819f4d31d370c8430ef238a8d700b359` |
-| B5 | the same file | `e0c52d6e22d04440f03ae43ad9b2bd4f933439a0` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
-| B6 | the same file | `caad5addd312a65251b67165afdea26ce2ee2f9d` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
+| A1 | the same file | `c9662a528ba7ad031963abdb667fc481606671ab` | `bcf1c87c6c315a3b3fee3c15415fe1988d092097c3c1a7c149cb8ec14e727cde` |
+| A2 | **re-cut 24 December: its test and note** | `8eddbfd283a972d3a5e23a4f7afaf8a933c9f312` | `107e0e46249fb9eea31eeff6b743129ff4352deadbf57c8850e3d9caafdbb6bf` |
+| A3 | the same file | `e1a2e2346f084e5b3c86ebfc99587b982bb665fd` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
+| A4 | the same file | `635193ac0026cd2bdbf7b7e4cc78b1c1a5a2c82e` | `6a3ab12f0ef9f1675af2a9fd84979d56e0fced3c100d23ab462e6394319839ee` |
+| B1 | the same file | `dde291785484e3fdf26e8450f2e05d241f0a5d7b` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
+| B2 | the same file | `c9e236a21193e79d65e06ab2c77fe8d89634598d` | `8e4ed6daefa769e99c360482ef97f8490d3bd451d3f0a3dc6de50206e4153d9c` |
+| B3 | the same file | `b0e3a213d9b5ef1e937b8dbfcf8fb4351ec461aa` | `7097dfb9d3a05dd8df565672dca2f163af362040fdd61ce37f6fbd7bcf402314` |
+| B4 | the same file | `64fdc6cb8d8f6e137724cb01a1dcef19722ae736` | `7bb3c659f811234709c5dc293c9ce712819f4d31d370c8430ef238a8d700b359` |
+| B5 | the same file | `8275b3b48e02f3a5954ffc961f62685415cdb8dc` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
+| B6 | the same file | `2260ad1f4b9075932ff9f57b20adaee4c6f1d93c` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
 ## REVIEW-CLEAR-OF-SUBMIT (polish walk row 577): a duplicate of Q441's patch; do not take both
 

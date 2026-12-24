@@ -143,6 +143,25 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, 06:32 UTC: A2 is cut again; one red on `df50a21a8c9c`, in its own test
+
+**`thousandsCommaInEquation.test.mjs`, the row 11 test, failed** in the near tests: 1,767 run, 1,766 pass, 1 fail. The merge corrected a lesson's total from 2,768 to 2,767, and my test had the old one typed in. No marking changed. The old and new lines are in `slice-patches/wip/README.md`.
+
+**A2's new sha256: `107e0e46249fb9eea31eeff6b743129ff4352deadbf57c8850e3d9caafdbb6bf`.** Only its test and its note differ. The other nine and both joins are the same files.
+
+| On `df50a21a8c9c`, with the new A2 | Result |
+| --- | --- |
+| A2's test file | 7 of 7; with its product change taken out, 3 fail; its 17 mutations all caught |
+| Switch ledger, every landing route, with A4 and without | exit 0 |
+| `switchLedger.test.mjs` on each of the fourteen trees | 14 of 14 on each |
+| The real-item audit | exit 0 (on the old A2; no product line differs) |
+
+Trees: A1 `c9662a528ba7`, A2 `8eddbfd283a9`, A3 `e1a2e2346f08`, A4 `635193ac0026`, B1 `dde291785484`, B2 `c9e236a21193`, B3 `b0e3a213d9b5`, B4 `64fdc6cb8d8f`, B5 `8275b3b48e02`, B6 `2260ad1f4b90`; all ten with join A1-TO-B6 `c1d495b1fdfb`, without A4 `be4e57a30523`; B1 to B6 with join B1-TO-B6 `957c07a9b6f2`, without A4 `0cc2032117d1`. **These replace the 06:09 entry's trees from A2 on.**
+
+**Running:** the near tests once more on the new cut, the answer sweep, first load, three browser jobs.
+
+A command that would have emptied one of my scratch folders (`git clean`) was refused by the tool's safety check. It was not run and not tried another way; a new folder was used and nothing was deleted.
+
 ### 24 December, 06:16 UTC: the phone fix is a duplicate, and its work is stopped
 
 `claude/lane-polish-fixes` holds `20-TEACHER-REVIEW-CLEARS-SUBMIT`, cut 05:14 UTC, audited, for Q441. When I looked at 05:39 the walk's row 577 still said NOBODY, and I searched that lane's pages by the name of the one patch I knew, not for this file; it was there to be found. My draft is marked "duplicate, do not take". Its platform suite was stopped after one shard of four (exit 0), its `teacher-case-review` job was stopped unfinished, `teacher-new-view` passed on `60a4f37aa616`.
