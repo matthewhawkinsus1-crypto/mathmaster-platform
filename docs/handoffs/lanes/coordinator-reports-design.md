@@ -2,6 +2,21 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 04:32 UTC: full suites and plain checks pass on `498674247c56`; the browser jobs are running
+
+| Tree, all switches off | Full platform suite |
+|---|---|
+| Row 508's draft alone (`22f8627507e3`) | 22,552 tests: 22,550 pass, 0 fail, 2 skipped |
+| CR-1 and CR-1-VITE | 22,572 tests: 22,570 pass, 0 fail, 2 skipped |
+| CR-1, CR-1-VITE and row 508 | 22,575 tests: 22,573 pass, 0 fail, 2 skipped |
+
+On the last of those trees: `tests/tools`, CI's other plain checks, lint and both builds exit 0; 481 rules tests pass.
+
+- **CR-1 with CR-1-VITE, switched off:** the built site is `main`'s, byte for byte.
+- **First load, by content with file names held still:** row 508 in its present form, 0 bytes; CR-1 switched on, 0 bytes. Sign-in, Student Home and Teacher Home each.
+
+**Not finished:** CI's teacher browser jobs, with CR-1 switched on and row 508 in; the accessibility jobs again with a student who has counted work; the other emulator suites. Row 508 stays a draft until they end. **EV-1 and EV-1C are in none of these:** they do not apply on this `main`.
+
 ## 24 December 2026: `main` moved to `60a4f37aa616`; nothing of mine is affected
 
 **The lanes lead, 02:38 UTC, to every lane** (shortened):
