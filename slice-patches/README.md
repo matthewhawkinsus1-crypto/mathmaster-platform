@@ -104,6 +104,19 @@ The owner said yes to this row on 24 December (Q347). It stays held until a clea
 - The last line of the solution says 29, not 18.
 - College & Career practice tests take it with the next functions deploy. The refresh button holds back My Math Path only.
 
+### On `main` `60a4f37aa` (#965 and #966, 24 December)
+
+Every live patch applies as it is, with the same sha256, and none changes a file that this `main` changed. ASVAB-FIVE-OVER-CONTENT-FIXES still waits, and PATH-A and PATH-B are not live.
+
+| Patch | Tree on `60a4f37aa` |
+|---|---|
+| ASVAB-1, 2, 3, 5, 6, in that order | `033afbcf7d43`, `67b415cd338d`, `8f303759fc28`, `c7444a98a97f`, `70c0ce41169a` |
+| ASVAB-FIVE-ON-MAIN | `7a18c836b4be` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `cb5f0c784f51` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone; STORED-RECORDS-FIT alone | `e017be2189d1`; `51d033f2652e`; `e27a2f99bca8` |
+
+The queued runs stay on `498674247`, whose own CI is green: run 51477178190, as the lanes lead read it. No patch here touches the calculator, sign-in or deletion, which is what this move changed. ASVAB-1's second cut goes on #959, and #959 is still open.
+
 ### On `main` `498674247` (#964, #925 and #926, 24 December)
 
 Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None changes a file that this `main` changed, and none of them is on `main` yet.
