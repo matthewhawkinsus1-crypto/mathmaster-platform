@@ -1,0 +1,29 @@
+# An unfactored answer, and steps that move 0 (PR-13)
+
+**What reaches students:** two grade 6 factoring questions stop accepting the question typed back, and three Algebra questions stop drawing a 0 to move. This happens at the next question bank publish, after the merge. Both steps need the owner's yes.
+
+| Question family | Before | After |
+|---|---|---|
+| `mm_gen_6_6_7C_reverse-factor` | "Factor 8x + 16…": `8x+16` was marked right | wrong |
+| `mm_gen_6_6_7D_factor-gcf` | "Rewrite 4x + 12 as a product…": `4x+12` was marked right | wrong |
+| `mm_A2_4F_v2_multistep-square-root` (both versions) | about 1 draw in 10 and 1 in 5 read "0 + √(5x − 6) = 3", with nothing to subtract | never 0 |
+| `mm_A_5B_v2_error-negative-division` (the challenge version) | about 1 draw in 30 asked for the "Inequality after subtracting 0" | never 0 |
+
+**Why the first two happened.** The key listed `8(2+x)` as another right form. With a key that starts its bracket with a number, the marker also takes the multiplied-out form. The entry was not needed: `8(2+x)`, `(x+2)8` and `(x+2)*8` are all still right without it.
+
+**Proof**
+
+- Marked by the server's own code, before and after, with the key, three other factored forms and five wrong answers. The new tests are red on the old bank.
+- Of 722 families in the three banks, only these four change.
+- Found by a sweep of every live Path question: each piece of math in the question was typed back into each expression and equation box (3,506 tries). The other hits are right answers that the question itself shows, or the marker rules below.
+
+**`familyVersion`** goes up by one in the four families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
+
+**Raised, not changed (checker code)**
+
+- An inequality typed back is right. My list has this as rows 5, M7 and M46. The sweep adds `mm_A_5B_v2_variables-both-sides`, `mm_A_5B_v2_error-negative-division`, `mm_gen_7_7_11A_solve-at-least` and `mm_gen_7_7_11A_solve-at-most`.
+- `mm_A_11B_v2_add-rational-exponents` says "Simplify completely", and takes the unsimplified product when both exponents happen to be whole, such as x^(3/3) · x^(6/3).
+
+The patch sits on PR-12, but needs nothing from PR-9 to PR-12. If it should go first, ask for a new cut.
+
+**Gates:** still to come.

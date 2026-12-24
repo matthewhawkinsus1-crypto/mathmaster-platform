@@ -172,7 +172,7 @@ Raised only.
 - **PR-9 and PR-10**, after PR-8: [the fraction factors and the off mark](../../plans/content-fixes-18-fraction-factors.md).
 - **PR-11 and PR-12:** [38 new Algebra question versions, all off](../../plans/content-fixes-19-versions-off.md), written by two new writers who had opened no lesson. They replace the earlier PR-11 to PR-13.
 - **"No like terms left" is not enforced on the Path:** `6x^2+6x-4x+5` is right for `6x^2+2x+5`. Checker code; raised only.
-- **An inequality typed back is marked right:** for "Solve 5(x + 2) ≤ -5", typing `5(x+2)<=-5` counts as the solution. The checker compares solution sets. Checker code; raised only.
+- **PR-13**, after PR-12: [an unfactored answer, and steps that move 0](../../plans/content-fixes-20-factored-and-zero.md). Its page adds four Path families to the inequality rows (5, M7, M46) already on my checker list.
 - **Live giveaway, raised only:** the feedback of `mm_A2_5A_v2_exponential-compression-translation-analysis` states two of its answers.
 - **Graph zoom, raised only:** zoom centres on the middle of the graph and cannot be moved, so on a phone a point near the edge cannot be zoomed to. Typing works.
 - `(50/100)^t` and `(.5)^t` are still refused for `(0.5)^t`. The checker compares these forms piece by piece; checker code.

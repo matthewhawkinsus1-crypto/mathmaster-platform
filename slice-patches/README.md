@@ -63,6 +63,7 @@ Apply these in this order on `main` `5e709c6d2`. The trees from PR-2 on are the 
 | `PR-10-VERSION-OFF-MARK.patch` | the mark that turns off one version; on PR-9 | `b7a39c298` | `11f3248e1` | `2870a369ce2dd8fa7e7bc390441327366df8551e2cabdb05bf685a6c2a00924f` |
 | `PR-11-ALGEBRA-2-BASES.patch` | 12 Algebra II versions, off; on PR-10 | `d5ab76b57` | `608184907` | `2dd30d861e658e714f342874b53972d8fc11c60ac5ed8ec2a86c635fb794be36` |
 | `PR-12-ALGEBRA-1-PARTS.patch` | 26 Algebra I versions, off; on PR-11 | `5daefad8b` | `5454c5230` | `3a6378569178eb6f5eb346b2e5e74eaf6cecda639e827f9d3dcb070b323e2bc6` |
+| `PR-13-FACTORED-AND-ZERO.patch` | two factoring keys and three zero draws; on PR-12 | `06cb9065d` | `840af272d` | `c02c058ddafd5b5725f95772860c48421c24d41108802e750bf6072ffbc74b72` |
 
 **PR-3 was cut again.** Its first cut, `c35b4dc3fc75`, must not land. In the Absolute Value Transformations Bridge lesson, practice question 8 gives each student their own numbers, but the worked answer was written for one set. It was wrong for 33 of 40 students. Audit two found it. PR-7 was cut again too, for line positions only; PR-4, 5, 6 and 8 are the same files. `CONTENT-FIXES-4-EXPLANATIONS` in the first list still has the fault: land PR-3, not that file.
 
