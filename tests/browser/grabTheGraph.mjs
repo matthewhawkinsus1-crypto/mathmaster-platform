@@ -12,6 +12,7 @@
  *              is let go; one Undo takes back one drag; Escape puts a held
  *              handle back; an arm is taken hold of anywhere along it; an arm
  *              dragged under the vertex flips the graph; Submit marks it right
+ *   feedback   after Submit the lab says what to compare, or that it matches
  *   keyboard   from the boxes to Submit with no pointer: a drawn focus ring,
  *              arrows on both handles, the equation said once it settles
  *   typing     the boxes move the handles, and what is sent is, character for
@@ -80,7 +81,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
 const equation = (page) => page.locator('[data-grab-equation]').innerText();
 const boxes = (page) => page.locator('[data-grab-the-graph] input[type="number"]').evaluateAll((list) => list.map((box) => box.value));
 const sent = (page) => page.evaluate(() => window.__GRADES__.map((args) => ({ right: args[0], value: args[5]?.toolResponse?.value })));
-const submit = (page) => page.locator('[data-grab-the-graph] button').click();
+const submit = (page) => page.locator('[data-grab-the-graph]').getByRole('button', { name: /^(Submit|Check)/ }).click();
 
 /** Where a point of the grid is on the screen, read from the plane's own drawing. */
 const onScreen = (page, x, y, bounds = THIRD.graphBounds) => page.evaluate(([gx, gy, b]) => {
@@ -127,6 +128,12 @@ const mouse = async () => {
   await page.keyboard.press('Escape');
   await page.mouse.up();
   same(await boxes(page), ['1', '0', '0'], 'mouse: Escape puts a held handle back');
+
+  await dragTo(page, [0, 0], [4, 4], { release: false });
+  await page.locator('[data-grab-handle="vertex"]').evaluate((node) => node.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, bubbles: true })));
+  await page.waitForTimeout(60);
+  await page.mouse.up();
+  same(await boxes(page), ['1', '0', '0'], 'mouse: a drag the browser cancels leaves nothing behind');
 
   await dragTo(page, [-6, 6], [-6, 3]);
   same(await equation(page), 'y = (1/2)|x|', 'mouse: the left arm is taken hold of far from its handle');
@@ -251,6 +258,24 @@ const workView = async () => {
   await page.context().close();
 };
 
+const feedback = async () => {
+  const page = await open();
+  const said = (words) => page.locator('[data-grab-the-graph] *', { hasText: words });
+  const [notYet, correct] = ['Compare one parameter at a time', 'every transformation feature matches'];
+  check(await said(notYet).count() === 0 && await said(correct).count() === 0, 'feedback: no message before Submit');
+  await dragTo(page, [0, 0], [2, -3]);
+  await submit(page);
+  check(await said(notYet).first().waitFor({ timeout: 5000 }).then(() => true, () => false), 'feedback: a wrong answer says what to compare');
+  await shot(page, 'feedback-1-wrong');
+  await dragTo(page, [3, -2], [5, -2]);
+  await submit(page);
+  check(await said(correct).first().waitFor({ timeout: 5000 }).then(() => true, () => false), 'feedback: a right answer is said to match');
+  await shot(page, 'feedback-2-right');
+  check(await page.getByText(/^Not (quite|yet)/).count() === 0, 'feedback: nothing on the page still says it is wrong');
+  same((await sent(page)).map(({ right }) => right), [false, true], 'feedback: the two answers sent');
+  await page.context().close();
+};
+
 const elsewhere = async () => {
   for (const [name, spec] of [
     ['a quadratic', { ...THIRD, family: 'quadratic', target: { a: 2, h: 1, k: 1 } }],
@@ -312,7 +337,7 @@ const inTheApp = async () => {
   await context.close();
 };
 
-const scenes = { mouse, keyboard, typing, looks, workView, elsewhere, app: inTheApp };
+const scenes = { mouse, feedback, keyboard, typing, looks, workView, elsewhere, app: inTheApp };
 // Side by side, each in its own browser context.
 await Promise.all(Object.entries(scenes).map(([name, scene]) => scene().catch((error) => check(false, `${name} ran to its end`, error.message.split('\n')[0]))));
 await browser.close();

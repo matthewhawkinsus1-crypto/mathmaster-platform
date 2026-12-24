@@ -63,6 +63,24 @@ test('the lab reaches the handles in one folded place, with today\'s panel as th
   }
 });
 
+test('the message after Submit and the hints, under every mode\'s panel today, are under the handles too', () => {
+  const source = raw(LAB);
+  let fold = null;
+  walk(parse(source), (node) => { if (node.type === 'ConditionalExpression' && guards(node.test)) fold = node; });
+  const text = (node) => source.slice(node.start, node.end);
+  // Today: the last two things in the lab's panel, after its six modes.
+  const [message, hintPanel] = fold.alternate.children.filter((child) => child.type !== 'JSXText').slice(-2);
+  assert.equal(text(message), '{feedbackBlock}');
+  assert.equal(hintPanel.openingElement.name.name, 'HintPanel');
+  const attributes = (element) => Object.fromEntries(element.openingElement.attributes.map((attribute) => [attribute.name.name, text(attribute.value)]));
+  let handles = null;
+  walk(fold.consequent, (node) => { if (node.type === 'JSXElement' && node.openingElement.name.name === 'GrabTheGraph') handles = attributes(node); });
+  assert.equal(handles.feedback, text(message), 'the same message');
+  const { hints, onHintUsed } = attributes(hintPanel);
+  assert.deepEqual([handles.hints, handles.onHintUsed], [hints, onHintUsed], 'the same hints');
+  assert.match(raw(PANEL), /^ {6}\{feedback\}\n {6}<HintPanel hints=\{hints\} onHintUsed=\{onHintUsed\} \/>$/m, 'and the panel draws both');
+});
+
 test('the later files run nothing on load and bring no new import', () => {
   const resolve = (from, specifier) => {
     if (!specifier.startsWith('.')) return specifier;
