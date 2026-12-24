@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| PATH-B-ON-WHOLE-SKILL `59c0f334f602…`, on `498674247c56` with #957 | **TAKE WITH CHANGES** (one, and it must go in): as cut, the index it writes is **over Firestore's limit**, so the write would be refused in production. Then the integrator's word and the owner's yes |
+| ASVAB-1-ON-CONTENT-FIXES-2 `81a3d17c6556…`, on `498674247c56` with #959 | **CONFIRMED: TAKE**, once the owner says yes |
 | ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…`, alone | TAKE on the patch as before. It is **not** in the approved nine: it waits for the owner's yes, and for browser jobs of its own |
 | COMBINED-APPROVED-NINE `63685c42bde3…` on `498674247c56`, in COMBINED-NINETEEN's place | **TAKE**, once the lane's platform suite and CI's browser jobs on it are green. COMBINED-NINETEEN is retired |
 | Second forms on `498674247c56`: CCMR-COUNTS `a101f1a5db14…`, QUESTION-BENCH-READS `156fedfe668d…`, QUESTION-BENCH-SUBMIT `af92b432e522…`, Q253 `ed6e7f6f8482…`, TEST-SCRATCHPAD `2d9bd0073882…`, REVIEW-ASKS-FIRST `213087a69938…`, LOADING-THE-TOOL `e23964d81806…`, STAAR-TASK-CARD-PINNED `b746feb81f9a…` | **CONFIRMED**, each. The conditions of each earlier verdict still stand |
@@ -24,7 +26,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | TAKE WITH CHANGES (one test); replaced by the fourth cut |
 | REPORT-SAVED-PATH-SETTINGS, second cut `284027e227e1…` | **Not to be used.** An in-between cut; replaced by the fourth |
 | PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
-| PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
+| PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE WITHDRAWN. Not to be used:** what it writes is over Firestore's limit; see the top |
 | EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
 | REPORT-SAVED-PATH-SETTINGS, first cut `b8afdd3c003b…` | **Not to be used.** TAKE WITH CHANGES; replaced by the fourth |
 | WHOLE-BANK-CHECKER, cut `d3d76b7b7b8c…`, on mains up to `dc8f618d28a3` | CONFIRMED there; not on the newest main, see the top |
@@ -110,6 +112,65 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## PATH-B on #957: TAKE WITH CHANGES. As cut, production would refuse what it writes
+
+**Covers:** `claude/lane-whole-bank-checker` at `f8dd52d15`, `slice-patches/PATH-B-ON-WHOLE-SKILL.patch`, sha256 `59c0f334f602c1185ac1a818913ac685d22304d8b20809bf5eba72fcc8581530`. Base: main `498674247c56` merged with #957 at `3292cf33dd84`, my tree `0e42723f0e52`; after it `5b202067ab97`. Both are the lane's. Ledger 0.
+
+### The fault
+
+The patch puts the exam questions into the stored index, one record for each course. Firestore indexes every field of a record and holds a record to 40,000 index entries. I stored the whole built-in bank in the emulator, let the server build the index both ways, and counted by the rule in Firestore's own documentation (on its worked example my count gives the 13 it shows):
+
+| Course record | Main with #957 | With PATH-B | With PATH-B and the change below |
+| --- | --- | --- | --- |
+| Grade 6 | 27,499 | **42,597** | 23,673 |
+| Grade 7 | 26,559 | **41,873** | 23,381 |
+| Grade 8 | 26,630 | **41,836** | 23,308 |
+| Algebra I | 26,772 | **41,312** | 23,162 |
+| Algebra II | 26,700 | **41,780** | 23,162 |
+
+**The emulator does not hold to this limit,** so every test passes, the lane's 11 and mine. Production does: on 16 November the same limit refused every write to one student's grade record (`tests/platform/gradesIndexExemptions.test.mjs` tells it).
+
+**What would happen.** "Recompute from bank" would fail. So would each of the other callers of `rebuildStoredPathCoverage`: storing the built-in bank, refreshing an exam release, withdrawing a question, and a student's start that finds the index out of date and repairs it. By the code, a release that fails there stays "updating", and new exam questions stay held until it is finished.
+
+**I missed this on the earlier cut.** I gave `fd87beebdfc9…` a TAKE after measuring only the record's size against the 1 MB limit. That cut writes the same index and has the same fault. That TAKE is withdrawn; the cut must not be used.
+
+### The change
+
+In `firestore.indexes.json`, first in `fieldOverrides`, as the grade records already do for their large maps:
+
+```json
+    {
+      "collectionGroup": "pathCoverage",
+      "fieldPath": "frameworks",
+      "ttl": false,
+      "indexes": []
+    },
+```
+
+- **No reader is lost.** I looked for every use of `pathCoverage` in the app, the functions and the rules: it is read by its course's name, never searched.
+- **Order matters.** The index settings must be deployed, and finished, **before** the functions. Say so in the patch's note, beside the line about "Recompute from bank". Both are the owner's to order.
+- **Add a test** that builds the index from the built-in bank and counts its entries, leaving out exempted fields, with room to spare below 40,000.
+- **Tried:** with the lines in, the 299 tests that read that file pass. The last column above is the count with that field left out. I cannot try the limit itself here.
+- **Not enough by itself:** leaving out the exam rows that hold no question. Grade 6 would still have 41,337.
+
+### Where the lane asked me to look hardest
+
+- **Could a course skill open that should not?** No. The course part of the index is the same, field for field, in all five courses.
+- **Could a Test question open anything?** No. A question marked for a Test is left out before the index is built, by #957's own test, and the lane's new case shows it both ways.
+- **Every open exam skill gives a question:** the lane's emulator file, 11 of 11 here too. 358 nearby tests, 0 fail.
+- **One small gap, not a condition:** the index is looser than the server that hands out questions. A stored question whose exam is spelled "SAT", or that is marked as not in the exam's style, would open a skill that then has nothing to give. The built-in bank has none of either; I counted all 3,337.
+- **A practice test and practice share questions by design:** `functions/testCycleFunctions.js` says its simulations draw on the same exam bank. This patch opens more of that bank to practice. The owner should know that with the yes.
+
+**Not run here:** the full suite and CI's browser jobs.
+
+## ASVAB-1 on #959: CONFIRMED
+
+**Covers:** the same branch, `slice-patches/ASVAB-1-ON-CONTENT-FIXES-2.patch`, sha256 `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca`. Base: main `498674247c56` merged with #959 at `3c68e39ae129`, my tree `03e7b5dbdfb9`; after it `6e78adf73aea`. Both are the lane's. Ledger 0.
+
+Against `cd2942f8bb35…`, every added and removed line of the question, its drafts, its script and its test is the same, in the same order. What differs is what the lane said: the ledger rows, one sentence of the note, and one change to a shared script that #959 already holds. 801 tests that name the ASVAB pass, 0 fail. Not run here: the full suite, CI's browser jobs, and the 1,029 versions again.
+
+**REPORT-SAVED-PATH-SETTINGS** `0e2a3ef21070…` needs nothing more: it was confirmed as the fourth cut, further down. Tree on this main `1040f3c4a0d0`.
 
 ## Main is `498674247c56` (#964, #925, #926): second forms and COMBINED-APPROVED-NINE
 
