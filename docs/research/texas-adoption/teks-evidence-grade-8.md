@@ -32,6 +32,8 @@
 | The state says rational numbers. We use only whole numbers or integers. | 7 |
 | Another reason, given in the table | 24 |
 
+**Being built, not a claim:** questions for the two money standards with none (7 parts), and drawn pictures for 15 questions that name one. They stay switched off until the owner says so. The [money questions](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/fd3b50a5b/docs/handoffs/lanes/grades-6-8-pictures-check.md) may meet some parts only partly, because the state often says "explain" or "create".
+
 **The 18 parts with no question at all:**
 
 | Parts | How many | What I found |

@@ -10,12 +10,44 @@
 | **Partly**, close but something is missing | **3** |
 | **No**, nothing found | **10** |
 
-- **120 of the 133 rest on the practice question bank.** The other 13 rest only on lesson questions.
+- **For another district, use 120, not 133.** The other 13 rest only on lesson, review or packet questions. [Why](#what-we-may-show-another-district). Of the 120, 47 list only one question family, though not every family that fits is listed.
 - **19 parts have only one question behind them.** In a full state review a publisher must give "at least two citations for each breakout" ([Handbook, phase 3][ph3]).
 - **Most of the gaps are in polynomials (A.10):** 9 of the 13.
 - **18 of the 49 standards have no lesson question in the table**, including all of A.8 and A.10. They rest on the practice bank alone.
 
-**Contents:** [the 13 gaps](#the-13-gaps) · [how to read the table](#how-to-read-the-table) · [the files](#the-files-everything-rests-on) · [the full table](#the-full-table) · [what is not verified](#what-is-not-verified)
+**Contents:** [what we may show another district](#what-we-may-show-another-district) · [the 13 gaps](#the-13-gaps) · [how to read the table](#how-to-read-the-table) · [the files](#the-files-everything-rests-on) · [the full table](#the-full-table) · [what is not verified](#what-is-not-verified)
+
+---
+
+## What we may show another district
+
+**The number to use with a visitor is 120 of 146 parts, and 32 of 49 standards fully met.** The 133 on this page is for the owner's own classes.
+
+On 24 December 2026 the owner decided that MathMaster writes its own lessons from the state standards. Until then, 39 lesson files that rest on other people's material [stay out of anything shown or sold to another district](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/3ae908d2b/docs/commercial/owner-decisions.md). The reason is in the [license research](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/9aa2cf5ae/docs/commercial/legal-research/22-bluebonnet-licence.md).
+
+So these 13 parts do not count for a visitor. They have no practice bank question.
+
+| Part | What the state asks | Our own test review or packet question | For a visitor |
+|---|---|---|---|
+| A.2B(iv) | write linear equations in two variables in various forms, including Ax + By = C, given two points | `dol3-review-q09` | **Not counted.** Origin not settled |
+| A.2B(vi) | write linear equations in two variables in various forms, including y - y1 = m (x - x1), given two points | `dol3-review-q09`, `tg-u2-q7` | **Not counted.** Origin not settled |
+| A.3C(ii) | graph linear functions on the coordinate plane in real-world problems | `dol3-review-q04` | **Not counted.** Origin not settled |
+| A.3C(iv) | identify key features, including x- intercept in real-world problems | `dol3-review-q08` | **Not counted.** Origin not settled |
+| A.3C(vi) | identify key features, including y- intercept in real-world problems | `DOL1#8`, `dol3-review-q08` | **Not counted.** Origin not settled |
+| A.3C(viii) | identify key features, including zeros in real-world problems | `dol3-review-q08` | **Not counted.** Origin not settled |
+| A.3E(iii) | determine the effects on the graph of the parent function f(x) = x when f(x) is replaced by f(x - c) for specific values of c | `tg-u4-q2` | **Not counted.** Origin not settled |
+| A.4C(ii) | write, without technology, linear functions that provide a reasonable fit to data to estimate solutions | `dol3-review-q11`, `tg-u3-q4` | **Not counted.** Origin not settled |
+| A.7A(vi) | use the graph to identify key attributes, if possible, including minimum values | `DOL1#11` | **Not counted.** Origin not settled |
+| A.12A(iv) | decide whether relations represented symbolically define a function | `dol3-review-q12`, `tg-u1-q2` | **Not counted.** Origin not settled |
+| A.3C(x) | identify key features, including slope in real-world problems | none | **Not counted.** Rests only on lessons |
+| A.3E(iv) | determine the effects on the graph of the parent function f(x) = x when f(x) is replaced by f(bx) for specific values of b | none | **Not counted.** Rests only on lessons |
+| A.11B(i) | simplify numeric expressions using the laws of exponents, including integral exponents | none | **Not counted.** Rests only on lessons |
+
+**My judgment on the ten "origin not settled" parts:** leave them out for now.
+
+- These questions come from reviews for a district's own tests, and from a holiday packet. Our notes do not tie them to the state's open lessons.
+- The reviews follow a district's test plan. Our notes do not say who wrote each question.
+- **NOT VERIFIED:** whether those files are among the 39. I have asked the legal lane. If they are our own work, the ten can be counted, and the number becomes 130.
 
 ---
 
@@ -37,7 +69,7 @@
 | A.10F(i) | decide if a binomial can be written as the difference of two squares | **No** | Every binomial given is already a difference of squares, so the student never has to decide. |
 | A.12C(ii) | identify terms of geometric sequences when the sequences are given in function form using recursive processes | **Partly** | Students find the terms, but no question gives a geometric rule in recursive function form. |
 
-**What closes them:** new question families, or new versions of families we have. Each gap is narrow. The number of families needed is for whoever writes them to judge.
+**Being built, not a claim:** 13 new question versions, one for each gap. They follow [this design](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/b4cdfdb48/docs/plans/content-fixes-17-base-10-and-e-design.md). They stay switched off until the owner says so. No student can see them, so the counts above do not include them.
 
 ---
 

@@ -29,7 +29,7 @@
 | A2.5A (v), (vi), (xi), (xii), (xvii), (xviii), (xxiii), (xxiv), (xxix), (xxx), (xxxv), (xxxvi) | The same for e^x and ln(x): 12 parts | **No** | Same as above. |
 | A2.8C(vii) | Make a critical judgment from a set of data, using a linear model | **Partly** | The student judges a prediction, but is given the model and the range of the data, not the data. |
 
-**What would close them:** letting the exponential and logarithm graph questions we already have use bases 10 and *e*. That is five families in A2.5A and one in A2.2A. Whoever maintains them must judge how much work that is. Points on those graphs get large or need decimals.
+**Being built, not a claim:** 12 new versions of the six question families named here. They follow [this design](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/b4cdfdb48/docs/plans/content-fixes-17-base-10-and-e-design.md), which says they would close all 26 "No" parts. They stay switched off until the owner says so. No student can see them, so the counts above do not include them.
 
 ---
 
@@ -314,7 +314,7 @@
 | That a state reviewer would agree with each "Yes" and each "Partly" | A Texas math specialist reads the table |
 | That students can open every one of these today. I read the files, not the running site. | Someone opens a sample on the live site |
 | Teacher materials. The state asks for coverage in student **and** teacher materials. I looked only at student questions. | A second pass over the teacher guides |
-| That the lesson files may be shown to other districts as ours. Our own [alignment summary](../../commercial/teks-staar-alignment-summary.md) calls teacher-built lessons "each district's own content". The [polynomials and radicals lessons](../../../teacher-import-jsons/algebra2-polynomials-radicals/README.md) are named for Bluebonnet. | The owner decides, after someone checks what the Bluebonnet license allows. The count above does not depend on it. |
+| Which lesson files may be shown to other districts. The owner decided on 24 December 2026 that 39 files [stay out](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/3ae908d2b/docs/commercial/owner-decisions.md). I have not seen the list. | The list. The count above does not depend on it: every "Yes" has a practice bank question. |
 | That this is the state's newest Algebra II list | See [the breakout lists](README.md#the-states-breakout-lists) |
 
 [ph3]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/publishers/imra-publisher-handbook/phase-3-instructional-materials-review
