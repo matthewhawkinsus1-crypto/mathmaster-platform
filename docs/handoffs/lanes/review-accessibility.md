@@ -2074,6 +2074,26 @@ Asked for by the lanes lead. "Late" has the keyboard and Enter is held for 3 sec
 - **The half second** was put into the test school's stand-in store for this run only. The key repeats came from the test driver, about 20 a second; Space was not tried.
 - Pictures, new view: [firm base](review-accessibility/attendance-held-enter/new-view-live-room-firm-base.png), [main](review-accessibility/attendance-held-enter/new-view-live-room-main.png).
 
+## P66: the line being typed, out of sight on a small phone (15:45 UTC). HELD for the owner's yes
+
+`slice-patches/GRAPHING-CALCULATOR-LINE-IN-SIGHT-AFTER-NO-ROOM.patch`, sha256 `f53f7a09d16c`, on top of the crash fix on the firm base (tree `b377c7ed3985`). It applies on main `0949942742b6` with the crash fix too, and the draft of 226 applies on top. Audit three has not read it.
+
+In a Test on a small phone the graph kept 150 px and the keypad its own height, and the list between them had nothing. The change is one layout rule: with the keypad up, the list keeps its bar and one line, and the graph gives the room. Measured at 29 combinations of size, text and page, on the firm base with the crash fix, today against changed:
+
+| Test, keypad up | Typed line in sight | Graph |
+|---|---|---|
+| 360 by 740 | none, now all of it | 150 px, now 79 |
+| 375 by 667 | none, now all of it | 150 px, now 8 |
+| 360 by 640 | none, now all of it | 150 px, now 8 |
+| 200% text: the three above, and 390 by 844 | none, now all of it | 150 px, now 8 |
+| 200% text, 412 by 915 | none, now all of it | 150 px, now 59 |
+
+- **The same as today, to the pixel:** every Test with the keypad put away, 390 by 844 and 412 by 915 at normal text, laptop, tablet, and every lesson but one, which moves by 2 px (390 by 844, 200% text).
+- **What it costs:** at 375 by 667 and 360 by 640 the graph is only a strip until the keypad is put away. The button for that is in sight now, and was not. At 360 by 640 the last row of keys still needs a scroll.
+- **Pictures:** 360 by 740, [today](review-accessibility/calculator-small-phone/360x740-today.png) and [changed](review-accessibility/calculator-small-phone/360x740-changed.png); 375 by 667, [today](review-accessibility/calculator-small-phone/375x667-today.png) and [changed](review-accessibility/calculator-small-phone/375x667-changed.png).
+- **Checks:** three more in the step this lane adds to `secureExamNavigation.mjs`; with today's layout all three fail. That journey: 43 of 43. A platform test, 2 tests. Four breaks (the rule gone, less room for the list, a graph that may go to 0, no scrolling) are each caught. The crash fix's own check still passes with it, 72 of 72. 459 related platform tests, lint, colours, ledger and order test pass. Rig `ea9fbd901`, no alarm.
+- **Not run on it:** CI's two calculator jobs, whole; the whole platform suite; Safari and Firefox.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
