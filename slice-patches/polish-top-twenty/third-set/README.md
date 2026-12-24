@@ -1,6 +1,6 @@
 # Polish top twenty, third set: Math Tools Lab (row 162)
 
-`math-tools-opens-on-its-list.patch`, sha256 `947ed74bae3374e8973341468430f171cc5575ced0b012937eea9aeb9f88130f`, base main `60a4f37aa616`, tree after `e36023aa79a30793e4d2ee8d8e01fa1230d72153`. Its state is in `docs/handoffs/lanes/polish-top-twenty.md`.
+`math-tools-opens-on-its-list.patch`, sha256 `e5ecbe14ac0e0ae9866c4f39eda47e5f174e5f9973b9ea6f46b0bd7672367090`, base main `60a4f37aa616`, tree after `acccf500f4ff202d9b34de5ef099a9870ffaba66`. Its state is in `docs/handoffs/lanes/polish-top-twenty.md`.
 
 **What it goes on:** main alone, since #926 brought the teacher view lane's P18. (The cut before this one, `b3b610b65dee`, had P18 under it and no longer applies.) On main the page opens on its list in the new teacher view only; this does the same in today's view, and folds the program code under "Technical details".
 

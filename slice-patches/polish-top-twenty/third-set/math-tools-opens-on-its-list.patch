@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
 new file mode 100644
-index 000000000..66504f3e9
+index 000000000..80661bbf9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,23 @@
 +# Math Tools Lab opens on its list (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 162.
@@ -25,6 +25,8 @@ index 000000000..66504f3e9
 +| --- | --- |
 +| Before | `page.locator('.mm-tools-lab-tool').waitFor({ state: 'attached' })`: a tool has opened by itself |
 +| Now | "Choose a tool from the list to try it." is in view, and `.mm-tools-lab-tool` is `detached`: the list, and no tool open |
++
++**A proposal for the integrator, not done here:** once this lands, two sentences in that same file are no longer true. The journey's title says "takes the words, **and the opening tool**, of the view it is now in", and the comment above `toNew` says "a classic tool open full screen lies over the button".
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 index 85c5daaf5..488495cf0 100644
 --- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
