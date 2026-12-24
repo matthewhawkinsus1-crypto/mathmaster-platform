@@ -1725,6 +1725,8 @@ First-load bytes are by content with names held still, against main `5083a3cd6aa
 
 The ledger records of the patches in the yes still say "waits for the owner's yes". Rewording them changes the files' sha256, so it is left until the lead says which land.
 
+**Main moved to `0a3b8d6fd52d` (#964) while this was written: no clash.** It shares no file and no ledger record with any patch here. Every patch applies with the same sha256, ledger exit 0. Trees there: 469 `78522564c5ed`; N78 `9d406ed4d448`; 377 `774efb5dc63c`; the two of 510 `84f1cfb16552`; the five that land together `14ae62fbf883`; the STAAR set `34f5b8a618f9`; all fifteen with the two joins `1e2595b1b39c`. The bytes above were not measured again on it. The 40 browser jobs stay on `5083a3cd6aac`; what the merge truly reaches runs once more at the end.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
