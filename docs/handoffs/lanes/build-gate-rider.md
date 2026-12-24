@@ -20,7 +20,7 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 - `tests/tools` 2,062 of 2,062. All 18 plain checks exit 0.
 - Switch off, the built site is main's byte for byte (785 files). Switch on, the first load against `5083a3cd6` is +11 bytes at sign-in, +212 on the student home, +220 on the teacher home; the budget check passes both ways.
 - **Platform suite 22,544 tests: 22,542 pass, 0 fail, 2 skipped, exit 0** (22:16 to 23:20 UTC). The first try had reached a two-hour limit and was cut off at 21,785 tests, none failed; this is a whole run from the start. **Every suite owed on `5083a3cd6` is now in.**
-- Running since 23:20 UTC: the same tests with the switch on, to name every one that goes red by design.
+- **The same tests with the switch on (00:20 UTC, 24 December): 20 platform tests red**, where this lane had said one; tools 2,062 of 2,062, plain checks 0. The list, in five groups, is at the top of `slice-patches/gate-rider/README.md`. One is a real fault, seen only with the switch on: the button says "Submit" where a press costs no try, and every other tool says "Check". One needs a ruling. The rest pin the off state, or need a list or a made file brought up to date.
 
 **The 37 browser jobs on `7ce89961f`, tree `1dd9fd74319c…`, are done: 37 of 37 pass, 0 fail, 0 not run (seen 22:57 UTC).** The 38 on `5083a3cd6` started at 23:07 UTC.
 
