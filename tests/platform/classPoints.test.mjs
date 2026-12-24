@@ -407,13 +407,13 @@ test('a different amount, reason, label, or announce flag changes the fingerprin
 // --- classPointsAuthorizationContext & reauthorizeClassPointsRecord --------
 
 test('a brand new record is originated at whoever currently teaches the class', () => {
-  const context = classPointsAuthorizationContext({ classRecord: classA(), existingRecord: null });
+  const context = classPointsAuthorizationContext({ classRecord: classA(), existingRecord: null, studentRecord: { classId: classA().classId } });
   assert.deepEqual(context, { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] });
 });
 
 test('an existing record keeps its origin as history and is read by the new teacher of record alone', () => {
   const existing = { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] };
-  const context = classPointsAuthorizationContext({ classRecord: classA({ teacherOfRecord: TEACHER_B }), existingRecord: existing });
+  const context = classPointsAuthorizationContext({ classRecord: classA({ teacherOfRecord: TEACHER_B }), existingRecord: existing, studentRecord: { classId: classA().classId } });
   assert.equal(context.originTeacherEmail, TEACHER_A, 'who first issued it is history');
   assert.deepEqual(context.authorizedTeacherEmails, [TEACHER_B]);
 });

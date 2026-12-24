@@ -324,7 +324,7 @@ test('an award reaches only a student still on the class roster of record', asyn
   assert.equal((await validateRosterAuthorization(fakeDb(active, null, { gradeExists: false }), 'c1', 's1')).reason, 'grade_not_found');
   assert.equal(rosterAuthorizationFromRecords({ classId: 'c1', classRecord: { status: 'active' }, gradeData: enrolled }).reason, 'missing_teacher_of_record');
   assert.equal(rosterAuthorizationFromRecords({ classId: '' }).reason, 'missing_ids');
-  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null });
+  const context = classPointsAuthorizationContext({ classRecord: { classId: 'c1', teacherOfRecord: 'teacher@school.org' }, existingRecord: null, studentRecord: enrolled });
   assert.equal(context.originTeacherEmail, 'teacher@school.org');
   assert.ok(context.authorizedTeacherEmails.includes('teacher@school.org'));
 });

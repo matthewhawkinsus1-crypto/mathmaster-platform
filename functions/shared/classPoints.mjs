@@ -398,10 +398,12 @@ export const applyTransaction = (account, transaction) => {
  * access: the list is the student's current teacher only
  * (functions/shared/authorizationContext.mjs).
  *
- * `studentRecord` is the student's roster row. Pass it wherever the student may
- * have left `classRecord`'s class; without it the class is taken to be theirs.
+ * `studentRecord` is the student's roster row, and it is required: the student
+ * may have left `classRecord`'s class, and an administrator may still undo
+ * something there.
  */
 export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null, studentRecord = null } = {}) => {
+  if (!studentRecord) throw new TypeError("classPointsAuthorizationContext needs the student's roster row (studentRecord).");
   const currentTeacher = cleanEmail(classRecord?.teacherOfRecord);
   const originTeacherEmail = cleanEmail(existingRecord?.originTeacherEmail) || currentTeacher;
   const authorizedTeacherEmails = currentTeacherList({ student: studentRecord, classRecord });
@@ -425,7 +427,8 @@ export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null }
       ? null : { authorizedTeacherEmails };
   }
 
-  const context = classPointsAuthorizationContext({ classRecord, existingRecord: record });
+  // The class IS the one they are in now, so that is all of the roster row this needs.
+  const context = classPointsAuthorizationContext({ classRecord, existingRecord: record, studentRecord: { classId: classRecord.classId } });
   const unchanged = cleanEmail(record.originTeacherEmail) === context.originTeacherEmail
     && sameEmailList(record.authorizedTeacherEmails, context.authorizedTeacherEmails);
   if (unchanged) return null;

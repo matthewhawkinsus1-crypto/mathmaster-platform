@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import {
   ASK_TEACHER_RETENTION_DAYS,
   askTeacherQuestionExpired,
-  openQuestionHandover,
+  questionHandover,
 } from '../../functions/shared/askTeacherLifecycle.mjs';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
@@ -17,22 +17,26 @@ const rawIndex = functionsBackendSource();
 const index = executableSource(rawIndex);
 const DAY = 24 * 60 * 60 * 1000;
 
-test('a waiting question follows the student to the new teacher of record; an answered one stays', () => {
-  const waiting = { status: 'open', teacherEmail: 'old@school.org', classId: 'c1' };
-  assert.deepEqual(openQuestionHandover(waiting, { teacherOfRecord: 'New@School.org', classId: 'c1' }), { teacherEmail: 'new@school.org', classId: 'c1' });
-  assert.deepEqual(openQuestionHandover(waiting, { teacherOfRecord: 'new@school.org', classId: 'c2' }), { teacherEmail: 'new@school.org', classId: 'c2' });
-  assert.equal(openQuestionHandover({ ...waiting, status: 'answered' }, { teacherOfRecord: 'new@school.org', classId: 'c2' }), null);
-  assert.equal(openQuestionHandover(waiting, { teacherOfRecord: 'old@school.org', classId: 'c1' }), null, 'nothing moved');
-  assert.equal(openQuestionHandover(waiting, null), null, 'a student taken off a class keeps it where it was');
-  assert.equal(openQuestionHandover(waiting, { teacherOfRecord: '', classId: 'c1' }), null);
+test('a question follows the student to the new teacher of record, waiting or answered, and to nobody when there is none', () => {
+  const asked = { teacherEmail: 'old@school.org', classId: 'c1' };
+  for (const status of ['open', 'answered']) {
+    const question = { ...asked, status, answeredBy: 'old@school.org' };
+    assert.deepEqual(questionHandover(question, { teacherOfRecord: 'New@School.org', classId: 'c1' }), { teacherEmail: 'new@school.org', classId: 'c1' });
+    assert.deepEqual(questionHandover(question, { teacherOfRecord: 'new@school.org', classId: 'c2' }), { teacherEmail: 'new@school.org', classId: 'c2' });
+    assert.equal(questionHandover(question, { teacherOfRecord: 'old@school.org', classId: 'c1' }), null, 'nothing moved');
+    assert.deepEqual(questionHandover(question, null), { teacherEmail: null, classId: null }, 'taken off every class');
+    assert.deepEqual(questionHandover(question, { teacherOfRecord: '', classId: 'c1' }), { teacherEmail: null, classId: 'c1' });
+  }
+  assert.equal(questionHandover({ teacherEmail: null, classId: null }, null), null, 'nobody already');
 });
 
 test('the handover runs wherever a student\'s teacher of record changes', () => {
   const reauthorize = executableSource(region(rawIndex, 'async function reauthorizeStudentRecords(', '// Class Points accounts and transactions', 'reauthorizeStudentRecords'));
-  assert.match(reauthorize, /counts\.askTeacherQuestions = await handOverOpenTeacherQuestions\(db, studentId, classRecord, apply\);/);
-  const handover = region(index, 'async function handOverOpenTeacherQuestions(', '\n}\n', 'the handover');
-  assert.match(handover, /\.where\("studentId", "==", studentId\)\s*\.where\("status", "==", "open"\)/);
-  assert.match(handover, /lifecycle\.openQuestionHandover\(entry\.data\(\) \|\| \{\}, classRecord\)/);
+  assert.match(reauthorize, /counts\.askTeacherQuestions = await handOverTeacherQuestions\(db, studentId, classRecord, apply\);/);
+  const handover = region(index, 'async function handOverTeacherQuestions(', '\n}\n', 'the handover');
+  assert.match(handover, /\.where\("studentId", "==", studentId\)/);
+  assert.doesNotMatch(handover, /"status"/, 'answered ones too');
+  assert.match(handover, /lifecycle\.questionHandover\(entry\.data\(\) \|\| \{\}, classRecord\)/);
   // The older one-student path runs the same rewrite: tests/integration/accessMoves.test.mjs.
 });
 

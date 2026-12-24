@@ -24,7 +24,7 @@ const LIST = 'authorizedTeacherEmails';
 /**
  * Every collection whose records carry the list, the most sensitive first.
  * `student`: how a record names its student. tests/platform/recordReaders.test.mjs
- * holds this equal to the collections firestore.rules opens by the list.
+ * holds this equal to the collections firestore.rules opens by the list, or by one address (`reader`).
  */
 export const RECORDS_WITH_READERS = Object.freeze([
   ...['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants',
@@ -32,6 +32,8 @@ export const RECORDS_WITH_READERS = Object.freeze([
   ...['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides',
     'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'].map((name) => ({ name, student: 'in a field' })),
   ...['studentMasteryProfiles', 'studentMasteryHistory', 'studentRetentionSchedules', 'studentCcmrPlans'].map((name) => ({ name, student: 'in its id' })),
+  // A question names one reader, the teacher it is addressed to.
+  { name: 'askTeacherQuestions', student: 'in a field', reader: 'teacherEmail' },
 ].map(Object.freeze));
 
 /** What one record can be. Every record read is exactly one of these. */
@@ -60,6 +62,7 @@ const studentOf = {
   'in a field': (entry) => clean(entry.get('studentId')),
   'in its id': (entry) => entry.id,
 };
+const listOf = (entry, { reader }) => (reader ? [entry.get(reader)].filter(Boolean) : entry.get(LIST));
 const queryOf = (db, { name, student }) => (student === 'under the roster row' ? db.collectionGroup(name) : db.collection(name));
 
 const pagesOf = async function* (query, fields, pageSize) {
@@ -119,10 +122,10 @@ export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE, fou
   for (const spec of RECORDS_WITH_READERS) {
     const counts = { scanned: 0, ...Object.fromEntries(Object.keys(STATES).map((state) => [state, 0])) };
     // eslint-disable-next-line no-await-in-loop
-    for await (const docs of pagesOf(queryOf(db, spec), spec.student === 'in a field' ? ['studentId', LIST] : [LIST], pageSize)) {
+    for await (const docs of pagesOf(queryOf(db, spec), [...(spec.student === 'in a field' ? ['studentId'] : []), spec.reader || LIST], pageSize)) {
       docs.forEach((entry) => {
         const studentId = studentOf[spec.student](entry);
-        const stored = entry.get(LIST);
+        const stored = listOf(entry, spec);
         const right = lists.get(studentId);
         const state = stateOf({ studentId, stored, right });
         counts.scanned += 1;

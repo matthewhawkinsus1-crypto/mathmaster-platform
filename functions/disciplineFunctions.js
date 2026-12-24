@@ -416,9 +416,11 @@ exports.submitDisciplineFormsNow = onCall({ timeoutSeconds: 300 }, withCallerDis
   const dateKey = disciplineText(request.data?.dateKey, 10);
   if (dateKey && !DATE_KEY.test(dateKey)) throw new HttpsError("invalid-argument", "Choose a date.");
   const teacherEmail = authority ? authority.teacherOfRecord : callerEmail(request);
+  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request));
   const summary = await submitDisciplineForms({
     db, logger, force: true,
-    scope: { teacherEmail, ...(authority ? { classIds: [authority.classId] } : {}), ...(dateKey ? { dateKey } : {}) },
+    // A student who has left the class is not a teacher's to send for: theirs go with the scheduled run.
+    scope: { teacherEmail, ...(isRootAdmin ? {} : { taughtBy: callerEmail(request) }), ...(authority ? { classIds: [authority.classId] } : {}), ...(dateKey ? { dateKey } : {}) },
   });
   logger.info("Discipline forms sent now", { by: callerEmail(request), submitted: summary.submitted.length, unknown: summary.unknown.length, failed: summary.failed.length });
   return summary;

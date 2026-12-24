@@ -45,6 +45,8 @@ const recordsOf = (studentId) => {
     ...child.map((name) => [`grades/${studentId}/${name}/r1`, context]),
     ...byField.map((name) => [`${name}/${studentId}-r1`, { ...context, balance: 7, status: 'pending' }]),
     ...direct.map((name) => [`${name}/${studentId}`, context]),
+    // Answered: a waiting one is moved the same way.
+    [`askTeacherQuestions/${studentId}-r1`, { studentId, classId: CLASS_A, teacherEmail: A, status: 'answered', answeredBy: A }],
   ]);
 };
 // Whose class a record names is part of what it says: a wallet, a grant and a note stay the old class's.
@@ -65,6 +67,10 @@ const readersOf = async (studentId) => {
 };
 const assertAllNamed = async (studentId, list, classId) => {
   for (const [path, data] of Object.entries(await readersOf(studentId))) {
+    if (path.startsWith('askTeacherQuestions/')) {
+      assert.deepEqual([data.teacherEmail, data.classId, data.answeredBy], [list[0] ?? null, classId, A], path);
+      continue;
+    }
     assert.deepEqual(data.authorizedTeacherEmails, list, path);
     assert.equal(data.originTeacherEmail, A, `${path} keeps where it came from`);
     assert.equal(data.classId, KEEPS_CLASS.test(path) ? CLASS_A : classId, `${path} class`);
@@ -108,6 +114,20 @@ test('moved to another class: every record is the new teacher\'s alone, at once,
   await age(studentId, 21);
   await sweep();
   assert.equal((await jobRef(studentId).get()).exists, false, 'nothing left');
+});
+
+test('a pass that finds nothing to change within ten minutes of the move keeps the job, so a record written late is still put right', async () => {
+  const studentId = await seedStudent('quiet');
+  await fns.setStudentClass.run(root({ studentId, classId: CLASS_B }));
+  await age(studentId, 5);
+  await sweep();
+  assert.equal((await jobRef(studentId).get()).exists, true, 'nothing left to change, and it waits all the same');
+  // Already on its way when the student moved, and only now written.
+  const late = db.doc(`latePassUses/${studentId}-late`);
+  await late.set({ studentId, classId: CLASS_A, originTeacherEmail: A, authorizedTeacherEmails: [A] });
+  await age(studentId, 11);
+  await sweep();
+  assert.deepEqual((await late.get()).data().authorizedTeacherEmails, [B]);
 });
 
 test('one student\'s move that stops part-way: the call succeeds, says so, and the job finishes it', async () => {
@@ -228,6 +248,47 @@ test('the scheduled job takes due jobs only, and only its own district\'s when t
   await Promise.all(['due', 'later', 'elsewhere'].map((name) => jobRef(`${RUN}-${name}`).delete()));
 });
 
+test('an administrator puts right something in the class a student has left: it is their teacher now who reads it', async () => {
+  const studentId = await seedStudent('undo');
+  const asA = (data) => ({ auth: { uid: `${RUN}-ta`, token: { role: 'teacher', email: A, email_verified: true } }, data, rawRequest: { headers: {} } });
+  await db.doc(`classPointAccounts/${studentId}-r1`).delete();
+  const award = await fns.awardClassPoints.run(asA({ studentId, classId: CLASS_A, amount: 2, reasonCode: 'participation', requestId: `${RUN}-award` }));
+  await db.doc(`rewardGrants/${studentId}-spent`).set({ studentId, classId: CLASS_A, rewardCode: 'practicePass', status: 'redeemed', originTeacherEmail: A, authorizedTeacherEmails: [A], source: { type: 'teacher' } });
+  await db.doc(`classPointRewardRedemptions/${studentId}-pass`).set({ studentId, classId: CLASS_A, assignmentId: 'a1', status: 'redeemed', paidWith: 'pass', grantId: `${studentId}-spent` });
+  await db.doc(`classPointRewardRedemptions/${studentId}-points`).set({ studentId, classId: CLASS_A, assignmentId: 'a2', status: 'redeemed', paidWith: 'classPoints', amount: 5 });
+  await db.doc(`latePassUses/${studentId}-use`).set({ studentId, classId: CLASS_A, assignmentId: 'a1', status: 'redeemed', grantId: `${studentId}-spent`, originTeacherEmail: A, authorizedTeacherEmails: [A] });
+  await fns.setStudentClass.run(root({ studentId, classId: CLASS_B }));
+
+  const reversed = await fns.reverseClassPointAward.run(root({ transactionId: award.transactionId, reason: 'By mistake.', requestId: `${RUN}-reverse` }));
+  assert.deepEqual(reversed.account.authorizedTeacherEmails, [B]);
+  assert.deepEqual(reversed.transaction.authorizedTeacherEmails, [B]);
+  await fns.undoPracticePassRedemption.run(root({ redemptionId: `${studentId}-pass`, reason: 'By mistake.' }));
+  await fns.undoPracticePassRedemption.run(root({ redemptionId: `${studentId}-points`, reason: 'By mistake.' }));
+  await fns.undoLatePassUse.run(root({ useId: `${studentId}-use`, reason: 'By mistake.' }));
+  let seen = 0;
+  for (const name of ['classPointAccounts', 'classPointTransactions', 'rewardGrants', 'latePassUses']) {
+    for (const entry of (await db.collection(name).where('studentId', '==', studentId).get()).docs) {
+      seen += 1;
+      assert.deepEqual(entry.data().authorizedTeacherEmails, [B], entry.ref.path);
+    }
+  }
+  assert.ok(seen >= 9, `the undos wrote their records (${seen})`);
+});
+
+test('a zero an administrator gives is on record for the student\'s teacher', async () => {
+  const studentId = await seedStudent('zero', { classId: CLASS_B, teacher: B });
+  const assignmentId = `${RUN}-zero-work`;
+  await db.collection('assignments').doc(assignmentId).set({ title: 'Work', questions: [{ prompt: '1' }] });
+  const zero = { studentId, assignmentId, action: 'issueZero', reasonCode: 'cellPhoneUse', academicIntegrityConsequence: { scope: 'assignment', incidentReason: 'cellPhoneUse', participantRole: 'individual', teacherConfirmed: true } };
+  await fns.overrideStudentAssignmentGrade.run(root(zero));
+  const events = (await db.collection('studentSupportEvents').where('studentId', '==', studentId).get()).docs.map((entry) => entry.data()).filter((entry) => entry.assignmentId === assignmentId);
+  assert.deepEqual(events.map((entry) => entry.kind).sort(), ['academicIntegrityIncident', 'parentFollowUp']);
+  events.forEach((entry) => {
+    assert.deepEqual(entry.authorizedTeacherEmails, [B]);
+    assert.equal(entry.createdByEmail, ROOT_ADMIN_EMAIL, 'who gave it');
+  });
+});
+
 after(async () => {
   const students = (await db.collection('grades').where(admin.firestore.FieldPath.documentId(), '>=', RUN).where(admin.firestore.FieldPath.documentId(), '<', `${RUN}~`).get()).docs;
   for (const { id } of students) {
@@ -310,8 +371,8 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
 
     const dry = run();
     const plan = planOf(dry);
-    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 21\./);
-    assert.match(dry.stdout, /Would queue the move job for 2 students and set 21 records/);
+    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 22\./);
+    assert.match(dry.stdout, /Would queue the move job for 2 students and set 22 records/);
     assert.doesNotMatch(dry.stdout, /left-behind|settled|gone|@|class-/, 'numbers only');
 
     // Not without the whole yes, not with another plan, not once something has changed.
@@ -331,9 +392,9 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
     const after = await everything(store);
     const { 'accessMoves/left-behind': job, ...rest } = after;
     const gone = new Set(Object.keys(recordsOf('gone')));
-    assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, authorizedTeacherEmails: [] } : data])), 'one job, and the lists of the student off the roster; nothing else');
+    assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, ...(where.startsWith('askTeacherQuestions/') ? { teacherEmail: null } : { authorizedTeacherEmails: [] }) } : data])), 'one job, and the lists of the student off the roster; nothing else');
     assert.equal(job.keepRecommendation, true);
-    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 21 records to nobody\./);
+    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 22 records to nobody\./);
     const receiptText = fs.readFileSync(path.join(work, 'done', 'record-readers-receipt.json'), 'utf8');
     const receipt = JSON.parse(receiptText);
     assert.equal(receipt.status, 'done');

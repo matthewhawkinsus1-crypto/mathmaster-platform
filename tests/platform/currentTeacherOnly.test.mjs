@@ -48,13 +48,22 @@ test('an archived class still answers with its teacher, as today: when that ends
   assert.deepEqual(currentTeacherList({ student: STUDENT, classRecord: { ...CLASS, status: 'archived' } }), [NOW]);
 });
 
+test('a student in no class: the class a record came from does not answer for them', () => {
+  assert.deepEqual(currentTeacherList({ student: { classId: null }, classRecord: OLD_CLASS }), []);
+  assert.deepEqual(currentTeacherList({ student: { assignedTeacherEmail: NOW }, classRecord: OLD_CLASS }), [NOW]);
+});
+
+test('Class Points cannot be written without saying where the student is now', () => {
+  assert.throws(() => classPointsAuthorizationContext({ classRecord: OLD_CLASS, existingRecord: STALE }), /roster row/);
+});
+
 const LISTS = {
   'a new record': () => buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS, student: STUDENT }),
   'a class move': () => reauthorizeContext(STALE, { classRecord: CLASS }),
   'the backfill of a record with no list': () => planAuthorizationBackfill({
     records: [{ id: 'e', originTeacherEmail: FORMER }], studentId: 'S1', classRecord: CLASS, student: STUDENT,
   }).updates[0].fields,
-  'class points, the class handed over': () => classPointsAuthorizationContext({ classRecord: CLASS, existingRecord: STALE }),
+  'class points, the class handed over': () => classPointsAuthorizationContext({ classRecord: CLASS, existingRecord: STALE, studentRecord: STUDENT }),
   'class points of a class the student has left': () => classPointsAuthorizationContext({ classRecord: OLD_CLASS, existingRecord: STALE, studentRecord: STUDENT }),
   'a class points record on a handover': () => reauthorizeClassPointsRecord(STALE, { classRecord: CLASS }),
   'assignment controls': () => overrideAuthorizationContext({ existing: STALE, studentId: 'S1', classRecord: CLASS, student: STUDENT }),

@@ -2305,6 +2305,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
   const nowIso = new Date().toISOString();
   const identity = await studentIdentity();
   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
+  const { currentTeacherList } = await import("./shared/authorizationContext.mjs");
   const stamp = await districtStampFor(request.auth);
 
   let answerHistoryOverride = null;
@@ -2318,6 +2319,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
     if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
       throw new HttpsError("permission-denied", "Only this student's teacher of record may change this assignment grade.");
     }
+    const currentTeachers = currentTeacherList({ student: gradeData, classRecord: classSnap?.exists ? { ...classSnap.data(), classId: classSnap.id } : null });
     const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
     if (!authLib.isRootAdminEmail(teacherEmail) && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null })) {
       throw new HttpsError("permission-denied", "This assignment is not assigned to the student's current class.");
@@ -2378,7 +2380,8 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
         studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)),
         classId: gradeData.classId || null, assignmentId, assignmentTitle: assignment.title || null,
         originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
-        createdByEmail: teacherEmail, authorizedTeacherEmails: [teacherEmail], createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
+        // An administrator may give the zero: who reads it is the student's teacher.
+        createdByEmail: teacherEmail, authorizedTeacherEmails: currentTeachers, createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
         source: "teacher", confidence: "confirmed", relatedEventId: incidentRef.id };
       transaction.set(incidentRef, stamp(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
         signalKey: `academicIntegrityIncident:${incidentRef.id}`, summary: ASSIGNMENT_ZERO_REASONS[reasonCode], note: incidentDetails.note,

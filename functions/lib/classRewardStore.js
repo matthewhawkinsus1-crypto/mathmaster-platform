@@ -249,7 +249,7 @@ async function redeemClassReward(db, {
     }
 
     const at = new Date(nowMs).toISOString();
-    const authorization = classPoints.classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
+    const authorization = classPoints.classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord: gradeData });
     const debitId = debitIdFor(requestDocId);
     const request = rules.buildClassRewardRequest({
       requestDocId,

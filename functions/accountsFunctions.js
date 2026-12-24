@@ -126,13 +126,12 @@ const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
  * leaves alone what the new teacher has made since. `keepRecommendation`: nobody
  * moved, so their My Path recommendation stays.
  */
-async function handOverOpenTeacherQuestions(db, studentId, classRecord, apply) {
+async function handOverTeacherQuestions(db, studentId, classRecord, apply) {
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
-  const waiting = await db.collection(lifecycle.ASK_TEACHER_COLLECTION)
+  const asked = await db.collection(lifecycle.ASK_TEACHER_COLLECTION)
     .where("studentId", "==", studentId)
-    .where("status", "==", "open")
     .get();
-  return apply(waiting.docs, (entry) => lifecycle.openQuestionHandover(entry.data() || {}, classRecord));
+  return apply(asked.docs, (entry) => lifecycle.questionHandover(entry.data() || {}, classRecord));
 }
 
 async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null, keepRecommendation = false } = {}) {
@@ -210,9 +209,10 @@ async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs
     });
   }
 
-  // "Ask my teacher": a question still waiting goes to the new teacher of
-  // record, so it reaches a list someone reads (TT26).
-  counts.askTeacherQuestions = await handOverOpenTeacherQuestions(db, studentId, classRecord, apply);
+  // "Ask my teacher": a question goes to the new teacher of record, so a
+  // waiting one reaches a list someone reads (TT26) and the teacher before
+  // reads neither.
+  counts.askTeacherQuestions = await handOverTeacherQuestions(db, studentId, classRecord, apply);
   // Class Points accounts and transactions are scoped to studentId + classId
   // and must never migrate between classes: a wallet the student earned in a
   // class they have since left keeps its class and its balance. Who may read

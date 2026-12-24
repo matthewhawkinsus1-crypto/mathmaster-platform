@@ -58,6 +58,7 @@ const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))]
  * believed only when it IS that class: a record about an old class (a wallet, a
  * reward request) must not name the old class's teacher. Otherwise the roster
  * row's own copy of its class's teacher answers. Empty when there is nobody.
+ * A row that names no class is in none: no class's teacher answers for it.
  * This list is what a record's `authorizedTeacherEmails` holds.
  *
  * `student` may be left out only where `classRecord` is known to be the
@@ -69,7 +70,7 @@ const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))]
 export const currentTeacherList = ({ student = null, classRecord = null } = {}) => {
   const classIds = classIdsOfStudent(student);
   const recordClassId = String(classRecord?.classId ?? '').trim();
-  const isTheirClass = !classIds.length || !recordClassId || classIds.includes(recordClassId);
+  const isTheirClass = !student || (classIds.length > 0 && (!recordClassId || classIds.includes(recordClassId)));
   const ofClass = isTheirClass ? teachersOfClass(classRecord).map((teacher) => teacher.email) : [];
   return uniqueEmails(ofClass.length ? ofClass : [student?.assignedTeacherEmail]);
 };

@@ -24,6 +24,9 @@ const { ACCESS_MOVES_COLLECTION, accessMoveJob } = createRequire(import.meta.url
 const AT_ONCE = 20;
 const PER_TRANSACTION = 100;
 const LIST = 'authorizedTeacherEmails';
+/** What nobody looks like on a record: an empty list, or no address on a question. */
+const nobodyOn = (entry) => (entry.ref.parent.id === 'askTeacherQuestions' ? { teacherEmail: null } : { [LIST]: [] });
+const namesSomeone = (entry) => (entry.ref.parent.id === 'askTeacherQuestions' ? Boolean(entry.get('teacherEmail')) : entry.get(LIST)?.length > 0);
 
 /** The counts, what would be written, and the code that names exactly that, in this project. */
 export const planRewrite = async (db, { project, pageSize }) => {
@@ -51,14 +54,14 @@ const queueOne = (db, studentId) => db.runTransaction(async (transaction) => {
 });
 
 const emptyLists = (db, paths) => db.runTransaction(async (transaction) => {
-  const entries = (await transaction.getAll(...paths.map((path) => db.doc(path)))).filter((entry) => entry.exists && entry.get(LIST)?.length);
+  const entries = (await transaction.getAll(...paths.map((path) => db.doc(path)))).filter((entry) => entry.exists && namesSomeone(entry));
   if (!entries.length) return 0;
   const studentOf = (entry) => (entry.ref.path.startsWith('grades/') ? entry.ref.path.split('/')[1] : String(entry.get('studentId') ?? '').trim() || entry.id);
   const students = [...new Set(entries.map(studentOf))];
   const rows = await transaction.getAll(...students.map((studentId) => db.collection('grades').doc(studentId)));
   const back = new Set(students.filter((_, index) => rows[index].exists));
   const left = entries.filter((entry) => !back.has(studentOf(entry)));
-  left.forEach((entry) => transaction.update(entry.ref, { [LIST]: [] }));
+  left.forEach((entry) => transaction.update(entry.ref, nobodyOn(entry)));
   return left.length;
 });
 
