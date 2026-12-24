@@ -54,9 +54,11 @@ Each was checked against the server's own function in the emulator, and each has
 
 | Patch | Base (tree) | Tree after | sha256 | State |
 |---|---|---|---|---|
-| `PATH-B-ON-WHOLE-SKILL.patch` | `main` `498674247` with #957 at `3292cf33d` (`0e42723f0e52`) | `5b202067ab97` | `59c0f334f602c1185ac1a818913ac685d22304d8b20809bf5eba72fcc8581530` | HELD: needs an audit, the integrator's word on `functions/mathPathFunctions.js`, and the owner's yes |
-| `ASVAB-1-ON-CONTENT-FIXES-2.patch` | `main` `498674247` with #959 at `3c68e39ae` (`03e7b5dbdfb9`) | `6e78adf73aea` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | HELD: needs an audit as a second form, a clean full run, and the owner's word on what the page left out |
+| `PATH-B-ON-WHOLE-SKILL.patch` | `main` `498674247` with #957 at `3292cf33d` (`0e42723f0e52`) | `5b202067ab97` | `59c0f334f602c1185ac1a818913ac685d22304d8b20809bf5eba72fcc8581530` | **Do not take it as it is.** Audit two: TAKE WITH CHANGES, one, which must go in. See below |
+| `ASVAB-1-ON-CONTENT-FIXES-2.patch` | `main` `498674247` with #959 at `3c68e39ae` (`03e7b5dbdfb9`) | `6e78adf73aea` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | Audit two: CONFIRMED, TAKE on the owner's yes. HELD for a clean full run and the owner's word on what the page left out |
 
+- **PATH-B, the fault audit two found.** The record it writes for each course is too big for Firestore, which allows 40,000 index entries a record. It comes to between 41,312 and 42,597, against about 27,000 on `main`. In production the write would be refused. The emulator does not check that limit, so this lane's tests could not see it. The older cut, `fd87beebdfc9…`, has the same fault, and its TAKE is withdrawn.
+- **PATH-B, the claim: `firestore.indexes.json`.** The fix is one entry under `fieldOverrides`, so that Firestore stops indexing the `frameworks` field of `pathCoverage`. Nothing searches that collection. The record then comes to about 23,700. That file needs the integrator's go-ahead, so nothing is cut yet. With the word, this lane adds the entry, a test that counts the entries from the built-in bank, and a line in the note: the index settings deploy, and finish, before the functions.
 - **PATH-B, what ran:** its emulator test, 11 of 11. The tests near it, 1,076 of 1,076. The ledger is clean. Server function touched: `rebuildStoredPathCoverage` and the functions that call it.
 - **PATH-B, seen red:** with Test questions let back in, 1 of 11 fails. With the old filter, 5 of 11 fail, because the index opens no exam at all.
 - **ASVAB-1, what ran:** the tests near it, 100 of 100. The ledger is clean. With the old question put back, its test goes red. No server function is touched.
