@@ -84,6 +84,14 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Fifty-first gather, 14:46 UTC on 2026-12-24: 1 row since the fiftieth gather
+
+### lane-recovery-turn-in-build @ `6c226429c` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, a Recovery handed in as a whole, a question with more than one part, after the last part | "Review all parts, then submit" just above a button that says "Save answer". Pressing the Recovery's own Submit there, then "Submit anyway", turns it in without the answer on the screen. On main `8397800f19fe` alone (`recovery-turn-in-build/pictures/submit-or-save/question-2-saved-1366-main-alone.jpg`) | yes | student | `src/MultiAnswerGrader.jsx`:404 and `src/components/question/RichQuestionRuntime.jsx`:324, `reviewHeading` | demo-school test page, a made-up student, rig `ea9fbd901` |
+
 ## Fiftieth gather, 14:06 UTC on 2026-12-24: 1 row since the forty-ninth gather
 
 ### lane-recovery-turn-in-build @ `ceed1b349` (1 new)
