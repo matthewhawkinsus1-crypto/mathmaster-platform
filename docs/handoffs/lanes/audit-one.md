@@ -2,6 +2,15 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 14:44 UTC: GATE RIDER 9G, the scroll check made certain: TAKE, after 9F
+
+- claude/lane-build-gate-rider at be05b93ad, GATE-RIDER-9G-SCROLL-TEST.patch, sha256 e217c4b8c27d96d8a62d4cfe99e131d8ceff3d67a4ee9247d1f15eb50b6cbea4. A test only: one file, tests/browser/gateRiderApp.mjs, no ledger record, no reason to compare.
+- On main 8397800f19fe, rebuilt: 1 to 9G is **3c7f24e0df3b**. The lane's message gives 09c0e28bc7bb for it, which is the tree one patch later, after EXIT-TICKET-TIMING-ENDS. Whole stack with the join 271c525d73c5; with the held patch 0f51b5fbebf1. Ledger 0. Every other patch keeps its sha256.
+- **It loosens nothing.** What is expected is the same, word for word. The cart's own clock is held to a millisecond for each frame drawn until the check has looked, then let go. In the code of the tool and the lesson screen, only the cart rides by that clock.
+- **It still catches the fault.** Four breaks of mine in GateRider.jsx: the student's wheel not noticed, 3 of 23 red; the finger, 3; the key, 3; the page following whatever the student does, 9. Each break turns its own checks red and no others.
+- **It cures the timing.** On a machine at ten times its load the old check failed once in the two runs I made of it, on "a last miss, by finger: scrolled while the cart was rolling"; 9G passed both of its runs beside it. At a lighter load both pass. The lane's own count is 10 of 10.
+- Run with the real app on my own sealed rig, this part of the file only.
+
 ## 2026-12-24 13:57 UTC: the REASONS in every re-cut compared: none lost or changed by a re-cut, one says a little too much. Recovery cut 1 and The Balance patch 3, new forms: CONFIRMED
 
 **1. THE REASONS.** Asked by the lanes lead. For the re-cuts I confirmed today, each ledger record compared old against new by file, key, box and reason: 33 steps from one form to the next (the shuffle's three, TEKS-COUNTS, The Balance 3, Gate Rider 3 and its held patch, checker A2, Recovery 1, 2, 3, 4, 5, 6 and 10, rows 16 and 29).
