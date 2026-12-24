@@ -9,6 +9,6 @@
 5B-PANEL | applies exit 0 | tree 2f1b267d11e5744263b54afd9bc42b2e1bf92eba | ledger exit 0 | same file as restack-5083a3cd | sha256 aef2911184404f432fed3950bdc4628e2363025a77867780e93927816e6938ba
 5C-BUTTON | applies exit 0 | tree 9f131c71cb8758dd32d8a6a61b6283f5c9d808c5 | ledger exit 0 | NEW (joins and context only) | sha256 1917594013c6512d7b6b0eca015997d300ea68a799b8a0a855a429e9a7ddbb96
 5D-STUDENT-LESSON | applies exit 0 | tree 7e29621ac005b81d9f44a15451f62c98f2c3e79d | ledger exit 0 | NEW (joins and context only) | sha256 88fc633ec70884b5dd3b6ccae1325689c1ffa5c7d3bf58096252e153256c6ac6
-5E-PREVIEW | applies exit 0 | tree ade4c3c2ac6cf81dd4c9ff469e7fb428e2766360 | ledger exit 0 | same file as restack-5083a3cd | sha256 5337062bc45424f5c9eb39e7d280e53cae461693fae8383247c24a9c6fb56008
-5F-PANEL-AFTER-THE-WALK | applies exit 0 | tree 6fded1aa4b9f4b7deec9156680bef0e19510dec9 | ledger exit 0 | same file as restack-5083a3cd | sha256 a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed
-ALTERNATIVE (against main) | applies exit 0 | tree 69c29d6e8108 | ledger exit 0 | same file as restack-5083a3cd | sha256 42b99a0fe74f6b9386a0d62d709c8a6871a3001362840aeb85ae0cb0c37b8c4b
+5E-PREVIEW | applies exit 0 | tree f339a7bd5a8fb59f14ad20bfbc3a124b776dd198 | ledger exit 0 | NEW (test files) | sha256 d5b665f1393cf3fe58726da3b479de10d55e12284ed8b5ab376d4dfa8e7f8ab5
+5F-PANEL-AFTER-THE-WALK | applies exit 0 | tree 72397f44fd90ea10c1fe3d5ffcf429bd8b1725d3 | ledger exit 0 | same file as restack-5083a3cd | sha256 a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed
+ALTERNATIVE (against main) | applies exit 0 | tree 44d8dbb27299 | ledger exit 0 | same file as restack-5083a3cd | sha256 42b99a0fe74f6b9386a0d62d709c8a6871a3001362840aeb85ae0cb0c37b8c4b

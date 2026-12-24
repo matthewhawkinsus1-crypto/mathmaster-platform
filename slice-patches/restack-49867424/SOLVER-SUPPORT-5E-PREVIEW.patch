@@ -1,4 +1,4 @@
-From 314534155369cb83beea24fafda8ac65f9fc91b3 Mon Sep 17 00:00:00 2001
+From 219d99c22508965f8c7f061feed020dfc6f2e3d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:26:38 +0000
 Subject: [PATCH] Solver as a support, slice 5e: the owner's preview switch,
@@ -10,13 +10,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
  tests/browser/solverSupportDistrictStandIn.js |  13 +
  tests/browser/solverSupportNewStudentView.mjs | 281 ++++++++++++++++++
  ...olverSupportNewStudentView.vite.config.mjs |  13 +
- tests/browser/solverSupportPreview.mjs        |  17 ++
+ tests/browser/solverSupportPreview.mjs        |  19 ++
  tests/browser/teacherWorkflow/fakeServer.js   |   3 +
- 6 files changed, 331 insertions(+)
+ .../solverSupportPreviewSwitch.test.mjs       |  36 +++
+ 7 files changed, 369 insertions(+)
  create mode 100644 tests/browser/solverSupportDistrictStandIn.js
  create mode 100644 tests/browser/solverSupportNewStudentView.mjs
  create mode 100644 tests/browser/solverSupportNewStudentView.vite.config.mjs
  create mode 100644 tests/browser/solverSupportPreview.mjs
+ create mode 100644 tests/platform/solverSupportPreviewSwitch.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/solver-support-slice5.md b/docs/plans/switch-ledger/notes/solver-support-slice5.md
 index f144341b581e7d2518ed977c6c06622d29ad9074..59eb3c132336f3106a31c5f150b9407245eae12b 100644
@@ -32,16 +34,16 @@ index f144341b581e7d2518ed977c6c06622d29ad9074..59eb3c132336f3106a31c5f150b94072
 +Tests only: nothing under `src/` or `functions/` changes. `tests/browser/solverSupportPreview.mjs` opens locks 1 and 2 for a page served from a config under `tests/`; `node tests/browser/solverSupportNewStudentView.mjs` presses the button in the new student view, on a phone and a laptop, and reads what the made-up server (the real server's own record builder) stored.
 diff --git a/tests/browser/solverSupportDistrictStandIn.js b/tests/browser/solverSupportDistrictStandIn.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..9ccbdf8229d950ebab3eec3916dee2a8f2227b6c
+index 0000000000000000000000000000000000000000..7843f835737ce371335c58644f5b12ae3ff6482e
 --- /dev/null
 +++ b/tests/browser/solverSupportDistrictStandIn.js
 @@ -0,0 +1,13 @@
 +// The district's later-screen switches as the real file has them, with the solver-support switch read from the page's
-+// address (&district=off turns it off; on when absent). Served in place of src/platform/district/districtLaterScreens.js
++// address (&district=off or plain turns it off; on when absent). Served in place of teacherWorkflow/plainDistrictLater.js
 +// by solverSupportPreview.mjs only: test pages and the owner's preview, never the site.
 +import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES as REAL } from '../../src/platform/district/districtLaterScreens.js';
 +
-+const on = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('district') !== 'off';
++const on = typeof window === 'undefined' || !['off', 'plain'].includes(new URLSearchParams(window.location.search).get('district'));
 +export { LATER_DISTRICT_SCREENS };
 +export const LATER_DISTRICT_SWITCHES = Object.freeze({ ...REAL, solverSupport: on });
 +export const laterScreenOn = (screen) => {
@@ -357,14 +359,16 @@ index 0000000000000000000000000000000000000000..2ddd799dce3b1a8c28f869d38135a052
 +};
 diff --git a/tests/browser/solverSupportPreview.mjs b/tests/browser/solverSupportPreview.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a93495ffc8a96aa1a63b8cf5ddc63b0ef051ff37
+index 0000000000000000000000000000000000000000..dc128f0259e5efeb4917a592d5286138cfdaf6e6
 --- /dev/null
 +++ b/tests/browser/solverSupportPreview.mjs
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,19 @@
 +/*
 + * WHAT TURNS THE SOLVER'S BUTTON ON IN A TEST PAGE OR THE OWNER'S PREVIEW, and nowhere else (Q218: "for his preview
 + * only"). The two locks it opens are for that page alone: the build constant, and the district switch, by serving
-+ * solverSupportDistrictStandIn.js in place of the real one. The harness's made-up server asks the same switch.
++ * solverSupportDistrictStandIn.js in place of the harness's own (teacherWorkflow/plainDistrictLater.js, which already
++ * stands in for the real one: a swap of the real file would never be reached). The harness's made-up server asks the
++ * same switch.
 + *
 + *   { define: { ...define, ...SOLVER_SUPPORT_PREVIEW_DEFINE }, plugins: [solverSupportPreviewSwitch(), ...plugins] }
 + */
@@ -376,7 +380,7 @@ index 0000000000000000000000000000000000000000..a93495ffc8a96aa1a63b8cf5ddc63b0e
 +
 +export const SOLVER_SUPPORT_PREVIEW_DEFINE = Object.freeze({ 'globalThis.__SOLVER_SUPPORT_BUTTON__': 'true' });
 +export const solverSupportPreviewSwitch = () => swapModules('solver-support-preview-switch', [
-+  [path.resolve(here, '../../src/platform/district/districtLaterScreens.js'), path.join(here, 'solverSupportDistrictStandIn.js')],
++  [path.join(here, 'teacherWorkflow/plainDistrictLater.js'), path.join(here, 'solverSupportDistrictStandIn.js')],
 +]);
 diff --git a/tests/browser/teacherWorkflow/fakeServer.js b/tests/browser/teacherWorkflow/fakeServer.js
 index 8deb2240864d71b5c499d6d311db5af7e43ff144..a104f3899770b4ad1d7e33f05c67f77b7f498a7a 100644
@@ -399,6 +403,48 @@ index 8deb2240864d71b5c499d6d311db5af7e43ff144..a104f3899770b4ad1d7e33f05c67f77b
    });
    if (built.blocked) {
      return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: built.reason };
+diff --git a/tests/platform/solverSupportPreviewSwitch.test.mjs b/tests/platform/solverSupportPreviewSwitch.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f6e3e4338e1fa75a4f2f6fbacbccf7a1e960eb9e
+--- /dev/null
++++ b/tests/platform/solverSupportPreviewSwitch.test.mjs
+@@ -0,0 +1,36 @@
++// THE OWNER'S PREVIEW REALLY TURNS THE SOLVER'S SWITCH ON, asked of Vite as the harness runs it: the harness has a
++// stand-in of its own for the same module, and a preview that missed it would show no button and say nothing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtempSync, rmSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++const switchesUnder = async (configFile) => {
++  const { createServer } = await import('vite');
++  const { default: config } = await import(pathToFileURL(path.join(repo, 'tests/browser', configFile)).href);
++  const cacheDir = mkdtempSync(path.join(os.tmpdir(), 'mm-solver-preview-'));
++  const server = await createServer({
++    ...config, configFile: false, cacheDir, logLevel: 'silent', server: { middlewareMode: true, ws: false, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] },
++  });
++  try {
++    // The app's and the made-up server's import of the switch, each as Vite answers it.
++    const answers = [];
++    for (const importer of ['src/services/assignmentAiService.js', 'tests/browser/teacherWorkflow/fakeServer.js']) {
++      const { id } = await server.environments.client.pluginContainer.resolveId(path.join(repo, 'src/platform/district/districtLaterScreens.js'), path.join(repo, importer));
++      const { laterScreenOn } = await server.ssrLoadModule(id);
++      answers.push(laterScreenOn('teacher.solverSupport'), laterScreenOn('student.solverSupport'));
++    }
++    return { answers, button: config.define?.['globalThis.__SOLVER_SUPPORT_BUTTON__'] };
++  } finally { await server.close(); rmSync(cacheDir, { recursive: true, force: true }); }
++};
++
++test('the preview has the switch and the button on; the plain harnesses have both off', { timeout: 120_000 }, async () => {
++  assert.deepEqual(await switchesUnder('solverSupportNewStudentView.vite.config.mjs'), { answers: [true, true, true, true], button: 'true' });
++  for (const plain of ['teacherWorkflow/vite.config.mjs', 'teacherWorkflow/newStudentView.vite.config.mjs']) {
++    assert.deepEqual(await switchesUnder(plain), { answers: [false, false, false, false], button: undefined }, plain);
++  }
++});
 -- 
 2.43.0
 

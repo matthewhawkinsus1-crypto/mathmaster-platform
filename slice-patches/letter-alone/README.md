@@ -1,6 +1,6 @@
 # LETTER-ALONE-FINISHES (fix B)
 
-> **On main `498674247c56` (24 December) both files apply as they are,** same sha256, ledger exit 0: trees `c2b9f034c277`, `730f290e9853`; on the thirteen there `4bd6d719351a`, `a61bf104774d`. Their long runs are on that main: `../restack-49867424/README.md`.
+> **On main `498674247c56` (24 December) both files apply as they are,** same sha256, ledger exit 0: trees `c2b9f034c277`, `730f290e9853`; on the thirteen there `74219741aee1`, `cbb352b3b558`. Their long runs are on that main: `../restack-49867424/README.md`.
 
 > **BOTH FILES CUT AGAIN, 23 December, on main `5083a3cd6aac`, for audit two's two changes** (its verdict on the 20:24 cut: TAKE WITH CHANGES). `3f9f5fec53fa` and `66224dc54f1a` are dead. The marking rule is not touched. **Audit two CONFIRMED both files, TAKE, 21:48 UTC,** once the owner says yes to the wider rule and the browser list, emulators and platform suite are green. Its own click-through on this cut passes. It did not rebuild the two trees on the thirteen.
 >
