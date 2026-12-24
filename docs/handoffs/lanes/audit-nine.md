@@ -30,6 +30,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Held Quiz and Test results and the skill record: three patches, TAKE
+
+On main `45f9341d7` (tree `91a552ff0ea1`), from `claude/lane-live-challenge-game-design`, in this order. They land switched off. Detail goes by message.
+
+| sha256 | Tree after it |
+| --- | --- |
+| `b836d3bf1cfa` | `976bec699f89` |
+| `0b23601ae45b` | `b5daef40e065` |
+| `952c53f0f496` | `353aabc12674` |
+
+**Ran:** the three sha256 and trees match; switch ledger, lint, build, first load and four plain checks exit 0; the built app is the same as main's, all 797 files; the full platform suite exit 0, 23,035 tests, 23,033 pass, 0 fail, 2 skipped. **Not run:** browser journeys, since the built app does not change.
+
 ## Accessibility: a class chosen while a page opens (F23, both views): TAKE, with the owner's yes
 
 `slice-patches/after-group-3/A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`, sha256 `5a9ea08d3ae4`, on main `45f9341d7` (tree `91a552ff0ea1`), giving tree `cae8af81a327`. It replaces `ac8ee0d23220`, which missed the Gradebook, `7ca65322cee2`, whose new test failed by chance, and `9e459ccb4226`, one line of test earlier. **TAKE.**
@@ -40,7 +52,7 @@ Two lines of program. The class a teacher picks on a page now goes to the page t
 
 **It needs the owner's yes,** with today's view named in the question. Leaving the student list alone (`TeacherWorkspace.jsx:1351`) is right: it sets a class only when a student's record is opened.
 
-**Ran on this cut:** sha256 and tree match; ledger and lint exit 0; the three cases together, 8 runs of 8 pass; with the program's lines taken out, all three fail. **On `9e459ccb4226`:** all 27 accessibility cases pass. **On `7ca65322cee2`, the same program:** build, first load and colors exit 0; the two views compared, 96 journeys, no finding. **Not run by me:** the full platform suite, which the lane runs with W on top.
+**Ran on this cut:** sha256 and tree match; ledger and lint exit 0; the three cases together, 8 runs of 8 pass; with the program's lines taken out, all three fail. **On `9e459ccb4226`:** all 27 accessibility cases pass. **On `7ca65322cee2`, the same program:** build, first load and colors exit 0; the two views compared, 96 journeys, no finding. **The full platform suite is the lane's run, not mine:** exit 0; 23,002 tests, 23,000 pass, 0 fail, 2 skipped, with W on top and the program as here; only the one browser test file changed after it. The two files together give tree `d95ff79b1044` here too. **Nothing else is owed.**
 
 ## Polish set A, cut for the main it lands on: TAKE, and sets A and B, 8, 9 and W pass a full run together
 
