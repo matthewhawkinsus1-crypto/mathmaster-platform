@@ -6,7 +6,7 @@
 
 - **Approved as described here:** items 1, 2, 3, 4, 6, 7, 9, 10 and 11.
 - **Item 5 (row 226) is held** until you have seen before-and-after pictures.
-- **Item 8 (row 147) is approved on one condition:** an audit confirms that each check really tests what its sentence says, above all the two safety sentences.
+- **Item 8 (row 147) is approved on one condition:** an audit confirms that each check really tests what its sentence says, above all the two safety sentences. **Settled at about 03:01 UTC (Q389):** the audit found that nine of the ten sentences said more than their check tests, so the owner said yes to truer ones, on both screens. The patch is to be cut again.
 - **Item 12 (row 521) is cut again without row 510.** No button changes on other screens, and nothing is added to the first page.
 
 A yes lets a fix merge once its checks are clean. It is not a release. The page below is as you read it.
