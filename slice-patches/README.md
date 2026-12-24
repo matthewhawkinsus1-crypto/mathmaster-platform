@@ -116,13 +116,14 @@ Only the ledger's words and one line of the note changed since the audited 62ff6
 - When a teacher resumes a paused Test while the student is in another window, the way back could count as a new slip. The logger now reads, as it
   starts, whether the student is away. With real keys, warnings after coming back: 2 without it, 1 with it.
 - One more test: copy and paste from the menu, close to a slip, still count. The code already did this.
-- On main 60a4f37aa: full suite 22,564 tests, 22,562 passed, 0 failed, 2 skipped. First load as written the same. Not run in full on df50a21a8.
+- On main 60a4f37aa: full suite 22,564 tests, 22,562 passed, 0 failed, 2 skipped. First load as written the same.
+- On main df50a21a8, both patches together: 22,904 tests, 22,902 passed, 0 failed, 2 skipped; `secureExamNavigation.mjs` 649 of 649.
 - `secureExamNavigation.mjs`: 636 of 637, then 637 of 637. The one failure is explained: it is the fault below, on main, not this patch.
 
 ## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits
 
 sha256 `c64f4df2e7c8a147426d17c64f72708c41114da09f9b2fa69608ca44df9d4667`, on main df50a21a8, resulting tree `1b346cf3542d0022c0080212f6ce46aeec375275`.
-Over #978 and SECURE-ONE-SLIP-2 it applies too: `2957f3cbad0a583d37c5ba0854a70f52e5aa0e22`. **The owner's yes: Q449**, once the full run is clean and audit eight says take.
+Over #978 and SECURE-ONE-SLIP-2 it applies too: `2957f3cbad0a583d37c5ba0854a70f52e5aa0e22`. **The owner's yes: Q449**, and both conditions are met: the full run is clean and audit eight says TAKE on these bytes.
 Shared file: `src/components/question/RichQuestionRuntime.jsx`, one new line with its comment, one changed line.
 
 In a secure Test, an answer box that a step opens by itself took the cursor while the student was still typing the step. A run of 10 was kept as 1
@@ -137,5 +138,6 @@ digit the same way (3 of 3 each, on main). It gets its own patch and needs its o
 - `secureExamNavigation.mjs` 655 of 655; `showTheStep.mjs` 171 of 171; `secureResults.mjs` 350 of 350. Ledger 0, lint 0. First load as written the same.
 - First full suite (tree 85dfee549870): 22,897 tests, 22,894 passed, **1 failed**, 2 skipped. The failure was this patch's: `answerEntryUx.test.mjs` pins the
   exact line that was changed. It now asks for the old rule in full, the new condition, and what that condition means. The browser runs above are on
-  that tree; the product code has not changed since. The full suite is being run again on the final tree.
+  that tree; the product code has not changed since. Full suite on the final tree
+  1b346cf3542d: 22,897 tests, 22,895 passed, 0 failed, 2 skipped, exit 0.
 - In the repository one lesson has a step (Algebra 2 Honors Thanksgiving packet, Unit 8, in Classwork). Lessons teachers made were not looked at.
