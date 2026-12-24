@@ -39,6 +39,8 @@ The first contradicts the page's words on small phones. The other three are left
 
 **The lead's ruling, 01:00 UTC:** the first needs a new yes and is put to the owner now, together with the strip; the other three go in the same message. **Until he answers, the four sheet patches are held together.** The scratchpad patch is not held by this.
 
+**The owner answered at about 01:06 UTC (Q356): yes to the first,** the sliver of the question on the smallest phones, rows 411, 495 and 496. The strip, the two patches for row 353 and the other three differences in this table were not on the page he answered, so they are **not approved yet**. The lead has been asked whether the five patches wait for those three.
+
 **On the newest main, `498674247c56`** (01:05 UTC). The landing order is gone: the student lane withdrew its 26-in-one file, so these are tested straight on main.
 
 | Step | sha256 | Tree after | Ledger on its step, against main |
@@ -51,9 +53,7 @@ The first contradicts the page's words on small phones. The other three are left
 
 **The browser run in progress** (51 jobs) is on `f02804896642`, main `5083a3cd6aac`, with the withdrawn file under it. By the lead's word it stands. Everything after it runs once on `498674247c56`.
 
-**What runs next, by the lead's ruling (01:00 UTC):** the scratchpad patch alone first (`f046e0001557`), so that row 413 can land without waiting for row 496: full suite, tools, plain checks and the emulator commands. Then on both together (`70b6eae2eb73`): first-load bytes, plain checks, the sheet's own tests, and the browser jobs that open these screens, still-window too.
-
-**The four sheets' full suite** ran on an older main, `c31cb695c453`, with the strip on. It runs again on `70b6eae2eb73` only if a machine is free. If not, CI on the pull request is its proof.
+**What runs next.** The lead ruled at 01:00 UTC that the scratchpad patch's suite runs alone first, so as not to wait for row 496. Row 496 is answered now, so one run on all five patches together (`70b6eae2eb73`) covers both: full suite, tools, plain checks, emulator commands. Then first-load bytes, the sheet's own tests, and the browser jobs that open these screens, still-window too. The lead has been told.
 
 **Which teacher view (the lead's rule, 01:16 UTC):**
 
