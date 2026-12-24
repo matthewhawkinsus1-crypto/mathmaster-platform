@@ -2,6 +2,28 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 09:37 UTC: ROW 508, a student's Learning Profile fits a phone: TAKE on the owner's yes. RECOVERY CUT 10, new form: READ RIGHT
+
+Both on main df50a21a8c9c. Browser work on rig ea9fbd901, alarm proved first, nothing reached.
+
+**1. ROW 508,** LEARNING-PROFILE-FITS-A-PHONE.patch, claude/lane-coordinator-reports-design at d1e63ebe9, sha256 22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae, tree f5152cfae762. **TAKE on the owner's yes (O35).** Every claim checked is right.
+- One product file, no switch: a teacher sees it once merged. Ledger 0, switchLedger passes, 17 of 17 plain checks, 326 nearest tests, first load 0 bytes on all three. It edits no existing test.
+- Measured by my own script, main beside the patch, both teacher views, the full record and the panel, at 320, 390, 768 and 1366 wide, light, and 1366 dark. On main the full record runs to 709 pixels (classic) and 686 (new) on a 390 phone. With the patch nothing passes the edge at any of them.
+- At 1366, light and dark, all eight pictures of the profile are the same, pixel for pixel.
+- **It cures one more than the lane says:** in the new view the full record ran off a 768-pixel tablet too (774).
+- The new Tab stop is reached and has a clear ring, light and dark. A student with no counted work has no table and no new stop, in both views.
+- The lane's check: 168 pass as cut; 35 fail on main. My seven breaks (narrow table, page-wide cards, scrolling box, Tab stop, spoken name, hidden overflow, Tab stop at -1): each turns the lane's platform test red, and the first three and last two turn its browser check red.
+- Existing journeys: fullStudentRecordJourneys passes; newTeacherViewParityJourneys 96 of 96.
+- For the integrator: no CI job runs the new browser check until a line is added.
+- Not run by me: the whole platform suite, emulator suites, Safari, Firefox. The lane ran the first two and CI's 16 teacher browser jobs.
+
+**2. RECOVERY CUT 10,** the joined form with 10A, 10B and 10C, claude/lane-recovery-turn-in-build at c7015c1ec, sha256 4fbb7bbac433b05906a15cf532181e0a5fcd2bc809ebd7570ef5bf775d72487c, tree a790eb6b6fa4. **READ RIGHT.** It replaces a6b26b2b2895, which should not be taken: I had confirmed that one and had not seen these two false counts. TAKE when its own command list and 12 browser jobs are in on this form, and on the owner's yes to its two sentences.
+- The difference is as the lane says: classPresence.js, useClassPresence.js, their ledger rows, one note, two test files. AssignmentHub.jsx is the same. Ledger 0, switchLedger passes, 17 of 17, 1,127 nearest tests, first load 0 bytes.
+- **The two replaced checks are rightly replaced.** Both asserted the fault: Home's old copy shown at once, and an old answer left standing.
+- The lane's script, run by me: 8 of 8. My own, on the real app and emulator: the line drops for 95 seconds, and "Checking who is working now…" stands within a second, no number; it comes back in about a second. A 3-second blip: "Checking…", then the count. The same in the classic and the new teacher view. A second tab counts right (classic).
+- Eight breaks of mine: seven turn the tests red. Leaving out presence.cancel() on closing does not; harmless to a teacher, a small hole in the tests.
+- **ONE FALSE COUNT IS LEFT, and the note says otherwise.** If the line goes silent and the browser is not told (the server frozen, the connection open), the last answer still ages: 2 working, then after 80 seconds "0 working now, 9 not signed in", to the end of the 200 seconds I watched. Right again a second after the server speaks. By reading, main does the same, so it is no reason to hold the cut. The note should say "if the browser learns that the connection dropped".
+
 ## 2026-12-24 08:14 UTC: THE CHOICE SHUFFLE IS MADE EVEN, new patch 1 623f969fb0f8: CONFIRMED, READ RIGHT as before
 
 - Covers: claude/lane-box-options-shuffle-build at b24415d2a, slice-patches/, on main df50a21a8c9c. Trees rebuilt by me:
