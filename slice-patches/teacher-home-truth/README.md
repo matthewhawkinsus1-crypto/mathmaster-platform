@@ -26,7 +26,7 @@ Every change is box (a), in Classic too, except 2 and 5, which are in the new vi
 - Ledger: exit 0 for each patch on the one before it. As ONE pull request it exits 1, because 1 and 5 change neighbouring lines: two records would have to be joined.
 - New tests: planted faults were caught in each of patches 1 to 4. For 5, the group was seen in the browser with the change and not without it.
 
-- On this base: patches 1 to 8 each build, each ledger exits 0, and lint on all eight exits 0. **Full suite on the five (tree `5b79468cf484`): 24,950 passed, 0 failed, 2 skipped; five browser journeys exit 0.** **On 6 alone (tree `e623c55e1f2b`): 24,975 passed, 0 failed, 2 skipped; five browser journeys exit 0.** On 8, with 7 inside it: running.
+- On this base: patches 1 to 8 each build, each ledger exits 0, and lint on all eight exits 0. **Full suite on the five (tree `5b79468cf484`): 24,950 passed, 0 failed, 2 skipped; five browser journeys exit 0.** **On 6 alone (tree `e623c55e1f2b`): 24,975 passed, 0 failed, 2 skipped; five browser journeys exit 0.** **On 8, with 7 inside it (tree `626497b18d92`): 24,982 passed, 0 failed, 2 skipped; five browser journeys exit 0.**
 - On the base before it (#958, tree `04ea7fc6b030`): full suite on all five (tree `c4199a2648b8`): 24,630 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
 
 ## First load, against this base (bytes, as written / as downloaded)
