@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-24, 00:58 UTC: the lead's rulings, and the evidence for the nine
+
+**The lead, 00:51 UTC, in full:** "Rulings. (1) You are right that 547 is carried by EDITOR-SHOWS-THE-QUESTION and has its yes; my list was wrong. The two last-column items (547: long wording on a card cut at four lines where today it is cut at 240 characters; 342: "36 of 37 questions included · grade weights add up to 58") need a new yes by the integrator's rule: I put both to the owner now in one line. Held for it. (2) EDITOR-THREE-TOGETHER c5e46b44e995, tree 19e786584b84: good; audit three reads it; then measure first load of the three alone and run the suites and the build-comparison browser jobs on that tree, since it is the form that lands. (3) The nine you read as approved on 23 December: I will not confirm a yes from my memory. Put on your page, for each of the nine, the line of docs/commercial/owner-decisions.md (commit and the owner's words) and the line of the owner's page that names the patch; where the page names an older hash, your comparison showing every product line the same. With that written, I list them on my board as approved by that yes, for the integrator to confirm. The sentence that overstates MENU-FITS (at 600 high, Archive and Delete need a scroll) goes to the owner. (4) The nine with no yes stay held; I list them for him."
+
+**The owner's words, the same for all nine.** `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, written by commit `b2a4bf44d`; line 551 at `24cc8422e`: "**Polish groups 1 to 5 and 7 to 9 answered (23 December 2026, about 05:25 UTC).** The owner's words: "Yes to polish 1-5 and 7-9". The groups are those on docs/commercial/owner-polish-yes-2026-12-23.md on claude/lane-polish-walk as it stood at that time. Each fix in those eight groups may be opened as a pull request once its audit says take, and merged when green and clean; a fix an audit holds or sends back waits for its corrected cut."
+
+**The page the owner answered.** `docs/commercial/owner-polish-yes-2026-12-23.md` on `claude/lane-polish-walk` at `b6f692150` (05:09 UTC, the last change before the yes; read from the full history on GitHub, because my clone does not reach it). Line 11: "| 3 | Assignments, and the review before assigning | 8 |"; line 47 heads group 3. The next copy my clone holds, `3725c27ca`, has these seven rows word for word the same, and marks the group **Yes**. The rows that name a patch of mine:
+
+| Patch | Line at `b6f692150` | Row | Hash the page names | Hash now | Product lines, named cut against now |
+| --- | --- | --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | 52 | 32 | `c6cbdd515e64` | `8303e9a1fd55` | compared: the same |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | 52 | 32 | `fe26a2397e74` | the same file | the same file |
+| REVIEW-ASKS-FIRST | 53 | 12, part | `2fc0674915e5` | `bc55a033d922` | compared: the same |
+| REVIEW-FIRST-BOX-QUIET | 54 | 28 | `f613ec960deb` | the same file | the same file |
+| REVIEW-FIRST-BOX-WORDS | 54 | 28 | `c8b54a4b7a7f` | the same file | the same file |
+| REVIEW-TITLE-ONCE | 55 | 340 | `e367349e2095` | `43c23a6a2379` | compared: the same |
+| OLDER-LESSON-WORDS | 56 | 44 | `e3ec1512ebf3` | the same file | the same file |
+| PACING-PLAIN-WORDS | 57 | 156 | `dcaa79376df0` | the same file | the same file |
+| EXIT-TICKET-TIMING-ENDS | 58 | 392 | `864c9a38683a` | `06b166a78146` | compared: the same |
+
+- **How compared:** the older file was found in this branch's history by its sha256. From each file, every added and removed line outside `tests/` and the switch ledger was taken, in order, and the two lists put through `diff`: no difference in any of the four.
+- **Queued behind the browser list, on `EDITOR-THREE-TOGETHER` alone (main `5083a3cd6aac`, tree `19e786584b84`):** first load by content; the browser jobs `question-editor`, the only one whose drivers open the question editor, and `teacher`; tests/tools and the 19 plain checks; the platform suite; the 38 emulator suites. CI's own planner would run 69 browser jobs for this change; CI runs those on the pull request, and all of them with the twenty-one joined are what is running here now.
+
 ## 2026-12-24, 00:50 UTC: the owner's yes, read against each patch
 
 **The lead, 00:47 UTC, in short:** the owner said yes to the eight polish groups (Q347, 00:37 UTC); each row may merge once its checks are clean and an audit's TAKE stands; the integrator merges; no release, deploy or switch. Mine: rows 53, 342 and 547. Read the owner's page against the present patches, list anything a person sees that the page does not say, say which patch carries 547, confirm that the other held cuts still wait, one table. Nothing lands before the 72 browser jobs end and the lead writes the ready row.
@@ -35,7 +58,7 @@ I read the answer itself on `docs/commercial/owner-decisions.md`, and the long l
 | 392 | EXIT-TICKET-TIMING-ENDS | `06b166a78146` | `864c9a38683a` | three: CONFIRMED on `5083a3cd6aac` |
 
 - For the four whose hash moved, I compared the cut the page names with today's: **every product line is the same.**
-- The oldest copy of that page my clone holds is of 06:38 UTC, already marked answered. The copy the owner read at 05:25 I have not seen.
+- The copy the owner answered is found, and the rows are the same: see the section above.
 - **One sentence on that page says more than the patch does:** "All sixteen actions show on a laptop screen". True of a window 768 high. In a window 600 high, nearer a real Chromebook with the browser's own bars, Archive and Delete still need a scroll. The page says so only for "a much shorter window". For the lead: tell the owner, or not.
 
 **No yes found: nine patches wait**
