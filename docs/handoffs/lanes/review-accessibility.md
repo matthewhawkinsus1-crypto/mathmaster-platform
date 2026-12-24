@@ -2115,7 +2115,7 @@ In a Test on a small phone the graph kept 150 px and the keypad its own height, 
 - **Checks:** three more in the step this lane adds to `secureExamNavigation.mjs`; with today's layout all three fail. That journey: 43 of 43. A platform test, 2 tests. Four breaks (the rule gone, less room for the list, a graph that may go to 0, no scrolling) are each caught. The crash fix's own check still passes with it, 72 of 72. 459 related platform tests, lint, colours, ledger and order test pass. Rig `ea9fbd901`, no alarm.
 - **Not run on it:** CI's two calculator jobs, whole; the whole platform suite; Safari and Firefox.
 
-## Late answers: a second click no longer counts the next student (cut again after audit three, 17:52 UTC). HELD for the owner's yes
+## Late answers: a second click no longer counts the next student (cut again after audit three, 17:52 UTC). HELD for the owner's yes (O83). **Audit three: TAKE once the owner says yes, 18:12 UTC**
 
 `slice-patches/LATE-ANSWERS-KEEP-PLACE.patch`, sha256 `d384a0c86f62`, on main `d459c897bad7` (tree `27f52e8b530e`); the same file applies on the firm base `0ebb7031917e` (tree `619cf999fe20`). `7db8990c877d` is VOID: audit three took it with changes. It mends P63, P74 and two faults that are **on main today:**
 
