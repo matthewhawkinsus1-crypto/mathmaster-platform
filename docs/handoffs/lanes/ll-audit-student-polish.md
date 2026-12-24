@@ -182,50 +182,19 @@ Read at `71266e6b0` on `claude/lane-safari-firefox-walk`, base main `5083a3cd6aa
 
 **Not run:** the full platform suite, CI's 48 browser jobs, the emulator and rules suites, Safari, any real device.
 
-### The shared rig's REACHED alarm, second cut, 2026-12-23, 21:30 UTC: TAKE
+### The shared rig's alarm, two cuts, 2026-12-23: first TAKE WITH CHANGES, second TAKE
 
-Read: `alarm-NOT-IN-USE.patch`, sha256 `018e552042413dd0f2e5f02700d82204f57cde7bfe171e1148ce76a565df4524`, at `53bfe70de`. `block.mjs`, `ci-node/node` and `alarm.sh` are byte for byte the first cut with my change; only the proofs grew. So the attacks and the `teams-family-emails` pass in the entry below hold for it.
+| Cut | sha256, commit | Verdict |
+| --- | --- | --- |
+| first | `f1e9af90…`, `4521b7338` | TAKE WITH CHANGES: it stayed quiet where the rig before it rang, and it did not cure the job it was written for, `teams-family-emails` |
+| second | `018e55204241…`, `53bfe70de` | TAKE: the first with my change to `block.mjs`, byte for byte, and more proofs |
 
-- **I wrote the change in `block.mjs`, so mine is not a fresh pair of eyes on it.** The runner lane read it critically and found nothing that makes it quiet.
-- **Its proofs:** 27 of 27 here. I took parts of the change out one at a time: the mark not taken off, 10 red; the driver's own fetch not heard, 3; not primed, 1; the `route.fetch` half only, 1. Marking a handed-on real answer as a stand-in stays green, because the fetch itself already rings.
-- **The two things the lane knew from reading only, tried here:** a persistent context rings falsely on a first stand-in, and rings and blocks as it should otherwise. An address that goes local, outside and back to local inside one driver fetch is quiet in the alarm; in a rig run the Node guard refuses and logs it. No test or script in the repository opens a persistent context.
-- **Still open, older than this patch:** the shared worker and the driver's own websocket, below. **Not run:** Firefox, Safari, CI jobs other than `teams-family-emails`.
+- **Tried:** 36 cases and a race, each in a sealed network, Chromium. The second cut's proofs: 27 of 27 here, and red when parts of the change were taken out. `teams-family-emails` passes with it.
+- **I wrote part of the change,** so audit three read the final form as well.
+- **In use since:** rig `ea9fbd901` holds all of my change, compared line by line, and more.
+- **Not run by me:** Firefox, Safari, any other CI job with it on.
 
-### The student screens lane's 28 browser jobs that rest on `7ce89961f5ce`, 2026-12-23, 21:30 UTC: they may stand
-
-The lane kept 28 finished jobs (tree `cc74c092faba`, all exit 0, as it reports) when main moved to `5083a3cd6aac`. **None of them loads a file that move changed.** I followed every import, lazy ones too, from each job's drivers through the test page it opens into the app, 32 drivers and scripts in all. As a control the same search does find the changed files from three jobs that open the whole app. The one changed server file, `classModel.mjs`, does something new only for a flag the teacher screens set. The other 54 jobs run on `5083a3cd6aac`, tree `31a7c19c3bce`, confirmed.
-
-### The shared rig's REACHED alarm, 2026-12-23, 21:20 UTC: TAKE WITH CHANGES
-
-Read: `alarm-NOT-IN-USE.patch`, sha256 `f1e9af90…`, at `4521b7338` on `claude/lane-safari-firefox-walk`. The lane's own proofs pass here, exit 0. As it stands it goes quiet on real answers that today's rig rings on, and it does not cure the job it was written for.
-
-**36 attacks and a race, each in a sealed network of its own, Chromium, on today's rig and on the patched one.** A server on the sealed card counted the calls, so "real" is measured, not guessed.
-
-| What was planted | Today's rig | The patch | With the change |
-| --- | --- | --- | --- |
-| `route.fetch`, then only the body handed on | rings | **quiet** | rings |
-| the same for another address | rings | **quiet** | rings |
-| `page.request.get`, body handed on | rings | **quiet** | rings |
-| Node's own `fetch` earlier, body handed on | rings | **quiet** | quiet; the Node guard refuses and logs it |
-| let on first, a late stand-in after, the driver ends on the response | rings 5 of 5 | **0 of 5** | 5 of 5 |
-| a stand-in that fails, then let on, the driver ends on the response | rings 5 of 5 | **0 of 5** | 5 of 5 |
-| the lane's own doubt: a stand-in before the rig has seen any request | false ring | false ring | no ring |
-| the job `teams-family-emails` | exit 9 | **still exit 9**: that false ring | passes, 11 stand-ins logged |
-
-- **The Node guard softens the first four:** in a rig run it refuses the driver's own fetch, so no real answer comes back. It does not touch the race, where the browser makes the call.
-- **Rings as it should on the patch and with the change:** service worker, worker, iframe, popup, second context, redirect chains, stand-in once and then real, fallback to continue, a local address sent on to a server, a cached answer, the rig's block taken off.
-- **Nothing set:** still blocked and logged, no alarm, for a page, a worker, a popup, a beacon, a service worker and a websocket.
-- **The blocking code** is not byte for byte the same: the patch puts `watch(route);` at the front of the blocking line. The rest of the line, the local addresses and the websocket line are the same.
-- **Exit 9 after the alarm:** proved by the lane's three cases, run here.
-
-**The exact change:** [ll-audit-rig-alarm-change.patch](ll-audit-rig-alarm-change.patch), sha256 `1c901b1b…`, on top of the lane's patch, `block.mjs` only. (1) What the driver fetches from outside rings at once, whatever is handed on. (2) A stand-in that fails or comes late takes its mark off again. (3) The rig sees one request of its own, to a local port where nobody listens, before any driver can answer. With it: the lane's proofs pass, the attacks are as in the table, and the rig's own start-up proof passes. The lane should add the table's rows to `alarm.mjs`.
-
-**Two gaps that are in today's rig too, neither made nor cured by the patch:**
-
-- **A shared worker's request passes the block and is not logged.** Only the sealed network stops it, and the log then says nothing was tried. The app's own source has no shared worker.
-- **A websocket that a driver itself connects to its server** (`connectToServer`) neither rings nor is logged.
-
-**Not run:** Firefox and Safari, a persistent context, any other CI job with the change on.
+Detail with the lanes lead by message.
 
 ### The assignment's formula sheet and the strip: verdicts, 2026-12-23, 17:25 UTC
 
