@@ -90,7 +90,7 @@ Apply in order with `git apply --index`; `git write-tree` then gives the resulti
 ## Not slice 5: one slip in a secure Test is one warning (polish walk row 567)
 
 `SECURE-ONE-SLIP.patch`, sha256 `cc273bb1642fb142bfb1950df74288b7a971fe39e40b7c9d419c3beaf61bf2b8`, on main `60a4f37aa`, resulting tree `5cdca29054b55c2a11b8c58c5a6b0c184aadca5a`.
-**GATED**, at audit eight. **On no switch: today's students see it.** The owner's yes is Q403, told by the integrator: events within
+**GATED**; audit eight: take. **On no switch: today's students see it.** The owner's yes is Q403, told by the integrator: events within
 750 ms are one slip.
 
 - One Ctrl+T makes the browser report a lost focus, the end of full screen and a hidden tab within 30 ms. Each was counted, so the
@@ -103,3 +103,7 @@ Apply in order with `git apply --index`; `git write-tree` then gives the resulti
   `switchLedger.test.mjs` passes since. `secureExamNavigation.mjs` 637 of 637. Ledger 0, lint 0. First load as written the same as
   main's; as downloaded sign-in 137,021 (+2), student 706,569 (0), teacher 821,134 (-6).
 - Not checked: a real Chromebook, where the order of the events may differ.
+- From audit eight: five new tabs 0.3 s apart count as one, which follows from the 750 ms. It saw the late full-screen message with real keys, up to 8 s
+  after leaving, and it counts as one with the slip.
+- Proposed as a follow-up, not built: when the teacher resumes a Test while the student is in another window, the way back can count (main does
+  this too); and a test that copy or paste from the menu, close to a slip, still counts.
