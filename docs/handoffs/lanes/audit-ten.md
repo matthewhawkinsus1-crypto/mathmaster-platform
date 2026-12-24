@@ -113,6 +113,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-READER-KNOWS-FUNCTIONS and its TESTS | Replaced by the next row. **My TAKE was wrong:** I did not try a function's name in capitals |
 | GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
 | GRADER-POWER-BASE-IS-ONE-NUMBER `3b0aaf0e4ec6…` (row 573), on row 40's pair | **TAKE**, final; the lane's full run is clean. Owner's yes. Watch the first load beside BLANK-SUBMIT |
+| HOME-WITHOUT-GRADERS `1048ef8f899b…`, on main `df50a21a8` | **TAKE**, final; the lane's full run is clean. **Needs the owner's yes: it changes a decision of 4 November.** Lands before rows 40 and 573, the bracket fix and BLANK-SUBMIT. Hosting and Functions |
 | GRADER-NEGATIVE-IN-BRACKETS, second cut `1b93d1d38c5f…`, on row 573 | **TAKE WITH CHANGES**, one small: a typed root with a long minus or a space in the bracket still turns wrong. Full run clean. Owner's yes; after HOME-WITHOUT-GRADERS. Replaces `b07a39ace061…` |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
@@ -222,6 +223,18 @@ Raised only; none of these holds a patch unless its row says so.
 - **With rows 40 and 573 on top:** two places clash, `answerEquivalence.mjs` and its ledger record. In the code keep both sides: `sameAbsoluteValues`, then `numbersOfPowers`. Joined so, 2,282 of 2,282 nearby tests pass and cases that need both are marked right. The ledger record needs the lane's own recut.
 - **First load, measured on that join:** a student's Home is 709,597 bytes and the limit is 709,627. **30 bytes are left**, before BLANK-SUBMIT's 1.6 KB. HOME-WITHOUT-GRADERS, or another saving, has to land before the last of these.
 - **Not run by me:** the full suite, the emulator, the browser jobs. The lane says no browser job was run on `0138ecbd79cb` either.
+
+## HOME-WITHOUT-GRADERS (sha256 `1048ef8f899b…`, on main `df50a21a8`, tree `c50b7f30ab4f`): TAKE
+
+- **Size, my own builds:** a student's Home 707,027 to 672,369 bytes, 34,658 fewer; a teacher's 821,721 to 787,410; sign-in the same but for 52 bytes. With #954, #928, rows 533 to 556, 40 and 573 on it: 672,902 of 709,627, where the same stack without it had 30 bytes left.
+- **The decision it changes.** The November build record says "The response checkpoint's grading imports stay", so that saving an answer never waits for a download. The code that saves is still on Home. I compared the two builds' lazy pieces: of 185, **none that was ready on Home now needs a download.** The marking code comes in the same request as the question screen, which was already a download. The owner should still say yes, because the words of the decision change.
+- **Marks.** With the reader loaded, old code against new on 60,000 made-up questions with odd, missing and hostile keys and responses: 0 differences in whether the server can mark it, in the marks, in what counts as blank and in when a stage is finished.
+- **The one difference is as the note says.** Before any question has loaded the reader, a key nobody can read counts as one the server can mark. No file in `functions/` outside the shared folder asks without the reader loaded. In the app, the asking is done with a question open.
+- **Edited tests:** four read the grading files by name and now read the two new files as well. That is stricter than before, not looser.
+- **Eight faults:** seven red. Green: cutting a saved answer at 200 characters instead of 2,000. That was untested before too. Raised, not owed.
+- **Gates:** 2,338 of 2,338 nearby tests, lint 0, ledger 0, 129 of 129 in eight emulator files. No conflict with main `96734c77e` (tree `d12dd3c7edb0`), #954, #961 or #970. On the whole approved stack 2,627 of 2,627. BLANK-SUBMIT, the eighteen AI patches and the new courses' stack clash with main exactly as much as before.
+- **Raised:** the size limit is left where it was, so there are now about 36 KB of room. Lower it once the queue has landed, or the saving will be used up unseen.
+- **Not run by me:** the full suite (the lane's: 22,901 tests, 0 fail, 2 skipped), the browser jobs.
 
 ## GRADER-NEGATIVE-IN-BRACKETS, second cut (sha256 `1b93d1d38c5f…`, on row 573, tree `edf57f48aaed`): TAKE WITH CHANGES
 
