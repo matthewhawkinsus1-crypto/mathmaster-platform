@@ -1,8 +1,15 @@
 # Lane: accessibility fixes
 
-**Where it stands:** twenty-two patches and one of tests, on `main` `32a5b9bb4`, are in three landing groups in `slice-patches/groups/`, with their gates and pictures in
-[`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md). The full platform suite passes on each group. Audited, nothing owed. Audit eight: a final TAKE for all but N and R; audit six: TAKE for N and R. After those, only one comment of M's changed.
-Nothing is applied to main. Each patch needs the owner's own yes; **M, O, Q and R go in the same release.**
+**Where it stands, 24 December 2026.** What each patch changes, with pictures: [`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md) (its gate tables are of the first cut, on `main` `32a5b9bb4`).
+
+| Patches | State |
+| --- | --- |
+| Group 1 and its fix | pushed to #928, waiting for its CI and the integrator's merge |
+| Groups 2 and 3, `slice-patches/groups/` | cut again on #928. Audit eight: TAKE for both. Each patch needs the owner's yes |
+| Larger text alone (M and N), `slice-patches/larger-text-alone/` | the same code as in group 3; its own runs are under way |
+| "Assign to class" (W), `slice-patches/after-group-3/` | new cut. Audit nine: TAKE, with the owner's yes and a clean full run |
+
+M and N go in one release. R goes with M, O and Q, or after them.
 The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
 
 **The owner has answered** (22 December 2026): Q183 yes, patch P; Q184 yes, the three sentences, patch R; Q191 yes, the recommended list, patch Q. Q220 yes, to opening these as pull requests once audited; Q221 yes, to the sentence for a new record of high contrast, and Q227 yes, to the first-load bytes: sign-in 395, a student's Home 1,384, a teacher's Home 1,656, as downloaded. Those are ceilings. None of these is a yes to a merge.
@@ -162,7 +169,7 @@ Three patches in `slice-patches/report-gaps/`: the sign-in screen in the automat
 - In the last seconds of a Live Challenge round the clock pulses for up to 10 seconds. Reduced motion stops it.
 - "High contrast" still leaves small grey words as they were, and Home unchanged. A new record of it is marked version 2 because its edges can now be seen in both themes, not because everything on the screen changed.
 - Library, "Assign to class" by keyboard: now patch W, `slice-patches/after-group-3/`.
-- **#928 (group 1) is on hold: it needs `A11Y-GROUP-1-FIX.patch`, same folder.** A class chosen while a screen was opening stopped that screen from ever opening. #926's journeys found it; this lane's cases and both audits had missed it.
+- #928 (group 1) was on hold until `A11Y-GROUP-1-FIX.patch`, now in its merge. A class chosen while a screen was opening stopped that screen from ever opening. #926's journeys found it; this lane's cases and both audits had missed it.
 - A student's clock on a question goes back to 0 each time the page redraws, while nothing is saved yet in the lesson: `useActiveTimeClock.js` starts again whenever the tracker is a new object, and an empty one is new on every draw. Audit eight read 8 s, then 1, 2, 3, 1 in a 16 second visit. So the time saved with a first answer is too short, and so is what the "unusually fast" signal reads. Not an accessibility fault and not fixed here; for the integrator to give to a lane.
 - After "Assign to class" and Save, Escape from the review leaves the keyboard on nothing (WCAG 2.4.3; audit nine). Not fixed; a later patch. To reach it in the harness: `questions=matrices`, and a `courseId` on the Library lesson.
 - The support line on an assignment (a row of short chips) and the case review's per-assignment line say "provided" without the words of patch R (audit six). A shorter form would be new wording for the owner.
@@ -170,5 +177,6 @@ Three patches in `slice-patches/report-gaps/`: the sign-in screen in the automat
 - On a question the page opens scrolled a little, so the lesson's due date can stand just above the window, with or without this support. Main does the same.
 - The lesson-notes PDF says its language is English. Notes written in Spanish would be read with English sounds (WCAG 3.1.1; audit nine). Notes have no language of their own to read it from yet.
 - In the area model, when every cell is right and only the product is wrong, the message still opens with "Multiply the signs and the numbers" (audit eight). It did before the patch too.
+- On main, at 390 and 360 wide, "Language tools" covers the bottom of the fraction in a task such as "Write 6/8 in lowest terms", for every student (audit eight).
 - The keypad calculator loses an Escape pressed just after it opens: patch in `slice-patches/calculator-escape/`, needs the owner's yes. The graphing calculator loses one too: patch in `slice-patches/graphing-calculator-escape/`, needs the owner's yes.
 - In a full-screen Test, Escape leaves full screen and is counted, even when the student only wanted to close the calculator. Prototype, not for merge: `slice-patches/exam-escape-key-prototype/`. It needs a try on a school Chromebook and the owner's yes.

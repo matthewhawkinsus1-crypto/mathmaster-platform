@@ -14,7 +14,7 @@ The one-file patch: sha256 `09f4b59864949cf626b631274dc59da1fec1f02a0fd02d62429b
 | First load, CI's check | within its baseline. A student's Home has 1,218 compressed bytes left (494 over on main `44403d0d1`) |
 | The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | every command exits 0 |
 | Full platform suite | 22,899 pass, 0 fail, 2 skipped |
-| A fresh audit of this cut | asked for on 24 December |
+| A fresh audit of this cut | audit eight: TAKE, with the owner's yes; M alone too. M and N in one release |
 
 First load as written, added by groups 1, 2 and 3 with group 1's fix, over main `df50a21a8`:
 
