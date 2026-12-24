@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 21:26 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 00:23 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
@@ -17,7 +17,9 @@ that ends its wait with `exit 0` inside an `if`. The runner is cured, a check no
 **On `5083a3cd6aac`** (tree `229e6f8fd76b`): tests/tools 2,031 of 2,031 and the 21 other plain checks exit 0. Full suite, all patches together: exit 0, 22,524 tests, 22,522 pass, 0 failed, 2 skipped.
 All 38 emulator suites of `full-platform-suite.yml`: exit 0, 1,700 tests, 1,700 pass. (Earlier notes here said 39: the count had taken in `test:platform`, which is the full suite.) `package.json` has four more that
 no workflow runs: `test:test-cycle-certification` and `test:secure-exam-navigation`, green on `dc8f618d28a3`, and `test:canonical-persistence` and `test:grade-authority`, **not yet run with these patches**. All four run here
-last, after the full suites of the single patches. Running since 21:25 UTC: 180 browser commands: the 177
+last, after the full suites of the single patches. **One red, open:** `newStudentViewSecureTest.mjs`, 1 of 192, "a practice test at 1366: trying every way out is as many integrity
+events as today" (today's view 0, new view 1). Audit three saw the same assertion red on `dc8f618d28a3` with no patch, in both directions, on the practice test. It reruns alone here, three times on `main` and three on the
+patched tree, when the list ends; nothing is READY before that. At 00:23 UTC 24 December: 78 commands exit 0, that one red, 101 to go. Running since 21:25 UTC: 180 browser commands: the 177
 below, `durableOutboxRecovery`, `newStudentViewBarText` again (it opens teacher screens #901 changed) and CI's new `colleagueClassJourneys`.
 
 **`main` moved to `7ce89961f5ce` at 19:13 UTC** (#951). Every patch applies with the same sha256; none touches a file it changed; ledger 0 for each alone and all together: `c5dee79c2e1d`, with the Warm-Up and
