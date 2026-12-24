@@ -38,6 +38,14 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 > - The join then needs cutting again.
 > gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
 
+**READY, switched off (24 December, about 03:45 UTC).** The stack: 1 to 9F, EXIT-TICKET-TIMING-ENDS (`06b166a7…`), 5 and the join `f3bf1bc6…`. Audit one has read all of it right.
+
+- **The five browser jobs on `498674247c56`, tree `8809f3e8b876…`: 5 of 5 pass**: both Math Tools Lab accessibility jobs, both `pass3-student-screens` (this tool's own page, 828 checks, and the real app are in the second), and `teacher-new-view`.
+- Every suite on that exact tree passes (figures above). That main is green on its own CI.
+- On `60a4f37aa616` every patch applies with the same sha256 and nothing it changed is a file or screen of this lane's, so nothing was run again there, by the lanes lead's rule.
+- **What rests on older mains:** the other browser jobs ran on `5083a3cd6` (34 of 38 pass, the 4 forced-colours jobs red by the known local case only), `7ce89961f` (37 of 37) and `716113f5d` (the job `teams-family-emails` red by its known local row). CI on the pull request has the last word on those.
+- Not part of this: turning the switch on.
+
 **The last 38 browser jobs on `5083a3cd6`, tree `d68dc796faf3…`, have ended (02:54 UTC, 24 December): 34 pass, 4 red, none not run.** The four are the `theme-certification/forced-colours` jobs, each red by the one known local case (`math-fixed-colour`, light, in `forcedColorsSelfTest.mjs`) and by nothing else: all four logs were read, and the certification itself passes in each, 194 and 170 readings.
 
 **Ledger order checked (asked by the lanes lead at 02:49 UTC, 24 December, of every patch cut again today).** `tests/platform/switchLedger.test.mjs` passes, 14 of 14, on the tree after patch 3's second form and after every later patch, 9E, 9F and the join among them, on both `498674247c56` and `60a4f37aa616`: 28 trees, none red. No patch changes.
