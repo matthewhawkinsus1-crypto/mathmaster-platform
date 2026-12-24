@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 01:02 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 01:17 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `498674247c56`** (tree `74a92766b67d`; #964, #925, #926; from `git ls-remote`). Nothing of this lane's is on `main`. **Four patches no longer applied, on ledger rows only,** and are cut again in
@@ -13,6 +13,12 @@ applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answ
 The rest apply with the same sha256: slices 1, 2 and 4, the test on hold, the retry (alone, and after the slices), the join, Q215. Ledger 0 for each and for all together. Trees: slices 1 to 4 in order `75405beb44ff`,
 `2b48aa64b282`, `a6f528c3f0e7`, `a23836ee88f3`; with the on-hold test `5af0c59c65fc`; own numbers `f1e6f4ca8763`; retry alone, filled in, `dc93ac22becb`; Q215 `17d2cf0c7c2b`; Warm-Up `ac5565f07195`; bell `aca8bb82a826`; whole
 stack `efd3311ba98f`, with the Warm-Up and bell words `a403656a20fb`. `main` changed three code files these four also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `TestCycleCard.jsx`), in other places.
+
+**Which teacher view was checked.** Only `LATE-TEST-ANSWERS-2-TEACHER-ROW` changes what a teacher sees (behind `lateTestAnswers`, off for every district).
+- **Classic:** checked before. A line under the student's Test or Retest, "1 late answer, in Actions"; in Actions, the panel "arrived after time ran out" (`shots/late-answers-teacher-row.png`).
+- **New: not checked in a browser yet, so slice 2 is not ready.** By reading: Grading, Tests draws the same `TestCycleControls`, with rules of its own around it (`[data-screen]` in `teacherNext.css`). `rig/lateAnswersTeacherViews.mjs` compares words, styles and fit in both views at 1366 and 390 wide; it runs after the reruns, on `498674247c56`.
+
+All the other patches change student screens only.
 
 **Runs.** The browser list and the reruns under way stay on `5083a3cd6aac`. On `498674247c56`, once, after them: the plain checks, the full suite of everything together, the 38 emulator suites and the four CI does not run, 21
 browser commands (this lane's own checks; the Test, exit ticket and Warm-Up drivers; of CI's new ones `calculatorKeypadJourneys` and the two in `teacher-new-view`, which open screens these patches change), first load, and
