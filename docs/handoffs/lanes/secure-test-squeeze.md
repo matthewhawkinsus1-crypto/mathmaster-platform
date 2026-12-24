@@ -37,6 +37,8 @@ Read at 00:50 UTC: [the eight groups](https://github.com/matthewhawkinsus1-crypt
 
 The first contradicts the page's words on small phones. The other three are left out of it.
 
+**The lead's ruling, 01:00 UTC:** the first needs a new yes and is put to the owner now, together with the strip; the other three go in the same message. **Until he answers, the four sheet patches are held together.** The scratchpad patch is not held by this.
+
 **What lands is not what was tested so far.** Every run since 16:42 UTC on 23 December has the strip in it. The approved set is the landing order, the four and the scratchpad patch, without the strip. On main `5083a3cd6aac` that is tree `f02804896642`. The scratchpad patch goes on as first audited. Ledger 0 on its step and against main.
 
 | Ran | Main, tree | Result |
@@ -77,7 +79,7 @@ On an ordinary assignment, on main, a student opens the reference sheet and then
 
 On main, a line is drawn, "Save & Close" is pressed, and the scratchpad opens again blank. Found by this lane's audit. **Cut** as `TEST-SCRATCHPAD-KEEPS-DRAWING`: the drawing is kept in the page's memory until the Test is over on that screen. A reload still loses it; the lead accepted that, and it goes to the owner as a stated limit.
 
-**My Math Path, Corrections and Recovery lose it too.** Checked in the browser on the real screens with made-up questions: a line drawn, "Save & Close", opened again, blank. Row 494: the student view screens lane has cured it (`ROW-494-scratchpad-kept`, in pull request 962).
+**My Math Path, Corrections and Recovery lose it too.** Checked in the browser on the real screens with made-up questions: a line drawn, "Save & Close", opened again, blank. Row 494: the student view screens lane has cured it (`ROW-494-scratchpad-kept`, in pull request 962). This lane's three planned patches for those screens are dropped. **They were never cut, so there is no hash to withdraw.**
 
 ## The reference sheet on a phone
 
