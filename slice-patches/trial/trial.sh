@@ -12,8 +12,8 @@ mg(){ if git merge --no-commit --no-ff refs/lane/pr$1 >/dev/null 2>&1; then h=cl
  git commit -qm "trial #$1" || die "$1 commit"; echo "#$1 $h $(t)"; }
 chk(){ [ "$(t)" = "$1" ] && echo "  = the published tree" || die "expected $1"; }
 pt(){ git apply --index $S/base/$1.patch || die "$1"; git commit -qm "trial $1"; echo "$1 $(t)"; }
-chk e27e20318380; mg 990 -; chk adf6ade0f360; mg 991 -; chk 970b418ca9c1; mg 992 -; chk e4e4a26f5046; pt results; chk edc9d1cfa7a8
-mg 955 -; chk fce978c9d2b4; mg 960 -; chk ed5eb5c84ab8; mg 962 $S/base/962.91a5.diff; chk b2cea8fbc7a7; pt setA; chk 3641bbfb520f
+chk e27e20318380; mg 990 -; chk adf6ade0f360; mg 991 -; chk 970b418ca9c1; mg 992 -; chk e4e4a26f5046; pt results; chk 465e2491bbad
+mg 955 -; chk ddabccab8152; mg 960 -; chk a390ca553040; mg 962 $S/base/962.91a5.diff; chk dd508debc3b3; pt setA; chk e583a335b045; mg 961 -; mg 993 -
 [ -z "$(git status --porcelain)" ] || die dirty
 B=$(git rev-parse HEAD); echo $B > $S/base/trialbase2; echo "BASE $(t)"
 for p in $(cat $S/order); do f=$(ls /home/user/mathmaster-platform/slice-patches/{,test-questions-apart/}$p.patch 2>/dev/null)
