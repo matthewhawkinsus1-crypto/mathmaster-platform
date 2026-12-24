@@ -48,6 +48,18 @@ The page says "No recorded grade", "Closed — not counted", "Not counted — th
 
 Seen at 1366 and 390. New with #958: before it there was no waiting state. This is not the class-move fault already reported.
 
+**The rest of the unseen screens, by eye: no further fault.** Real functions on emulators (the publish refusal on the made-up school's stand-in server, since the check runs in the page).
+
+| Screen | Checked | Result |
+| --- | --- | --- |
+| #958 teacher's late-answers panel | Classic Home and new view Grading → To review, 1366 and 390; "Count them", "Do not count" with its second question | PASS |
+| #958 student's own results with answers waiting | 1366 and 390 | FAULT, above |
+| #945 DOL publish refusal | upload a lesson with a number-line question in the DOL; Classic 1366 and 390, new view 1366 and 390 | PASS: names the question, Save stays off |
+| #968 chosen-option colour | wrong choice submitted; Classic and new student view, 1366 and 390 | PASS: only the chosen option takes the mark's colour |
+| #968 lab graph | Math Tools Lab (teacher) and a lesson question (student), 1366 and 390 | PASS: one unit is the same length both ways |
+| #956 Pace Race clock | teacher and student windows; Classic and new student view, 1366 and 390 | PASS: elapsed time counts up and is not drawn as time running out. The closing countdown was not watched |
+| #967 Solver Race pay | two players who touch nothing, teacher ends the game | PASS: 0 competition points each. Each still got 2 Class Points at game end (the finishing reward, a separate rule). Banked steps were not played |
+
 ## Round 23: main `60a4f37aa` (#966, #965)
 
 Contains #966 (deleting a student removes their Live Challenge and sync records too) and #965 (the keypad calculator closes on Escape from its button). Made-up school only.
@@ -547,3 +559,6 @@ About 20 minutes. The demo school is not on `main`, so `overlay.sh` lays the new
 - After "Permanently Delete Student" the confirmation message is above the visible part of the page (round 23).
 - That message says "They were left alone, because it may be an ordinary word there": "they" then "it" (round 23).
 - Administration, Teacher accounts: says anyone listed gets "the full roster, every grade and every student's work", while the two-teacher walk shows each teacher their own students (round 23).
+- A Pace Race has no time limit, but the teacher's round box says "The round ends when time runs out or everyone has answered" (after round 24).
+- The publish review can show program names to a teacher: "assignment.title is required", "assignment.courseId is required", "needs the expected expression in `answer`" (after round 24; seen with a hand-written lesson file).
+- Math Tools Lab on a phone: the Transformations graph is about 190 px wide and its labels overlap (after round 24).
