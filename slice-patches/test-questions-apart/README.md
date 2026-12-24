@@ -29,6 +29,18 @@ Secure Test questions stay out of practice and live games. Asked for by the inte
 - Audit four: TAKE. Audit ten: TAKE. Nothing owed.
 - The stored coverage counts change only when the administrator rebuilds the coverage.
 
+## On today's `main` (24 December): -2, -3 and -4
+
+`main` is `df50a21a8` (tree `1219022437d2`), with TEST-QUESTIONS-APART and WHOLE-SKILL-IS-READ on it (#957). The trees further down are older.
+
+| Order | Patch | sha256 | Tree after it | Against the cut the audit read |
+| --- | --- | --- | --- | --- |
+| 1 | -2 | `5c08ac70d695` | `ed00d92b1a17` | the same file |
+| 2 | -3 | `9275a20b84ce` | `b2837701862b` | one line of one test |
+| 3 | -4 | `d310dfc2e439` | `9321e9b91030` | the same file |
+
+**The one line.** A test counts the server's functions. `main` gained one since, and -3 adds one, so the right count is 254, not 253. Ledger 0 after each, lint 0. **The full run on `9321e9b91030` is going.** The owner's yes (Q326) is to merge only. The release, the import and the button each need their own yes.
+
 ## TEST-QUESTIONS-APART-2 and -3
 
 Secure Test questions stay out of practice and live games: the next two parts.

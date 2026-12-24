@@ -324,10 +324,10 @@ index 594d02296..b2621f6bd 100644
   * Import a seed package into the secure Path bank.
   *
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
-index e2efa40c6..0690cd618 100644
+index 7c070616c..2441801c1 100644
 --- a/tests/integration/callableIsolation/callableIsolation.expected.json
 +++ b/tests/integration/callableIsolation/callableIsolation.expected.json
-@@ -9115,6 +9115,7 @@
+@@ -9167,6 +9167,7 @@
      "refreshBuiltInCoursePathBank": "Refreshes the platform's course banks (the root administrator); takes nothing.",
      "refreshReleasedAsvabPathBank": "Refreshes the platform's ASVAB bank (the root administrator); takes nothing.",
      "refreshReleasedCcmrPathBanks": "Refreshes the platform's SAT, ACT and TSIA2 banks (the root administrator); takes nothing.",
@@ -336,7 +336,7 @@ index e2efa40c6..0690cd618 100644
      "reportClientCrashes": "Counts crashes into the platform's health counters (closed-shape buckets); takes no record id.",
      "reportStudentDeviceQueue": "The caller's own device's queue of unsent work; takes a device id the caller names.",
 diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
-index 9ee257935..cdac3f8e3 100644
+index e9641d2ea..7b74ec4a8 100644
 --- a/tests/integration/callableIsolation/callableIsolationCases.mjs
 +++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
 @@ -407,6 +407,7 @@ export const CALLABLES = Object.freeze({
@@ -523,7 +523,7 @@ index 67b372b87..f5d6ff4a9 100644
 +  assert.deepEqual(await idsIn(BANK), ids, 'the whole step is left undone');
 +});
 diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
-index 38be7cf75..67add551c 100644
+index 0c76a8d8b..038cc9afd 100644
 --- a/tests/platform/districtRequestCoverage.test.mjs
 +++ b/tests/platform/districtRequestCoverage.test.mjs
 @@ -62,12 +62,12 @@ export const WRAPPED = Object.freeze([
@@ -545,8 +545,8 @@ index 38be7cf75..67add551c 100644
      if (wrapper) byKind[kind].wrapped += 1;
    });
    assert.deepEqual(byKind, {
--    callable: { functions: 252, wrapped: 252 },
-+    callable: { functions: 253, wrapped: 253 },
+-    callable: { functions: 253, wrapped: 253 },
++    callable: { functions: 254, wrapped: 254 },
      event: { functions: 9, wrapped: 8 },
      schedule: { functions: 16, wrapped: 16 },
      https: { functions: 3, wrapped: 1 },
@@ -596,7 +596,7 @@ index 5d230ad2e..3e68ff40b 100644
  });
  
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
-index bb4135165..ae98aee2c 100644
+index 3190eeaaf..b3adcc557 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
 +++ b/tests/platform/tenancy/tenancyInventory.mjs
 @@ -291,6 +291,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
