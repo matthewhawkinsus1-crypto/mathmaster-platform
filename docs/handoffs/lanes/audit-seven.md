@@ -289,6 +289,8 @@ Ninth cut of `PURGE-DELETION-LEFTOVERS.patch` at `cdabf7693058`, sha256 `60a7cf7
 - 50 stops part way, each finished by a second run with nothing left behind, and the plan equal to the run. Run on the eighth cut; no product code differs from the ninth.
 - 14 planted faults, six on the seventh cut and eight on the ninth: 12 red. The two that stayed green are tests to add with the speed patch that follows. In both the code does the right thing; I ran each case.
 
+**The cut for today's main: take it.** `PURGE-DELETION-LEFTOVERS-after-926.patch` at `362055e42e89`, sha256 `348d31e63c22`, on main `498674247c56` (after #964, #925 and #926): tree `5a33825bfdab`. The same 48 files and the same added and removed lines as the ninth cut, apart from one switch-ledger record that keeps both sides' rows; nothing it touches under `functions/`, `scripts/` or `tests/integration` was changed by the three merges, so the deletion, purge and stop runs above stand. Full platform suite on this tree: 22,555 tests, 22,553 passed, 0 failed, 2 skipped. Lint 0. Switch ledger 0.
+
 ### Counting the shapes of roster ids: safe to run
 
 `ROSTER-ID-SHAPES.patch`, sha256 `52ffa6fd5ff4`, tree `78d9393b0d47`: it makes one read, writes nothing and prints counts and the project name only. Read in full and run on the emulator with made-up people; not run on a real project.
@@ -296,6 +298,10 @@ Ninth cut of `PURGE-DELETION-LEFTOVERS.patch` at `cdabf7693058`, sha256 `60a7cf7
 ## Test addresses: take it
 
 `0-test-addresses.bundle`, commit `17712424926b`, tree `c0ff45386f5b`, on main `5083a3cd6`. 55 files, tests and two certification scripts, no program code: made-up people get `example.com` addresses. Every hunk checked. Run by me: 433 platform tests, 136 rules tests and 144 integration tests around the changed files, all passed; a changed administrator still turns the tests red. The full platform suite and the browser files were not run by me on it.
+
+## The administrator's address out of the browser: cut again
+
+`1-browser-uses-the-servers-answer.bundle`, commit `bb81129ec6b2`, tree `5a5f7627d1cf`. The change is right: the address is in no file of a production build, and in a browser the way in opens on the server's answer alone, on the sign-in's labels alone, and is absent for an ordinary teacher. Owed: a cut for main after #925 and #926, which it conflicts with, and a test for an administrator whose labels are out of date, a case no test caught when I broke it. The lane is making both. I have not run the full suite on this cut.
 
 ## Not run
 
