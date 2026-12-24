@@ -227,6 +227,20 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### New courses: sine and cosine graphs (`PRECALCULUS-F4-WAVES`, behind `NEW_COURSES`, off)
+
+sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), tree `cb3c5e562299`, 5 commits. **TAKE for the screens, the wording, the printed page and the switched-off build.** The marking on the server goes to audit six or ten; I read it and found nothing wrong. Nothing here is on until the owner turns the courses on, and the owner has not seen the tool's words.
+
+- **Off:** the build is the same as the base's, 784 files, and holds none of the tool's words.
+- **The privacy test, for Q331.** I read all five listed files in full. Each uses "amplitude" only for the height of a wave, and none can reach the page, the network or a package that sends. Of 43 traces of mine, 20 are refused, the ones promised among them. The other 23 are general ways to run or fetch something (`setTimeout` with text, a picture by CSS, a peer connection, `const l = location`). No file in the app is held to those, listed or not, so a listed file is no weaker for it. My written opinion stands.
+- **Read:** the maths, the equation as it is written, the marks part by part, what the server sends (never the wave), and the ten questions for a teacher to import. Each question's wave is the one its words ask for.
+- **On screen:** 1366 light, 390 dark, 320 with text at 150%: nothing runs off, the focus ring shows, no button is under 44 px, and a wave can be drawn from the keyboard alone. The label says which point the arrows move and where it is.
+- **Browser checks, in GitHub's font:** waves, piecewise graphs, unit circle and the 38 printed questions all pass.
+- **Tests:** 1,449 in the 121 files that touch any of this; lint 0; the ledger 0 against main's merge base; the workflow has the same 99 jobs and one more step. The full suite is the lane's: 22,348 of 22,350 pass, 0 fail, 2 skipped.
+- **Thirteen faults of mine:** eleven red in the platform tests. A wave drawn half as tall is caught by the browser check. The last, the line that tells the teacher's AI "Not on a DOL, a quiz or a test yet" turned into the opposite, is caught by nothing. A test for that line would be good; it is not owed here.
+- **Raised:** the numbers along the axes shrink with the drawing, to about 10 px at 390 wide and 8 px at 320, and a larger text setting does not make them bigger. The piecewise graphs do the same. Worth settling for both tools before the courses are turned on.
+- **Not checked:** the join with today's main, a real phone, Safari, a screen reader.
+
 ### Found on main: on a secure Test, typing in "First, show the step" can change the graded answer
 
 **A fault on main `60a4f37aa`, not in any patch here. It can turn a right answer into a wrong one.** Found by following the one failure of the secure driver ("rise -2" recorded as "-1") that the question frame lane saw once, and that is in my own earlier log too. That check is not flaky: it was seeing this.
@@ -236,6 +250,7 @@ What I ran:
 - **Seen in 23 of 24 runs:** a first Run of 12 is saved as run 1, and the 2 goes into the empty answer box. With 40, 150 and 400 ms between keys, at 1366 and at 390 wide.
 - **Where.** `RichQuestionRuntime.jsx:494`: `autoFocus` is true for the open part while `walk.focus === 0`, and the box is mounted new each time the step opens it. A box that opens because of the step should not take the cursor.
 - **Who can meet it.** A secure Test question whose part has a `checkpoint`. A teacher's imported lesson may carry them. In the repository, only one question in a teacher import file does. Whether any class has one in a Test, I cannot see from here.
+- **The question frame lane found the same fault by itself.** With its steps (Rise -20, Run 10, real keys at 180 ms) I saw it 6 of 6 times: Run keeps 1 and the 0 is saved as the answer. Its fix is on the way.
 - **By reading only:** the pair of numbers and the table row steps open the box the same way. The DOL screen (`MultiAnswerGrader.jsx`) moves the cursor only when the student changes part, so it should be safe. My Math Path opens the box from the "Check my step" button. None of these three was tried.
 
 ### The follow-up: resuming a Test while the student is away (`SECURE-ONE-SLIP-2`)
