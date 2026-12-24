@@ -23,7 +23,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## The #972 join: PLATFORM-WORDS with main `df50a21a8`
 
-**JOIN-972-df50a21a8 `d5c74b91ef9c`: TAKE, nothing owed.** The three steps on `3ac9caa73252` give tree `0d0a29d39be9`, as the lane says. The full platform suite on it is running and is not in this verdict yet.
+**JOIN-972-df50a21a8 `d5c74b91ef9c`: TAKE, nothing owed.** The three steps on `3ac9caa73252` give tree `0d0a29d39be9`, as the lane says. Full platform suite on it: 22,898 tests, 22,896 pass, 2 skipped, 0 fail; tool tests 2,035, 0 fail.
 
 - **The join changes nothing that was approved.** Outside the list of long texts and the three saved copies, every line the pull request adds or removes is the same before and after it.
 - **The list is what the tool makes.** I started from main's list and ran `check:writing -- --shrink`: the same file, byte for byte. 1,374 lines out, none in. The three saved copies differ from the new main in "hints" alone.
