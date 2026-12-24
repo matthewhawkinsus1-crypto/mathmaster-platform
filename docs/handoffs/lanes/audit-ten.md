@@ -44,6 +44,15 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-555, third cut `954ac47963a4…`, fractions in three more list boxes | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Replaces `bba1e1a63585…`. Needs a Functions deploy, with or before Hosting |
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
 | ROW-412-LAPTOP `1699bf8535c9…`, an answer box left under the button bar, on main `45f9341d7` | **TAKE**. The lane's full run is clean. One correction to its note: with the Warm-Up banner pinned, 200% text at 1366 by 768 is not mended either. Owner's yes, students see it. Hosting only |
+| ROW-POLYNOMIAL-SMALL-VALUES `1fb44f455545…`, or after rows 533 to 556 `ff2c102949c4…`: small answers in the polynomial workshop | **TAKE**, on the lane's full run of all eight. The owner's yes is needed: marks change. Functions with or before Hosting |
+| ROW-INVESTIGATION-SMALL-VALUES `9f1882ab4175…`, or after rows 533 to 556 `2a1d475892a7…`: small answers in function investigation | **TAKE**, on the lane's full run of all eight. The owner's yes is needed: marks change. Functions with or before Hosting |
+| ROW-PARABOLA-SMALL-VALUES `23bc9960ce5b…`, with its cut for after rows 533 to 556: small answers in the parabola lab | **TAKE**, on the lane's full run of all eight. One sentence of its worked solution no longer matches the screen (below). The owner's yes is needed: marks change. Functions with or before Hosting |
+| ROW-COMPLEX-PLANE-SMALL-VALUES `09e4a760155f…`, with its cut for after rows 533 to 556: small answers in the complex plane | **TAKE**, on the lane's full run of all eight. The owner's yes is needed: marks change. Functions with or before Hosting |
+| ROW-INVERSE-SMALL-VALUES `0d0650f9357c…`, or after rows 533 to 556 `145afef590cb…`: small answers in inverse and composition | **TAKE**, on the lane's full run of all eight. One label in its worked solution no longer matches the screen (below). The owner's yes is needed: marks change. Functions with or before Hosting |
+| ROW-TRANSFORMATIONS-SMALL-VALUES `d10c39b926fa…`, or after rows 533 to 556 `60c3e894bef7…`: small answers in transformations | **TAKE**, on the lane's full run of all eight. The owner's yes is needed: marks change. Functions with or before Hosting |
+| ROW-SIGN-ANALYZER-SMALL-VALUES `8971b9586833…`, with its cut for after rows 533 to 556: small answers in radical equations in the sign analyzer | **TAKE**, on the lane's full run of all eight. The owner's yes is needed: marks change. Functions with or before Hosting |
+| ROW-SYSTEMS-SMALL-VALUES `49b65a20290f…`, or after rows 533 to 556 `c7c10c9d815f…`: small answers in the systems workspace, its own rule | **TAKE**, on the lane's full run of all eight. It does not need the bridge. The owner's yes is needed: marks change. Functions with or before Hosting |
+| PRECALCULUS-F4B-GRID-ON-A-PHONE `b8c6e0b7818a…`, on PRECALCULUS-F4 | **TAKE** for my part (the tests and where a tap lands), switch `NEW_COURSES` off; the lane's full run is clean. The look is audit eight's |
 | ROW-BRIDGE-SMALL-VALUES, final cut `72bd47f6b4a6…`, small answers in the exponent and logarithm tool, on main `45f9341d7` | **TAKE**, final: the lane's full run is clean. The owner said yes on 24 December (Q488). An answer exactly 5% off is now right. Replaces `c4faa1424b22…` and `038f3d21efdc…`. Functions with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES, final cut `60744e3e72fa…`, the same rule in the Sequence Explorer, on top of the bridge | **TAKE**, final: the lane's full run is clean. The owner said yes on 24 December (Q488). Replaces `3012ad87fc91…` and `1c3c5cbe3dd6…`. If both land as one pull request, three ledger records must be cut again (below) |
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **DO NOT TAKE this cut: my TAKE is withdrawn.** An answer exactly 5% off is sometimes refused (0.07 for 1/15). The lane found it and is cutting again. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
@@ -638,6 +647,37 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
 
+## Small values in eight more tools (walk row 677, 24 December): TAKE, all eight
+
+The rule is the one of ROW-BRIDGE: a typed number is right within the old allowance or a twentieth of the value, whichever is less, and a value of 0 keeps the old allowance. Systems has its own: 0.05 stays, and a typed 0 is right only where the coordinate is 0 or smaller than 0.00005. The order, sums and trees are on the lane's page, `polish-rows-patches/README.md`.
+
+- **Rebuilt:** all eight alone and in order on `8397800f1` (end `f6cce6a3642c`), and the second set after rows 533 to 556 (end `9c8c9b7c1ca0`). Every sum and tree is as stated. Ledger 0 after each; test names removed: 0.
+- **Marks:** random questions and typed answers of my own, old marking against new. 84,000 on the first set and 56,000 on the second for seven tools, and 47,733 radical equations for the sign analyzer on each. **Nothing becomes right that was wrong.** Every answer that becomes wrong is more than 5% off or, in systems, a typed 0. My own statement of the rule agreed with the marking every time.
+- **Lessons already written:** the 170 saved questions of these tools hold no answer this small, and each marks a blank and an example as before. No saved lesson changes.
+- **The second set:** where rows 554 and 556 changed the same lines, both changes are kept. I read each join.
+- **Older tests:** three expectations changed (`polynomialWorkshopSharedGrading`, `kAudit_complexPlaneLab`, `inverseCompositionLabSharedGrading`). Each held the fault itself, such as 0 right for 0.005. The new ones are stricter or equal.
+- **Faults:** 25 planted, 22 red. The three green ones are lines no test holds: in the sign analyzer, matching only the exact side, and dropping the match at the typed candidate; in systems, 0.0005 in place of 0.00005. Worth three test lines, not a new cut first.
+- **Checks on `f6cce6a3642c`:** 4,049 of 4,049 nearby tests, lint 0, build 0, emulator 12 of 12. First load 707,581 bytes for a student, 822,633 for a teacher, both under the limit. **Not run by me:** the full suite (the lane's: 23,035 tests, 0 fail, 2 skipped) and a browser.
+- **On main after set A (`62ee00308b54`):** both orders go on, with the lane's cuts for the shared ledger records. Bridge first ends at `81b926a4468f`; rows 533 to 556 first ends at `6e5b6cd03664`.
+- **How to land them:** the eight can go in one pull request, once the bridge and the sequence are on main. **Not the bridge and the sequence with them, and not rows 533 to 556 with them:** each step passes the ledger, but counted as one change they do not. Otherwise the records must be cut again.
+- **With the four empty-answer patches:** records in the ledger to join, seven graders' and the sequence screen's. No code clashes.
+
+**Two sentences now disagree with the screen. Owed, small, in a follow-up:**
+
+- **Parabola.** For P = (0.0032, 1.28) the screen now prints (0.0032, 1.28), and the worked solution still says "The lab shows P rounded to two decimal places, as (0, 1.28)".
+- **Inverse.** For f(x) = 0.0016x the box is now labelled f⁻¹(0.0016), and the worked solution writes f⁻¹(0.002).
+
+**Raised only:** in a radical equation with two solutions closer than 0.01, such as 0.9974 and 1.003, the second candidate is compared with the first one's sides, so a right check row can be marked wrong when the sides are small too. 19 of 47,612 honest answers in my run, on equations nobody would set. Taking the nearest candidate would end it.
+
+## PRECALCULUS-F4B-GRID-ON-A-PHONE (`b8c6e0b7818a…`, tree `94e07d079bbe`): TAKE for my part, switch off
+
+- **The three lines I asked for are tested.** "Not on a DOL, a quiz or a test yet." taken out of either tool now turns a test red, and both tools have their rows in the switch test. That test is stricter, not looser.
+- **Where a tap lands.** The drawing is wider on a phone now, and the sum that turns a tap into a point changed with it. 175,032 taps at 66 widths on four grids: every one lands on its point.
+- **No grader changes.** Test names removed: 0. Ledger 0, counted from main (it exits 1 counted from F4 alone, because F4B rewrites lines F4 recorded). 47 of 47 nearby tests, and both browser checks pass.
+- **The shorter list of exceptions** in `pxFontSizeRatchet.test.mjs` is stricter: the two fixed sizes it excused are gone.
+- **Raised, one line:** with the new tap sum put back to the old one, both the tests and the browser checks stay green. It matters on a 320-pixel phone with numbers in the thousands up the side, where 7 of 17 columns would be missed. One tap on such a grid in `pieceGraph.mjs` would hold it.
+- **Not run by me:** the full suite (the lane's: 22,353 tests, 0 fail, 2 skipped).
+
 ## The base moved once more (24 December, 14:30 UTC): nothing to read again
 
 Main is `6bb850097` (#990, #991 and #992 merged). With #993, LATE-ANSWERS-ON-RESULTS `770f174d30e3…`, the three screens joins and set A, main after set A is tree `62ee00308b54`; I rebuilt it and got the same. It differs from `3641bbfb520f` in five files: one plan page and four test files. None of my patches touches any of them, so every reading and run below holds, and each patch goes on unchanged. The trees, each on the one before:
@@ -645,7 +685,7 @@ Main is `6bb850097` (#990, #991 and #992 merged). With #993, LATE-ANSWERS-ON-RES
 - **The four empty-answer patches on the base:** `59ed47468a19`, `e11ac20d9052`, `eaa2d2556cd2`, `89dea9b5a1ef`.
 - **HOME-WITHOUT-GRADERS and the five graders on the base:** `3e085f307228`, `8910402aa69d`, `8d2a605133e6`, `472ca74ba347`, `b289ad37679d`, `e17903227bef`; **then the four:** `598e3491d260`, `ef68a4d44693`, `73c8b4f0e36a`, `22fcc2547b48`.
 - **The 21 of the built-in AI lane on the base:** TEST-QUESTIONS-APART end at `1aa3f7362036`, the eighteen at `9d3bdc486341`.
-- **Alone on the base:** ROW-412-LAPTOP `995da2bd5960`; ROW-BRIDGE `ee4c6d7471d5`. ROW-SEQUENCE still needs its one ledger record joined.
+- **Alone on the base:** ROW-412-LAPTOP `995da2bd5960`; ROW-BRIDGE `ee4c6d7471d5`. ROW-SEQUENCE has its cut now (`4d3163150840…`, records only; after the bridge, `0c34e41a5c9c`).
 
 ## The built-in AI lane's 21 patches on the new main after set A: the TAKEs stand
 
@@ -657,7 +697,7 @@ TEST-QUESTIONS-APART-2, -3 and -4, then the eighteen AI patches, on tree `3641bb
 - **Test names removed:** none by the eighteen. TEST-QUESTIONS-APART-2 rewords four, from two collections to three.
 - **Checks on the last tree:** ledger 0 after each, counted from the base and from `5c68f777e7c5`; lint 0; build 0; no workflow job or step lost; 312 of 312 nearby tests; student deletion 78 of 78 and My Math Path 53 of 53 on the emulator; callable isolation 5 of 5. Student Home 707,649 bytes, teacher Home 823,624.
 - **With my ten other cuts:** the six graders join without a clash. The four empty-answer patches share one ledger record with TEST-QUESTIONS-APART-2, `functions/mathPathFunctions.js.json`: keep both sides' rows. No code clashes.
-- **Left:** a clean full run of the lane's on its end tree (`9d3bdc486341` on the newest base). It takes the place of the one on `82e3aee420d8`.
+- **Left:** a clean full run of the lane's on its end tree: `9d3bdc486341` on the newest base, or `c24ae26021cf`, which is the same 21 files on that base with #961. I built the second one too and got the same tree; #961 joins in one ledger record only (`245a6ade783e`). Either run settles it. It takes the place of the one on `82e3aee420d8`.
 
 ## The landing order changed (24 December, 14:00 UTC): my cuts on the new main after set A
 
