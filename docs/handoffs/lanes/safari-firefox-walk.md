@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 13:14 UTC: `main` is `8397800f19fe`; all three patches apply
+
+Unchanged, same sha256 (#988, 168 files): trees `611e6fbb6433`, with the notice `8cb9cf87c96a`; the held certification patch alone `bf424a8d640f`. They touch none of its files. For the two older-iPad patches the ledger check is clean and the 30 tests pass. Nothing else was run on them there, and the first load was not measured again.
+
 ## 2026-12-24, 13:05 UTC: Firefox: dark colours, large text, a Test to the end, Live Challenge
 
 Playwright's Firefox 155.0 on Linux, Chromium as control. It is not Firefox on a school's device.
