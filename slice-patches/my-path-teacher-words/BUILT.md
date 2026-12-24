@@ -32,6 +32,7 @@ The same fault in lines the table did not list. Each is about the student now:
 - Both cuts: ledger 0, lint 0, build 0.
 - First load (as written / as downloaded): sign-in 0 / 0, student 0 / 0; teacher -7 / -1 on main, -2 / -5 after #928. The room comes from a value the Students page was given and never used.
 - The first cut (commit f92d38ece) failed four older tests that hold how the student's code is written. The tests stand unchanged; the code was reshaped so the student's lines are as they were. What a teacher sees did not change.
-- The 566 related test files are running again on this cut. **The full suite has not run on it yet.**
+- Its 566 related test files, on the main cut: 5,703 passed, 0 failed. At 390 wide, in both views, nothing is cut or runs past the edge.
+- **Audit eleven: take, when the full suite is clean. The full suite has not run on it yet.**
 
 Pictures in `built/`. By script, for the pictures only: the week's sessions were readable, and practice counted as ready.
