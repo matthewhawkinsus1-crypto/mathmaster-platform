@@ -111,11 +111,13 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Patch 3 is now `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845`**, with audit one for the difference. On `5083a3cd6aac` the whole stack is `b9a788a4fbe326746667f48310f5b96558fad00d`; ledger 0. Ran on these bytes: the tool's whole browser check, 11 of 11; 126 near tests; lint and the colour audit 0. **By the same ruling,** browser jobs already passed on the tool's own screens with the switch on run again on these bytes.
 
-### A fourteenth time: `684179c6246e` (#945, #958, #959, #963, #967)
+### A fourteenth time: `df50a21a8c9c` (#945, #956 to #959, #963, #967 to #969)
 
-**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes**; 503 files moved, none of them in a patch here. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; ledger 0 on the whole stack, tree `64b4f6a64575c1bc4b1e935426e68241fb4206fc`. Whether main itself is green there is not known yet.
+**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes**; 539 files moved, none of them in a patch here. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; ledger 0 on the whole stack, tree `309a8e4983c28d070a2427346c2e3c2ffdd1c59a`. None of this lane's forms waits on #959 or #967. Main's own CI there (run 51521541943) has only started.
 
-Running now on the exact cut, one after another: plain and tools checks, the full platform suite, the builds and first-load bytes, the emulator suites; then 27 browser jobs, switch off and on, that open this tool's screens.
+**The lead's rule (24 December, 05:56 UTC):** try every patch now; a run under way on an older green main counts for what it is; a run not yet started runs once, here; no second full pass of what is already clean, only this lane's own tests and the browser jobs for screens the nine merges touched; a patch that no longer applies is cut again and goes back to its audit.
+
+A full run had started on `684179c6246e` and was stopped after the first plain checks, all 0. Running now on the exact cut on `df50a21a8c9c`, one after another: plain and tools checks, the full platform suite, the builds and first-load bytes, the emulator suites; then 27 browser jobs, switch off and on, that open this tool's screens, since patch 3 has changed.
 
 **The full browser list on `7ce89961f5ce` is complete:** 46 of 46 jobs, switch off and on. Reds: the two known teams-family-emails steps, the same off and on, and the one below.
 
