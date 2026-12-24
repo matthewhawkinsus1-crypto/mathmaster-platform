@@ -37,7 +37,9 @@ Main took nine merges (#956 to #959, #963, #945, #967 to #969). Its own CI had n
 | `accessibilityTeacherScreens.mjs`, by `browser-accessibility-ratchet` | exit 0 | By the driver, it then audits the page with no tool open, so it would check less. The edited copy chooses the tool and audits it, as before |
 | `workViewOpenerCover.mjs` | **exit 1**, the seven Math Tools readings: 25 openers where the lab has 26 | It relied on the first tool opening by itself. The edited copy chooses it, exit 0 |
 
-**RUNNING:** the full suite on rows 34 to 36, main `60a4f37aa616` (shards 1 and 2 exit 0); it stays there. **Then on `df50a21a8c9c`:** the four browser jobs that open the projector or the medal, one at a time; this lane's checks on the three forms; and for row 162 `teacher-new-view`, `math-tools-lab` and `work-view-opener-cover`.
+**Rows 34 to 36 alone, the full suite, on main `60a4f37aa616`, tree `113f846dcbc9`: clean** (06:18 UTC). Platform suite, four shards: **22,560 tests, 22,558 pass, 0 fail, 2 skipped;** `tests/tools` 2,031 of 2,031; plain checks, both builds, lint, ledger, `switchLedger.test.mjs`: exit 0. First load by content, names still: **0 bytes** on sign-in, student home and teacher home.
+
+**RUNNING since 06:18 on `df50a21a8c9c`, once each:** the four browser jobs that open the projector or the medal, one at a time; this lane's checks on the three forms; and for row 162 `teacher-new-view`, `math-tools-lab` and `work-view-opener-cover`.
 
 ## 2026-12-24, 05:25 UTC: the eight approved patches alone, and where the other copies are
 
