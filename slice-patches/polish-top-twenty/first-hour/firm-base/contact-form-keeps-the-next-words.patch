@@ -1,0 +1,131 @@
+From 8ba90e0026c0c2fff37e91b4f9317772676e62af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:09:17 +0000
+Subject: [PATCH] The contact form keeps what is being written for the next
+ family
+
+The form emptied itself when a save was answered, whatever it held by then. On
+a slow connection the next family's words went, with nothing said. Each box now
+empties only if it still holds what was saved.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...wenty-contact-form-keeps-the-next-words.md |  9 +++
+ .../teacher/ParentContactCenter.jsx.json      |  1 +
+ .../teacher/ParentContactCenter.jsx           |  5 +-
+ .../contactFormKeepsNextWords.test.mjs        | 59 +++++++++++++++++++
+ 4 files changed, 73 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
+ create mode 100644 tests/platform/contactFormKeepsNextWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
+new file mode 100644
+index 000000000..8b5743483
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
+@@ -0,0 +1,9 @@
++# The contact form keeps what is being written for the next family (lane: polish top twenty)
++
++Box **d**, a fault on main mended. No word, look or control changes. It goes on top of `save-contact-once.patch`.
++
++**Where:** Parent Contacts, the form "Record contact", in both teacher views.
++
++**What was wrong:** the form emptied itself when a save was answered, whatever it held by then. On a slow connection a teacher had begun writing about the next family, and the words went, with nothing said.
++
++**Now:** each of the three boxes (notes, outcome, follow-up date) empties only if it still holds what was saved. What is being written stays, and nothing of the first family's is left to go into the next record. A normal save empties all three as before.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index ecfd9ab0e..4a3344335 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"7996b33c29e82024","at":"+84,3","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
+ {"key":"8989807307737bb2","at":"+88","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
++{"key":"ac2b3287a0ce50af","at":"+88,4","box":"d","what":"A fault mended: the contact form keeps what is being written for the next family when an earlier save is answered"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 64243af68..b719b8743 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -85,7 +85,10 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     if (press.saving === same) return;
+     press.saving = same;
+     setAsking(null);
+-    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; } finally { if (press.saving === same) press.saving = null; }
++    // Each box that still holds what was saved is emptied, and no other: on a slow connection the next family's words may be in
++    // one by now, and this family's must not stay in the rest and go into the next record.
++    const emptied = (current) => Object.fromEntries(['notes', 'outcome', 'followUpDate'].filter((field) => current[field] === payload[field]).map((field) => [field, '']));
++    try { await onRecordContact(payload); setDraft((current) => ({ ...current, ...emptied(current) })); } catch (reason) { setError(reason.message); return; } finally { if (press.saving === same) press.saving = null; }
+     if (completes) {
+       try { await onCompleteFollowUp(completes); } catch (reason) {
+         setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
+diff --git a/tests/platform/contactFormKeepsNextWords.test.mjs b/tests/platform/contactFormKeepsNextWords.test.mjs
+new file mode 100644
+index 000000000..9fc382036
+--- /dev/null
++++ b/tests/platform/contactFormKeepsNextWords.test.mjs
+@@ -0,0 +1,59 @@
++/*
++ * THE CONTACT FORM KEEPS WHAT IS BEING WRITTEN FOR THE NEXT FAMILY.
++ *
++ * The form emptied itself when a save was answered, whatever it held by then:
++ * on a slow connection a teacher had begun the next family's contact, and the
++ * words went without a word. The form itself is drawn.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const draw = async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const Form = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const answers = [];
++  const view = mount(Form, { students: [{ id: 's-1', classId: 'c-1' }, { id: 's-2', classId: 'c-1' }], classes: [{ classId: 'c-1' }], onRecordContact: () => new Promise((done, failed) => { answers.push({ done, failed }); }) });
++  const all = (match) => { const found = []; findElement(view.output, (node) => { if (match(node)) found.push(node); return false; }); return found; };
++  const box = { notes: () => all((node) => node?.type === 'textarea')[0], outcome: () => all((node) => node?.type === 'textarea').at(-1), followUpDate: () => all((node) => node?.type === 'input' && node.props.type === 'date')[0] };
++  const write = (field, value) => box[field]().props.onChange({ target: { value } });
++  return {
++    answers, write,
++    choose: (id) => all((node) => node?.type === 'select')[0].props.onChange({ target: { value: id } }),
++    submit: () => findElement(view.output, (node) => node.type === 'form').props.onSubmit({ preventDefault() {} }),
++    holds: () => [box.notes().props.value, box.outcome().props.value, box.followUpDate().props.value],
++  };
++};
++const first = async (t) => {
++  const form = await draw(t);
++  form.choose('s-1'); form.write('notes', 'Called at noon.'); form.write('outcome', 'First family.'); form.write('followUpDate', '2026-12-16');
++  return { ...form, saving: form.submit() };
++};
++
++test('a normal save still empties the form', async (t) => {
++  const { answers, saving, holds } = await first(t);
++  answers[0].done({}); await saving;
++  assert.deepEqual(holds(), ['', '', '']);
++});
++
++for (const [field, value, kept] of [
++  ['outcome', 'Second family.', ['', 'Second family.', '']],
++  ['notes', 'Left a message.', ['Left a message.', '', '']],
++  ['followUpDate', '2026-12-18', ['', '', '2026-12-18']],
++]) {
++  test(`what is written for the next family before the answer comes is kept, and nothing of the first family's: ${field}`, async (t) => {
++    const { answers, saving, write, choose, holds } = await first(t);
++    choose('s-2'); write(field, value);
++    answers[0].done({}); await saving;
++    assert.deepEqual(holds(), kept);
++  });
++}
++
++test('a save that failed leaves the words, as before', async (t) => {
++  const { answers, saving, holds } = await first(t);
++  answers[0].failed(new Error('Not saved.')); await saving;
++  assert.deepEqual(holds(), ['Called at noon.', 'First family.', '2026-12-16']);
++});
+-- 
+2.43.0
+

@@ -1,0 +1,276 @@
+From 6497f087613e17cb501b283a21b6dcb127d4594d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:10:17 +0000
+Subject: [PATCH] The contact form empties when Save is pressed
+
+It emptied when the server had answered. On a slow connection a teacher who had
+saved one family, chosen the next and written only the outcome put the first
+family's notes into the second family's record. Words are given back if a save
+fails. Waits for the owner's yes. Nothing stored is repaired.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...wenty-contact-form-empties-at-the-press.md |  15 +++
+ .../teacher/ParentContactCenter.jsx.json      |   6 +
+ .../teacher/ParentContactCenter.jsx           |  32 ++++-
+ .../contactFormEmptiesAtThePress.test.mjs     | 125 ++++++++++++++++++
+ 4 files changed, 173 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
+ create mode 100644 tests/platform/contactFormEmptiesAtThePress.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
+new file mode 100644
+index 000000000..e276ced9b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
+@@ -0,0 +1,15 @@
++# The contact form empties when Save is pressed (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** It goes on top of `contact-form-keeps-the-next-words.patch`.
++
++**Where:** Parent Contacts, the form "Record contact", in both teacher views.
++
++**What was wrong:** the form emptied when the server had answered. On a slow connection a teacher who had saved one family, chosen the next, written only the outcome and pressed Save put the first family's notes and follow-up date into the second family's record.
++
++| Today | Proposed |
++| --- | --- |
++| The form empties when the server answers | It empties at the press |
++| A save that fails: the words are still in the form, with the reason | The same, if the form was left alone |
++| | If the form has gone on by then (another family, words, or another date, method or reason): "The contact for (name) was not saved." with the reason, beside the form, and a button "Put it back in the form", which can be pressed once the form is empty |
++
++**What does not change:** what is saved, who may save it, and every other word. The second press of a double click is not taken, so the browser does not ask for an outcome in the form just emptied. **Nothing stored is repaired.**
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 4a3344335..0425db665 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -1,12 +1,18 @@
+ [
++{"key":"0386965a2e00f92e","at":"+26,4","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"424ec1757576b3fd","at":"+211","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
+ {"key":"52bc236de91e183b","at":"+39,3","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"72c4616271e845bc","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
+ {"key":"7996b33c29e82024","at":"+84,3","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
++{"key":"83c0b0674ab11e68","at":"+46,4","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
+ {"key":"8989807307737bb2","at":"+88","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
+ {"key":"ac2b3287a0ce50af","at":"+88,4","box":"d","what":"A fault mended: the contact form keeps what is being written for the next family when an earlier save is answered"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"d50b9ca2883b74e7","at":"+96,12","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
++{"key":"df41e2c7e655412f","at":"+116,5","box":"a","what":"NEEDS THE OWNER'S YES: the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
+ {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
+ ]
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index b719b8743..2100a051a 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -23,6 +23,10 @@ const VIEWS = [['contacts', 'Contacts'], ['message', 'Message a family'], ...(di
+ const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', academicIntegrity: 'Academic integrity', positiveContact: 'Positive contact', cellphone: 'Cellphone' };
+ const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
+ const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
++// What is written for one family, and what is chosen with it.
++const WRITTEN = ['notes', 'outcome', 'followUpDate'];
++const CHOSEN = ['occurredAt', 'method', 'category'];
++const nothingWritten = (draft) => !WRITTEN.some((field) => draft[field]);
+ const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
+ // The form: each name over its box, and each box as wide as its card and no wider.
+ const field = { display: 'block', marginBottom: 12, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' };
+@@ -39,6 +43,10 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   // Until the server has answered the form is still filled in, and a second press saved the same contact again. Only the
+   // same one is refused: with no connection the answer waits for the device to be back, and another contact is saved meanwhile.
+   const [press] = useState({ saving: null });
++  // The form as last drawn, for a save that is answered later.
++  press.form = { draft, studentId };
++  // Contacts that could not be saved, when the form had gone on to another family by the time that was known.
++  const [unsaved, setUnsaved] = useState([]);
+   const groups = useMemo(() => groupContactsByStudent({ contacts, students }), [contacts, students]);
+   // Picker: named students by last name, then students with no name on file,
+   // each shown as "Name unavailable · ID x" so two of them are told apart.
+@@ -85,10 +93,18 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     if (press.saving === same) return;
+     press.saving = same;
+     setAsking(null);
+-    // Each box that still holds what was saved is emptied, and no other: on a slow connection the next family's words may be in
+-    // one by now, and this family's must not stay in the rest and go into the next record.
+-    const emptied = (current) => Object.fromEntries(['notes', 'outcome', 'followUpDate'].filter((field) => current[field] === payload[field]).map((field) => [field, '']));
+-    try { await onRecordContact(payload); setDraft((current) => ({ ...current, ...emptied(current) })); } catch (reason) { setError(reason.message); return; } finally { if (press.saving === same) press.saving = null; }
++    // Emptied at the press, not at the answer: on a slow connection this family's notes stayed, and went into the record of the
++    // next. Only what is being saved: while the follow-up question was open, words may have been written for another. A save
++    // that fails gives the words back, unless the form has gone on by then: they are kept beside it.
++    setDraft((current) => ({ ...current, ...Object.fromEntries(WRITTEN.filter((field) => current[field] === payload[field]).map((field) => [field, ''])) }));
++    try { await onRecordContact(payload); } catch (reason) {
++      const { form } = press;
++      if (form.studentId === payload.studentId && nothingWritten(form.draft) && CHOSEN.every((field) => form.draft[field] === payload[field])) {
++        setDraft((current) => ({ ...current, ...Object.fromEntries(WRITTEN.map((field) => [field, payload[field]])) }));
++        setError(reason.message);
++      } else setUnsaved((current) => [...current, { payload, reason: reason.message }]);
++      return;
++    } finally { if (press.saving === same) press.saving = null; }
+     if (completes) {
+       try { await onCompleteFollowUp(completes); } catch (reason) {
+         setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
+@@ -97,6 +113,11 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     // One save, whatever the answer: the hand-off is over.
+     sourceAction?.done?.();
+   };
++  const putBack = (entry) => {
++    setStudentId(entry.payload.studentId);
++    setDraft((current) => Object.fromEntries(Object.keys(current).map((field) => [field, entry.payload[field]])));
++    setUnsaved((current) => current.filter((other) => other !== entry));
++  };
+   const save = async (event) => {
+     event.preventDefault();
+     const payload = { ...draft, studentId, studentName: student ? studentNameForStorage(student) || '' : '', classId: student?.classId || null, classPeriod: student?.classPeriod || null, sourceEventId: sourceAction?.sourceId || null };
+@@ -177,6 +198,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+         <label style={field}>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ ...box, minHeight: 55 }} /></label>
+         <label style={field}>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={box} /></label>
+         {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
++        {unsaved.map((entry) => <p key={JSON.stringify(entry.payload)} role="alert" data-contact-unsaved style={{ color: 'var(--mm-error-text)' }}>The contact for {nameLabel(entry.payload.studentId, entry.payload.studentName)} was not saved. {entry.reason} <button type="button" style={button} disabled={!nothingWritten(draft)} onClick={() => putBack(entry)}>Put it back in the form</button></p>)}
+         {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
+         {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
+           <strong>Does this contact complete the follow-up due {owed?.followUpDate || 'earlier'}?</strong>
+@@ -186,7 +208,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+             <button type="button" style={button} onClick={() => setAsking(null)}>Back</button>
+           </div>
+         </div>}
+-        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
++        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} onClick={(click) => click.detail > 1 && click.preventDefault()} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
+         <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" className="tw-link" onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
+       </form>
+       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
+diff --git a/tests/platform/contactFormEmptiesAtThePress.test.mjs b/tests/platform/contactFormEmptiesAtThePress.test.mjs
+new file mode 100644
+index 000000000..1b02ee698
+--- /dev/null
++++ b/tests/platform/contactFormEmptiesAtThePress.test.mjs
+@@ -0,0 +1,125 @@
++/*
++ * ONE FAMILY'S NOTES NEVER GO INTO THE NEXT FAMILY'S RECORD.
++ *
++ * The contact form emptied itself when the server had answered. On a slow
++ * connection a teacher who had saved one family, chosen the next and written
++ * only the outcome saved the first family's notes and date with it. It now
++ * empties at the press, and a save that fails loses nothing. The form is drawn.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const draw = async (t, more = {}) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const Form = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const sent = [];
++  const students = [{ id: 's-1', displayName: 'Arden Fernhill', classId: 'c-1' }, { id: 's-2', displayName: 'Oakley Garza', classId: 'c-1' }];
++  const view = mount(Form, { students, classes: [{ classId: 'c-1' }], onRecordContact: (contact) => new Promise((done, failed) => { sent.push({ contact, done, failed }); }), ...more });
++  const all = (match) => { const found = []; findElement(view.output, (node) => { if (match(node)) found.push(node); return false; }); return found; };
++  const areas = () => all((node) => node?.type === 'textarea');
++  const day = () => all((node) => node?.type === 'input' && node.props.type === 'date')[0];
++  const [student, method] = [0, 1].map((place) => () => all((node) => node?.type === 'select')[place]);
++  const put = (node, value) => node.props.onChange({ target: { value } });
++  return {
++    sent,
++    choose: (id) => put(student(), id),
++    by: (value) => put(method(), value),
++    way: () => method().props.value,
++    stillOwed: () => all((node) => node?.type === 'button' && node.props.children === 'No, it is still owed')[0].props.onClick(),
++    write: ({ notes, outcome, date }) => { if (notes !== undefined) put(areas()[0], notes); if (outcome !== undefined) put(areas().at(-1), outcome); if (date !== undefined) put(day(), date); },
++    submit: () => findElement(view.output, (node) => node.type === 'form').props.onSubmit({ preventDefault() {} }),
++    holds: () => [student().props.value, areas()[0].props.value, areas().at(-1).props.value, day().props.value],
++    kept: () => all((node) => node?.props?.['data-contact-unsaved'] !== undefined).map((node) => ({ text: JSON.stringify(node), button: findElement(node, (inner) => inner?.type === 'button') })),
++    alerts: () => all((node) => node?.props?.role === 'alert').map((node) => JSON.stringify(node.props.children)),
++    saveButton: () => all((node) => node?.type === 'button' && node.props.children === 'Save contact')[0],
++  };
++};
++const FIRST = { notes: 'Called at noon.', outcome: 'First family.', date: '2026-12-16' };
++const firstSaved = async (t) => { const form = await draw(t); form.choose('s-1'); form.write(FIRST); return { ...form, saving: form.submit() }; };
++
++test('the next family, saved before the first is answered, takes nothing of the first', async (t) => {
++  const { sent, choose, write, submit, holds } = await firstSaved(t);
++  assert.deepEqual(holds(), ['s-1', '', '', ''], 'empty from the press on');
++  choose('s-2'); write({ outcome: 'Second family.' }); submit();
++  assert.deepEqual(sent.map(({ contact }) => [contact.studentId, contact.notes, contact.outcome, contact.followUpDate]), [['s-1', 'Called at noon.', 'First family.', '2026-12-16'], ['s-2', '', 'Second family.', '']]);
++});
++
++test('an answer that comes later leaves what is being written alone', async (t) => {
++  const { sent, saving, choose, write, holds } = await firstSaved(t);
++  choose('s-2'); write({ notes: 'Left a message.' });
++  sent[0].done({}); await saving;
++  assert.deepEqual(holds(), ['s-2', 'Left a message.', '', '']);
++});
++
++test('a save that fails gives the words back, with the reason', async (t) => {
++  const { sent, saving, holds, alerts, kept } = await firstSaved(t);
++  sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual(holds(), ['s-1', 'Called at noon.', 'First family.', '2026-12-16']);
++  assert.match(alerts().join(), /No connection\./);
++  assert.deepEqual(kept(), []);
++});
++
++test('if another family is in the form by then, the words are kept beside it and can be put back', async (t) => {
++  const { sent, saving, choose, write, holds, kept } = await firstSaved(t);
++  choose('s-2'); write({ outcome: 'Second family.' });
++  sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual(holds(), ['s-2', '', 'Second family.', ''], 'the family being written about is not mixed with the first');
++  assert.equal(kept().length, 1);
++  assert.match(kept()[0].text, /Arden Fernhill/); assert.match(kept()[0].text, /No connection\./);
++  assert.equal(kept()[0].button.props.disabled, true, 'not over words that would be lost');
++  write({ outcome: '' });
++  assert.equal(kept()[0].button.props.disabled, false);
++  kept()[0].button.props.onClick();
++  assert.deepEqual(holds(), ['s-1', 'Called at noon.', 'First family.', '2026-12-16']);
++  assert.deepEqual(kept(), []);
++});
++
++test('two that fail are both kept', async (t) => {
++  const { sent, saving, choose, write, submit, kept } = await firstSaved(t);
++  choose('s-2'); write({ outcome: 'Second family.' }); const second = submit(); choose('s-1'); write({ notes: 'Third.' });
++  sent.forEach(({ failed }) => failed(new Error('No connection.'))); await saving; await second;
++  assert.equal(kept().length, 2);
++});
++
++test('the second press of a double click does not ask for an outcome in the form just emptied', async (t) => {
++  const { saveButton } = await draw(t);
++  const stopped = (detail) => { let is = false; saveButton().props.onClick({ detail, preventDefault: () => { is = true; } }); return is; };
++  assert.deepEqual([0, 1, 2].map(stopped), [false, false, true]);
++});
++
++// The follow-up question stands open after Save, and the form can be changed under it.
++const asked = async (t) => {
++  const form = await draw(t, { contacts: [{ id: 'k-1', studentId: 's-1', followUpDate: '2026-12-10', occurredAt: '2026-12-01T10:00:00Z', method: 'phone', category: 'academics' }], sourceAction: { studentId: 's-1', completesContactId: 'k-1' }, onCompleteFollowUp: async () => {} });
++  form.write(FIRST); await form.submit();
++  assert.equal(form.sent.length, 0, 'it asks first');
++  return form;
++};
++
++test('another family chosen while it asks: a save that fails puts nothing of the first in its form', async (t) => {
++  const { sent, choose, stillOwed, holds, kept } = await asked(t);
++  choose('s-2'); const saving = stillOwed();
++  assert.equal(sent[0].contact.studentId, 's-1');
++  sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual(holds(), ['s-2', '', '', '']);
++  assert.equal(kept().length, 1);
++});
++
++test('words written for another family while it asks are not wiped', async (t) => {
++  const { sent, choose, write, stillOwed, holds } = await asked(t);
++  choose('s-2'); write({ notes: 'Left a message.', outcome: 'Second family.' }); const saving = stillOwed();
++  assert.deepEqual(holds(), ['s-2', 'Left a message.', 'Second family.', ''], 'and the first family\'s date is gone');
++  assert.deepEqual([sent[0].contact.notes, sent[0].contact.outcome], ['Called at noon.', 'First family.']);
++  sent[0].done({}); await saving;
++});
++
++test('only the method changed since the press: a phone call does not come back as an email', async (t) => {
++  const { sent, saving, by, way, holds, kept } = await firstSaved(t);
++  by('email'); sent[0].failed(new Error('No connection.')); await saving;
++  assert.deepEqual(holds(), ['s-1', '', '', '']);
++  kept()[0].button.props.onClick();
++  assert.deepEqual([way(), ...holds()], ['phone', 's-1', 'Called at noon.', 'First family.', '2026-12-16']);
++});
+-- 
+2.43.0
+

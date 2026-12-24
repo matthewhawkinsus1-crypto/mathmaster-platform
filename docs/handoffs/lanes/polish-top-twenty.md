@@ -2,6 +2,23 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 15:20 UTC: the suite is clean; the firm base `0ebb70319175` tried; the contact form's three cut again on it
+
+**Full platform suite,** main `8397800f19fe`, the four and `contact-form-empties-at-the-press`, tree `f572de59252f`: **23,061 tests, 23,059 pass, 0 fail, 2 skipped;** `tests/tools` 2,051 of 2,051; every other step exit 0.
+
+**On the firm base,** tree `62ee00308b54` (apply, ledger, order test, own tests):
+
+| Patch | There |
+| --- | --- |
+| `mark-contacted-once`, `support-cards-one-press`, row 6 | same sha256; trees `1942fb04d390`, `70a879d05ae5`, `c57b70d94ae9` |
+| Row 36 `tied-medal`; Google sign-in; AI check words; course table; Math Tools list | same sha256; trees `077374708049`, `c0943ff1f9b7`, `1386b4cc634f`, `2d2e4376fe7c`, `97374c2bbcb3` |
+| **The contact form's three** | **cut again** (first-hour README, `firm-base/`): `6eb84675e965`, `220321e2bc94`, `0095829a2357`; the code lines are the same |
+| Integrity box, demo words, section shares, this week for a teacher | **already in set A.** Nothing to do |
+| Rows 34 and 35, row 374, row 10, reset PIN | needs a new cut, ledger records only |
+| Row 159, `contact-closes-its-follow-up` | needs a new cut, code and records: set A changed lines beside theirs |
+
+Nothing else is cut, by the lead's order.
+
 ## 2026-12-24, 14:54 UTC: main is now `0949942742b6`: every waiting patch applies; no new cuts before the firm base
 
 Main `0949942742b644b9d49d8a0f545cdcea1683df93`, its checks not finished. Cheap check only (`git apply`, ledger, `switchLedger.test.mjs`, own tests): all 22 patches and stacks green with the same sha256. **None needs a new cut.** No build, browser or suite on it, by the lead's rule.

@@ -171,6 +171,22 @@ Position of the student's name in the window, on main `df50a21a8c9c` and on `967
 
 **And on main `45f9341d7e24`, the four that need no owner's yes, records joined, tree `2f867dc248d5d88529dd727751a8efad69091047`, all in the cuts above: 23,019 tests, 23,017 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,051 of 2,051; the other 23 steps exit 0.
 
+**And on main `8397800f19fe`, those four and `contact-form-empties-at-the-press` `cbd7033ae560`, records joined, tree `f572de59252fe1252b23f2f2bef31ba6e1c5009e`: 23,061 tests, 23,059 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,051 of 2,051; the other 23 steps exit 0.
+
+### On the firm base `0ebb70319175` (main `0949942742b6` with polish set A), tree `62ee00308b54`
+
+Set A restyles the contact form, so its three patches are cut again there, in `firm-base/`. **The added and removed code lines are the same as in the cuts above, all three.** Take these on the firm base, and those above on the mains before it.
+
+| Order | Patch | sha256 | Tree |
+| --- | --- | --- | --- |
+| 1 | `mark-contacted-once`, unchanged | `3ca14b47114b` | `1942fb04d390` |
+| 2 | `support-cards-one-press`, unchanged, on 1 | `f280d896f381` | `70a879d05ae5` |
+| 3 | `firm-base/save-contact-once` | `6eb84675e9657f0b2776bc83419cbeaf6c48b428194c570d8ca2465dc39c1bd7` | `f489bc0dc8649761a3ed4c66038263583b421a29` |
+| 4 | `firm-base/contact-form-keeps-the-next-words`, on 3 | `220321e2bc945ab27f9ae069a6b5f3a6823cc36c2265cfa742ab072fd7613f2a` | `6c6357bbc05862edcaf22274c97c0606c831c42d` |
+| 5 | `firm-base/contact-form-empties-at-the-press`, on 4, **HELD (O76)** | `0095829a2357b9b8f3ff8e3910748abda1b85b7c59ff5af425620ce97640adae` | `604ac3ef61ce75eda9c2e4a3c415e20d3e6f2e58` |
+
+Each: ledger exit 0 against the one before it, order test and own tests green. All five code changes together: `b62cf9d048e1`. One line was joined by hand in 5: the Save button's row is this patch's, the "Message a family" link beside it is set A's. The full suite has not been run on this base.
+
 ### On main `45f9341d7e24`
 
 | Patch | Tree | First load, names still |
