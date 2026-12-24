@@ -284,7 +284,7 @@ What follows is about the second cut: **TAKE WITH CHANGES: three questions need 
 
 On main `d542afea7b2f` with patches 1, 2, 3 and 5. Both sha256s (`b9c68b8ad7f2`, `1e732d3dc485`) and trees (`af7808b964df`, `abe3b92dc572`) match. Ledger 0 and lint 0 on each, workflow files parse. Off build: 783 of 783 files the same as patch 5's. All 180 tests in the picture and display files pass. The answer keys are audit ten's.
 
-The lane's full run on patch 6: 22,207 of 22,209 pass, 0 fail, 2 skipped. Patch 7's is running.
+The lane's full run on patch 6: 22,207 of 22,209 pass, 0 fail, 2 skipped. On patch 7's third cut: 22,315 of 22,317 pass, 0 fail, 2 skipped. **So both are a plain TAKE.**
 
 **Both are now TAKE, together with patch 7's third cut (`0a67ab4b7f89`, tree `f502911ad4b8`), once the lane's full suite is clean.** All three things below are fixed there. Patch 6 is unchanged (`b9c68b8ad7f2`) and may land first: nothing shows until the switch is on, and the switch waits for all of them.
 
