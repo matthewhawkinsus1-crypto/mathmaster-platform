@@ -1,0 +1,453 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 68b37079fe549b8c39cb1670a8f0eee64483009b..5e714ec4bfddaea86d49e8d82ee87693eca458ab 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -151,6 +151,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
+ | `DISTRICT_TENANCY.scopeJobWalks` | same | off | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is today's); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection | `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off"), `jobWalkScope.test.mjs` |
+ | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
++| `TEST_BLANK_ANSWER_SWITCHES.useToolRule` | `functions/lib/testBlankAnswer.js` | off | on a secure Test or Retest, read a tool the student never touched as unanswered, by the tool's own rule, where today a value the tool opened with counts as an answer: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and that item writes no mastery evidence at release; no score, and nothing already stored, changes | `secureTestBlankAnswer.test.mjs` ("off as shipped", every tool's score the same off and on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the callables) |
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+diff --git a/docs/plans/switch-ledger/functions/lib/secureExamItems.js.json b/docs/plans/switch-ledger/functions/lib/secureExamItems.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..77e342175c7a31a20dd373821952aa863f177808
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/secureExamItems.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"aac0c66a89047f48","at":"+75,2","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; saved work also asks savedWorkIsAnswer, true at once while the switch is off"},
++{"key":"dcffe3a23332f806","at":"+477","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; saved work also asks savedWorkIsAnswer, true at once while the switch is off"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/secureItems.js.json b/docs/plans/switch-ledger/functions/lib/secureItems.js.json
+index 9d1e061e3b276aa07797f4b1d2b403bdd0d6e76d..73b3e0c8b7ee1c572d943729682d08f662c2f541 100644
+--- a/docs/plans/switch-ledger/functions/lib/secureItems.js.json
++++ b/docs/plans/switch-ledger/functions/lib/secureItems.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"06ed81141617f6cd","at":"+348,7","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): Corrections refuses a response with nothing in it"},
+-{"key":"61b27aeb57a41ffd","at":"+356","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): Corrections refuses a response with nothing in it"},
+-{"key":"f93822bdabed2df8","at":"+47","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): Corrections refuses a response with nothing in it"}
++{"key":"1a43c00ee03fcd69","at":"+48","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped, savedWorkIsAnswer returns true at once"},
++{"key":"a53f6da079c17857","at":"+371","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped, savedWorkIsAnswer returns true at once"},
++{"key":"b15ae585224eb1ac","at":"+356,13","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped, savedWorkIsAnswer returns true at once"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/testBlankAnswer.js.json b/docs/plans/switch-ledger/functions/lib/testBlankAnswer.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..64d20e6d4545cc2e6d7835d1238903029d183d83
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/testBlankAnswer.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"63ec50314a8b04ad","at":"+1,35 (added)","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; the switch itself, new file"}
++]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 72101d9edba16a97017b9704e0a71bf1df675169..919c4bcf007f8dcd8e5fd3a5f2f7737bb652251c 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -15,6 +15,7 @@
+ {"key":"23ec9f4192d15b26","at":"+34,2","box":"a","what":"imports for the changes below (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"273ad7b3bdf19f2a","at":"+3499","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"2889c5af1a295548","at":"+5863","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"2d86e50f82b45e58","at":"+977","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+ {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
+ {"key":"305eee82d7303f3d","at":"+1319,8","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"329e1112aed59468","at":"+5655,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+@@ -37,6 +38,7 @@
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"6e2fa5687ecd6567","at":"+1990,0","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6fe1b0c016f4f540","at":"+5171","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"78b8c205b2754ab0","at":"+858,2","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+ {"key":"7a341470fb9344cb","at":"+5116,4","box":"a","what":"a Test's teacher keeps a student the administrator added only when that student came from another teacher's class that day (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"7f55db682fd16cd1","at":"+3913,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"837985f58cfa4eca","at":"+1983,7","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+@@ -69,6 +71,7 @@
+ {"key":"d5e0c580c780b212","at":"+1291","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"d7fe87d477c50dfe","at":"+589,13","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"d85e58657436e316","at":"+1472","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"d988e765978c99dd","at":"+878","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+ {"key":"dd381c5a45c71769","at":"+3772","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"de9a6ea0e0e600f5","at":"+4901,19","box":"a","what":"class-wide operations: counts of everyone; a student on the Test who has another teacher now is not named (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e4cd19ee9b1584aa","at":"+1303","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/notes/blank-submit.md b/docs/plans/switch-ledger/notes/blank-submit.md
+index c3d0fad6267bbddeaac1c44642c29512f443c372..e834a0ce4e23a6dfd7c3a9d1d70adf5de83433be 100644
+--- a/docs/plans/switch-ledger/notes/blank-submit.md
++++ b/docs/plans/switch-ledger/notes/blank-submit.md
+@@ -24,3 +24,9 @@ In the save line, waiting work is told before an empty answer when one tally has
+ Box (c). `bindToolGrader` moves from `toolGraderDefinition.mjs` to `toolGraderBinding.mjs`, and each tool's grader imports it from
+ there. The rules for what an empty answer is, `blankRules.mjs`, are a file of their own too. Both load with a question and
+ not with Home; `tests/platform/blankSubmitSpendsNoTry.test.mjs` holds that.
++
++# A Test reads an untouched tool as unanswered (same lane)
++
++Every hunk of TEST-BLANK-IS-UNANSWERED is box **b**: behind `TEST_BLANK_ANSWER_SWITCHES.useToolRule` (`functions/lib/testBlankAnswer.js`), off as shipped. Off, `savedWorkIsAnswer` returns true before it reads anything, so the three places that ask it get exactly today's `payloadHasWork`. On, an untouched tool on a Test or Retest is unanswered: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and the item writes no mastery evidence when the Test is released, as any unanswered item does today. **Going forward only:** no stored evidence, label or count is rewritten or removed. No score moves: work worth any credit is an answer whatever the rule says.
++
++Tests: `tests/platform/secureTestBlankAnswer.test.mjs` (every tool a Test can carry, off against on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the real callables: score, grade and Corrections the same; label, count and evidence differ).
+diff --git a/functions/lib/secureExamItems.js b/functions/lib/secureExamItems.js
+index dff878571b58c8e2a1ff6a62dd8ea0f4c4aada39..b4488ca8e7562d03fc506439aafe4ff620721a58 100644
+--- a/functions/lib/secureExamItems.js
++++ b/functions/lib/secureExamItems.js
+@@ -72,7 +72,8 @@ async function upgradeSession(sessionRef, session = {}) {
+     writes.push({ ref: itemRef(sessionRef, currentId), data: { item, draftResponse: draftResponse || null, issuedAt: Number(session.updatedAt) || Date.now() } });
+     navigation.items[currentId] = {
+       ...navigation.items[currentId],
+-      hasWork: await secureItems.payloadHasWork(recordedPayloadOf(draftResponse)),
++      hasWork: await secureItems.payloadHasWork(recordedPayloadOf(draftResponse))
++        && await secureItems.savedWorkIsAnswer(item, recordedPayloadOf(draftResponse)),
+     };
+   }
+   return { session: { ...session, navigation, currentQuestion: null }, writes };
+@@ -473,7 +474,7 @@ async function finalizeOpenItems(session, openItems, now) {
+     if (stored?.item && !responses[id]) {
+       const payload = recordedPayloadOf(stored.draftResponse);
+       // eslint-disable-next-line no-await-in-loop
+-      const hasWork = await secureItems.payloadHasWork(payload);
++      const hasWork = await secureItems.payloadHasWork(payload) && await secureItems.savedWorkIsAnswer(stored.item, payload);
+       // eslint-disable-next-line no-await-in-loop
+       responses[id] = await buildResponseRecord(stored.item, {
+         session,
+diff --git a/functions/lib/secureItems.js b/functions/lib/secureItems.js
+index de1e6d16fba570253bc46b05489ab813c7a7e458..4b300bee777bb82c3d36a4dc2f87fd5bdf978026 100644
+--- a/functions/lib/secureItems.js
++++ b/functions/lib/secureItems.js
+@@ -45,6 +45,7 @@
+ 
+ const mathPath = require("./mathPath");
+ const { blankResponseMessage } = require("./blankResponse");
++const { testsUseToolBlankRule } = require("./testBlankAnswer");
+ // Arrays of arrays (data points, mapping arrows) cannot be stored in
+ // Firestore; an issued item's tool fields are stored as JSON (see the file).
+ const { readStoredItem, storableItem } = require("./secureItemStorage");
+@@ -352,8 +353,22 @@ async function issuedItemBlankMessage(storedItem, responsePayload = {}, graded =
+   return blankResponseMessage(privateGrading, responsePayload, graded, raw);
+ }
+ 
++/**
++ * Whether work saved on a Test item (payloadHasWork) is the student's: false
++ * for a tool left as it opened, once Tests use the tools' own rule
++ * (testBlankAnswer.js, off as shipped). Work worth any credit is an answer,
++ * so no score can move.
++ */
++async function savedWorkIsAnswer(storedItem, responsePayload, { grade = gradeIssuedItem } = {}) {
++  if (!testsUseToolBlankRule() || !readStoredItem(storedItem)?.privateGrading?.pathToolId) return true;
++  if (!(await issuedItemBlankMessage(storedItem, responsePayload))) return true;
++  const graded = await grade(storedItem, responsePayload);
++  return graded.isCorrect === true || graded.score > 0;
++}
++
+ module.exports = {
+   issuedItemBlankMessage,
++  savedWorkIsAnswer,
+   MAX_RAW_JSON,
+   MAX_WORKSPACE_DRAFT_JSON,
+   certifyItem,
+diff --git a/functions/lib/testBlankAnswer.js b/functions/lib/testBlankAnswer.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7edc29aecbb78aee329fbcfd66da64dae9b43a9
+--- /dev/null
++++ b/functions/lib/testBlankAnswer.js
+@@ -0,0 +1,35 @@
++"use strict";
++
++/**
++ * THE SWITCH FOR READING AN UNTOUCHED TOOL ON A SECURE TEST AS UNANSWERED.
++ * OFF AS SHIPPED: any number or yes/no value in a tool's saved work counts as
++ * an answer, so a data modeling lab nobody touched is "answered and wrong".
++ * On, the tool's own rule (shared/serverGrading/blankWork.mjs), the one its
++ * Submit button follows, says whether the student entered anything.
++ *
++ * NO SCORE MOVES: work worth any credit is always an answer, whatever the rule
++ * says. What moves is the "no answer yet" label, the answered count, and that
++ * an unanswered item writes no mastery evidence when the Test is released, as
++ * any unanswered item today. Going forward only: nothing stored is rewritten.
++ *
++ * Turning it on is a change here, reviewed and deployed with a release, as
++ * PATH_ACTIVE_TIME_SWITCHES (functions/lib/pathActiveTime.js) is.
++ */
++const TEST_BLANK_ANSWER_SWITCHES = Object.freeze({
++  useToolRule: false,
++});
++
++let switches = TEST_BLANK_ANSWER_SWITCHES;
++
++/** Tests only: stand in other switch values; returns the function that puts them back. */
++function standInTestBlankAnswerSwitchesForTest(values) {
++  const before = switches;
++  switches = Object.freeze({ ...TEST_BLANK_ANSWER_SWITCHES, ...values });
++  return () => {
++    switches = before;
++  };
++}
++
++const testsUseToolBlankRule = () => switches.useToolRule === true;
++
++module.exports = { TEST_BLANK_ANSWER_SWITCHES, standInTestBlankAnswerSwitchesForTest, testsUseToolBlankRule };
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index ad1bed4968b4fc5b50da40077ae09ce6a10ca89f..59c03b9f77cdc570fb8619107bf0df70709e503a 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -879,7 +879,8 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
+       includeWorkspaceDrafts: true,
+     })
+     : null;
+-  const hasWork = draft ? await secureItems.payloadHasWork(secureExamItems.recordedPayloadOf(draft)) : undefined;
++  const draftPayload = draft ? secureExamItems.recordedPayloadOf(draft) : null;
++  const draftHasWork = draft ? await secureItems.payloadHasWork(draftPayload) : undefined;
+   // Which page sent this save and how new it is (secureExamItems.staleDraftWrite).
+   const stamp = draft ? secureExamItems.draftStampOf(request.data) : null;
+   const db = getFirestore();
+@@ -899,6 +900,7 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
+     if (draft && secureExamItems.staleDraftWrite(itemData?.draftResponse, stamp)) {
+       return { next: upgrade.session, stale: true, answeredChanged: false };
+     }
++    const hasWork = draftHasWork && itemData?.item ? await secureItems.savedWorkIsAnswer(itemData.item, draftPayload) : draftHasWork;
+     const now = Date.now();
+     const nextEntry = {
+       ...entry,
+@@ -999,6 +1001,7 @@ exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamRe
+     const safeResponsePayload = (await sanitizeSecureExamDraft(request.data?.responsePayload, safeSupport)).responsePayload;
+     const responseRecord = await secureExamItems.buildResponseRecord(itemData.item, {
+       session: upgrade.session, responsePayload: safeResponsePayload, supportUsage: safeSupport, now,
++      unanswered: !(await secureItems.savedWorkIsAnswer(itemData.item, safeResponsePayload)),
+     });
+     const items = { ...navigationState.items, [questionInstanceId]: { ...entry, state: secureExamNavigation.ITEM_STATE.RECORDED, hasWork: true } };
+     const navigationNext = { ...navigationState, items };
+diff --git a/tests/integration/secureTestBlankAnswer.test.mjs b/tests/integration/secureTestBlankAnswer.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0d582b5b4d8e73e6f2a50b9dd82416bbfd3a634
+--- /dev/null
++++ b/tests/integration/secureTestBlankAnswer.test.mjs
+@@ -0,0 +1,116 @@
++/*
++ * AN UNTOUCHED TOOL ON A TEST, THROUGH THE REAL CALLABLES (Firestore emulator).
++ *
++ * HOW TO RUN:  npm run test:challenge-finish   (every tests/integration suite)
++ *
++ * Two students sit the same Test and leave every tool but one as it opened:
++ * one with functions/lib/testBlankAnswer.js off (as shipped), one with it on.
++ * The recorded score, the review's marks and the Corrections plan are the
++ * same. The answered count, the "unanswered" label and the mastery evidence
++ * written at release are what differ.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { BANK_FAMILY_BY_TOOL, RICH_TOOL_ANSWERS, loadBankFamilies } from '../fixtures/secureRichToolAnswers.mjs';
++import { openToolDraftRenderer } from '../platform/helpers/toolDraftRender.mjs';
++import { db, fns, readRecord, readSession, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++
++const { standInTestBlankAnswerSwitchesForTest } = createRequire(import.meta.url)('../../functions/lib/testBlankAnswer.js');
++const PREFIX = 'blanktest_';
++const CLASS_ID = 'blanktest-class';
++const ASSIGNMENT_ID = `${PREFIX}assignment`;
++const OFF = 'BLANKTEST_OFF';
++const ON = 'BLANKTEST_ON';
++const TOOLS = Object.keys(BANK_FAMILY_BY_TOOL);
++const ANSWERED = TOOLS[0];
++let renderer;
++let families = [];
++
++before(async () => {
++  const bank = await loadBankFamilies();
++  families = TOOLS.map((toolId) => { const { id: _id, ...fields } = bank.find((entry) => entry.id === BANK_FAMILY_BY_TOOL[toolId]); return { id: `${PREFIX}${toolId}`, toolId, fields: { ...fields, active: true } }; });
++  renderer = await openToolDraftRenderer({ cacheName: 'secure-test-blank-emulator' });
++  await Promise.all([
++    ...families.map(({ id, fields }) => db.collection('pathQuestionBank').doc(id).set(fields)),
++    db.collection('classes').doc(CLASS_ID).set({ name: 'Blank', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active' }),
++    ...[OFF, ON].map((id) => db.collection('grades').doc(id).set({ displayName: id, classId: CLASS_ID, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {} })),
++    db.collection('assignments').doc(ASSIGNMENT_ID).set({
++      id: ASSIGNMENT_ID, schemaVersion: 5, title: 'Blank', courseId: 'algebra1', assignedClassIds: [CLASS_ID], dueAt: '2099-01-01T00:00:00.000Z', assignment: { title: 'Blank', courseId: 'algebra1' },
++      assessmentPolicy: { mode: 'testCycle', passingScore: 70, review: { required: true }, corrections: { requiredForRetest: true, strategy: 'performanceTargeted' }, retest: { maxRecordedGrade: 70 } },
++      testBlueprint: {
++        blueprintId: `${PREFIX}blueprint`, version: 1, title: 'Blank', courseId: 'algebra1', calculatorMode: 'questionSpecific',
++        targets: families.map(({ id, toolId, fields }) => ({
++          targetId: `t-${toolId}`, alignmentKey: (fields.alignmentKeys || [])[0] || fields.alignmentKey, label: toolId, dok: fields.dok, difficultyBand: fields.difficultyBand,
++          representation: 'multiple', toolId, weight: 1, questionCount: 1, familyIds: [id],
++        })),
++      },
++      sections: [{ id: 'review', role: 'review', title: 'Review', questions: [{ questionId: `${PREFIX}review`, type: 'response', prompt: 'Review' }] }],
++    }),
++  ]);
++});
++
++after(async () => {
++  await renderer?.close();
++  const sessions = await db.collection('examSessions').where('courseTest.assignmentId', '==', ASSIGNMENT_ID).get();
++  await Promise.allSettled([
++    ...families.map(({ id }) => db.collection('pathQuestionBank').doc(id).delete()),
++    db.collection('classes').doc(CLASS_ID).delete(), db.collection('assignments').doc(ASSIGNMENT_ID).delete(),
++    ...[OFF, ON].flatMap((id) => [db.recursiveDelete(db.collection('grades').doc(id)), ...['testCycleRecords', 'testCycleCorrectionPlans', 'testCycleRetestPlans'].map((name) => db.collection(name).doc(`${ASSIGNMENT_ID}__${id}`).delete())]),
++    ...sessions.docs.map((entry) => db.recursiveDelete(entry.ref)),
++  ]);
++});
++
++const sit = async (studentId) => {
++  await db.collection('grades').doc(studentId).set({ gradesByAssignment: { [ASSIGNMENT_ID]: { 0: { status: 'correct' } } } }, { merge: true });
++  const { examSessionId } = (await readRecord(ASSIGNMENT_ID, studentId)).test;
++  const call = (name, data = {}) => fns[name].run(studentRequest(studentId, { examSessionId, ...data }));
++  await call('startSecureExamSession');
++  let lastSave = null;
++  for (let index = 0; index < TOOLS.length; index += 1) {
++    const { questionInstance: instance } = await call('issueSecureExamQuestion', { position: index });
++    const scene = { ...instance.tool, id: instance.questionInstanceId, questionId: instance.questionInstanceId, type: instance.pathToolId, toolId: instance.pathToolId, prompt: instance.prompt };
++    // The two screens the question engine draws itself save nothing until a
++    // student acts on them; a registry tool may save what it opened with.
++    if (instance.pathToolId !== ANSWERED && !renderer.toolIds.includes(instance.pathToolId)) continue;
++    const raw = instance.pathToolId === ANSWERED ? RICH_TOOL_ANSWERS[ANSWERED].answer({ tool: instance.tool }) : (await renderer.open(scene)).works[0] || {};
++    lastSave = await call('saveSecureExamDraft', { questionInstanceId: instance.questionInstanceId, responsePayload: { responses: {}, raw }, supportUsage: {} });
++  }
++  await call('finalizeSecureExam');
++  await fns.proctorExamAction.run(teacherRequest({ examSessionId, action: 'releaseFeedback' }));
++  const [record, session, plan, evidence, { review }] = await Promise.all([
++    readRecord(ASSIGNMENT_ID, studentId), readSession(examSessionId), fns.getStudentTestCycle.run(studentRequest(studentId, { assignmentId: ASSIGNMENT_ID })),
++    db.collection('grades').doc(studentId).collection('evidenceEvents').get(), call('getStudentSecureExamReview'),
++  ]);
++  const byTool = Object.fromEntries(Object.values(session.responses).map((response) => [response.pathToolId, response]));
++  return { record, byTool, plan, review, evidence: evidence.docs.map((entry) => entry.data()), answeredBeforeSubmit: lastSave.answeredQuestions };
++};
++
++test('off and on: the same score, marks and Corrections; the label, the count and the evidence differ', async () => {
++  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
++  const off = await sit(OFF);
++  const putBack = standInTestBlankAnswerSwitchesForTest({ useToolRule: true });
++  let on;
++  try { on = await sit(ON); } finally { putBack(); }
++
++  assert.equal(off.record.test.rawScore, Math.round(100 / TOOLS.length));
++  assert.equal(on.record.test.rawScore, off.record.test.rawScore, 'the recorded score');
++  assert.equal(on.record.recordedGrade, off.record.recordedGrade);
++  assert.equal(on.record.corrections.required, off.record.corrections.required);
++  assert.equal(on.review.correctQuestions, off.review.correctQuestions);
++  TOOLS.forEach((toolId) => {
++    assert.deepEqual([on.byTool[toolId].grading.score, on.byTool[toolId].grading.isCorrect], [off.byTool[toolId].grading.score, off.byTool[toolId].grading.isCorrect], toolId);
++    assert.equal(on.byTool[toolId].unanswered === true, toolId !== ANSWERED, `${toolId}: unanswered unless the student answered it`);
++  });
++  const targetsOf = (card) => card.corrections.targets.map(({ label, status, required }) => JSON.stringify([label, status, required])).sort();
++  assert.equal(targetsOf(off.plan).length, TOOLS.length - 1, 'there are Corrections to compare');
++  assert.deepEqual(targetsOf(on.plan), targetsOf(off.plan), 'the same skills to correct');
++
++  const opensWithAValue = TOOLS.filter((toolId) => toolId !== ANSWERED && off.byTool[toolId].unanswered !== true);
++  assert.ok(opensWithAValue.includes('dataModelingLab'), 'a tool today\'s reading calls answered');
++  assert.equal(on.record.test.answeredQuestions, 1);
++  assert.equal(on.answeredBeforeSubmit, 1, 'the student\'s own count, before submitting');
++  assert.equal(off.record.test.answeredQuestions, 1 + opensWithAValue.length);
++  assert.equal(on.evidence.length, 1, 'an unanswered item writes no mastery evidence');
++  assert.equal(off.evidence.length, 1 + opensWithAValue.length);
++});
+diff --git a/tests/platform/secureTestBlankAnswer.test.mjs b/tests/platform/secureTestBlankAnswer.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a5d7df96ab37de601aa52821b0553ad835fbbec
+--- /dev/null
++++ b/tests/platform/secureTestBlankAnswer.test.mjs
+@@ -0,0 +1,110 @@
++/*
++ * AN UNTOUCHED TOOL ON A SECURE TEST IS "UNANSWERED", AND NO SCORE MOVES.
++ *
++ * functions/lib/testBlankAnswer.js: off as shipped. Every tool a secure Test
++ * can carry is opened for real, left alone, and finalized the way a Test is,
++ * with the switch off and on. Between the two only the `unanswered` label, the
++ * answered count and the tool work kept with the response may differ.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { createRequire } from 'node:module';
++import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { BLANK_OPENING_SCENES } from './fixtures/blankOpeningScenes.mjs';
++import { openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
++
++const require = createRequire(import.meta.url);
++const { TEST_BLANK_ANSWER_SWITCHES, standInTestBlankAnswerSwitchesForTest } = require('../../functions/lib/testBlankAnswer.js');
++const secureItems = require('../../functions/lib/secureItems.js');
++const secureExamItems = require('../../functions/lib/secureExamItems.js');
++const secureExam = require('../../functions/lib/secureExam.js');
++
++let renderer;
++let recorded;
++before(async () => {
++  renderer = await openToolDraftRenderer({ cacheName: 'secure-test-blank' });
++  recorded = JSON.parse(await readFile(new URL('./fixtures/toolDraftValidRecords.json', import.meta.url), 'utf8')).scenes;
++});
++after(() => renderer?.close());
++
++const copy = (value) => JSON.parse(JSON.stringify(value));
++const scenes = () => [
++  ...renderer.scenes,
++  ...BLANK_OPENING_SCENES.map((question) => ({ prompt: 'Prompt.', ...question, questionId: question.id, toolId: question.type })),
++];
++
++/** One Test item holding `work`, closed the way every finalize closes it. */
++const finalize = async (question, work, useToolRule) => {
++  const id = 'qi_1';
++  const item = secureItems.storableItem({
++    questionInstanceId: id, prompt: question.prompt || 'Prompt.', type: question.type, pathToolId: question.type, bankQuestionId: 'bank',
++    privateGrading: { pathToolId: question.type, definition: copy(question) },
++  });
++  const session = {
++    examType: 'courseTest', requiredQuestions: 1, responses: {}, usedQuestionIds: [],
++    navigation: { version: 1, cursor: 0, itemOrder: [id], items: { [id]: { state: 'open', slotId: 's1', position: 1 } } },
++  };
++  const putBack = standInTestBlankAnswerSwitchesForTest({ useToolRule });
++  try {
++    const next = await secureExamItems.finalizeOpenItems(session, new Map([[id, { item, draftResponse: { responsePayload: { responses: {}, rawJson: JSON.stringify(work) } } }]]), 1_800_000_000_000);
++    return { response: next.responses[id], summary: next.summary, review: secureExam.publicReview({ ...next, feedbackReleased: true, status: 'submitted' }) };
++  } finally { putBack(); }
++};
++const gradingOf = ({ grading }) => ({ score: grading.score, isCorrect: grading.isCorrect });
++
++test('off as shipped', () => {
++  assert.deepEqual(TEST_BLANK_ANSWER_SWITCHES, { useToolRule: false });
++});
++
++test('GENERATED: every tool a Test can carry, left untouched: the score is the same off and on, and only the label and the count differ', async () => {
++  const certified = new Set();
++  const labelMoved = new Set();
++  for (const scene of scenes()) {
++    const verdict = await secureItems.certifyItem(scene, {}).catch(() => null);
++    if (!verdict?.compatible) continue;
++    const work = (await renderer.open(scene)).works[0];
++    if (!work) continue;
++    certified.add(scene.type);
++    const off = await finalize(scene, work, false);
++    const on = await finalize(scene, work, true);
++    assert.deepEqual(gradingOf(on.response), gradingOf(off.response), `${scene.id}: the score`);
++    assert.deepEqual(gradingOf(on.response), { score: 0, isCorrect: false }, `${scene.id}: untouched is worth 0`);
++    // A miss read into work nobody did would steer Corrections.
++    assert.equal(off.response.grading.misconceptionEvidence, undefined, `${scene.id}: no mistake was read into it, so Corrections plans the same`);
++    assert.equal(on.response.unanswered, true, `${scene.id}: unanswered`);
++    assert.deepEqual(on.summary, { completedQuestions: 0, correctQuestions: 0 });
++    if (off.response.unanswered !== true) labelMoved.add(scene.type);
++    const strip = ({ unanswered, finalizedFromAutosave, responsePayload, ...rest }) => rest;
++    assert.deepEqual(strip(on.response), strip(off.response), `${scene.id}: nothing else in the record moves`);
++    assert.equal(on.review.correctQuestions, off.review.correctQuestions);
++  }
++  assert.deepEqual([...certified].sort(), ['dataModelingLab', 'graphing2', 'intervalNumberLine', 'regressionCalculator', 'relationMapping', 'systemsWorkspace']);
++  assert.deepEqual([...labelMoved].sort(), ['dataModelingLab', 'relationMapping', 'systemsWorkspace'], 'the tools whose untouched work holds a value of their own (a field\'s id, a fitted line, a counter)');
++});
++
++test('GENERATED: a student\'s work on a Test keeps its score, and is never unanswered while it earns any credit', async () => {
++  let credited = 0;
++  for (const scene of scenes().filter(({ type }) => TOOL_GRADING_DECLARATIONS[type])) {
++    if (!recorded[scene.id]?.length || !(await secureItems.certifyItem(scene, {}).catch(() => null))?.compatible) continue;
++    for (const record of recorded[scene.id]) {
++      const work = (await renderer.open(scene, { record })).works.at(-1);
++      if (!work) continue;
++      const off = await finalize(scene, work, false);
++      const on = await finalize(scene, work, true);
++      assert.deepEqual(gradingOf(on.response), gradingOf(off.response), `${scene.id}: the score`);
++      if (off.response.grading.score > 0) { credited += 1; assert.notEqual(on.response.unanswered, true, scene.id); }
++    }
++  }
++  assert.ok(credited > 5, `${credited} credited works were held`);
++});
++
++test('work the rule calls blank but a grader pays for stays an answer (no tool does this today)', async () => {
++  const item = secureItems.storableItem({ pathToolId: 'intervalNumberLine', privateGrading: { pathToolId: 'intervalNumberLine', definition: {} } });
++  const payload = { responses: {}, rawJson: JSON.stringify({ intervals: [], notation: '' }) };
++  const putBack = standInTestBlankAnswerSwitchesForTest({ useToolRule: true });
++  try {
++    const pays = (score, isCorrect = false) => secureItems.savedWorkIsAnswer(item, payload, { grade: async () => ({ score, isCorrect }) });
++    assert.deepEqual([await pays(0), await pays(0.25), await pays(1, true)], [false, true, true]);
++  } finally { putBack(); }
++});

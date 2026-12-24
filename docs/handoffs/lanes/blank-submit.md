@@ -8,17 +8,11 @@ owner's own yes before it merges: Submit is closed until something is entered
 **First now: [LATE-ANSWER-MOVES](../../../slice-patches/LATE-ANSWER-MOVES.md)** (Q450 and row 581), cut on main after
 #928, #954 and the former-teacher files. Audit seven: TAKE. Its full run passes. Its merge waits for the owner's yes.
 
-**24 December 2026: the four patches are cut again on main `60a4f37aa616`.** The owner said the first goes first
-(Q375); each merge is a later question.
+**The four patches are cut for the end of the landing order**, after polish set A:
+[base, trees, hashes and checks](../../../slice-patches/after-polish-set-a/README.md). The owner said the first goes first
+(Q375); each merge is a later question. Audit ten says TAKE to the first, once its browser drivers are clean.
 
-| Order | Patch | Tree after | sha256 | State |
-| --- | --- | --- | --- | --- |
-| 1 | BLANK-SUBMIT-SPENDS-NO-TRY | `6c4353a9bfcd` | `425eed29f0d1` | Checked. Audit ten: TAKE |
-| 2 | GREYED-SUBMIT-IS-REACHABLE | `91a8e9257d45` | `bc7efb8922ea` | Checked. Waits for its audit |
-| 3 | BLANK-ATTEMPTS-COUNT | `9e5388510408` | `de39ce90b93d` | Its emulator test passes. Full run under way |
-| 4 | TEST-BLANK-IS-UNANSWERED | `1e4f0c8d9b0e` | `d4714147f839` | Its emulator test passes. Full run under way |
-
-First load, downloaded, patch 1 over main: student home +1,655 bytes, teacher home +1,651, sign in +4.
+First load, downloaded, patch 1 over main `df50a21a8`: student Home 835 bytes less, teacher Home 850 less, sign in 12 more.
 TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE is not part of this stack.
 
 | | Before | After |
@@ -37,9 +31,9 @@ they apply, is in "Delivery" below.
      recorded as 75% credit. It now records nothing. Its own test: "Step Algebra: a rewrite submitted
      untouched records nothing, where it used to earn 75%".
      **Stored results can already hold that credit.** Nothing here repairs one; patch 3 counts them.
-   - One rule in every tool's grading declaration (`blank`, read by
-     `functions/shared/serverGrading/blankWork.mjs`) says what the screen fills by itself.
-     `declareTool` refuses a tool without it, and a generated test opens every tool in every mode.
+   - One rule for each tool (`functions/shared/serverGrading/blankRules.mjs`, read by `blankWork.mjs` beside it) says
+     what the screen fills by itself. A test fails for a tool without one, and a generated test opens every tool in
+     every mode.
    - **Thirteen tools that grey their own Submit** kept the browser's `disabled`, so Tab skipped it. The
      question frame lane found it. `GREYED-SUBMIT-IS-REACHABLE` in `slice-patches/` fixes it, on top.
    - The screen: on every other tool the button stays reachable by keyboard. It reads "Submit — enter an answer first", does
