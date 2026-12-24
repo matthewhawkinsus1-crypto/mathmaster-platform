@@ -121,6 +121,15 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **The risk, in one line:** the browser jobs that do not open this tool's screens are not run again here on `498674247c56`, so a clash with those screens would show first in CI on the pull request.
 
+### Four working rules from the owner (by the lead, 24 December, 01:20 UTC)
+
+1. Every question for the owner goes to the lanes lead by message, never in this lane's own chat; work goes on meanwhile.
+2. The decisions page is read before a question is sent (`docs/commercial/owner-decisions.md`, `claude/district-platform-phase2`).
+3. Where this lane's own permission check refuses an action: stop, try no other way, and tell the lead exactly what was refused.
+4. Only where the owner's own answer in this chat can clear something: one question, last in the chat, four short lines at most, ending in a plain yes or no; nothing after it until it is answered; the lead is told.
+
+The twelve answers (Q356) name other lanes only. Nothing about The Balance is approved by them.
+
 ### Both teacher views (the lead's rule, 24 December, 01:16 UTC)
 
 #926 put a new teacher view on main, whose styles can win over a classic screen's. Every patch that changes what a teacher sees must say which view was checked; the other is checked on `498674247c56` before READY; no file of the new view is edited; only differences go to the lead.
