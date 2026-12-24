@@ -1,15 +1,15 @@
 # ROW-236 and 233: no code words when the connection drops
 
-Polish walk rows 236 and 233. New words, so it waits for the owner's yes. No server change.
+Polish walk rows 236 and 233. Owner's yes: Q342, 23 December: it may merge when green. No server change.
 
 **For the owner:** when a student loses the connection, a Test and classwork now say so in plain words, instead of "internal" and "callable-internal".
 
 | | |
 | --- | --- |
 | Patch | `ROW-236-233-connection-words.patch` |
-| sha256 | `767c84e11f3ffd1d52d9e32d351ba5bd83804b0c976a42b8c7dcbba559aa2c10` |
-| Base | `main` `5083a3cd6aac` |
-| Resulting tree | `a16410ad7d735c648275c783428237b16ac05bba` |
+| sha256 | `0d8f43f95c9d0af4d2d479e003629984bb342a1018032fabd64f02df9c06a8ec` |
+| Base | The queue's end with the standards text patch on it, tree `cf43249ecd4202c2885c59fb8ebf986314537e9e` |
+| Resulting tree | `fd13f58afc3c1421b5789f76844d89d3fdd19274` |
 | Changed | `SecureExamContainer.jsx`, `secureExamNavigationModel.js`, `assignmentWorkspaceView.jsx`, one step in `student-teacher-journeys.yml` |
 
 ## What a student reads
@@ -26,7 +26,16 @@ Pictures: `ROW-236-233-shots/`.
 
 The classwork line shows only when the server was not reached. It says nothing about saved work, because the save line above it does.
 
-## Checks
+## Checks on this cut
+
+The code is the audited cut's (`767c84e1`); only the ledger records are new, and they name Q342.
+
+- Ledger 0, lint 0. 1,466 related tests pass, 0 fail.
+- `secureExamNavigation.mjs`: 659 pass, 0 fail. `connectionLostLine.mjs`: no findings.
+- First load, compressed / written: student Home +20 / +45 bytes, teacher Home +30 / +45, sign-in +4 / 0.
+- Full platform suite: waiting its turn.
+
+## Checks on the cuts before
 
 - `tests/platform/connectionLostWords.test.mjs`: 2 pass; with main's code, 2 fail. It uses the real Firebase library against a dead port on the same machine.
 - `tests/browser/secureExamNavigation.mjs`, new offline part, laptop and phone: 10 pass; on main, 4 fail. Back online, Submit turns the test in.

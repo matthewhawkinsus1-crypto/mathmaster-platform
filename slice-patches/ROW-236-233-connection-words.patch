@@ -1,35 +1,8 @@
-From c5551d3a03dad5520ee20cbe625482b9d058e9e4 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 20:04:05 +0000
-Subject: [PATCH] Plain words when the connection drops (polish walk rows 236
- and 233)
-
-A Test's Start and Submit showed the word "internal", and classwork showed "callable-internal". Both now say to check the connection. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
----
- .../workflows/student-teacher-journeys.yml    |  7 +++
- .../notes/connection-lost-words.md            | 16 ++++++
- .../student/assignmentWorkspaceView.jsx.json  |  2 +
- .../assessment/SecureExamContainer.jsx.json   |  6 ++-
- .../secureExamNavigationModel.js.json         |  5 ++
- src/app/student/assignmentWorkspaceView.jsx   |  4 +-
- .../assessment/SecureExamContainer.jsx        |  9 ++--
- .../assessment/secureExamNavigationModel.js   | 11 +++--
- tests/browser/secureExamNavigation.mjs        | 48 +++++++++++++++++-
- .../teacherWorkflow/connectionLostLine.mjs    | 49 +++++++++++++++++++
- tests/platform/connectionLostWords.test.mjs   | 35 +++++++++++++
- 11 files changed, 181 insertions(+), 11 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/connection-lost-words.md
- create mode 100644 docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
- create mode 100644 tests/browser/teacherWorkflow/connectionLostLine.mjs
- create mode 100644 tests/platform/connectionLostWords.test.mjs
-
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 832261811..455a3b9d5 100644
+index 4bf0910fa6b8d667610a707984e3ad50cd44bb1e..f7228f5c096c7a1eada9b068ddb25bed082dfd51 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -255,6 +255,8 @@ name: Student and Teacher Journeys
+@@ -257,6 +257,8 @@ name: Student and Teacher Journeys
  #                          layout the save line and the problem notice are
  #                          seen), askMyTeacherJourneys.mjs
  #                          (Ask my teacher answers back),
@@ -38,7 +11,7 @@ index 832261811..455a3b9d5 100644
  #                          practicePassSwitchJourneys.mjs (LC23: Review's
  #                          Practice Passes switch saved, reopened and changed,
  #                          desktop and phone; the review never scrolls
-@@ -1200,6 +1202,11 @@ jobs:
+@@ -1252,6 +1254,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
@@ -52,13 +25,13 @@ index 832261811..455a3b9d5 100644
          env:
 diff --git a/docs/plans/switch-ledger/notes/connection-lost-words.md b/docs/plans/switch-ledger/notes/connection-lost-words.md
 new file mode 100644
-index 000000000..8a98508ff
+index 0000000000000000000000000000000000000000..f86951ccff8dc54cf917ba037fbbc1c807ffac44
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/connection-lost-words.md
 @@ -0,0 +1,16 @@
 +# No code words when the connection drops (polish walk rows 236 and 233)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. Owner's yes: Q342, 23 December.
 +
 +**What was wrong, for a student:** with no connection, pressing Start or Submit on a Test showed a red box with the one word "internal". In classwork, a line read "Device reporting unavailable (callable-internal); locally saved work is unchanged."
 +
@@ -73,48 +46,61 @@ index 000000000..8a98508ff
 +
 +Held by `tests/platform/connectionLostWords.test.mjs`, `tests/browser/secureExamNavigation.mjs` (offline) and `tests/browser/teacherWorkflow/connectionLostLine.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 8ab21295a..8ef1eee00 100644
+index e4f3214fd131e0456e4550495acec7d830afed87..82f8e9587da377bc4c1af88053c4213cbd9df594 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,5 +1,7 @@
+@@ -1,11 +1,13 @@
  [
-+{"key":"6ae53f2b5d4ab0b6","at":"+1632","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
  {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
-+{"key":"c2bdd052e0ff397b","at":"+1634","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
- {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
- ]
++{"key":"c2bdd052e0ff397b","at":"+1636","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"cd698095e735ffb7","at":"+1433","box":"a","what":"A question opens on its work on a slow computer too, for the owner's yes (notes/question-opens-in-place.md)"},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+ {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70..3956db9ad 100644
+index 6dabd538ed68ba61e7852edc1ea45fdf9dbdbb9e..843ebacc9a79fc863500c1254df27594e40e6d85 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,5 +1,9 @@
+@@ -1,7 +1,11 @@
  [
-+{"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
  {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
-+{"key":"a87d192cd4941f65","at":"+744","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"a87d192cd4941f65","at":"+744","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
 -{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
 +{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
-+{"key":"f72402bf7858680b","at":"+841","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
++{"key":"f72402bf7858680b","at":"+841","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-new file mode 100644
-index 000000000..1a8485a2e
---- /dev/null
+index 65330af12909784676817426187d46bce660c688..d0fc60d4ca8e13f4ea9c0dffe46b4919dca98a2e 100644
+--- a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"2e28925a103ad8cc","at":"+363,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"f751d40e7087ddbf","at":"+391","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
-+]
+@@ -1,8 +1,11 @@
+ [
++{"key":"2e28925a103ad8cc","at":"+363,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"38814e08df0bc446","at":"+526","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"7a3bb62fc1e07401","at":"+628","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"8c02dda00ee9ca34","at":"+427,9","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
++{"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"c2332504039ba23a","at":"+610,7","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"d04e450c12d0aa87","at":"+658","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
++{"key":"f751d40e7087ddbf","at":"+391","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"fd215c60d1b73317","at":"+548,17","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"}
+ ]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index f2aced2c5..427311ee7 100644
+index 7dc9847c6f953a0a51ccf25334d1d32c79604613..00a1eafae88a0719deab4af1272ae4584357dafa 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -1629,9 +1629,9 @@ export function createAssignmentWorkspaceView(
+@@ -1631,9 +1631,9 @@ export function createAssignmentWorkspaceView(
                    {studentDraftSaveProblem.text}
                  </p>
                )}
@@ -127,7 +113,7 @@ index f2aced2c5..427311ee7 100644
                )}
                {/* "When time ends" is a promise only an open window can keep. */}
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c70938..a3a6e9bbe 100644
+index 6d3b6e7bc7802db671fd0d4aaeafeb2ce1d3079f..3a14aed501222ab4bf8e13ec14bb0a4d055e838f 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -195,6 +195,9 @@ const unsavedMessage = (problem) => (
@@ -168,7 +154,7 @@ index b29c70938..a3a6e9bbe 100644
      } finally {
        finishingRef.current = false;
 diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
-index 2eff227b9..96f40bb0d 100644
+index 4909770ddaa8fb5b744ce941a19bc253f3154474..cc3fd6155171d1e20c18bf587321358d242a93b7 100644
 --- a/src/platform/assessment/secureExamNavigationModel.js
 +++ b/src/platform/assessment/secureExamNavigationModel.js
 @@ -360,8 +360,9 @@ export function pausedStatusAfterRefusal(refusalStatus, currentStatus) {
@@ -204,7 +190,7 @@ index 2eff227b9..96f40bb0d 100644
    }
    return { kind: 'other', message };
 diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
-index 9d38b4d2f..e1bfaa559 100644
+index 195955bd7dc9c6514c9f45342689ab66f113d8de..224764d16438abec24b2a3e4217d4647d9e29c08 100644
 --- a/tests/browser/secureExamNavigation.mjs
 +++ b/tests/browser/secureExamNavigation.mjs
 @@ -70,6 +70,8 @@
@@ -216,7 +202,7 @@ index 9d38b4d2f..e1bfaa559 100644
  //   - no sideways scroll, and every control in these screens at least 44px.
  
  import { spawn } from 'node:child_process';
-@@ -1415,6 +1417,50 @@ const stepJourney = async (context, device) => {
+@@ -1428,6 +1430,50 @@ const stepJourney = async (context, device) => {
    await supportedPage.close();
  };
  
@@ -267,7 +253,7 @@ index 9d38b4d2f..e1bfaa559 100644
  /* ------------------------------ status list ------------------------------- */
  
  const dashboardJourney = async (context, device) => {
-@@ -1451,7 +1497,7 @@ for (const device of DEVICES) {
+@@ -1477,7 +1523,7 @@ for (const device of DEVICES) {
      return route.abort();
    });
    const only = (process.env.SECURE_NAV_JOURNEYS || '').split(',').map((name) => name.trim()).filter(Boolean);
@@ -278,7 +264,7 @@ index 9d38b4d2f..e1bfaa559 100644
      try {
 diff --git a/tests/browser/teacherWorkflow/connectionLostLine.mjs b/tests/browser/teacherWorkflow/connectionLostLine.mjs
 new file mode 100644
-index 000000000..da46e7e3c
+index 0000000000000000000000000000000000000000..da46e7e3cf34f4fcd75557276c70f8bd89f81ed1
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/connectionLostLine.mjs
 @@ -0,0 +1,49 @@
@@ -333,7 +319,7 @@ index 000000000..da46e7e3c
 +process.exit(findings.length ? 1 : 0);
 diff --git a/tests/platform/connectionLostWords.test.mjs b/tests/platform/connectionLostWords.test.mjs
 new file mode 100644
-index 000000000..01fbb0247
+index 0000000000000000000000000000000000000000..01fbb0247c6490b9edba953acb0838fd998eace0
 --- /dev/null
 +++ b/tests/platform/connectionLostWords.test.mjs
 @@ -0,0 +1,35 @@
@@ -372,8 +358,3 @@ index 000000000..01fbb0247
 +  });
 +  assert.deepEqual(said('failed-precondition', 'Start the exam before submitting it.'), { kind: 'other', message: 'Start the exam before submitting it.' });
 +});
-
-base-commit: 5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c
--- 
-2.43.0
-

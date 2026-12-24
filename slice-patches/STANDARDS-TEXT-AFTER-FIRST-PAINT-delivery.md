@@ -1,9 +1,11 @@
 # The Texas standards' wording loads after Home
 
-Needs the owner's own yes, by number. Asked for by the integrator, 23 December.
+Owner's yes: Q339, 23 December: it may be opened and merged when green.
 
-- Patch: `STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, sha256 `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1`
-- Base: main `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. Tree: `466d6e333acb55d79406428efc2c10081ae744d0`
+- Patch: `STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, sha256 `1108b624383677a0ecf85a386467aec9b9e23e8baff1b3f16d24c4630da81f9e`
+- Base: the end of the queue, tree `b8d6dda1ff3dd153144c873a162bc88460fab48a`: main after #964, #925, #926, #958, #954, #934, #960, #962, row 405 and #963. Tree: `cf43249ecd4202c2885c59fb8ebf986314537e9e`
+- This cut differs from the one audited (`2a5a1e97`) only in the ledger's words, which now name Q339. The checks below were made on that cut unless they say otherwise.
+- On this cut: ledger 0, lint 0. Downloaded bytes: student Home 707,542 to 700,279 (7,263 less; 6,368 left under the lowered limit), teacher Home 822,571 to 815,400 (7,171 less; 5,607 left), sign-in 15 less. The full platform suite, with rows 236 and 233 on top, is waiting its turn.
 
 ## What it does
 

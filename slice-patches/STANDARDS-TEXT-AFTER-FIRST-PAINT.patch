@@ -1,212 +1,113 @@
-From 20bdbf50c7fb4d870e11d7f4f176d4e6301b7f43 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 19:38:16 +0000
-Subject: [PATCH] The Texas standards' wording loads after Home, so both Homes
- download 7 KB less
-
-Every skill name is still there from the first paint. Recommended for you, the only part of either Home that shows the wording, waits for it as it waits for the coverage index, and draws once. The registry is word for word the same, for the server too. The first-load baseline is lowered for student Home and teacher Home by a deliberate regeneration; sign-in's is left as it was.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
----
- .../shared/pathRemediationPlan.mjs.json       |   3 +
- .../functions/shared/pathSkillGraph.mjs.json  |   6 +
- .../shared/pathSkillLabelDerivation.mjs.json  |   3 +
- .../functions/shared/pathSkillLabels.mjs.json |   7 +
- .../shared/questionMetadata.mjs.json          |   3 +
- .../functions/shared/teksUtils.mjs.json       |   3 +
- .../texasMiddleSchoolStandards.mjs.json       |   4 +
- .../shared/texasStandardDescriptions.mjs.json |   3 +
- .../shared/texasStandardFacts.mjs.json        |   3 +
- .../functions/shared/texasStandards.mjs.json  |   6 +
- .../notes/standards-text-after-first-paint.md |  21 +
- .../teacher/useTeacherLearningPaths.js.json   |   3 +
- .../student/PathSessionPlayer.jsx.json        |   3 +
- .../student/RecommendedSkills.jsx.json        |   5 +
- .../teacher/AssessmentSkillInspector.jsx.json |   3 +
- .../teacher/PacingControls.jsx.json           |   3 +
- .../teacher/TeacherQuickSearch.jsx.json       |   3 +
- .../switch-ledger/src/masteryEngine.js.json   |   4 +
- .../platform/ccmr/assessmentPathways.js.json  |   3 +
- .../src/platform/path/graphInspection.js.json |   3 +
- .../src/platform/path/pathMap.js.json         |   3 +
- .../path/recommendationEngine.js.json         |   3 +
- .../src/platform/path/standardsText.js.json   |   3 +
- .../platform/path/studentPathOptions.js.json  |   3 +
- .../src/platform/path/topicBrowser.js.json    |   3 +
- .../simulation/teacherPathRuntime.js.json     |   1 +
- functions/shared/pathRemediationPlan.mjs      |   2 +
- functions/shared/pathSkillGraph.mjs           |  10 +-
- functions/shared/pathSkillLabelDerivation.mjs |  58 ++
- functions/shared/pathSkillLabels.mjs          | 160 +++--
- functions/shared/questionMetadata.mjs         |   2 +-
- functions/shared/teksUtils.mjs                |   2 +-
- .../shared/texasMiddleSchoolStandards.mjs     | 177 +-----
- .../shared/texasStandardDescriptions.mjs      | 283 +++++++++
- functions/shared/texasStandardFacts.mjs       | 570 ++++++++++++++++++
- functions/shared/texasStandards.mjs           | 546 +----------------
- scripts/first-load-baseline.json              |   6 +-
- src/app/teacher/useTeacherLearningPaths.js    |   2 +-
- src/components/student/PathSessionPlayer.jsx  |   2 +
- src/components/student/RecommendedSkills.jsx  |  14 +-
- .../teacher/AssessmentSkillInspector.jsx      |   2 +
- src/components/teacher/PacingControls.jsx     |   2 +
- src/components/teacher/TeacherQuickSearch.jsx |   2 +
- src/masteryEngine.js                          |   5 +-
- src/platform/ccmr/assessmentPathways.js       |   2 +
- src/platform/path/graphInspection.js          |   2 +
- src/platform/path/pathMap.js                  |   2 +
- src/platform/path/recommendationEngine.js     |   3 +-
- src/platform/path/standardsText.js            |  38 ++
- src/platform/path/studentPathOptions.js       |   6 +-
- src/platform/path/topicBrowser.js             |   2 +
- src/platform/simulation/teacherPathRuntime.js |   2 +
- tests/platform/helpers/firstLoadGraph.mjs     |   2 +-
- .../recommendedSkillsCoverage.test.mjs        |  35 +-
- .../standardsTextAfterFirstPaint.test.mjs     | 174 ++++++
- tests/platform/studentPanel.test.mjs          |   3 +
- tests/platform/texasLogicGuard.test.mjs       |   4 +-
- 57 files changed, 1429 insertions(+), 799 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/shared/pathRemediationPlan.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillLabelDerivation.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/questionMetadata.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/teksUtils.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/texasMiddleSchoolStandards.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/texasStandardDescriptions.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/texasStandardFacts.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/texasStandards.mjs.json
- create mode 100644 docs/plans/switch-ledger/notes/standards-text-after-first-paint.md
- create mode 100644 docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
- create mode 100644 docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/student/RecommendedSkills.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/masteryEngine.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/path/graphInspection.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/path/pathMap.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/path/standardsText.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json
- create mode 100644 functions/shared/pathSkillLabelDerivation.mjs
- create mode 100644 functions/shared/texasStandardDescriptions.mjs
- create mode 100644 functions/shared/texasStandardFacts.mjs
- create mode 100644 src/platform/path/standardsText.js
- create mode 100644 tests/platform/standardsTextAfterFirstPaint.test.mjs
-
 diff --git a/docs/plans/switch-ledger/functions/shared/pathRemediationPlan.mjs.json b/docs/plans/switch-ledger/functions/shared/pathRemediationPlan.mjs.json
 new file mode 100644
-index 000000000..824242110
+index 0000000000000000000000000000000000000000..a66873eabd563c3dfaa0aa4f083914131c509811
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/pathRemediationPlan.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"bdd1d7989a460d66","at":"+25,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"bdd1d7989a460d66","at":"+25,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
 new file mode 100644
-index 000000000..482597b36
+index 0000000000000000000000000000000000000000..7ce154da2f28a3eb959587f0a1e728778da05f19
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"6342ba9e66294ffb","at":"+191","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"822b52e2ff7e65d0","at":"+188","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"a5882285e9b324e7","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"c525a179060b809d","at":"+76,3","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"6342ba9e66294ffb","at":"+191","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"822b52e2ff7e65d0","at":"+188","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"a5882285e9b324e7","at":"+25","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"c525a179060b809d","at":"+76,3","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathSkillLabelDerivation.mjs.json b/docs/plans/switch-ledger/functions/shared/pathSkillLabelDerivation.mjs.json
 new file mode 100644
-index 000000000..ab9fc6a2f
+index 0000000000000000000000000000000000000000..1cd2acd6b9a3f36df269e6a3d24fe14366323910
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/pathSkillLabelDerivation.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e36f6ab2acf5cadc","at":"+1,58 (added)","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"e36f6ab2acf5cadc","at":"+1,58 (added)","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json b/docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json
 new file mode 100644
-index 000000000..1f4de2994
+index 0000000000000000000000000000000000000000..a217d47bacef08cc13d6714148e97764cfbc7055
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"23cfdb3c54130c81","at":"+332","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"2acbeeea98cfaa5d","at":"+19,3","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"c94705aa214dc881","at":"+23,3","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"e5581a1f47313013","at":"+230,92","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"f130355a28d9ffcc","at":"+228","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"23cfdb3c54130c81","at":"+332","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"2acbeeea98cfaa5d","at":"+19,3","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"c94705aa214dc881","at":"+23,3","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"e5581a1f47313013","at":"+230,92","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"f130355a28d9ffcc","at":"+228","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/questionMetadata.mjs.json b/docs/plans/switch-ledger/functions/shared/questionMetadata.mjs.json
 new file mode 100644
-index 000000000..f2781dbf3
+index 0000000000000000000000000000000000000000..51a7c0901e96a4e0fb432ec750e3a80823328c42
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/questionMetadata.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fdfa169f100c36db","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"fdfa169f100c36db","at":"+1","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teksUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/teksUtils.mjs.json
 new file mode 100644
-index 000000000..a36deace7
+index 0000000000000000000000000000000000000000..ff5630105468f3d812a9d5a178cc912b924d6575
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/teksUtils.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b47da66809260107","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"b47da66809260107","at":"+1","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/texasMiddleSchoolStandards.mjs.json b/docs/plans/switch-ledger/functions/shared/texasMiddleSchoolStandards.mjs.json
 new file mode 100644
-index 000000000..b46793021
+index 0000000000000000000000000000000000000000..8f59e13267369242a70e7c3832157849aaa84fc8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/texasMiddleSchoolStandards.mjs.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"4c68ef4e5b7d02c9","at":"+4","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"d31df600f8d97ea9","at":"+1,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"4c68ef4e5b7d02c9","at":"+4","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"d31df600f8d97ea9","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/texasStandardDescriptions.mjs.json b/docs/plans/switch-ledger/functions/shared/texasStandardDescriptions.mjs.json
 new file mode 100644
-index 000000000..0ed485d1d
+index 0000000000000000000000000000000000000000..8c63a72ad6211ef40dfe91e126f76a7abf6db3ed
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/texasStandardDescriptions.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"97f6cc0ee4ed1b10","at":"+1,283 (added)","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"97f6cc0ee4ed1b10","at":"+1,283 (added)","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/texasStandardFacts.mjs.json b/docs/plans/switch-ledger/functions/shared/texasStandardFacts.mjs.json
 new file mode 100644
-index 000000000..1ddda0249
+index 0000000000000000000000000000000000000000..18c83ec95846bfb94b41b34d315a414e89af78db
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/texasStandardFacts.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a00b60baec16b3a1","at":"+1,570 (added)","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"a00b60baec16b3a1","at":"+1,570 (added)","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/texasStandards.mjs.json b/docs/plans/switch-ledger/functions/shared/texasStandards.mjs.json
 new file mode 100644
-index 000000000..f3e57d7cf
+index 0000000000000000000000000000000000000000..590949d748bfd68cd2c35c3cf79bbed37568b33b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/texasStandards.mjs.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"6672241766c72d2b","at":"+12","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"73b9bf7c674519b7","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"af6822aa126bb2f9","at":"+9,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"d30cc15af6c53b96","at":"+1,7","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"6672241766c72d2b","at":"+12","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"73b9bf7c674519b7","at":"+14","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"af6822aa126bb2f9","at":"+9,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"d30cc15af6c53b96","at":"+1,7","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/standards-text-after-first-paint.md b/docs/plans/switch-ledger/notes/standards-text-after-first-paint.md
 new file mode 100644
-index 000000000..0ac2cad7d
+index 0000000000000000000000000000000000000000..e2d79c3a063212123419be197f1433a10b5a54a4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/standards-text-after-first-paint.md
 @@ -0,0 +1,21 @@
 +# The Texas standards' wording loads after Home (both Homes)
 +
-+No yes yet: it needs the owner's own yes, by number.
++Owner's yes: Q339, 23 December. The first-load baseline is lowered on purpose.
 +
 +**What changes for people: nothing they can see.** Home downloads about 7 KB less before it draws. The official sentence of each of the 272 standards is now fetched once Home is up. Every skill's name is still there from the first paint.
 +
@@ -227,144 +128,144 @@ index 000000000..0ac2cad7d
 +**The server** behaves the same with or without a deploy. No stored data, rule or function changes.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
 new file mode 100644
-index 000000000..87a88028b
+index 0000000000000000000000000000000000000000..600db115e921aff670226f8ab49780c2265bc9d3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b9d19c08cf69b31b","at":"+8","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"b9d19c08cf69b31b","at":"+8","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 new file mode 100644
-index 000000000..1fd79f572
+index 0000000000000000000000000000000000000000..09958c7b692ab1cf8df6daa3869819022457e9eb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6a84a06819185bdf","at":"+1,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"6a84a06819185bdf","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/RecommendedSkills.jsx.json b/docs/plans/switch-ledger/src/components/student/RecommendedSkills.jsx.json
 new file mode 100644
-index 000000000..4793c8663
+index 0000000000000000000000000000000000000000..dd6b6d92760b5177bf30cb26a8eb6f1de4b7bc04
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/RecommendedSkills.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"4ab081398c92d5e7","at":"+116","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"5297331fb415b5e0","at":"+7","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"f6cd9b2d7a0e025f","at":"+95,11","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"4ab081398c92d5e7","at":"+116","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"5297331fb415b5e0","at":"+7","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"f6cd9b2d7a0e025f","at":"+95,11","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json
 new file mode 100644
-index 000000000..a7d35f9b1
+index 0000000000000000000000000000000000000000..509d20a1377354687ae40d26316da4656c4192ff
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b90e532e0146ed53","at":"+1,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"b90e532e0146ed53","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
 new file mode 100644
-index 000000000..eba7e77a3
+index 0000000000000000000000000000000000000000..4d8a60551faad599f167cd2e10d300d833609ef6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
 new file mode 100644
-index 000000000..0dc84e78b
+index 0000000000000000000000000000000000000000..dbfcac949570a3359c490530d7ee39aa11f2b638
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3d4c9a794e4083c7","at":"+1,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"3d4c9a794e4083c7","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/masteryEngine.js.json b/docs/plans/switch-ledger/src/masteryEngine.js.json
 new file mode 100644
-index 000000000..9b2b12858
+index 0000000000000000000000000000000000000000..c10e239ae22615db264826b1e64498b3ac95ffdf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/masteryEngine.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"9978bb4a59e41c05","at":"+6","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"daf2d87cb5db504b","at":"+305,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"9978bb4a59e41c05","at":"+6","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"daf2d87cb5db504b","at":"+305,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
 new file mode 100644
-index 000000000..e23ef679a
+index 0000000000000000000000000000000000000000..d782b29b69d8e8fa97b03a7db79b88f890d0b4f1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e59695d198b4e309","at":"+20,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"e59695d198b4e309","at":"+20,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/graphInspection.js.json b/docs/plans/switch-ledger/src/platform/path/graphInspection.js.json
 new file mode 100644
-index 000000000..9af13717b
+index 0000000000000000000000000000000000000000..3c0e04c78e30bb80776f227a528fb929195dae24
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/graphInspection.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"53e67720bae9ef6a","at":"+11,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"53e67720bae9ef6a","at":"+11,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathMap.js.json b/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
 new file mode 100644
-index 000000000..fee0800bd
+index 0000000000000000000000000000000000000000..7cc198b83eb94c1e0e167f5828ad3c3c72266844
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c76e61ffd827b693","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"c76e61ffd827b693","at":"+18,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
 new file mode 100644
-index 000000000..a3c3db645
+index 0000000000000000000000000000000000000000..2b051683b34b6522bd284efb79df1cc8e0988123
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"825bce7d5dda892a","at":"+405,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"825bce7d5dda892a","at":"+405,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/standardsText.js.json b/docs/plans/switch-ledger/src/platform/path/standardsText.js.json
 new file mode 100644
-index 000000000..efa5f62f0
+index 0000000000000000000000000000000000000000..4b64a72b5c33028bd154572558aa50acfdfdbf86
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/standardsText.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"639834f9ab82363c","at":"+1,38 (added)","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"639834f9ab82363c","at":"+1,38 (added)","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json b/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
 new file mode 100644
-index 000000000..ff6b2bd2d
+index 0000000000000000000000000000000000000000..426e86d222b9c8dbb93a42a94e02800099893d9c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/studentPathOptions.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"16535198e0975909","at":"+161,5","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"16535198e0975909","at":"+161,5","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json b/docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json
 new file mode 100644
-index 000000000..440aefa68
+index 0000000000000000000000000000000000000000..176463c301bd12877d6930e4bf81b52326eb711c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ebb2d69772857736","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"ebb2d69772857736","at":"+22,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
-index 2b4c2b030..84599b639 100644
+index 2b4c2b030c9075f67176ecbb65b93cb16cf22e48..190d217c522e9963317235258a9bb804583929a4 100644
 --- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
 +++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
 @@ -1,3 +1,4 @@
  [
-+{"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"NEEDS THE OWNER'S YES: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
  {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."}
  ]
 diff --git a/functions/shared/pathRemediationPlan.mjs b/functions/shared/pathRemediationPlan.mjs
-index fef53eb19..84f955a2a 100644
+index fef53eb19cd24faa1ffcf62b3ea95657e77cf783..84f955a2af47410ff39921de4bba957b106997d5 100644
 --- a/functions/shared/pathRemediationPlan.mjs
 +++ b/functions/shared/pathRemediationPlan.mjs
 @@ -22,6 +22,8 @@
@@ -377,7 +278,7 @@ index fef53eb19..84f955a2a 100644
    describeSkill,
    getDependentSkills,
 diff --git a/functions/shared/pathSkillGraph.mjs b/functions/shared/pathSkillGraph.mjs
-index 5d8fc326b..7f0c91194 100644
+index 5d8fc326bfe3a4330921bb126bb8016573de6a1d..7f0c911940c1e0b06abc7ac62e3aabcfc53cc065 100644
 --- a/functions/shared/pathSkillGraph.mjs
 +++ b/functions/shared/pathSkillGraph.mjs
 @@ -22,7 +22,7 @@ import {
@@ -414,7 +315,7 @@ index 5d8fc326b..7f0c91194 100644
  };
 diff --git a/functions/shared/pathSkillLabelDerivation.mjs b/functions/shared/pathSkillLabelDerivation.mjs
 new file mode 100644
-index 000000000..3a818ad84
+index 0000000000000000000000000000000000000000..3a818ad84fb16e625da98413ff5e25c11306dd57
 --- /dev/null
 +++ b/functions/shared/pathSkillLabelDerivation.mjs
 @@ -0,0 +1,58 @@
@@ -477,7 +378,7 @@ index 000000000..3a818ad84
 +  return titleCaseFirst(text) || 'This skill';
 +};
 diff --git a/functions/shared/pathSkillLabels.mjs b/functions/shared/pathSkillLabels.mjs
-index b2f17f6cb..84be4bbd3 100644
+index b2f17f6cb25cdb6bb66ea7137fb0f653e6fd733f..84be4bbd3faab27313838c0feaba4260315897c1 100644
 --- a/functions/shared/pathSkillLabels.mjs
 +++ b/functions/shared/pathSkillLabels.mjs
 @@ -16,11 +16,13 @@
@@ -664,7 +565,7 @@ index b2f17f6cb..84be4bbd3 100644
  
  /** Whether a code has a hand-written student name (used by content QA). */
 diff --git a/functions/shared/questionMetadata.mjs b/functions/shared/questionMetadata.mjs
-index 4beafde1c..c93cf7d5c 100644
+index 4beafde1c8cd36bc7120c9acfde18bd8f56ea58b..c93cf7d5c7cdbbe2388cc5f6718573f30ce1dca7 100644
 --- a/functions/shared/questionMetadata.mjs
 +++ b/functions/shared/questionMetadata.mjs
 @@ -1,4 +1,4 @@
@@ -674,7 +575,7 @@ index 4beafde1c..c93cf7d5c 100644
  export const DOK_LEVELS = [
    { level: 1, label: 'DOK 1 — Recall & Reproduction' },
 diff --git a/functions/shared/teksUtils.mjs b/functions/shared/teksUtils.mjs
-index 393c1c326..04ca21684 100644
+index 393c1c32668d5d79906b641572d98f9801e5f0ea..04ca21684be962f7355589100134068f3762cdf1 100644
 --- a/functions/shared/teksUtils.mjs
 +++ b/functions/shared/teksUtils.mjs
 @@ -1,4 +1,4 @@
@@ -684,7 +585,7 @@ index 393c1c326..04ca21684 100644
  const HAS_NAMESPACE = /^[a-z][a-z0-9_-]*:/i;
  
 diff --git a/functions/shared/texasMiddleSchoolStandards.mjs b/functions/shared/texasMiddleSchoolStandards.mjs
-index 4088eb947..2e4310782 100644
+index 4088eb947a0b3136b9adbeb3d687110149c652ee..2e4310782758dbfb041463222d92c6984d50dd42 100644
 --- a/functions/shared/texasMiddleSchoolStandards.mjs
 +++ b/functions/shared/texasMiddleSchoolStandards.mjs
 @@ -1,176 +1,5 @@
@@ -869,7 +770,7 @@ index 4088eb947..2e4310782 100644
  export const TEXAS_MIDDLE_SCHOOL_TEKS = [...GRADE_6_TEKS, ...GRADE_7_TEKS, ...GRADE_8_TEKS];
 diff --git a/functions/shared/texasStandardDescriptions.mjs b/functions/shared/texasStandardDescriptions.mjs
 new file mode 100644
-index 000000000..a0efda7f4
+index 0000000000000000000000000000000000000000..a0efda7f417df0076697a7a1e9ad58f56bfcc5a3
 --- /dev/null
 +++ b/functions/shared/texasStandardDescriptions.mjs
 @@ -0,0 +1,283 @@
@@ -1158,7 +1059,7 @@ index 000000000..a0efda7f4
 +});
 diff --git a/functions/shared/texasStandardFacts.mjs b/functions/shared/texasStandardFacts.mjs
 new file mode 100644
-index 000000000..db6cd1bd2
+index 0000000000000000000000000000000000000000..db6cd1bd2f0c8f58ba6f2641c6cb05a37604c9e7
 --- /dev/null
 +++ b/functions/shared/texasStandardFacts.mjs
 @@ -0,0 +1,570 @@
@@ -1733,7 +1634,7 @@ index 000000000..db6cd1bd2
 +  note: 'MathMaster performance levels are instructional estimates, not official STAAR classifications or scale scores.',
 +};
 diff --git a/functions/shared/texasStandards.mjs b/functions/shared/texasStandards.mjs
-index b68a060e0..d07ac721f 100644
+index b68a060e0e5c122514d82a9cb01a85c20eb46d06..d07ac721fcf48a339558f8a39d702dccbd90fafd 100644
 --- a/functions/shared/texasStandards.mjs
 +++ b/functions/shared/texasStandards.mjs
 @@ -1,538 +1,14 @@
@@ -2287,7 +2188,7 @@ index b68a060e0..d07ac721f 100644
 -};
 +export * from './texasStandardFacts.mjs';
 diff --git a/scripts/first-load-baseline.json b/scripts/first-load-baseline.json
-index f7fba862c..39376e65f 100644
+index f7fba862cab8013cea907b8648434875439cb9d3..39376e65fd70f6f105beadbf632f7481b5114795 100644
 --- a/scripts/first-load-baseline.json
 +++ b/scripts/first-load-baseline.json
 @@ -8,12 +8,12 @@
@@ -2307,7 +2208,7 @@ index f7fba862c..39376e65f 100644
    }
  }
 diff --git a/src/app/teacher/useTeacherLearningPaths.js b/src/app/teacher/useTeacherLearningPaths.js
-index 9dbcd9fee..393476cb9 100644
+index 9dbcd9feeca848c1b0a24dcc278132c871cf2e22..393476cb9e04768b4a23112c48c5bfb0996da6b8 100644
 --- a/src/app/teacher/useTeacherLearningPaths.js
 +++ b/src/app/teacher/useTeacherLearningPaths.js
 @@ -5,7 +5,7 @@
@@ -2320,7 +2221,7 @@ index 9dbcd9fee..393476cb9 100644
  import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.js';
  import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index b6b59bb1a..348d3eb0c 100644
+index b6b59bb1a9245ce10e32a0423e609f84244c745b..348d3eb0c73119a0fcc37b680a0dec1ac78a509a 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
 @@ -1,3 +1,5 @@
@@ -2330,7 +2231,7 @@ index b6b59bb1a..348d3eb0c 100644
  import CalculatorPanel from '../CalculatorPanel.jsx';
  import ProblemUnderstandingPanel from '../ProblemUnderstandingPanel.jsx';
 diff --git a/src/components/student/RecommendedSkills.jsx b/src/components/student/RecommendedSkills.jsx
-index 75b68c3d8..72a1db684 100644
+index 75b68c3d82faa426947d713a557ed13de2eb00b1..72a1db684ad29e3989c86aed48d923e5636a37ab 100644
 --- a/src/components/student/RecommendedSkills.jsx
 +++ b/src/components/student/RecommendedSkills.jsx
 @@ -4,6 +4,7 @@ import { buildStudentPathOptions } from '../../platform/path/studentPathOptions'
@@ -2369,7 +2270,7 @@ index 75b68c3d8..72a1db684 100644
    if (!panel || panel.isEmpty) return null;
  
 diff --git a/src/components/teacher/AssessmentSkillInspector.jsx b/src/components/teacher/AssessmentSkillInspector.jsx
-index ec2b1ceab..03a2600b7 100644
+index ec2b1ceab8c00388b0d7eb49c71332646a58fc16..03a2600b7693b883e77b7a711c3a99a2350bfb65 100644
 --- a/src/components/teacher/AssessmentSkillInspector.jsx
 +++ b/src/components/teacher/AssessmentSkillInspector.jsx
 @@ -1,3 +1,5 @@
@@ -2379,7 +2280,7 @@ index ec2b1ceab..03a2600b7 100644
  import { describeSkill } from '../../platform/path/skillGraph';
  import { ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, READINESS, getAssessmentPathOptions } from '../../platform/ccmr/assessmentPathways';
 diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
-index d7543b5e4..e0bb48a9c 100644
+index d7543b5e4bdeec278a70a8601ebc4d8ea8f3833d..e0bb48a9c674ebf607a24f8c4cac58c1e0d13aa4 100644
 --- a/src/components/teacher/PacingControls.jsx
 +++ b/src/components/teacher/PacingControls.jsx
 @@ -1,3 +1,5 @@
@@ -2389,7 +2290,7 @@ index d7543b5e4..e0bb48a9c 100644
  import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
  import { getSkillGraph, describeSkill } from '../../platform/path/skillGraph';
 diff --git a/src/components/teacher/TeacherQuickSearch.jsx b/src/components/teacher/TeacherQuickSearch.jsx
-index f33167c93..ca4c2018a 100644
+index f33167c935708a1262180d49c8e0fd8392476033..ca4c2018afa78bc1658b40d2bd984b8cc1987a5a 100644
 --- a/src/components/teacher/TeacherQuickSearch.jsx
 +++ b/src/components/teacher/TeacherQuickSearch.jsx
 @@ -1,3 +1,5 @@
@@ -2399,7 +2300,7 @@ index f33167c93..ca4c2018a 100644
  import Dialog from '../../ui/Dialog.jsx';
  import {
 diff --git a/src/masteryEngine.js b/src/masteryEngine.js
-index 9fb2fb75b..1cdde2883 100644
+index 9fb2fb75b62d332ef20431a03c4e62a73d6d67f9..1cdde2883661b1cb88460492757ae34fae0f89c5 100644
 --- a/src/masteryEngine.js
 +++ b/src/masteryEngine.js
 @@ -3,7 +3,7 @@ import {
@@ -2422,7 +2323,7 @@ index 9fb2fb75b..1cdde2883 100644
        course: standard?.course || rows[0]?.course || '',
        classification: standard?.classification || rows[0]?.classification || 'unknown',
 diff --git a/src/platform/ccmr/assessmentPathways.js b/src/platform/ccmr/assessmentPathways.js
-index 454680350..aeb4d7311 100644
+index 4546803508631bcee9b282190d9f538964939810..aeb4d73113b101d3b9ab14a1b2a7f3dd7328128e 100644
 --- a/src/platform/ccmr/assessmentPathways.js
 +++ b/src/platform/ccmr/assessmentPathways.js
 @@ -17,6 +17,8 @@
@@ -2435,7 +2336,7 @@ index 454680350..aeb4d7311 100644
  import { describeSkill, teksCodeFromSkillId } from '../path/skillGraph.js';
  import { ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, listFrameworkAlignments, resolveAlignment } from './assessmentCrosswalk.js';
 diff --git a/src/platform/path/graphInspection.js b/src/platform/path/graphInspection.js
-index 3688cbe78..a79f0aa0c 100644
+index 3688cbe789bdf6874232a39d98e2d6ca152a3bb9..a79f0aa0cada475aad5f748eba6ecb9fdc80b12f 100644
 --- a/src/platform/path/graphInspection.js
 +++ b/src/platform/path/graphInspection.js
 @@ -8,6 +8,8 @@
@@ -2448,7 +2349,7 @@ index 3688cbe78..a79f0aa0c 100644
  import { STRENGTH, describeStrength } from './prerequisiteStrength.js';
  import { CONFIDENT_ATTEMPTS, SEVERE_GAP_MASTERY, STATUS, getStudentPathOptions } from './recommendationEngine.js';
 diff --git a/src/platform/path/pathMap.js b/src/platform/path/pathMap.js
-index 5a4632440..67188a435 100644
+index 5a46324400a412789413358631fbef07516d444c..67188a43528a088050467965772cb5d88559f669 100644
 --- a/src/platform/path/pathMap.js
 +++ b/src/platform/path/pathMap.js
 @@ -15,6 +15,8 @@
@@ -2461,7 +2362,7 @@ index 5a4632440..67188a435 100644
  import { describeSkill, teksCodeFromSkillId, teksSkillId } from './skillGraph.js';
  import { RETENTION_CHECK_ACTION_LABEL } from './pathSessionLaunch.js';
 diff --git a/src/platform/path/recommendationEngine.js b/src/platform/path/recommendationEngine.js
-index 2f93f13de..9f03ddc02 100644
+index 2f93f13def7b23ec15910e546ce7debbe4974bed..9f03ddc02f50b4b52cb9a66d230ac1850d18ee94 100644
 --- a/src/platform/path/recommendationEngine.js
 +++ b/src/platform/path/recommendationEngine.js
 @@ -402,7 +402,8 @@ export const getStudentPathOptions = ({
@@ -2476,7 +2377,7 @@ index 2f93f13de..9f03ddc02 100644
        mastery,
 diff --git a/src/platform/path/standardsText.js b/src/platform/path/standardsText.js
 new file mode 100644
-index 000000000..209796c88
+index 0000000000000000000000000000000000000000..209796c8840e44af5b7cef707d6fa4ee3b091797
 --- /dev/null
 +++ b/src/platform/path/standardsText.js
 @@ -0,0 +1,38 @@
@@ -2519,7 +2420,7 @@ index 000000000..209796c88
 +  return settling;
 +};
 diff --git a/src/platform/path/studentPathOptions.js b/src/platform/path/studentPathOptions.js
-index 42f4ab39a..208bd503d 100644
+index 42f4ab39a5ccab6a0934ff9b4c411344b4762713..208bd503dc2e559b923214db2a383c419c0fdcf3 100644
 --- a/src/platform/path/studentPathOptions.js
 +++ b/src/platform/path/studentPathOptions.js
 @@ -158,7 +158,11 @@ const withAdjustedAnswerCounts = (options, serverProfiles) => {
@@ -2536,7 +2437,7 @@ index 42f4ab39a..208bd503d 100644
    return Object.fromEntries(Object.entries(options).map(([key, value]) => [
      key,
 diff --git a/src/platform/path/topicBrowser.js b/src/platform/path/topicBrowser.js
-index ec6b16a25..afeda38fe 100644
+index ec6b16a25f96f7ce0a515a82ea01e38602f313bb..afeda38fe4a65378b301c4f346c3d8906ed4fede 100644
 --- a/src/platform/path/topicBrowser.js
 +++ b/src/platform/path/topicBrowser.js
 @@ -19,6 +19,8 @@
@@ -2549,7 +2450,7 @@ index ec6b16a25..afeda38fe 100644
  import { explainPacing, pathNodeForRow } from './pathMap.js';
  import { describeSkill, teksCodeFromSkillId, teksSkillId } from './skillGraph.js';
 diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
-index 2021a6ca8..e91ad17d2 100644
+index 2021a6ca83c8ae7f4610112633108dee08022c05..e91ad17d265920c1c6bb637d07347ced9a0ffccf 100644
 --- a/src/platform/simulation/teacherPathRuntime.js
 +++ b/src/platform/simulation/teacherPathRuntime.js
 @@ -25,6 +25,8 @@
@@ -2562,7 +2463,7 @@ index 2021a6ca8..e91ad17d2 100644
    buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse,
  } from '../../../functions/shared/pathToolContracts.mjs';
 diff --git a/tests/platform/helpers/firstLoadGraph.mjs b/tests/platform/helpers/firstLoadGraph.mjs
-index bccb92a6b..af204ac9e 100644
+index bccb92a6b3f4388246295bebf8977990cf11c30d..af204ac9e8d2d59c958a4f4ecf9d41de32dbace9 100644
 --- a/tests/platform/helpers/firstLoadGraph.mjs
 +++ b/tests/platform/helpers/firstLoadGraph.mjs
 @@ -47,7 +47,7 @@ const staticImports = (file) => {
@@ -2575,7 +2476,7 @@ index bccb92a6b..af204ac9e 100644
    const queue = [entry];
    while (queue.length) {
 diff --git a/tests/platform/recommendedSkillsCoverage.test.mjs b/tests/platform/recommendedSkillsCoverage.test.mjs
-index fe4685bae..06340ce64 100644
+index fe4685bae63fd77e3b796140e733cfdfd42f7eb7..06340ce64ad33d4c1dd745e8322a69c37345d349 100644
 --- a/tests/platform/recommendedSkillsCoverage.test.mjs
 +++ b/tests/platform/recommendedSkillsCoverage.test.mjs
 @@ -8,13 +8,12 @@
@@ -2632,7 +2533,7 @@ index fe4685bae..06340ce64 100644
  });
 diff --git a/tests/platform/standardsTextAfterFirstPaint.test.mjs b/tests/platform/standardsTextAfterFirstPaint.test.mjs
 new file mode 100644
-index 000000000..a0f599131
+index 0000000000000000000000000000000000000000..a0f599131f79d25c4198cedb6d6098f506fcf894
 --- /dev/null
 +++ b/tests/platform/standardsTextAfterFirstPaint.test.mjs
 @@ -0,0 +1,174 @@
@@ -2811,7 +2712,7 @@ index 000000000..a0f599131
 +  assert.match(found.subtitle, /^Factor trinomials/);
 +});
 diff --git a/tests/platform/studentPanel.test.mjs b/tests/platform/studentPanel.test.mjs
-index f1f929687..0ecda31cc 100644
+index f1f929687afa172dc7e56d9e9f0a107c321c46a1..0ecda31cca41bb51aa6ca9711d91b3163d3adc35 100644
 --- a/tests/platform/studentPanel.test.mjs
 +++ b/tests/platform/studentPanel.test.mjs
 @@ -1,5 +1,8 @@
@@ -2824,7 +2725,7 @@ index f1f929687..0ecda31cc 100644
  import { getStudentPathOptions } from '../../src/platform/path/recommendationEngine.js';
  import { staticMapProvider } from '../../src/platform/path/curriculumPacing.js';
 diff --git a/tests/platform/texasLogicGuard.test.mjs b/tests/platform/texasLogicGuard.test.mjs
-index b729a1530..521ffa7c2 100644
+index b729a15300fb2acc7e92a0523c6e6f7bee3774cd..521ffa7c27b3d3d9e9973a227a22a71dbec29bb1 100644
 --- a/tests/platform/texasLogicGuard.test.mjs
 +++ b/tests/platform/texasLogicGuard.test.mjs
 @@ -61,7 +61,7 @@ const PINNED = Object.freeze({
@@ -2845,8 +2746,3 @@ index b729a1530..521ffa7c2 100644
  });
  
  test('no program file outside the table decides anything by a Texas word', () => {
-
-base-commit: 5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c
--- 
-2.43.0
-
