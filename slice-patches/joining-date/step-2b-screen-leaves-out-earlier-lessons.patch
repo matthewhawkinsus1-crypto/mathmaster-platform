@@ -1,0 +1,218 @@
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
+index 78b7280ff..4a94fa5dd 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"cf11fd778dd627d0","at":"+1,104 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"}
++{"key":"095afd2cbf887568","at":"+32","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
++{"key":"25103e3aa0843e58","at":"+16,3","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
++{"key":"3269b937fd5741c7","at":"+43,32","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
++{"key":"388c7d400d565e5b","at":"+81,2","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
++{"key":"ca95688fd3df243e","at":"+76,2","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"},
++{"key":"cf11fd778dd627d0","at":"+1,104 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"},
++{"key":"f9c1d33e3dc571a1","at":"+26","box":"a","what":"To review, \"Not finishing enough work\": a lesson due on or before the day a student joined the class is left out, unless a class they were in on that day was given it too. A student may leave the list, or show smaller numbers. The owner's Q444 to Q446; NEEDS THE OWNER'S YES to merge, and only after the server half (2a) and the rules line are live"}
+ ]
+diff --git a/src/platform/teacher/nextView/unfinishedDueWork.js b/src/platform/teacher/nextView/unfinishedDueWork.js
+index b50105ed7..79a226ff1 100644
+--- a/src/platform/teacher/nextView/unfinishedDueWork.js
++++ b/src/platform/teacher/nextView/unfinishedDueWork.js
+@@ -13,7 +13,9 @@
+  *   a Test is not a lesson, and is not counted;
+  *   a lesson the teacher archived, paused or still has as a draft counts for
+  *   nobody: a student cannot open it. A student whose sign-in is turned off
+- *   is not named.
++ *   is not named;
++ *   a lesson due on or before the day they joined the class counts only if a
++ *   class they were in on that day was given it too (Q444 to Q446).
+  *
+  * "Finished" is the gradebook's own answer (assignmentProgress.js), so work
+  * their supports or a Practice Pass removed is not asked of them here either.
+@@ -21,11 +23,13 @@
+  */
+ import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
+ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
++import { parseInstant, zonedDateKey } from '../../../../functions/shared/instructionalCalendar.mjs';
+ import { resolveStudentDeadlines, resolveStudentOverride } from '../../../../functions/shared/studentAssignmentOverrides.mjs';
+ import { withStudentSupportDates } from '../../../../functions/shared/supportDeadline.mjs';
+ import { assignmentIsArchived, assignmentIsUnpublished } from '../../../../functions/shared/assessmentAvailability.mjs';
+ import { isUnpublishedDraft } from '../../assignments/assignmentAvailability.js';
+ import { isTestCycleAssignment } from '../../assessment/testCycle.js';
++import { districtSetting } from '../../district/districtSettings.js';
+ import { compareStudentsByName } from '../../studentName.js';
+ import { PROGRESS_STATE, studentAssignmentProgress } from '../assignmentProgress.js';
+ 
+@@ -36,16 +40,48 @@ const hidden = (assignment) => assignmentIsArchived(assignment) || assignmentIsU
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+-/** Is this lesson already due for this student, and not excused? `controls`: their private record on it, if read. */
+-export const lessonIsDueFor = ({ assignment, student, nowMs, controls = undefined }) => {
++/** The last moment, at school, of the day a saved time falls on. Null when there is none, or it cannot be read. */
++const endOfSchoolDay = (value) => {
++  const timeZone = districtSetting('timeZone');
++  const at = parseInstant(value) ?? (Number.isFinite(value?.seconds) ? value.seconds * 1000 : null);
++  return at === null ? null : parseInstant(zonedDateKey(at, timeZone), { endOfDay: true, timeZone });
++};
++
++/**
++ * When this student was in which class, from their roster row: `joined`, the
++ * end of the day they joined the class they are in (null: from the start), and
++ * `past`, the classes they left. An entry that cannot be read is dropped: a
++ * lesson is then left out, and nobody is named on a guess. The fields are
++ * classModel.mjs's (classMoveFields), by name: importing its constants would
++ * add them to the first load.
++ */
++const timeInClasses = (student) => ({
++  joined: endOfSchoolDay(student.classJoinedAt),
++  past: list(student.pastClasses).flatMap((entry) => {
++    const from = endOfSchoolDay(entry?.from);
++    const to = endOfSchoolDay(entry?.to);
++    return to !== null && (from !== null || !entry.from) ? [{ classId: entry.classId, from, to }] : [];
++  }),
++});
++
++const wasThereFor = (assignment, dueAtMs, { joined, past }) => joined === null || dueAtMs > joined
++  || past.some(({ classId, from, to }) => dueAtMs <= to && (from === null || dueAtMs > from) && assignmentIsForStudent(assignment, { classId }));
++
++/**
++ * Is this lesson already due for this student, and not excused? `controls`:
++ * their private record on it, if read. `time`: timeInClasses(student).
++ */
++export const lessonIsDueFor = ({ assignment, student, nowMs, controls = undefined, time = timeInClasses(student) }) => {
+   const own = withStudentSupportDates(assignment, student.id, student.profile || null);
+   const dates = resolveStudentDeadlines({ assignment: own, override: resolveStudentOverride({ assignment: own, studentId: student.id, privateOverride: controls }) });
+   if (dates.excused || dates.dueAtMs === null || (dates.releaseAtMs !== null && nowMs < dates.releaseAtMs)) return false;
+-  return nowMs > Math.max(dates.dueAtMs, dates.extensionFinalAtMs ?? -Infinity);
++  const dueAtMs = Math.max(dates.dueAtMs, dates.extensionFinalAtMs ?? -Infinity);
++  return nowMs > dueAtMs && wasThereFor(assignment, dueAtMs, time);
+ };
+ 
+ const dueWorkOf = ({ student, classId, lessons }, { nowMs, controls, hasPracticePass }) => {
+-  const theirs = lessons.filter((assignment) => lessonIsDueFor({ assignment, student, nowMs, controls: controls[assignment.id]?.[student.id] }));
++  const time = timeInClasses(student);
++  const theirs = lessons.filter((assignment) => lessonIsDueFor({ assignment, student, nowMs, time, controls: controls[assignment.id]?.[student.id] }));
+   let due = theirs.length;
+   let finished = 0;
+   for (const assignment of theirs) {
+diff --git a/tests/platform/unfinishedDueWork.test.mjs b/tests/platform/unfinishedDueWork.test.mjs
+index 48def26c3..56a36696d 100644
+--- a/tests/platform/unfinishedDueWork.test.mjs
++++ b/tests/platform/unfinishedDueWork.test.mjs
+@@ -8,6 +8,7 @@
+ import assert from 'node:assert/strict';
+ import test, { after, before, beforeEach } from 'node:test';
+ import { dueWorkLine, studentsBehindOnDueWork } from '../../src/platform/teacher/nextView/unfinishedDueWork.js';
++import { classMoveFields } from '../../functions/shared/classModel.mjs';
+ import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
+ 
+ const NOW = Date.parse('2026-10-21T17:00:00Z');
+@@ -109,6 +110,108 @@ test('a long roster is read in turns, so the page is never held', async () => {
+   assert.equal(turns, 5);
+ });
+ 
++/* ------------------------- lessons from before the student was in the class */
++
++// The school's day is the district's (America/Chicago): 5 hours behind UTC until 1 November, 6 after.
++const LATER = Date.parse('2027-01-20T18:00:00Z');
++const C2 = { classId: 'c2', name: 'Algebra II', period: 'Period 5', status: 'active' };
++const stamp = (text) => { const ms = Date.parse(text); return { toMillis: () => ms, toDate: () => new Date(ms) }; };
++const FROM_THE_START = lesson('late', { dueAt: '2027-01-15T23:00:00Z' });
++/** The due days counted, of three lessons given to `given`, for a student now in c2. */
++const counted = async (row, days, { given = ['c1', 'c2'], more = {} } = {}) => {
++  const lessons = days.map((dueAt, index) => lesson(`d${index}`, { dueAt, assignedClassIds: given, ...more }));
++  // Three that always count, so one of `days` more or less is seen in the number due.
++  const always = ['z1', 'z2', 'z3'].map((id) => ({ ...FROM_THE_START, id, assignedClassIds: ['c2'] }));
++  const rows = await studentsBehindOnDueWork({
++    students: [student([], { classId: 'c2', classPeriod: 'Period 5', ...row })], classes: [CLASS, C2], classIds: ['c2'], assignments: [...lessons, ...always], nowMs: LATER,
++  });
++  return rows[0].due - always.length;
++};
++const OCTOBER = ['2026-10-06T23:00:00Z', '2026-10-13T23:00:00Z', '2026-10-20T23:00:00Z'];
++const MOVED = stamp('2026-11-10T16:00:00Z');
++
++test('joined the school in January: October\'s lessons are left out, and one not named for them', async () => {
++  const joined = { classJoinedAt: stamp('2027-01-06T15:00:00Z') };
++  assert.equal(await counted(joined, OCTOBER), 0);
++  assert.deepEqual(await studentsBehindOnDueWork({
++    students: [student([], joined)], classes: [CLASS], classIds: ['c1'], assignments: FOUR, nowMs: LATER,
++  }), []);
++});
++
++test('the fields read here are the ones a move saves', async () => {
++  const row = classMoveFields({ previous: { classId: 'c1' }, nextClass: { classId: 'c2' }, at: MOVED });
++  assert.equal(await counted(row, OCTOBER), 3, 'both classes were given them');
++  assert.equal(await counted(row, OCTOBER, { given: ['c2'] }), 0);
++});
++
++test('no joining date, or one that cannot be read: every lesson counts, as before', async () => {
++  for (const classJoinedAt of [undefined, null, '', 'soon', {}, Number.NaN]) assert.equal(await counted({ classJoinedAt }, OCTOBER), 3, String(classJoinedAt));
++});
++
++test('moved from one class to another: a lesson both were given still counts', async () => {
++  const moved = { classJoinedAt: MOVED, pastClasses: [{ classId: 'c1', from: null, to: MOVED }] };
++  assert.equal(await counted(moved, OCTOBER), 3);
++  assert.equal(await counted(moved, OCTOBER, { given: ['c2'] }), 0, 'given only to the class they came to');
++});
++
++test('a lesson due before the student joined the class they left is left out too', async () => {
++  const moved = { classJoinedAt: MOVED, pastClasses: [{ classId: 'c1', from: stamp('2026-10-13T15:00:00Z'), to: MOVED }] };
++  assert.equal(await counted(moved, OCTOBER), 1, 'only the 20th: not the 6th, and not the joining day');
++  assert.equal(await counted(moved, ['2026-10-14T04:59:59.999Z']), 0, 'the end of the joining day at school');
++  assert.equal(await counted(moved, ['2026-10-14T05:00:00Z']), 1, 'the day after');
++});
++
++test('removed in September and back in November: the weeks in neither class are left out', async () => {
++  const back = { classJoinedAt: MOVED, pastClasses: [{ classId: 'c2', from: null, to: stamp('2026-09-15T15:00:00Z') }] };
++  assert.equal(await counted(back, OCTOBER), 0);
++  assert.equal(await counted(back, ['2026-09-08T23:00:00Z']), 1, 'they were there for this one');
++});
++
++test('moved by mistake and put back the same day: nothing is lost, that day included', async () => {
++  const back = stamp('2026-11-10T17:00:00Z');
++  const row = { classJoinedAt: back, pastClasses: [{ classId: 'c2', from: null, to: MOVED }, { classId: 'c1', from: MOVED, to: back }] };
++  assert.equal(await counted(row, [...OCTOBER, '2026-11-10T23:00:00Z'], { given: ['c2'] }), 4);
++});
++
++test('two moves: each class counts for its own weeks only', async () => {
++  const first = stamp('2026-10-13T15:00:00Z');
++  const row = { classJoinedAt: MOVED, pastClasses: [{ classId: 'c1', from: null, to: first }, { classId: 'c3', from: first, to: MOVED }] };
++  assert.equal(await counted(row, OCTOBER, { given: ['c1', 'c2'] }), 2);
++  assert.equal(await counted(row, OCTOBER, { given: ['c3', 'c2'] }), 1);
++});
++
++test('the joining day itself is left out; the day after counts. The day is the school\'s, not UTC\'s', async () => {
++  // 8:30 in the evening on 10 November at school is already the 11th in UTC.
++  for (const classJoinedAt of [stamp('2026-11-10T15:00:00Z'), stamp('2026-11-11T02:30:00Z'), stamp('2026-11-11T05:59:00Z')]) {
++    assert.equal(await counted({ classJoinedAt }, ['2026-11-10T14:00:00Z']), 0, 'that morning');
++    assert.equal(await counted({ classJoinedAt }, ['2026-11-11T05:59:59.999Z']), 0, 'the end of that day at school');
++    assert.equal(await counted({ classJoinedAt }, ['2026-11-11T06:00:00Z']), 1, 'the next day at school');
++  }
++});
++
++test('the leaving day counts, to its end at school, and not the day after', async () => {
++  const row = { classJoinedAt: stamp('2026-12-01T16:00:00Z'), pastClasses: [{ classId: 'c1', from: null, to: stamp('2026-11-11T05:59:00Z') }] };
++  assert.equal(await counted(row, ['2026-11-11T05:59:59.999Z']), 1);
++  assert.equal(await counted(row, ['2026-11-11T06:00:00Z']), 0);
++});
++
++test('a student\'s own later date is the one compared with the joining day', async () => {
++  const more = { studentOverrides: { s1: { lateDueAt: '2026-11-20', extension: { dateKey: '2026-11-20' } } } };
++  assert.equal(await counted({ classJoinedAt: MOVED }, OCTOBER, { more }), 3);
++});
++
++test('a history that is missing or malformed names nobody by mistake and does not break the page', async () => {
++  for (const pastClasses of [undefined, null, 'c1', {}, [null, 4, 'c1', {}, { classId: 'c1' }, { classId: 'c1', from: null, to: 'then' }, { classId: '', from: null, to: MOVED }, { classId: 'c1', from: 'then', to: MOVED }]]) {
++    assert.equal(await counted({ classJoinedAt: MOVED, pastClasses }, OCTOBER), 0);
++  }
++});
++
++test('dates that came through as plain seconds are read the same', async () => {
++  const plain = { seconds: MOVED.toMillis() / 1000, nanoseconds: 0 };
++  assert.equal(await counted({ classJoinedAt: plain }, OCTOBER), 0);
++  assert.equal(await counted({ classJoinedAt: plain, pastClasses: [{ classId: 'c1', from: null, to: plain }] }, OCTOBER), 3);
++});
++
+ /* ---------------------------------------------------------- on the screen */
+ 
+ let loader;

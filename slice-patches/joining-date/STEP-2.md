@@ -1,6 +1,6 @@
 # Lessons due before a student joined: step 2, design
 
-Teacher view lane, 24 December 2026. **The server half (2a) and the rules line are built; the screen (2b) is not. Audit eleven has read the design and their points are in.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
+Teacher view lane, 24 December 2026. **The server half (2a), the rules line and the screen (2b) are built. The sign-in-off part is not: it waits for the owner's answer. Audit eleven has read the design and their points are in.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
 
 ## What it does
 
@@ -92,3 +92,20 @@ Checked:
 - The rules line: the whole rules suite 482 passed, and 1,061 platform tests that read the rules, 0 failed. **Audit eleven: take.**
 - **Audit eleven on 2a: take, when the related tests and the full suite are clean.** The related tests are: 5,565 passed, 0 failed. The full suite is too, on the cut for main after #954 (tree `a41c7066f9b5`): 25,065 passed, 0 failed, 2 skipped.
 - **Once #954 is on main, use the files in [after-954/](after-954/README.md).**
+
+## 2b as built
+
+`step-2b-screen-leaves-out-earlier-lessons.patch`, sha256 `0f5b79bf343be6d7`. It goes in after Home patch 6 and step 2a. On main after #988 with steps 1 and 2a and all eight Home patches (tree `f3853d73bb58`) it gives `853861c9aa8b39ec8178d6eede862ed908a65884`.
+
+**It needs its own yes from the owner (box (a)), and goes in only when 2a and the rules line are live.**
+
+What a teacher sees: in Grading, To review, "Not finishing enough work" can name fewer students, or show smaller numbers. No words or layout change. Nothing changes for a student with no saved joining date, which is every student until 2a is live. Classic does not have this list.
+
+- The rule is the one above: every row of the table has a test, and so have the joining and leaving days to the last moment of the day at school, late evening, a student's own later date, two moves, and history that is missing or malformed.
+- History that cannot be read is dropped, so a lesson is left out and nobody is named on a guess. A joining date that cannot be read counts as none.
+- Tests first: 9 of the 12 new ones seen red (the other 3 describe what already held). Fifteen parts taken out one at a time: eleven turned a test red. Of the other four, one showed a missing test, now added; one was a needless check, now removed; two make no difference to any answer.
+- One class of 200 students who have each moved 20 times, with 150 lessons: about 0.3 seconds in all, was 0.1, still done in short turns.
+- First load: 0 bytes, as written and as downloaded, on the sign-in, student and teacher pages. Ledger 0, lint 0, build 0.
+- The full suite is running. Audit eleven has not read it yet. Not looked at in a browser: nothing new is drawn.
+
+**Not in it:** lessons due while a student's sign-in was off, which waits for the owner's answer.
