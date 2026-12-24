@@ -4,7 +4,7 @@ The owner said yes to these eight groups on 23 December 2026 ([the page they ans
 
 **How to land:** one file per group, in the order below, on main `e9327740c` with the first-load cut of pull request #937 (tree `a22517f78a15`). Apply with `git am`. Each file is one commit. They also apply in this order on main without #937.
 
-**Do not land this cut.** Two reasons:
+**Do not land this cut.** It is cut again in `../landing-fourth/`. The reasons:
 
 1. It is to be cut again on the main that holds pull requests #901, #925, #926 and #928 and finding 57, which change the same lines as files 01, 02, 03 and 04.
 2. File 04 holds the patch "The keyboard link is not printed" (`987266f006db`, row 153). It moves "Skip to main content" off the left edge, and the large-text walk that CI runs fails on it. The next cut hides the link only when printing and leaves the screen alone.
