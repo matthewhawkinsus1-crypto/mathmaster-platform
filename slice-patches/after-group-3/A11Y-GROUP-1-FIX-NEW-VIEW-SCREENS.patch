@@ -1,8 +1,16 @@
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index c0e4dcfc109e78dca639ec4531e1ad442962475e..014385346672c35abe5e707d3b7f59d36d4562ea 100644
+index c0e4dcfc109e78dca639ec4531e1ad442962475e..72d12ea37b91a072d8e863e004b888a665add4cf 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -47,6 +47,7 @@
+@@ -22,6 +22,7 @@
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
++{"key":"7d8d826f45881edf","at":"+1588","box":"a","what":"NEEDS THE OWNER'S YES. Both teacher views. F23: a class chosen in the gradebook while another screen opens is that screen's class (WCAG 2.4.3)"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+@@ -47,6 +48,7 @@
  {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
@@ -11,7 +19,7 @@ index c0e4dcfc109e78dca639ec4531e1ad442962475e..014385346672c35abe5e707d3b7f59d3
  {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
  {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index d383f91faaae2f3e1cea98146b16fac4cfef83df..fa2daa39514c64b6a9d1631eb67fbecc3096f823 100644
+index d383f91faaae2f3e1cea98146b16fac4cfef83df..4b64b6d0c10ba35029e2f66de30d63c4d93341bb 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -758,7 +758,7 @@ export default function TeacherWorkspace({
@@ -23,11 +31,20 @@ index d383f91faaae2f3e1cea98146b16fac4cfef83df..fa2daa39514c64b6a9d1631eb67fbecc
      classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
      gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
      actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+@@ -1585,7 +1585,7 @@ export default function TeacherWorkspace({
+                 selectedClassStudents,
+                 selectedGradebookClass,
+                 selectedGradebookPeriod,
+-                setActiveClass,
++                setActiveClass: chooseClass,
+                 setClassroomSyncProposal,
+                 setGradebookFilter,
+                 setGradebookProgressFilter,
 diff --git a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
-index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..2d2061023e716b592576195ac45808cc32872846 100644
+index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..7bf82a0532f1b2835b41156d4b38ea09393226ef 100644
 --- a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
 +++ b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
-@@ -23,7 +23,7 @@ const classInBar = async (page, name) => {
+@@ -23,10 +23,24 @@ const classInBar = async (page, name) => {
  };
  const teamsOn = async (page) => {
    const teams = page.locator('[data-teams-sync-class]');
@@ -36,7 +53,24 @@ index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..2d2061023e716b592576195ac45808cc
    return teams.evaluateAll((parts) => parts.map((part) => part.dataset.teamsSyncClass).join(', ') || 'nothing');
  };
  
-@@ -101,7 +101,7 @@ export default [
++// "Which class?" in the gradebook, answered by keyboard while the screen `next` opens is on its way.
++const chosenInGradebook = async (page, next) => {
++  const choice = page.getByRole('group', { name: 'Classes' }).getByRole('button', { name: /Algebra II — Period 3/ });
++  await choice.waitFor({ timeout: 30_000 });
++  const arrive = await held(page);
++  await next.click();
++  await page.locator('.tw-opening').waitFor();
++  await choice.focus();
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(300);
++  arrive();
++  return teamsOn(page);
++};
++
+ export default [
+   {
+     id: 'F23', wcag: '2.4.3', says: 'opening a screen for the first time keeps the navigation and the keyboard, and says so',
+@@ -101,7 +115,7 @@ export default [
        await page.waitForTimeout(300);
        arrive();
        const teams = page.locator('[data-teams-sync-class]');
@@ -45,7 +79,7 @@ index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..2d2061023e716b592576195ac45808cc
        const [bar, on] = [await chooser.inputValue(), await teams.evaluateAll((parts) => parts.map((part) => part.dataset.teamsSyncClass))];
        return [there && bar === 'c-alg2-p3' && on.join() === bar, there ? `the bar says ${bar}, TEAMS shows ${on.join(', ')}` : 'TEAMS never opened'];
      }),
-@@ -159,6 +159,26 @@ export default [
+@@ -159,6 +173,47 @@ export default [
        return [there, there ? 'Analytics opened' : `the screen is "${await page.locator('.mm-dashboard-content').innerText().then((words) => words.trim().split('\n')[0], () => '')}", not Analytics`];
      }),
    },
@@ -67,6 +101,27 @@ index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..2d2061023e716b592576195ac45808cc
 +      arrive();
 +      const on = await teamsOn(page);
 +      return [on === 'c-alg2-p3', `chosen c-alg2-p3, TEAMS shows ${on}`];
++    }),
++  },
++  // The gradebook's own chooser, "Which class?", is drawn in both views.
++  {
++    id: 'F23-gradebook', wcag: '2.4.3', says: 'in the new view, a class chosen by keyboard in the Gradebook while TEAMS opens is the class TEAMS opens on',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await page.keyboard.press('Control+k');
++      await page.getByRole('dialog').locator('input').first().fill('Gradebook');
++      await page.getByRole('dialog').getByRole('option', { name: /Gradebook/ }).or(page.getByRole('dialog').getByRole('button', { name: /Gradebook/ })).first().click();
++      const on = await chosenInGradebook(page, page.locator('nav[aria-label="Teacher places"] [data-place="teams"]').first());
++      return [on === 'c-alg2-p3', `chosen c-alg2-p3, TEAMS shows ${on}`];
++    }),
++  },
++  {
++    id: 'F23-gradebook-today', wcag: '2.4.3', says: 'the same in today\'s view, for Grade Export',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-home');
++      await page.locator(`${NAV} button[title="Grades"]`).click();
++      const on = await chosenInGradebook(page, page.locator(`${NAV} button[title="Grade Export"]`));
++      return [on === 'c-alg2-p3', `chosen c-alg2-p3, Grade Export shows ${on}`];
 +    }),
 +  },
    // The top bar chooses a class itself for these two, which need one.

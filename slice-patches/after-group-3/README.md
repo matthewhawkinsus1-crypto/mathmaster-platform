@@ -110,13 +110,16 @@ With group 1 the screen before stays shown while the next one opens. The walk to
 | The join, and #926 alone, new walk | 72 screens each, no findings |
 | Today's screens' code held back, on purpose | "never opened" is reported |
 
-## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page of the new view
+## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page
 
-sha256 `ac8ee0d2322066c57275cd572e5175697ea2f914d62f154e148953303bbcf580`, 6,291 bytes, on #954's tree `91a552ff0ea1` (commit `ae3003d92`); tree `1807fb63c36566b869ef78674066a2b4c3448a09`. Cut again on 24 December: the same change in the code, its ledger row joined. Box (a): **it needs the owner's own yes.** Not urgent, and nothing here waits for it.
+sha256 `7ca65322cee2bb326308d71211f9b04bc19bb3b65989350dba56a55ec8ef5ee5`, 10,133 bytes, on main after #954 (`45f9341d7`, tree `91a552ff0ea1`); tree `c10abcecdd1f44161e7eff069e263a289c3be423`, with W on top `740c902e053218e64cc4c179c1f0620858b38ab7`. Box (a): **it needs the owner's own yes.** Not urgent, and nothing here waits for it. The cut before it (`ac8ee0d23220`) missed the gradebook; audit nine found that, and this cut has it.
 
-On Points & passes with no class chosen, press TEAMS, then choose a class on the page by keyboard before TEAMS arrives: the top bar named that class and TEAMS showed all of them (audit eight). It now shows the one chosen. One line in `TeacherWorkspace.jsx` hands every screen of the new view the same way to choose a class, so Attendance has it too.
+With no class chosen, press TEAMS, then choose a class on the page by keyboard before TEAMS arrives: the top bar named that class and TEAMS showed all of them. It now shows the one chosen (WCAG 2.4.3). Two lines in `TeacherWorkspace.jsx`:
 
-Case F23-page is red without it (all four classes shown) and green with it. On this cut: all seven F23 cases pass and the ledger exits 0; a full suite, together with W (tree `94bfe4dbb3f8`), is to run. On the first cut: lint, theme, build and budget exit 0, and 1,076 related platform tests pass.
+- **the new view's own pages:** Points & passes, Class grid, Attendance;
+- **the gradebook's "Which class?", in both views.** So today's view changes too: the class chosen there while Grade Export opens is the one Grade Export shows.
+
+Cases F23-page, F23-gradebook and F23-gradebook-today are red without it (all four classes shown) and green with it. All twelve F23 cases pass, and the ledger exits 0. Audit nine ran Class grid and Attendance on the cut before: red without the line, green with it. The CI job commands and a full suite, together with W, are running.
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
