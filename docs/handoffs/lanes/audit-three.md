@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 20:00 UTC: the late answers list, a third cut, on main: TAKE once the owner says yes (O83)
+
+**Covers:** `LATE-ANSWERS-KEEP-PLACE`, `claude/lane-review-accessibility` at `f5944a3eda`, sha256 `84751ef6960f`, on main `2bd2bc82a449`, tree `7081d9e67ad8`. My tree is the lane's, `b6ed93d768ea`. Read as new code. It replaces `d384a0c86f62`, **which I took at 18:12 and should not have as it stood:** I tried a slow second click on "Count them" only. Another audit tried "Do not count" too, where the second click could land on "Yes, do not count".
+
+**What is new.** The question "This cannot be undone here" has its own line under the row, and the row keeps its two buttons. What happened is said on that same line. A row or a question that goes leaves its room.
+
+- **Slow clicks, driven:** 156 presses, in both teacher views, at 1366 by 768, 820 by 700 and 390 by 844, with the server answering at once and after 0.9 seconds. Each press was followed by four more at the same spot, 0.6 seconds apart: on "Count them", "Do not count", "Yes, do not count" and "Cancel", at the edges and the middle, "Count them" with the question open, and "Do not count" with another row's question open above. **0 decided anything they should not.**
+- **The lane's three points.** (1) The heights kept are only room. If the window changes size they can be too tall or too short until the class is changed; that moves nothing under a still mouse, by reading, and I did not drive it. (2) Between the save and the reload the decided row can still be pressed, as on main. With a slow server my clicks did that: no grade changes, but the line "1 answer counted." is then replaced by "1 answer changed nothing: already decided, or the student has a newer answer." A teacher may read that as not counted. It is on main too and does not stop this patch. Keeping the buttons off until the list is read again would end it: `setBusy('')` after `await load()`. Not tried. (3) I found nothing else that puts a button under a still mouse.
+- **The journeys** `late`, `lateAdmin` and `lateHome`: 12 of 12, both sizes, light and dark, no accessibility finding. The steps that were there are unchanged.
+- **My breaks:** a row that leaves no room, red in the platform test only; a question that leaves no room, red in both.
+- **Tests:** 107 pass in the files that name this, none skipped. Ledger 0, order test and own tests 19 of 19.
+- **First load by content,** against main `2bd2bc82a449`: 0 bytes on sign-in, student Home and teacher Home; no file there changed.
+
+**What the owner would see, and the question has to say it:** after each decision the page stays where it is, and an empty space the size of the row stays in the list, with one line in it ("Name: 1 answer counted."), until the teacher changes class or leaves the page. A question that was cancelled leaves an empty line too. The question itself now opens under the row, not in place of its buttons. There is no switch. May it work like that?
+
+**Not run by me:** CI's job teacher-new-view whole (the lane has not run it on this cut either, and it should be run before the merge), the whole suite, Safari and Firefox, a screen reader.
+
 ## 24 December 2026, 18:12 UTC: the late answers list keeps the teacher's place, cut again on the firm base: TAKE once the owner says yes (O83)
 
 **Covers:** `LATE-ANSWERS-KEEP-PLACE`, `claude/lane-review-accessibility` at `e8515488a7`, sha256 `d384a0c86f62`, on `0ebb7031917e`, tree `62ee00308b54`. My tree is the lane's, `619cf999fe20`. Replaces `7db8990c877d`. The lane's tree on main `d459c897bad7` I did not rebuild. Read as new code: the lane wrote its own change in place of mine.
