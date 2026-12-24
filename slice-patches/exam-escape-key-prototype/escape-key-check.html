@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself stops every network call this page could make. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Escape key check</title>
+<style>
+  body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 9vh 6vw 4vh; background: #fff; color: #14213d; font: 22px/1.45 system-ui, sans-serif; }
+  html:fullscreen { overflow: auto; background: #fff; }
+  h1 { font-size: 30px; margin: 0 0 12px; }
+  #now { font-size: 44px; line-height: 1.2; font-weight: 700; margin: 0 0 24px; }
+  button { font: inherit; font-weight: 700; padding: 14px 28px; border: 0; border-radius: 10px; background: #1a4fa3; color: #fff; }
+  button:focus-visible { outline: 4px solid #b45309; outline-offset: 3px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 28px 0 0; }
+  dt { font-weight: 700; } dd { margin: 0; }
+  @media (max-width: 700px) { #now { font-size: 32px; } dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Escape key check</h1>
+<p id="now" role="status">Press Start. The page will fill the screen.</p>
+<button id="go" type="button">Start</button>
+<dl>
+  <dt>One tap of Esc</dt><dd id="tap">not tried yet</dd>
+  <dt>Esc held</dt><dd id="hold">not tried yet</dd>
+  <dt>Permission</dt><dd id="permission">not known yet</dd>
+  <dt>Keyboard lock</dt><dd id="lock">not asked yet</dd>
+  <dt>Browser</dt><dd id="browser"></dd>
+</dl>
+<script>
+  // Self-contained: nothing is sent, saved or loaded.
+  const at = (id) => document.getElementById(id);
+  const say = (id, words) => { at(id).textContent = words; };
+  const full = () => Boolean(document.fullscreenElement);
+  const permission = () => (navigator.permissions ? navigator.permissions.query({ name: 'keyboard-lock' }).then((p) => p.state, () => 'unknown') : Promise.resolve('unknown'));
+  let step = 'start'; // start, tap, hold, done
+  let downAt = 0;
+  let overdue = 0;
+
+  const finish = (words, photo = true) => {
+    step = 'done';
+    say('now', photo ? `${words} Please take a photo of this screen.` : words);
+    say('go', 'Start again');
+    at('go').hidden = false;
+  };
+
+  say('browser', navigator.userAgent);
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(['fullVersionList', 'platformVersion']).then((ua) => {
+      const names = (ua.fullVersionList || []).filter((b) => !/not.?a.?brand/i.test(b.brand)).map((b) => `${b.brand} ${b.version}`);
+      if (names.length) say('browser', `${names.join(', ')}, on ${ua.platform} ${ua.platformVersion}`);
+    }, () => {});
+  }
+
+  at('go').addEventListener('click', async () => {
+    clearTimeout(overdue);
+    downAt = 0;
+    step = 'start';
+    ['tap', 'hold'].forEach((id) => say(id, 'not tried yet'));
+    say('lock', 'not asked yet');
+    const before = await permission();
+    try { await document.documentElement.requestFullscreen(); } catch (error) {
+      finish(`This browser did not let the page fill the screen (${error.name}).`);
+      return;
+    }
+    if (!navigator.keyboard || !navigator.keyboard.lock) say('lock', 'this browser does not have it');
+    else {
+      say('lock', 'asked, no answer yet');
+      say('now', 'If the browser asks a question now, write down its words, then choose Allow.');
+      try { await navigator.keyboard.lock(['Escape']); say('lock', 'given'); } catch (error) { say('lock', `refused (${error.name})`); }
+    }
+    const after = await permission();
+    say('permission', before === 'prompt' ? `the browser had a question to ask; the answer is now "${after}"`
+      : before === 'unknown' ? 'this browser does not say'
+        : `no question needed ("${before}" from the start)`);
+    if (!full()) { if (step !== 'done') finish('The page left full screen before Esc was tried.'); return; }
+    at('go').hidden = true;
+    step = 'tap';
+    say('now', 'Now tap Esc once, quickly.');
+  });
+
+  addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.repeat || downAt || !full()) return;
+    downAt = performance.now();
+    if (step === 'hold') {
+      say('now', 'Keep holding…');
+      overdue = setTimeout(() => {
+        if (step !== 'hold' || !full()) return;
+        say('hold', 'did NOT leave full screen after 6 seconds');
+        document.exitFullscreen();
+        finish('Holding Esc did not leave.');
+      }, 6000);
+    }
+  });
+  addEventListener('keyup', (event) => {
+    if (event.key !== 'Escape' || !downAt) return;
+    const held = (performance.now() - downAt) / 1000;
+    downAt = 0;
+    clearTimeout(overdue);
+    if (!full()) return;
+    if (step === 'tap') {
+      if (held > 1) { say('now', 'That was a long press. Tap Esc once, quickly.'); return; }
+      say('tap', 'the page got the key, and full screen stayed');
+      step = 'hold';
+      say('now', 'Good: one tap stayed. Now hold Esc down for three seconds.');
+    } else if (step === 'hold') say('now', `Held for ${held.toFixed(1)} seconds. Hold Esc down for longer.`);
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (full()) return;
+    clearTimeout(overdue);
+    const held = downAt ? (performance.now() - downAt) / 1000 : 0;
+    downAt = 0;
+    if (step === 'tap') {
+      say('tap', held > 1 ? `held for ${held.toFixed(1)} seconds, and it left full screen` : 'LEFT full screen');
+      if (held > 1) finish('Esc was held, not tapped. Press Start again.', false);
+      else finish('One tap left full screen.');
+    } else if (step === 'hold') {
+      say('hold', held ? `left full screen after ${held.toFixed(1)} seconds` : 'left full screen without Esc being held');
+      finish(held ? 'Both worked: a tap stays, and holding leaves.' : 'The page left full screen another way.');
+    }
+  });
+</script>
+</body>
+</html>

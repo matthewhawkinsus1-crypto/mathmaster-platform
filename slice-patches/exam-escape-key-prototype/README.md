@@ -40,6 +40,31 @@ One try on a school Chromebook should come before a yes.
 
 ## The try on a school Chromebook
 
+`escape-key-check.html`, in this folder: one page, no network calls, no school data. It fills the screen, asks for the keyboard lock as the prototype does, and says in large words what one tap of Esc did, what a held Esc did, whether the browser had a permission question to ask, and its version.
+
+**To open it on the Chromebook:**
+
+1. Send `escape-key-check.html` to yourself (Google Drive or email) and download it on the Chromebook.
+2. Open the **Files** app, then **Downloads**.
+3. Double-click `escape-key-check.html`. It opens in Chrome.
+
+**The try (one minute):** press **Start**, tap Esc once, then hold Esc for three seconds. The page says when. Take a photo of the last screen.
+
+| The last screen says | It means |
+|---|---|
+| "Both worked: a tap stays, and holding leaves." | the prototype should work on this Chromebook |
+| "One tap left full screen." | it would not; nothing should change |
+| "Holding Esc did not leave." | stop: a student could not leave with Esc |
+| Permission: "the browser had a question to ask" | students would see that question as a Test starts; write down its words |
+
+A school-managed Chromebook may block local files too. If the page does not open, that is worth a photo as well.
+
+**It checks the browser, not the Test:** not the calculator, nor the counting. The longer try below does.
+
+**Checked** in a desktop Chromium, opened as a local file with real key presses: as normal; with no keyboard lock; with the lock refused; with a permission question made up; and with Esc held too early. Not on a Chromebook.
+
+## The longer try, in the made-up school
+
 **Once, before the try (about ten minutes, on any computer).** The prototype is on no website, so the made-up school runs in the owner's Google Cloud Shell (`shell.cloud.google.com`). In the `mathmaster-platform` folder, on `claude/district-platform-phase2` as the demo-school page says, type:
 
 ```
