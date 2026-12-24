@@ -1,5 +1,7 @@
 # The solver chain on main `498674247c56` (24 December 2026): THE CHAIN TO USE
 
+**Superseded by `../restack-df50a21a/` (3B is cut again there). Kept for its results.**
+
 Main took #964, #925 and #926 since `5083a3cd6aac`. Nine of the thirteen, the alternative records and both letter files are the same files. **Three no longer applied and are cut again, and 5E, which applied, no longer worked:**
 
 | Cut | sha256 | What stood in the way | What changed in ours |

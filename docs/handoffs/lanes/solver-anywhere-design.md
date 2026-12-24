@@ -11,7 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## NEWEST MAIN: `60a4f37aa616` (#966, #965; 24 Dec, 02:39 UTC)
+## NEWEST MAIN: `df50a21a8c9c` (nine merges; 24 Dec, 06:02 UTC). The chain to use: `slice-patches/restack-df50a21a/`
+
+- **3B is cut again (`b83b483a3edc`), with audit three:** #958 added a caller, the teacher's count of a late answer, which would have dropped the solver flag; it now passes our switch, with an emulator test. All else, the letter pair too, applies as the same files, ledger 0. Trees: thirteen `e6b5b62fc43b`, alternative `4f7d6a01d5a7`, letter pair on main `74e3592c45f1`, on the thirteen `df9330982955`.
+- **The queue is `$S/ci/chain15.sh`, log `$S/ci/chain15.progress`** (run it again to resume). It waits for `chain14.sh`, which now has only the letter pair's 38 browser jobs left, on `60a4f37aa616`, and for the near tests (`$S/light17/progress`). `$S/n8a` thirteen, `$S/n8b` letter pair, `$S/n8m` main.
+
+## BEFORE THAT: `60a4f37aa616` (#966, #965; 24 Dec, 02:39 UTC)
 
 - Every patch applies as the same file (`slice-patches/restack-49867424/`, `letter-alone/`), ledger 0. Trees: thirteen `413c16435e7e`, alternative `c15a0288808b`, letter pair `fd8f0ee429db`.
 - **THE THIRTEEN ARE DONE HERE (05:23): nothing red.** Platform suite 22,693 pass, 0 fail, 2 skipped (main's own two); emulators 38 of 38; browser jobs 5 of 5; tool job 21 of 21; first load 0 files differ. Next: the letter pair's 38 browser jobs, emulators, platform suite, click-through.
