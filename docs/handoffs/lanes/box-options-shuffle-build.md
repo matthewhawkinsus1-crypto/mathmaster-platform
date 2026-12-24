@@ -11,7 +11,16 @@
 
 **With that, every check planned for 1 + 2C has run.** The other suites ran on main `498674247c56` (entries below), and were not repeated on `60a4f37aa616`.
 
-**Not done:** the owner's before and after picture has to be taken again in CI's fonts before it is shown. 2C-MIN's first load is not measured on these mains. The patches stay held.
+Main `60a4f37aa616` is green: its CI run 51492563184 ended in success.
+
+**The before and after picture is taken again in CI's fonts,** same file, `docs/handoffs/lanes/box-options-shuffle-build/even-choice-shuffle-before-after.png`, on 1 + 2C, main `60a4f37aa616`, tree `41a4076a45d8`:
+
+- **How:** the real question screen in the repository's own `everyQuestionRenders` page, in the rig's sealed network, 1100 by 760, not scrolled. The script opened one built-in question six times, for three made-up students and two made-up creation dates, waited 1.2 seconds, and closed any help sheet with Escape. The page's wiring was changed in a scratch tree only, to take a student and a date.
+- **Fonts:** the browser says it drew Liberation Sans, DejaVu Sans, two signs in FreeSerif and the emoji font; no Inter. No font file was refused, and the formulas are in the math font.
+- **What it shows:** the same orders as the older picture. Before the date, the three students see one order. After it, each sees their own.
+- **One thing in it is not this lane's:** "[0, ∞)" is drawn without its first bracket, before and after. That is main's fault, listed in the polish notes, and cured by the held patch INTERVAL-KEEPS-BOTH-ENDS.
+
+**Not done:** 2C-MIN's first load is not measured on these mains. The patches stay held.
 
 ### 2026-12-24 02:55 UTC: the whole platform suite passes on 1 + 2C; the ledger records are in order
 
