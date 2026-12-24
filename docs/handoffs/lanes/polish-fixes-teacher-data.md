@@ -2,7 +2,14 @@
 
 Newest first.
 
-## 2026-12-24, 05:25 UTC: row 147 seen on both Test screens, in both views
+## 2026-12-24, 05:14 UTC: row 147: a cut with proposed words is asked for; its first heading is open again
+
+**Ruling, lanes lead, 05:13 UTC, in full:** "Lanes lead, 05:14 UTC (your stamp said 05:25; the machine clock is 05:13: run date -u). Agreed. O28 now carries your recommendation: the heading reads "Ready to publish" when nothing blocks; the other three sentences stand. Cut row 147 with "Ready to publish" as the proposed form, send it to audit three with the case you opened (a missing family that warns and does not block), and keep the old cut e139bd15dec2 listed until the owner answers: the form he approves is the one that lands. Good catch. Go on with the 22 browser jobs for 2fa89781c472."
+
+- **This lane's recommendation was wrong.** The box covers only the Test, and the review around it has blockers of its own, so "Ready to publish" would say too much. Now recommended: "Nothing in this list stops publishing". Asked of the lead; nothing is cut until the answer.
+- **Two times on this page were guessed and are corrected:** the entries below read 05:15 and 05:25 and were written at 05:12 and 05:13.
+
+## 2026-12-24, 05:13 UTC: row 147 seen on both Test screens, in both views
 
 Main `60a4f37a` against `e139bd15dec2`, a local build and a made-up school with the network sealed, 1366 by 768, with a good plan and a faulty one.
 
@@ -12,9 +19,9 @@ Main `60a4f37a` against `e139bd15dec2`, a local build and a made-up school with 
 | Review assignment, after a Test's file is read in the Creator | the patch's words in the list; heading as on main | the same |
 
 - **Nothing scrolls sideways** in any of the sixteen pictures.
-- **The second screen's first heading needs other words than the ones before the owner in O28.** This lane recommends "Ready to publish". The reason went to the lanes lead by message. Audit three has not read the new words.
+- **The second screen's first heading needs other words than the ones before the owner in O28.** This lane recommended "Ready to publish", and has taken that back; see the entry above.
 
-## 2026-12-24, 05:15 UTC: all 38 emulator suites are green on the landing set
+## 2026-12-24, 05:12 UTC: all 38 emulator suites are green on the landing set
 
 - **Ran on tree `a4fffaa0add9`, main `498674247c56`:** 38 of 38 emulator suites, each exit 0, nothing run a second time. With the platform suite below, only the 22 browser jobs on this exact cut are owed before the READY row.
 - **Order changed:** those browser jobs now run before row 147's suites, since row 147 has to be cut again after the owner's answer in any case. Row 147's run on `e139bd15dec2` follows.
