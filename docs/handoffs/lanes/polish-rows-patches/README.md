@@ -190,7 +190,7 @@ Nothing went from wrong to right.
 
 ## Row 556 (Q335): a tool's number box takes a fraction
 
-`ROW-556.patch` (`a499653ec383`), its own patch, on #954's join (tree `015254d46c12`): tree `3ff7cdf64932`; after rows 533, 534, 546, 549, 554 and 555, `b3da69414fe0`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
+`ROW-556.patch` (`a499653ec383`), its own patch, on #954's join (tree `015254d46c12`): tree `3ff7cdf64932`; after rows 533, 534, 546, 549, 554 and 555, `b3da69414fe0`. **Audit ten: TAKE, once the full run is clean (not run yet).** **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
 
 - **Before:** "2/3" in a tool's number box became 23, was saved as 23 and used a try. Now the box shows 2/3, 1 1/2 or -2/3 as typed.
 - **Tools changed:** Graphing Lines, point meaning, relationship model, axis set-up, interactive graph, function investigation, inverse and composition, inverse derivation, step algebra, inequality building, systems, transformations, constraint function builder.
@@ -245,3 +245,7 @@ Nothing went from wrong to right.
 ## Taken: the rest of row 412
 
 At 1366 by 768 with text at 200%, the bottom bar covers the lower edge of the answer box. This lane takes it (asked by the polish walk lane, December 24). Not started. It comes after the browser jobs on #954 and the full runs of rows 549 to 556, the bridge and the sequence, as its own patch on #954's join.
+
+## Waiting on the owner: does an unfinished answer use a try?
+
+On main, a try is used when one box is empty (or "2/") and the rest are filled, in: composition, inverse, function investigation, transformations (match and anchor), the inequality's own point, and the function builder. Found by audit ten, given to this lane (December 24). The Geometry and new courses lanes have the same question for the new tools, so one answer covers all. The new courses lane is making the list. **No code until the owner answers.**
