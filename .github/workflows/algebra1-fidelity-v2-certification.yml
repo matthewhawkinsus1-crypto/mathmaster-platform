@@ -27,7 +27,7 @@ jobs:
 
       - name: Run Algebra I Fidelity V2 structural and issuability tests
         run: |
-          node --test \
+          node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs \
             tests/platform/algebra1FidelityV2CandidateAssembly.test.mjs \
             tests/platform/algebra1FidelityV2Staged.test.mjs \
             tests/platform/algebra1FidelityV2StagedIssuability.test.mjs \

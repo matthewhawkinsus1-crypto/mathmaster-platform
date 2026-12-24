@@ -108,7 +108,7 @@ jobs:
           "
 
       - name: Re-assert the fixture through the ordinary suite
-        run: node --test tests/platform/workViewMatrixFindings.test.mjs tests/platform/workViewStage3A.test.mjs tests/platform/workViewStage3B.test.mjs tests/platform/workViewCapabilities.test.mjs
+        run: node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/platform/workViewMatrixFindings.test.mjs tests/platform/workViewStage3A.test.mjs tests/platform/workViewStage3B.test.mjs tests/platform/workViewCapabilities.test.mjs
 
       # Issue #334: isolate x with Step Algebra's own controls, drop the token
       # the platform builds onto x in Equation 2, and require the embedded
