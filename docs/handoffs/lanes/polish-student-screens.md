@@ -54,6 +54,40 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 | LABEL-BESIDE-ITS-BOX `7cef6ad5f5bb`, not this lane's | **does not apply.** Two lists each gained a line where #925 added one: `student-teacher-journeys.yml` and `pass3BrowserDriversInCi.test.mjs`. Its code is untouched. For testing only, this lane kept both sides: tree `32f8985554d1`. Its own lane has to cut it again |
 | Set one, tree | `344495a4528bb6db884d7d000265f2d7d9367ef0` on `32f8985554d1`, ledger 0. `SET-ONE-STACKED.patch` `5e4c7c4c687090ff8485e4825acd52ad678a1b5d49a9755db388c1a3488c45ca` |
 
+**For the integrator: LABEL-BESIDE-ITS-BOX on `498674247c56`, both sides kept.** Tree `32f8985554d1`. These are its only two places that clashed, as they stand on this main; its other four files go on as they are in `7cef6ad5f5bb`. **Every result on `344495a4528b` is PROVISIONAL** until the integrator's own cut gives this tree. If it gives another, only what the difference reaches runs again.
+
+```diff
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fa08d480a..70b621ecf 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -835,6 +835,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
++      - name: An answer label stands beside its box
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index fe0a20b55..44d853c8e 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -92,6 +92,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // The Google Classroom page counts its steps in order.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
++  // 238 pixels stood between "y =" and its answer box.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/labelBesideItsBoxJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+```
+
 **The browser jobs on set one: a short list of 19, by the lanes lead's ruling.** An import comparison names nearly every job, because nearly every one draws `QuestionEngine.jsx`. Run here: `submit-and-finish`, `app-urls`, `student-teaching`, `every-question-renders`, `student-runtime` 1 to 4, `radical-workshop`, `pass3-student-screens` 1 and 2, `question-family-cases`, student large text 1 to 3, contrast and targets, keyboard and names, focus not obscured, and `pass3-student-journeys`, for main's new `calculatorKeypadJourneys.mjs`, which opens the Path player and a lesson. The 19 hold every browser check of the nine patches, and the label patch's. Main's own CI on `498674247c56` had not finished at 00:59 UTC. **The risk: a red in a job left out shows first on the pull request, not here.** CI's own run there is the last word.
 
 **Row 416, the rest** (two rows of buttons and two of tabs on a phone): this lane takes it. What it changes comes back for its own yes.
