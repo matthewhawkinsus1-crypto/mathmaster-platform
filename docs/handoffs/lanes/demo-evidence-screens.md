@@ -2,6 +2,29 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 01:30 UTC: every patch in both teacher views
+
+Checked on `498674247c56`: **classic and new, all twelve.** Rows 37 and 53 on their own tree `744645f5a4cb`, at 1366 and 390 wide; the ten held ones with all twelve on together, at 1366 only. The real app on the repository's in-memory teacher harness, with made-up people. A call to a real Firebase host was refused and logged before any page of the app was opened; after that no page asked for another host, and there were no page errors. Words were compared by program. This was not run in CI's fonts, so it says nothing about layout there.
+
+| Patch | Classic view | New view | Same? |
+| --- | --- | --- | --- |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` (37) | TEKS & Mastery: the sentence, once, above the table | Grading → Mastery: the same sentence, size and colour | Yes. It reads from the left there, as that whole screen does |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` (53) | Action Center: "Finalized grades are ready in Grade Export.", "Open Grade Export" | **Nothing.** There is no Action Center. Grading → To review counts them: "201 grade-export records not marked uploaded (bookkeeping for the CSV files)", with "Open TEAMS" | **No.** The fault is not there either: "Grade Transfer" is not on that screen |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | Grade Export: "31 assignments · 1 already exported, can be exported again", after a real export through the screen | TEAMS → Files (CSV): the same line | **Not quite,** once the sync has sent a lesson. See below |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | "Students with supports 2" | Class → Class page: the same | Yes |
+| `RECEIVED-COUNTS-QUESTIONS` | "12 questions delivered (19 answers), none adapted" | Students → the full student record: the same | Yes |
+| `CASE-REVIEW-UNFINISHED-COUNT` | "1 assignment not finished: 1 partly answered" | The same | Yes |
+| `CASE-REVIEW-NOT-OPEN-YET` | The case review reads the same in both | The same | Yes, but no lesson there was still to open, so its own words were not seen |
+| `HONORS-MIX-READS-SECTIONS` | "Recent sequence: 100% core…", with two classes set to Honors | Setup → Schedule: the same | Yes. The fixture's lessons are flat lists, so the cure itself was not seen |
+| `QUESTION-BENCH-READS-SECTIONS` | The bench lists lessons and questions | Setup → Path Simulator: the same | Yes. Flat lists again |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | The same screen | The same screen | Yes, but Submit was not pressed |
+| `TEKS-COUNTS-SUBMITTED-WORK` | Item Analysis, 63,667 characters below the tabs | The same, letter for letter | Yes, but no work only started was on the screen |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | CCMR Readiness, 12,172 characters below the tabs | The same, letter for letter | Yes, but no exam-style lesson work was on the screen |
+
+Where a cure was not seen here, the patch's own test holds it, and both views draw it with one component.
+
+**The Grade Export difference.** One lesson exported and one other sent by the TEAMS sync: the new view reads "To export 24", "Exported 1", "In TEAMS by the sync 1", and the class line reads "1 already exported, can be exported again" beside "Select all 26 exportable". The line is true. It explains one of the two lessons between 24 and 26; the other is explained only by the "In TEAMS" count. The classic view has no such group and adds up. Without this patch the new view explains neither.
+
 ## 24 December 2026, 01:02 UTC: `main` moved to `498674247c56`; six patches cut again, records only
 
 `main` is `498674247c569b94e9da6727ccc016f237c7aba6` (pull requests 964, 925 and 926), 245 files from `5083a3cd6aac`. When this was written its own CI had not finished, by the lanes lead's word. **None of the twelve is on `main` through those three.** Three product files these patches touch moved: the TEKS & Mastery screen, Grade Export and the Path Simulator. No product line clashes. Those three screens got a ledger record file of their own, and that is what stopped six patches.
@@ -33,7 +56,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 - **Queued on that tree, once each:** plain checks, tool tests, first-load bytes and a build comparison with `main` alone; the full suite; 19 browser jobs; the 38 emulator suites. The 19 are the jobs whose drivers open TEKS & Mastery or the Action Center, the new `teacher-new-view` among them. The other five new checks do not open either screen. Neither patch has a browser check of its own.
 - **The risk, in one line:** the other browser jobs on this `main` are left to CI on the pull request.
 - **The run on `5083a3cd6aac`** (all twelve) finishes its browser list and stops there. Its emulator suites had not started and will not run on that `main`. The earlier queue for tree `58a1bc656515` is dropped for the same reason.
-- **To look at before Grade Export lands:** `main`'s new teacher view now has a group for lessons the TEAMS sync already sent. "Select all" there still counts them, and this patch's line speaks only of exported files. Not seen on a screen.
+- **To look at before Grade Export lands:** `main`'s new teacher view now has a group for lessons the TEAMS sync already sent. "Select all" there still counts them, and this patch's line speaks only of exported files. Seen since, in the section above.
 
 ## 24 December 2026, 00:50 UTC: the owner's yes to rows 37 and 53 (Q347), against this lane's twelve
 
