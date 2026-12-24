@@ -1,0 +1,155 @@
+From b2a99fcee616e108c6711b4d41890e4ee1967519 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:31:28 +0000
+Subject: [PATCH 1/2] The case review says how much assigned work is still open
+
+"Assigned 9 and completed 0" counted work still open, and work not open yet,
+against the student. The fact now says how many of each there are (Q461).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/case-facts-say-what-is-open.md        | 13 +++++++++++++
+ src/platform/caseReview/narrativeFacts.js       | 12 ++++++++++--
+ .../teacherWorkflow/caseReviewJourneys.mjs      |  7 ++++++-
+ tests/platform/caseReviewModel.test.mjs         | 17 +++++++++++++++--
+ 4 files changed, 44 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md
+
+diff --git a/docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md b/docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md
+new file mode 100644
+index 000000000..115b165a3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md
+@@ -0,0 +1,13 @@
++# The case review says how much assigned work is still open (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner asked for the added sentence (Q461, 24 December 2026); the merge waits for the owner's own yes.
++
++**What was wrong.** Narrative facts said "The student was assigned 9 MathMaster activities during the selected period and completed 0." Six of the nine were still open and one had not opened. Copied into a report, it was unfair to the student.
++
++**What changes.** The same fact goes on: "Of these, 6 are still open and 1 is not open yet." Each half is said only when there is such work. When nothing is open, the fact reads as before. Print and export carry it too.
++
++**The words.** The owner's form was "1 has not opened yet". The case review refuses "has not opened" in any of its sentences, so that none can claim what a student did not do. That rule stays as it is. "Not open yet" is what the case review already calls such a lesson.
++
++**What does not change.** The two counts.
++
++Held by `tests/platform/caseReviewModel.test.mjs` and journey C8 in `tests/browser/teacherWorkflow/caseReviewJourneys.mjs`.
+diff --git a/src/platform/caseReview/narrativeFacts.js b/src/platform/caseReview/narrativeFacts.js
+index 8c5cb8737..e6d58123b 100644
+--- a/src/platform/caseReview/narrativeFacts.js
++++ b/src/platform/caseReview/narrativeFacts.js
+@@ -24,6 +24,10 @@ import { RECOVERY_RECORDS_TRUNCATED } from './errorPatterns.js';
+ 
+ export const TEMPLATES = Object.freeze({
+   assignedCompleted: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}.',
++  // Added to the sentence above, so that open work is not read as work not done (Q461).
++  assignedStillOpen: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of these, {open} {openVerb} still open.',
++  assignedNotOpenYet: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of these, {soon} {soonVerb} not open yet.',
++  assignedOpenAndNotOpenYet: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of these, {open} {openVerb} still open and {soon} {soonVerb} not open yet.',
+   noAnswersPastFinal: 'MathMaster records no answers on {count} assigned {activityWord} whose final cutoff has passed.',
+   incompleteOpen: '{count} assigned {activityWord} {verb} partly answered.',
+   completedAfterDue: '{count} of the completed {activityWord} {verb} completed after the student\'s due date.',
+@@ -83,8 +87,12 @@ export const buildNarrativeFacts = (model) => {
+ 
+   // Completion.
+   if (summary.assigned > 0) {
+-    add('completion.assigned-completed', 'completion', 'assignedCompleted', {
+-      assigned: summary.assigned, completed: summary.completed, activityWord: plural(summary.assigned, 'activity', 'activities'),
++    const values = { assigned: summary.assigned, completed: summary.completed, activityWord: plural(summary.assigned, 'activity', 'activities') };
++    const open = assignments.filter((entry) => ['not-started', 'in-progress'].includes(entry.status)).length;
++    const soon = assignments.filter((entry) => entry.status === 'scheduled').length;
++    const template = open ? (soon ? 'assignedOpenAndNotOpenYet' : 'assignedStillOpen') : (soon ? 'assignedNotOpenYet' : 'assignedCompleted');
++    add('completion.assigned-completed', 'completion', template, {
++      ...values, open, soon, openVerb: plural(open, 'is', 'are'), soonVerb: plural(soon, 'is', 'are'),
+     }, CASE_PROVENANCE.DERIVED, [instanceSource, recordSource]);
+   }
+   if (summary.missing > 0) {
+diff --git a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+index 0da64e5cb..d6539f8d6 100644
+--- a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++++ b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+@@ -37,7 +37,8 @@
+ //   C7  the teacher's next steps come back after the case review is closed
+ //       and after a reload (printed and exported), clear on request, never
+ //       reach another account using the tab, and leave with sign-out
+-//   C8  a lesson that opens in two days is not called assigned or released yet
++//   C8  a lesson that opens in two days is not called assigned or released yet,
++//       and the count of assigned work says what is open and what is not open yet
+ //
+ // At phone width (390x844 is in the default run; 344x882 on request) every
+ // screen is also checked for what a phone teacher meets: nothing scrolls
+@@ -671,6 +672,10 @@ const journeys = {
+     expect('C8', !/Opens In Two Days assigned/.test(timeline), 'a lesson that has not opened is not');
+     await panel(review, 'timeline').getByText(/class due date/).last().scrollIntoViewIfNeeded();
+     await shot(page, 'not-open-timeline');
++    await tab(page, review, 'Narrative facts');
++    const fact = await text(panel(review, 'facts').locator('[data-fact-key="completion.assigned-completed"] .cr-fact__text'));
++    expect('C8', /^The student was assigned 5 .* and completed \d\. Of these, \d (is|are) still open and 1 is not open yet\.$/.test(fact), `the count says what is still open (${fact})`);
++    await shot(page, 'still-open-fact');
+   },
+ 
+   async C6(page) {
+diff --git a/tests/platform/caseReviewModel.test.mjs b/tests/platform/caseReviewModel.test.mjs
+index dda817336..773efdfd5 100644
+--- a/tests/platform/caseReviewModel.test.mjs
++++ b/tests/platform/caseReviewModel.test.mjs
+@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
+ 
+ import { buildStudentCaseReview, trendOf } from '../../src/platform/caseReview/studentCaseReview.js';
+ import { narrativeViolations } from '../../src/platform/caseReview/narrativeGuard.js';
+-import { TEMPLATES } from '../../src/platform/caseReview/narrativeFacts.js';
++import { TEMPLATES, buildNarrativeFacts } from '../../src/platform/caseReview/narrativeFacts.js';
+ import { CASE_PROVENANCE } from '../../src/platform/caseReview/caseProvenance.js';
+ import { QUESTION_OUTCOME } from '../../src/platform/caseReview/attemptAnalysis.js';
+ import { RECONCILIATION_STATUS } from '../../src/platform/caseReview/sisReconciliation.js';
+@@ -126,7 +126,7 @@ test('every narrative fact has provenance, sources where it claims a record, and
+     assert.doesNotMatch(fact.text, /undefined|NaN|null/, fact.key);
+   });
+   const texts = model.narrativeFacts.map((fact) => fact.text);
+-  assert.ok(texts.includes('The student was assigned 6 MathMaster activities during the selected period and completed 4.'));
++  assert.ok(texts.includes('The student was assigned 6 MathMaster activities during the selected period and completed 4. Of these, 1 is still open.'));
+   assert.ok(texts.some((text) => /^Classwork: \d+ of \d+ answered items were correct by the final attempt \(\d+%\)\.$/.test(text)));
+   assert.ok(texts.some((text) => /initially incorrect grade-level questions? (?:was|were) corrected on a later attempt\./.test(text)));
+   assert.ok(texts.some((text) => /^On Modified work, 8 of 8 scored questions were correct on the first attempt\.$/.test(text)), 'Modified work in its own sentence');
+@@ -137,6 +137,19 @@ test('every narrative fact has provenance, sources where it claims a record, and
+   assert.ok(texts.some((text) => text.startsWith('MathMaster does not contain a record establishing whether')));
+ });
+ 
++test('the count of assigned work says how much is still open or not open yet', () => {
++  const said = (...statuses) => {
++    const assignments = statuses.map((status, index) => ({ assignmentId: `a${index}`, status }));
++    const snapshot = { assigned: statuses.length, completed: statuses.filter((status) => status === 'completed').length };
++    return buildNarrativeFacts({ assignments, summary: { snapshot } })[0].text;
++  };
++  const start = (assigned, completed) => `The student was assigned ${assigned} MathMaster activit${assigned === 1 ? 'y' : 'ies'} during the selected period and completed ${completed}.`;
++  assert.equal(said('missing', 'missing', 'in-progress', ...Array(5).fill('not-started'), 'scheduled'), `${start(9, 0)} Of these, 6 are still open and 1 is not open yet.`);
++  assert.equal(said('completed', 'in-progress'), `${start(2, 1)} Of these, 1 is still open.`);
++  assert.equal(said('completed', 'scheduled', 'scheduled'), `${start(3, 1)} Of these, 2 are not open yet.`);
++  assert.equal(said('completed', 'missing', 'closed-incomplete', 'excused'), start(4, 1), 'with nothing open, the sentence is as it was');
++});
++
+ test('what needs attention: ordered, recoverable work named, and no diagnosis', () => {
+   const attention = model.attention;
+   assert.equal(attention.incomplete[0].assignmentId, 'L6', 'missing work first');
+
+From 86905052ed523226f5f2254046e56dcbf4c54075 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:35:00 +0000
+Subject: [PATCH 2/2] Ledger: the case facts say what is open, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/platform/caseReview/narrativeFacts.js.json            | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+new file mode 100644
+index 000000000..d9104f636
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"053e5b1b8678c0d9","at":"+27,4","box":"a","what":"The case review says how much assigned work is still open; the owner's ask, Q461 (notes/case-facts-say-what-is-open.md)"},
++{"key":"90db907f39d7332c","at":"+90,6","box":"a","what":"The case review says how much assigned work is still open; the owner's ask, Q461 (notes/case-facts-say-what-is-open.md)"}
++]

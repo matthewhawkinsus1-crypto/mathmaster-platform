@@ -283,7 +283,7 @@ The owner chose row 578's words (Q442). Its label is a second patch (Q451): "Ext
 
 ## Rows 586, 590, 592 and 594, reproduced on the made-up school, 24 December
 
-Main `df50a21a8` with the made-up school's files from the preview branch (`9e240cb46598`), school clock 16 December, 1366 wide. The browser could reach this machine only: it refused two real Firebase and Google hosts first, and the school then asked for none. **Nothing is built.** All four are real, and each needs the owner's word.
+Main `df50a21a8` with the made-up school's files from the preview branch (`9e240cb46598`), school clock 16 December, 1366 wide. The browser could reach this machine only: it refused two real Firebase and Google hosts first, and the school then asked for none. All four are real. The owner answered the same day (Q460 to Q463): 594, 590 and 592 are built, in `slice-patches/after-928/next/`; 586 is cut after row 37 lands.
 
 | Row | What the screen shows | Cause | What a cure changes |
 | --- | --- | --- | --- |

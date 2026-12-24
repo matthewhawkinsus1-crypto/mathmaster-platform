@@ -1,0 +1,153 @@
+From 09c25dcca0b3f39fcddec7b2bd443e234bb51746 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:30:44 +0000
+Subject: [PATCH 1/2] The case review's timeline waits for a lesson to open
+
+It listed a lesson as assigned and released to the class on a day still to
+come. The line is left out until that day (Q462).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/case-timeline-waits-for-the-day.md    | 11 +++++++++++
+ src/platform/caseReview/caseTimeline.js         |  4 +++-
+ src/platform/caseReview/studentCaseReview.js    |  1 +
+ .../teacherWorkflow/caseReviewJourneys.mjs      | 17 +++++++++++++++++
+ tests/platform/caseReviewTimeline.test.mjs      |  6 ++++++
+ 5 files changed, 38 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md
+
+diff --git a/docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md b/docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md
+new file mode 100644
+index 000000000..316a97af3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md
+@@ -0,0 +1,11 @@
++# The case review's timeline waits for a lesson to open (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner asked for it (Q462, 24 December 2026); the merge waits for the owner's own yes.
++
++**What was wrong.** On 16 December the timeline said a lesson was "assigned" and "Released to the student's class" on 18 December. It had not happened.
++
++**What changes.** That line is left out until the lesson opens. The number of events at the top of the timeline goes down by one for each such lesson. Print and export follow the screen.
++
++**What does not change.** The lesson's due date is still listed, and the lesson still counts wherever it counted before.
++
++Held by `tests/platform/caseReviewTimeline.test.mjs` and journey C8 in `tests/browser/teacherWorkflow/caseReviewJourneys.mjs`.
+diff --git a/src/platform/caseReview/caseTimeline.js b/src/platform/caseReview/caseTimeline.js
+index a0c62fdcb..eb815c182 100644
+--- a/src/platform/caseReview/caseTimeline.js
++++ b/src/platform/caseReview/caseTimeline.js
+@@ -106,13 +106,15 @@ export const buildCaseTimeline = ({
+   extraEntries = [],
+   fromMs = null,
+   toMs = null,
++  nowMs = Infinity,
+ } = {}) => {
+   const within = (ms) => Number.isFinite(ms) && (fromMs === null || ms >= fromMs) && (toMs === null || ms <= toMs);
+   const entries = [];
+ 
+   list(assignments).forEach(({ row, questions = [], events = [], completion = null, gradeImpact = null }) => {
+     const assignment = { assignmentId: row.assignmentId, title: clean(row.title) || 'Untitled assignment' };
+-    if (Number.isFinite(row.releaseAtMs)) {
++    // A lesson that has not opened has not been released to anyone (Q462).
++    if (Number.isFinite(row.releaseAtMs) && row.releaseAtMs <= nowMs) {
+       entries.push(entry({ atMs: row.releaseAtMs, kind: 'assigned', label: `${assignment.title} assigned`, detail: 'Released to the student\'s class', provenance: CASE_PROVENANCE.DIRECT, assignmentId: row.assignmentId }));
+     }
+     if (Number.isFinite(row.classDueAtMs)) {
+diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
+index 79153c215..261ee7e6d 100644
+--- a/src/platform/caseReview/studentCaseReview.js
++++ b/src/platform/caseReview/studentCaseReview.js
+@@ -485,6 +485,7 @@ export const buildStudentCaseReview = ({
+   });
+ 
+   const timeline = buildCaseTimeline({
++    nowMs: now,
+     assignments: entries.map((entry) => ({
+       row: entry.supportRow,
+       questions: entry.questions,
+diff --git a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+index b04aa5a5c..0da64e5cb 100644
+--- a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++++ b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+@@ -37,6 +37,7 @@
+ //   C7  the teacher's next steps come back after the case review is closed
+ //       and after a reload (printed and exported), clear on request, never
+ //       reach another account using the tab, and leave with sign-out
++//   C8  a lesson that opens in two days is not called assigned or released yet
+ //
+ // At phone width (390x844 is in the default run; 344x882 on request) every
+ // screen is also checked for what a phone teacher meets: nothing scrolls
+@@ -656,6 +657,22 @@ const journeys = {
+     expect('C7', (await drafts()).length === 0, `signing out leaves no draft in the tab (${(await drafts()).join(', ')})`);
+   },
+ 
++  async C8(page) {
++    await page.evaluate(() => {
++      const inDays = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
++      const { id: _id, ...today } = JSON.parse(JSON.stringify(Object.fromEntries(JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')))['assignments/a-today']));
++      window.__mmHarnessStore.set('assignments/a-soon', { ...today, title: 'Opens In Two Days', releaseAt: inDays(2), dueAt: inDays(3), lateDueAt: inDays(5) });
++    });
++    const review = await openCaseReview(page);
++    await build(page, review, { period: 'all' });
++    await tab(page, review, 'Timeline');
++    const timeline = await text(panel(review, 'timeline'));
++    expect('C8', /Lesson 3: Elimination assigned/.test(timeline), 'a lesson that has opened is listed as assigned');
++    expect('C8', !/Opens In Two Days assigned/.test(timeline), 'a lesson that has not opened is not');
++    await panel(review, 'timeline').getByText(/class due date/).last().scrollIntoViewIfNeeded();
++    await shot(page, 'not-open-timeline');
++  },
++
+   async C6(page) {
+     const requested = [];
+     page.on('request', (request) => requested.push(request.url()));
+diff --git a/tests/platform/caseReviewTimeline.test.mjs b/tests/platform/caseReviewTimeline.test.mjs
+index 757ea2e94..4ef968e60 100644
+--- a/tests/platform/caseReviewTimeline.test.mjs
++++ b/tests/platform/caseReviewTimeline.test.mjs
+@@ -52,6 +52,12 @@ test('without attempt events, only the last answer per question is dated — and
+   assert.equal(workDays[0].provenance, 'derived');
+ });
+ 
++test('a lesson that has not opened is not listed as assigned; once it opens it is', () => {
++  const kinds = (nowMs) => buildCaseTimeline({ assignments: [{ row }], nowMs }).entries.map((item) => item.kind);
++  assert.deepEqual(kinds(row.releaseAtMs - 1), ['due', 'individual-due'], 'its due dates stay');
++  assert.deepEqual(kinds(row.releaseAtMs), ['assigned', 'due', 'individual-due']);
++});
++
+ test('the selected window bounds the timeline', () => {
+   const timeline = buildCaseTimeline({ assignments: [{ row, questions, events: [] }], fromMs: T0 + DAY / 2, toMs: T0 + 3 * DAY });
+   assert.ok(timeline.entries.every((item) => item.atMs >= T0 + DAY / 2 && item.atMs <= T0 + 3 * DAY));
+
+From 6eb99bc7bebe6e397a85f79030519b3811ffd91a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:34:54 +0000
+Subject: [PATCH 2/2] Ledger: the case timeline waits for the day, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/platform/caseReview/caseTimeline.js.json              | 4 ++++
+ .../src/platform/caseReview/studentCaseReview.js.json         | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json b/docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json
+new file mode 100644
+index 000000000..e0295af65
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"e25627a2bba1384c","at":"+109","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
++{"key":"f6353692acd06058","at":"+116,2","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+new file mode 100644
+index 000000000..a5c7b19e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"}
++]
