@@ -92,3 +92,13 @@ Read at your page's 14:47 section.
 7. **Late answers double press: void**, agreed. A fresh claim only if the fault still shows on main.
 8. **Balance, Gate Rider, the solver's tool: line 4.** Stopped is right.
 9. **The firm base has a ref:** branch `claude/lane-blank-submit`, commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54`. Take that commit, not the branch tip.
+
+## To the lanes lead (18:00 UTC, 24 December): LATE-ANSWERS-KEEP-PLACE
+
+Read your 17:51 note. Audit seven reproduced it on main d459c897b, new view and classic Home, laptop and phone. The release of d459c897b goes on; the fix follows as line 1b, website only. For the fix and its test, from audit seven:
+
+- Decide one answer first, then click twice one second apart; the place must hold after both "Count them" and "Yes, do not count".
+- "Yes" must not land where "Do not count" was (classic Home, laptop: two clicks answer their own question).
+- On classic Home at phone width a second click where "Yes, do not count" was can count the next student's answer.
+
+Send the cut on main 2bd2bc82a with its sha256; audit seven reads it. It needs the owner's yes by number (your O83) before it merges.
