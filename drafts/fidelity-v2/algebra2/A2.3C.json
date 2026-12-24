@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3C:v2-factor-two-intersections",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22,7 +22,7 @@
       "dok": 2,
       "taskType": "procedural",
       "solutionMethod": "factoring",
-      "prompt": "Solve the system algebraically. First set the two expressions for $y$ equal and reduce to one quadratic equation. Then give BOTH complete ordered-pair solutions: $y={{m}}x{{b|signed}}$ and $y=x^2{{A|signed}}x{{B|signed}}$.",
+      "prompt": "Solve the system algebraically. First set the two expressions for $y$ equal and reduce to one quadratic equation. Then give BOTH complete ordered-pair solutions: $y={{m|coef}}x{{b|term}}$ and $y=x^2{{A|xterm}}{{B|term}}$.",
       "responseFields": [
         {
           "id": "reduced",
@@ -46,7 +46,7 @@
       "solutionReview": {
         "headline": "A system solution needs both coordinates.",
         "reasoning": [
-          "Setting the equations equal gives $x^2{{C|signed}}x{{D|signed}}=0=(x-({{u}}))(x-({{v}}))$.",
+          "Setting the equations equal gives $x^2{{C|xterm}}{{D|term}}=0={{u|xshift}}{{v|xshift}}$.",
           "The roots are $x={{u}}$ and $x={{v}}$.",
           "Substituting each x-value into the line gives y-values {{yu}} and {{yv}}."
         ],
@@ -102,7 +102,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3C:v2-tangent-repeated-root",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -112,13 +112,13 @@
       "dok": 2,
       "taskType": "interpretation",
       "solutionMethod": "factoring",
-      "prompt": "Solve the linear-quadratic system algebraically. The graph description says the line is tangent, but your algebra must prove the single repeated intersection: $y={{m}}x{{b|signed}}$ and $y=x^2{{A|signed}}x{{B|signed}}$.",
+      "prompt": "Solve the linear-quadratic system algebraically. The graph description says the line is tangent, but your algebra must prove the single repeated intersection: $y={{m|coef}}x{{b|term}}$ and $y=x^2{{A|xterm}}{{B|term}}$.",
       "stimulus": {
         "kind": "expressions",
         "title": "Tangent system",
         "expressions": [
-          "$y={{m}}x{{b|signed}}$",
-          "$y=x^2{{A|signed}}x{{B|signed}}$",
+          "$y={{m|coef}}x{{b|term}}$",
+          "$y=x^2{{A|xterm}}{{B|term}}$",
           "The graphs touch at exactly one point."
         ]
       },
@@ -152,7 +152,7 @@
       "solutionReview": {
         "headline": "Tangency appears algebraically as a repeated root.",
         "reasoning": [
-          "After setting the equations equal, the reduced quadratic is $(x-({{u}}))^2=0$.",
+          "After setting the equations equal, the reduced quadratic is ${{u|xshift}}^2=0$.",
           "So the only x-value is {{u}}.",
           "Substitution into the line gives y={{yu}}, producing one ordered pair."
         ],
@@ -202,7 +202,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3C:v2-no-real-solution",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -212,7 +212,7 @@
       "dok": 2,
       "taskType": "interpretation",
       "solutionMethod": "discriminant",
-      "prompt": "Solve the system algebraically over the real numbers: $y={{m}}x{{b|signed}}$ and $y=x^2{{A|signed}}x{{B|signed}}$. Reduce to one quadratic and use its discriminant to determine the real solution set.",
+      "prompt": "Solve the system algebraically over the real numbers: $y={{m|coef}}x{{b|term}}$ and $y=x^2{{A|xterm}}{{B|term}}$. Reduce to one quadratic and use its discriminant to determine the real solution set.",
       "responseFields": [
         {
           "id": "reduced",
@@ -250,7 +250,7 @@
       "solutionReview": {
         "headline": "A negative discriminant means the line and parabola have no real intersection.",
         "reasoning": [
-          "Equating the functions gives $x^2{{C|signed}}x{{D|signed}}=0$.",
+          "Equating the functions gives $x^2{{C|xterm}}{{D|term}}=0$.",
           "Its discriminant is {{disc}}, which is negative.",
           "Therefore there is no real x-value and no real ordered-pair solution to the system."
         ],
@@ -309,7 +309,7 @@
           "taskType": "procedural",
           "representation": "symbolic",
           "solutionMethod": "factoring",
-          "prompt": "Solve the system algebraically: $y={{m}}x{{b|signed}}$ and $y=2x^2{{A|signed}}x{{B|signed}}$. Reduce to a NONMONIC quadratic, solve both x-values, and give both complete ordered-pair solutions.",
+          "prompt": "Solve the system algebraically: $y={{m|coef}}x{{b|term}}$ and $y=2x^2{{A|xterm}}{{B|term}}$. Reduce to a NONMONIC quadratic, solve both x-values, and give both complete ordered-pair solutions.",
           "responseFields": [
             {
               "id": "reduced",
@@ -345,7 +345,7 @@
           "solutionReview": {
             "headline": "A leading coefficient of 2 raises algebraic complexity without changing the solve strategy.",
             "reasoning": [
-              "Setting the equations equal gives $2x^2{{C|signed}}x{{D|signed}}=0=2(x-{{u}})(x-{{v}})$.",
+              "Setting the equations equal gives $2x^2{{C|xterm}}{{D|term}}=0=2{{u|xshift}}{{v|xshift}}$.",
               "The roots are {{u}} and {{v}}.",
               "Substituting into the line gives y-values {{yu}} and {{yv}}."
             ],
@@ -403,7 +403,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3C:v2-quadratic-formula-exact",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -413,7 +413,7 @@
       "dok": 3,
       "taskType": "procedural",
       "solutionMethod": "quadraticFormula",
-      "prompt": "Solve the system algebraically using the quadratic formula after substitution. Give both exact ordered-pair solutions: $y={{m}}x{{b|signed}}$ and $y=x^2{{Q|signed}}x{{R|signed}}$.",
+      "prompt": "Solve the system algebraically using the quadratic formula after substitution. Give both exact ordered-pair solutions: $y={{m|coef}}x{{b|term}}$ and $y=x^2{{Q|xterm}}{{R|term}}$.",
       "responseFields": [
         {
           "id": "reduced",
@@ -446,11 +446,11 @@
       "solutionReview": {
         "headline": "The quadratic formula gives the x-values; substitution completes the system solutions.",
         "reasoning": [
-          "The reduced equation is $x^2{{p|xterm}}{{q|signed}}=0$ with discriminant {{D}}.",
-          "The two x-values are $\\frac{-({{p}})\\pm\\sqrt{{{D}}}}{2}$.",
-          "Substitute each exact x-value into $y={{m}}x{{b|signed}}$ to obtain the matching y-coordinate."
+          "The reduced equation is $x^2{{p|xterm}}{{q|term}}=0$ with discriminant {{D}}.",
+          "The two x-values are $\\frac{{{np}}\\pm\\sqrt{{{D}}}}{2}$.",
+          "Substitute each exact x-value into $y={{m|coef}}x{{b|term}}$ to obtain the matching y-coordinate."
         ],
-        "answerSummary": "Two exact ordered pairs from the ± roots and the line equation."
+        "answerSummary": "$x=\\frac{{{np}}\\pm\\sqrt{{{D}}}}{2}$, each with $y={{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "A quadratic-formula x-value is only half of a system solution; pair it with the y-value from the line."
@@ -495,7 +495,8 @@
         "derived": {
           "q": "(p*p-D)/4",
           "Q": "m+p",
-          "R": "b+q"
+          "R": "b+q",
+          "np": "-p"
         }
       }
     },
@@ -507,7 +508,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3C:v2-error-finish-ordered-pairs",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -517,7 +518,7 @@
       "dok": 3,
       "taskType": "errorAnalysis",
       "solutionMethod": "factoring",
-      "prompt": "A student tries to solve the system $y={{m}}x{{b|signed}}$ and $y=x^2{{A|signed}}x{{B|signed}}$. Diagnose the algebra error, write the corrected reduced quadratic, and finish BOTH ordered-pair solutions.",
+      "prompt": "A student tries to solve the system $y={{m|coef}}x{{b|term}}$ and $y=x^2{{A|xterm}}{{B|term}}$. Diagnose the algebra error, write the corrected reduced quadratic, and finish BOTH ordered-pair solutions.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's algebra",
@@ -525,12 +526,12 @@
           {
             "id": "s1",
             "label": "Set equal",
-            "work": "${{m}}x{{b|signed}}=x^2{{A|signed}}x{{B|signed}}$"
+            "work": "${{m|coef}}x{{b|term}}=x^2{{A|xterm}}{{B|term}}$"
           },
           {
             "id": "s2",
             "label": "Student reduction",
-            "work": "$x^2{{C|signed}}x{{B|signed}}=0$"
+            "work": "$x^2{{C|xterm}}{{B|term}}=0$"
           },
           {
             "id": "s3",
@@ -592,7 +593,7 @@
         "Correct the reduced equation first; then finish the system by finding y for both roots."
       ],
       "supportHints": [
-        "When moving the line to the quadratic side, subtract both ${{m}}x$ and {{b}}."
+        "When moving the line to the quadratic side, subtract both ${{m|coef}}x$ and {{b}}."
       ],
       "generator": {
         "parameters": {
@@ -645,7 +646,7 @@
           "taskType": "errorAnalysis",
           "representation": "verbal",
           "solutionMethod": "factoring",
-          "prompt": "A student sets $y=x+{{b}}$ equal to $y=x^2{{A|signed}}x{{B|signed}}$ but forgets to move the line's constant {{b}} when forming the quadratic. Diagnose the error, write the corrected reduced equation, and give both ordered-pair solutions.",
+          "prompt": "A student sets $y=x{{b|term}}$ equal to $y=x^2{{A|xterm}}{{B|term}}$. The first step of the work is below. Find the mistake, write the corrected reduced equation, and give both ordered-pair solutions.",
           "stimulus": {
             "kind": "steps",
             "title": "Student reduction",
@@ -653,7 +654,7 @@
               {
                 "id": "set",
                 "label": "Set equal",
-                "work": "$x+{{b}}=x^2{{A|signed}}x{{B|signed}}$"
+                "work": "$x{{b|term}}=x^2{{A|xterm}}{{B|term}}$"
               },
               {
                 "id": "wrong",
@@ -703,9 +704,9 @@
             "reasoning": [
               "Subtract both x and {{b}} from the quadratic side.",
               "The corrected reduced equation has roots {{u}} and {{v}}.",
-              "Use y=x+{{b}} to recover both y-values."
+              "Use y=x{{b|term}} to recover both y-values."
             ],
-            "answerSummary": "Two corrected ordered-pair solutions."
+            "answerSummary": "$({{u}},{{yu}})$ and $({{v}},{{yv}})$"
           },
           "attemptFeedback": [
             "Correct the reduced equation before solving for either coordinate."

@@ -573,8 +573,8 @@ async function latePassChoiceBeforeSolutions({ db, gradeRef, studentId, assignme
 }
 
 /**
- * The record that refuses a Late Pass on this assignment from now on, written
- * the first time only (`create`), in ONE transaction that reads the student's
+ * The record that refuses a Late Pass on this assignment from now on, created
+ * the first time and given the latest time at each one after, in ONE transaction that reads the student's
  * own override, the document a Late Pass writes: a Late Pass and this record
  * cannot both succeed. False (and nothing written) when a pass reopened the
  * work since the caller's check.
@@ -596,7 +596,9 @@ async function recordSolutionsOpened({ db, deps, gradeRef, overrideId, assignmen
       { privateOverride: overrideNow?.exists ? overrideNow.data() || null : (overrideNow ? null : undefined) },
     );
     if (closeNow === null || !(Number(now) > Number(closeNow))) return false;
-    if (!openNow.exists) transaction.create(openRef, stamp(openRef, { assignmentId, firstOpenedAtMs: Number(now) }));
+    // The first time and the latest: a close that moved may have passed again.
+    if (!openNow.exists) transaction.create(openRef, stamp(openRef, { assignmentId, firstOpenedAtMs: Number(now), lastOpenedAtMs: Number(now) }));
+    else transaction.set(openRef, stamp(openRef, { ...openNow.data(), lastOpenedAtMs: Number(now) }, { stored: openNow }));
     return true;
   });
 }
@@ -779,6 +781,7 @@ module.exports = {
   PART_VERDICT,
   SOLUTION_SOURCE,
   reviewMyWorkDeps,
+  warmupReopenPending,
   assignmentAudience,
   sanitizeSubmittedResponse,
   projectReviewMyWork,

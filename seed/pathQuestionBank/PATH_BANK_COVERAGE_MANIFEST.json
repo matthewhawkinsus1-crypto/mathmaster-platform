@@ -400,10 +400,10 @@
       }
     },
     "6.9A": {
-      "familyCount": 62,
-      "authored": 62,
+      "familyCount": 61,
+      "authored": 61,
       "upgradedStarter": 0,
-      "courseFamilies": 6,
+      "courseFamilies": 5,
       "assessmentFamilies": {
         "act": 40,
         "asvab": 8,
@@ -433,10 +433,10 @@
       }
     },
     "6.10A": {
-      "familyCount": 45,
-      "authored": 45,
+      "familyCount": 46,
+      "authored": 46,
       "upgradedStarter": 0,
-      "courseFamilies": 5,
+      "courseFamilies": 6,
       "assessmentFamilies": {
         "act": 24,
         "asvab": 8,
@@ -854,10 +854,10 @@
       }
     },
     "7.10A": {
-      "familyCount": 62,
-      "authored": 62,
+      "familyCount": 61,
+      "authored": 61,
       "upgradedStarter": 0,
-      "courseFamilies": 6,
+      "courseFamilies": 5,
       "assessmentFamilies": {
         "act": 40,
         "asvab": 8,
@@ -887,10 +887,10 @@
       }
     },
     "7.11A": {
-      "familyCount": 45,
-      "authored": 45,
+      "familyCount": 46,
+      "authored": 46,
       "upgradedStarter": 0,
-      "courseFamilies": 5,
+      "courseFamilies": 6,
       "assessmentFamilies": {
         "act": 24,
         "asvab": 8,
@@ -1054,10 +1054,10 @@
       }
     },
     "8.3C": {
-      "familyCount": 86,
-      "authored": 86,
+      "familyCount": 85,
+      "authored": 85,
       "upgradedStarter": 0,
-      "courseFamilies": 6,
+      "courseFamilies": 5,
       "assessmentFamilies": {
         "act": 56,
         "asvab": 8,
@@ -1366,10 +1366,10 @@
       }
     },
     "8.10D": {
-      "familyCount": 53,
-      "authored": 53,
+      "familyCount": 54,
+      "authored": 54,
       "upgradedStarter": 0,
-      "courseFamilies": 5,
+      "courseFamilies": 6,
       "assessmentFamilies": {
         "act": 32,
         "tsia2": 16

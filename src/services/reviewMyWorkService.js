@@ -12,6 +12,9 @@ import { functions } from '../firebase.js';
 // shows nothing) or 'seeSolutions' (the student chose "See the solutions
 // anyway"). ReviewMyWork.jsx always sends one.
 export const loadMyReviewWork = async (assignmentId, choice) => {
+  // This device's own answers go in first. Loaded here, not with Home's first load.
+  const { sendMyAnswersFirst } = await import('./answersBeforeSolutionsService.js');
+  await sendMyAnswersFirst(assignmentId);
   const result = await httpsCallable(functions, 'loadMyReviewWork')({ assignmentId, ...choice });
   return result.data;
 };

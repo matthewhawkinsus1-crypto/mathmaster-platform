@@ -768,6 +768,8 @@ const describeKinds = ({
 export function describeCoordinatePlane({
   xMin = -10, xMax = 10, yMin = -10, yMax = 10,
   xTickStep = null, yTickStep = null, snapStep = 1,
+  // One axis's own step (CoordinatePlane), else snapStep.
+  xSnapStep = null, ySnapStep = null,
   points = [], lines = [], functions = [], polylines = [], regions = [],
   verticalLines = [], horizontalLines = [],
   // `revealCoordinates` may be passed and is deliberately ignored: the
@@ -818,8 +820,8 @@ export function describeCoordinatePlane({
   const xStep = Number(xTickStep) > 0 ? Number(xTickStep) : niceStep(w.xMax - w.xMin);
   const yStep = Number(yTickStep) > 0 ? Number(yTickStep) : niceStep(w.yMax - w.yMin);
   const res = {
-    x: resolutionFor(w.xMax - w.xMin, snapStep, xStep, minorGridDrawn),
-    y: resolutionFor(w.yMax - w.yMin, snapStep, yStep, minorGridDrawn),
+    x: resolutionFor(w.xMax - w.xMin, Number(xSnapStep) > 0 ? xSnapStep : snapStep, xStep, minorGridDrawn),
+    y: resolutionFor(w.yMax - w.yMin, Number(ySnapStep) > 0 ? ySnapStep : snapStep, yStep, minorGridDrawn),
   };
   const list = (value) => (Array.isArray(value) ? value : []);
 

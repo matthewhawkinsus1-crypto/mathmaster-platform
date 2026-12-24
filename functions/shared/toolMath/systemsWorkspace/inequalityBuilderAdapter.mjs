@@ -338,8 +338,19 @@ export const studentBuildInequalityTask = (question = {}) => {
     allowStudentTestPoint: question.allowStudentTestPoint != null
       ? Boolean(question.allowStudentTestPoint)
       : (reasoningConfig.testPoint && !teacherTestPoint),
+    // The question asks for a SOLUTION of the student's own, not any test point.
+    studentPointMustSolve: question.reasoning?.ownPointIsSolution === true,
   };
 };
+
+/**
+ * Is this the question's own point? The question's own is the ONE point it
+ * marks for the student to test (`testPoint`), and only that exact point. A
+ * question that marks none has none. It is never "a point of your own".
+ */
+export const isQuestionsOwnPoint = (teacherTestPoint, point) => Boolean(teacherTestPoint) && Array.isArray(point)
+  && Math.abs(Number(point[0]) - Number(teacherTestPoint.x)) < 1e-9
+  && Math.abs(Number(point[1]) - Number(teacherTestPoint.y)) < 1e-9;
 
 /**
  * The constraints the student builds and reasons against: their own model once

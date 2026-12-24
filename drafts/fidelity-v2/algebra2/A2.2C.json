@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2C:v2-quadratic-root-domain-range",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,13 +21,13 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "The functions $f(x)=(x-({{h}}))^2{{k|signed}}$ with domain $x\\ge {{h}}$ and $g(x)=\\sqrt{x-({{k}})}+{{h}}$ are paired. Analyze how the restriction makes them inverses and how their domains and ranges exchange.",
+      "prompt": "The functions $f(x)={{h|xshift}}^2{{k|term}}$ with domain $x\\ge {{h}}$ and $g(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$ are paired. Analyze how the restriction makes them inverses and how their domains and ranges exchange.",
       "stimulus": {
         "kind": "expressions",
         "title": "Quadratic / square-root pair",
         "expressions": [
-          "$f(x)=(x-({{h}}))^2{{k|signed}},\\;x\\ge {{h}}$",
-          "$g(x)=\\sqrt{x-({{k}})}+{{h}}$"
+          "$f(x)={{h|xshift}}^2{{k|term}},\\;x\\ge {{h}}$",
+          "$g(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$"
         ],
         "note": "For inverse functions, each ordered pair reverses and the original range becomes the inverse domain."
       },
@@ -104,6 +104,9 @@
             "min": -5,
             "max": 5
           }
+        },
+        "derived": {
+          "neg_k": "-k"
         }
       },
       "variants": [
@@ -118,13 +121,13 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "multipleRepresentation",
-          "prompt": "The quadratic $f(x)=(x-({{h}}))^2{{k|signed}}$ is restricted to the LEFT branch $x\\le{{h}}$. Its inverse is $g(x)={{h}}-\\sqrt{x-({{k}})}$. Determine the domain and range of BOTH functions and verify that inverse functions exchange those sets.",
+          "prompt": "The quadratic $f(x)={{h|xshift}}^2{{k|term}}$ is restricted to the LEFT branch $x\\le{{h}}$. Its inverse is $g(x)={{h}}-\\sqrt{x{{neg_k|term}}}$. Determine the domain and range of BOTH functions and verify that inverse functions exchange those sets.",
           "stimulus": {
             "kind": "expressions",
             "title": "Left-branch inverse pair",
             "expressions": [
-              "$f(x)=(x-({{h}}))^2{{k|signed}},\\;x\\le{{h}}$",
-              "$g(x)={{h}}-\\sqrt{x-({{k}})}$"
+              "$f(x)={{h|xshift}}^2{{k|term}},\\;x\\le{{h}}$",
+              "$g(x)={{h}}-\\sqrt{x{{neg_k|term}}}$"
             ]
           },
           "responseFields": [
@@ -205,6 +208,9 @@
                 "min": -5,
                 "max": 5
               }
+            },
+            "derived": {
+              "neg_k": "-k"
             }
           }
         }
@@ -218,7 +224,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2C:v2-left-quadratic-branch",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -227,7 +233,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "reverseReasoning",
-      "prompt": "A quadratic $f(x)=(x-({{h}}))^2{{k|signed}}$ is restricted to the LEFT branch, $x\\le {{h}}$. Determine which square-root expression is its inverse and analyze the inverse's domain and range.",
+      "prompt": "A quadratic $f(x)={{h|xshift}}^2{{k|term}}$ is restricted to the LEFT branch, $x\\le {{h}}$. Determine which square-root expression is its inverse and analyze the inverse's domain and range.",
       "responseFields": [
         {
           "id": "inverse-form",
@@ -236,15 +242,15 @@
           "choices": [
             {
               "id": "left",
-              "label": "$f^{-1}(x)={{h}}-\\sqrt{x-({{k}})}$"
+              "label": "$f^{-1}(x)={{h}}-\\sqrt{x{{neg_k|term}}}$"
             },
             {
               "id": "right",
-              "label": "$f^{-1}(x)=\\sqrt{x-({{k}})}+{{h}}$"
+              "label": "$f^{-1}(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$"
             },
             {
               "id": "shift-wrong",
-              "label": "$f^{-1}(x)=\\sqrt{x-({{h}})}+{{k}}$"
+              "label": "$f^{-1}(x)=\\sqrt{x{{neg_h|term}}}{{k|term}}$"
             }
           ],
           "expected": "left"
@@ -269,7 +275,7 @@
           "After swapping variables, recovering that left-side input requires the negative square-root branch.",
           "The original range $[{{k}},\\infty)$ becomes the inverse domain, while the original domain $(-\\infty,{{h}}]$ becomes the inverse range."
         ],
-        "answerSummary": "$f^{-1}(x)={{h}}-\\sqrt{x-({{k}})}$, domain $[{{k}},\\infty)$, range $(-\\infty,{{h}}]$."
+        "answerSummary": "$f^{-1}(x)={{h}}-\\sqrt{x{{neg_k|term}}}$, domain $[{{k}},\\infty)$, range $(-\\infty,{{h}}]$."
       },
       "attemptFeedback": [
         "The principal positive square root corresponds to the right branch; this problem explicitly keeps the left branch."
@@ -292,7 +298,11 @@
         },
         "constraints": [
           "h!=k"
-        ]
+        ],
+        "derived": {
+          "neg_h": "-h",
+          "neg_k": "-k"
+        }
       }
     },
     {
@@ -690,7 +700,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2C:v2-unrestricted-quadratic-error",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -699,7 +709,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student claims that $q(x)=(x-({{h}}))^2{{k|signed}}$ and $r(x)=\\sqrt{x-({{k}})}+{{h}}$ are inverse functions when $q$ has domain all real numbers. Analyze the claim and correct it.",
+      "prompt": "A student claims that $q(x)={{h|xshift}}^2{{k|term}}$ and $r(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$ are inverse functions when $q$ has domain all real numbers. Analyze the claim and correct it.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's argument",
@@ -730,7 +740,7 @@
           "choices": [
             {
               "id": "abs",
-              "label": "The composition becomes $|x-{{h}}|+{{h}}$, so it does not equal $x$ on both sides of the vertex."
+              "label": "The composition becomes $|x{{neg_h|term}}|{{h|term}}$, so it does not equal $x$ on both sides of the vertex."
             },
             {
               "id": "reciprocal",
@@ -773,7 +783,7 @@
       "solutionReview": {
         "headline": "The unrestricted quadratic is not one-to-one.",
         "reasoning": [
-          "Taking the principal square root gives $\\sqrt{(x-{{h}})^2}=|x-{{h}}|$, not $x-{{h}}$ for every real $x$.",
+          "Taking the principal square root gives $\\sqrt{{{h|xshift}}^2}=|x{{neg_h|term}}|$, not $x{{neg_h|term}}$ for every real $x$.",
           "At $x={{testX}}$, the composition returns {{composition}}, not {{testX}}.",
           "Restricting the quadratic to $x\\ge {{h}}$ selects the branch that the principal square-root inverse reverses."
         ],
@@ -805,7 +815,9 @@
         },
         "derived": {
           "testX": "h-d",
-          "composition": "h+d"
+          "composition": "h+d",
+          "neg_h": "-h",
+          "neg_k": "-k"
         }
       }
     }

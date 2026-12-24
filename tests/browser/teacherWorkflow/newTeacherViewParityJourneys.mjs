@@ -430,13 +430,25 @@ const JOURNEYS = [
       await done(`tidy-${screen}`);
     }
   }, AT_SCALE],
-  ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
+  ['held', 'To review lists a Recovery held for the teacher, then the answers that arrived after the close, and one press opens the held work', async (page, done) => {
+    const late = await page.evaluate(() => {
+      const store = window.__mmHarnessStore;
+      const studentId = store.paths('grades/').find((entry) => store.get(entry).classId === 'c-alg2-p3').split('/')[1];
+      const closedAt = Date.now() - 2 * 60 * 60_000;
+      store.set('studentSubmissionReceipts/late-one', { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId: 'a-yesterday', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 60 * 60_000 });
+      return store.get('assignments/a-yesterday').title;
+    });
     await place(page, 'grading');
     await tab(page, 'To review');
     const section = page.locator('section[aria-labelledby="tn-review-held"]');
     const row = section.locator('li', { hasText: RECOVERY_ASSIGNMENT_TITLE });
     await row.first().waitFor({ timeout: 60_000 });
     if (await row.count() !== 1 || !/\(1\)/.test(await section.locator('h3').innerText()) || !/DOL/.test(await row.innerText())) throw new Error(await section.innerText());
+    const lateRow = page.locator('section[aria-labelledby="late-answers-title"] li', { hasText: late });
+    await lateRow.first().waitFor({ timeout: WAIT });
+    if (await lateRow.count() !== 1) throw new Error(`${await lateRow.count()} late answers listed; one waits`);
+    const order = await page.locator('.tn-home > section').evaluateAll((sections) => sections.map((node) => node.getAttribute('aria-labelledby')));
+    if (order.slice(0, 4).join() !== 'tn-review-integrity,tn-review-held,late-answers-title,tn-review-questions') throw new Error(`the sections are ${order.join()}`);
     await done('held');
     await row.getByRole('button', { name: 'Open work' }).click();
     await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });

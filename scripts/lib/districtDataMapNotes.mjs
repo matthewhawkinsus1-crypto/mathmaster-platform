@@ -1215,11 +1215,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   studentSubmissionReceipts: {
-    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled.',
+    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it.',
     keyedBy: 'studentId__actionId',
     studentData: ['ids', 'work'],
-    other: '',
-    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission)',
+    other: 'class id; the email of the teacher who decided a late answer',
+    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission, reviewLateAnswers)',
     confirmed: true,
   },
   studentSupportEvents: {

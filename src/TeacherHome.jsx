@@ -11,7 +11,7 @@ import NeedsAttentionQueue from './components/teacher/NeedsAttentionQueue';
 import StudentSupportDashboard from './components/teacher/StudentSupportDashboard';
 // Submission recovery's panel, drawn once a class and an assignment are chosen
 // in its fold: on demand (app/teacher/teacherPanels.js, teacher's first load).
-import { StudentPersistenceRecoveryPanel } from './app/teacher/teacherPanels.js';
+import { LateAnswersPanel, StudentPersistenceRecoveryPanel } from './app/teacher/teacherPanels.js';
 import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
 import StudentQuestionsPanel from './components/teacher/StudentQuestionsPanel.jsx';
 import { projectClassLessons } from './platform/teacher/classLessonControls.js';
@@ -63,6 +63,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
     Boolean(entry?.classId)
     && (isRootAdmin || recoveryAllowedClassIds.has(entry.classId))
   ));
+  const lateClassIds = classIdsForTeacher(classOptions, teacherEmail).filter(Boolean).slice(0, 30);
   const todaysClasses = classOptions
     .map((classRecord) => {
       const period = classRecord.period;
@@ -252,6 +253,12 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
         assignments={assignments}
         onOpenStudent={onOpenStudent}
       />
+
+      {/* Answers that arrived after their assignment closed, for this teacher's
+          own classes: drawn only when some wait, and never to the room. */}
+      {!teachingNow && !roomProjected && lateClassIds.length > 0 && (
+        <LateAnswersPanel quiet classIds={lateClassIds} identityIndex={identityIndex} assignments={assignments} />
+      )}
 
       {currentClass ? (
         <section aria-labelledby="home-class-now" className="tw-card" style={{ marginBottom: 16, padding: '14px 16px' }}>

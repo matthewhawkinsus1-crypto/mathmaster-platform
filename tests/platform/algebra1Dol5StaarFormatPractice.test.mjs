@@ -531,7 +531,7 @@ const CHECKS = {
     return {
       key,
       slips: [
-        { name: 'the two numbers switched', answer: { pies: String(cakes), cakes: String(pies) }, message: /wrong places/ },
+        { name: 'the two numbers switched', answer: { pies: String(cakes), cakes: String(pies) }, message: /belongs in the other box/ },
         { name: 'the total', answer: { ...key, pies: String(N) }, message: /together/ },
         { name: 'half each', answer: { ...key, cakes: String(N / 2) }, message: /in half/ },
       ],
@@ -630,9 +630,9 @@ const CHECKS = {
     const flip = (label) => ({ ...key, [label]: key[label].startsWith('In') ? 'Not in the reasonable domain' : 'In the reasonable domain' });
     return { key, slips: model.rows.map((row) => ({ name: `row ${plainMathText(row.label)}`, answer: flip(row.label), message: null })) };
   },
-  // A.2C · the plumber's equation from two jobs.
+  // A.2C · the bike shop's equation from two rentals.
   'dol5-staar-q16': (v, question) => {
-    const match = /takes (\d+) hours costs \$\\\$(\d+)\$, and a job that takes (\d+) hours costs \$\\\$(\d+)\$/.exec(question.prompt);
+    const match = /rental of (\d+) hours costs \$\\\$(\d+)\$, and a rental of (\d+) hours costs \$\\\$(\d+)\$/.exec(question.prompt);
     const [d1, C1, d2, C2] = match.slice(1).map(Number);
     const m = (C2 - C1) / (d2 - d1);
     const b = C1 - m * d1;

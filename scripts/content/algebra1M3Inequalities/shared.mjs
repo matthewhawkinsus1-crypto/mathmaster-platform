@@ -63,6 +63,8 @@ export const inequalityBuild = ({
         ...(probe ? { boundaryProbe: true } : {}),
         classifyRegion: Boolean(classify),
         vertices: Boolean(vertices),
+        // 'solution': the student's own point must solve the system.
+        ...(studentTestPoint === 'solution' ? { ownPointIsSolution: true } : {}),
       },
     }
     : {}),

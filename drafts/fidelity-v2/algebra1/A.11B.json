@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.11B",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely and write it as $x^n$. What is $n$?",
+      "prompt": "Simplify $x^{{{a}}}\\cdot x^{{{b}}}$ completely and write it as $x^n$. What is $n$?",
       "responseFields": [
         {
           "id": "answer",
@@ -33,9 +33,9 @@
         "headline": "Multiply like bases by adding exponents.",
         "reasoning": [
           "The base is the same in both factors, so add the exponents.",
-          "${{a}}+{{b}}={{e}}$, giving $x^{{e}}$."
+          "${{a}}+{{b}}={{e}}$, giving $x^{{{e}}}$."
         ],
-        "answerSummary": "$x^{{e}}$"
+        "answerSummary": "$x^{{{e}}}$"
       },
       "attemptFeedback": [
         "Keep the base and combine the exponents using the product rule."
@@ -69,7 +69,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11B:v2-quotient-negative-to-positive",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -78,7 +78,7 @@
       "assessedConstruct": "A.11B",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "Simplify $x^{{a}}/x^{{b}}$ and write the answer using POSITIVE exponents only.",
+      "prompt": "Simplify $\\frac{x^{{{a}}}}{x^{{{b}}}}$ and write the answer using POSITIVE exponents only.",
       "responseFields": [
         {
           "id": "answer",
@@ -91,9 +91,9 @@
         "headline": "A negative exponent can be rewritten as a reciprocal with a positive exponent.",
         "reasoning": [
           "The quotient rule gives exponent ${{a}}-{{b}}=-{{k}}$.",
-          "Rewrite $x^{-{{k}}}$ as $1/x^{{k}}$."
+          "Rewrite $x^{-{{k}}}$ as $1/x^{{{k}}}$."
         ],
-        "answerSummary": "$1/x^{{k}}$"
+        "answerSummary": "$1/x^{{{k}}}$"
       },
       "attemptFeedback": [
         "Subtract the denominator exponent from the numerator exponent, then remove any negative exponent."
@@ -128,7 +128,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11B:v2-numeric-rational-exponent",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -137,7 +137,7 @@
       "assessedConstruct": "A.11B",
       "taskType": "application",
       "representation": "symbolic",
-      "prompt": "Evaluate ${{base}}^({{p}}/{{q}})$ exactly.",
+      "prompt": "Evaluate ${{base}}^{{{p}}/{{q}}}$ exactly.",
       "responseFields": [
         {
           "id": "answer",
@@ -149,8 +149,8 @@
       "solutionReview": {
         "headline": "A rational exponent combines a root and a power.",
         "reasoning": [
-          "Because ${{base}}={{root}}^{{q}}$, the ${{q}}$th root of {{base}} is {{root}}.",
-          "Raise that root to the {{p}} power to get {{value}}."
+          "The bottom of the exponent is the root: ${{base}}^{1/{{q}}}={{root}}$, because ${{root}}^{{{q}}}={{base}}$.",
+          "Raise {{root}} to the power {{p}} to get {{value}}."
         ],
         "answerSummary": "${{value}}$"
       },
@@ -192,7 +192,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11B:v2-add-rational-exponents",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -201,7 +201,7 @@
       "assessedConstruct": "A.11B",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "Simplify $x^({{p}}/{{q}})\\cdot x^({{r}}/{{q}})$ completely.",
+      "prompt": "Simplify $x^{{{p}}/{{q}}}\\cdot x^{{{r}}/{{q}}}$ completely.",
       "responseFields": [
         {
           "id": "answer",
@@ -216,7 +216,7 @@
           "Add the exponents because the bases match: ${{p}}/{{q}}+{{r}}/{{q}}=({{p}}+{{r}})/{{q}}$.",
           "The numerator sum is {{total}}, which is {{k}} groups of {{q}}, so the exponent simplifies to {{k}}."
         ],
-        "answerSummary": "$x^{{k}}$"
+        "answerSummary": "$x^{{{k}}}$"
       },
       "attemptFeedback": [
         "Add the rational exponents before simplifying the resulting fraction."
@@ -263,7 +263,7 @@
           "difficultyBand": 2,
           "taskType": "representationTranslation",
           "representation": "symbolic",
-          "prompt": "Simplify $x^(1/2)\\cdot x^({{p}}/2)$ by combining the exponents. Give the combined exponent and the final expression.",
+          "prompt": "Simplify $x^{1/2}\\cdot x^{{{p}}/2}$ by combining the exponents. Give the combined exponent and the final expression.",
           "responseFields": [
             {
               "id": "numerator",
@@ -290,7 +290,7 @@
               "$1/2+{{p}}/2={{sum}}/2$.",
               "Reduce the exponent to {{reduced}} when possible."
             ],
-            "answerSummary": "$x^{{reduced}}$"
+            "answerSummary": "$x^{{{reduced}}}$"
           },
           "attemptFeedback": [
             "Add exponent numerators because the denominators already match."
@@ -321,7 +321,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "A student claims $(x^({{p}}/{{q}}))^{{q}}=x^({{p}}/{{q}}+{{q}})$. Diagnose the exponent-law error, determine the correct exponent, and verify the rule at x={{x}} by evaluating the original power and the corrected expression.",
+          "prompt": "A student claims $(x^{{{p}}/{{q}}})^{{{q}}}=x^{{{p}}/{{q}}+{{q}}}$. Diagnose the exponent-law error, determine the correct exponent, and verify the rule at x={{x}} by evaluating the original power and the corrected expression.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -362,9 +362,9 @@
             "headline": "A numerical check can expose an incorrect exponent law.",
             "reasoning": [
               "Multiply $({{p}}/{{q}})\\cdot{{q}}={{p}}$.",
-              "At x={{x}}, both the original expression and $x^{{p}}$ equal {{value}}."
+              "At x={{x}}, both the original expression and $x^{{{p}}}$ equal {{value}}."
             ],
-            "answerSummary": "$x^{{p}}$"
+            "answerSummary": "$x^{{{p}}}$"
           },
           "attemptFeedback": [
             "Use the power-of-a-power rule, then test one positive input."
@@ -409,7 +409,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student simplifies $x^({{p}}/{{q}})\\cdot x^({{r}}/{{q}})$ by averaging the two exponents and writes $x^{({{p}}+{{r}})/(2{{q}})}$. Diagnose the error, combine the exponents correctly, and verify the reduced exponent before writing the final expression.",
+          "prompt": "A student simplifies $x^{{{p}}/{{q}}}\\cdot x^{{{r}}/{{q}}}$ by averaging the two exponents and writes $x^{({{p}}+{{r}})/(2\\cdot {{q}})}$. Diagnose the error, combine the exponents correctly, and verify the reduced exponent before writing the final expression.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -460,10 +460,10 @@
             "headline": "Multiplying same-base powers adds exponents.",
             "reasoning": [
               "The correct exponent is ${{p}}/{{q}}+{{r}}/{{q}}=({{p}}+{{r}})/{{q}}$.",
-              "The generated numerators satisfy {{p}}+{{r}}={{total}}={{q}}({{k}}).",
-              "So the exponent reduces to {{k}} and the expression is $x^{{k}}$."
+              "Add the numerators: ${{p}}+{{r}}={{total}}$, and ${{total}}\\div {{q}}={{k}}$.",
+              "So the exponent reduces to {{k}} and the expression is $x^{{{k}}}$."
             ],
-            "answerSummary": "$x^{{k}}$"
+            "answerSummary": "$x^{{{k}}}$"
           },
           "attemptFeedback": [
             "Apply the product-of-powers law before simplifying the fraction in the exponent."
@@ -482,7 +482,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11B:v2-error-power-of-power-rational",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -491,7 +491,7 @@
       "assessedConstruct": "A.11B",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student simplifies $(x^({{p}}/{{q}}))^{{q}}$ by ADDING the exponents and writes $x^({{p}}/{{q}}+{{q}})$. Correct the student's work with the simplified expression.",
+      "prompt": "A student simplifies $(x^{{{p}}/{{q}}})^{{{q}}}$ by ADDING the exponents and writes $x^{{{p}}/{{q}}+{{q}}}$. Correct the student's work with the simplified expression.",
       "responseFields": [
         {
           "id": "answer",
@@ -504,9 +504,9 @@
         "headline": "For a power raised to a power, multiply the exponents.",
         "reasoning": [
           "The outer exponent {{q}} multiplies the inner exponent {{p}}/{{q}}.",
-          "$({{p}}/{{q}})\\cdot{{q}}={{p}}$, so the simplified expression is $x^{{p}}$."
+          "$({{p}}/{{q}})\\cdot{{q}}={{p}}$, so the simplified expression is $x^{{{p}}}$."
         ],
-        "answerSummary": "$x^{{p}}$"
+        "answerSummary": "$x^{{{p}}}$"
       },
       "attemptFeedback": [
         "Identify which exponent law applies to a power raised to another power."

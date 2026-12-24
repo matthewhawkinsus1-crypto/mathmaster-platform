@@ -12,6 +12,7 @@ import useReportToolWork from '../shared/useReportToolWork.js';
 import { useMethodWithheld } from '../shared/ToolRuntimeContext';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import transformationsGrader from '../../../functions/shared/serverGrading/tools/transformationsLab.mjs';
+import { equalUnitBox, planeFrameStyle } from './labPlaneShape.js';
 import { plotTransformFallbackMessage, plotTransformMissMessage } from './plotTransformFeedback.js';
 import {
   TRANSFORMATION_FAMILY_LABELS,
@@ -229,7 +230,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
   // `enlargeable={false}`: this lab wraps its WHOLE split in Work View, so a
   // second enlarge button on the plane inside it would open a shell within a
   // shell and leave the parameter fields behind the inner backdrop.
-  const graph = (functions, points = []) => <CoordinatePlane {...graphBounds} functions={functions} points={points} enlargeable={false} />;
+  const planeBox = equalUnitBox(graphBounds);
+  const planeFrame = planeBox ? planeFrameStyle(planeBox) : undefined;
+  const graph = (functions, points = []) => <div style={planeFrame}><CoordinatePlane {...graphBounds} {...planeBox} functions={functions} points={points} enlargeable={false} /></div>;
   const feedbackParts = Array.isArray(feedback?.metadata?.parts) ? feedback.metadata.parts : [];
   const feedbackPartCorrect = (id) => feedbackParts.some((part) => part.id === id && part.isCorrect);
   const feedbackPartsCorrect = feedbackParts.filter((part) => part.isCorrect).length;
@@ -361,8 +364,10 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
 
         {mode === 'plotTransform' ? <>
           <p style={{ marginTop: 0 }}>Map <strong>S1 → P1, S2 → P2</strong>, and so on. Plot the transformed defining points in source order; the source graph stays visible while you work, its points squares and yours dots.</p>
+          <div style={planeFrame}>
           <CoordinatePlane
             {...graphBounds}
+            {...planeBox}
             snapStep={questionData.snapStep || 1}
             viewResetKey={questionData?.id ?? questionData?.prompt ?? null}
             onPlot={(point) => {
@@ -396,6 +401,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
             ariaLabel="Source graph and transformed-point plotting grid"
             enlargeable={false}
           />
+          </div>
           {/* "Undo point" used to live here. It is gone because Universal Undo
               now covers this lab: the platform control beside Submit takes back
               a placed point, and in every other mode of this tool it takes back

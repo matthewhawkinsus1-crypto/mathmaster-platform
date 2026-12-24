@@ -269,6 +269,23 @@ test('Review My Work: the lock is written only after "See the solutions anyway"'
   assert.equal(again.questions.length, 1);
 });
 
+test('the first opening is kept and the latest is written each time, into the unlock too', async () => {
+  const db = rmwWorld();
+  const see = (now) => reviewMyWork.loadMyReviewWorkHandler({
+    db, auth: { uid: 'u1', studentId: 's1' }, data: { assignmentId: 'a1', latePass: 'seeSolutions' }, now, latePassCheck: cannot,
+  });
+  await see(RMW_NOW);
+  assert.deepEqual(db.store.get(LOCK), { assignmentId: 'a1', firstOpenedAtMs: RMW_NOW, lastOpenedAtMs: RMW_NOW });
+  await see(RMW_NOW + HOUR);
+  assert.deepEqual(db.store.get(LOCK), { assignmentId: 'a1', firstOpenedAtMs: RMW_NOW, lastOpenedAtMs: RMW_NOW + HOUR });
+  await reviewMyWork.recordClosedPracticeHandler({ db, auth: { uid: 'u1', studentId: 's1' }, data: { assignmentId: 'a1' }, now: RMW_NOW + 2 * HOUR });
+  assert.equal(db.store.get(LOCK).lastOpenedAtMs, RMW_NOW + 2 * HOUR);
+  const passDb = memoryDb(world({ [LOCK]: db.store.get(LOCK) }));
+  await allow(passDb);
+  const [entry] = passDb.store.get(UNLOCK).unlocks;
+  assert.deepEqual([entry.solutionsFirstOpenedAtMs, entry.solutionsLastOpenedAtMs], [RMW_NOW, RMW_NOW + 2 * HOUR]);
+});
+
 test('Review My Work: a page from before the choice is refused in words, never locked silently', async () => {
   const db = rmwWorld();
   await assert.rejects(loadReview(db, {}, canReopen), (error) => {

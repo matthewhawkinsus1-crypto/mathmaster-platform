@@ -278,7 +278,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2I:v2-error-analysis-mixed-variables",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -287,7 +287,7 @@
       "assessedConstruct": "A.2I",
       "taskType": "errorAnalysis",
       "representation": "context",
-      "prompt": "A group buys {{n}} sandwiches: turkey sandwiches cost {{t}} dollars and veggie sandwiches cost {{v}} dollars. Let $x$ be turkey and $y$ be veggie. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. Write the CORRECT system.",
+      "prompt": "A group buys {{n}} sandwiches: turkey sandwiches cost {{t}} dollars and veggie sandwiches cost {{v}} dollars. Let $x$ be turkey and $y$ be veggie. The total cost is {{total}} dollars. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. Write the CORRECT system.",
       "responseFields": [
         {
           "id": "count",
@@ -357,7 +357,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "context",
-          "prompt": "A group buys {{n}} sandwiches: turkey costs {{t}} dollars each and veggie costs {{v}} dollars each. Let x be turkey and y be veggie. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. An audit later confirms {{x}} turkey and {{y}} veggie sandwiches were purchased. Diagnose the coefficient-variable mismatch, write the correct system, and verify the revenue using the audited counts.",
+          "prompt": "A group buys {{n}} sandwiches: turkey costs {{t}} dollars each and veggie costs {{v}} dollars each. Let x be turkey and y be veggie. The total cost is {{total}} dollars. A student writes the cost equation ${{t}}y+{{v}}x={{total}}$. An audit later confirms {{x}} turkey and {{y}} veggie sandwiches were purchased. Diagnose the coefficient-variable mismatch, write the correct system, and verify the revenue using the audited counts.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -528,7 +528,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2I:v2-reverse-build-system-from-solution",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -555,10 +555,10 @@
       "solutionReview": {
         "headline": "Each graphed line contributes one equation to the system.",
         "reasoning": [
-          "Model A has slope {{m1}} and $y$-intercept {{b1}}, so $y={{m1}}x{{b1|signed}}$.",
-          "Model B has slope {{m2}} and $y$-intercept {{b2}}, so $y={{m2}}x{{b2|signed}}$."
+          "Model A has slope {{m1}} and $y$-intercept {{b1}}, so $y={{m1|coef}}x{{b1|term}}$.",
+          "Model B has slope {{m2}} and $y$-intercept {{b2}}, so $y={{m2|coef}}x{{b2|term}}$."
         ],
-        "answerSummary": "The system is $y={{m1}}x{{b1|signed}}$ and $y={{m2}}x{{b2|signed}}$."
+        "answerSummary": "The system is $y={{m1|coef}}x{{b1|term}}$ and $y={{m2|coef}}x{{b2|term}}$."
       },
       "attemptFeedback": [
         "Treat the two lines separately: read each slope and each $y$-intercept, then write two equations."
