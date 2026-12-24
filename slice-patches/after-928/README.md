@@ -18,6 +18,8 @@ They come from `main-df50a21a8/`, which audit nine took. The five joins describe
 
 **Third cut of file 1, 24 December.** One line in `demoPathNamedJourneys.mjs`: #928 keeps the old screen up until the new one arrives, and the check pressed "Students" in the side menu instead of in the demo. Files 2 to 7 are the same bytes as in the cut before; only the trees after them move, by that one line.
 
+**How they land.** File 1, then file 2, then files 3 and 4 together, each opened once the one before is on main. The switch ledger passes for each of those steps. It does not pass for files 1 and 2 in one pull request, or for all seven in one: three changes touch the same places as a change in the file before, so their records would have to be written again first.
+
 **Audit nine, 24 December.** All 71 changed teacher browser checks ran on the first cut's last tree. The four that did not pass are the three mended ones and `assignmentChromeJourneys.mjs`, which passes with its second server. Files 3 to 7: TAKE. Files 1 and 2: nothing else owed but a clean full run.
 
 ## File 4: a skill the class has not reached
