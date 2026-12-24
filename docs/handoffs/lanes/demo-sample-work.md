@@ -2,6 +2,61 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 01:40 UTC: HELD-DEMO-TEST-CYCLE delivered to the audit, and the four browser jobs
+
+**`HELD-DEMO-TEST-CYCLE`**, sha256 `388ff1bab33843f51d4f5344e4c1e6cd596dcfabfa9faeda7d58fd08a7719b32`. **HELD, in no landing order, and in no tree of the set, until the integrator's word on the design.** Cut on the set's top `1c0b277a54dd` (preview `770b4fa5a3aa`); with it, tree `ef42f66d74a8c563d1a50c0ce503f41bdb16a1fc`.
+
+**What a teacher sees, both views, 1366 by 768:** Grading → Tests (new) and Secure Exams (classic): "Test Cycle · Demo Test: Unit 2", its preflight passed, the Test's window closed, 30 students by stage, one Retest to release. **What Oakley sees:** Home still leads with the exit ticket; the second card is the Test's Corrections, 63%. A Corrections question was opened, answered wrong, and gave its hint.
+
+**The audit's seven changes:**
+1. The title is "Demo Test: Unit 2". The four skills keep their plain names inside it.
+2. The Test, the Corrections and the Retest count as being there, and go through `oneAtATime`. Checked on every day the school can open. The student who was away has nothing at all on the Test's day.
+3. **Before and after, the school of 16 December:**
+
+| What | Before | After |
+| --- | --- | --- |
+| The five family contacts | Val Jensen, Blake Ortiz, Uri Flores, Quinn Ibarra, Quinn Tran | the same five |
+| Averages on Home, the gradebook, the class grid, Students | none is shown there | none; the class grid gains one column |
+| Home, Grading | 2 (questions from students) | 4 (and 2 Retest follow-ups) |
+| Grading → To review | | Uri Flores (Retest), Wren Quade (Retest submitted) |
+| TEAMS → Files | 10 assignments to come | 11; nothing more is ready to export |
+| Plan → Assignments, Library | 19 lessons | 20 |
+| Grading → Mastery | | levels move on the two skills the Test asks about |
+| Goals set | 23 | 23 |
+| Pinned figures of the earlier patches | | none moves |
+
+4. Oakley's plan does not list fewer questions, so the server leaves the Test whole; it has no clock; the calculator is there. No screen of the Test names a condition.
+5. Nobody has two tests open. In the list the practice tests say Digital SAT, ACT, TSIA2 or ASVAB, and this one says "Demo Test".
+6. The page was opened. The school was also made on 9 December, 6 and 13 January and 19 May: every stage is there each time.
+7. The page's bank is the 12, every id `demo_test_`; the calls are answered only in the preview's school; every call the page may make is made in a test.
+
+**Edited checks, named:** `demoSchoolPracticeTests.test.mjs`, lines 21 and 43: they read every exam session, and now read the practice ones; the numbers are the same. `demoEveryScreen.mjs`: four facts more on the Tests screen; nothing taken out.
+
+**Its own promises, in its test (13):** a student is never sent a key (on the Test and the Retest nothing at all; in Corrections the worked solution of a finished question, which is the product's own rule); every answer is worked again from the words the student reads; each stage and grade is the server's, and the cap of 70 holds.
+
+**Ran:** all the demo school's test files, 107 of 107; `ledger:switches` and `lint` exit 0; 64 screens, exit 0. Ten breakages, each red; two stayed green at first, and each got a check of its own. **Not run:** the full suite, CI's browser jobs.
+
+**The 12 questions, for the likeness check:**
+
+| Id | Prompt |
+| --- | --- |
+| `demo_test_trinomials_1` | $x^2 + {{s}}x + {{p}}$ is $(x + {{m}})(x + n)$ when it is factored. What number is $n$? |
+| `demo_test_trinomials_2` | One factor of $x^2 - {{d}}x - {{p}}$ is $(x + {{m}})$. The other is $(x - k)$. What number is $k$? |
+| `demo_test_trinomials_3` | A garden is $x + {{m}}$ feet wide, and its area is $x^2 + {{s}}x + {{p}}$ square feet. Its length is $x + c$ feet. What number is $c$? |
+| `demo_test_squares_1` | $x^2 - {{q}} = (x - k)(x + k)$, and $k$ is positive. What number is $k$? |
+| `demo_test_squares_2` | ${{q}}x^2 - {{r}} = (ax - b)(ax + b)$, and $a$ and $b$ are positive. What number is $b$? |
+| `demo_test_squares_3` | A sheet of card is a square with sides of $x$ inches. A square with sides of ${{k}}$ inches is cut out of one corner. The area left is $(x - {{k}})(x + m)$ square inches. What number is $m$? |
+| `demo_test_roots_1` | $\sqrt{ {{n}} }$ is $k\sqrt{3}$ in simplest form. What number is $k$? |
+| `demo_test_roots_2` | For $x \ge 0$, $\sqrt{ {{n}}x^2 }$ is $kx\sqrt{5}$ in simplest form. What number is $k$? |
+| `demo_test_roots_3` | $\sqrt[3]{ {{n}}x^3 }$ is $kx\sqrt[3]{2}$ in simplest form. What number is $k$? |
+| `demo_test_radicals_1` | ${{a}}\sqrt{2} + \sqrt{ {{n}} } = m\sqrt{2}$. What number is $m$? |
+| `demo_test_radicals_2` | $({{a}} + \sqrt{ {{b}} })({{a}} - \sqrt{ {{b}} })$ is a whole number. Which number? |
+| `demo_test_radicals_3` | $\sqrt{ {{p}} } \cdot \sqrt{3}$ is a whole number. Which number? |
+
+**The four browser jobs on `a6f45dbcc82e`:** student-runtime, student-runtime-4 and pass3-secure-screens pass. pass3-student-screens-2 is red in `newStudentViewGrades.mjs` only, as on the bare preview `53f3d9fc310c` and `1e4c476c2673` without these patches; ruled on 23 December.
+
+**Next, by the owner's order:** three lessons leave the made-up school (below, when done). Then the set on `main` `498674247c56`.
+
 ## 24 December 2026, 00:55 UTC: one more small patch, the order with it, and the verdicts
 
 **`DEMO-BUILD-KEEPS-OUT-TEST`**, sha256 `4580b721a413d2ddf0c594b3071f5a04425416f5ef8e212829263d6b9fd3a20f`: a test that the preview's build keeps what it must out of its page files. One new test file; directly after `DEMO-PRACTICE-TESTS`. 3 of 3, and shown red.
