@@ -508,3 +508,4 @@ About 20 minutes. The demo school is not on `main`, so `overlay.sh` lays the new
 - Grade Export on a phone: the count badge of "1 student in this scope needs a district student ID" sits alone on its own line, and "scope" is a system word (round 23).
 - After "Permanently Delete Student" the confirmation message is above the visible part of the page (round 23).
 - That message says "They were left alone, because it may be an ordinary word there": "they" then "it" (round 23).
+- Administration, Teacher accounts: says anyone listed gets "the full roster, every grade and every student's work", while the two-teacher walk shows each teacher their own students (round 23).
