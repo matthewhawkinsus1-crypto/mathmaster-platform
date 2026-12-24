@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, on `8397800f19fe` | **CONFIRMED: TAKE.** The only cut to use; replaces `0e2a3ef21070` |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `fe2eabe9d3e4…`, on the labels patch, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes; deploy only with no round open. The only cut to use |
 | Every re-cut confirmed today as records only, its records read again by reason | 26 compared: no reason or box changed in any. **One reason is wrong, and was before its re-cut:** LIVE-CHALLENGE-LEVEL claims the owner's yes; there is none |
 | Everything standing, tried on the newest main `8397800f19fe` (#988) | **New cuts needed:** LIVE-CHALLENGE-LEVEL (records only) and REPORT-SAVED-PATH-SETTINGS (one test file), and one of the repair pair as before. All others apply with the same hash |
@@ -58,7 +59,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | DEMO-ONE-PLACE `963eedc7f70d…`, the nineteenth demo patch | **TAKE.** But the search it asked for found two more overlaps, older than this patch |
 | Every browser result before 14:20 UTC, 23 December | **Drawn in Inter, not in CI's font.** What I ran again and what still waits is in "The font" below. One verdict waits: WORKSHEET-3 |
 | REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, cut on `0d0883f236ff`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, unchanged | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
-| REPORT-SAVED-PATH-SETTINGS, fourth cut `0e2a3ef21070…` | **CONFIRMED: TAKE.** The only cut to use |
 | REPORT-SAVED-PATH-SETTINGS, third cut `863832375560…` | TAKE WITH CHANGES (one test); replaced by the fourth cut |
 | REPORT-SAVED-PATH-SETTINGS, second cut `284027e227e1…` | **Not to be used.** An in-between cut; replaced by the fourth |
 | PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
@@ -148,6 +148,19 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## REPORT-SAVED-PATH-SETTINGS, cut again after #988 (24 December)
+
+**Covers.** Branch `claude/lane-whole-bank-checker` at `6dbf5bca7`, `slice-patches/REPORT-SAVED-PATH-SETTINGS-AFTER-988.patch`, sha256 `49de86155e806a4e60308aa178f285847711d1661f31f05c75b896e89d580437`. Base main `8397800f19fe`. My tree is the lane's, `73848ac7b96d`; ledger clean; 28 tests pass.
+
+**Verdict: CONFIRMED, take it.**
+
+- **Read as a difference:** every added line is that of `0e2a3ef21070`. Only what stands around one line moved, in the list of operator tools that #988 also added to. #988's own lines are kept.
+- **Ledger records:** the patch adds none and changes none, in either cut, because it touches no app or server file. So no reason claims anything.
+- **Its test on the database emulator** passes on this main.
+- **Broken on purpose:** the tool's line taken out of the list, red.
+
+**Not run by me:** the whole platform suite. Nobody but the owner, or the one person the owner names, runs the tool on the live project; the patch says so itself.
 
 ## LIVE-CHALLENGE-LEVEL-NOT-ASKED, its two reasons put right (24 December)
 
