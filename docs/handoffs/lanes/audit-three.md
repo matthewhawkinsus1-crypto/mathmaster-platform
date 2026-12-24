@@ -2,6 +2,57 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 11:49 UTC: three drafts from the coordinator's walk (O66, O67, O68), and eight more new cuts CONFIRMED
+
+### The three drafts
+
+**Covers:** `claude/lane-review-teacher-first-hour`, each alone on main `45f9341d7e24`; all trees are the lane's, together `7b02b4bbf472`.
+
+| Draft | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `student-record-opens-on-lessons` (O66) | `09ddd931dc25` | `d0d20c5d29d7` | **TAKE WITH CHANGES (1 and 2),** then the owner's yes |
+| `gradebook-with-no-lessons-over-928` (O67) | `5b001ee3c545` | `7f9c84faacf3` | **TAKE once the owner says yes** |
+| `case-skills-plain-words` (O68) | `ffa25832a15c` | `4fa35a55f59f` | **TAKE WITH CHANGES (3),** then the owner's yes |
+
+**1. It can say something untrue.** A class whose lessons all open later: "Latest lessons", "Show all 2", and under it "No assignments are assigned to this student's class yet." In `StudentLatestLessons.jsx`, on the list it draws, add `emptyText={assignments.length ? 'No lesson is open to this class yet.' : undefined}`. A test for it.
+
+**2. With many lessons open it leaves out the one due tomorrow, and every grade.** Eight open lessons, due in 1 to 8 days, and three closed with grades: it shows those due in 8, 7, 6, 5 and 4 days. The draft is there so that the record opens on grades. In `latestLessons`, sort by nearness to now:
+
+```js
+.sort((left, right) => Math.abs(dueTime(left) - nowValue) - Math.abs(dueTime(right) - nowValue))
+```
+
+Tried, with 1: the lane's four tests stay green. It needs a test with more than five open lessons.
+
+**3. Two of the plain sentences say more than the code does.** The code counts a question that is not fully right, so one with part credit counts too; "wrong" is not true of it. And it counts one with tries left only once the lesson has closed. This is read beside a student's record, so it should be exact. In `CaseSkillsTab.jsx`:
+
+- "… or more questions still not fully right when the tries ran out or the lesson closed, and at least …"
+- "… or more questions not fully right at first and fully right later, and at least …"
+
+Tried, with the same words in its test: green. The other sentences say what `skillAnalysis.js` does.
+
+**Seen** at 1366 by 768, classic and new view (teacher harness, made-up school): the record shows the student's lessons with the grades and buttons of the Assignments list; an earlier marking period stays folded. In the classic view the first lesson is just inside the first screen. A class with its lessons taken away says the sentence and the list is grey; four classes with lessons, and no class chosen, say nothing. The rules are closed at first and open with Enter. The repository's own checks of the full record and of the case review (35 runs) pass.
+
+**Tests:** ledger 0 and order test on each; 667 tests about these screens pass, none skipped; five breaks of mine, each red. First load, all three: 0, 0, 0, no file changed.
+
+**Known and right to accept:** "No lessons to show" can stand for a moment while lessons load, as the lane says. The printed case review keeps its old words.
+
+### New cuts, records only
+
+Every tree is the lane's, ledger 0, order test and own tests pass, no line outside the records differs.
+
+| Patch | Was | Now | Tree |
+| --- | --- | --- | --- |
+| `EXIT-TICKET-TIMING-ENDS` | `06b166a78146` | `5cb8a86404b0` | `9cf74f5cde7b` |
+| `STEP-SOLVER-KEEPS-THE-KEYBOARD` (row 557) | `eb84fdc7f1a2` | `ff49441b65a4` | `a444b8ef08a2` |
+| `TEKS-PATHWAY-WORDS` (row 377) | `cb6d758ed898` | `df57ff899aef` | `d67553d3a3bc` |
+| `TEKS-COURSE-CHOSEN-SAID` | `d041a1a50094` | `dc81531373bc` | `6d158240f1f2` |
+| `TEKS-PATHWAY-KEEPS-PLACE` | `79ef6395d0bf` | `3cc9a8fb5b41` | `35413cd7e60f` |
+
+The four joins of the last three: all three `2541b27fc9a7` (`7268be7274aa`), course and place `b51e92cf6ffd` (`ebd37acae0c1`), course and words `dba34f14a042` (`42d493c7e28a`), place and words `6b338e34452d` (`f9c0467d479c`). Late answers' double press `6677932225af`, same file: `546d0e542c8b`. The lane's tree of "the four" together I did not rebuild.
+
+**Not run:** the full suite and CI's browser jobs on this main; the rig; 390 wide for the three drafts, which the lane saw.
+
 ## 24 December 2026, 11:34 UTC: ten new cuts on main 45f9341d7e24, nine CONFIRMED and the landing set's looks TAKE
 
 **Covers:** main `45f9341d7e24` (its CI not green when I read these). Every tree is the lane's. For each: the added and removed lines outside the ledger records are those of the cut I took, unless said; the records differ only in their place; ledger 0 and the order test; its own tests pass. Where an earlier verdict waits for the owner or for another patch, it still does.
