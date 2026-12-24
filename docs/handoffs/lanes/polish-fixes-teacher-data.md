@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-24, 14:46 UTC: this lane's work against the priority list; the runs not yet started are stopped
+
+**Rules 6 and 7, lanes lead, 14:45 UTC, carrying the owner's instruction:** "(6) BEFORE YOU BUILD ANYTHING NEW, send me a CLAIM in one message: what you will build, which line of the priority list it serves [...], and which files you will change. [...] Do not start the build until I tell you the claim is posted. Work I have already ordered today by name counts as claimed by me; tell me its files if you have not." "(7) A LANE WITH NOTHING ON LINES 1 TO 3 STOPS AND SAYS SO. It does not look for other work." The five rules of 14:46 have not reached this lane; the lead is told.
+
+**No patch of this lane is on the list by name.** Read at `docs/handoffs/priority-list.md`, updated 14:40 UTC.
+
+| Work | Views | Line | State |
+| --- | --- | --- | --- |
+| Landing set `8b30c9c8d812` | Both, but the Action Center's table (rows 169, 379, most of 401) is in the classic view only | 2, for the rest | Audited. 22 browser jobs on `45f9341d7e24` under way |
+| Row 147, A, `2c47f15292cf` | Both | 2 | Audited. No full run started |
+| Rows 407, 468, 97, 47, 227 and three grade export patches | Both by the code; 407 seen in both, the others not driven in the new view | 2 | Cut and audited earlier; nothing running |
+| Row 147, B, and the eight word patches still to be cut together | | none claimed | **Not started. Will not start without a claim** |
+
+**Stopped, 14:50 UTC, before it began:** builds, first load, plain checks and platform suites of both patches, seven browser jobs, 38 emulator suites. Why: the list says no full run for work not on it, and that a firm base is main after polish set A, which main is not yet.
+
+**Left running:** the landing set's 22 browser jobs on `45f9341d7e24`; nothing is queued after them.
+
+**Compared with 21 open pull requests, file by file:** none mends the same fault. Shared files: #982 to #985 (`teacherKit.js`, `StudentPerformanceBadge.jsx`; #984 and #985 also `StudentsRoster.jsx`), #974 (`TestCycleControls.jsx`, `TeacherSecureExamDashboard.jsx`), #960 (`TestCycleControls.jsx`), #971 (`TexasStandardsDashboard.jsx`), #935 on hold (`StudentResponseInspector.jsx`).
+
 ## 2026-12-24, 14:43 UTC: main is `0949942742b6`; every patch applies with the same sha256
 
 Read from the remote: main `0949942742b644b9d49d8a0f545cdcea1683df93` (#990, #991, #992 and #993 on `8397800f19fe`). Whether its CI is green this lane has not been told. No product or test file of these patches is among the 43 changed. **No new cut is needed.** Each alone, ledger 0, order test and own tests pass:
