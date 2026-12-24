@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 14:47 UTC: after #991: two late-answer patches are no longer needed as they are; five others still apply
+
+**On main `0949942742b6`,** the cheap check only (apply, ledger, order test, own tests), all green with the same sha256: Grade Export and late answers `c30a9f31c837` (tree `7357b7828cf9`; #991 is on main as I read it, so that verdict stands); the landing set `8b30c9c8d812` (`7f4a60067765`); row 147's ten lines `2c47f15292cf` (`1a97b55f5c17`); a contact closes its follow-up `d0a0b423989b` (`95ccf7e58ade`); the Gradebook's lesson `26b0d27b17d4` (`a10ba2ded038`).
+
+**Late answers, double press `6677932225af` and keyboard `633e6ffa8271`:** the first no longer applies, and the second stands on it. #991 changed the same panel and, by my reading, not by driving it, already ignores the second press of a double click and a held Enter, and keeps the keyboard after a decision. What is left is the student's name on each button. My verdicts on the two were for the panel before #991 and are not to be used for a new cut.
+
 ## 24 December 2026, 14:19 UTC: Grade Export says when a late answer waits, third version, over #991: TAKE once the owner says yes
 
 **Covers:** `claude/lane-review-teacher-first-hour` at `b044de544`, `export-says-late-answers-wait-3-over-991.patch`, sha256 `c30a9f31c837`. **Its base is not main** but the head of pull request #991, `8efe38d80380` (main is `8397800f19fe`). My tree is the lane's, `c5094cc8522e`. If #991 changes before it merges, this is read again.
