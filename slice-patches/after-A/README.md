@@ -14,7 +14,7 @@ Lands right after set A. **It replaces `after-928/land/B-FILES-5-TO-7.patch` and
 | 5 | The "Foundation gaps" tile, which always said 0, is gone from the Learning Profile and the Path Simulator | Q460 |
 | 6 | The case review's timeline leaves a lesson out until it opens | Q462 |
 | 7 | "...and completed 2. Of the 9 assigned, 6 are still open and 1 is not open yet." | Q461, Q467 |
-| 8 | "The 4 questions answered so far were delivered exactly as authored.", each question counted once. With one: "The 1 question answered so far was delivered exactly as authored." | Q477 |
+| 8 | "The 4 questions answered so far were delivered exactly as authored.", each question counted once. With one: "The 1 question answered so far was delivered exactly as authored." | Q477, Q492 |
 | 9 | Every printed page of a case review has the title, the student's name and ID, and the page number | Q478 |
 | 10 | "...its category and weight are set in the official gradebook, not in MathMaster." | Q481 |
 | 11 | The list at the foot of the new Home is called "Waiting for you" | Q474 |
@@ -32,7 +32,7 @@ Since audit nine read 5 to 9: file 7's sentence, file 8's sentence (and its comm
 | Tool tests | 2,051 of 2,051 |
 | Emulator suites | Not run by this lane |
 
-**Still with the owner:** the yes to merge this file, and the words for one question in file 8.
+**Still with the owner:** the yes to merge this file. The words for one question in file 8 are approved (Q492).
 
 ## The order of 14:00 UTC, 24 December 2026: #992 and LATE-ANSWERS-ON-RESULTS go first
 
