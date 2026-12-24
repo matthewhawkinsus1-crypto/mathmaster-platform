@@ -10,6 +10,7 @@ The lanes lead's rule: if cut 6 shows a student or a teacher the 85% anywhere ma
 - **Teacher, main:** already reads "Recovery (counts up to 85%)" in a student's Details (`src/platform/recovery/teacherRecoveryAudit.js:304`). The 85 is main's rule (`functions/shared/recoveryPolicy.mjs:71`).
 - If a lesson sets another limit, cut 6 shows that number.
 - Cut 6's records (`46bdaa854053…`) already say this; no new form. **While it waits, cut 1 goes in its alone form,** `03523d4dd182…`, tree `828f35e372a4`.
+- **The landing stack to test is now without cut 6:** cut 1 alone, joined 10, 2, 4, 5, test-only on `8397800f19fe`: trees `828f35e372a4`, `6728a1afc380`, `6dcf76fe8248`, `26c382b3aa7c`, `a55e75dac038`, `d8c7c807de36`; each applies, ledger 0. The two Recovery browser jobs and the 69 commands run on `d8c7c807de36` after cut 10's list, not on `c4fe0cac5807`.
 
 ## 2026-12-24, 14:10 UTC: cut 6's reasons mended, every reason checked, and Submit fully in sight on question 2; new forms of cuts 6 and 1
 
