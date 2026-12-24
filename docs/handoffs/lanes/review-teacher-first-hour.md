@@ -11,6 +11,8 @@ Read-only on product code. Emulators only, invented people, nothing from product
 
 **What a person sees.** Only in a browser that refuses to keep anything, for example one set to block all site data: today pressing Sign in does nothing; with the patch the person gets in. **The tick box "Keep me signed in on this device" is gone there**, and in its place stands "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." The box goes because it would offer what that browser refuses to do. In every other browser the box stays and nothing changes. The owner's yes: Q347 and Q356.
 
+**One of the ten, `assignment-panel-presence`, was withdrawn afterwards** (03:45 UTC). It touches `AssignmentHub.jsx` and a file of its own, nothing the sign-in patches touch.
+
 **Audits:** audit one, TAKE (`docs/handoffs/lanes/audit-one.md` on `claude/lane-rostering-designs`); audit three, TAKE on the join.
 
 **In a browser, on a BUILT site, as audit three asked** (02:19 UTC, 24 December; the six sign-in patches on `498674247c56`, tree `e1137dd2e240`; real rules and functions on the emulators, sealed network): **91 of 91 checks pass.** A student and a teacher each, with: nothing refused; `sessionStorage` refused; `localStorage` refused; both; those and IndexedDB; and the browser's own setting that blocks all site data.
@@ -678,7 +680,7 @@ Walked in the teacher harness (invented school, sealed network, 0 requests refus
 | Patch | Classic | New |
 |---|---|---|
 | `bell-schedule-save-words` (451) | "Saved, but "Meets" is not ticked for Period 7", with the approved second sentence | The same. The message sits at the bottom right and does not cover the Save button |
-| `assignment-panel-presence` * | A class at work: 21 working now, 1 stuck, 1 on other work, 8 not signed in. Main alone: 0, 0, 0 and 30 | The same numbers, and the same fault on main |
+| `assignment-panel-presence` * | A class at work: 21 working now, 1 stuck, 1 on other work, 8 not signed in. Main alone: 0, 0, 0 and 30 | The same numbers, and the same fault on main **Since withdrawn:** with an old copy kept on the device, or offline, it says 0 working; the harness has neither, so this walk could not show it. The Recovery lane's 10A and 10B take its place |
 | `new-view-no-class-says-why-BAR-over-926` * | Changes nothing here: the sentence is on main already | Class page, Weekly Path and Pacing say "No classes yet. You are not the teacher of any class yet. Ask your administrator to give you your class." **On main alone the three pages are empty** |
 | `open-administration-form-f-over-926` | No button to an Administration the teacher does not have. Home: "Only an administrator can create one." A student's page: "Your administrator manages class membership" | The same on a student's page. #926's new Home already says "Only an administrator can create one." by itself |
 | `weekly-path-no-class-words` * | "They appear here once you have a class." Main: "Create a class first." | The same |
