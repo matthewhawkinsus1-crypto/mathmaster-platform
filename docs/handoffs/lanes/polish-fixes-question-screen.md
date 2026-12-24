@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 13:35 UTC: the four landing files are clean on 45f9341d7e24: ten browser jobs of ten green
+
+- **Base and rig:** main `45f9341d7e24` plus the four files in order, tree `fbcf20095369`, rig `ea9fbd901`, its alarm proved first (58 of 58).
+- **Asked for 10 jobs, 10 ran, 44 steps, every one exit 0:** pass3-student-journeys (17 steps), the keyboard sweep on chromebook 1 to 3 and phone 1 to 3 (2 each), student-runtime-3 (10), math-tools-lab (2), work-view-stage-4 certify chromebook (3). No outside address reached. Neither of the two known chance reds came up; `afterLastMiss.mjs` was not in these ten.
+- **Not run on this main:** the platform and tools suites (last run on df50a21a8c9c plus the four: 22,898 platform tests, 0 failed, 2 skipped; tools 2,035 of 2,035) and the jobs outside these ten.
+- **On the newer main 8397800f19fe** the same four files apply with the same sha256 (tree `58767c4b40b8`, ledger 0). Nothing of theirs was run in a browser there; #988 changes none of their files.
+- **Started on 8397800f19fe:** the own browser cases of rows 88, 557, 346 and EXAMPLE-ABOVE-IS-HEARD, then first load by content for the first two and the last, then the platform suite for row 557.
+
 ## 24 Dec, 13:22 UTC: the empty-run trap in the shared rig; none of my results came from it
 
 - **From the lanes lead (13:22 UTC, data):** the rig's runner with `--only` and a name that matches no job runs nothing and still exits 0; a name needs its workflow too, such as `student-teacher-journeys/teacher`. Before any browser result run with `--only` is reported, check that the number of jobs that ran is the number asked for, and say it. If an earlier result came from `--only`, check its log and tell the lead only if a run was empty.
