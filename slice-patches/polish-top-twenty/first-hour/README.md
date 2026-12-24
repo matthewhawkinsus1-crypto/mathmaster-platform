@@ -107,7 +107,7 @@ Nothing on the page says so.
 
 The history shows both under the second student, and nothing says so. `contact-form-keeps-the-next-words` does not mend it: 4 wrong there, as on main. How often it has happened is not known; nothing from production was read.
 
-**`contact-form-empties-at-the-press.patch`, second cut, HELD, with audit two.** sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`; on top of `contact-form-keeps-the-next-words`; tree on `8397800f19fe`: `ad8a8cf6c788d83eb18bb8e4a35de9f4887eb0c7`. One file, `ParentContactCenter.jsx`. No server function, rule or index. **Nothing stored is repaired.**
+**`contact-form-empties-at-the-press.patch`, second cut, HELD. Audit two, 24 December: CONFIRMED,** once the owner says yes and the platform suite and CI's browser jobs are in. sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`; on top of `contact-form-keeps-the-next-words`; tree on `8397800f19fe`: `ad8a8cf6c788d83eb18bb8e4a35de9f4887eb0c7`. One file, `ParentContactCenter.jsx`. No server function, rule or index. **Nothing stored is repaired.**
 
 **Do not take the first cut, `f76277a103dc`.** While the question "Does this contact complete the follow-up?" stood open the form could be changed, and a failed save could still put one family's words in another's form (audit two). Both its changes are in.
 

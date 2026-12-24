@@ -4,11 +4,13 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## 2026-12-24, 14:09 UTC: `contact-form-empties-at-the-press`, second cut
 
-sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`, tree on main `8397800f19fe` `ad8a8cf6c788`. **HELD, waits for the owner's yes (O76); with audit two,** whose two changes are in. It replaces `f76277a103dc`: do not take that one. Browser, both views: main 4 wrong, this 0. Bytes 0, 0, 0.
+sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`, tree on main `8397800f19fe` `ad8a8cf6c788`. **HELD, waits for the owner's yes (O76). Audit two: CONFIRMED;** its two changes are in. It replaces `f76277a103dc`: do not take that one. Browser, both views: main 4 wrong, this 0. Bytes 0, 0, 0.
 
 **With the connection really cut,** the saved contact is in the history at once and stays after the page is loaded again, so no "Saving..." draft. Limits are in the first-hour README, with pictures at 1366 and 390.
 
 **Running since 14:09 UTC:** the full platform suite on main `8397800f19fe`, the four that need no owner's yes and this one, records joined, tree `f572de59252f`.
+
+**Next, after the suite:** a connection that comes back, on the emulator with the repository's own rules (`really-offline/returns.mjs`); and a contact refused after the teacher has left the screen (`failureElsewhere.mjs`), on main first. Both scripts are written and not yet run.
 
 ## 2026-12-24, 13:48 UTC: the suite is clean on the four; one family's notes can go into the next family's record
 
