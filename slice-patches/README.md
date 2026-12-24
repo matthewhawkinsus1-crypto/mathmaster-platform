@@ -2,7 +2,7 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 24 December 2026, on `main` `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`; its CI had not finished at 11:18 UTC)
+## As it stands, 24 December 2026, on `main` `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`; CI green)
 
 Apply with `git apply --index`, in the order given.
 
