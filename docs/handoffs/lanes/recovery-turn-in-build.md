@@ -2,6 +2,40 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 14:27 UTC: cut 1's wording table; "Review all parts, then submit" can cost a student a right answer on main; cut 3 WITHDRAWN
+
+**CUT 3 IS WITHDRAWN, every form of it** (the lanes lead: the owner's words under Q455, "No assignment open", win). All four files are in `slice-patches/withdrawn/`. Anything below that calls cut 3 held or ready is out of date.
+
+### Cut 1's words, each with today's beside it
+
+None has the owner's yes. Pictures are under `recovery-turn-in-build/pictures/`.
+
+| # | Who reads it, and where | Today, on main | With cut 1 | Picture |
+|---|---|---|---|---|
+| 1 | Student, while working on a Recovery, on the row of "Question 1 of 3" | Nothing on this page. The card before it says "Open until Mon, Dec 21, 11:59 PM" | "Closes Mon, Dec 21, 11:59 PM. When time ends, your saved answers are turned in. A question you leave blank earns no credit." | `cut-1-words/1-closing-line-1366.jpg`, `…-390.jpg` |
+| 2 | The same place, for a Recovery started before the release | Nothing on this page | "Closes Mon, Dec 21, 11:59 PM. Submit before then. Saved answers are not turned in for you." | `cut-1-words/2-closing-line-started-before-release-1366.jpg`, `…-390.jpg` |
+| 3 | Student, page open as time ends, an answer saved; first five minutes | The questions stay. Submit answers: "The final submission date has passed, so this Recovery can no longer be submitted. Your original score stands." | "Time is up. Your saved answers are being turned in. Your result will show here in a few minutes." | `cut-1-words/3-time-up-answers-saved-1366.jpg`, `…-390.jpg` |
+| 4 | The same, no answer saved to the account | As 3 | "Time is up. No answer was saved to your account in time, so your original score stands." | `cut-1-words/4-time-up-nothing-saved-1366.jpg`, `…-390.jpg` |
+| 5 | The same as 3, after five minutes with no result | As 3 | "Time is up. No result has reached this page yet. Your original score stands for now." | `recovery-no-result-yet-after-laptop-opens.jpg` (earlier form, same words) |
+| 6 | Student, the result of a Recovery turned in this way | Cannot happen today | "Time ended, so your saved answers were turned in." | `recovery-result-after-laptop-opens.jpg` (earlier form, same words) |
+| 7 | Teacher, Grades, Details, the student's Recovery, first five minutes after time ends | "Closed — not submitted by the final submission date (original stands)" | "Time ended — any saved answers are being turned in" | none |
+| 8 | Teacher, the same place, once turned in | Cannot happen today | "Completed — saved answers turned in when time ended" | `recovery-teacher-after-laptop-scrolled.jpg` (earlier form, same words) |
+| 9 | Nobody on a screen, by a search of the code: kept in the Recovery's stored history | Nothing | "Time ended, so the saved answers were turned in." | none |
+
+### On main alone: "Review all parts, then submit"
+
+Main `8397800f19fe`, a made-up student, demo-school test page with the shared grading code, rig `ea9fbd901`, 1366 x 768 and 390 x 844, the same at both. The student has answered every part of a question and has not pressed "Save answer". The page says "Review all parts, then submit"; the question's button says "Save answer"; the one button that says Submit is the Recovery's own.
+
+| Pressed the Recovery's Submit | The warning | What is handed in after "Submit anyway" |
+|---|---|---|
+| on question 3, right answers on the screen, 1 and 2 saved | "Submit Exit ticket Recovery? 1 question has no saved answer and will count as incorrect." [Keep working] [Submit anyway] | Questions 1 and 2. **Question 3 is stored as unanswered, 0.** Recovery 70%, final 70%; with it saved, all three were right |
+| on question 2, right answers on the screen, 1 saved | the same, "2 questions have…" | Question 1 only. Recovery 40%, final 40% |
+
+- The Recovery is then complete: "Nice work finishing your Recovery." The student cannot reopen it from that page.
+- The warning does not say which question, or that the answer on the screen is the one not saved.
+- Before #954 the question's own button said "Submit — your only try", so the heading matched it.
+- Pictures: `review-then-submit/reviewed-1366.jpg`, `warning-1366.jpg`, `result-1366.jpg`, and the same at 390. Script: `recovery-turn-in-build/review-then-submit-check.mjs`. **No patch.**
+
 ## 2026-12-24, 14:11 UTC: cut 6 WAITS for the owner's answer on the 85%
 
 The lanes lead's rule: if cut 6 shows a student or a teacher the 85% anywhere main does not, it waits for that answer. **It does, for a student.**
@@ -1710,7 +1744,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
-| Student, a Recovery turned in as a whole, a question with more than one part, after the last part | "Review all parts, then submit" just above a button that says "Save answer". On main `8397800f19fe` alone (`recovery-turn-in-build/pictures/submit-or-save/question-2-saved-1366-main-alone.jpg`) | no | student | the part-by-part review step; file not looked up | demo-school test page, a made-up student, rig `ea9fbd901` |
+| Student, a Recovery turned in as a whole, a question with more than one part, after the last part | "Review all parts, then submit" just above a button that says "Save answer". Pressing the Recovery's own Submit there, then "Submit anyway", turns it in without the answer on the screen. On main `8397800f19fe` alone (`recovery-turn-in-build/pictures/submit-or-save/question-2-saved-1366-main-alone.jpg`) | yes | student | `src/MultiAnswerGrader.jsx`:404 and `src/components/question/RichQuestionRuntime.jsx`:324, `reviewHeading` | demo-school test page, a made-up student, rig `ea9fbd901` |
 | Student, a Recovery on a phone (390 x 844), just after saving an answer, not scrolled | "Answer saved… you can change it until you submit", but no Submit button: it is 434 px below the edge, and "Save answer" is out of sight too. On main `45f9341d7e24` alone (`recovery-turn-in-build/pictures/submit-or-save/side-by-side-one-saved-390.jpg`, left) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the last row of `AssessmentRunner` | demo-school test page, a made-up student, rig `ea9fbd901` |
 | Home and a class page, when the teacher's connection drops for more than 75 seconds, or is slow just after opening | The last known answers age: students who are working turn into "not signed in" or "Disconnected", and nothing says the connection is gone. Seen in the assignment panel over the class page; for Home itself read in the code, not watched | yes | teacher, visitor | `src/app/teacher/useTeacherPresence.js` | nine made-up students on the emulators |
 | A teacher whose lesson is also given to another teacher's class: Assignments, press the lesson | A button for the other teacher's class, and the page may open on it: "Students · live now, 0 in class", all zeros, as if the class were empty | no | teacher | `src/components/teacher/AssignmentHub.jsx`, `assignedClasses` | two made-up teachers sharing a lesson, on the emulators |
