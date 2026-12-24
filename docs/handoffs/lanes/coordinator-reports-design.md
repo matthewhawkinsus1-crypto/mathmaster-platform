@@ -2,6 +2,29 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 14:50 UTC: this lane has stopped; what it holds, by the priority list
+
+**The lanes lead, carrying the owner's instruction:**
+
+> (6) BEFORE YOU BUILD ANYTHING NEW, send me a CLAIM in one message: what you will build, which line of the priority list it serves (docs/handoffs/priority-list.md on claude/district-platform-phase2: 1 the release then the purge; 1b privacy and safety faults; 2 what a visiting teacher or coordinator sees first: the new teacher view and the new student view; 3 marking that a demo would expose), and which files you will change. I post it on my board; the integrator reads it each hour and answers if it overlaps. Do not start the build until I tell you the claim is posted. Work I have already ordered today by name counts as claimed by me; tell me its files if you have not.
+> (7) A LANE WITH NOTHING ON LINES 1 TO 3 STOPS AND SAYS SO. It does not look for other work. Lines 4 and 5 (built, switched off, waiting; longer work) are not lines 1 to 3.
+> So, now: if your current work serves none of lines 1, 1b, 2 or 3, stop it, including runs under way, and tell me in one message what you stopped and where it stood (hashes, trees, what had finished). Keep your branch and status page as they are; push your page once so nothing is lost. If your work is for a screen only the old view has, write the fault down and leave it, unless it is wrong marking, lost work or a privacy fault; say which.
+> The report I asked for at 14:46 (old view / new view / both; what repeats another lane or an open pull request; what is running; what you would stop) is now due in at most three lines per item, as soon as you can. [...]
+
+The note of 14:46, with its five rules, never reached this lane. The five rules on the integrator's priority list do bind it.
+
+| What | Line | View | State |
+|---|---|---|---|
+| Row 508 and `DOK-NUMBER-ON-ONE-LINE` | 2, as I read it | Both; the fault shows in the new view too | Finished and audited. Wait for O35 |
+| CR-1, CR-1-VITE | 4 | Both, the Demo Experience tab | Finished, audited, switched off. Nothing more is done |
+| EV-1, EV-1-VITE, EV-1C | 4 | Both | **Stopped.** EV-1 and EV-1C no longer apply. The re-cut is not started, and would need a claim first |
+
+**Nothing is running and nothing new is started.**
+
+On `main` `0949942742b6` (tree `7bbe1e702889`), tried at 14:50, same sha256, ledger and order test exit 0 on each: row 508 `a962f35d0d06`; with the `DOK` patch `c187cb456ea5`; CR-1 `092be2aa6ac3`; with CR-1-VITE `cfcd0598a243`; all four `6424cd1f0c77`. My platform tests: 41 pass.
+
+**Open pull requests that change the same files,** looked up in 27 of them: none changes a file of row 508, `DOK` or CR-1. #982 to #985 and #971 change files of EV-1 (`StudentPerformanceBadge.jsx`, `StudentsRoster.jsx`, `TexasStandardsDashboard.jsx`), and #989 changes `vite.config.js`, which both `-VITE` patches touch.
+
 ## 24 December 2026, 13:22 UTC: a trap in the shared rig; none of my reported runs was empty
 
 **The lanes lead:**
