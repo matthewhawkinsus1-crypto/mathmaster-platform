@@ -8,6 +8,12 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 24 December 2026, 01:09 UTC: one small patch, and `main` `498674247c56`
+
+**`DEMO-BUILD-KEEPS-OUT-TEST` `4580b721a413d2ddf0c594b3071f5a04425416f5ef8e212829263d6b9fd3a20f`: TAKE.** A test that the preview's build keeps what it must out of its page files. Directly after `DEMO-PRACTICE-TESTS`: tree `3ab6e8428e54134682f35ac2c7f0133b3c47f7ae`. Top of the whole set on `770b4fa5a3aa`: `1c0b277a54dde69346f619b33f3ef1cee99021df`.
+
+**`main` moved to `498674247c56`** (#925, #926, #964; 245 files). Joined with the preview it clashes in 18 files: 14 ledger records, `student-teacher-journeys.yml`, `TeacherTopBar.jsx`, `fakeFunctions.js`, `fixture.js`. The same 18 without the set, and none of the set's lines is inside a clash. The set shares three files with that `main` (`fakeFunctions.js`, `fixture.js`, `vite.config.mjs`). The demo tests are running on a scratch join, tree `24a883d109ec56e56ddf74a0defe24c8a3172a25` (the preview's side in every clash; for testing only).
+
 ### 24 December 2026, 00:28 UTC: `DEMO-PEOPLE` cut again, and which browser jobs run again. Read this one
 
 **`DEMO-PEOPLE` `390c7b9e71342ef63e4151aa0f4b630869703ff9d8b32c61f4591d45a2ed6308`: TAKE.** Compared line by line with the old cut: my two changes and a test, nothing else.
