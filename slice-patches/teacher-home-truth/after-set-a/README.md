@@ -1,19 +1,19 @@
 # Home patches 1 to 8 on the main they land on: after polish set A
 
-**Use these eight files.** Base: tree `3641bbfb520f` (main `e27e20318380`, then #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962 and polish set A), rebuilt here; every step gave the tree the lead states.
+**Use these eight files.** Base: tree `e583a335b045` (main `e27e20318380`, then #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962 and polish set A), rebuilt here; every step gave the tree the lead states.
 
 These were first cut and read on the base before #992 (`c8c7f3daa0b0`). Seven files are the same; **06 is a new cut**: one ledger record, `src/App.jsx.json`, was joined, and no code line changed. Trees on the old base are in brackets.
 
 | File | sha256 (first 16) | Tree after |
 |---|---|---|
-| 01 | `0af60c18b209d77d` | `3625eaa9c2a6` (`3deafa253eed`) |
-| 02 | `0600179ca0f7937c` | `ead5023b98e3` (`5494c90ed45f`) |
-| 03 | `171efe5038931e3e` | `89ed17d23fb7` (`2ada9c7fd619`) |
-| 04 | `886e4e3514a9992e` | `cb07fadf47d9` (`c35e72687a08`) |
-| 05 | `bed51447bbac004d` | `4e496c4d78f9` (`2d1edc81cb74`) |
-| 06 | `81cfef75a4809d8a` | `b247130773e6` (`c6dda8b5e60a`) |
-| 07 | `aa338187a70b1c98` | `b8e45cd27b1e` (`dc2c70aa79d4`) |
-| 08 | `54324aa9ed1ecd19` | `866efcc42d87` (`115d11c809a5`) |
+| 01 | `0af60c18b209d77d` | `c3a0081c9dc6` (`3deafa253eed`) |
+| 02 | `0600179ca0f7937c` | `f5f3324c4301` (`5494c90ed45f`) |
+| 03 | `171efe5038931e3e` | `6f28f7ccc5fd` (`2ada9c7fd619`) |
+| 04 | `886e4e3514a9992e` | `12a27753f9fe` (`c35e72687a08`) |
+| 05 | `bed51447bbac004d` | `bac1899d2c64` (`2d1edc81cb74`) |
+| 06 | `81cfef75a4809d8a` | `7d46547634b8` (`c6dda8b5e60a`) |
+| 07 | `aa338187a70b1c98` | `3d883d56f618` (`dc2c70aa79d4`) |
+| 08 | `54324aa9ed1ecd19` | `23c7b3b72d40` (`115d11c809a5`) |
 
 02 to 08: the same code lines as before; only ledger records were joined.
 
@@ -32,4 +32,6 @@ In code: `NeedsAttentionQueue.jsx` as above; `NewTeacherHome.jsx` reads both new
 
 Ledger 0 after each, measured from the patch before it; 1 to 4 also from the base (5 rewrites two lines of 1). No patch removes a test. The full suite with browser journeys is running on the old base's tree after 08 (`115d11c809a5`); the lead asked for no new run. **Audit eleven: take, when it is clean and the owner has answered the wording.**
 
-**The lead, 14:12 UTC: `3641bbfb520f` is not firm**, because LATE-ANSWERS-ON-RESULTS is back with its lane. If it is not in when these land, use `06-if-late-answers-on-results-is-not-in.patch.txt` (`d7328ae58d163f2a`) in place of 06. The others are the same either way. The trees are stated again when the base is named.
+**If LATE-ANSWERS-ON-RESULTS is not in when these land**, use `06-if-late-answers-on-results-is-not-in.patch.txt` (`d7328ae58d163f2a`) in place of 06. The others are the same either way.
+
+The trees above are with that patch as cut again at 14:20 UTC (`770f174d30e3`). #993, tests only, adds one test file to every tree after it.
