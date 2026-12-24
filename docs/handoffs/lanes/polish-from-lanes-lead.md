@@ -84,6 +84,10 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Thirty-eighth gather, 06:10 UTC on 2026-12-24: no new rows since the thirty-seventh gather
+
+Every lane page was read again; none has a new polish row.
+
 ## Thirty-seventh gather, 06:07 UTC on 2026-12-24: 2 rows since the thirty-sixth gather
 
 Three rows on lane pages this hour repeat rows already gathered ("Teacher review" over Submit on a phone, now the owner's Q441, twice; the empty grey box above an equation answer, now with its line: `src/LiteralGrader.jsx:48`); they are not copied again.
