@@ -640,11 +640,11 @@ No new cut. No file is changed by both #928 and a patch of this lane, and none o
 
 | New cut | sha256 | Its own browser check |
 | --- | --- | --- |
-| ROW-23-ONE-CONTINUE | `a56d6a4004e5651e6086f6c140638e6cfeab5db6a8885ef8b5fa779e3c204ab0` | `submitAndFinishJourneys`, queued |
-| ROW-55-DUE-TODAY-ONCE | `e4c29963408f18086756181d16ecf315a340b99699f8b3ec9a4f29e93c9dda77` | `studentHomeToday`, queued |
-| FOCUS-ON-ONE-BOX, on main alone | `0cb36922a47c634e2a47893daa6672e0c99398904f4578d4ff357191bf0f22b9` | `submitAndFinishJourneys`, queued |
+| ROW-23-ONE-CONTINUE | `a56d6a4004e5651e6086f6c140638e6cfeab5db6a8885ef8b5fa779e3c204ab0` | `submitAndFinishJourneys`: exit 0 |
+| ROW-55-DUE-TODAY-ONCE | `e4c29963408f18086756181d16ecf315a340b99699f8b3ec9a4f29e93c9dda77` | `studentHomeToday`: exit 0 |
+| FOCUS-ON-ONE-BOX, on main alone | `0cb36922a47c634e2a47893daa6672e0c99398904f4578d4ff357191bf0f22b9` | `submitAndFinishJourneys`: exit 0 |
 | FOCUS-ON-ONE-BOX-AFTER-SET-ONE, in place of `4d1ed57e35f4` | `99ffe364ad78d52325facec90dea4b089f59ee1b320139e54eb165dd6a27e7c7` | the same |
-| GRADES-BOXES-APART | `2f63877cdf7b9d64c374bc60174cf56c207b2159ae35d8a057dfbf096fe2832a` | `studentGradesRaise`, queued |
+| GRADES-BOXES-APART | `2f63877cdf7b9d64c374bc60174cf56c207b2159ae35d8a057dfbf096fe2832a` | `studentGradesRaise`: exit 0 |
 
 | On `45f9341d7e24` | Tree | Ledger, `switchLedger` | Own platform tests |
 | --- | --- | --- | --- |
@@ -656,7 +656,9 @@ No new cut. No file is changed by both #928 and a patch of this lane, and none o
 | ROW-416-PATH-TABS-ONE-ROW on the nine | `7d7db34f0304` | 0, 14 of 14 | |
 
 - `SET-ONE-STACKED.patch` (`6c4fb6feaf5bbf54`) and `SET-TWO-STACKED.patch` (`909b16d39bfc0f01`) are made again for this main and give these trees. `LEDGER-IF-ONE-PULL-REQUEST.patch` still applies.
-- **One red in set two's browser jobs, not explained yet** (tree `1537431e1635`, main `96734c77e0d3`, rig `ea9fbd901`, two jobs at once): `pass3-secure-screens`, `secureExamNavigation.mjs`, the step journey on a Chromebook: "the record keeps the points beside the answers". The Test's record holds a rise of -1 where the check had typed -2 over it. The same journey passed on the phone, and everything else in the job passed. It is not a known local red, and main's own CI is green there. No patch here changes the step's code; F57 does change when focus moves. The journey runs again ten times on this tree and ten on `96734c77e0d3` alone. **F57 and the fourteen together are not ready until that is answered.**
+- **The new cuts' own browser checks: all exit 0** (12:20 UTC, tree `15469b1d4837`, the fourteen on the nine on this main, rig `ea9fbd901`, no alarm), with `gradeCenterMobile` and `findWorkJourneys` too.
+- **One red in set two's browser jobs, explained: main's own fault, not a patch of this lane** (tree `1537431e1635`, main `96734c77e0d3`, rig `ea9fbd901`): `pass3-secure-screens`, `secureExamNavigation.mjs`, the step journey, "the record keeps the points beside the answers". The journey ran ten times more on each, two at once: **on this lane's tree one red in ten, on main `96734c77e0d3` alone one red in ten**, the same line with the same values. When a step is complete the answer box opens and takes the cursor, so what is typed next goes there and the step keeps its old number. The review-teacher-first-hour lane traced it first, on main alone, one in 43; pull request #961 (row 522) cures it and is still open. No check was changed. F57 is not the cause.
+- **Set two's twenty browser jobs: the queue was stopped at 12:03 UTC by this lane's own two-hour limit**, with 16 passed, that one red and three not finished: `student-teaching`, `pass3-student-journeys`, `work-view-opener-cover`. Those three run again now, and `pass3-secure-screens` once more.
 
 ## Polish notes
 
