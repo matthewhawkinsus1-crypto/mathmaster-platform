@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| CONTACT-FORM-EMPTIES-AT-THE-PRESS `f76277a103dc…`, on the two contact patches, `8397800f19fe` | **TAKE WITH CHANGES**, two, both tried; then the owner's yes. As cut, a failed save can still put one family's words in another's form |
 | PATH-BANK-DOMAIN-RANGE-LABELS `cbe85810d648…`; SIMILAR-PROBLEM `5b9519c8546e…`; both on `8397800f19fe` | **CONFIRMED: TAKE**, each, once the owner says yes by number. They replace `d62fd23b6659` and `11dff8c75780` |
 | REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, on `8397800f19fe` | **CONFIRMED: TAKE.** The only cut to use; replaces `0e2a3ef21070` |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `fe2eabe9d3e4…`, on the labels patch, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes; deploy only with no round open. The only cut to use |
@@ -148,6 +149,41 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The contact form empties at the press (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `9cd81cf09`, `first-hour/contact-form-empties-at-the-press.patch`, sha256 `f76277a103dc824a6febb9f84832301e438179faba7fa507f7d45d60df044b36`, on SAVE-CONTACT-ONCE `e0ddd0c62c34` and CONTACT-FORM-KEEPS-THE-NEXT-WORDS `46450bfe11c0`. Base main `8397800f19fe`. My tree is the lane's, `d8be9cafb9c2`. Ledger clean on the patch below it. Its records read by reason: all six new ones say it needs the owner's yes, in box **a**.
+
+**Verdict: TAKE WITH CHANGES**, two; then the owner's yes, the lane's platform suite and CI's browser jobs.
+
+**It mends something mine did not.** The patch below keeps the first family's notes out only once the first save is **answered**. Saved before that, the second family's record still got them. Emptying at the press closes it. The lane's check, which reads what is stored, passes in both teacher views.
+
+**What I found,** drawing the real form. In the new view a dated follow-up asks "Does this contact complete the follow-up?" after Save, and the form can still be changed while it asks:
+
+| | As cut | With my changes |
+| --- | --- | --- |
+| Another family chosen while it asks; the save then fails | the **first family's words come back in the second family's form** | kept beside the form, under the first family's name |
+| Words written for another family while it asks; the question is then answered | **those words are wiped** | they stay; only what was sent is emptied |
+| Only the method changed after the press; the save then fails | a phone call's words come back as an email | kept beside the form, with all it was sent with |
+| A plain failure | the words come back, with the reason | the same |
+
+The first is so on the patch below as well. The second is new here.
+
+**Change 1.** At the press, empty only the boxes that still hold what is being sent. In `ParentContactCenter.jsx`, in place of `...EMPTY`: `...Object.fromEntries(WRITTEN.filter((field) => current[field] === payload[field]).map((field) => [field, '']))`. `EMPTY` goes.
+
+**Change 2.** Give the words back only to the family they were written for, and only beside the same choices: `if (press.form.studentId === payload.studentId && nothingWritten(press.form.draft) && CHOSEN.every((field) => press.form.draft[field] === payload[field])) {`, with `const CHOSEN = ['occurredAt', 'method', 'category'];` where `EMPTY` was.
+
+Add a test for each of the first three rows. **Tried:** the three contact patches' 15 tests pass, and the lane's two browser checks pass in both views.
+
+**The lane's questions.**
+
+- **Is a "Saving…" line needed? No, by my reading.** With no connection the database keeps the contact on the device and sends it later, and the page's own live list shows it under the student at once, in "History by student". So the teacher sees it, and leaving the screen does not lose it. Only a refusal by the server, after the teacher has left, goes unseen, as on main. This is read from the code; I did not try it with a real connection cut. The owner's question should say that the contact shows in the history at once.
+- **The Save button and `click.detail > 1`:** right. Enter still saves. Without it the browser asks for an outcome in a form just emptied.
+- **With the follow-up question in between:** the table above.
+
+**Broken on purpose:** not emptied at the press, a failed save not kept, the second press let through, and the button open over words. Each red.
+
+**Landing:** a pull request of its own, after the patch below has merged. **Not run by me:** the whole platform suite, first load, CI's browser jobs.
 
 ## The labels patch and SIMILAR-PROBLEM, their reasons and notes put right (24 December)
 
