@@ -19,7 +19,8 @@ const open = async (c, query, at = PAGE) => {
   const page = await c.newPage(); page.setDefaultTimeout(9000); page.problems = [];
   page.on('pageerror', (e) => page.problems.push(`page error: ${e.message.slice(0, 200)}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_|404/.test(m.text())) page.problems.push(`console: ${m.text().slice(0, 200)}`); });
-  await page.goto(`${ORIGIN}${at}?${query}`); await page.waitForFunction(() => document.body.innerText.length > 260, null, { timeout: 25000 }); await quiet(page, 700); return page;
+  // The demo school makes its data before it draws: about 6 s in Chromium, 8 to 9 s in Firefox, which counts that as loading.
+  await page.goto(`${ORIGIN}${at}?${query}`, { timeout: 25000 }); await page.waitForFunction(() => document.body.innerText.length > 260, null, { timeout: 25000 }); await quiet(page, 700); return page;
 };
 const measure = (page) => page.evaluate(() => ({
   sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,

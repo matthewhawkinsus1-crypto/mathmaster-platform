@@ -149,7 +149,7 @@ A dev server answers its first page slowly: about a thousand files, each prepare
 
 ## The walk on it
 
-**The 72 steps need this exact school checkout**, or the 64 school steps fail: `main` `5f52032`, with `tests/browser/teacherWorkflow/` from `claude/district-platform-phase2` at `6f0e93e0d` laid over it, and that commit's `src/platform/algebra/committedWorkSteps.js` added. Give its folder as `RIG_SCHOOL_TREE`. The app imports nothing from that extra file, so the steps show `main`'s own screens.
+**The 72 steps need this exact school checkout**, or the 64 school steps fail: `main` `5f52032`, with `tests/browser/teacherWorkflow/` from `claude/district-platform-phase2` at `6f0e93e0d` laid over it, and that commit's `src/platform/algebra/committedWorkSteps.js` added. Give its folder as `RIG_SCHOOL_TREE`. The app imports nothing from that extra file, so the steps show `main`'s own screens. On `main` `df50a21a8c9c` alone, seven steps stop, in Chromium and in Firefox alike: assign to the end, preview as a student, the student's work, inspect an answer, both prints, and the balance part.
 
 `differences.mjs` compares times to the minute. Only the class buttons on the teacher's Home and the running exit ticket may differ, by up to 3 minutes. It leaves out pop-up messages, so one that only one engine shows is not reported.
 

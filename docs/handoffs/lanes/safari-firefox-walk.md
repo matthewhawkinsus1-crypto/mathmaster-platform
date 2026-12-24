@@ -2,6 +2,25 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 09:29 UTC: Firefox 155 walks the demo school as Chromium does
+
+Playwright's Firefox 155.0 on Linux, no window, rig `ea9fbd901` with one line of `walk.mjs` changed (below). It is not Firefox on a Chromebook, on Windows or on a phone. The seal was proved in Firefox before each run, and nothing outside answered.
+
+| The school's screens from | Steps, at each of 1366x768, 1024x768, 390x844 | Chromium | Firefox |
+|---|---|---|---|
+| `main` `5f52032` with the demo school's files, the checkout the walk was written for | 64 school steps | 64 work | 64 work |
+| `main` `df50a21a8c9c` as it is | 58 school steps reached; the balance part (6 more) stops before its first step in both | 52 work | the same 52 work |
+| `main` `df50a21a8c9c`, real sign-in on the emulators | 8 steps | 6 work, 1 fails, 1 not tested | the same |
+
+- **No step works in one and fails in the other, on either `main`.** No page error in Firefox only, no page that scrolls sideways in Firefox only.
+- **The 7 steps that fail on `df50a21a8c9c` fail in both browsers:** assign to the end, preview as a student, the student's work, inspect an answer, both prints, and the balance part. The walk was written for the demo school's own files, which `main` does not have. I have not looked at each one, so I do not call them faults of the app.
+- **The one sign-in step that fails** (every kind of storage refused) fails in both. Google sign-in is not tested: the rig refuses its script.
+- **What differs is small:** Firefox puts a space on each side of a pasted fraction's LaTeX, and the box shows the same fraction. Its date box is drawn its own way, and the date typed is kept. In this container Firefox has no WebGL, and the three planes were drawn all the same.
+- **Most of what moved is the font, not the browser.** Buttons that name no font take the browser's own: here Arial's stand-in in Chromium and Inter in Firefox. Chromium given Inter wraps the same buttons in the same places. On a real device the font is another one again.
+- **A slow start that is not Firefox's:** the demo school makes its data before it draws, about 6 s in Chromium and 8 to 9 s in Firefox, which counts that as loading. The walk gave a page 9 s and so stopped parts of the first run; it now gives 25 s. The real app's sign-in screen is drawn in about 0.25 s in both.
+- **Two layout flaws seen on the way, in both browsers:** see the last two polish notes.
+- **Not walked in Firefox:** the new teacher view, the new student view, secure Tests, Live Challenge, printing on paper, sound, a touch screen.
+
 ## 2026-12-24, 08:01 UTC: the older-iPad checks are finished
 
 - **All 48 browser jobs ran on tree `4e2dc712ea52`** (`main` `498674247c56` with both patches, old rig): 44 pass, 4 red, all four the known `forced-colours` self-test. No alarm.
@@ -332,7 +351,7 @@ Log: `safari-firefox-walk/rig/proof-requests.jsonl`. Picture: `safari-firefox-wa
 
 ## Differences
 
-None recorded: not looked for yet.
+**Firefox 155: none in what works,** 24 December, both `main`s: see that day's entry. **Safari: not looked for.** WebKit does not start here yet.
 
 ## Polish notes
 
@@ -340,3 +359,5 @@ None recorded: not looked for yet.
 |---|---|---|---|---|---|
 | Library, Assign to class, Save Dates, at 1024x768 | Two pop-up messages sit over the blue "Create & Assign" button on the last step. It cannot be seen or pressed until they go, about 9 seconds, or for as long as a mouse rests on them. Picture: `pictures/ipad-assign-button-covered.png` | yes | teacher | the message stack; `LessonPreflightModal.jsx` for the button | demo school, Two-Step Equations — Practice |
 | Math Tools Lab, Graphing, at 1024x768 | The tool is drawn over the list of tools, so the names under it cannot be pressed. Picture: `pictures/ipad-tool-over-list.png` | yes | teacher | not looked up | demo school |
+| A lesson on a phone, 360 wide (and 390 wide in Firefox 155 here): a question whose task text takes four lines | The second row of Language Tools is cut through the middle: only the top half of "Read a part" shows at the edge of the task band. The band does scroll, but nothing says so. Seen in Chromium at 360 and in Firefox at 360 and 390. Picture: `pictures/phone-read-a-part-cut.png` | yes | student | the band's limit of a quarter of the screen, `src/components/student/MathToolMobileLayout.css:276`, still so on `df50a21a8c9c`; the screen itself was seen on `5f52032`, whose demo school has that lesson | demo school, 3×3 Systems: Planes & Elimination, Classwork Q1 |
+| A lesson on a phone, 390 wide: a short task with a fraction in it | The bottom of the fraction touches the "Vocabulary" button under it. Seen in Chromium and Firefox 155, on `df50a21a8c9c`. Picture: `pictures/phone-fraction-touches-button.png` | no | student | not looked up | the lesson with "Write 6/8 in lowest terms", Classwork Q1 |
