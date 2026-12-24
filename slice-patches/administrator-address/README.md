@@ -61,13 +61,25 @@ They follow #974, and are moved again once that `main` is real. Each needs the o
 
 ## #961, then #974: after polish set A
 
-The lead's order, 24 December 2026, 14:00 UTC: #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962, polish set A, then these two.
-That `main` was rebuilt here, every step the tree the blank-submit lane states, and ends at `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7`.
+The lead's order, 24 December 2026, 14:20 UTC: #990, #991, #992, (#993), LATE-ANSWERS-ON-RESULTS (`770f174d30e3`), #955, #960, #962, polish
+set A, then these two. That `main` was rebuilt here. Without #993 every step is the tree the blank-submit lane states.
 
-| Pull request | Head | Patch | sha256 | Tree when joined |
-| --- | --- | --- | --- | --- |
-| #961 | `ec3dded0d59d` | `JOIN-961-after-set-A.patch` | `b4270192d26552430fab3b14ca950bd3c4ed71dd8500b744f66fbc7aa90c65b7` | `5b6a1d800cb9b56fc955e30304a5a6af8cf6b639` |
-| #974 | `566f371263ce` | `JOIN-974-after-961.patch` and one step by hand | `fd638f8fd91af49f42224c3a3b49291b411bd30f6a20628830a45d51da8b686d` | `eef02238b9bef0d5a75c3a953314d3452b84f683` (on `main` without #961: `33d67e5c882166fd7ef03c4e780b16df5a795676`) |
+| `main` after | Without #993 | With #993 after #992 |
+| --- | --- | --- |
+| #992, then #993 | `e4e4a26f5046db1bc7fab5e472d38e0d1e42489e` | `7bbe1e702889ed6a05825cb9332c93cc829bb4be` |
+| LATE-ANSWERS-ON-RESULTS | `465e2491bbad203cf8a74a12eeee4d02e0ec160e` | `8b7d8fd1b8eb860a7763a776e25ea6dd839c43c6` |
+| #955 | `ddabccab81523bd4d1d8e32375fcfa0fbfcf6c69` | `7081d9e67ad8865c9e02703c293ca7b1c23b99ce` |
+| #960 | `a390ca5530400b602768a29bc836ddb9c2ca5721` | `6595fe0974953ae8fdb5930d4014e36a488ea858` |
+| #962 | `dd508debc3b3df99d87e5b123bac2110128bf92c` | `7843204b6d1a453c971a85e2cf18187de05ef237` |
+| Polish set A | `e583a335b045875cc7761329a02ed67aa8c96029` | `62ee00308b54f8d055a51159b085b55af858cb23` |
+| #961 | `508e9d1304715b848d2125de6512cec47e465811` | `245a6ade783eedfa80cd61a4c1290516ca8a3296` |
+| #974 | `16af97960f1e57f513452c1ebbbcacc1f4ee0c7c` | `08de44113bd62d3f51d8294be5ae9ed3d17486bf` |
+| #974 if #961 is not there | `dee979ecdcbd057e33ff6ce729510fddc20d578f` | `203a9cf8a6627a552ffd120eb6afa7bb3212c334` |
+
+| Pull request | Head | Patch | sha256 |
+| --- | --- | --- | --- |
+| #961 | `ec3dded0d59d` | `JOIN-961-after-set-A.patch` | `b4270192d26552430fab3b14ca950bd3c4ed71dd8500b744f66fbc7aa90c65b7` |
+| #974 | `566f371263ce` | `JOIN-974-after-961.patch` and one step by hand | `fd638f8fd91af49f42224c3a3b49291b411bd30f6a20628830a45d51da8b686d` |
 
 1. On the pull request's head, `git merge --no-commit --no-ff <main>`.
 2. **#974 only, first:** `tests/rules/securityRules.test.mjs` conflicts at its imports. Take out the three marker lines and keep both imports:
@@ -83,7 +95,7 @@ Joined by hand: in `TeacherWorkspace.jsx` #974 takes out the import of the addre
 both are kept. In `securityRules.test.mjs` LATE-ANSWERS-ON-RESULTS and #974 each add an import at the same place; both are kept.
 
 Every added and removed line outside the switch ledger is the pull request's own. Ledger 0 for each on the one before; lint 0.
-`securityRules.test.mjs` on the emulator with both on: 79 of 79. Test names removed: #961 none, 3 added; #974 2, both rewritten under new
+`securityRules.test.mjs` on the emulator with both on: 79 of 79 (before LATE-ANSWERS-ON-RESULTS was cut again; not run since). Test names removed: #961 none, 3 added; #974 2, both rewritten under new
 names, 8 added in all. On the `main` before this order (`c8c7f3daa0b0`) the trees were `1e9a32b66e26` and `21cb00fd8a00`; the full platform
 suite is running on that last one.
 
