@@ -2,6 +2,78 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main `498674247c56` (#964, #925, #926): what still applies, and two re-cuts (24 December 2026, 01:14 UTC)
+
+**Covers:** every set I have taken, from scratch on main `498674247c56` (hash from git), whole-stack ledger against main. 28 apply unchanged. The rest clash, and I joined each in scratch to see how.
+
+**CONFIRMED:** `slow-sign-in-way-on-over-925` `81031426f5a4` (was `616cca50b6b4`) and `step-keeps-the-cursor-over-926` `25fb05b67975` (was `f049628af943`), `claude/lane-review-teacher-first-hour`. Only one ledger record moved in each. Trees: the six sign-in patches with the first `e1137dd2e240`, the lane's; the second alone `b17fe748b5f3`, the same as my own join. Ledger 0; their own tests pass.
+
+**Clash in ledger records only: a re-cut keeps main's rows and adds the patch's**
+
+| Set | Record of | Tree joined |
+| --- | --- | --- |
+| late answers, slice 3 | `TestCycleCard.jsx` | `a23836ee88f3` |
+| STAAR colours, all three | `StaarShell.css` | `1b13f3e1877b` |
+| own numbers | `QuestionEngine.jsx` | `f1e6f4ca8763` |
+| discipline, with its record join | `DisciplineTracker.jsx` | `474884073472` |
+| Grade Export, open grades names | `GradeTransferCenter.jsx` | `f91c1f3813c8` |
+| student's profile words (C) | `StudentLearningProfileView.jsx` | `ebb5cd837ab5` |
+| Secure Exams' buttons; practice test message | `TeacherSecureExamDashboard.jsx` | `60ba752db68a`; `c77b44170f6a` |
+| Students' first line | `StudentsRoster.jsx` | `fa713a552a8d` |
+
+Related tests pass on each join, none skipped; for own numbers only its own 14 finished in my time.
+
+**Clash in code, or more than a record**
+
+| Set | What clashes |
+| --- | --- |
+| solver slice 4 | one import line in `LessonPreflightModal.jsx`, and three records |
+| EV-1 | one import line in `StudentsRoster.jsx`, and records |
+| Grade Export reason words | one import line in `GradeTransferCenter.jsx` |
+| live attendance keeps its place | the mark buttons in `LiveAttendancePanel.jsx` |
+| live room, first of four | imports in `homeModel.js`, and a list in `singleClassGuard.test.mjs` |
+| TEKS words (B) | main now says "Course" itself, in the new teacher view only; and "Full JSON" |
+| the Library opens its lesson, held | the banner in `assignmentsTabView.jsx` now shows only in the classic view, so "not given to this class" needs a place in the new one |
+| **solid task band** | main has taken those colours out of `tokens.css`: see whether #925 already cured it, and drop the patch if so |
+| **attendance history keeps its place** | **applies but for a record, and then two of its own tests are red.** The code still does its work in the classic view. Main put that screen inside a wrapper, and the test opens the wrapper and finds no buttons. The test needs to open the inner screen; and the new teacher view has an attendance screen of its own, which the patch does not touch |
+
+Landing 01, the integrator's, clashes in the record of `TexasStandardsDashboard.jsx`.
+
+**Apply unchanged, ledger 0**
+
+| Set | Tree on `498674247c56` |
+| --- | --- |
+| five | `2d72c21740ec` |
+| skiplink | `e7022faa97df` |
+| v9alone | `dc93ac22becb` |
+| exitpair+join | `565323330f41` |
+| FAILURE-NOTICES-NOT-READ | `83d8833bca6a` |
+| GRADE-EXPORT-NEEDS-REVIEW-WORDS | `7a53e9712fbe` |
+| grades-caught-up | `08ac69904c6e` |
+| bell-schedule-save-words | `bc5822552568` |
+| reward2 | `a5459c2d6eea` |
+| answerbox | `91e867106ac8` |
+| classes | `d0dbdeeaf930` |
+| N | `40ba602ad554` |
+| heldupgrade | `106ff8c19043` |
+| EDITOR-SHOWS-THE-QUESTION | `3db1627d225c` |
+| REPAIR-SAYS-WHAT-CHANGED | `7322d30c4634` |
+| CLIPBOARD-REFUSED-IN-WORDS | `0b98b206671c` |
+| REPAIR-CENTER-PLAIN-WORDS | `97f3b2237005` |
+| EDITOR-COUNTS-QUESTIONS | `a8c3bee95091` |
+| EDITOR-NAMES-GRADE-EXPORT | `ca5b493d90ac` |
+| J | `d92624504447` |
+| PROCTOR-MONITOR-WORDS | `08553d83a41f` |
+| keyboard | `9a2e83a269f8` |
+| ANALYTICS-WORDS | `f40e066b4f1f` |
+| CASE-REVIEW-WORDS | `98d73c8d6b8e` |
+| NOT-ENOUGH-WORK-YET-WORDS | `61af98e9c4a3` |
+| PARENT-CONTACTS-WORDS | `102e986bb5ad` |
+| signin | `09c2ac2ad227` |
+| editor3 | `84d87ad2ea25` |
+
+**Not run on this main:** full suites, emulators, browser jobs, first load. #926 brings a new teacher view: patches to teacher screens may need the same cure there.
+
 ## Sign-in where storage is refused, joined over the password reset: TAKE once the owner says yes (24 December 2026, 01:00 UTC)
 
 **Covers:** `sign-in-storage-refused-over-password-reset`, `claude/lane-review-teacher-first-hour` at `fc436aefe`, sha256 `cc5e9a377d01`. Base: main `5083a3cd6aac`, then in order `sign-in-no-firebase-text` `21b79b2b11f3`, `sign-in-numeric-error-code` `4f27de66ba39`, `teacher-form-after-failed-sign-in` `314d15b9a377`, `slow-sign-in-way-on` `616cca50b6b4`, `password-reset-no-connection` `768b568bc2a4`. Trees from scratch, the lane's: the five `361af5a799fa`, with this one `590f914caf28`. Ledger 0 over main and over the five.
