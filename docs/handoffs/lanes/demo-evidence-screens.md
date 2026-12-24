@@ -2,6 +2,10 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 08:14 UTC: `main` `df50a21a8c9c` is green
+
+Its own CI run `51521541943` finished: 102 success, 0 failed, 3 skipped, by the lanes lead's reading. Every result on this page made on it stands. The next browser run here is on **rig `ea9fbd901`**, taken with no run under way; its own proof passes. No browser job has run on it, or on `c37cab0f2`, yet.
+
 ## 24 December 2026, 07:31 UTC: the late-answers draft cut again, in two parts
 
 The lanes lead ruled at 07:19 UTC that the draft is split: nobody here can give the word for `functions/gradingFunctions.js`. **Both are DRAFTS, HELD,** for the owner's yes and the integrator's word by file. Both go back to audit three.
