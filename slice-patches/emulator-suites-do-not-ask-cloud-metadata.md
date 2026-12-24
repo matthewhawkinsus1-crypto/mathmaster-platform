@@ -1,12 +1,23 @@
 # The emulator suites do not ask the cloud metadata service who they are
 
-Patch: `slice-patches/emulator-suites-do-not-ask-cloud-metadata.patch`
-sha256: `6c62b277f83f03687442f86ab78117d032e4ba915749405022e5f0fd1b5dc61d`
-Base: main `60a4f37aa6169f4d318b66ae6d9a402c39324525`
-Tree after: `a087e12bb5f2f9aa42766e072aa29350034af9b6`
+**Second cut. Take this one:** `slice-patches/emulator-suites-do-not-ask-cloud-metadata-2.patch`
+sha256: `2398495fde65003ffba7462ec3c34ea03177322833a0542cc2bbc00991034911`
+Base: main `df50a21a8c9c63e1d60e53d56339f216e6e459f3` (the new main)
+Tree after: `afb196ca40bfc06aadcc5445e489a06c5c46e164`
 Tests only: `tests/integration/support/emulatorTransactions.mjs` and a new
-platform test. Independent of the guard patches; applies on main alone and after them
-(after the four taken patches: tree `00d3ea3708223b54bee80d3da19b70ce979ee7ed`).
+platform test. Independent of the guard patches.
+
+The first cut (`…-metadata.patch`, sha256 `6c62b277f83f…c61d`, base 60a4f37aa616)
+is superseded: **on the new main its own test fails.** Nine merges brought one
+new emulator script, `test:real-rules-browser:emulator`, which does not load the
+module, and the first cut's test allowed only `test:rules` not to. The second
+cut differs in that one test: it names both. The module's change is the same.
+
+That new script is a browser driver run with plain `node`. It loads the Admin
+SDK to seed its school. **It is not measured**, and very likely asks the
+metadata service as the others did. Making it load the module is a change to
+another lane's new driver (one import in its helper, tests only) or to its
+script line; it is not in this patch. No workflow runs that script yet.
 
 ## Measured first (24 December 2026, main 60a4f37aa616)
 
