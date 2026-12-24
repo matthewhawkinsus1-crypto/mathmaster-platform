@@ -13,7 +13,7 @@
 | A number is half typed (`2/`) | Marked wrong, or marked as 2 | **Finish the number in Real part.** |
 | Nothing is entered | Often marked wrong | As the waiting blank-answer patch has it: **Submit — enter an answer first** |
 
-At most three names, then "and 2 more". The message comes when they press, not while they type. The button stays reachable by keyboard and is read aloud. **The owner has not seen these words.**
+At most three names, then "and 2 more". The message comes when they press, not while they type. The button stays reachable by keyboard and is read aloud. **The owner said yes to the button and to the "Not finished yet" message (Q374, as the lead passed it on).** The other words here are not yet shown to them.
 
 ## One rule for "finished"
 
@@ -51,7 +51,7 @@ At most three names, then "and 2 more". The message comes when they press, not w
 - **Live Challenge:** the game lane's to build. When a round's time runs out, what is there is sent, as today.
 - **Stored work:** nothing is regraded, and no try is given back.
 
-**The switch:** `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped, for the screen and the server together. The server's part must be live before the screen's. It sits on the blank-answer patch, which is not on main and needs its own yes.
+**The switch:** `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped, for the screen and the server together. The server's part must be live before the screen's. It sits on the blank-answer patch, which is not on main and goes first (Q375, as the lead passed it on).
 
 ## Tests, each seen to fail with a fault planted
 
@@ -64,16 +64,18 @@ At most three names, then "and 2 more". The message comes when they press, not w
 7. Switch off: the build is the same, file by file.
 8. In a browser, all 17 tools, computer and phone sizes: the words, the cursor, the keyboard, the tries.
 
-## One question for the owner before it is switched on
+## When the assignment closes
 
-**Partial credit.** Today a student who can do three parts of five presses Submit and earns credit for the three. With this rule they cannot submit until all five hold something. At the deadline, unfinished work earns nothing, as today. So a stuck student could score lower than now unless they guess.
+**Decided (Q374, as the lead passed it on):** an unfinished answer with no try used is marked as it stands, so a student keeps credit for the parts done. Today it earns nothing.
 
-- **A (my advice).** When the assignment closes, an unfinished answer with no try used is marked as it stands, and finished parts earn their credit.
-- **B.** After the "not finished" message, a second button: "Submit it unfinished — uses a try".
-- **C.** Leave it: the student must put something in every part.
-
-The five tools that already keep Submit closed work like C today.
+- **No try used** means no answer was ever submitted for that question. If one was, its result stands.
+- **What is marked** is the last work the server received before the close. Work that arrives later earns nothing, as today.
+- **A blank answer is still blank:** nothing is recorded.
+- **Assignments that are already closed do not change.**
+- The five tools that already keep Submit closed get the same rule at the close.
+- Two places refuse unfinished work today: the saved draft's own "complete" mark and the grader's (`responseCheckpointFinalizer.mjs`). Both change, behind the switch.
+- **Test 9:** three parts of five done, no Submit, then the close: credit for three, once, even if the close runs twice. *Fault: put either refusal back.* The same work after one submitted try changes nothing. *Fault: skip that check.*
 
 ## The order of building
 
-1. The rule and tests 1 to 4, for the 17 tools. 2. The server and tests 5 and 6. 3. The screen and test 8. 4. The owner's choice above. Each is its own patch, behind the switch.
+1. The rule and tests 1 to 4, for the 17 tools. 2. The server and tests 5 and 6. 3. The screen and test 8. 4. The close, and test 9. Each is its own patch, behind the switch.
