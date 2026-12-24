@@ -613,7 +613,24 @@ All on main `df50a21a8c9c`. **Each of the fourteen applies alone on main, and no
 
 - **On main, without set one:** use ROW-210's joined file if ROW-180 goes too, and WORDS-START's if ROW-212 goes too. Tried: all 91 pairs, and all fourteen in order (tree `4d75c8db33a8`).
 - **After set one, as nine or as eight:** use the four AFTER-SET-ONE files, and the same two joins. Tried: each alone and all fourteen in order, on both (trees `629e87a2c6f7` and `d2eab570c561`). The four AFTER-SET-ONE files have ledger 0 and 14 of 14 on the nine; on the eight they were only applied.
-- **Running on `629e87a2c6f7`, the fourteen on set one's nine on this main:** the full platform suite, then twenty browser jobs whose drivers open their screens, rig `ea9fbd901`. Not chosen: the sweeps (large text, contrast, keyboard, forced colours, the teacher and work-view matrices), which are CI's on the pull request.
+- **10:03 UTC, the full platform suite on `629e87a2c6f7`** (the fourteen on set one's nine, main `df50a21a8c9c`)**: clean.** 22,915 run, 22,913 pass, 0 fail, 2 skipped, all four quarters exit 0.
+
+### Main moved to `96734c77e0d3` (#928, 09:38 UTC): every patch still applies, same sha256
+
+No new cut. No file is changed by both #928 and a patch of this lane, and none of them touches `LessonPreflightModal.jsx`, `gradebookTabView.jsx` or the teacher accessibility files. That main's own CI run was not finished at 10:03 UTC.
+
+| On `96734c77e0d3` | Tree | Ledger, `switchLedger` | Own platform tests |
+| --- | --- | --- | --- |
+| Row 414's label patch, as this lane joined it | `343eb741ad68` | 0, 14 of 14 | |
+| Set one, nine | `a84d2fe533e8d93054c9aaf0c20068137076275b` | 0, 14 of 14 after each | 95 of 95 |
+| Set one, eight without ROW-235 | `3e7f52055f041bb213e0341fae43a9bb7de59ae6` | 0, 14 of 14 after each | 75 of 75 |
+| Set two, each of the fourteen alone on main | one each | 0, 14 of 14 | all pass |
+| Set two, the fourteen on the nine | `1537431e1635c4f4089e2264f00449686348642c` | 0, 14 of 14 | |
+| Set two, the fourteen on the eight | `3b9ac058d59d9b7e5c7b8043775658daa2ca3625` | 0, 14 of 14 | |
+| ROW-416-PATH-TABS-ONE-ROW on the nine | `7f8680f724c8f0180e21ef71228a444716b02df2` | 0, 14 of 14 | |
+
+- `LEDGER-IF-ONE-PULL-REQUEST.patch` still applies on the nine, and the ledger is 0 against main with it. ROW-416 also applies after the fourteen.
+- **Running from 10:04 UTC on `1537431e1635`, main `96734c77e0d3`, rig `ea9fbd901`:** twenty browser jobs whose drivers open set two's screens, and `keyboardPhoneJourneys`, which no workflow runs. Not chosen: the sweeps (large text, contrast, keyboard, forced colours, the teacher and work-view matrices), which are CI's on the pull request.
 
 ## Polish notes
 
