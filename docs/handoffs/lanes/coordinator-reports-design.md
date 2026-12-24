@@ -2,6 +2,25 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026: four working rules, and the owner's answers of Q356
+
+**The lanes lead, 01:20 UTC, to every lane.** Its second part, the integrator's note on Q356, is by lane and is not copied here.
+
+> PART ONE. FOUR WORKING RULES, adopted by the owner on 24 December 2026. They bind every lane.
+> 1. Every question for the owner comes to ME by message. Never ask it in your own chat. Keep working on something else meanwhile. I gather the questions on my board for the integrator, who brings them to the owner by number.
+> 2. I sweep every lane each hour for one stopped on a question or a permission prompt. Before you send me a question, check the decisions page: many are already answered there (Q347, Q351, Q353 to Q363 are new today).
+> 3. Where your own permission check refuses an action: STOP, do not try another way, and tell me exactly what was refused. I post it for the integrator.
+> 4. Only where the owner's own answer in YOUR chat can clear something (a permission prompt, for example): make that one question the LAST message in your chat. It must stand by itself, readable by someone who has read nothing else there, four short lines at most, ending in a plain yes-or-no he can answer with one press. Post nothing after it until he answers; send your progress to me instead. Tell me you have done so and I post your link for him.
+>
+> Unchanged: every merge, pull request, release, rules deploy and switch needs the owner's own yes by number; nothing is written to production data; no force-push; no model name in anything pushed; the repository is public. [...] Anything of yours it does NOT name is still not approved.
+
+**What it means for my patches** (read against the decisions page):
+
+- **Row 41 is approved** (Q356, item 10). That is `STUDENT-PROFILE-WORDS`, the teacher data lane's patch, so today's screen gets its words in the box for a student with no level. It now goes in with that lane's other word patches, in one cut.
+- **EV-1 is not named, so its words are not approved.** With EV-1 on, lessons count too, and the box needs the third wording on this page. That question is still open. When it is answered, EV-1 is cut once, with the approved words on its off side.
+- **Row 508 is not approved.** It is marked as taken by this lane.
+- **None of my other questions is answered** (Below Level part way through a lesson, no level where levels were not loaded, EV-1C's course column, the exam cards).
+
 ## 24 December 2026: `main` moved to `498674247c56`; EV-1 no longer applies
 
 **The lanes lead, 00:55 UTC, to every lane** (the list of changed files is left out here):
