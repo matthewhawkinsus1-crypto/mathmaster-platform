@@ -53,7 +53,7 @@ const DOCUMENTS = new Map([...loadDocuments(6), ...loadDocuments(7)].map((doc) =
 // generator.derived limited to the keys it had then. New derived keys may only
 // be added; nothing graded may move.
 const PINNED = {
-  'mm_gen_6_6_4C_same-attribute-check': { expected: ['same'], derived: [], sha: 'b9b0973df171cbe7' },
+  'mm_gen_6_6_4C_same-attribute-check': { expected: ['same'], derived: [], sha: 'efa4e5bb8bc62c0d' },
   'mm_gen_6_6_6A_time-distance': { expected: ['time'], derived: [], sha: 'e952a76d869332e1' },
   'mm_gen_6_6_6A_items-cost': { expected: ['cost'], derived: ['cost2', 'cost3'], sha: '2a3e62a207825717' },
   'mm_gen_6_6_6A_age-height': { expected: ['age'], derived: [], sha: '2700121829efdd80' },
@@ -65,10 +65,10 @@ const PINNED = {
   'mm_gen_6_6_13B_varying-data': { expected: ['yes'], derived: ['b', 'c'], sha: '7142ea1ba5059336' },
   'mm_gen_6_6_13B_repeat-measurement': { expected: ['none'], derived: [], sha: '518ea327ed29f2a6' },
   'mm_gen_6_6_13B_compare-variability': { expected: ['B'], derived: ['b2', 'b3'], sha: '17cc22e37542abc7' },
-  'mm_gen_7_7_5C_compare-scales': { expected: ['drawingA'], derived: [], sha: 'bcc647ca83abb62c' },
-  'mm_gen_7_7_6A_missing-outcome': { expected: ['pairs'], derived: [], sha: '99e7641d089b3ed4' },
+  'mm_gen_7_7_5C_compare-scales': { expected: ['drawingA'], derived: [], sha: '5809d34623a7a6a3' },
+  'mm_gen_7_7_6A_missing-outcome': { expected: ['pairs'], derived: [], sha: 'e93c00ed3c775b8f' },
   'mm_gen_7_7_6B_simulate-fair-coin': { expected: ['two'], derived: [], sha: '0f66658f2c78b91b' },
-  'mm_gen_7_7_6B_compound-simulation': { expected: ['both'], derived: [], sha: 'b17bac56e3105710' },
+  'mm_gen_7_7_6B_compound-simulation': { expected: ['both'], derived: [], sha: '8b3c69c801fa3194' },
   'mm_gen_7_7_6B_select-trials': { expected: ['large'], derived: [], sha: '85d0a5e9f2611c91' },
   'mm_gen_7_7_6F_random-vs-biased': { expected: ['random'], derived: [], sha: 'ed52647ed24cd94f' },
   'mm_gen_7_7_6F_compare-samples': { expected: ['larger'], derived: [], sha: 'f5a7a797a83d3e4d' },
@@ -77,10 +77,10 @@ const PINNED = {
   'mm_gen_7_7_12A_error-analysis': { expected: ['summary'], derived: [], sha: '75e1157efd55d3a2' },
   'mm_gen_7_7_12B_sample-method': { expected: ['random'], derived: [], sha: 'ae9f87924a3f2e88' },
   'mm_gen_7_7_12B_inference-caution': { expected: ['estimate'], derived: [], sha: 'cec60054e77fca44' },
-  'mm_gen_7_7_12C_overlap-interpretation': { expected: ['B'], derived: [], sha: 'a8cd0845c38c34a2' },
+  'mm_gen_7_7_12C_overlap-interpretation': { expected: ['B'], derived: [], sha: '23240155cd69cb04' },
   'mm_gen_7_7_12C_spread-comparison': { expected: ['B'], derived: [], sha: '86eeca4aa1a8a4fd' },
   'mm_gen_7_7_12C_claim-strength': { expected: ['center'], derived: [], sha: 'e5f7acc15e5d12fe' },
-  'mm_gen_7_7_13E_compare-interest': { expected: ['compound'], derived: [], sha: '265aab450de5c522' },
+  'mm_gen_7_7_13E_compare-interest': { expected: ['compound'], derived: [], sha: '7dfd371e61b09216' },
 };
 
 // --- reading the visible question ------------------------------------------------
@@ -235,7 +235,7 @@ const ORACLES = {
     return { answer: onlyOne(q, (label) => label === longer, 'the longer drawing'), allowed: [a, b, 1, len], given: [a, b], nouns: ['Drawing A'] };
   },
   'mm_gen_7_7_6A_missing-outcome': (q) => {
-    const [s] = match(/a (\d+)-color spinner/, q.prompt);
+    const [s] = match(/a spinner with (\d+) colors/, q.prompt);
     // The sample space is {H,T} × colors: 2s outcomes, each a pair.
     return {
       answer: onlyOne(q, (label) => /^Ordered pairs pairing each coin result with each spinner color$/.test(label), 'the product list'),
@@ -260,7 +260,7 @@ const ORACLES = {
     };
   },
   'mm_gen_7_7_6B_compound-simulation': (q) => {
-    const [s] = match(/a (\d+)-section spinner/, q.prompt);
+    const [s] = match(/a spinner with (\d+) equal sections/, q.prompt);
     return {
       answer: onlyOne(q, (label) => /coin/.test(label) && /spinner/.test(label), 'a two-stage model'),
       allowed: [s, 1, 2, math.evaluate(`2*${s}`)],
@@ -335,7 +335,7 @@ const ORACLES = {
     };
   },
   'mm_gen_7_7_12C_overlap-interpretation': (q) => {
-    const [a, b] = match(/have medians (\d+) and (\d+)/, q.prompt);
+    const [a, b] = match(/^Two box plots show random samples\. Sample A, from Population A, has median (\d+)\. Sample B, from Population B, has median (\d+)\./, q.prompt);
     const higher = b > a ? 'B' : 'A';
     return {
       answer: onlyOne(q, (label) => label.startsWith(`Population ${higher} likely has a larger center`), 'the center inference'),
@@ -481,7 +481,7 @@ const VERDICTS = {
 // from the explicitly rejected side-by-side count after "not".
 const ROLES = {
   'mm_gen_7_7_6A_missing-outcome': (q) => {
-    const [s] = match(/a (\d+)-color spinner/, q.prompt);
+    const [s] = match(/a spinner with (\d+) colors/, q.prompt);
     return [{ pattern: /(?<!not \$)(\d+)\$? (?:outcomes|ordered pairs)/g, value: math.evaluate(`2*${s}`), what: 'the sample-space size' }];
   },
   'mm_gen_6_6_13B_compare-variability': (q) => {

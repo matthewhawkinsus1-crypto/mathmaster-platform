@@ -12,7 +12,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.2:gen-integer-region",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -54,7 +54,7 @@
           "${{n}}$ has no fractional part, so it is an integer.",
           "Because it is negative, it is outside the whole-number subset."
         ],
-        "answerSummary": "int"
+        "answerSummary": "Integers but not Whole Numbers"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -80,7 +80,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.2:gen-fraction-region",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -93,7 +93,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "In the same nested-set diagram, where does ${{a}}/{{b}}$ belong when ${{a}}<{{b}}$?",
+      "prompt": "A nested-set diagram places Whole Numbers inside Integers inside Rational Numbers. Where does ${{a}}/{{b}}$ belong?",
       "choices": [
         {
           "id": "whole",
@@ -122,7 +122,7 @@
           "${{a}}/{{b}}$ is rational because it is a quotient of integers.",
           "Since $0<{{a}}/{{b}}<1$, it is not an integer."
         ],
-        "answerSummary": "rat"
+        "answerSummary": "Rational Numbers but not Integers"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -153,7 +153,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.2:gen-terminating-decimal",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -166,7 +166,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A Venn diagram shows Whole $\\subset$ Integers $\\subset$ Rational. Which region contains $-{{w}}.{{t}}$?",
+      "prompt": "A diagram shows Whole Numbers inside Integers inside Rational Numbers. Which region contains $-{{w}}.{{t}}$?",
       "choices": [
         {
           "id": "whole",
@@ -195,7 +195,7 @@
           "A terminating decimal can be written as a fraction with a power of 10 in the denominator.",
           "Its nonzero decimal part means it is not an integer."
         ],
-        "answerSummary": "rat"
+        "answerSummary": "Rational but not integer"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -226,7 +226,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.2:gen-counterexample",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -239,7 +239,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A student claims every rational number is an integer. Compare ${{a}}/{{b}}$ with the integer ${{n}}$. Which generated number disproves the claim?",
+      "prompt": "A student claims every rational number is an integer. Which of these numbers disproves the claim?",
       "choices": [
         {
           "id": "frac",
@@ -264,7 +264,7 @@
           "${{a}}/{{b}}$ is rational.",
           "Because ${{a}}<{{b}}$, it lies strictly between 0 and 1 and is not an integer."
         ],
-        "answerSummary": "frac"
+        "answerSummary": "${{a}}/{{b}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -300,7 +300,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.2:gen-subset-statement",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -313,7 +313,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Which statement about the nested rational-number sets is always true for the generated integer ${{n}}$?",
+      "prompt": "Which statement is true for the integer ${{n}}$?",
       "choices": [
         {
           "id": "rational",
@@ -342,7 +342,7 @@
           "${{n}}$ can be written as ${{n}}/1$.",
           "Therefore it belongs to the rational-number set whether it is positive, zero, or negative."
         ],
-        "answerSummary": "rational"
+        "answerSummary": "${{n}}$ is rational."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -355,7 +355,7 @@
           "n": {
             "type": "int",
             "min": -60,
-            "max": 60
+            "max": -1
           }
         }
       }
@@ -503,7 +503,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.3A:gen-multiply-fraction-integer",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -516,7 +516,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A trail segment is ${{a}}/{{d}}$ mile long. A hiker covers {{k}} such signed segments. What total signed distance is represented?",
+      "prompt": "The depth of a diver changes by ${{a}}/{{d}}$ meter each minute. What is the total change after {{k}} minutes?",
       "responseFields": [
         {
           "id": "answer",
@@ -556,7 +556,7 @@
           },
           "k": {
             "type": "int",
-            "min": -9,
+            "min": 2,
             "max": 9,
             "exclude": [
               0
@@ -576,7 +576,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.3A:gen-divide-fractions",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -589,7 +589,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A container holds ${{a}}/{{b}}$ liter. Each serving is ${{c}}/{{d}}$ liter. How many servings can the amount make?",
+      "prompt": "A container holds ${{a}}/{{b}}$ liter. Each serving is ${{c}}/{{d}}$ liter. How many servings is that? Count part of a serving as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -640,7 +640,8 @@
           "den": "b*c"
         },
         "constraints": [
-          "c!=0"
+          "c!=0",
+          "num>den"
         ]
       }
     },
@@ -795,7 +796,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.3B:gen-account-balance",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -876,7 +877,7 @@
             ],
             [
               "Fee",
-              "{{fee}}"
+              "-{{fee}}"
             ]
           ]
         }
@@ -1320,7 +1321,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4A:gen-match-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1362,7 +1363,7 @@
           "The output is {{r}} times the input.",
           "No starting amount is given, so the equation is $y={{r}}x$."
         ],
-        "answerSummary": "prop"
+        "answerSummary": "$y={{r}}x$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -1393,7 +1394,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4A:gen-graph-point",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1416,8 +1417,8 @@
       "graphBounds": {
         "xMin": -1,
         "xMax": 10,
-        "yMin": -10,
-        "yMax": 100
+        "yMin": "{{yLow}}",
+        "yMax": "{{yHigh}}"
       },
       "solutionReview": {
         "headline": "A constant rate graphs as a line through the origin.",
@@ -1447,7 +1448,9 @@
           }
         },
         "derived": {
-          "y": "r*x"
+          "y": "r*x",
+          "yLow": "-r",
+          "yHigh": "10*r"
         }
       }
     },
@@ -1459,7 +1462,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4B:gen-cost-per-item",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -1472,7 +1475,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "{{qty}} notebooks cost ${{cost}} dollars. What is the cost per notebook?",
+      "prompt": "{{qty}} notebooks cost {{cost}} dollars. What is the cost per notebook, in dollars?",
       "responseFields": [
         {
           "id": "answer",
@@ -1727,7 +1730,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4B:gen-compare-unit-rates",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1765,7 +1768,7 @@
           "Plan A costs ${{ar}}$ per unit.",
           "Plan B costs ${{br}}$ per unit, so Plan A is lower."
         ],
-        "answerSummary": "planA"
+        "answerSummary": "Plan A"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -2070,7 +2073,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4C:gen-compare-k",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2108,7 +2111,7 @@
           "Relationship A has $k={{ka}}$.",
           "For B, ${{yb}}/{{x}}={{kb}}$, which is larger."
         ],
-        "answerSummary": "B"
+        "answerSummary": "Relationship B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -2147,7 +2150,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4D:gen-percent-increase",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -2160,7 +2163,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A price rises from ${{old}}$ to ${{new}}$. What is the percent increase?",
+      "prompt": "A price rises from {{old}} dollars to {{new}} dollars. What is the percent increase?",
       "responseFields": [
         {
           "id": "answer",
@@ -2285,7 +2288,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4D:gen-sales-tax-total",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -2327,9 +2330,9 @@
             "type": "choice",
             "values": [
               5,
-              10,
-              20,
-              25
+              6,
+              7,
+              8
             ]
           },
           "k": {
@@ -2353,7 +2356,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4D:gen-discount-price",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -2366,7 +2369,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A ${{price}}$ item is discounted {{p}}%. What is the sale price?",
+      "prompt": "An item costs {{price}} dollars. It is discounted {{p}}%. What is the sale price?",
       "responseFields": [
         {
           "id": "answer",
@@ -2422,7 +2425,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4D:gen-discount-then-tax",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2435,7 +2438,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A ${{price}}$ item is discounted {{d}}%, then taxed {{t}}% on the sale price. What is the final price?",
+      "prompt": "An item costs {{price}} dollars. It is discounted {{d}}%, then taxed {{t}}% on the sale price. What is the final price?",
       "responseFields": [
         {
           "id": "answer",
@@ -2473,8 +2476,7 @@
             "type": "choice",
             "values": [
               5,
-              10,
-              20
+              8
             ]
           },
           "k": {
@@ -2744,7 +2746,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4E:gen-choose-conversion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2786,7 +2788,7 @@
           "Each inch contributes 2.5 centimeters.",
           "Therefore multiplication by 2.5 is the matching operation."
         ],
-        "answerSummary": "mul"
+        "answerSummary": "${{inch}}\\times2.5$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -2998,7 +3000,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.5A:gen-ratio-check",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -3057,7 +3059,7 @@
           "${{b1}}/{{a1}}={{k}}$.",
           "${{b2}}/{{a2}}={{k}}$ also, so the side ratios are consistent."
         ],
-        "answerSummary": "yes"
+        "answerSummary": "Yes, the corresponding side ratios match."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -3097,7 +3099,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.5A:gen-error-analysis",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -3135,7 +3137,7 @@
           "One pair is scaled by {{k}} while another is scaled by {{j}}.",
           "Because the ratios differ, the figures are not similar."
         ],
-        "answerSummary": "false"
+        "answerSummary": "The claim is false because corresponding lengths must use one common scale factor."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -3166,7 +3168,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.5B:gen-circumference-diameter-ratio",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -3212,7 +3214,7 @@
         },
         "derived": {
           "c": "d*314/100",
-          "ratio": "c/d"
+          "ratio": "round(100*c/d)/100"
         }
       }
     },
@@ -3224,7 +3226,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.5B:gen-identify-pi-ratio",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3266,7 +3268,7 @@
           "Circumference divided by diameter is constant for all circles.",
           "That constant is $\\pi$."
         ],
-        "answerSummary": "cd"
+        "answerSummary": "${{c}}/{{d}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -3412,7 +3414,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.5B:gen-compare-circles",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -3454,7 +3456,7 @@
           "${{ca}}/{{da}}\\approx3.14$.",
           "${{cb}}/{{db}}\\approx3.14$ as well."
         ],
-        "answerSummary": "same"
+        "answerSummary": "The ratios are approximately equal."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -3764,7 +3766,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.5C:gen-compare-scales",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -3777,7 +3779,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Drawing A uses 1 cm : {{a}} m. Drawing B uses 1 cm : {{b}} m, with {{b}} greater than {{a}}. Which drawing shows an object with a longer drawing length for the same real object?",
+      "prompt": "Drawing A uses 1 cm : {{a}} m. Drawing B uses 1 cm : {{b}} m. Which drawing shows an object with a longer drawing length for the same real object?",
       "choices": [
         {
           "id": "drawingA",
@@ -3839,7 +3841,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6A:gen-coin-toss-count",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -3865,7 +3867,7 @@
         "headline": "For independent stages, multiply the number of choices at each stage.",
         "reasoning": [
           "Each of the {{n}} tosses doubles the number of ordered outcomes.",
-          "$2^{{n}}={{count}}$ outcomes."
+          "$2^{ {{n}} }={{count}}$ outcomes."
         ],
         "answerSummary": "{{count}}"
       },
@@ -3896,7 +3898,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6A:gen-spinner-coin-count",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3909,7 +3911,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A spinner has {{s}} equally labeled sections and a coin is tossed. How many ordered outcomes are possible?",
+      "prompt": "A spinner has {{s}} equal sections, numbered 1 to {{s}}, and a coin is tossed. How many ordered outcomes are possible?",
       "responseFields": [
         {
           "id": "answer",
@@ -4010,7 +4012,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6A:gen-missing-outcome",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4023,7 +4025,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A coin and a {{s}}-color spinner are used. Which type of list correctly represents the sample space?",
+      "prompt": "A coin and a spinner with {{s}} colors are used. Which type of list correctly represents the sample space?",
       "choices": [
         {
           "id": "pairs",
@@ -4221,7 +4223,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6B:gen-simulate-die-event",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4234,7 +4236,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "To simulate rolling a fair {{s}}-section spinner, which random-number method is appropriate?",
+      "prompt": "Which random-number method can simulate one spin of a fair {{s}}-section spinner?",
       "choices": [
         {
           "id": "range",
@@ -4242,7 +4244,7 @@
         },
         {
           "id": "wide",
-          "label": "Generate 1 through {{s}}+1 but ignore nothing."
+          "label": "Generate integers 1 through {{s1}} with equal probability."
         },
         {
           "id": "weighted",
@@ -4263,7 +4265,7 @@
           "The spinner has {{s}} equally likely sections.",
           "Integers 1 through {{s}} give exactly {{s}} equally likely labels."
         ],
-        "answerSummary": "range"
+        "answerSummary": "Generate integers 1 through {{s}} with equal probability."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4278,6 +4280,9 @@
             "min": 3,
             "max": 12
           }
+        },
+        "derived": {
+          "s1": "s+1"
         }
       }
     },
@@ -4289,7 +4294,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6B:gen-compound-simulation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4302,7 +4307,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A compound event consists of a coin toss and a {{s}}-section spinner. Which simulation preserves both stages?",
+      "prompt": "A compound event is a coin toss and a spin of a spinner with {{s}} equal sections. Which simulation preserves both stages?",
       "choices": [
         {
           "id": "both",
@@ -4363,7 +4368,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6B:gen-biased-simulation-error",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4405,7 +4410,7 @@
           "The real event gives each of {{s}} outcomes the same probability.",
           "Giving one outcome extra weight creates a biased model."
         ],
-        "answerSummary": "biased"
+        "answerSummary": "The simulation does not preserve equal probabilities."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4811,7 +4816,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6C:gen-reasonableness",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -4853,7 +4858,7 @@
           "The observed rate is {{p}}%.",
           "{{p}}% of {{n}} is {{good}}, so that estimate matches the data."
         ],
-        "answerSummary": "good"
+        "answerSummary": "About {{good}} occurrences"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -4904,7 +4909,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6D:gen-spinner-favorable",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -4917,7 +4922,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair spinner has {{total}} equal sections, {{fav}} of which are blue. What is $P(\\text{blue})$?",
+      "prompt": "A fair spinner has {{total}} equal sections. The number of blue sections is {{fav}}. What is $P(\\text{blue})$? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -4929,7 +4934,7 @@
       "solutionReview": {
         "headline": "Theoretical probability is favorable outcomes over total equally likely outcomes.",
         "reasoning": [
-          "There are {{fav}} favorable sections out of {{total}}.",
+          "Blue covers {{fav}} of the {{total}} equal sections.",
           "$P(\\text{blue})={{fav}}/{{total}}$."
         ],
         "answerSummary": "{{fav}}/{{total}}"
@@ -4966,7 +4971,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6D:gen-compound-independent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4979,7 +4984,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "One fair spinner has {{a}} outcomes and another has {{b}} outcomes. What is the probability of one specified ordered pair of results?",
+      "prompt": "One fair spinner has {{a}} outcomes and another has {{b}} outcomes. What is the probability of one specified ordered pair of results? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -5028,7 +5033,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6D:gen-die-greater",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5041,7 +5046,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair spinner is numbered 1 through {{s}}. What is the probability of spinning a number greater than {{cut}}?",
+      "prompt": "A fair spinner is numbered 1 through {{s}}. What is the probability of spinning a number greater than {{cut}}? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -5164,7 +5169,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6D:gen-compare-probabilities",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -5177,7 +5182,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Event A has {{aFav}} favorable outcomes out of {{den}}. Event B has {{bFav}} favorable outcomes out of the same {{den}} equally likely outcomes. Which is more likely?",
+      "prompt": "Event A has {{aFav}} favorable outcome{{aFav|plural}} out of {{den}}. Event B has {{bFav}} favorable outcomes out of the same {{den}} equally likely outcomes. Which is more likely?",
       "choices": [
         {
           "id": "A",
@@ -5202,7 +5207,7 @@
           "A has probability ${{aFav}}/{{den}}$.",
           "B has ${{bFav}}/{{den}}$ and {{bFav}} is larger."
         ],
-        "answerSummary": "B"
+        "answerSummary": "Event B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -5241,7 +5246,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6E:gen-simple-complement",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -5254,7 +5259,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "An event has probability ${{num}}/{{den}}$. What is the probability of its complement?",
+      "prompt": "An event has probability ${{num}}/{{den}}$. What is the probability of its complement? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -5363,7 +5368,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6E:gen-missing-event",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5376,7 +5381,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "The complement of event A has probability ${{c}}/{{den}}$. Find $P(A)$.",
+      "prompt": "The complement of event A has probability ${{c}}/{{den}}$. Find $P(A)$. Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -5428,7 +5433,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6E:gen-identify-complement",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -5470,7 +5475,7 @@
           "“At least {{k}}” includes {{k}} and every larger spinner value through {{s}}.",
           "Every outcome outside that event is less than {{k}}."
         ],
-        "answerSummary": "below"
+        "answerSummary": "Spin a value less than {{k}}."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -5504,7 +5509,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6E:gen-complement-check",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -5517,7 +5522,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A student reports $P(E)={{a}}/{{den}}$ and $P(E^c)={{b}}/{{den}}$, where {{a}}+{{b}}={{den}}. Is this complement relationship possible?",
+      "prompt": "A student reports $P(E)={{a}}/{{den}}$ and $P(\\text{not }E)={{b}}/{{den}}$. Can both be right?",
       "choices": [
         {
           "id": "yes",
@@ -5542,7 +5547,7 @@
           "The numerators add to {{den}}.",
           "So ${{a}}/{{den}}+{{b}}/{{den}}=1$."
         ],
-        "answerSummary": "yes"
+        "answerSummary": "Yes"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -5653,7 +5658,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6F:gen-sample-mean-inference",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5666,7 +5671,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A random sample has mean {{mean}} units. If a second random sample is taken from the same population, which value is a reasonable center to expect? Enter the sample mean as the estimate.",
+      "prompt": "A random sample has mean {{mean}} units. If a second random sample is taken from the same population, what is the best estimate of its mean?",
       "stimulus": {
         "table": {
           "headers": [
@@ -6150,7 +6155,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6G:gen-part-to-part",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6169,7 +6174,13 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{a}}/{{b}}"
+          "expected": "{{a}}/{{b}}",
+          "accepted": [
+            "{{a}}:{{b}}",
+            "{{ra}}:{{rb}}",
+            "{{a}} to {{b}}",
+            "{{ra}} to {{rb}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -6198,6 +6209,11 @@
             "min": 2,
             "max": 20
           }
+        },
+        "derived": {
+          "g": "gcd(a,b)",
+          "ra": "a/g",
+          "rb": "b/g"
         }
       }
     },
@@ -6271,7 +6287,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6H:gen-more-likely",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -6309,7 +6325,7 @@
           "A has experimental probability {{a}}%.",
           "B has {{b}}%, so B is more likely in these data."
         ],
-        "answerSummary": "B"
+        "answerSummary": "Success in experiment B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6417,7 +6433,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6H:gen-qualitative-label",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6459,7 +6475,7 @@
           "The experimental probability is only {{p}}%.",
           "That is far below an even chance."
         ],
-        "answerSummary": "unlikely"
+        "answerSummary": "Unlikely"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6628,7 +6644,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6I:gen-coin-experimental",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -6641,7 +6657,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair coin is tossed {{t}} times and lands heads {{h}} times. What is the experimental probability of heads?",
+      "prompt": "A fair coin is tossed {{t}} times and lands heads {{h}} times. What is the experimental probability of heads? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -6748,7 +6764,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6I:gen-die-experimental",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6761,7 +6777,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair die is rolled {{t}} times and a 6 appears {{s}} times. What is the experimental probability of rolling a 6?",
+      "prompt": "A fair die is rolled {{t}} times and a 6 appears {{s}} times. What is the experimental probability of rolling a 6? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -6810,7 +6826,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6I:gen-closer-to-theory",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6848,7 +6864,7 @@
           "Experiment A is only $50-{{a}}$ percentage points from 50%.",
           "Experiment B is much farther above 50%."
         ],
-        "answerSummary": "experimentA"
+        "answerSummary": "Experiment A"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7165,7 +7181,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.7:gen-compare-representations",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -7203,7 +7219,7 @@
           "A has rate {{ma}}.",
           "B has rate {{mb}}, and {{mb}} is larger."
         ],
-        "answerSummary": "B"
+        "answerSummary": "Relationship B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7239,7 +7255,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.7:gen-graph-point",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -7258,7 +7274,7 @@
         "m": "{{m}}",
         "b": "{{b}}"
       },
-      "prompt": "Graph $y={{m}}x{{b|signed}}$ by plotting two points on the line.",
+      "prompt": "Graph $y={{m|coef}}x{{b|term}}$ by plotting two points on the line.",
       "graphBounds": {
         "xMin": -10,
         "xMax": 10,
@@ -7310,7 +7326,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.8A:gen-volume-ratio",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -7352,7 +7368,7 @@
           "The prism formula is $V=Bh$.",
           "The matching pyramid formula is $V=Bh/3$."
         ],
-        "answerSummary": "third"
+        "answerSummary": "The pyramid volume is one-third of the prism volume."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7510,7 +7526,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.8A:gen-formula-choice",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -7552,7 +7568,7 @@
           "A matching prism has volume $Bh$.",
           "The pyramid occupies one-third of that volume."
         ],
-        "answerSummary": "pyr"
+        "answerSummary": "$({{B}}\\cdot{{h}})/3$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7653,7 +7669,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.8B:gen-relationship",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -7695,7 +7711,7 @@
           "The prism has volume $Bh$.",
           "The triangular pyramid has volume $Bh/3$."
         ],
-        "answerSummary": "third"
+        "answerSummary": "The pyramid has one-third the prism volume."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -7942,7 +7958,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.8B:gen-error-formula",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -7984,7 +8000,7 @@
           "$B$ means the area of the triangular base, not a side length.",
           "Any pyramid with base area $B$ and height $h$ uses $Bh/3$."
         ],
-        "answerSummary": "third"
+        "answerSummary": "Use $V=Bh/3$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -8015,7 +8031,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.8C:gen-circumference-formula",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -8057,7 +8073,7 @@
           "The ratio $C/d$ is $\\pi$.",
           "Multiplying both sides by $d$ gives $C=\\pi d$."
         ],
-        "answerSummary": "circumferenceFormula"
+        "answerSummary": "$C=\\pi d$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -8083,7 +8099,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.8C:gen-area-formula",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8125,7 +8141,7 @@
           "The sector model has dimensions about $\\pi r$ by $r$.",
           "Their product is $\\pi r^2$."
         ],
-        "answerSummary": "area"
+        "answerSummary": "$\\pi({{r}})^2$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -8265,7 +8281,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.8C:gen-formula-compare",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -8282,15 +8298,15 @@
       "choices": [
         {
           "id": "right",
-          "label": "Circumference is linear in $r$, while area depends on $r^2$."
+          "label": "Circumference uses $r$ once. Area uses $r$ times $r$."
         },
         {
           "id": "swap",
-          "label": "Area is linear in $r$, while circumference depends on $r^2$."
+          "label": "Area uses $r$ once. Circumference uses $r$ times $r$."
         },
         {
           "id": "same",
-          "label": "Both depend on $r^2$ in the same way."
+          "label": "Both use $r$ times $r$."
         }
       ],
       "responseFields": [
@@ -8304,10 +8320,10 @@
       "solutionReview": {
         "headline": "The models produce $C=2\\pi r$ and $A=\\pi r^2$.",
         "reasoning": [
-          "Circumference contains one factor of $r$.",
-          "Area contains two factors of $r$, so its dependence is quadratic."
+          "Circumference is $2\\pi r$, so $r$ is a factor once.",
+          "Area is $\\pi r^2$, so $r$ is a factor twice."
         ],
-        "answerSummary": "right"
+        "answerSummary": "Circumference uses $r$ once. Area uses $r$ times $r$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -8592,7 +8608,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9A:gen-compare-solids",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -8634,7 +8650,7 @@
           "The prism is $Bh$.",
           "The pyramid is $Bh/3$, so the prism is larger."
         ],
-        "answerSummary": "prism"
+        "answerSummary": "The prism"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -8896,7 +8912,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9B:gen-area-vs-circumference-formula",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -8934,7 +8950,7 @@
           "$A=\\pi r^2$.",
           "$C=2\\pi r$, so the expression with $r^2$ is area."
         ],
-        "answerSummary": "area"
+        "answerSummary": "$\\pi({{r}})^2$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -8960,7 +8976,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9C:gen-rectangle-triangle",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -8973,7 +8989,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A composite figure is a {{w}} by {{h}} rectangle plus a triangle with base {{b}} and height {{t}} that does not overlap. Find total area.",
+      "prompt": "A figure is made of a rectangle, {{w}} by {{h}}, and a triangle with base {{b}} and height {{t}}. They do not overlap. Find total area.",
       "responseFields": [
         {
           "id": "answer",
@@ -8986,7 +9002,7 @@
         "headline": "Add the areas of non-overlapping component figures.",
         "reasoning": [
           "Rectangle area is ${{w}}\\times{{h}}$.",
-          "Triangle area is ${{b}}{{t}}/2$; their sum is {{A}}."
+          "Triangle area is $\\frac{ {{b}}\\cdot{{t}} }{2}$; their sum is {{A}}."
         ],
         "answerSummary": "{{A}}"
       },
@@ -9035,7 +9051,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9C:gen-two-rectangles",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9060,7 +9076,7 @@
       "solutionReview": {
         "headline": "Decompose the figure and add rectangle areas.",
         "reasoning": [
-          "The two rectangle areas are ${{a}}{{b}}$ and ${{c}}{{d}}$.",
+          "The two rectangle areas are ${{a}}\\cdot{{b}}$ and ${{c}}\\cdot{{d}}$.",
           "Adding them gives {{A}} square units."
         ],
         "answerSummary": "{{A}}"
@@ -9107,7 +9123,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9C:gen-semicircle-rectangle",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9120,7 +9136,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A composite figure has a {{w}} by {{h}} rectangle plus a semicircle of radius {{r}} with no overlap. Use $\\pi\\approx3.14$. Find total area.",
+      "prompt": "A figure is made of a rectangle, {{w}} by {{h}}, and a semicircle of radius {{r}}. They do not overlap. Use $\\pi\\approx3.14$. Find total area.",
       "responseFields": [
         {
           "id": "answer",
@@ -9162,7 +9178,7 @@
           }
         },
         "derived": {
-          "A": "w*h+314*r*r/200"
+          "A": "round(100*w*h+157*r*r)/100"
         }
       }
     },
@@ -9236,7 +9252,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9249,19 +9265,19 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A composite figure consists of a {{w}} by {{h}} rectangle and an attached triangle with base {{b}} and height {{t}}. Which expression correctly models its area?",
+      "prompt": "A figure is made of a rectangle, {{w}} by {{h}}, and an attached triangle with base {{b}} and height {{t}}. Which expression correctly models its area?",
       "choices": [
         {
           "id": "right",
-          "label": "${{w}}{{h}}+({{b}}{{t}})/2$"
+          "label": "${{w}}\\cdot{{h}}+\\frac{ {{b}}\\cdot{{t}} }{2}$"
         },
         {
           "id": "double",
-          "label": "${{w}}{{h}}+{{b}}{{t}}$"
+          "label": "${{w}}\\cdot{{h}}+{{b}}\\cdot{{t}}$"
         },
         {
           "id": "subtract",
-          "label": "${{w}}{{h}}-({{b}}{{t}})/2$"
+          "label": "${{w}}\\cdot{{h}}-\\frac{ {{b}}\\cdot{{t}} }{2}$"
         }
       ],
       "responseFields": [
@@ -9278,7 +9294,7 @@
           "The rectangle contributes $wh$.",
           "The triangle contributes $bt/2$, so the correct model adds those terms."
         ],
-        "answerSummary": "right"
+        "answerSummary": "${{w}}\\cdot{{h}}+\\frac{ {{b}}\\cdot{{t}} }{2}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -9587,7 +9603,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9D:gen-net-method",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9600,7 +9616,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A rectangular prism net has six faces generated from dimensions {{l}}, {{w}}, {{h}}. Which expression gives total surface area?",
+      "prompt": "A net of a rectangular prism has six faces. The prism has length $l={{l}}$, width $w={{w}}$, and height $h={{h}}$. Which expression gives its total surface area?",
       "choices": [
         {
           "id": "sa",
@@ -9629,7 +9645,7 @@
           "There are two $lw$, two $lh$, and two $wh$ faces.",
           "Their total is $2(lw+lh+wh)$."
         ],
-        "answerSummary": "sa"
+        "answerSummary": "$2(lw+lh+wh)$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -9665,7 +9681,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10A:gen-two-step-equation",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -9678,7 +9694,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A gym charges a one-time fee of ${{b}}$ plus ${{m}}$ dollars per visit. A member pays ${{total}}$. Write an equation for visits $x$.",
+      "prompt": "A gym charges a one-time fee of {{b}} dollars plus {{m}} dollars per visit. A member pays {{total}} dollars. Let $x$ be the number of visits. Write an equation that adds the fee and the cost of the visits.",
       "responseFields": [
         {
           "id": "answer",
@@ -9732,7 +9748,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10A:gen-at-most-inequality",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9745,7 +9761,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A club has ${{b}}$ dollars already and earns ${{m}}$ dollars per sale. It may collect at most ${{limit}}$ dollars. Write an inequality for sales $x$.",
+      "prompt": "A club has ${{b}}$ dollars already and earns ${{m}}$ dollars per sale. It may collect at most ${{limit}}$ dollars. Let $x$ be the number of sales. Write an inequality that adds the money it has and the money it earns.",
       "responseFields": [
         {
           "id": "answer",
@@ -9866,7 +9882,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10A:gen-match-model",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9879,7 +9895,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A taxi charges ${{b}}$ dollars plus ${{m}}$ dollars per mile. A trip costs ${{total}}$. Which equation models miles $x$?",
+      "prompt": "A taxi charges {{b}} dollars plus {{m}} dollars per mile. A trip costs {{total}} dollars. Which equation models the miles, $x$?",
       "choices": [
         {
           "id": "right",
@@ -9891,7 +9907,7 @@
         },
         {
           "id": "product",
-          "label": "${{m}}{{b}}x={{total}}$"
+          "label": "$({{m}}+{{b}})x={{total}}$"
         }
       ],
       "responseFields": [
@@ -9908,7 +9924,7 @@
           "The per-mile charge multiplies $x$.",
           "The one-time charge is added, producing ${{m}}x+{{b}}={{total}}$."
         ],
-        "answerSummary": "right"
+        "answerSummary": "${{m}}x+{{b}}={{total}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -9946,24 +9962,24 @@
       "id": "mm_gen_7_7_10A_reverse-total",
       "active": true,
       "alignmentKeys": [
-        "texas:7.10A"
+        "texas:7.11A"
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10A:gen-reverse-total",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
       "dok": 2,
       "calculatorPolicy": "inherit",
-      "assessedConstruct": "7.10A",
+      "assessedConstruct": "7.11A",
       "taskType": "reverseReasoning",
       "representation": "symbolic",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A situation is modeled by ${{m}}x-{{b}}={{total}}$. Write the equivalent condition after adding {{b}} to both sides.",
+      "prompt": "Add {{b}} to both sides of ${{m}}x-{{b}}={{total}}$. Write the new equation.",
       "responseFields": [
         {
           "id": "answer",
@@ -9973,10 +9989,10 @@
         }
       ],
       "solutionReview": {
-        "headline": "Equivalent equations preserve the constraint while undoing one operation.",
+        "headline": "Adding the same number to both sides keeps the equation true.",
         "reasoning": [
           "Add {{b}} to each side.",
-          "The equivalent condition is ${{m}}x={{rhs}}$."
+          "The new equation is ${{m}}x={{rhs}}$."
         ],
         "answerSummary": "{{m}}x={{rhs}}"
       },
@@ -10017,7 +10033,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-greater-ray",
-      "familyVersion": 1,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10031,14 +10047,13 @@
         "kit": 2
       },
       "type": "intervalNumberLine",
-      "prompt": "Solve ${{m}}x+{{b}}>{{rhs}}$ and graph the solution on the number line.",
+      "prompt": "Solve ${{m}}x{{b|term}}>{{rhs}}$ and graph the solution on the number line.",
       "min": -12,
       "max": 12,
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x>{{v}}",
       "expectedIntervals": [
@@ -10052,10 +10067,10 @@
       "solutionReview": {
         "headline": "Undo the two operations, then graph an open ray for a strict inequality.",
         "reasoning": [
-          "Subtract {{b}} and divide by positive {{m}} to get $x>{{v}}$.",
+          "Undo the constant on both sides: ${{rhs}} {{nb|signed}}={{mv}}$. Then divide by {{m}} to get $x>{{v}}$.",
           "Use an open endpoint at {{v}} and shade to the right."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x>{{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10073,7 +10088,10 @@
           "b": {
             "type": "int",
             "min": -10,
-            "max": 10
+            "max": 10,
+            "exclude": [
+              0
+            ]
           },
           "v": {
             "type": "int",
@@ -10082,7 +10100,10 @@
           }
         },
         "derived": {
-          "rhs": "m*v+b"
+          "rhs": "m*v+b",
+          "nb": "-b",
+          "ab": "abs(b)",
+          "mv": "m*v"
         }
       }
     },
@@ -10094,7 +10115,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-at-least-ray",
-      "familyVersion": 1,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10108,14 +10129,13 @@
         "kit": 2
       },
       "type": "intervalNumberLine",
-      "prompt": "A requirement is modeled by ${{m}}x-{{b}}>={{rhs}}$. Solve it, then represent all qualifying values on the number line.",
+      "prompt": "A requirement is modeled by ${{m}}x-{{b}}\\ge{{rhs}}$. Solve it, then represent all qualifying values on the number line.",
       "min": -12,
       "max": 12,
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x>={{v}}",
       "expectedIntervals": [
@@ -10132,7 +10152,7 @@
           "Add {{b}} and divide by {{m}} to get $x\\ge{{v}}$.",
           "Use a closed endpoint at {{v}} and shade right."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x\\ge{{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10171,7 +10191,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-less-ray",
-      "familyVersion": 1,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10185,14 +10205,13 @@
         "kit": 2
       },
       "type": "intervalNumberLine",
-      "prompt": "Solve ${{m}}x+{{b}}<{{rhs}}$ and graph the solution.",
+      "prompt": "Solve ${{m}}x{{b|term}}<{{rhs}}$ and graph the solution.",
       "min": -12,
       "max": 12,
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x<{{v}}",
       "expectedIntervals": [
@@ -10209,7 +10228,7 @@
           "Undo addition and division to get $x<{{v}}$.",
           "Use an open endpoint at {{v}} and shade left."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x<{{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10227,7 +10246,10 @@
           "b": {
             "type": "int",
             "min": -10,
-            "max": 10
+            "max": 10,
+            "exclude": [
+              0
+            ]
           },
           "v": {
             "type": "int",
@@ -10248,7 +10270,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-at-most-ray",
-      "familyVersion": 1,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10262,14 +10284,13 @@
         "kit": 2
       },
       "type": "intervalNumberLine",
-      "prompt": "Determine every value satisfying ${{m}}x-{{b}}<={{rhs}}$, then show the closed-left solution ray on the number line.",
+      "prompt": "Determine every value satisfying ${{m}}x-{{b}}\\le{{rhs}}$, then show the closed-left solution ray on the number line.",
       "min": -12,
       "max": 12,
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x<={{v}}",
       "expectedIntervals": [
@@ -10286,7 +10307,7 @@
           "Solving gives $x\\le{{v}}$.",
           "Use a closed endpoint at {{v}} and shade to the left."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x\\le{{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10392,7 +10413,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10C:gen-equation-scenario",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10434,7 +10455,7 @@
           "${{m}}x$ represents {{m}} per unit.",
           "Adding {{b}} models the starting fee."
         ],
-        "answerSummary": "right"
+        "answerSummary": "A ${{b}}$ starting fee plus ${{m}}$ per unit totals ${{total}}$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10476,7 +10497,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10C:gen-at-most-scenario",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10518,7 +10539,7 @@
           "The left side models the total cost.",
           "The symbol $\\le$ caps that cost at {{limit}}."
         ],
-        "answerSummary": "right"
+        "answerSummary": "A cost of ${{b}}$ plus ${{m}}$ per item must be no more than ${{limit}}$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10557,7 +10578,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10C:gen-at-least-scenario",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10599,7 +10620,7 @@
           "The $-{{b}}$ term is an expense or deduction.",
           "$\\ge{{goal}}$ means the final amount meets or exceeds {{goal}}."
         ],
-        "answerSummary": "right"
+        "answerSummary": "Earn ${{m}}$ per item, subtract a ${{b}}$ expense, and end with at least ${{goal}}$."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10638,7 +10659,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10C:gen-reverse-interpret",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10663,7 +10684,7 @@
         },
         {
           "id": "times",
-          "label": "${{m}}{{b}}x={{total}}$"
+          "label": "$({{m}}+{{b}})x={{total}}$"
         }
       ],
       "responseFields": [
@@ -10680,7 +10701,7 @@
           "If subtracting {{b}} from both sides produced ${{m}}x={{rhs}}$, the original right side was {{rhs}}+{{b}}={{total}}.",
           "Thus the original equation is ${{m}}x+{{b}}={{total}}$."
         ],
-        "answerSummary": "plus"
+        "answerSummary": "${{m}}x+{{b}}={{total}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10719,7 +10740,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10C:gen-error-story",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10761,7 +10782,7 @@
           "${{m}}x$ changes with the number of items.",
           "The standalone {{b}} is the fixed starting amount."
         ],
-        "answerSummary": "roles"
+        "answerSummary": "The coefficient {{m}} is the per-item rate; {{b}} is the fixed amount."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -10797,7 +10818,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11A:gen-add-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10819,10 +10840,10 @@
       "solutionReview": {
         "headline": "Undo the constant term, then undo multiplication.",
         "reasoning": [
-          "Use inverse operations on both sides while keeping the equation balanced.",
-          "The isolated solution is $x={{v}}$."
+          "Subtract {{b}} from both sides: ${{m}}x={{mv}}$.",
+          "Divide both sides by {{m}}: $x={{v}}$."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x={{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10849,7 +10870,8 @@
           }
         },
         "derived": {
-          "rhs": "m*v+b"
+          "rhs": "m*v+b",
+          "mv": "m*v"
         }
       }
     },
@@ -10861,7 +10883,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11A:gen-subtract-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10886,7 +10908,7 @@
           "The statement models ${{m}}x-{{b}}={{rhs}}$.",
           "Add {{b}} to both sides and divide by {{m}} to get $x={{v}}$."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x={{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10925,7 +10947,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11A:gen-negative-constant",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10950,7 +10972,7 @@
           "Undo the signed constant {{b}} on both sides.",
           "Then divide by {{m}} to isolate $x={{v}}$."
         ],
-        "answerSummary": "Review the completed representation."
+        "answerSummary": "$x={{v}}$"
       },
       "attemptFeedback": [
         "Check your representation against the original condition."
@@ -10989,7 +11011,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11A:gen-solve-at-least",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11002,7 +11024,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Solve ${{m}}x+{{b}}\\ge{{rhs}}$.",
+      "prompt": "Solve ${{m}}x{{b|term}}\\ge{{rhs}}$.",
       "responseFields": [
         {
           "id": "answer",
@@ -11014,7 +11036,7 @@
       "solutionReview": {
         "headline": "Positive division preserves the inequality direction.",
         "reasoning": [
-          "Subtract {{b}} from both sides.",
+          "Undo the constant on both sides: ${{rhs}} {{nb|signed}}={{mv}}$.",
           "Divide by positive {{m}} to obtain $x\\ge{{v}}$."
         ],
         "answerSummary": "x>={{v}}"
@@ -11035,7 +11057,10 @@
           "b": {
             "type": "int",
             "min": -10,
-            "max": 20
+            "max": 20,
+            "exclude": [
+              0
+            ]
           },
           "v": {
             "type": "int",
@@ -11044,7 +11069,9 @@
           }
         },
         "derived": {
-          "rhs": "m*v+b"
+          "rhs": "m*v+b",
+          "nb": "-b",
+          "mv": "m*v"
         }
       }
     },
@@ -11123,7 +11150,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-equation-true",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -11165,7 +11192,7 @@
           "Substitute $x={{v}}$.",
           "The left side becomes {{rhs}}, matching the right side."
         ],
-        "answerSummary": "right"
+        "answerSummary": "${{v}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11211,7 +11238,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-inequality-test",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11253,7 +11280,7 @@
           "At $x={{v}}$, the two sides are equal, so the strict inequality is false.",
           "A larger input {{truev}} makes the left side greater because {{m}} is positive."
         ],
-        "answerSummary": "true"
+        "answerSummary": "${{truev}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11294,7 +11321,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-boundary-inclusive",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11332,7 +11359,7 @@
           "Substituting $x={{v}}$ makes the left side exactly {{rhs}}.",
           "Equality satisfies a less-than-or-equal condition."
         ],
-        "answerSummary": "yes"
+        "answerSummary": "Yes"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11371,7 +11398,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-find-false-value",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11384,7 +11411,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "The solution to ${{m}}x+{{b}}\\ge{{rhs}}$ is $x\\ge{{v}}$. Give a generated value {{d}} units below the boundary that does not satisfy it.",
+      "prompt": "The solution to ${{m}}x+{{b}}\\ge{{rhs}}$ is $x\\ge{{v}}$. What number is {{d}} less than {{v}}? That number does not satisfy the inequality.",
       "responseFields": [
         {
           "id": "answer",
@@ -11444,7 +11471,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-candidate-table",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11508,7 +11535,7 @@
           "The target right side is {{rhs}}.",
           "Substituting {{v}} produces exactly {{rhs}}."
         ],
-        "answerSummary": "v"
+        "answerSummary": "${{v}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11793,7 +11820,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11C:gen-angle-equation-choice",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11835,7 +11862,7 @@
           "The two adjacent angles partition a straight angle.",
           "Their measures must add to 180°."
         ],
-        "answerSummary": "supp"
+        "answerSummary": "$x+{{a}}=180$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11861,7 +11888,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.12A:gen-compare-medians",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -11899,7 +11926,7 @@
           "Group A median is {{a}}.",
           "Group B median is {{b}}, which is larger."
         ],
-        "answerSummary": "B"
+        "answerSummary": "Group B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -11930,7 +11957,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.12A:gen-compare-iqr",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11968,7 +11995,7 @@
           "Group A IQR is {{ai}}.",
           "Group B IQR is {{bi}}, which is larger."
         ],
-        "answerSummary": "B"
+        "answerSummary": "Group B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12076,7 +12103,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.12A:gen-shape-center-spread",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12118,7 +12145,7 @@
           "Both groups have median {{m}}.",
           "B has the larger range, so its spread is greater by that measure."
         ],
-        "answerSummary": "spread"
+        "answerSummary": "The centers match, but Group B is more spread out by range."
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12447,7 +12474,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.12B:gen-reverse-population",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -12473,7 +12500,7 @@
         "headline": "Reverse the percent relationship to recover the population size.",
         "reasoning": [
           "${{p}}/100$ of the population equals {{count}}.",
-          "The generated population is {{pop}}."
+          "Divide: $\\frac{ {{count}} }{ {{p}}/100 }={{pop}}$. The population is {{pop}}."
         ],
         "answerSummary": "{{pop}}"
       },
@@ -12586,7 +12613,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.12C:gen-compare-sample-means",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -12624,7 +12651,7 @@
           "Sample A mean is {{a}}.",
           "Sample B mean is {{b}}, substantially larger in these samples."
         ],
-        "answerSummary": "B"
+        "answerSummary": "Population B"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -12717,7 +12744,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.12C:gen-overlap-interpretation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12730,7 +12757,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Two random-sample box plots have medians {{a}} and {{b}}, with {{b}} much larger. Which inference is most reasonable?",
+      "prompt": "Two box plots show random samples. Sample A, from Population A, has median {{a}}. Sample B, from Population B, has median {{b}}. Which inference is most reasonable?",
       "choices": [
         {
           "id": "B",
@@ -12953,7 +12980,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13A:gen-sales-tax",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -12966,7 +12993,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "An item costs ${{price}}$ and sales tax is {{p}}%. How much sales tax is charged?",
+      "prompt": "An item costs {{price}} dollars and sales tax is {{p}}%. How much sales tax is charged?",
       "responseFields": [
         {
           "id": "answer",
@@ -12995,10 +13022,9 @@
             "type": "choice",
             "values": [
               5,
-              8,
-              10,
-              20,
-              25
+              6,
+              7,
+              8
             ]
           },
           "k": {
@@ -13021,7 +13047,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13A:gen-total-with-tax",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13034,7 +13060,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A purchase is ${{price}}$ with {{p}}% sales tax. Find the total paid.",
+      "prompt": "A purchase is {{price}} dollars before {{p}}% sales tax. Find the total paid.",
       "responseFields": [
         {
           "id": "answer",
@@ -13063,10 +13089,9 @@
             "type": "choice",
             "values": [
               5,
-              8,
-              10,
-              20,
-              25
+              6,
+              7,
+              8
             ]
           },
           "k": {
@@ -13090,7 +13115,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13A:gen-income-tax",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13103,7 +13128,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A worker earns ${{wages}}$ and a simplified income-tax rate is {{p}}%. How much tax is calculated at that rate?",
+      "prompt": "A worker earns {{wages}} dollars. A simplified income-tax rate is {{p}}%. How much tax is that?",
       "responseFields": [
         {
           "id": "answer",
@@ -13157,7 +13182,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13A:gen-pretax-price",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13170,7 +13195,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A receipt total is ${{total}}$ after adding {{p}}% tax to a pre-tax price of ${{price}}$. What was the pre-tax price?",
+      "prompt": "A receipt total is {{total}} dollars after {{p}}% sales tax. What was the price before tax?",
       "responseFields": [
         {
           "id": "answer",
@@ -13180,10 +13205,10 @@
         }
       ],
       "solutionReview": {
-        "headline": "Reverse the tax addition to recover the original purchase price.",
+        "headline": "Divide the total by the percent it represents.",
         "reasoning": [
-          "The tax amount is {{tax}} on this generated price.",
-          "Subtract it from {{total}} to recover {{price}}."
+          "The total is $100\\%+{{p}}\\%={{g}}\\%$ of the price before tax.",
+          "${{total}}\\div\\frac{ {{g}} }{100}={{price}}$, so the price before tax was {{price}} dollars."
         ],
         "answerSummary": "{{price}}"
       },
@@ -13199,9 +13224,9 @@
             "type": "choice",
             "values": [
               5,
-              10,
-              20,
-              25
+              6,
+              7,
+              8
             ]
           },
           "k": {
@@ -13213,7 +13238,8 @@
         "derived": {
           "price": "100*k",
           "tax": "p*k",
-          "total": "price+tax"
+          "total": "price+tax",
+          "g": "100+p"
         }
       }
     },
@@ -13225,7 +13251,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13A:gen-compare-tax-rates",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -13238,7 +13264,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Two equal-priced purchases are taxed at {{a}}% and {{b}}%, with {{b}} larger. Which produces more tax?",
+      "prompt": "Two purchases with the same price are taxed at {{a}}% and {{b}}%. Which one is charged more tax?",
       "choices": [
         {
           "id": "A",
@@ -13263,7 +13289,7 @@
           "Both rates apply to the same purchase price.",
           "Because {{b}}% is greater than {{a}}%, it produces more tax."
         ],
-        "answerSummary": "B"
+        "answerSummary": "The {{b}}% tax"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -13276,12 +13302,12 @@
           "a": {
             "type": "int",
             "min": 1,
-            "max": 8
+            "max": 4
           },
           "b": {
             "type": "int",
-            "min": 10,
-            "max": 25
+            "min": 5,
+            "max": 8
           },
           "price": {
             "type": "int",
@@ -13299,7 +13325,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13E:gen-simple-interest",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -13312,7 +13338,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "An account has principal ${{P}}, simple interest rate {{r}}% per year, for {{t}} years. Find the interest earned.",
+      "prompt": "An account has principal ${{P}}, simple interest rate {{r}}% per year, for {{t}} year{{t|plural}}. Find the interest earned.",
       "responseFields": [
         {
           "id": "answer",
@@ -13371,7 +13397,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13E:gen-simple-balance",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13384,7 +13410,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Principal ${{P}} earns simple interest at {{r}}% for {{t}} years. Find the ending balance.",
+      "prompt": "Principal ${{P}} earns simple interest at {{r}}% for {{t}} year{{t|plural}}. Find the ending balance.",
       "responseFields": [
         {
           "id": "answer",
@@ -13444,7 +13470,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13E:gen-compound-balance",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13470,7 +13496,7 @@
         "headline": "Compound interest applies the growth factor to the updated balance each year.",
         "reasoning": [
           "The annual growth factor is $1+{{r}}/100$.",
-          "After {{t}} years the generated balance is {{A}}."
+          "After {{t}} years the balance is ${{P}}\\times(1+{{r}}/100)^{{t}}$ dollars, which is {{A}} to the nearest cent."
         ],
         "answerSummary": "{{A}}"
       },
@@ -13515,7 +13541,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13E:gen-compare-interest",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13528,7 +13554,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Two accounts both start at ${{P}} with {{r}}% annual interest for {{t}} years. One uses simple interest and one compounds annually. Which generally earns more when {{t}}>1?",
+      "prompt": "Two accounts both start at ${{P}} with {{r}}% annual interest for {{t}} years. One uses simple interest and one compounds annually. Which earns more after {{t}} years?",
       "choices": [
         {
           "id": "compound",
@@ -13682,7 +13708,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13F:gen-percent-discount",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -13695,7 +13721,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A ${{price}}$ item is on sale for {{p}}% off. How much is the discount?",
+      "prompt": "An item costs {{price}} dollars and is on sale for {{p}}% off. How much is the discount?",
       "responseFields": [
         {
           "id": "answer",
@@ -13750,7 +13776,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13F:gen-rebate-final",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13763,7 +13789,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A product costs ${{price}}$ and has a ${{rebate}}$ mail-in rebate. What is the effective cost after receiving the rebate?",
+      "prompt": "A product costs {{price}} dollars and has a mail-in rebate of {{rebate}} dollars. What is the cost after the rebate arrives?",
       "responseFields": [
         {
           "id": "answer",
@@ -13815,7 +13841,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13F:gen-coupon-vs-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -13853,7 +13879,7 @@
           "Option A saves {{coupon}} dollars.",
           "Option B saves {{percentDisc}} dollars, which is larger."
         ],
-        "answerSummary": "B"
+        "answerSummary": "{{p}}% off"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -13900,7 +13926,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13F:gen-sale-price",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13913,7 +13939,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A ${{price}}$ product is {{p}}% off. What is the sale price?",
+      "prompt": "A product costs {{price}} dollars and is {{p}}% off. What is the sale price?",
       "responseFields": [
         {
           "id": "answer",
@@ -13969,7 +13995,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.13F:gen-incentive-order",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -13982,7 +14008,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A store offers {{p}}% off and then a ${{coupon}}$ coupon. Which expression models the final price of a ${{price}}$ item?",
+      "prompt": "A store offers {{p}}% off and then a coupon for {{coupon}} dollars off. Which expression models the final price of an item that costs {{price}} dollars?",
       "choices": [
         {
           "id": "right",
@@ -14011,7 +14037,7 @@
           "First multiply by $1-{{p}}/100$ to apply the sale.",
           "Then subtract the fixed coupon {{coupon}}."
         ],
-        "answerSummary": "right"
+        "answerSummary": "${{price}}(1-{{p}}/100)-{{coupon}}$"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."

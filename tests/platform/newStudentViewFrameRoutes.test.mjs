@@ -247,7 +247,7 @@ test('with the switch on and no routes yet, the chrome draws no navigation and d
 
 test('during a secure exam the chrome draws nothing, routes or not: a rail is a way out of a locked test', async () => {
   await withChrome(async ({ draw, container, caught }) => {
-    await draw(frameWith(routesFor('exam', {}), { secureExam: true }));
+    await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-session-1' }));
     assert.equal(elements(container).length, 0);
     assert.deepEqual(caught, []);
   });

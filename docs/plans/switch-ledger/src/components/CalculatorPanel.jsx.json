@@ -1,0 +1,3 @@
+[
+{"key":"fcaf3981486ece34","at":"+321,14","box":"a","what":"NEEDS THE OWNER'S YES. While the keypad calculator is open, Escape pressed on the button that opened it closes the calculator; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). No switch."}
+]

@@ -6,7 +6,6 @@
  */
 import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../platform/studentName';
 import { LIVE_ATTENDANCE_MARK, attendanceIsAbsent, normalizeLiveAttendance } from '../../platform/teacher/liveAttendance.js';
-import { smallButtonStyle } from './liveMonitorStyles.js';
 
 const ATTENDANCE_LABEL = {
   [LIVE_ATTENDANCE_MARK.PRESENT]: 'Present',
@@ -16,7 +15,7 @@ const ATTENDANCE_LABEL = {
   unexcused: 'Absent',
 };
 
-export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null }) {
+export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null, buttonStyle = null }) {
   // Named students by name, then any with no name on file (by id). The id is
   // always the secondary line here, never the name.
   const sorted = roster
@@ -56,7 +55,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
                     disabled={busy}
                     onClick={() => onMark(student, value)}
                     aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
-                    style={{ ...smallButtonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
+                    style={{ ...buttonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
                   >
                     {label}
                   </button>

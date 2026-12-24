@@ -16,6 +16,16 @@
  * the tree BEFORE the check (5deed0ef9, the pair's head), with
  * ANSWER_FORM_UNCHANGED_WRITE=1; on this tree the record must be the same,
  * byte for byte. Synthetic identities only.
+ *
+ * WHEN THE STORED LESSON IS CORRECTED, make the record again, and make it
+ * twice: with this folder and the corrected lesson on the code before the
+ * check (cbd6565cf^), and on this tree. The two must be the same, byte for
+ * byte. Against the record before, only the sha256 of the lesson documents
+ * may differ, never an answer, a read or a write. One exception: a
+ * correction to Question 14 (a2r1-p-14), which this test sends, also changes
+ * the planHash in the answers and the sha256 of the version event and the
+ * repair history. (answerFormKeyLesson.json has to equal the compiled lesson:
+ * tests/platform/answerFormKeyCheck.test.mjs.)
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';

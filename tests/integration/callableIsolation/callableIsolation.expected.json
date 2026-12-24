@@ -6127,6 +6127,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "reviewLateAnswers": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "classIds"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "reviewRetroactiveAccommodation": {
       "module": "gradingFunctions.js",
       "takes": [

@@ -338,6 +338,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
     // `modeling` too) are a key at every depth and move.
     'studentBuild.rewrite', 'studentBuild.boundary', 'studentBuild.lineStyle', 'studentBuild.shading',
     'reasoning.testPoint', 'reasoning.boundaryProbe', 'reasoning.classifyRegion', 'reasoning.vertices',
+    // Whether the student's own point must be a solution: the prompt says so.
+    'reasoning.ownPointIsSolution',
     'askClassification', 'askVertices', 'allowStudentTestPoint',
     // The Radical Workshop: whether variables are taken as positive, whether the
     // factoring step is asked, whether an exponent must be in lowest terms, and

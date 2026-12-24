@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3A:v2-graph-slope",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -21,7 +21,7 @@
       "taskType": "representationTranslation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Plot two points on $y={{m}}x{{b|signed}}$, then determine the slope from the graph.",
+      "prompt": "Plot two points on $y={{m|coef}}x{{b|term}}$, then determine the slope from the graph.",
       "functionSpec": {
         "type": "linear",
         "m": "{{m}}",
@@ -198,7 +198,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3A:v2-standard-form-slope",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -207,7 +207,7 @@
       "assessedConstruct": "A.3A",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "The line is written in standard form ${{A}}x+{{B}}y={{C}}$. Determine its slope without graphing it.",
+      "prompt": "The line is written in standard form ${{A|coef}}x+{{B|coef}}y={{C}}$. Determine its slope without graphing it.",
       "responseFields": [
         {
           "id": "answer",
@@ -219,7 +219,7 @@
       "solutionReview": {
         "headline": "Standard form can be rearranged to reveal slope.",
         "reasoning": [
-          "Solving ${{A}}x+{{B}}y={{C}}$ for y gives a coefficient of x equal to $-{{A}}/{{B}}$.",
+          "Solving ${{A|coef}}x+{{B|coef}}y={{C}}$ for y gives a coefficient of x equal to $-{{A}}/{{B}}$.",
           "Because ${{A}}=-({{m}})({{B}})$, that quotient simplifies to {{m}}."
         ]
       },
@@ -265,7 +265,7 @@
           "coverageKey": "adaptive-d2b4-fractional-standard-form-slope",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "The line is written in standard form ${{A}}x+{{B}}y={{C}}$. Determine its slope exactly. The coefficients are chosen so the slope is not an integer, so simplify the ratio $-A/B$ rather than estimating from a graph.",
+          "prompt": "The line is written in standard form ${{A|coef}}x+{{B|coef}}y={{C}}$. Determine its slope exactly. The coefficients are chosen so the slope is not an integer, so simplify the ratio $-A/B$ rather than estimating from a graph.",
           "responseFields": [
             {
               "id": "numerator",
@@ -289,10 +289,10 @@
           "solutionReview": {
             "headline": "Standard form reveals slope through the ratio -A/B.",
             "reasoning": [
-              "Solving {{A}}x+{{B}}y={{C}} for y gives slope -{{A}}/{{B}}.",
-              "That ratio equals {{m}}."
+              "Solving {{A|coef}}x+{{B|coef}}y={{C}} for y gives slope $-\\frac{{{A}}}{{{B}}}$.",
+              "A and B share no factor, so the fraction is already in simplest form."
             ],
-            "answerSummary": "Slope {{m}}."
+            "answerSummary": "Slope $-\\frac{{{A}}}{{{B}}}$."
           },
           "attemptFeedback": [
             "Do not use C when finding slope; only A and B determine -A/B."
@@ -339,7 +339,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3A:v2-point-slope-read",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -348,7 +348,7 @@
       "assessedConstruct": "A.3A",
       "taskType": "conceptual",
       "representation": "symbolic",
-      "prompt": "The line is written in point-slope form $y-({{y1}})={{m}}(x-({{x1}}))$. What is its slope?",
+      "prompt": "The line is written in point-slope form $y-{{y1}}={{m|coef}}{{x1|xshift}}$. What is its slope?",
       "responseFields": [
         {
           "id": "answer",
@@ -401,7 +401,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3A:v2-error-reciprocal-slope",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -410,7 +410,7 @@
       "assessedConstruct": "A.3A",
       "taskType": "errorAnalysis",
       "representation": "orderedPairs",
-      "prompt": "Between $({{x1}},{{y1}})$ and $({{x2}},{{y2}})$, a student divides the run by the rise and reports slope ${{wrong}}$. Correct the student's slope.",
+      "prompt": "Between $({{x1}},{{y1}})$ and $({{x2}},{{y2}})$, a student divides the run by the rise and reports slope $\\frac{{{run}}}{{{rise}}}$. Correct the student's slope.",
       "responseFields": [
         {
           "id": "answer",
@@ -477,7 +477,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "The points $({{x1}},{{y1}})$ and $({{x2}},{{y2}})$ lie on a line that can also be written as ${{A}}x+{{B}}y={{C}}$. A student reports slope {{wrong}} after dividing run by rise. Determine the slope from the points AND independently from standard form, decide whether the two correct methods agree, and diagnose the student's reciprocal error.",
+          "prompt": "The points $({{x1}},{{y1}})$ and $({{x2}},{{y2}})$ lie on a line that can also be written as ${{A}}x+{{B}}y={{C}}$. A student reports slope $\\frac{{{run}}}{{{rise}}}$ after dividing run by rise. Determine the slope from the points AND independently from standard form, decide whether the two correct methods agree, and diagnose the student's reciprocal error.",
           "responseFields": [
             {
               "id": "run",
@@ -541,7 +541,7 @@
             "reasoning": [
               "From the points, slope is {{rise}}/{{run}}={{m}}.",
               "For ${{A}}x+{{B}}y={{C}}$, solving for y gives slope $-{{A}}/{{B}}={{m}}$.",
-              "The student's {{wrong}} is the reciprocal because run and rise were reversed."
+              "The student's $\\frac{{{run}}}{{{rise}}}$ is the reciprocal because run and rise were reversed."
             ],
             "answerSummary": "Both valid methods give slope {{m}}."
           },

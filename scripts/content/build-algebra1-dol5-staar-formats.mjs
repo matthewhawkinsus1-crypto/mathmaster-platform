@@ -424,7 +424,7 @@ const q05 = {
       'The x-intercept is ({{z}}, 0), on the x-axis. (0, {{z}}) is a point on the y-axis, so that statement is false.',
       'The slope is {{m}}, the coefficient of x. {{b}} is the constant term, so "the slope is {{b}}" is false.',
     ],
-    answerSummary: 'True, True, False, False, False (zero {{z}}; y-intercept (0, {{b}}))',
+    answerSummary: 'True: the zero is {{z}}; the y-intercept is (0, {{b}}). The other three are false.',
     commonError: 'Writing the x-intercept as (0, {{z}}). On the x-axis y is 0, so the x-intercept is ({{z}}, 0).',
   },
   generator: {
@@ -479,7 +479,7 @@ const q06 = {
   solutionReview: {
     headline: 'The x-intercept is ({{p}}, 0) and the y-intercept is (0, {{q}}).',
     reasoning: [
-      'x-intercept: set y = 0. Then {{A}}x = {{C}}, so x = {{p}}. The point is ({{p}}, 0).',
+      'x-intercept: set y = 0. Then {{A|coef}}x = {{C}}, so x = {{p}}. The point is ({{p}}, 0).',
       'y-intercept: set x = 0. Then {{B}}y = {{C}}, so y = {{q}}. The point is (0, {{q}}).',
       'Why not the others: (0, {{p}}) puts the x-intercept on the y-axis. (0, {{C}}) forgets to divide by {{B}}. ({{q}}, 0) uses the y-intercept’s value for the x-intercept.',
     ],
@@ -739,7 +739,7 @@ const q10 = {
     },
   ],
   misconceptions: [
-    { match: ['{{P}}', '{{K}}'], message: 'Those are the right two numbers in the wrong places. Check: {{P}} pies at {{p}} dollars and {{K}} cakes at {{c}} dollars make {{T}} dollars.' },
+    { match: ['{{P}}', '{{K}}'], message: 'That number belongs in the other box. Check: {{P}} pies at {{p}} dollars and {{K}} cakes at {{c}} dollars make {{T}} dollars.' },
     { match: ['{{N}}'], message: '{{N}} is the number of pies and cakes together. Each drop-down asks for one kind.' },
     { match: ['{{H}}'], message: 'Splitting {{N}} in half assumes the bakery sold the same number of each. Check the money: it does not make {{T}} dollars.' },
   ],
@@ -845,6 +845,7 @@ const q11 = {
     constraints: [
       'w1 != w2', 'w2 != b2', 'x != y', 'w1*x + y != w2*x + b2*y',
       'x + w1*y != w1*x + y', 'b2*x + w2*y != w2*x + b2*y', 'w2*x + b2*y != w1*x + y',
+      'w1*b2 != w2',
     ],
   },
   questionFamily: family,
@@ -885,7 +886,7 @@ const q12 = {
     correct: 'parallel',
   },
   solutionReview: {
-    headline: 'No solution; infinitely many; one solution; one solution.',
+    headline: 'Compare slopes first, then y-intercepts.',
     reasoning: [
       'y = {{m|coef}}x {{b1|signed}} and y = {{m|coef}}x {{b2|signed}}: the same slope and different y-intercepts. The lines are parallel, so there is no solution.',
       '{{nkm|coef}}x + {{k}}y = {{kb1}}: divide every term by {{k}} and solve for y. It is y = {{m|coef}}x {{b1|signed}}, the same line as the first equation, so there are infinitely many solutions.',
@@ -893,7 +894,7 @@ const q12 = {
       'y = {{s}} is a horizontal line and x = {{t}} is a vertical line. They cross once, at ({{t}}, {{s}}). One solution.',
       'Why not the others: the same y-intercept does not make the same line when the slopes differ, and equations that look different can still be the same line.',
     ],
-    answerSummary: 'no solution; infinitely many solutions; one solution; one solution',
+    answerSummary: 'Parallel lines: none. The same line written two ways: infinitely many. The two pairs that cross: one each.',
     commonError: 'Deciding from how the equations look. Solved for y, {{nkm|coef}}x + {{k}}y = {{kb1}} is y = {{m|coef}}x {{b1|signed}}: the same line, so infinitely many solutions.',
   },
   generator: {
@@ -1104,8 +1105,8 @@ const q01Honors = {
     { match: ['0'], message: '0 is not a value in this situation: x counts minutes after noon and the valve opens at {{s}} minutes, and the tank never holds less than {{R}} gallons.' },
     { match: ['{{T}}'], message: '{{T}} is how long the valve is open, not a time after noon. The valve opens at {{s}} minutes after noon, so it closes at {{s}} + {{T}} = {{e}} minutes after noon.' },
     { match: ['{{k}}'], message: '{{k}} is the number of minutes for each gallon: a rate. It is not a time after noon or an amount of water.' },
-    { match: ['{{W}}', '{{R}}'], message: 'That is an amount of water, a y-value: it belongs in the range. The domain is about x, the minutes after noon.' },
-    { match: ['{{s}}', '{{e}}'], message: 'That is a time, an x-value: the valve is open from {{s}} to {{e}} minutes after noon. It belongs in the domain. The range is about y, the gallons.' },
+    { match: ['{{W}}', '{{R}}'], message: 'That is an amount of water, a y-value. In the range, the lesser amount goes first. The domain is about x, the minutes.' },
+    { match: ['{{s}}', '{{e}}'], message: 'That is a time, an x-value. In the domain, the earlier time goes first. The range is about y, the gallons.' },
     { match: ['<'], message: 'Every endpoint happens: the valve opens at {{s}} minutes with {{W}} gallons and closes at {{e}} minutes with {{R}} gallons. Use ≤ at each end.' },
   ],
   attemptFeedback: [
@@ -1334,7 +1335,7 @@ const q15 = {
 };
 
 // H16 · A.2C · tiles · an equation from a verbal description with two data
-// points (a plumber's fee and hourly rate).
+// points (a bike shop's fee and hourly rate).
 const q16 = {
   questionId: 'dol5-staar-q16',
   taskType: 'application',
@@ -1343,7 +1344,7 @@ const q16 = {
   studentActions: ['placeTiles'],
   dok: 3,
   difficultyBand: 4,
-  prompt: `A plumber charges a fixed fee for each visit plus a cost for each hour of work. A job that takes {{d1}} hours costs ${usd('{{C1}}')}, and a job that takes {{d2}} hours costs ${usd('{{C2}}')}. Complete the equation for the cost, $y$ dollars, of a job that takes $x$ hours.`,
+  prompt: `A shop rents bikes for a fixed fee plus a cost for each hour. A rental of {{d1}} hours costs ${usd('{{C1}}')}, and a rental of {{d2}} hours costs ${usd('{{C2}}')}. Complete the equation for the cost, $y$ dollars, of a rental of $x$ hours.`,
   tiles: [
     { id: 'rate', label: '${{m}}$' },
     { id: 'fee', label: '${{b}}$' },
@@ -1364,10 +1365,10 @@ const q16 = {
   ],
   attemptFeedback: [
     'The cost per hour is the slope: (change in cost) ÷ (change in hours). The fixed fee is the cost for 0 hours.',
-    'Check your equation with both jobs: {{d1}} hours must cost {{C1}} dollars and {{d2}} hours {{C2}} dollars.',
+    'Check your equation with both rentals: {{d1}} hours must cost {{C1}} dollars and {{d2}} hours {{C2}} dollars.',
   ],
   hints: [
-    'The two jobs are two points: ({{d1}}, {{C1}}) and ({{d2}}, {{C2}}).',
+    'The two rentals are two points: ({{d1}}, {{C1}}) and ({{d2}}, {{C2}}).',
     'The slope is ({{C2}} − {{C1}}) ÷ ({{d2}} − {{d1}}).',
     'Use the slope and one point to find the y-intercept, the fixed fee.',
   ],
@@ -1525,7 +1526,7 @@ const q18 = {
   generator: {
     parameters: {
       ra: { type: 'int', min: 2, max: 6 },
-      rb: { type: 'int', min: 1, max: 5 },
+      rb: { type: 'int', min: 2, max: 5 },
       xs: { type: 'int', min: 4, max: 15 },
       B0: { type: 'int', min: 20, max: 80, step: 5 },
     },

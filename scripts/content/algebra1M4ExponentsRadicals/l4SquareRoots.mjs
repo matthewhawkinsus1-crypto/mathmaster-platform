@@ -124,7 +124,7 @@ const warmup = (P) => [
     band: 1,
     prompt: tex`Perfect squares. Evaluate $\sqrt{ {{s2}} }$ and $ {{t}}^2 $.`,
     steps: ['Find the number that, squared, gives the radicand.', 'Square the second number.'],
-    responses: [number('root', '√{{s2}} =', '{{s}}'), number('square', '{{t}}² =', '{{t2}}')],
+    responses: [number('root', '√{{s2}} =', '{{s}}'), number('square', '{{t}}² =', '{{t2}}', { gradingMode: 'simplestRadicalForm' })],
     hints: ['What number times itself gives {{s2}}?', 'Squaring means a number times itself, not times 2.'],
     slips: [
       slip('root', '{{half}}', 'A square root undoes squaring, not doubling: what number times itself is {{s2}}?'),
@@ -153,7 +153,7 @@ const warmup = (P) => [
     steps: ['List perfect squares that divide the number.', 'Choose the largest one.', 'Divide to find what is left.'],
     responses: [number('square', 'Largest perfect-square factor', '{{k2}}'), number('left', 'What is left', '{{m}}')],
     hints: ['Try 4, 9, 16, 25, 36: which of them divide {{N}}?', 'Take the largest perfect square that divides evenly.'],
-    slips: [slip('square', '4', '4 divides it, but a larger perfect square does too.')],
+    slips: [slip('square', '4', 'Divide out the largest perfect square, not just any one.')],
     back: ['A perfect square is…', ['a whole number times itself', 'a whole number times 2'], 'a whole number times itself'],
     solution: {
       headline: 'The largest perfect square that divides.',
@@ -175,7 +175,7 @@ const warmup = (P) => [
     steps: ['Find the perfect squares just below and just above the number.', 'Take their square roots.'],
     responses: [number('lower', 'Lower whole number', '{{s}}'), number('upper', 'Upper whole number', '{{s1}}')],
     hints: ['Which perfect square is just below {{n}}? Which is just above?', 'Take the square root of each of those perfect squares.'],
-    back: ['√50 is between…', ['7 and 8', '25 and 26'], '7 and 8'],
+    back: ['√200 is between…', ['14 and 15', '100 and 101'], '14 and 15'],
     solution: {
       headline: 'Trap it between perfect squares.',
       reasoning: ['{{sq}} < {{n}} < {{sq1}}.', 'So {{s}} < √{{n}} < {{s1}}.'],
@@ -534,7 +534,7 @@ const honorsAdditions = (H) => [
     alignment: TR,
     dok: 3,
     band: 4,
-    prompt: tex`Honors. Find the smallest whole number $n$ that makes $\sqrt{ {{c}}n }$ a whole number. Then find that whole number.`,
+    prompt: tex`Honors. Find the smallest positive whole number $n$ that makes $\sqrt{ {{c}}n }$ a whole number. Then find that whole number.`,
     steps: ['Factor the number under the root.', 'Decide what n must supply to make a perfect square.', 'Evaluate the root.'],
     responses: [number('n', 'n =', '{{m}}'), number('value', 'The whole number', '{{km}}')],
     hints: ['Write {{c}} as a perfect square times what is left.', 'The leftover needs a partner to make a perfect square.'],

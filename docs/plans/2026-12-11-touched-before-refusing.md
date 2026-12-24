@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
 - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
 
 <!-- generated:touched-before-refusing:start -->
-173 driven callables; 722 refused calls, 559 of them refused for who the caller is (signed out, or the wrong role), 163 by relationship.
-Of the 559 refused for who the caller is: 557 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+174 driven callables; 726 refused calls, 562 of them refused for who the caller is (signed out, or the wrong role), 164 by relationship.
+Of the 562 refused for who the caller is: 560 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
 
 ### The five worst (refused for who the caller is, touching something else first)
 
@@ -102,7 +102,7 @@ None.
 
 - get liveChallengeInvites/{caller}: 2 — ensureLiveChallengeFinalStandings (district B's student), ensureLiveChallengeFinalStandings (district A's student)
 
-### Refused by relationship (out of the proposal's scope): what was read to decide (158 refused calls)
+### Refused by relationship (out of the proposal's scope): what was read to decide (159 refused calls)
 
 | callable | refused to | reads/writes/Auth | touched |
 |---|---|---|---|
@@ -215,6 +215,7 @@ None.
 | resolveTeamsNotice | the administrator (district B) | 1/0/0 | get teamsNoticeJobs/{id} |
 | retryClassroomGradeSync | district B's teacher | 3/0/0 | get assignments/{id}, get classes/{id}, get classroomLinks/{id} |
 | reverseClassPointAward | district B's teacher | 5/0/0 | get classPointAccounts/{id}, get classPointTransactions/{id}, get classes/{id}, get grades/{id} |
+| reviewLateAnswers | district B's teacher | 1/0/0 | get classes/{id} |
 | reviewRetroactiveAccommodation | district B's teacher | 3/0/0 | get assignments/{id}, get classes/{id}, get grades/{id} |
 | revokeRewardGrant | district B's teacher | 3/0/0 | get classes/{id}, get grades/{id}, get rewardGrants/{id} |
 | runTestCycleBulkAction | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
@@ -384,6 +385,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | recordClosedPractice | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
 | resolveHeldSectionRecovery | teacher | 0/0/0* | 7/0/0 | 0/0/0* |  |  | 0/0/0* |
 | resolveStudentPersistenceHold | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
+| reviewLateAnswers | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 | reviewRetroactiveAccommodation | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
 | setTeamsLongGameNotices | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 | setTeamsSyncCategory | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |

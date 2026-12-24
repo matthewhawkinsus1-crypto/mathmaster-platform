@@ -87,7 +87,8 @@ test('"Contact family" hands Parent Contact the student; the family message crea
   assert.doesNotMatch(parts, /FamilyMessageCreator|familyOutreach/, 'the creator\'s files are not imported');
   // + Points is the class's own award dialog, for a student who has a class.
   assert.match(parts, /\{student\.classId && <button[^>]*onClick=\{\(\) => setAwarding\(true\)\}>\+ Points<\/button>\}/);
-  assert.match(parts, /<ClassPointsAwardDialog student=\{student\} classId=\{student\.classId\}/);
+  // The dialog reads the student's name from `name`, which a roster record does not have (finding 56).
+  assert.match(parts, /<ClassPointsAwardDialog student=\{\{ \.\.\.student, name: formatStudentName\(student, \{ lastFirst: false \}\) \}\} classId=\{student\.classId\}/);
 });
 
 // ---------------------------------------------------------------- the review of the whole stack (2026-12-08)

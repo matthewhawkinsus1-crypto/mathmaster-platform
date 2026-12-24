@@ -25,13 +25,13 @@ import {
   nextClassroomSessionExpiry,
 } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
-import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
+import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
 
 const REMEMBER_DEVICE_KEY = 'mathmaster.rememberDevice';
 const LAST_ROLE_KEY = 'mathmaster.lastRole';
 const LAST_STUDENT_ID_KEY = 'mathmaster.lastStudentId';
 
-const callable = (name) => httpsCallable(functions, name);
+const callable = (name, options) => httpsCallable(functions, name, options);
 
 /**
  * Shared devices are the norm in a classroom, so "remember me" is opt-in.
@@ -363,7 +363,8 @@ export const teacherAdmin = {
   setStudentAccountStatus: ({ studentId, active }) =>
     callable('setStudentAccountStatus')({ studentId, active }).then((result) => result.data || {}),
   permanentlyDeleteStudent: (studentId, confirmation) =>
-    callable('permanentlyDeleteStudent')({ studentId, confirmation }).then((result) => result.data || {}),
+    // The server has nine minutes for it; without this the page gives up after 70 seconds and calls it a failure.
+    callable('permanentlyDeleteStudent', { timeout: 540000 })({ studentId, confirmation }).then((result) => result.data || {}),
   previewPreproductionReset: () =>
     callable('resetPreproductionTestData')({ dryRun: true }).then((result) => result.data || {}),
   resetPreproductionTestData: (confirmation) =>
@@ -381,6 +382,7 @@ export async function signOutSession() {
   clearAccountTabStorage();
   // So does what a student's TEAMS card remembered on this device.
   clearTeamsProgressRecords();
+  clearLiveChallengeWork();
   await signOut(auth);
 }
 

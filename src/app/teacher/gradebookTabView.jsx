@@ -67,6 +67,7 @@ export function renderGradebookTab(scope) {
     bulkBusy,
     calculateGrade,
     classes,
+    noClassOfTheirs,
     classesById,
     classEvidenceByStudentId,
     classEvidenceLoading,
@@ -163,7 +164,7 @@ export function renderGradebookTab(scope) {
                   picker survives only for a school with no class records at
                   all, which has no classes for the bar to offer.
                 */}
-                {!classes.length && (
+                {!classes.length && !noClassOfTheirs && (
                   <select
                     value={gradebookFilter.classPeriod}
                     onChange={(event) => setGradebookFilter({

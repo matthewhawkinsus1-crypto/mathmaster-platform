@@ -165,7 +165,7 @@ warmup = [
         'parentPoint': ['{{px}}', '{{py}}'],
         'graphBounds': {'xMin': -8, 'xMax': 8, 'yMin': -12, 'yMax': 12},
         'hints': [
-            'x’s lie: the change inside the bars moves x. Add h to the x-coordinate.',
+            'Inside the bars, the sign is the opposite: x + 2 means h = −2. Add h to the x-coordinate.',
             'y’s tell the truth: multiply the y-coordinate by a, then add k.',
         ],
         'scaffold': scaffold('Which part of g changes the x-coordinate of a point?',
@@ -227,7 +227,7 @@ warmup = [
             field('money', 'Adult tickets cost ${{pa}}, student tickets cost ${{ps}}, and child tickets cost ${{pc}}. Ticket sales totaled ${{R}}.',
                   'equation', '{{pa}}a+{{ps}}s+{{pc}}c={{R}}'),
             field('compare', 'The theater sold {{m}} times as many student tickets as child tickets.', 'equation', 's={{m}}c',
-                  accepted=['s-{{m}}c=0', 'c=s/{{m}}']),
+                  accepted=['s-{{m}}c=0', 'c=s/{{m}}', 's/c={{m}}']),
         ],
         'hints': [
             'One equation counts tickets, one counts dollars, and one compares two kinds of tickets.',
@@ -466,13 +466,13 @@ classwork = [
         'studentActions': ['multipleResponses'],
         'answerFields': [
             field('eqA', '(A) An absolute value equation whose solutions are the least and greatest allowed circumferences',
-                  'equation', '|c-69|=1', accepted=['|69-c|=1', '|-c+69|=1']),
+                  'equation', '|c-69|=1', accepted=['|69-c|=1', '|-c+69|=1', '|-69+c|=1']),
             field('least', '(A) Least allowed circumference (cm)', 'number', '68'),
             field('greatest', '(A) Greatest allowed circumference (cm)', 'number', '70'),
             field('center', '(B) The center: the number halfway between −7 and 3', 'number', '-2'),
             field('distance', '(B) The distance from the center to each solution', 'number', '5'),
             field('eqB', '(B) An absolute value equation whose solutions are −7 and 3', 'equation', '|x+2|=5',
-                  accepted=['|-2-x|=5', '|-x-2|=5']),
+                  accepted=['|2+x|=5', '|-2-x|=5', '|-x-2|=5']),
         ],
         'guidedNotes': notes(
             ('Absolute value is distance', '|x − c| is the distance between x and c. “Within d of c” has boundary values that solve |x − c| = d: the numbers c − d and c + d.'),
@@ -768,7 +768,7 @@ practice = [
                 'Range on the interval: [{{mn}}, {{k}}].',
             ],
             'Maximum {{k}} at x = {{h}}; minimum {{mn}} at x = {{xmn}}; range [{{mn}}, {{k}}].',
-            'Assuming the minimum is at the left endpoint — compare both endpoints.',
+            'Taking one endpoint as the minimum without comparing: find f at both endpoints.',
         ),
         'questionFamily': fam(),
         'generator': gen(
@@ -853,7 +853,7 @@ practice = [
         'studentActions': ['multipleResponses'],
         'answerFields': [
             field('equation', 'An absolute value equation whose solutions are the lightest and heaviest acceptable weights',
-                  'equation', '|w-{{W}}|={{t}}', accepted=['|{{W}}-w|={{t}}', '|-w+{{W}}|={{t}}']),
+                  'equation', '|w-{{W}}|={{t}}', accepted=['|{{W}}-w|={{t}}', '|-w+{{W}}|={{t}}', '|-{{W}}+w|={{t}}']),
             field('lightest', 'Lightest acceptable weight (grams)', 'number', '{{lo}}'),
             field('heaviest', 'Heaviest acceptable weight (grams)', 'number', '{{hi}}'),
         ],
@@ -889,7 +889,7 @@ practice = [
             field('center', 'Center c (the number halfway between the solutions)', 'number', '{{c}}'),
             field('distance', 'Distance d from the center to each solution', 'number', '{{d}}'),
             field('equation', 'The absolute value equation', 'equation', '|x-{{c}}|={{d}}',
-                  accepted=['|{{c}}-x|={{d}}', '|-x+{{c}}|={{d}}']),
+                  accepted=['|{{c}}-x|={{d}}', '|-x+{{c}}|={{d}}', '|{{mc}}+x|={{d}}']),
         ],
         'hints': [
             'The center is the average of the two solutions.',
@@ -962,11 +962,11 @@ practice = [
         'solutionReview': review(
             'Isolate, then let the sign of the other side decide.',
             [
-                'Subtract {{k}} and divide by {{a}}: |x {{mh|signed}}| = {{d}}.',
+                'Undo {{k|signed}}, then divide by {{a}}: |x {{mh|signed}}| = {{d}}.',
                 'An absolute value is a distance, so it is never negative: a negative right side means no solution.',
                 'A positive right side means two solutions, one on each side of {{h}} at that distance.',
             ],
-            'After isolating, |x {{mh|signed}}| = {{d}}; the sign of {{d}} decides the number of solutions.',
+            '|x {{mh|signed}}| = {{d}}: two solutions if {{d}} is positive, none if it is negative.',
             'Splitting |x {{mh|signed}}| equal to a negative number and reporting two “solutions” that do not check.',
         ),
         'questionFamily': fam(),
@@ -991,7 +991,7 @@ practice = [
         'solutionReview': review(
             'Isolate (reversing the symbol), then write a between statement.',
             [
-                'Subtract {{k}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.',
+                'Undo {{k|signed}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.',
                 'Divide by −{{a}} and reverse: |x {{mh|signed}}| ≤ {{d}}.',
                 'Between: -{{d}} ≤ x {{mh|signed}} ≤ {{d}}, so {{lo}} ≤ x ≤ {{hi}}.',
                 'Closed circles at {{lo}} and {{hi}}: [{{lo}}, {{hi}}].',
@@ -1021,7 +1021,7 @@ practice = [
         'solutionReview': review(
             'Isolate, then write an outside (OR) statement.',
             [
-                'Subtract {{k}}: |{{m}}x {{n|signed}}| > {{B}}.',
+                'Undo {{k|signed}}: |{{m}}x {{n|signed}}| > {{B}}.',
                 'Outside: {{m}}x {{n|signed}} < -{{B}} or {{m}}x {{n|signed}} > {{B}}.',
                 'Solve: x < {{lo}} or x > {{hi}}.',
                 'Open circles and arrows pointing outward: (-∞, {{lo}}) ∪ ({{hi}}, ∞).',
@@ -1083,7 +1083,7 @@ practice = [
         'studentActions': ['multipleResponses'],
         'answerFields': [
             field('sum', 'Equation from the triangle angle sum', 'equation', 'x+y+z=180'),
-            field('angleB', 'Equation relating angle B to angle A', 'equation', 'y={{m}}x', accepted=['y-{{m}}x=0']),
+            field('angleB', 'Equation relating angle B to angle A', 'equation', 'y={{m}}x', accepted=['y-{{m}}x=0', 'y/x={{m}}']),
             field('angleC', 'Equation relating angle C to angle A', 'equation', 'z=x+{{c}}', accepted=['z-x={{c}}', 'x=z-{{c}}']),
             field('xA', 'Measure of angle A (degrees)', 'number', '{{x}}'),
             field('yB', 'Measure of angle B (degrees)', 'number', '{{y}}'),

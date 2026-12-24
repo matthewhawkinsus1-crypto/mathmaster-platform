@@ -861,7 +861,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.2C:gen-ordered-three",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -874,7 +874,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "The numbers satisfy ${{a}}<{{b}}<{{c}}$. Which list is ordered from least to greatest?",
+      "prompt": "Which list is ordered from least to greatest?",
       "choices": [
         {
           "id": "correct",
@@ -900,8 +900,8 @@
       "solutionReview": {
         "headline": "Least to greatest follows left to right.",
         "reasoning": [
-          "The parameter ranges guarantee ${{a}}<{{b}}<{{c}}$.",
-          "So left-to-right order is ${{a}},{{b}},{{c}}$."
+          "On a number line, ${{a}}$ is farthest left, then ${{b}}$, then ${{c}}$.",
+          "So the order is ${{a}},{{b}},{{c}}$."
         ],
         "answerSummary": "${{a}}, {{b}}, {{c}}$"
       },
@@ -939,7 +939,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.2C:gen-location-between",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1003,7 +1003,7 @@
           }
         },
         "derived": {
-          "x": "n+t/10",
+          "x": "round(10*n+t)/10",
           "np1": "n+1",
           "nm1": "n-1",
           "np2": "n+2"
@@ -1210,7 +1210,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.2D:gen-order-decimals",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1249,7 +1249,7 @@
       "solutionReview": {
         "headline": "Compare signed decimals on the same number line.",
         "reasoning": [
-          "The values come from ranges that keep ${{ad}}<{{bd}}<{{cd}}$.",
+          "On a number line, ${{ad}}$ is farthest left, then ${{bd}}$, then ${{cd}}$.",
           "The two representations are equivalent only when they describe the same quantities and relationship."
         ],
         "answerSummary": "${{ad}}, {{bd}}, {{cd}}$"
@@ -1293,7 +1293,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.2D:gen-middle-value",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1306,7 +1306,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A set of real-world measurements is ${{a}}$, ${{b}}$, and ${{c}}$, where ${{a}}<{{b}}<{{c}}$. What is the middle value when the set is ordered?",
+      "prompt": "Three measurements are ${{b}}$, ${{c}}$, and ${{a}}$. What is the middle value when they are in order?",
       "responseFields": [
         {
           "id": "answer",
@@ -1318,7 +1318,7 @@
       "solutionReview": {
         "headline": "The middle ordered value has one value on each side.",
         "reasoning": [
-          "The given ranges place ${{b}}$ between ${{a}}$ and ${{c}}$.",
+          "From left to right on a number line the values are ${{a}}$, ${{b}}$, ${{c}}$, so ${{b}}$ is in the middle.",
           "Read only the feature the question asks about, then connect that feature to its numerical meaning."
         ],
         "answerSummary": "${{b}}$"
@@ -2191,7 +2191,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.3B:gen-compute-decrease",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -2216,7 +2216,7 @@
       "solutionReview": {
         "headline": "A unit fraction takes one equal part.",
         "reasoning": [
-          "One ${{q}}$th of ${{n}}$ is ${{n}}\\div{{q}}={{ans}}$.",
+          "$\\frac{1}{ {{q}} }$ of ${{n}}$ is ${{n}}\\div{{q}}={{ans}}$.",
           "Check the result by reversing the operation or substituting it back into the original expression."
         ],
         "answerSummary": "${{ans}}$"
@@ -2325,7 +2325,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.3B:gen-compare-multipliers",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -2338,7 +2338,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Two scale factors are applied to positive quantities {{a}} and {{b}}. Which displayed multiplication has the greater result?",
+      "prompt": "The number {{n}} is multiplied by three different fractions. Which product is greatest?",
       "choices": [
         {
           "id": "a",
@@ -2917,7 +2917,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.3D:gen-divide-integers",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -2942,7 +2942,7 @@
       "solutionReview": {
         "headline": "Use integer division sign rules.",
         "reasoning": [
-          "The dividend was generated as ${{divisor}}\\times{{q}}={{dividend}}$.",
+          "Because ${{divisor}}\\times{{q|paren}}={{dividend}}$, dividing undoes that multiplication.",
           "So the quotient is ${{q}}$."
         ],
         "answerSummary": "${{q}}$"
@@ -3188,7 +3188,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.3E:gen-decimal-product",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3229,7 +3229,11 @@
           "a": {
             "type": "int",
             "min": 2,
-            "max": 25
+            "max": 25,
+            "exclude": [
+              10,
+              20
+            ]
           },
           "b": {
             "type": "int",
@@ -3883,7 +3887,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4B:gen-compare-unit-rates",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3896,7 +3900,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Store A lists {{aQty}} items for ${{aCost}}$. Use the table to decide which store has the lower cost per item.",
+      "prompt": "Store A lists {{aQty}} items for {{aCost}} dollars. Use the table to decide which store has the lower cost per item.",
       "choices": [
         {
           "id": "a",
@@ -4122,7 +4126,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4C:gen-part-to-part-ratio",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -4141,7 +4145,11 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "expression",
-          "expected": "{{girls}}/{{boys}}"
+          "expected": "{{girls}}/{{boys}}",
+          "accepted": [
+            "{{girls}}:{{boys}}",
+            "{{girls}} to {{boys}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -4332,7 +4340,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4C:gen-same-attribute-check",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4345,7 +4353,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A ratio compares {{a}} red tiles to {{b}} blue tiles. Which statement correctly describes what a ratio compares?",
+      "prompt": "A ratio compares {{a}} red tiles to {{b}} blue tiles. Both numbers count tiles, so both measure the same attribute. Which other comparison uses two amounts of the same attribute?",
       "choices": [
         {
           "id": "same",
@@ -4407,7 +4415,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4C:gen-ratio-from-total",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -4426,7 +4434,11 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "expression",
-          "expected": "{{a}}/{{total}}"
+          "expected": "{{a}}/{{total}}",
+          "accepted": [
+            "{{a}}:{{total}}",
+            "{{a}} to {{total}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -4594,7 +4606,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4D:gen-ratio-or-rate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4607,7 +4619,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A comparison uses {{a}} meters and {{b}} seconds. Which term best describes this comparison?",
+      "prompt": "Which comparison is a rate?",
       "choices": [
         {
           "id": "rate",
@@ -4841,7 +4853,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4E:gen-decimal-to-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4869,7 +4881,7 @@
           "Multiply ${{dec}}$ by 100, which gives ${{p}}$.",
           "So the student’s ${{wrong}}\\%$ result used the wrong scale factor."
         ],
-        "answerSummary": "${{p}}\\%"
+        "answerSummary": "${{p}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -4954,7 +4966,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4E:gen-ratio-to-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4982,7 +4994,7 @@
           "${{p}}$ of 100 squares are shaded, so ${{p}}\\%$ is shaded.",
           "The two representations are equivalent only when they describe the same quantities and relationship."
         ],
-        "answerSummary": "${{p}}\\%"
+        "answerSummary": "${{p}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -5260,7 +5272,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4F:gen-fifty-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -5273,7 +5285,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A group has {{whole}} students. A benchmark share of {{pct}}\\% participates. How many students participate?",
+      "prompt": "A group has {{whole}} students. A benchmark share of {{pct}}% participates. How many students participate?",
       "responseFields": [
         {
           "id": "answer",
@@ -5328,7 +5340,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4F:gen-seventy-five-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -5341,7 +5353,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A strip is divided into {{parts}} equal sections and {{shaded}} sections are shaded. What percent of the strip is shaded?",
+      "prompt": "A strip has {{parts}} equal sections. The number of shaded sections is {{shaded}}. What percent of the strip is shaded?",
       "responseFields": [
         {
           "id": "answer",
@@ -5455,7 +5467,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4G:gen-decimal-to-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5483,7 +5495,7 @@
           "${{dec}}\\times100={{p}}$.",
           "The two representations are equivalent only when they describe the same quantities and relationship."
         ],
-        "answerSummary": "${{p}}\\%"
+        "answerSummary": "${{p}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -5579,7 +5591,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4G:gen-fraction-money",
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -5607,7 +5619,7 @@
           "${{part}}/{{total}}={{pct}}/100$.",
           "The units and the relationship in the situation provide a reasonableness check on the result."
         ],
-        "answerSummary": "${{pct}}\\%"
+        "answerSummary": "${{pct}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -5623,8 +5635,7 @@
               20,
               25,
               40,
-              50,
-              100
+              50
             ]
           },
           "pct": {
@@ -5655,7 +5666,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4G:gen-equivalent-form-choice",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -5697,7 +5708,7 @@
           "${{dec}}\\times100={{p}}$.",
           "Put both quantities in the same form or use the same measure before deciding which is greater."
         ],
-        "answerSummary": "${{p}}\\%"
+        "answerSummary": "${{p}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -5738,7 +5749,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4H:gen-feet-inches",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -5763,7 +5774,7 @@
       "solutionReview": {
         "headline": "Use a unit rate within the same measurement system.",
         "reasoning": [
-          "Each feet equals 12 inches.",
+          "Each foot equals 12 inches.",
           "${{n}}\\times 12={{ans}}$."
         ],
         "answerSummary": "${{ans}}$ inches"
@@ -6517,7 +6528,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.5B:gen-find-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6545,7 +6556,7 @@
           "${{part}}/{{whole}}={{p}}/100$.",
           "Work backward from the stated result and verify that the reconstructed value recreates the original condition."
         ],
-        "answerSummary": "${{p}}\\%"
+        "answerSummary": "${{p}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -6586,7 +6597,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.5B:gen-discount",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6599,7 +6610,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A jacket costs ${{price}}$ dollars and is discounted ${{p}}\\%$. What is the discount amount?",
+      "prompt": "A jacket costs {{price}} dollars and is discounted ${{p}}\\%$. What is the discount amount?",
       "responseFields": [
         {
           "id": "answer",
@@ -6635,13 +6646,13 @@
           },
           "k": {
             "type": "int",
-            "min": 2,
-            "max": 20
+            "min": 1,
+            "max": 10
           }
         },
         "derived": {
-          "price": "100*k",
-          "disc": "p*k"
+          "price": "20*k",
+          "disc": "p*k/5"
         }
       }
     },
@@ -6653,7 +6664,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.5B:gen-attendance-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -6681,7 +6692,7 @@
           "${{part}}/{{whole}}={{p}}/100$.",
           "The units and the relationship in the situation provide a reasonableness check on the result."
         ],
-        "answerSummary": "${{p}}\\%"
+        "answerSummary": "${{p}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -6813,7 +6824,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.5C:gen-match-fraction-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6855,7 +6866,7 @@
           "${{p}}/100={{p}}\\%$.",
           "Put both quantities in the same form or use the same measure before deciding which is greater."
         ],
-        "answerSummary": "${{p}}\\%"
+        "answerSummary": "${{p}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -8599,7 +8610,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7B:gen-verbal-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8612,15 +8623,19 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Let $x$ be unknown. Which equation represents “{{a}} more than a number is {{b}}”?",
+      "prompt": "Which equation represents “{{a}} more than a number $x$ is {{b}}”?",
       "choices": [
         {
           "id": "eq",
-          "label": "A number plus ${{a}}$ equals ${{b}}$."
+          "label": "$x+{{a}}={{b}}$"
         },
         {
-          "id": "expr",
-          "label": "A number plus ${{a}}$."
+          "id": "times",
+          "label": "${{a}}x={{b}}$"
+        },
+        {
+          "id": "swap",
+          "label": "$x+{{b}}={{a}}$"
         }
       ],
       "responseFields": [
@@ -8632,12 +8647,12 @@
         }
       ],
       "solutionReview": {
-        "headline": "The word “equals” signals an equation.",
+        "headline": "Translate the words one part at a time.",
         "reasoning": [
-          "An equation relates two expressions with equality.",
-          "The two representations are equivalent only when they describe the same quantities and relationship."
+          "“{{a}} more than a number $x$” means $x+{{a}}$.",
+          "The word “is” means equals, so $x+{{a}}={{b}}$."
         ],
-        "answerSummary": "A number plus ${{a}}$ equals ${{b}}$."
+        "answerSummary": "$x+{{a}}={{b}}$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -8657,7 +8672,10 @@
             "min": 2,
             "max": 20
           }
-        }
+        },
+        "constraints": [
+          "a!=b"
+        ]
       }
     },
     {
@@ -8892,7 +8910,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7C:gen-non-equivalent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8931,7 +8949,7 @@
       "solutionReview": {
         "headline": "Equivalent expressions have the same value for every $x$.",
         "reasoning": [
-          "The first two forms distribute to ${{a}}x+{{ab}}$.",
+          "${{a}}(x+{{b}})$ distributes to ${{a}}x+{{ab}}$, and ${{ab}}+{{a}}x$ is the same sum in another order.",
           "${{a}}(x+{{bp1}})$ has constant term ${{a}}\\times{{bp1}}$, so it differs."
         ],
         "answerSummary": "${{a}}(x+{{bp1}})$"
@@ -9055,7 +9073,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7C:gen-reverse-factor",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9074,7 +9092,12 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "expression",
-          "expected": "{{a}}(x+{{b}})"
+          "expected": "{{a}}(x+{{b}})",
+          "accepted": [
+            "(x+{{b}}){{a}}",
+            "(x+{{b}})*{{a}}",
+            "{{a}}({{b}}+x)"
+          ]
         }
       ],
       "solutionReview": {
@@ -9117,7 +9140,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7C:gen-substitution-counterexample",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9130,7 +9153,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "At $x={{x}}$, expression A is ${{a}}x+{{b}}$ and expression B is ${{a}}x+{{c}}$. Are the expressions equivalent when ${{b}}\\ne{{c}}$?",
+      "prompt": "Expression A is ${{a}}x+{{b}}$ and expression B is ${{a}}x+{{c}}$. Are the expressions equivalent?",
       "choices": [
         {
           "id": "no",
@@ -9258,7 +9281,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7D:gen-factor-gcf",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9277,16 +9300,21 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "expression",
-          "expected": "{{a}}({{xcoef}}x+{{b}})"
+          "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
+          "accepted": [
+            "({{xcoef|coef}}x+{{b}}){{a}}",
+            "({{xcoef|coef}}x+{{b}})*{{a}}",
+            "{{a}}({{b}}+{{xcoef|coef}}x)"
+          ]
         }
       ],
       "solutionReview": {
         "headline": "Factoring reverses the distributive property.",
         "reasoning": [
           "Both terms share factor ${{a}}$.",
-          "Dividing each term by ${{a}}$ leaves ${{xcoef}}x+{{b}}$."
+          "Dividing each term by ${{a}}$ leaves ${{xcoef|coef}}x+{{b}}$."
         ],
-        "answerSummary": "${{a}}({{xcoef}}x+{{b}})$"
+        "answerSummary": "${{a}}({{xcoef|coef}}x+{{b}})$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -9480,7 +9508,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7D:gen-identity-inverse",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9493,7 +9521,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "For the nonzero number {{a}}, which statement shows the multiplicative inverse property?",
+      "prompt": "Which statement shows the additive inverse property for the number {{a}}?",
       "choices": [
         {
           "id": "inverse",
@@ -9520,7 +9548,7 @@
         "headline": "Additive inverses combine to zero.",
         "reasoning": [
           "${{a}}$ and $-{{a}}$ are opposites, so their sum is zero.",
-          "Put both quantities in the same form or use the same measure before deciding which is greater."
+          "${{a}}+0={{a}}$ shows the identity property, and ${{a}}+x=x+{{a}}$ shows the commutative property."
         ],
         "answerSummary": "${{a}}+(-{{a}})=0$"
       },
@@ -9528,7 +9556,7 @@
         "Check the relationship in the question before trying again."
       ],
       "supportHints": [
-        "Identify the quantities that are connected, then use that connection."
+        "Which number do you add to a number to get back to 0?"
       ],
       "generator": {
         "parameters": {
@@ -9613,7 +9641,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.8A:gen-triangle-inequality",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9648,8 +9676,8 @@
       "solutionReview": {
         "headline": "The sum of any two side lengths must be greater than the third.",
         "reasoning": [
-          "The largest side is less than the sum of the other two because ${{c}}={{a}}+{{b}}-{{d}}$.",
-          "Use the defining property to rule out choices that do not match the mathematical idea."
+          "${{a}}+{{b}}={{s1}}$, which is greater than ${{c}}$.",
+          "${{a}}+{{c}}={{s2}}$ is greater than ${{b}}$, and ${{b}}+{{c}}={{s3}}$ is greater than ${{a}}$. So a triangle can be made."
         ],
         "answerSummary": "Yes"
       },
@@ -9678,7 +9706,10 @@
           }
         },
         "derived": {
-          "c": "a+b-d"
+          "c": "a+b-d",
+          "s1": "a+b",
+          "s2": "a+c",
+          "s3": "b+c"
         }
       }
     },
@@ -10259,7 +10290,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.8C:gen-rectangle-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10272,7 +10303,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A rectangle has area ${{A}}$ square units and length ${{L}}$. Write an equation using $x$ for its width.",
+      "prompt": "A rectangle has area ${{A}}$ square units and length ${{L}}$. Let $x$ be its width. Write a multiplication equation for its area.",
       "responseFields": [
         {
           "id": "answer",
@@ -10321,7 +10352,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.8C:gen-parallelogram-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10385,7 +10416,7 @@
         },
         {
           "id": "double",
-          "label": "2{{b}}x={{A}}$"
+          "label": "$2\\cdot{{b}}x={{A}}$"
         }
       ]
     },
@@ -13738,7 +13769,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.12C:gen-mean-four",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -13763,8 +13794,8 @@
       "solutionReview": {
         "headline": "Mean is total divided by number of values.",
         "reasoning": [
-          "The paired deviations cancel, so the total is $4\\times{{mean}}$.",
-          "Divide by 4 to get ${{mean}}$."
+          "Add: ${{a}}+{{b}}+{{c}}+{{d}}={{tot}}$.",
+          "Divide by 4: ${{tot}}\\div4={{mean}}$."
         ],
         "answerSummary": "${{mean}}$"
       },
@@ -13796,7 +13827,8 @@
           "a": "mean-r1",
           "b": "mean+r1",
           "c": "mean-r2",
-          "d": "mean+r2"
+          "d": "mean+r2",
+          "tot": "4*mean"
         }
       }
     },
@@ -14099,7 +14131,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.12D:gen-mode",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -14112,7 +14144,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Survey responses are A repeated ${{a}}$ times, B repeated ${{b}}$ times, and C repeated ${{c}}$ times. If ${{a}}>{{b}}$ and ${{a}}>{{c}}$, how many responses belong to the mode category?",
+      "prompt": "Survey responses are A ${{a}}$ times, B ${{b}}$ times, and C ${{c}}$ times. How many responses are in the mode category?",
       "responseFields": [
         {
           "id": "answer",
@@ -14163,7 +14195,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.12D:gen-relative-frequency",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -14191,7 +14223,7 @@
           "${{part}}/{{total}}={{pct}}/100$.",
           "The units and the relationship in the situation provide a reasonableness check on the result."
         ],
-        "answerSummary": "${{pct}}\\%"
+        "answerSummary": "${{pct}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -14382,7 +14414,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.12D:gen-missing-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -14410,7 +14442,7 @@
           "$100-{{a}}-{{b}}={{c}}$.",
           "Work backward from the stated result and verify that the reconstructed value recreates the original condition."
         ],
-        "answerSummary": "${{c}}\\%"
+        "answerSummary": "${{c}}\\%$"
       },
       "attemptFeedback": [
         "Check the relationship in the question before trying again."
@@ -14469,7 +14501,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.13A:gen-dotplot-mode",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -14482,7 +14514,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A dot plot shows value ${{a}}$ occurring ${{fa}}$ times and value ${{b}}$ occurring ${{fb}}$ times, with ${{fa}}>{{fb}}$. Which value is the mode?",
+      "prompt": "A dot plot shows the value ${{a}}$ with ${{fa}}$ dots and the value ${{b}}$ with ${{fb}}$ dots. Which value is the mode?",
       "responseFields": [
         {
           "id": "answer",
@@ -14987,7 +15019,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.13B:gen-deterministic-vs-data",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -15000,7 +15032,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A class records {{n}} students’ commute times. Which statement best explains why the results are statistical data rather than a deterministic calculation?",
+      "prompt": "A class plans three activities with {{n}} results each. Which activity would give data with no variability?",
       "choices": [
         {
           "id": "fixed",
@@ -15686,7 +15718,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.5B:gen-find-the-whole",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -15733,7 +15765,7 @@
         }
       ],
       "solutionReview": {
-        "headline": "Multiplying by a percent makes something SMALLER. The whole is bigger than the part.",
+        "headline": "Multiplying by a percent less than 100% gives a smaller number. The whole is bigger than the part.",
         "reasoning": [
           "$ {{p}}\\% $ of the class is $ {{part}} $, so $ {{p}}\\% $ of the whole equals $ {{part}} $.",
           "The whole is therefore $ {{part}} \\div {{p}}\\% = {{whole}} $. Check: $ {{p}}\\% $ of $ {{whole}} $ is $ {{part}} $."
@@ -16024,17 +16056,17 @@
       "id": "mm_gen_6_6_9A_which-operation-undoes-it",
       "active": true,
       "alignmentKeys": [
-        "texas:6.9A"
+        "texas:6.10A"
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.9A:gen-which-operation-undoes-it",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 3,
       "dok": 3,
       "calculatorPolicy": "inherit",
-      "assessedConstruct": "6.9A",
+      "assessedConstruct": "6.10A",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 4
@@ -16279,7 +16311,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.12C:gen-outlier-moves-the-mean",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -16329,7 +16361,7 @@
         "headline": "The mean feels how far away a value is. The median only counts positions.",
         "reasoning": [
           "The mean of the first four is $ {{mean4}} $; adding $ {{outlier}} $ makes it $ {{mean5}} $.",
-          "The median only moves to the next value along, because it depends on ORDER rather than on size."
+          "The median only moves from ${{med4}}$ to ${{c}}$, because it depends on order, not on size."
         ],
         "answerSummary": "The mean moves much more"
       },
@@ -16357,7 +16389,8 @@
           "d": "a+3*step",
           "sum4": "4*a+6*step",
           "mean4": "(4*a+6*step)/4",
-          "mean5": "(4*a+6*step+outlier)/5"
+          "mean5": "(4*a+6*step+outlier)/5",
+          "med4": "(b+c)/2"
         }
       }
     },
@@ -16369,7 +16402,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.3A:gen-divide-by-a-fraction",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -16396,7 +16429,7 @@
         },
         {
           "id": "smaller",
-          "label": "$ {{wrong}} $ — dividing always makes a number smaller"
+          "label": "$\\frac{ {{whole}} }{ {{n}} }$ — dividing always makes a number smaller"
         },
         {
           "id": "same",
@@ -16437,9 +16470,11 @@
           }
         },
         "derived": {
-          "answer": "whole*n",
-          "wrong": "whole/n"
-        }
+          "answer": "whole*n"
+        },
+        "constraints": [
+          "whole%n!=0"
+        ]
       }
     },
     {

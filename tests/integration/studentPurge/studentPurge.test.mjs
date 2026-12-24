@@ -480,7 +480,7 @@ const seedWorldWithoutTheKnownLeftover = async () => {
   await seedWorld();
   for (const place of outsideIdsOfSeed()) await db.doc(place).delete(); // eslint-disable-line no-await-in-loop
 };
-const verifyLines = (stdout) => Object.fromEntries([...stdout.matchAll(/^(PASS|FAIL) (\d)\. [^:]+: (.*)$/gm)].map(([, status, number, why]) => [number, { status, why }]));
+const verifyLines = (stdout) => Object.fromEntries([...stdout.matchAll(/^(PASS|FAIL|REVIEW) (\d)\. [^:]+: (.*)$/gm)].map(([, status, number, why]) => [number, { status, why }]));
 
 test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'s known leftover (a document naming a student); on a world without it, it passes; a planted document fails it', async () => {
   // The seed's own world: the outside-ids lookup the deletion does not yet know names a student. Line 3 says so.
@@ -493,7 +493,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
   const leftover = run([...VERIFY(firstSha), '--out', first]);
   assert.equal(leftover.status, 1, leftover.stdout + leftover.stderr);
   const lines = verifyLines(leftover.stdout);
-  assert.deepEqual(Object.values(lines).map((line) => line.status), ['PASS', 'PASS', 'FAIL', 'PASS'], leftover.stdout);
+  assert.deepEqual(Object.values(lines).map((line) => line.status), ['PASS', 'PASS', 'FAIL', 'PASS', 'PASS'], leftover.stdout);
   assert.match(lines[3].why, new RegExp(`^${outsideIdsOfSeed().length} document\\(s\\) still name a planned student: outsideIds \\(${outsideIdsOfSeed().length}\\)$`));
   assert.match(leftover.stdout, /^FAIL: the plan's purge is not complete\./m);
   assert.deepEqual(await everything(), before, '--verify wrote nothing');
@@ -511,7 +511,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
   assert.match(done.stdout, /Then check it, reading only: the same command as the plan, with --verify --plan [0-9a-f]{64}/);
   const clean = run([...VERIFY(sha), '--out', out]);
   assert.equal(clean.status, 0, clean.stdout + clean.stderr);
-  assert.deepEqual(Object.values(verifyLines(clean.stdout)).map((line) => line.status), ['PASS', 'PASS', 'PASS', 'PASS']);
+  assert.deepEqual(Object.values(verifyLines(clean.stdout)).map((line) => line.status), ['PASS', 'PASS', 'PASS', 'PASS', 'PASS']);
   assert.match(clean.stdout, /^ {5}information: assignments: the plan rewrote \d+ document\(s\) here/m);
   assert.match(clean.stdout, /^ {5}information: never written by the plan, unchanged since the plan: .*\bquestionBanks\b/m);
   assert.match(clean.stdout, /^PASS: the plan's purge is complete\.$/m);
@@ -568,7 +568,7 @@ test('12. --verify after a run killed part-way and resumed: the receipt says it 
   assert.deepEqual([receiptOf(out).interrupted, receiptOf(out).resumed], [true, 1]);
   const verified = run([...VERIFY(sha), '--out', out]);
   assert.equal(verified.status, 0, verified.stdout + verified.stderr);
-  assert.deepEqual(Object.values(verifyLines(verified.stdout)).map((line) => line.status), ['PASS', 'PASS', 'PASS', 'PASS']);
+  assert.deepEqual(Object.values(verifyLines(verified.stdout)).map((line) => line.status), ['PASS', 'PASS', 'PASS', 'PASS', 'PASS']);
 });
 
 test('13. --verify with a student left (the database failed one): lines 1 to 3 fail, in counts, naming nobody', async () => {
@@ -582,7 +582,7 @@ test('13. --verify with a student left (the database failed one): lines 1 to 3 f
   const left = run([...VERIFY(sha), '--out', out]);
   assert.equal(left.status, 1, left.stdout + left.stderr);
   const lines = verifyLines(left.stdout);
-  assert.deepEqual(Object.values(lines).map((line) => line.status), ['FAIL', 'FAIL', 'FAIL', 'PASS'], left.stdout);
+  assert.deepEqual(Object.values(lines).map((line) => line.status), ['FAIL', 'FAIL', 'FAIL', 'PASS', 'PASS'], left.stdout);
   assert.equal(lines[1].why, '1 of 2 planned student(s) still have a roster record and are not finished in the journal');
   assert.match(lines[2].why, /^the plan's scope now holds 1 student\(s\); the rule's dry run would delete \d+ in grades/);
   assert.match(lines[3].why, /^\d+ document\(s\) still name a planned student: /);
@@ -945,6 +945,159 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
   assert.doesNotMatch(gone.stdout, /sha256 null/);
 });
 
+test('30. sign-in accounts the rule does not reach: counted at the plan, --verify fails on them until exactly that count is acknowledged; none is deleted, and no teacher\'s is counted', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  // Left by the rule: FIRST's never-linked Google account (only the row's Google address names it), and two accounts
+  // nothing names (one unlinked, one orphan).
+  await db.doc(`grades/${FIRST}`).update({ googleEmail: 'classroom.address@student.example.test' });
+  await auth.createUser({ uid: 'g-never-linked', email: 'classroom.address@student.example.test' });
+  await auth.createUser({ uid: 'g-unlinked-kid', email: 'unlinked.kid@student.example.test' });
+  await auth.createUser({ uid: 'student:ZZ-GONE-2222' });
+  // A teacher who has signed in: never counted.
+  await auth.createUser({ uid: 'g-the-teacher', email: TEACHER });
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  assert.match(planned.stdout, /^Sign-in accounts this purge will NOT delete: 1 tied to a planned student \(.*1 with their Google address\); 2 with no owner on record/m);
+  const listed = JSON.parse(fs.readFileSync(path.join(out, 'student-purge-leftover-accounts.json'), 'utf8'));
+  assert.deepEqual([listed.tied.map((entry) => entry.uid), listed.unowned.map((entry) => entry.uid)], [['g-never-linked'], ['g-unlinked-kid', 'student:ZZ-GONE-2222']]);
+  assert.equal(fs.statSync(path.join(out, 'student-purge-leftover-accounts.json')).mode & 0o777, 0o600);
+  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
+  const before = await everything();
+  const files = fs.readdirSync(out).sort();
+  const remaining = run([...VERIFY(planned.sha), '--out', out]);
+  assert.equal(remaining.status, 1, remaining.stdout + remaining.stderr);
+  assert.deepEqual(Object.values(verifyLines(remaining.stdout)).map((line) => line.status), ['PASS', 'PASS', 'PASS', 'PASS', 'FAIL'], remaining.stdout);
+  assert.match(verifyLines(remaining.stdout)[5].why, /: 3 remain\./);
+  assert.doesNotMatch(remaining.stdout, /g-unlinked-kid|unlinked\.kid|ZZ-GONE|g-never|classroom\.address/i, 'counts only on the screen');
+  const wrong = run([...VERIFY(planned.sha), '--acknowledge-leftover-accounts', '2', '--out', out]);
+  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
+  assert.match(verifyLines(wrong.stdout)[5].why, /--acknowledge-leftover-accounts 2 is not that count/);
+  const acknowledged = run([...VERIFY(planned.sha), '--acknowledge-leftover-accounts', '3', '--out', out]);
+  assert.equal(acknowledged.status, 0, acknowledged.stdout + acknowledged.stderr);
+  assert.match(acknowledged.stdout, /^PASS: the plan's purge is complete, EXCEPT 3 sign-in account\(s\) left and acknowledged\.$/m);
+  assert.deepEqual(await everything(), before, 'no account and no record was touched');
+  assert.deepEqual(fs.readdirSync(out).sort(), files, 'and no file written');
+  // The plan's list edited after the run: the line fails whatever is acknowledged.
+  fs.writeFileSync(path.join(out, 'student-purge-leftover-accounts.json'), '{}\n');
+  const edited = run([...VERIFY(planned.sha), '--acknowledge-leftover-accounts', '3', '--out', out]);
+  assert.equal(edited.status, 1, edited.stdout + edited.stderr);
+  assert.match(verifyLines(edited.stdout)[5].why, /is missing, changed or was never written/);
+});
+
+test('31. a class purge: the retired half of a combined account is counted and fails --verify; accounts nothing names are information only', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc('grades/zz-retired-1111').set({ studentId: 'zz-retired-1111', mergedInto: FIRST, status: 'disabled' });
+  await auth.createUser({ uid: studentAccount('zz-retired-1111') });
+  await auth.createUser({ uid: 'g-somebody', email: 'somebody@student.example.test' });
+  const out = path.join(scratch(), 'plan');
+  const scope = ['--class', CLASS];
+  const planned = plan(out, scope);
+  assert.match(planned.stdout, /^Sign-in accounts this purge will NOT delete: 1 tied to a planned student \(1 of a combined record, .*\); 1 with no owner on record/m);
+  assert.equal(run([...EXECUTE(planned.sha), ...scope, '--out', out]).status, 0);
+  const verified = run([...VERIFY(planned.sha), ...scope, '--out', out]);
+  const line = verifyLines(verified.stdout)[5];
+  assert.equal(line.status, 'FAIL', verified.stdout);
+  assert.match(line.why, /1 with no owner on record \(information: this plan is not the whole district\): 1 remain\./);
+  const acknowledged = run([...VERIFY(planned.sha), ...scope, '--acknowledge-leftover-accounts', '1', '--out', out]);
+  assert.equal(verifyLines(acknowledged.stdout)[5].status, 'PASS', acknowledged.stdout);
+  assert.ok((await auth.getUser(studentAccount('zz-retired-1111'))).uid, 'it is not deleted');
+});
+
+test('33. the standalone count, beside a purge made without it: before the purge it ties accounts to students, after it they show as unowned; it writes only the list it was asked for', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc(`grades/${FIRST}`).update({ googleEmail: 'classroom.address@student.example.test' });
+  await auth.createUser({ uid: 'g-never-linked', email: 'classroom.address@student.example.test' });
+  await auth.createUser({ uid: 'g-the-teacher', email: TEACHER });
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  // As an older tool's plan folder: no leftover file.
+  fs.rmSync(path.join(out, 'student-purge-leftover-accounts.json'));
+  const count = (extra = []) => spawnSync(process.execPath, ['scripts/count-leftover-accounts.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, '--plan-out', out, '--plan', sha, ...extra], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  const before = await everything();
+  const early = count();
+  assert.equal(early.status, 0, early.stdout + early.stderr);
+  assert.match(early.stdout, /2 planned student\(s\); 2 still have a roster record\./);
+  assert.match(early.stdout, /: 1 tied to a planned student \(.*1 with their Google address\); 0 with no owner on record\./);
+  assert.deepEqual(tracesIn(early.stdout + early.stderr), []);
+  assert.deepEqual(await everything(), before, 'read only');
+  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
+  const listed = path.join(scratch(), 'ids');
+  const late = count(['--out', listed]);
+  assert.equal(late.status, 0, late.stdout + late.stderr);
+  assert.match(late.stdout, /: 0 tied to a planned student .*; 1 with no owner on record\./);
+  assert.doesNotMatch(late.stdout, /g-never-linked|classroom\.address/);
+  const file = path.join(listed, 'student-purge-leftover-accounts.json');
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).unowned, [{ uid: 'g-never-linked' }]);
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  const wrong = spawnSync(process.execPath, ['scripts/count-leftover-accounts.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, '--plan-out', out, '--plan', '0'.repeat(64)], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
+});
+
+test('34. --verify fails on a planned student\'s own account made again after the purge, and on a count acknowledged when nothing is left', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
+  const nothing = run([...VERIFY(sha), '--acknowledge-leftover-accounts', '1', '--out', out]);
+  assert.equal(verifyLines(nothing.stdout)[5].status, 'FAIL', nothing.stdout);
+  assert.match(verifyLines(nothing.stdout)[5].why, /names a count that is not there/);
+  await auth.createUser({ uid: studentAccount(FIRST) });
+  const again = run([...VERIFY(sha), '--out', out]);
+  assert.equal(again.status, 1, again.stdout + again.stderr);
+  assert.match(verifyLines(again.stdout)[5].why, /^1 tied to a planned student, 0 with no owner on record: 1 remain\./);
+});
+
+test('35. a class plan: an account the plan tied by the row\'s address still fails --verify after the row is gone', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc(`grades/${FIRST}`).update({ googleEmail: 'classroom.address@student.example.test' });
+  await auth.createUser({ uid: 'g-never-linked', email: 'classroom.address@student.example.test' });
+  const out = path.join(scratch(), 'plan');
+  const scope = ['--class', CLASS];
+  const { sha } = plan(out, scope);
+  assert.equal(run([...EXECUTE(sha), ...scope, '--out', out]).status, 0);
+  const line = verifyLines(run([...VERIFY(sha), ...scope, '--out', out]).stdout)[5];
+  assert.equal(line.status, 'FAIL', line.why);
+  assert.match(line.why, /^1 tied to a planned student/);
+});
+
+test('36. a --students-file plan is not the whole district; the standalone count refuses a missing second project id and a plan of another project or district', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await auth.createUser({ uid: 'g-somebody', email: 'somebody@student.example.test' });
+  const list = path.join(scratch(), 'students.txt');
+  fs.writeFileSync(list, `${FIRST}\n`);
+  const out = path.join(scratch(), 'plan');
+  const scope = ['--students-file', list];
+  const { sha } = plan(out, scope);
+  assert.equal(run([...EXECUTE(sha), ...scope, '--out', out]).status, 0);
+  const line = verifyLines(run([...VERIFY(sha), ...scope, '--out', out]).stdout)[5];
+  assert.equal(line.status, 'PASS', line.why);
+  assert.match(line.why, /information: this plan is not the whole district/);
+  const count = (project, confirm, district) => spawnSync(process.execPath, ['scripts/count-leftover-accounts.mjs', '--project', project, ...(confirm ? ['--confirm-project', confirm] : []), '--district', district, '--plan-out', out, '--plan', sha], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.equal(count(PROJECT, null, CURRENT_DISTRICT_ID).status, 2);
+  for (const other of [count('demo-other-project', 'demo-other-project', CURRENT_DISTRICT_ID), count(PROJECT, PROJECT, 'north-test')]) {
+    assert.equal(other.status, 1, other.stdout + other.stderr);
+    assert.match(other.stderr, /the plan is for project/);
+    assert.doesNotMatch(other.stdout, /^COUNT/m);
+  }
+});
+
+test('38. --verify reports the finished match records it keeps, and how many still name a deleted player; counts only', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
+  const counted = () => /information: kept, not deleted: finished Live Challenge records with recognition lists: (\d+) match result\(s\) and (\d+) room\(s\)\./.exec(run([...VERIFY(sha), '--out', out]).stdout).slice(1).map(Number);
+  const [resultsBefore, roomsBefore] = counted();
+  const recognitions = (keys, aliases) => [{ id: 'steadiest', aliases, playerKeys: keys }];
+  await db.doc('liveChallengeMatchResults/zz-kept-1').set({ standings: [{ playerKey: 'pk-here' }], recognitions: recognitions(['pk-gone', 'pk-here'], ['Gone Name', 'Here Name']) });
+  await db.doc('liveChallengeRooms/zz-kept-1').set({ status: 'finished', recognitions: recognitions(['pk-gone'], ['Gone Name']) });
+  await db.doc('liveChallengeMatchResults/zz-kept-2').set({ standings: [{ playerKey: 'pk-here' }], recognitions: recognitions(['pk-here', 'deleted-student:0123456789abcdef'], ['Here Name', 'A deleted student']) });
+  const verified = run([...VERIFY(sha), '--out', out]);
+  assert.match(verified.stdout, /1 result\(s\) and 1 room\(s\) STILL HOLD THE NAME/);
+  assert.deepEqual(counted(), [resultsBefore + 2, roomsBefore + 1]);
+  assert.doesNotMatch(verified.stdout, /Gone Name|Here Name|pk-gone|zz-kept/);
+});
+
 test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
   await seedWorldWithoutTheKnownLeftover();
   // A clean plan first (no other district yet), to try the run and --verify against once one appears.
@@ -965,4 +1118,368 @@ test('29. the real-shape sweep\'s D1: --assume-current-district is refused while
   await db.doc('districts/district-b').delete();
   const again = plan(path.join(scratch(), 'again'));
   assert.equal(again.sha, cleanPlan.sha, 'the plan is the one made before the other district appeared');
+});
+
+// ---- What the planned students share (the scratch rehearsal of 2026-12-23). ----
+const JOBS = 'liveChallengeAchievementJobs';
+const award = (studentId) => ({ id: `lca_${studentId}`, studentId, ruleId: 'finisher', processed: true, outcome: 'awarded' });
+const rewardsJob = (ids, studentIds = ids) => ({ roomId: 'zz-room', classId: CLASS, status: 'completed', awards: ids.map(award), awardsCount: ids.length, ...(studentIds ? { studentIds } : {}) });
+const seedSharedJobs = async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc('grades/zz-other-9001').set({ classId: 'zzp-class-other', district: 'zz-another-district', firstName: 'Otto', lastName: 'Elsewhere' });
+  await db.doc(`${JOBS}/zz-shared-1`).set(rewardsJob([FIRST, SECOND]));
+  await db.doc(`${JOBS}/zz-shared-2`).set(rewardsJob([SECOND, FIRST]));
+  await db.doc(`${JOBS}/zz-with-an-outsider`).set(rewardsJob([FIRST, SECOND, 'zz-other-9001']));
+  await db.doc(`${JOBS}/zz-no-list`).set(rewardsJob([], null));
+  await db.doc(`${JOBS}/zz-empty-list`).set(rewardsJob([]));
+};
+
+test('39. rewards jobs two planned students share: actual equals planned, --verify passes, the outsider\'s award stays, and the receipt says nobody outside the plan was in a deleted job', async () => {
+  await seedSharedJobs();
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  // The seed's own job is the first student's alone.
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).byCollection.deleted[JOBS], 3, 'the plan sees all of them out');
+  assert.match(planned.stdout, /^Live Challenge rewards jobs: 6, of which 2 name\(s\) nobody \(no student list and no award: the deletion does not touch them, and they stay\)\.$/m);
+  const done = run([...EXECUTE(planned.sha), '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.match(done.stdout, /^PASS actual equals planned, deleted liveChallengeAchievementJobs: yes$/m);
+  assert.match(done.stdout, /^PASS actual equals planned, rewritten liveChallengeAchievementJobs: yes$/m);
+  assert.match(done.stdout, /^Shared records deleted, liveChallengeAchievementJobs: 3, of which 0 held a place of somebody outside the plan\.$/m);
+  const receipt = receiptOf(out);
+  assert.deepEqual(receipt.sharedRecordsDeleted.filter((entry) => entry.collection === JOBS).sort((left, right) => left.holders - right.holders), [
+    { collection: JOBS, holders: 1, holdersOutsideThePlan: 0 }, { collection: JOBS, holders: 2, holdersOutsideThePlan: 0 }, { collection: JOBS, holders: 2, holdersOutsideThePlan: 0 },
+  ]);
+  assert.equal(receipt.sharedRecordsDeletedComplete, true);
+  assert.deepEqual(tracesIn(JSON.stringify(receipt)), [], 'the receipt names nobody');
+  assert.deepEqual((await db.doc(`${JOBS}/zz-with-an-outsider`).get()).data().awards, [award('zz-other-9001')]);
+  const checked = run([...VERIFY(planned.sha), '--out', out]);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  assert.match(checked.stdout, /information: Live Challenge rewards jobs: 3, of which 2 name\(s\) nobody/);
+});
+
+test('40. rewards jobs that name a planned student only in their awards, or only in their list: the run clears both, as planned, and --verify passes', async () => {
+  await seedSharedJobs();
+  await db.doc(`${JOBS}/zz-unlisted`).set(rewardsJob([FIRST], null));
+  await db.doc(`${JOBS}/zz-listed-without-an-award`).set(rewardsJob(['zz-other-9001'], [FIRST, 'zz-other-9001']));
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  assert.match(planned.stdout, /^Live Challenge rewards jobs: 8, of which 2 name\(s\) nobody .*they stay\)\.$/m);
+  const done = run([...EXECUTE(planned.sha), '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.equal((await db.doc(`${JOBS}/zz-unlisted`).get()).exists, false);
+  const { updatedAt, ...left } = (await db.doc(`${JOBS}/zz-listed-without-an-award`).get()).data();
+  assert.ok(updatedAt);
+  assert.deepEqual(left, rewardsJob(['zz-other-9001']));
+  const checked = run([...VERIFY(planned.sha), '--out', out]);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+});
+
+test('41. --verify line 4 where the run deleted more than its plan said: it fails, and says the plan was short, not that a receipt is missing', async () => {
+  await seedSharedJobs();
+  const folder = scratch();
+  await db.doc(`grades/${SECOND}`).update({ classId: 'zzp-class-2' });
+  // Two class plans made ahead of either run, their students sharing two jobs: the second plan is short by them.
+  const outs = [CLASS, 'zzp-class-2'].map((classId) => ({ classId, out: path.join(folder, classId) }));
+  for (const entry of outs) entry.sha = plan(entry.out, ['--class', entry.classId]).sha;
+  const [one, two] = outs;
+  assert.equal(run([...EXECUTE(one.sha), '--class', one.classId, '--out', one.out]).status, 0);
+  const second = run([...EXECUTE(two.sha), '--class', two.classId, '--out', two.out]);
+  assert.equal(second.status, 1, 'not as planned');
+  assert.match(second.stdout, /^FAIL actual equals planned, deleted liveChallengeAchievementJobs: no$/m);
+  assert.match(second.stdout, /^NOTE: 1 other plan\(s\) of this purge ran after this plan was made: a record shared by students of two plans is rewritten by the first and deleted by the last, .*Make each plan after the run before it\.$/m);
+  const line = verifyLines(run([...VERIFY(two.sha), '--class', two.classId, '--out', two.out]).stdout)[4];
+  assert.equal(line.status, 'FAIL');
+  assert.match(line.why, /The run's own receipt says it deleted more than the plan said in: liveChallengeAchievementJobs \(2, planned 0\): the plan's count was short there, not a receipt missing\./);
+  assert.doesNotMatch(line.why, /a plan whose receipt is missing/);
+});
+
+test('42. a rule that says it deleted a rewards job somebody outside the plan had an award in: the run counts it and says so', async () => {
+  await seedSharedJobs();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const wrongRule = async (options) => {
+    const answer = await permanentlyDeleteStudents(options);
+    return options.dryRun ? answer : { ...answer, sharedDeleted: [...answer.sharedDeleted, { collection: JOBS, holders: 3, holdersOutsideThePlan: 1 }] };
+  };
+  const result = await inProcess({ permanentlyDeleteStudents: wrongRule, outDir: out, execute: true, plan: sha });
+  assert.equal(result.awardsOfOthers, 1);
+  assert.deepEqual(result.sharedRecords[JOBS], { deleted: 4, withSomebodyOutsideThePlan: 1, notKnown: 0 });
+  assert.ok(result.notes.some((note) => /^1 rewards job\(s\) deleted had held an award of a student outside the plan/.test(note)), JSON.stringify(result.notes));
+
+  // Through the real tool: every student finished and every count as planned, and still it stops, exit 1.
+  await seedSharedJobs();
+  const again = path.join(scratch(), 'plan');
+  const planned = plan(again);
+  const stopped = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/ruleSaysAnAwardWasLost.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(planned.sha), '--out', again], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.deepEqual(tracesIn(stopped.stdout + stopped.stderr), [], 'no student in the output');
+  assert.doesNotMatch(stopped.stdout, /^FAIL/m);
+  assert.match(stopped.stderr, /^FAIL: a rewards job that held an award of a student outside the plan was deleted\. Stop here, and keep the receipt\.$/m);
+  assert.equal(stopped.status, 1);
+});
+
+/** What the scratch rehearsal's --verify found (2026-12-23), in its shapes: a room's private players, a report, a TEAMS class, a migration's audit entry. */
+const seedTheRehearsalsLeftovers = async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const OTHER = 'zz-other-9001';
+  const ids = [FIRST, SECOND, OTHER];
+  const seat = (id, index) => ({ alias: `Player ${index}`, playerKey: `pk-${index}-of-old`, joined: true });
+  for (const [index, id] of ids.entries()) await db.doc(`liveChallengePrivate/zz-old-room/players/${id}`).set(seat(id, index)); // eslint-disable-line no-await-in-loop
+  await db.doc('liveChallengeRooms/zz-old-room').set({ classId: CLASS, teacherEmail: TEACHER, status: 'finished', playerDisplayMode: 'fullName' });
+  await db.doc('liveChallengeRooms/zz-old-room/players/pk-1-of-old').set({ alias: 'Ormsby Kettleworth', score: 5 });
+  await db.doc('liveChallengeReports/zz-old-report').set({ roomId: 'zz-old-report', players: [{ studentId: FIRST, score: 5 }, { studentId: OTHER, score: 4 }], neverJoined: [{ studentId: SECOND }] });
+  await db.doc('teamsSyncClasses/zz-old-class').set({ classId: 'zz-old-class', makeupRaisedBy: { 'period-3__zz-lesson__practice': { [FIRST]: ['zz-option'], [OTHER]: ['zz-option'] } } });
+  await db.doc('adminAuditLog/zz-migrated').set({ action: 'classes_migrated_from_periods', target: 'classes', details: { unresolvedStudents: [{ studentId: FIRST }, { studentId: OTHER }], activeStudentsMissingTeacherAfterMigration: [SECOND] } });
+};
+
+test('43. the rehearsal\'s four kinds of leftover: the run clears them as planned, and --verify passes, the audit entry included', async () => {
+  await seedTheRehearsalsLeftovers();
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out, ['--delete-kept-records']);
+  const done = run([...EXECUTE(planned.sha), '--delete-kept-records', '--kept-records-confirmation', keptRecordsConfirmation(2), '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.doesNotMatch(done.stdout, /^FAIL/m);
+  const checked = run([...VERIFY(planned.sha), '--out', out]);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  assert.match(checked.stdout, /searched for the planned students' ids, and for [1-9]\d* way\(s\) their first and last names are written, [1-9]\d* address\(es\), 1 district number\(s\) and [1-9]\d* game player key\(s\) of theirs\./);
+  assert.equal((await db.doc('liveChallengePrivate/zz-old-room/players/zz-other-9001').get()).exists, true);
+});
+
+test('44. a document that holds only a planned student\'s name is REVIEW, not PASS, until the operator types the exact number of the very documents listed; the receipt records it', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
+  const file = path.join(out, 'student-purge-names-to-review.json');
+  const check = (...extra) => {
+    const result = run([...VERIFY(sha), '--out', out, ...extra]);
+    assert.doesNotMatch(result.stdout + result.stderr, /zz-found-later|Kettleworth/i, 'neither a path nor a name on the screen');
+    return { status: result.status, stdout: result.stdout, line: verifyLines(result.stdout)[6] };
+  };
+  assert.deepEqual([check().status, check().line, fs.existsSync(file)], [0, undefined, false], 'nothing to look at: no line and no list');
+
+  await db.doc('liveChallengeRooms/zz-found-later/players/pk-9').set({ alias: 'Ormsby Kettleworth' });
+  await db.doc('zzNotes/zz-found-later').set({ note: 'See Kettleworth, Ormsby (seat 4)' });
+  await db.doc('zzTimes/one').set({ at: `2026-12-10T15:00:00.${FIRST.slice(-4)}Z` });
+  // The number typed before anything was looked at: there is no list yet, so it is not passed.
+  assert.deepEqual([check('--reviewed-name-matches', '2').status, receiptOf(out).nameReview], [1, undefined]);
+  fs.rmSync(file);
+  const found = check();
+  assert.equal(found.status, 1);
+  assert.equal(verifyLines(found.stdout)[3].status, 'PASS', 'line 3 is for ids, addresses, numbers and keys');
+  assert.deepEqual(found.line, { status: 'REVIEW', why: '2 document(s) hold a planned student\'s name and nothing else of theirs. They are listed in student-purge-names-to-review.json (private). A name can also be somebody else\'s, or a word in a lesson: look at each, then check again with --reviewed-name-matches 2' });
+  assert.match(found.stdout, /^REVIEW: not passed yet\./m);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { planSha256: sha, places: ['liveChallengeRooms/zz-found-later/players/pk-9', 'zzNotes/zz-found-later'] });
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  // A wrong number.
+  assert.deepEqual([check('--reviewed-name-matches', '1').line.status, check('--reviewed-name-matches', '3').line.status], ['REVIEW', 'REVIEW']);
+  // As many, but not the ones that were looked at.
+  await db.doc('zzNotes/zz-found-later').delete();
+  await db.doc('zzNotes/zz-found-later-still').set({ note: 'Ormsby Kettleworth' });
+  const others = check('--reviewed-name-matches', '2');
+  assert.deepEqual([others.status, others.line.status], [1, 'REVIEW']);
+  assert.match(others.line.why, /not the same ones as in the list the last check wrote/);
+  assert.equal(receiptOf(out).nameReview, undefined, 'nothing recorded until it is passed');
+  // That check listed them anew; looked at, and the exact number typed.
+  const before = await everything();
+  const passed = check('--reviewed-name-matches', '2');
+  assert.deepEqual([passed.status, passed.line.status], [0, 'PASS'], passed.stdout);
+  assert.deepEqual(await everything(), before, 'nothing in the database is written');
+  const { nameReview, ...receipt } = receiptOf(out);
+  assert.equal(nameReview.reviewedNameMatches, 2);
+  assert.match(nameReview.listSha256, /^[0-9a-f]{64}$/);
+  assert.equal(receipt.planSha256, sha);
+  assert.deepEqual(tracesIn(JSON.stringify(nameReview)), []);
+  // With no finished receipt of this plan there is nowhere to record the choice, so it is not passed.
+  const receiptFile = path.join(out, STUDENT_PURGE_RECEIPT_FILE);
+  const written = fs.readFileSync(receiptFile, 'utf8');
+  fs.rmSync(receiptFile);
+  assert.equal(check('--reviewed-name-matches', '2').line.status, 'REVIEW');
+  assert.equal(fs.existsSync(receiptFile), false);
+  fs.writeFileSync(receiptFile, written, { mode: 0o600 });
+  // One more since: the number no longer passes. None left: the number is not to be typed.
+  await db.doc('zzNotes/zz-found-later-again').set({ note: 'Ormsby Kettleworth' });
+  assert.equal(check('--reviewed-name-matches', '2').status, 1);
+  for (const place of ['zzNotes/zz-found-later-again', 'zzNotes/zz-found-later-still', 'liveChallengeRooms/zz-found-later/players/pk-9']) await db.doc(place).delete(); // eslint-disable-line no-await-in-loop
+  assert.deepEqual([check('--reviewed-name-matches', '2').status, check().status], [1, 0]);
+
+  // An id in what somebody wrote in the administrators' log about something else: listed the same way, never passed in silence.
+  // In a field of the log that holds ids, and anywhere else in the database, it is a FAIL.
+  const entry = { action: 'class_updated', target: CLASS, details: { note: `Seen with ${FIRST}` } };
+  await db.doc('adminAuditLog/zz-found-later').set(entry);
+  const said = check();
+  assert.deepEqual([said.status, verifyLines(said.stdout)[3].status, said.line.status], [1, 'PASS', 'REVIEW']);
+  assert.match(said.line.why, /^1 document\(s\) hold a planned student's name and nothing else of theirs, or \(1 of them\) an id in a text of the administrators' log\./);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { planSha256: sha, places: ['adminAuditLog/zz-found-later'], idInAText: ['adminAuditLog/zz-found-later'] });
+  assert.equal(check('--reviewed-name-matches', '1').status, 0);
+  await db.doc('adminAuditLog/zz-found-later').set({ ...entry, details: { studentId: FIRST } });
+  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
+  await db.doc('adminAuditLog/zz-found-later').delete();
+  await db.doc('zzNotes/zz-found-later').set({ note: `Seen with ${FIRST}` });
+  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
+  await db.doc('zzNotes/zz-found-later').delete();
+
+  // A teacher of the same name: whose it is cannot be told, so it is said, and not listed.
+  await db.doc('zzNotes/zz-found-later').set({ note: 'Ormsby Kettleworth' });
+  await db.doc('teacherDirectory/namesake@district.example.test').set({ displayName: 'Ormsby  kettleworth' });
+  const shared = check();
+  assert.equal(shared.status, 0, shared.stdout);
+  assert.match(shared.stdout, /; 1 not searched, because somebody still here has the same\. /);
+
+  // The list names students: a place for it inside the repository is refused, as every output of this tool is.
+  const inside = spawnSync(process.execPath, ['scripts/purge-students.mjs', ...BASE, ...VERIFY(sha), '--out', path.join(repoRoot, 'zz-inside')], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.equal(inside.status, 2);
+  assert.match(inside.stderr, /is inside the repository/);
+});
+
+test('45. --verify also looks for a planned student\'s address, district number and player key, from the plan\'s own private file, and says when that file is not to be relied on', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc('liveChallengePrivate/zz-old-room/players/' + SECOND).set({ playerKey: 'pk-only-the-game-knew', alias: 'Player' });
+  await db.doc(`grades/${SECOND}`).update({ linkedEmail: 'ormsby.kettleworth@student.example.test', sisStudentId: '990055022' });
+  const row = (await db.doc(`grades/${SECOND}`).get()).data();
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  const file = path.join(out, 'student-purge-search-values.json');
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600, 'private');
+  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
+  assert.equal(run([...VERIFY(planned.sha), '--out', out]).status, 0);
+  for (const left of [{ to: row.linkedEmail.toUpperCase() }, { list: [`n:${row.sisStudentId}`] }, { 'pk-only-the-game-knew': 1 }]) {
+    await db.doc('zzLeft/one').set(left);
+    const found = run([...VERIFY(planned.sha), '--out', out]);
+    assert.equal(found.status, 1, JSON.stringify(left));
+    assert.match(verifyLines(found.stdout)[3].why, /^1 document\(s\) still name a planned student: zzLeft \(1\)$/);
+    assert.equal(found.stdout.includes('pk-only-the-game-knew'), false, 'counted, never printed');
+  }
+  // A longer number, and somebody else's key, are not theirs.
+  await db.doc('zzLeft/one').set({ list: [`${row.sisStudentId}7`], key: 'pk-only-the-game-knew2' });
+  assert.equal(run([...VERIFY(planned.sha), '--out', out]).status, 0);
+  // The file changed since the plan: names are still looked for, from the plan itself, and it says what is not.
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('pk-only', 'pk-other'));
+  assert.match(run([...VERIFY(planned.sha), '--out', out]).stdout, /and for [1-9]\d* way\(s\) their first and last names are written, 0 address\(es\).*student-purge-search-values\.json is missing, changed or was never written .*are not searched\./);
+});
+
+test('45b. an older account combined into a planned student is the same person: what they share is still looked for, and only the older account\'s own records may hold it', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const shared = { firstName: 'Ormsby', lastName: 'Kettleworth', linkedEmail: 'ormsby.kettleworth@student.example.test', sisStudentId: '990055022' };
+  await db.doc(`grades/${SECOND}`).update(shared);
+  await db.doc('grades/zz-older-3').set({ ...shared, status: 'disabled', mergedInto: SECOND, district: 'another-district' });
+  await db.doc('grades/zz-older-3/notes/one').set({ to: shared.linkedEmail });
+  // The key only the game's own summary knows.
+  await db.doc(`liveChallengeRooms/zz-old-room/playerSummaries/${SECOND}`).set({ playerKey: 'pk-only-the-summary-knew' });
+  // An address somebody staying has too is not looked for: their own record holds it.
+  await db.doc(`grades/${FIRST}`).update({ googleEmail: 'shared@student.example.test' });
+  await db.doc('grades/zz-stays-7').set({ firstName: 'Stays', googleEmail: 'shared@student.example.test', district: 'another-district' });
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
+  const clean = run([...VERIFY(sha), '--out', out]);
+  assert.equal(clean.status, 0, clean.stdout);
+  assert.match(clean.stdout, /1 not searched, because somebody still here has the same/);
+  assert.match(clean.stdout, /1 older account\(s\) combined into a deleted student stay, as the plan says; their own records hold that person's details and are not counted\./);
+  for (const left of [{ to: shared.linkedEmail }, { number: shared.sisStudentId }, { key: 'pk-only-the-summary-knew' }]) {
+    await db.doc('zzLeft/one').set(left);
+    assert.equal(verifyLines(run([...VERIFY(sha), '--out', out]).stdout)[3].status, 'FAIL', JSON.stringify(left));
+  }
+  await db.doc('zzLeft/one').set({ note: 'Ormsby Kettleworth' });
+  const named = verifyLines(run([...VERIFY(sha), '--out', out]).stdout);
+  assert.deepEqual([named[3].status, named[6].status], ['PASS', 'REVIEW']);
+  assert.match(named[6].why, /^1 document/);
+  // The planned student's id in the older account's own record is a leftover all the same.
+  await db.doc('zzLeft/one').delete();
+  await db.doc('grades/zz-older-3/notes/one').set({ was: SECOND });
+  assert.equal(verifyLines(run([...VERIFY(sha), '--out', out]).stdout)[3].status, 'FAIL');
+});
+
+test('46. the plan counts the accounts outside it that were combined into a planned student, on a line of their own', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const before = plan(path.join(scratch(), 'plan'));
+  assert.match(before.stdout, /^Accounts outside this plan that were combined into a planned student: 0\.$/m);
+  await db.doc('grades/zz-older-1').set({ firstName: 'Older', status: 'disabled', mergedInto: FIRST, district: 'another-district' });
+  await db.doc('grades/zz-older-2').set({ firstName: 'Older', status: 'disabled', mergedInto: 'zz-other-9001', district: 'another-district' });
+  await db.doc(`grades/${SECOND}`).update({ mergedInto: FIRST });
+  const planned = plan(path.join(scratch(), 'plan'));
+  assert.match(planned.stdout, /^Accounts outside this plan that were combined into a planned student: 1\. They stay, still marked as combined; the id of the student they were combined into is taken out of them\.$/m);
+});
+
+test('46b. a district number that a student who stays has too: said in the plan, their row stays, and --verify passes', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  assert.match(plan(path.join(scratch(), 'plan')).stdout, /^Planned students whose district number or id a student who stays has too: 0\.$/m);
+  // The same number, written with the zeros a district file drops.
+  await db.doc(`grades/${FIRST}`).update({ sisStudentId: '00990077319' });
+  await db.doc('grades/zz-other-9001').set({ sisStudentId: '990077319', district: 'another-district' });
+  const target = { classId: CLASS, target: { rows: [{ studentId: 'zz-other-9001', sis: '990077319' }, { sis: '990077319' }] } };
+  await db.doc('teamsSyncTargets/zz-shared-number').set(target);
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  assert.match(planned.stdout, /^Planned students whose district number or id a student who stays has too: 1\. A TEAMS row or list that holds only that number stays as it is, because it cannot say whose it is\.$/m);
+  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
+  assert.deepEqual((await db.doc('teamsSyncTargets/zz-shared-number').get()).data(), target);
+  const checked = run([...VERIFY(planned.sha), '--out', out]);
+  assert.equal(checked.status, 0, checked.stdout);
+  assert.match(checked.stdout, /; 1 not searched, because somebody still here has the same/);
+});
+
+test('46c. a number the student had before it was corrected: said in the plan, taken out of the log, and what else holds it is for review', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  assert.match(plan(path.join(scratch(), 'plan')).stdout, /^Planned students who had another district number before: 0\.$/m);
+  await db.doc('adminAuditLog/zz-corrected').set({ action: 'sis_student_id_set', target: FIRST, details: { previous: { sisStudentId: '0880011', exportId: '0880011' }, next: { sisStudentId: '990077319' }, classId: CLASS } });
+  const row = { classId: CLASS, target: { rows: [{ sis: '880011' }] } };
+  await db.doc('teamsSyncTargets/zz-earlier-number').set(row);
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  assert.match(planned.stdout, /^Planned students who had another district number before: 1\. It is taken out of the administrators' log\. A TEAMS row or list that holds only the earlier number stays, because it may be another child's: --verify lists those for you to look at\.$/m);
+  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
+  assert.ok(!JSON.stringify((await db.doc('adminAuditLog/zz-corrected').get()).data()).includes('880011'));
+  assert.deepEqual((await db.doc('teamsSyncTargets/zz-earlier-number').get()).data(), row);
+  const checked = run([...VERIFY(planned.sha), '--out', out]);
+  const lines = verifyLines(checked.stdout);
+  assert.equal(lines[3].status, 'PASS', checked.stdout);
+  assert.equal(lines[6].status, 'REVIEW', checked.stdout);
+  assert.match(checked.stdout, /1 document\(s\) hold a planned student's name, or a district number they had before, and nothing else of theirs/);
+  assert.match(checked.stdout, /and for 1 district number\(s\) they had before \(a match is for review\)/);
+});
+
+test('46d. a planned student whose id is the district number of a student who stays: counted in the plan, and that student\'s records are for review, not a FAIL', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  assert.match(plan(path.join(scratch(), 'plan')).stdout, /^Planned students whose id is the district number of a student who stays: 0\.$/m);
+  await db.doc('grades/zz-other-9001').set({ sisStudentId: FIRST, district: 'another-district' });
+  await db.doc('grades/zz-other-9002').set({ sisStudentId: 'zz-number-2', district: 'another-district' });
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  assert.match(planned.stdout, /^Planned students whose id is the district number of a student who stays: 1\. That student's records keep it: --verify lists them for you to look at\.$/m);
+  assert.match(planned.stdout, /^Planned students whose id differs only in its capitals from that of a student who stays: 0\.$/m);
+  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
+  const check = (...extra) => run([...VERIFY(planned.sha), '--out', out, ...extra]);
+  const found = check();
+  assert.deepEqual([found.status, verifyLines(found.stdout)[3].status, verifyLines(found.stdout)[6].status], [1, 'PASS', 'REVIEW'], found.stdout);
+  // Their own row, and the TEAMS lists and cells that held the number alone, which the deletion therefore left.
+  const { places, idThatIsAnothersNumber: listed } = JSON.parse(fs.readFileSync(path.join(out, 'student-purge-names-to-review.json'), 'utf8'));
+  assert.ok(listed.includes('grades/zz-other-9001'));
+  assert.ok(listed.every((place) => place === 'grades/zz-other-9001' || /^(teamsSync|districts\/|disciplineStatus\/)/.test(place)), listed.join());
+  assert.deepEqual(places, listed);
+  assert.match(verifyLines(found.stdout)[6].why, new RegExp(`\\(${listed.length} of them\\) an id that is the district number of a student who stays, in that student's place`));
+  assert.equal(check('--reviewed-name-matches', String(listed.length)).status, 0);
+  // Under a student whose number it is not, or in a field of ids, it is a FAIL.
+  await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: 'zz-other-9002', sis: FIRST }] } });
+  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
+  await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: FIRST }] } });
+  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
+});
+
+test('47. old games whose rows no record ties to a student: counted in the plan and in --verify, the same, and left as they are', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  assert.match(plan(path.join(scratch(), 'plan')).stdout, /^Live Challenge players that could not be tied to a student: 0 player\(s\) in 0 game\(s\)\./m);
+  const row = (key) => ({ playerKey: key, alias: 'Quillon V.', rank: 1 });
+  await db.doc('liveChallengeRooms/zz-old').set({ classId: CLASS, playerDisplayMode: 'firstLastInitial', recognitions: [{ id: 'steadiest', playerKeys: ['pk-a', 'pk-c'], aliases: ['Quillon V.', 'Quillon V.'] }] });
+  await db.doc('liveChallengeRooms/zz-old/players/pk-a').set({ alias: 'Quillon V.' });
+  await db.doc('liveChallengeRooms/zz-old/rounds/0').set({ standings: [row('pk-a'), row('pk-b')] });
+  await db.doc('liveChallengeRooms/zz-older/standings/current').set({ top: [row('pk-a')] });
+  const old = async () => Object.entries(await everything()).filter(([place]) => place.includes('/zz-old'));
+  const before = await old();
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  assert.match(planned.stdout, /^Live Challenge players that could not be tied to a student: 4 player\(s\) in 2 game\(s\)\. No record says whose they are/m);
+  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
+  assert.deepEqual(await old(), before);
+  assert.match(run([...VERIFY(planned.sha), '--out', out]).stdout, /information: Live Challenge players that could not be tied to a student: 4 player\(s\) in 2 game\(s\) \(at the plan: 4 player\(s\) in 2 game\(s\)\)\./);
 });

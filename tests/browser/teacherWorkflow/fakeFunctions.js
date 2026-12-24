@@ -216,7 +216,9 @@ const writeFamilyContact = (message, logContact, nowMs) => {
 };
 // Scenario knobs: fail the next N snapshot saves; make weekly Path fail like production did.
 harness.failNextPersists = harness.failNextPersists || 0;
-harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok';
+harness.weeklyPathFails = !['ok', 'cut'].includes(new URLSearchParams(window.location.search).get('weeklyPath'));
+// `&weeklyPath=cut`: the answer was cut at its limit, so the teacher is told it is not whole.
+harness.weeklyPathCut = new URLSearchParams(window.location.search).get('weeklyPath') === 'cut';
 harness.calls = [];
 harness.unimplementedCalls = [];
 // The signed-in teacher is a teacher of record, not the root administrator.
@@ -425,6 +427,23 @@ const handlers = {
     };
   },
   resolveSignedInRole: () => ({ role: 'teacher' }),
+  // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
+  applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
+    const cls = requireClassTeacher(classId);
+    if ((harnessStore.get(`grades/${studentId}`) || {}).classId !== cls) throw rejection('failed-precondition', 'This student does not currently belong to that class.');
+    if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
+    return { applied: Number.isFinite(proposedLateDueAtMs) };
+  },
+  // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
+  // asks it: every student, whoever teaches them now. The delete dialog's own
+  // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
+  getAssignmentEvidenceSummary: async ({ assignmentId, everyStudent } = {}) => {
+    if (everyStudent !== true) throw unimplementedCallableError('getAssignmentEvidenceSummary');
+    if (harness.failStudentWorkCheck) throw rejection('unavailable', 'The harness has no server.');
+    const hasStudentWork = harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
+      .some((path) => Object.keys(harnessStore.get(path)?.gradesByAssignment?.[assignmentId] || {}).length > 0);
+    return { success: true, assignmentId, everyStudent: true, hasStudentWork };
+  },
   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
@@ -1320,9 +1339,36 @@ const handlers = {
       auditHistory,
     });
   },
-  getTeacherWeeklyPathCompletions: () => {
+  // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
+  // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
+  // is not modelled here.
+  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
+    const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
+    if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
+    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
+    const answers = harnessStore.paths('studentSubmissionReceipts/')
+      .map((path) => ({ ...harnessStore.get(path), receiptId: path.split('/').pop() }))
+      .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
+      .map(({ receiptId, classId, studentId, assignmentId, questionIndex, issuedAt, capturedAt, closedAt }) => ({
+        receiptId, classId, studentId, assignmentId, questionNumber: Number(questionIndex) + 1, arrivedAt: issuedAt, deviceSaysAt: capturedAt, closedAt,
+      }));
+    return { answers, truncated: false };
+  },
+  // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
+  // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
+  getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
-    return { byStudentId: {}, goalsByStudentId: {}, truncated: false };
+    const byStudentId = {};
+    const goalsByStudentId = {};
+    const sessions = harnessStore.paths('pathSessions/').map((path) => ({ id: path.split('/').pop(), data: harnessStore.get(path) }));
+    harnessStore.paths('grades/').filter((path) => path.split('/').length === 2 && harnessStore.get(path)?.classId === classId).forEach((path) => {
+      const studentId = path.split('/').pop();
+      const own = sessions.filter((entry) => entry.data?.studentId === studentId);
+      if (own.length) byStudentId[studentId] = collectWeeklyPathSessions({ sessions: own, weekKey }).completions;
+      const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
+      if (goal) goalsByStudentId[studentId] = goal;
+    });
+    return { byStudentId, goalsByStudentId, truncated: harness.weeklyPathCut };
   },
   // A class's weekly Path auto-publish setting (functions/index.js
   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's

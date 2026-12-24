@@ -73,7 +73,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11A:v2-coefficient-times-radical",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -94,7 +94,7 @@
       "solutionReview": {
         "headline": "Simplify the radical, then multiply outside coefficients.",
         "reasoning": [
-          "$\\sqrt{{{n}}}={{k}}\\sqrt{{{r}}}$ because {{n}}={{k2}}\\cdot{{r}}.",
+          "$\\sqrt{{{n}}}={{k}}\\sqrt{{{r}}}$ because ${{n}}={{k2}}\\cdot {{r}}$.",
           "Multiply the outside coefficient {{c}} by {{k}} to get {{ck}}."
         ],
         "answerSummary": "${{ck}}\\sqrt{{{r}}}$"
@@ -279,7 +279,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11A:v2-difference-like-radicals",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -384,7 +384,7 @@
             "Take the square root of the perfect-square factor only."
           ],
           "supportHints": [
-            "Look for k² inside the radicand."
+            "Which factor under the radical is a perfect square?"
           ],
           "generator": {
             "parameters": {
@@ -471,7 +471,7 @@
             "Simplify each radical completely before deciding whether the terms are like."
           ],
           "supportHints": [
-            "Factor each radicand into a perfect square times the same square-free r."
+            "Write each number under a radical as a perfect square times a smaller number."
           ],
           "generator": {
             "parameters": {
@@ -572,7 +572,7 @@
             "Simplify each radical independently before deciding whether the terms are like radicals."
           ],
           "supportHints": [
-            "The generated radicands each contain a different perfect-square factor but the same square-free factor."
+            "Find the largest perfect-square factor of each radicand. What is left inside each radical?"
           ]
         }
       ]

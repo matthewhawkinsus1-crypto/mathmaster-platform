@@ -136,7 +136,7 @@ const warmup = (P) => [
       'The exponent counts equal factors. It touches only what is right before it: (−{{c}}) in the first, {{c}} in the second.',
     ],
     slips: [
-      slip('power', '{{bxn}}', 'An exponent counts factors: {{b}}^{{n}} is {{b}} times itself {{n}} times, not {{b}} · {{n}}.'),
+      slip('power', '{{bxn}}', 'An exponent counts factors. {{b}}^{{n}} is {{n}} factors of {{b}} multiplied together, not {{b}} · {{n}}.'),
       slip('negativePower', '{{c2}}', 'With no parentheses, the exponent touches only {{c}}: −{{c}}² = −({{c}} · {{c}}).'),
     ],
     back: ['5 · 5 · 5 is written…', ['5³', '5 · 3'], '5³'],
@@ -680,7 +680,7 @@ const practiceRegular = (P) => [
     band: 3,
     prompt: tex`Use more than one property. Simplify $\dfrac{(2x^3)^2 \cdot x^{-1}}{8x^4}$. ${POSITIVE}`,
     steps: ['Simplify the power of a product.', 'Multiply the powers in the numerator.', 'Divide by the denominator.'],
-    responses: [simplest('simplified', 'Simplified', 'x/2')],
+    responses: [simplest('simplified', 'Simplified', 'x/2', { acceptedAnswers: ['0.5x'] })],
     hints: ['Which part do you simplify first?', '(2x³)² = 4x⁶, then 4x⁶ · x⁻¹ = 4x⁵.', '4x⁵ / 8x⁴: divide the numbers and subtract the exponents.'],
     slips: [slip('simplified', '2x', '4 ÷ 8 is one half, not 2.')],
     back: ['(2x³)² equals…', ['4x⁶', '2x⁶'], '4x⁶'],
@@ -776,9 +776,9 @@ const honorsAdditions = (H) => [
     optionRationales: {
       answer: [
         'Right: (x^{{p}})^{{q}} = x^({{p}}·{{q}}), and dividing by x^k subtracts k.',
-        'This adds k. Dividing by x^k subtracts k from the exponent.',
-        'This leaves out the division by x^k.',
         'This subtracts in the wrong order: {{p}}·{{q}} − k must equal {{r}}.',
+        'This leaves out the division by x^k.',
+        'This adds k. Dividing by x^k subtracts k from the exponent.',
       ],
     },
   })),
@@ -850,7 +850,7 @@ const dol = (P) => [
     steps: ['Evaluate the negative power.', 'Evaluate the zero power: what does the exponent touch?'],
     responses: [
       number('negative', '{{b}}^(−2) =', '1/{{b2}}'),
-      number('zero', '{{c}}x⁰ =', '{{c}}'),
+      number('zero', '{{c}}x⁰ =', '{{c}}', { gradingMode: 'simplestRadicalForm' }),
     ],
     slips: [slip('zero', '1', 'The exponent 0 touches only x: {{c}} · 1.')],
     solution: {

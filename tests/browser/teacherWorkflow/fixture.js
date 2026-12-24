@@ -41,6 +41,8 @@ import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js
 import { addTeamsGradesScenario } from './teamsGradesFixture.js';
 
 export const TEACHER_EMAIL = 'teacher@harness.example';
+/** `?colleague=1` / `?colleague=all`: a class taught by someone else (colleagueClassJourneys.mjs). */
+export const COLLEAGUE_CLASS = { classId: 'c-colleague-p3', name: 'Colleague Algebra I', period: 'Period 3', course: 'algebra1', teacherOfRecord: 'second.teacher@harness.example' };
 
 const DAY = 24 * 60 * 60 * 1000;
 const pad = (value) => String(value).padStart(2, '0');
@@ -324,7 +326,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     { classId: 'c-alg1-p1', name: 'Algebra I — Period 1', period: 'Period 1', course: 'algebra1' },
     { classId: 'c-alg1-p5', name: 'Algebra I — Period 5', period: 'Period 5', course: 'algebra1' },
     // `&gradeExport=scale` (gradeExportScaleFixture.js): one teacher's real load.
-    ...(params?.get?.('gradeExport') === 'scale' ? gradeExportScaleClasses() : []),
+    ...(params?.get?.('gradeExport') === 'scale' ? gradeExportScaleClasses({ full: params?.get?.('load') === 'full' }) : []),
   ].map((entry) => ({ ...entry, teacherOfRecord: TEACHER_EMAIL, status: 'active', courseLevel: 'standard' }));
   // `?honors=1`: Period 5 is an Honors class, so a review for Periods 1 and 5
   // has a Standard and an Honors destination (honorsCcmrJourneys.mjs).
@@ -332,6 +334,11 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // `?honors=alg2`: Algebra II Period 3 is Honors and the Algebra II Lab stays
   // Standard, for an Algebra II review given to both (dol2ReviewHonorsJourneys.mjs).
   if (params?.get?.('honors') === 'alg2') classes.find((entry) => entry.classId === 'c-alg2-p3').courseLevel = 'honors';
+  // `?colleague=1`: a second teacher's class, in session now, with a lesson of
+  // its own and one shared with this teacher. `?colleague=all`: that teacher
+  // teaches every class, and this one none (colleagueClassJourneys.mjs).
+  const colleague = params?.get?.('colleague') || '';
+  if (colleague) classes.push({ ...COLLEAGUE_CLASS, status: 'active', courseLevel: 'standard' });
   classes.forEach(({ classId, ...data }) => { fixture[`classes/${classId}`] = data; });
 
   // ---------------------------------------------------------------- assignments
@@ -366,11 +373,17 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     lesson({ id: 'a-p5', title: 'Linear Equations — Lesson 5', classIds: ['c-alg1-p5'], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' }),
     { ...lesson({ id: 'a-library', title: 'Quadratics — Lesson 1', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra II' }), dueAt: null, lateDueAt: null },
   ];
+  if (colleague) {
+    assignments.push(
+      lesson({ id: 'a-colleague', title: 'Colleague Lesson', classIds: [COLLEAGUE_CLASS.classId], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now }),
+      lesson({ id: 'a-shared', title: 'Shared Lesson', classIds: ['c-alg1-p1', COLLEAGUE_CLASS.classId], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now }),
+    );
+  }
   // `&fullClass=1` (sessionReadsProbe.mjs): Algebra II Period 3 at its real size.
   const fullClass = params?.get?.('fullClass') === '1';
   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
   const gradeExportScale = params?.get?.('gradeExport') === 'scale';
-  if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1 }));
+  if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1, full: params?.get?.('load') === 'full' }));
   assignments.forEach(({ id, ...data }) => { fixture[`assignments/${id}`] = data; });
 
   // ---------------------------------------------------------------- students
@@ -463,7 +476,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       assignmentActivity: {},
     });
   });
-  if (gradeExportScale) addGradeExportScaleStudents({ students, classes, trackers: TRACKERS, teacherEmail: TEACHER_EMAIL });
+  if (gradeExportScale) addGradeExportScaleStudents({ students, classes, trackers: TRACKERS, teacherEmail: TEACHER_EMAIL, full: params?.get?.('load') === 'full' });
   // `?d7=1` (dolExtraTimeJourneys.mjs): the first Algebra II Period 3
   // student has the teacher's "extra time" box (decision D7: 1.5× on the DOL).
   if (params?.get?.('d7') === '1') {
@@ -587,6 +600,52 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
         summary: 'Parent follow-up is due.', source: 'supportDashboard', dueAt: new Date(now + dueInDays * DAY).toISOString(),
         teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(now - (6 - index) * DAY).toISOString(),
       };
+    });
+  }
+  // Opt-in (`&parity=1`, newTeacherViewParityJourneys.mjs): what the classic view shows that the new view had
+  // lost. A quiet session beside three working ones on the same lesson (the Productivity Review's own rule), a
+  // student whose period two classes share and who has no class of their own, and a family follow-up already done.
+  if (params?.get?.('parity') === '1') {
+    const sharers = students.filter((entry) => entry.classId === 'c-alg2-p3').slice(0, 4);
+    const endedAt = now - DAY;
+    sharers.forEach((student, index) => {
+      fixture[`studentSessionSummaries/parity-${index}`] = {
+        studentId: student.id, classId: 'c-alg2-p3', assignmentId: 'a-yesterday', assignmentTitle: 'Systems of Equations — Lesson 2: Substitution',
+        activityRole: 'classwork', sessionKey: `parity-session-${index}`, startedAt: endedAt - 40 * 60_000, endedAt,
+        activeSeconds: index === 0 ? 240 : 1800, answered: index === 0 ? 1 : 9, focusLossCount: index === 0 ? 4 : 0,
+        authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(endedAt).toISOString(),
+      };
+    });
+    // Attendance: one student out the last two class days and here today, and marks from TEAMS and from the live room.
+    const mark = (student, daysAgo, value, extra = {}) => {
+      const dateKeyThen = dateKey(now - daysAgo * DAY);
+      const at = new Date(now - daysAgo * DAY - 60 * 60_000);
+      fixture[`studentSupportEvents/parity-attendance-${student.id}-${daysAgo}`] = {
+        kind: 'attendanceHistory', stage: 'teacherConfirmed', studentId: student.id, studentName: null, classId: 'c-alg2-p3', classPeriod: 'Period 3', dateKey: dateKeyThen,
+        source: 'attendanceHistory', summary: 'Attendance.', evidence: { dateKey: dateKeyThen, mark: value, markedAt: at.getTime() },
+        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: at.toISOString(), ...extra,
+      };
+    };
+    mark(sharers[2], 1, 'absent', { source: 'teams' });
+    mark(sharers[2], 0, 'present', { source: 'teams' });
+    mark(sharers[0], 0, 'late', { source: 'teams' });
+    mark(sharers[3], 0, 'absent', { source: 'teams' });
+    fixture['grades/910990'] = {
+      firstName: 'Quill', lastName: 'Unplaced', displayName: 'Quill Unplaced', classId: null, classPeriod: 'Period 3',
+      assignedTeacherEmail: TEACHER_EMAIL, status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {},
+    };
+    const done = { classId: 'c-alg2-p3', classPeriod: 'Period 3', studentId: sharers[1].id, studentName: null, source: 'supportDashboard', teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL] };
+    fixture['studentSupportEvents/parity-follow-up'] = { ...done, kind: 'parentFollowUp', stage: 'teacherConfirmed', summary: 'Parent follow-up is due.', dueAt: new Date(now - 2 * DAY).toISOString(), createdAt: new Date(now - 6 * DAY).toISOString() };
+    fixture['studentSupportEvents/parity-follow-up-done'] = { ...done, kind: 'resolved', stage: 'resolved', resolvesEventId: 'parity-follow-up', summary: 'Called home.', createdAt: new Date(now - DAY).toISOString() };
+  }
+  // `&newcomer=none`: a teacher's first sign-in, before any class exists. `&newcomer=bells`: the classes exist, their bell times do not.
+  const newcomer = params?.get?.('newcomer');
+  if (newcomer === 'none') Object.keys(fixture).filter((key) => !key.startsWith('settings/')).forEach((key) => delete fixture[key]);
+  if (newcomer) fixture['settings/classSchedule'] = { version: 2, periods: {}, daySchedules: {}, weeklyDayTypes: {}, dayTypeOverrides: {}, modifiedSchedules: {} };
+  if (colleague === 'all') {
+    Object.entries(fixture).forEach(([key, record]) => {
+      if (/^classes\/[^/]+$/.test(key)) fixture[key] = { ...record, teacherOfRecord: COLLEAGUE_CLASS.teacherOfRecord };
+      if (/^grades\/[^/]+$/.test(key)) fixture[key] = { ...record, assignedTeacherEmail: COLLEAGUE_CLASS.teacherOfRecord };
     });
   }
   return fixture;

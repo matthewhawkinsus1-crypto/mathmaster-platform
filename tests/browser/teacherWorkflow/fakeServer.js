@@ -27,7 +27,7 @@
 import { harnessStore, Timestamp } from './fakeFirestore.js';
 import * as ingestion from '../../../functions/shared/submissionIngestion.mjs';
 import { RETIRING_DISPOSITIONS, SUBMISSION_DISPOSITION } from '../../../functions/shared/studentSubmissionDisposition.mjs';
-import { assignmentFinalCloseAt } from '../../../functions/shared/sectionDeadline.mjs';
+import { assignmentFinalCloseAt, teacherHadWarmupOpenAt } from '../../../functions/shared/sectionDeadline.mjs';
 import { buildCheckpointFinalization, decideCheckpointFinalization } from '../../../functions/shared/responseCheckpointFinalizer.mjs';
 
 const CHECKPOINTS = 'studentResponseCheckpoints';
@@ -94,6 +94,7 @@ const ingestOneSubmission = ({ studentId, envelope, now }) => {
     authorizedForClass: assignment ? assignedTo(assignment, classId) : null,
     assignmentClosedAtCapture: finalCloseAtMs === null ? null : Number(envelope.capturedAt || now) > Number(finalCloseAtMs),
     liveSectionAccess: assignment ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId }) : null,
+    teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId, atMs: envelope.capturedAt || now }),
     question,
     canonicalRecord,
     deliveryAttempts: envelope.deliveryAttempts || 0,

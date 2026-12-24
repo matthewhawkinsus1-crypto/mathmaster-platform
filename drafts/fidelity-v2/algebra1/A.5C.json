@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-systems-workspace",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,12 +20,12 @@
       "assessedConstruct": "A.5C",
       "taskType": "procedural",
       "representation": "graph",
-      "prompt": "Solve the system $y={{m1}}x {{b1|signed}}$ and $y={{m2}}x {{b2|signed}}$ using the workspace.",
+      "prompt": "Solve the system $y={{m1|coef}}x {{b1|term}}$ and $y={{m2|coef}}x {{b2|term}}$ using the workspace.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
           "The solution must satisfy both equations at the same time.",
-          "The two generated lines meet at $({{x}},{{y}})$."
+          "Set the right sides equal: ${{m1|coef}}x{{b1|term}}={{m2|coef}}x{{b2|term}}$. Solving gives $x={{x}}$, and then $y={{y}}$."
         ],
         "answerSummary": "$({{x}},{{y}})$"
       },
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Graph both lines, starting from each y-intercept. The solution has to be on both."
       ],
       "generator": {
         "parameters": {
@@ -80,7 +80,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-substitution-system",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -89,7 +89,7 @@
       "assessedConstruct": "A.5C",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "Solve $y={{m1}}x {{b1|signed}}$ and $y={{m2}}x {{b2|signed}}$.",
+      "prompt": "Solve $y={{m1|coef}}x {{b1|term}}$ and $y={{m2|coef}}x {{b2|term}}$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -102,7 +102,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Each equation is already solved for y. Replace y in one equation with the other expression."
       ],
       "generator": {
         "parameters": {
@@ -149,7 +149,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-context-system",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -163,7 +163,7 @@
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
           "Use one equation for the item count and one for total cost.",
-          "Elimination or substitution gives the generated first-type count."
+          "Let $x$ be the first type and $y$ the second: $x+y={{n}}$ and ${{a}}x+{{b}}y={{total}}$. Put $y={{n}}-x$ into the second: ${{a}}x+{{b}}({{n}}-x)={{total}}$, so $x={{x}}$."
         ],
         "answerSummary": "{{x}} of the first type were bought."
       },
@@ -171,7 +171,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Write two equations: one counts the items, and one adds their costs. Then solve them together."
       ],
       "generator": {
         "parameters": {
@@ -422,7 +422,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-classify-identical",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -431,16 +431,16 @@
       "assessedConstruct": "A.5C",
       "taskType": "errorAnalysis",
       "representation": "graph",
-      "prompt": "A student says that because the same line is written twice, the system has exactly two solutions. Use the workspace to classify the system $y={{m}}x{{b|signed}}$ and $y={{m}}x{{b|signed}}$ and correct the claim.",
+      "prompt": "A student says that because the same line is written twice, the system has exactly two solutions. Use the workspace to classify the system $y={{m|coef}}x{{b|term}}$ and $y={{m|coef}}x{{b|term}}$ and correct the claim.",
       "solutionReview": {
         "headline": "The two equations are the same line, so every point on it solves the system: infinitely many solutions.",
         "reasoning": [
-          "Both equations are $y={{m}}x{{b|signed}}$: the same slope ${{m}}$ and the same y-intercept ${{b}}$, so their graphs coincide.",
-          "Setting them equal gives ${{m}}x{{b|signed}}={{m}}x{{b|signed}}$, which is true for every $x$. For example $(0,{{b}})$, $(1,{{p1}})$ and $(2,{{p2}})$ all satisfy both equations.",
+          "Both equations are $y={{m|coef}}x{{b|term}}$: the same slope ${{m}}$ and the same y-intercept ${{b}}$, so their graphs coincide.",
+          "Setting them equal gives ${{m|coef}}x{{b|term}}={{m|coef}}x{{b|term}}$, which is true for every $x$. For example $(0,{{b}})$, $(1,{{p1}})$ and $(2,{{p2}})$ all satisfy both equations.",
           "Every point of the line is a solution, so the system has infinitely many solutions. Writing the same line twice does not create two intersection points, so the student’s claim of exactly two is wrong."
         ],
-        "commonError": "Counting the equations instead of the intersection points. Two copies of $y={{m}}x{{b|signed}}$ overlap everywhere, not at two points.",
-        "answerSummary": "Infinitely many solutions: both equations are $y={{m}}x{{b|signed}}$, so every point on that line solves the system."
+        "commonError": "Counting the equations instead of the intersection points. Two copies of $y={{m|coef}}x{{b|term}}$ overlap everywhere, not at two points.",
+        "answerSummary": "Infinitely many solutions: both equations are $y={{m|coef}}x{{b|term}}$, so every point on that line solves the system."
       },
       "attemptFeedback": [
         "Check whether the two equations describe distinct lines or exactly the same line."
@@ -486,7 +486,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5C:v2-recover-second-intercept",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -495,7 +495,7 @@
       "assessedConstruct": "A.5C",
       "taskType": "reverseReasoning",
       "representation": "verbal",
-      "prompt": "A system has solution $({{x}},{{y}})$. One line is $y={{m}}x+b$. Find $b$.",
+      "prompt": "A system has solution $({{x}},{{y}})$. One line is $y={{m|coef}}x+b$. Find $b$.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -508,7 +508,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The solution makes every equation in the system true. Put its x and y into this line."
       ],
       "generator": {
         "parameters": {

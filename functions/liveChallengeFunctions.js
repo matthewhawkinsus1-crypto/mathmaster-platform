@@ -14,6 +14,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const challengeSampling = require("./lib/challengeSampling");
+const { isTestOnlyQuestion } = require("./lib/testOnlyQuestions");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
 const {
@@ -179,6 +180,17 @@ const questionStyleLabel = (style) => (
       : ""
 );
 
+/**
+ * One bank question by id for a live round, or null when there is none to play:
+ * the document is gone, or it is a secure Test question (lib/testOnlyQuestions.js).
+ * A game or dry run made earlier may still name such an id.
+ */
+async function readChallengeBankQuestion(db, questionId) {
+  const snapshot = await db.collection("pathQuestionBank").doc(questionId).get();
+  const question = snapshot.exists ? (snapshot.data() || {}) : null;
+  return question && !isTestOnlyQuestion(question) ? question : null;
+}
+
 async function loadChallengeCandidates(db, { courseId, standardCode, questionStyle = "any", roundSeconds = null, timingMode = "timed" }) {
   const challenge = await liveChallengeRules();
   const { difficulty } = await liveChallengeEngine();
@@ -198,6 +210,7 @@ async function loadChallengeCandidates(db, { courseId, standardCode, questionSty
   const candidates = sampledDocs
     .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
     .filter((question) => question.active !== false)
+    .filter((question) => !isTestOnlyQuestion(question))
     .filter((question) => normalized !== "mixed" || String(question.courseId || courseId) === courseId)
     // TWO SEPARATE GATES, ON PURPOSE.
     //
@@ -654,9 +667,8 @@ function liveChallengeQuestionPlanner(mode) {
 }
 
 async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, solutionSink = null }) {
-  const snapshot = authoredQuestion ? null : await db.collection("pathQuestionBank").doc(questionId).get();
-  if (!authoredQuestion && !snapshot.exists) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
-  const authored = authoredQuestion || snapshot.data() || {};
+  const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
+  if (!authored) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
   // A bank record may be a generator template. Live Challenge must instantiate
   // it on the server exactly as My Math Path does; grading reconstructs the
   // same draw from this deterministic seed, so the browser never chooses the
@@ -1438,9 +1450,9 @@ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallenge
   // The same seed the public question was built from, so the teacher is graded
   // against the draw they were actually shown.
   const authoredQuestion = dryRun.roundQuestions?.[roundIndex] || null;
-  const snapshot = authoredQuestion ? null : await db.collection("pathQuestionBank").doc(questionId).get();
-  if (!authoredQuestion && !snapshot.exists) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
-  const instantiated = await mathPath.instantiateQuestion(authoredQuestion || snapshot.data() || {}, `challenge|${ref.id}|${roundIndex}|${questionId}`);
+  const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
+  if (!authored) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
+  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${ref.id}|${roundIndex}|${questionId}`);
   if (!instantiated.question) throw new HttpsError("failed-precondition", "That question could not be regenerated.");
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", "That question can no longer be securely graded.");
@@ -3797,9 +3809,8 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
     speedInfluencePercent = await liveChallengeSpeedInfluence(db, engine, roomId, room);
     const questionId = privateState.questionIds?.[roundIndex];
     const privateAuthored = privateState.roundQuestions?.[roundIndex] || null;
-    const questionSnapshot = !privateAuthored && questionId ? await db.collection("pathQuestionBank").doc(questionId).get() : null;
-    if (privateAuthored || questionSnapshot?.exists) {
-      const authored = privateAuthored || questionSnapshot.data() || {};
+    const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
+    if (authored) {
       const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
       const plan = instantiated.question ? await mathPath.buildIssuePlan(instantiated.question) : null;
       if (plan?.issuable && plan.privateGrading?.pathToolId === "stepAlgebra") {
@@ -4086,9 +4097,8 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
 
   const questionId = privateState.questionIds?.[submittedRound];
   const privateAuthored = privateState.roundQuestions?.[submittedRound] || null;
-  const questionSnapshot = !privateAuthored && questionId ? await db.collection("pathQuestionBank").doc(questionId).get() : null;
-  if (!privateAuthored && !questionSnapshot?.exists) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
-  const authored = privateAuthored || questionSnapshot.data() || {};
+  const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
+  if (!authored) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
   const seedKey = `challenge|${roomId}|${submittedRound}|${questionId}`;
   const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
   if (!instantiated.question) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);

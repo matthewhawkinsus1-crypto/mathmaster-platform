@@ -628,6 +628,7 @@ function LinearConstructMode({ questionData, onAction }) {
             yMin={questionData.graph?.yMin ?? -6} yMax={questionData.graph?.yMax ?? 12}
             xTickStep={questionData.graph?.xStep ?? null} yTickStep={questionData.graph?.yStep ?? null}
             snapStep={Number(questionData.snapStep) > 0 ? Number(questionData.snapStep) : 1}
+            xSnapStep={questionData.graph?.xSnapStep ?? null} ySnapStep={questionData.graph?.ySnapStep ?? null}
             lines={drawnLines}
             points={plotted}
             onPlot={handlePlot}

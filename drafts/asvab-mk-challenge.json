@@ -28,7 +28,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.2A:counting-multiples-inside-a-range",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -52,7 +52,7 @@
     "answerSummary": "There are ${{answer}}$."
    },
    "attemptFeedback": [
-    "The range does not reach as far below zero as it does above, or the other way round."
+    "Count both sides of zero, then add zero itself."
    ],
    "supportHints": [
     "Count the multiples on each side of zero, then zero itself."
@@ -575,7 +575,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.2B:value-inside-an-absolute-equation",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -599,7 +599,7 @@
     "answerSummary": "$x={{answer}}$."
    },
    "attemptFeedback": [
-    "Adding the distance gives the root that sits above the centre."
+    "Adding the distance gives the root that sits above the center."
    ],
    "supportHints": [
     "The condition rules out one of the two solutions."
@@ -1050,7 +1050,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.2C:step-count-to-reach-a-value",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -1077,7 +1077,7 @@
     "Dividing the target itself counts from zero, not from the left end."
    ],
    "supportHints": [
-    "The distance travelled is measured from the starting value."
+    "The distance traveled is measured from the starting value."
    ],
    "generator": {
     "parameters": {
@@ -1333,7 +1333,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.2D:gap-between-a-fraction-and-a-percent",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -1781,7 +1781,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.2E:doubling-a-quotient-into-mixed-form",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -1838,7 +1838,8 @@
      "2*n%b!=0",
      "floor(2*n/b)>1",
      "floor(n/(2*b))>0",
-     "n%(2*b)!=0"
+     "n%(2*b)!=0",
+     "gcd(rem,b)==1"
     ]
    },
    "assessmentItemFormat": "multipleChoice",
@@ -2491,7 +2492,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.3A:diagnosing-a-multiplied-fraction",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -2567,7 +2568,7 @@
     },
     {
      "id": "choice-d",
-     "label": "They cancelled ${{q}}$ from ${{n}}$ and from the numerator.",
+     "label": "They canceled ${{q}}$ from ${{n}}$ and from the numerator.",
      "error": "incompleteFactoring"
     }
    ],
@@ -2933,7 +2934,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.3C:which-sequence-lands-on-the-target",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -2952,7 +2953,7 @@
     "headline": "Test each sequence by its net movement.",
     "reasoning": [
      "Only ${{n}} \\times {{b}} - {{m}} \\times {{c}}$ carries $-{{a}}$ to ${{target}}$.",
-     "Every other pairing changes the net distance travelled."
+     "Every other pairing changes the net distance traveled."
     ],
     "answerSummary": "Right ${{b}}$ ${{n}}$ times, then left ${{c}}$ ${{m}}$ times."
    },
@@ -3373,7 +3374,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.3D:diagnosing-a-double-negative",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -3392,7 +3393,7 @@
     "headline": "Two minus signs in a row cancel.",
     "reasoning": [
      "$-{{a}} - \\left(-{{b}}\\right)$ is $-{{a}}+{{b}}$, which is ${{right}}$.",
-     "Answering $-{{wrong}}$ means the second minus sign never cancelled the negative."
+     "Answering $-{{wrong}}$ means the second minus sign never canceled the negative."
     ],
     "answerSummary": "The double negative was not resolved."
    },
@@ -3428,7 +3429,7 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "The two values were added when they should have been subtracted.",
+     "label": "The first minus sign was dropped.",
      "error": "operationInverted"
     },
     {
@@ -4393,7 +4394,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.7A:product-less-a-grouped-quotient",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -4417,7 +4418,7 @@
     "answerSummary": "The value is ${{answer}}$."
    },
    "attemptFeedback": [
-    "The quotient is subtracted from the product, not the other way round."
+    "The quotient is subtracted from the product, not the other way around."
    ],
    "supportHints": [
     "Square ${{b}}$ before adding, and divide only after that."
@@ -4694,7 +4695,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.7A:diagnosing-a-squared-product",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -4718,7 +4719,7 @@
     "answerSummary": "${{b}}$ was folded into the base before squaring."
    },
    "attemptFeedback": [
-    "Squaring came first here; the order of operations was not the problem."
+    "Only the ${{c}}$ is squared. Which number was multiplied in too soon?"
    ],
    "supportHints": [
     "Ask which factor the exponent actually sits on."
@@ -4988,7 +4989,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.6A:pair-for-a-longer-shift",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -5031,7 +5032,7 @@
      },
      "k": {
       "type": "int",
-      "min": 1,
+      "min": 2,
       "max": 6
      }
     },
@@ -5725,7 +5726,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.6C:gap-between-two-plans-at-one-input",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -5874,7 +5875,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.6C:starting-amount-behind-a-steady-rate",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -5888,14 +5889,14 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A pump adding ${{k}}$ litres a minute leaves a tank at ${{v}}$ litres after ${{t}}$ minutes. How much was in it first?",
+   "prompt": "A pump adding ${{k}}$ liters a minute leaves a tank at ${{v}}$ liters after ${{t}}$ minutes. How much was in it first?",
    "solutionReview": {
     "headline": "Strip out what the rate contributed to reach the starting amount.",
     "reasoning": [
-     "In ${{t}}$ minutes the pump delivers ${{k}} \\times {{t}}$ litres.",
+     "In ${{t}}$ minutes the pump delivers ${{k}} \\times {{t}}$ liters.",
      "Taking that off ${{v}}$ leaves ${{answer}}$."
     ],
-    "answerSummary": "It held ${{answer}}$ litres."
+    "answerSummary": "It held ${{answer}}$ liters."
    },
    "attemptFeedback": [
     "The pumped amount has to come off the final reading, not be added to it."
@@ -5986,7 +5987,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:6.6C:starting-amount-behind-a-steady-rate",
-    "sourcePrompt": "A pump adding ${{k}}$ litres a minute leaves a tank at ${{v}}$ litres after ${{t}}$ minutes. How much was in it first?"
+    "sourcePrompt": "A pump adding ${{k}}$ liters a minute leaves a tank at ${{v}}$ liters after ${{t}}$ minutes. How much was in it first?"
    }
   },
   {
@@ -8688,7 +8689,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.8B:area-left-after-a-triangle-is-removed",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -8707,9 +8708,9 @@
     "headline": "A triangle covers half the rectangle on the same base and height.",
     "reasoning": [
      "The parallelogram covers ${{b}} \\times {{h}}$ and the triangle covers half of ${{b2}} \\times {{h}}$.",
-     "The difference is ${{answer}}$ square centimetres."
+     "The difference is ${{answer}}$ square centimeters."
     ],
-    "answerSummary": "It is ${{answer}}$ square centimetres larger."
+    "answerSummary": "It is ${{answer}}$ square centimeters larger."
    },
    "attemptFeedback": [
     "Using the full ${{b2}} \\times {{h}}$ counts the triangle twice over."
@@ -8833,7 +8834,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.8B:base-behind-a-joined-pair-of-triangles",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -8860,7 +8861,7 @@
     "The halving is already accounted for once the pair is joined."
    ],
    "supportHints": [
-    "The two triangles sit side by side along the height, not along the base."
+    "The parallelogram has the same base and height as each triangle."
    ],
    "generator": {
     "parameters": {
@@ -9097,7 +9098,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.7B:evaluate-a-grouped-expression-then-reduce",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -9389,7 +9390,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.7B:calling-an-evaluation-a-solution",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -9410,7 +9411,7 @@
      "$x$ was already fixed at ${{v}}$, so it cannot also be ${{res}}$.",
      "The number ${{res}}$ is what the expression comes to."
     ],
-    "answerSummary": "The answer was labelled as $x$ by mistake."
+    "answerSummary": "The answer was labeled as $x$ by mistake."
    },
    "attemptFeedback": [
     "The arithmetic is right; it is the label on the answer that is wrong."
@@ -10687,7 +10688,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.8C:trapezoid-formula-without-the-halving",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -10711,10 +10712,10 @@
     "answerSummary": "The halving is missing."
    },
    "attemptFeedback": [
-    "Halving the height instead would give the same number here, but not the right reason."
+    "Try two equal edges: the formula should then give the area of a rectangle."
    ],
    "supportHints": [
-    "Compare the formula with a rectangle whose two edges are equal."
+    "What area does the formula give when the two edges are equal?"
    ],
    "generator": {
     "parameters": {
@@ -10746,7 +10747,7 @@
     },
     {
      "id": "choice-b",
-     "label": "The height should be halved rather than used whole.",
+     "label": "The height should be squared rather than used once.",
      "error": "ratioReversed"
     },
     {
@@ -10816,7 +10817,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:6.8D:how-much-more-the-second-plate-covers",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -10854,10 +10855,10 @@
    "solutionReview": {
     "headline": "Work out each area in full before comparing.",
     "reasoning": [
-     "The first plate covers ${{A1}}$ and the second covers ${{A2}}$ square centimetres.",
+     "The first plate covers ${{A1}}$ and the second covers ${{A2}}$ square centimeters.",
      "The difference is ${{answer}}$."
     ],
-    "answerSummary": "It covers ${{answer}}$ square centimetres more."
+    "answerSummary": "It covers ${{answer}}$ square centimeters more."
    },
    "attemptFeedback": [
     "Leaving the halving out doubles both areas and so doubles the gap."
@@ -11399,7 +11400,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:7.2:value-fitting-three-conditions",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -11415,7 +11416,7 @@
    },
    "prompt": "A number is rational, negative, and not an integer. Which could it be?",
    "solutionReview": {
-    "headline": "Each condition rules out one of thechoices.",
+    "headline": "Each condition rules out one of the choices.",
     "reasoning": [
      "$-{{a}}$ is an integer and $\\frac{{{n}}}{{{d}}}$ is positive, so neither fits.",
      "$-\\sqrt{{{p}}}$ is not rational, which leaves $-\\frac{{{n}}}{{{d}}}$."
@@ -11848,7 +11849,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:7.3A:number-behind-a-negative-fraction-product",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -12315,7 +12316,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:mk:7.4A:time-for-a-faster-machine",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -12333,8 +12334,8 @@
    "solutionReview": {
     "headline": "Scale the rate first, then divide the new total by it.",
     "reasoning": [
-     "The faster machine fills ${{k}} \\times {{n}}$ crates an hour's worth of the original in the same time.",
-     "${{m}}$ crates therefore take ${{answer}}$ hours."
+     "In ${{t}}$ hours the faster machine fills ${{k}} \\times {{n}} = {{kn}}$ crates.",
+     "${{m}} \\div {{kn}} = {{z}}$, so it needs ${{z}}$ times as long: ${{answer}}$ hours."
     ],
     "answerSummary": "It takes ${{answer}}$ hours."
    },
@@ -12368,6 +12369,7 @@
      }
     },
     "derived": {
+     "kn": "k*n",
      "m": "k*n*z",
      "answer": "t*z",
      "d_forgotFinalStep": "k*t*z",
@@ -13477,7 +13479,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.5C:real-perimeter-from-a-plan",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -13491,12 +13493,12 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A plan at $1$ cm to ${{s}}$ m shows a rectangle ${{c}}$ cm by ${{c2}}$ cm. What is its real perimeter in metres?",
+   "prompt": "A plan at $1$ cm to ${{s}}$ m shows a rectangle ${{c}}$ cm by ${{c2}}$ cm. What is its real perimeter in meters?",
    "solutionReview": {
     "headline": "A perimeter is a length, so it scales once.",
     "reasoning": [
      "On the plan the perimeter is $2({{c}} + {{c2}})$ cm.",
-     "Each centimetre stands for ${{s}}$ m, so the real perimeter is ${{answer}}$ m."
+     "Each centimeter stands for ${{s}}$ m, so the real perimeter is ${{answer}}$ m."
     ],
     "answerSummary": "It is ${{answer}}$ m."
    },
@@ -13589,7 +13591,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:7.5C:real-perimeter-from-a-plan",
-    "sourcePrompt": "A plan at $1$ cm to ${{s}}$ m shows a rectangle ${{c}}$ cm by ${{c2}}$ cm. What is its real perimeter in metres?"
+    "sourcePrompt": "A plan at $1$ cm to ${{s}}$ m shows a rectangle ${{c}}$ cm by ${{c2}}$ cm. What is its real perimeter in meters?"
    }
   },
   {
@@ -13620,7 +13622,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.5C:plan-area-behind-a-real-one",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -13634,20 +13636,20 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A plan is drawn at $1$ cm to ${{s}}$ m. A room of real area ${{A}}$ square metres covers what area on the plan?",
+   "prompt": "A plan is drawn at $1$ cm to ${{s}}$ m. A room of real area ${{A}}$ square meters covers what area on the plan?",
    "solutionReview": {
     "headline": "Area divides by the square of the scale.",
     "reasoning": [
-     "One square centimetre on the plan stands for ${{s}}^{2}$ square metres.",
-     "So ${{A}}$ square metres cover ${{A}} \\div {{s}}^{2} = {{answer}}$ square centimetres."
+     "One square centimeter on the plan stands for ${{s}}^{2}$ square meters.",
+     "So ${{A}}$ square meters cover ${{A}} \\div {{s}}^{2} = {{answer}}$ square centimeters."
     ],
-    "answerSummary": "It covers ${{answer}}$ square centimetres."
+    "answerSummary": "It covers ${{answer}}$ square centimeters."
    },
    "attemptFeedback": [
     "Dividing by the scale once treats the area like a length."
    ],
    "supportHints": [
-    "Work out what one square centimetre of plan represents."
+    "Work out what one square centimeter of plan represents."
    ],
    "generator": {
     "parameters": {
@@ -13728,7 +13730,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:7.5C:plan-area-behind-a-real-one",
-    "sourcePrompt": "A plan is drawn at $1$ cm to ${{s}}$ m. A room of real area ${{A}}$ square metres covers what area on the plan?"
+    "sourcePrompt": "A plan is drawn at $1$ cm to ${{s}}$ m. A room of real area ${{A}}$ square meters covers what area on the plan?"
    }
   },
   {
@@ -13759,7 +13761,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.5C:claim-about-redrawing-at-half-scale",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -13773,7 +13775,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A plan of a ${{c}}$ cm by ${{c2}}$ cm rectangle is redrawn at half its scale. Which statement is wrong?",
+   "prompt": "A rectangle ${{c}}$ cm by ${{c2}}$ cm on a plan is redrawn at half its scale. Which statement is wrong?",
    "solutionReview": {
     "headline": "Lengths halve; areas quarter.",
     "reasoning": [
@@ -13854,7 +13856,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:7.5C:claim-about-redrawing-at-half-scale",
-    "sourcePrompt": "A plan of a ${{c}}$ cm by ${{c2}}$ cm rectangle is redrawn at half its scale. Which statement is wrong?"
+    "sourcePrompt": "A rectangle ${{c}}$ cm by ${{c2}}$ cm on a plan is redrawn at half its scale. Which statement is wrong?"
    }
   },
   {
@@ -14325,7 +14327,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.8A:extra-room-in-the-larger-pyramid",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -14475,7 +14477,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.8A:prism-height-from-a-shared-base",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -14621,7 +14623,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.8A:pyramid-three-times-as-tall",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -14639,7 +14641,7 @@
    "solutionReview": {
     "headline": "Tripling the height cancels the thirding.",
     "reasoning": [
-     "The pyramid holds a third of ${{B}} \\times 3{{h}}$, which is ${{B}} \\times {{h}}$.",
+     "The pyramid holds a third of its base times its height. Three times the height, cut to a third, is the height again.",
      "That is exactly what the prism holds."
     ],
     "answerSummary": "They hold the same."
@@ -15181,7 +15183,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.8C:extra-cover-of-the-larger-disc",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -15991,7 +15993,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.9B:laps-round-a-circular-track",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -16018,7 +16020,7 @@
     "Using the radius where the diameter belongs halves every lap."
    ],
    "supportHints": [
-    "Work out the distance round the track first."
+    "Work out the distance around the track first."
    ],
    "generator": {
     "parameters": {
@@ -16393,7 +16395,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.9C:perimeter-of-a-notched-rectangle",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -16407,7 +16409,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A ${{a}}$ by ${{b}}$ cm rectangle has a ${{c}}$ by ${{d}}$ cm rectangle cut from one corner. What is the perimeter of what is left?",
+   "prompt": "A rectangle ${{a}}$ cm by ${{b}}$ cm has a ${{c}}$ by ${{d}}$ cm rectangle cut from one corner. What is the perimeter of what is left?",
    "solutionReview": {
     "headline": "A corner notch changes the area but not the perimeter.",
     "reasoning": [
@@ -16417,7 +16419,7 @@
     "answerSummary": "It is ${{answer}}$ cm."
    },
    "attemptFeedback": [
-    "The notch removes area, not distance round the outside."
+    "The notch removes area, not distance around the outside."
    ],
    "supportHints": [
     "Trace the outline and pair each new edge with the edge it replaced."
@@ -16511,7 +16513,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:7.9C:perimeter-of-a-notched-rectangle",
-    "sourcePrompt": "A ${{a}}$ by ${{b}}$ cm rectangle has a ${{c}}$ by ${{d}}$ cm rectangle cut from one corner. What is the perimeter of what is left?"
+    "sourcePrompt": "A rectangle ${{a}}$ cm by ${{b}}$ cm has a ${{c}}$ by ${{d}}$ cm rectangle cut from one corner. What is the perimeter of what is left?"
    }
   },
   {
@@ -16687,7 +16689,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.9C:claim-about-a-corner-notch",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -16701,12 +16703,12 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A ${{a}}$ by ${{b}}$ cm rectangle has a small rectangle cut from one corner. Which statement is wrong?",
+   "prompt": "A rectangle ${{a}}$ cm by ${{b}}$ cm has a small rectangle cut from one corner. Which statement is wrong?",
    "solutionReview": {
     "headline": "A corner notch trades edges of equal length.",
     "reasoning": [
-     "Cutting a corner rectangle out pushes two edges inwards and adds two of the same lengths.",
-     "The distance round the outside is therefore unchanged."
+     "Cutting a corner rectangle out pushes two edges inward and adds two of the same lengths.",
+     "The distance around the outside is therefore unchanged."
     ],
     "answerSummary": "The perimeter does not fall."
    },
@@ -16714,7 +16716,7 @@
     "The area really does fall by exactly the notch."
    ],
    "supportHints": [
-    "Walk round the new outline and compare it with the old one."
+    "Walk around the new outline and compare it with the old one."
    ],
    "generator": {
     "parameters": {
@@ -16780,7 +16782,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:7.9C:claim-about-a-corner-notch",
-    "sourcePrompt": "A ${{a}}$ by ${{b}}$ cm rectangle has a small rectangle cut from one corner. Which statement is wrong?"
+    "sourcePrompt": "A rectangle ${{a}}$ cm by ${{b}}$ cm has a small rectangle cut from one corner. Which statement is wrong?"
    }
   },
   {
@@ -17363,7 +17365,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.10A:situation-behind-a-two-step-equation",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -17419,21 +17421,21 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "A hire costs $\\${{m}}$ a day less a $\\${{b}}$ discount and comes to $\\${{t}}$.",
+     "label": "A rental costs $\\${{m}}$ a day less a $\\${{b}}$ discount and comes to $\\${{t}}$.",
      "error": "signError"
     },
     {
      "id": "choice-b",
-     "label": "A hire costs $\\${{b}}$ a day for ${{m}}$ days and comes to $\\${{t}}$.",
+     "label": "A rental costs $\\${{b}}$ a day for ${{m}}$ days and comes to $\\${{t}}$.",
      "error": "operationInverted"
     },
     {
      "id": "choice-c",
-     "label": "A hire costs $\\${{b}}$ plus $\\${{m}}$ a day and comes to $\\${{t}}$."
+     "label": "A rental costs $\\${{b}}$ plus $\\${{m}}$ a day and comes to $\\${{t}}$."
     },
     {
      "id": "choice-d",
-     "label": "A hire costs $\\${{m}}$ plus $\\${{b}}$ a day and comes to $\\${{t}}$.",
+     "label": "A rental costs $\\${{m}}$ plus $\\${{b}}$ a day and comes to $\\${{t}}$.",
      "error": "ratioReversed"
     }
    ],
@@ -17493,7 +17495,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.10A:subtraction-written-back-to-front",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -17514,7 +17516,7 @@
      "\"${{m}}$ less than\" something means that something has ${{m}}$ taken off it.",
      "The equation should read ${{c}}x - {{m}} = {{t}}$."
     ],
-    "answerSummary": "The two terms are the wrong way round."
+    "answerSummary": "The two terms are the wrong way around."
    },
    "attemptFeedback": [
     "The multiplication is applied to the right quantity; it is the order of the subtraction that fails."
@@ -17549,7 +17551,7 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "The subtraction is written the wrong way round."
+     "label": "The subtraction is written the wrong way around."
     },
     {
      "id": "choice-b",
@@ -17623,7 +17625,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.10B:distance-between-two-plotted-solutions",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -18207,7 +18209,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.11A:constant-that-makes-two-equations-agree",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -18356,7 +18358,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.11A:dividing-an-inequality-by-a-negative",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -18370,7 +18372,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "To solve $-{{m}}x + {{b}} > {{t}}$ a student divides by $-{{m}}$ and leaves the sign facing the same way. What is wrong?",
+   "prompt": "A student correctly gets $-{{m}}x > -{{gap}}$, then divides by $-{{m}}$ and leaves the sign facing the same way. What is wrong?",
    "solutionReview": {
     "headline": "A negative divisor flips the inequality.",
     "reasoning": [
@@ -18380,7 +18382,7 @@
     "answerSummary": "The direction was not reversed."
    },
    "attemptFeedback": [
-    "${{b}}$ is moved before the division here, so it never needed dividing."
+    "Both sides are divided. Try $-2 < 6$: divide each side by $-2$ and compare."
    ],
    "supportHints": [
     "Test the claim on a simple pair of numbers, one negative."
@@ -18403,6 +18405,9 @@
       "max": 40
      }
     },
+    "derived": {
+     "gap": "b-t"
+    },
     "constraints": [
      "b>t",
      "m>1"
@@ -18412,7 +18417,7 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "The constant ${{b}}$ should have been divided as well.",
+     "label": "Only the left side should have been divided.",
      "error": "partialTotal"
     },
     {
@@ -18421,7 +18426,7 @@
     },
     {
      "id": "choice-c",
-     "label": "The sign of ${{b}}$ changes when it moves across.",
+     "label": "The sign of $x$ should have changed instead.",
      "error": "signError"
     },
     {
@@ -18455,7 +18460,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:7.11A:dividing-an-inequality-by-a-negative",
-    "sourcePrompt": "To solve $-{{m}}x + {{b}} > {{t}}$ a student divides by $-{{m}}$ and leaves the sign facing the same way. What is wrong?"
+    "sourcePrompt": "A student correctly gets $-{{m}}x > -{{gap}}$, then divides by $-{{m}}$ and leaves the sign facing the same way. What is wrong?"
    }
   },
   {
@@ -19067,7 +19072,7 @@
    },
    "courseId": "grade7",
    "familyId": "mathmaster:asvab:mk:7.11C:larger-angle-from-a-ratio-and-a-third",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -19085,7 +19090,7 @@
    "solutionReview": {
     "headline": "Split what is left of $180^\\circ$ in the given ratio.",
     "reasoning": [
-     "The other two angles total $180 - {{c}} = {{p}}+{{q}}$ shares of ${{u}}^\\circ$.",
+     "The other two angles total $180 - {{c}} = {{both}}$ degrees. That is ${{p}} + {{q}} = {{shares}}$ equal shares of ${{u}}^\\circ$.",
      "The larger takes ${{q}}$ of them, or ${{answer}}^\\circ$."
     ],
     "answerSummary": "It is ${{answer}}^\\circ$."
@@ -19119,7 +19124,9 @@
      "answer": "q*u",
      "d_forgotFinalStep": "p*u",
      "d_usedGivenValue": "(p+q)*u",
-     "d_ratioReversed": "c"
+     "d_ratioReversed": "c",
+     "both": "180-c",
+     "shares": "p+q"
     },
     "constraints": [
      "q>p",
@@ -20607,7 +20614,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.2D:nearest-value-to-a-root",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -20626,7 +20633,7 @@
    "solutionReview": {
     "headline": "Test a candidate by squaring it.",
     "reasoning": [
-     "Squaring ${{near}}$ lands within a tenth of ${{n}}$.",
+     "Squaring ${{near}}$ gives ${{nsq}}$, very close to ${{n}}$.",
      "The whole numbers either side are further away, and half of ${{n}}$ is nowhere near."
     ],
     "answerSummary": "It is ${{near}}$."
@@ -20646,6 +20653,7 @@
      }
     },
     "derived": {
+     "nsq": "round(near*near*100)/100",
      "near": "round(sqrt(n)*10)/10",
      "low": "floor(sqrt(n))",
      "high": "floor(sqrt(n))+1",
@@ -20739,7 +20747,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.2D:multiple-of-a-fraction-that-brackets-a-root",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -20758,7 +20766,7 @@
     "headline": "Scale the root by the denominator before rounding down.",
     "reasoning": [
      "Multiplying $\\sqrt{{{n}}}$ by ${{c}}$ and taking the whole-number part gives ${{answer}}$.",
-     "So $\\sqrt{{{n}}}$ sits between $\\frac{{{answer}}}{{{c}}}$ and the next ${{c}}$th."
+     "So $\\sqrt{{{n}}}$ sits between $\\frac{{{answer}}}{{{c}}}$ and $\\frac{{{next}}}{{{c}}}$."
     ],
     "answerSummary": "$k = {{answer}}$."
    },
@@ -20782,6 +20790,7 @@
      }
     },
     "derived": {
+     "next": "floor(sqrt(n)*c)+1",
      "answer": "floor(sqrt(n)*c)",
      "d_partialTotal": "floor(sqrt(n))",
      "d_exponentError": "floor(n/c)",
@@ -21016,7 +21025,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.3A:point-after-two-dilations",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -21032,7 +21041,7 @@
    },
    "prompt": "A dilation of factor ${{k}}$ about the origin is followed by one of factor ${{m}}$. Where does $({{x}}, {{y}})$ end up?",
    "solutionReview": {
-    "headline": "Two dilations about the same centre multiply their factors.",
+    "headline": "Two dilations about the same center multiply their factors.",
     "reasoning": [
      "The first dilation gives $({{fx}}, {{fy}})$.",
      "The second multiplies both by ${{m}}$, giving $({{px}}, {{py}})$."
@@ -22189,7 +22198,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.3C:what-a-reduction-really-does",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -22205,7 +22214,7 @@
    },
    "prompt": "A dilation about the origin uses a factor of $\\frac{{{p}}}{{{q}}}$, with ${{p}}$ below ${{q}}$. Which statement is true?",
    "solutionReview": {
-    "headline": "A factor below one pulls everything towards the centre.",
+    "headline": "A factor below one pulls everything toward the center.",
     "reasoning": [
      "A factor below $1$ multiplies every distance from the origin by less than $1$.",
      "Angles are untouched, and the area shrinks by the square of the factor."
@@ -23572,7 +23581,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -23586,17 +23595,17 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A tank holds $y = {{m}}x + {{b}}$ litres after $x$ minutes of filling. Which statement is wrong?",
+   "prompt": "A tank holds $y = {{m}}x + {{b}}$ liters after $x$ minutes of filling. Which statement is wrong?",
    "solutionReview": {
     "headline": "The constant term is what was there at the start.",
     "reasoning": [
-     "Putting $x = 0$ into the rule gives ${{b}}$ litres, not zero.",
+     "Putting $x = 0$ into the rule gives ${{b}}$ liters, not zero.",
      "The tank already held that much before any filling."
     ],
     "answerSummary": "The tank was not empty."
    },
    "attemptFeedback": [
-    "The rate really is ${{m}}$ litres a minute; it is the starting point that is misread."
+    "The rate really is ${{m}}$ liters a minute; it is the starting point that is misread."
    ],
    "supportHints": [
     "Substitute $x = 0$ and read the result."
@@ -23630,17 +23639,17 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "It gains ${{m}}$ litres a minute.",
+     "label": "It gains ${{m}}$ liters a minute.",
      "error": "partialTotal"
     },
     {
      "id": "choice-b",
-     "label": "After ${{x1}}$ minutes it holds ${{val}}$ litres.",
+     "label": "After ${{x1}}$ minutes it holds ${{val}}$ liters.",
      "error": "ratioReversed"
     },
     {
      "id": "choice-c",
-     "label": "It already held ${{b}}$ litres before the filling began.",
+     "label": "It already held ${{b}}$ liters before the filling began.",
      "error": "usedGivenValue"
     },
     {
@@ -23673,7 +23682,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.4C:claim-about-a-tank-that-starts-full",
-    "sourcePrompt": "A tank holds $y = {{m}}x + {{b}}$ litres after $x$ minutes of filling. Which statement is wrong?"
+    "sourcePrompt": "A tank holds $y = {{m}}x + {{b}}$ liters after $x$ minutes of filling. Which statement is wrong?"
    }
   },
   {
@@ -23704,7 +23713,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5A:gap-between-two-constants",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -23874,7 +23883,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -23888,17 +23897,17 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Rope costs $\\${{k}}$ a metre and chain $\\${{other}}$ a metre. How many metres of rope cost as much as ${{n}}$ metres of chain?",
+   "prompt": "Rope costs $\\${{k}}$ a meter and chain $\\${{other}}$ a meter. How many meters of rope cost as much as ${{n}}$ meters of chain?",
    "solutionReview": {
     "headline": "Convert to money, then back at the other rate.",
     "reasoning": [
-     "${{n}}$ metres of chain cost ${{n}} \\times {{other}}$ dollars.",
-     "Dividing by ${{k}}$ gives ${{answer}}$ metres of rope."
+     "${{n}}$ meters of chain cost ${{n}} \\times {{other}}$ dollars.",
+     "Dividing by ${{k}}$ gives ${{answer}}$ meters of rope."
     ],
-    "answerSummary": "It is ${{answer}}$ metres."
+    "answerSummary": "It is ${{answer}}$ meters."
    },
    "attemptFeedback": [
-    "Chain costs ${{t}}$ times as much a metre, so the rope length is ${{t}}$ times as long."
+    "Chain costs ${{t}}$ times as much a meter, so the rope length is ${{t}}$ times as long."
    ],
    "supportHints": [
     "Work out the cost of the chain first."
@@ -23987,7 +23996,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.5A:length-that-matches-another-cost",
-    "sourcePrompt": "Rope costs $\\${{k}}$ a metre and chain $\\${{other}}$ a metre. How many metres of rope cost as much as ${{n}}$ metres of chain?"
+    "sourcePrompt": "Rope costs $\\${{k}}$ a meter and chain $\\${{other}}$ a meter. How many meters of rope cost as much as ${{n}}$ meters of chain?"
    }
   },
   {
@@ -24567,7 +24576,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5E:extra-stretch-between-two-loads",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -25138,7 +25147,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -25152,7 +25161,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A setup fee plus $\\${{m}}$ a copy works out at $\\${{t}}$ a copy over ${{n}}$ copies. What is the setup fee?",
+   "prompt": "A setup fee plus $\\${{m}}$ a copy comes to $\\${{t}}$ a copy over ${{n}}$ copies. What is the setup fee?",
    "solutionReview": {
     "headline": "The per-copy excess times the run gives the fee.",
     "reasoning": [
@@ -25251,7 +25260,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.5F:setup-fee-behind-a-unit-cost",
-    "sourcePrompt": "A setup fee plus $\\${{m}}$ a copy works out at $\\${{t}}$ a copy over ${{n}}$ copies. What is the setup fee?"
+    "sourcePrompt": "A setup fee plus $\\${{m}}$ a copy comes to $\\${{t}}$ a copy over ${{n}}$ copies. What is the setup fee?"
    }
   },
   {
@@ -25877,7 +25886,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -25891,20 +25900,20 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Wire costs $\\${{k}}$ a metre outright, and rope costs $\\${{b}}$ hire plus $\\${{m}}$ a metre. At how many metres do they cost the same?",
+   "prompt": "Wire costs $\\${{k}}$ a meter outright, and rope costs $\\${{b}}$ to rent plus $\\${{m}}$ a meter. At how many meters do they cost the same?",
    "solutionReview": {
     "headline": "A one-off charge is closed at the difference in the rates.",
     "reasoning": [
-     "Wire costs ${{gap}}$ more a metre, so it closes the ${{b}}$ hire charge at ${{gap}}$ a metre.",
-     "That takes ${{answer}}$ metres."
+     "Wire costs ${{gap}}$ more a meter, so it closes the ${{b}}$ rental charge at ${{gap}}$ a meter.",
+     "That takes ${{answer}}$ meters."
     ],
-    "answerSummary": "At ${{answer}}$ metres."
+    "answerSummary": "At ${{answer}}$ meters."
    },
    "attemptFeedback": [
-    "The hire charge is money, not a length."
+    "The rental charge is money, not a length."
    ],
    "supportHints": [
-    "Compare the two rates before touching the hire charge."
+    "Compare the two rates before touching the rental charge."
    ],
    "generator": {
     "parameters": {
@@ -25992,7 +26001,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.5H:length-where-two-suppliers-level",
-    "sourcePrompt": "Wire costs $\\${{k}}$ a metre outright, and rope costs $\\${{b}}$ hire plus $\\${{m}}$ a metre. At how many metres do they cost the same?"
+    "sourcePrompt": "Wire costs $\\${{k}}$ a meter outright, and rope costs $\\${{b}}$ to rent plus $\\${{m}}$ a meter. At how many meters do they cost the same?"
    }
   },
   {
@@ -26023,7 +26032,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5H:fare-a-proportional-rule-would-give",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -26041,7 +26050,7 @@
    "solutionReview": {
     "headline": "Proportional means one rate applies at every distance.",
     "reasoning": [
-     "A proportional fare would charge ${{t1}} \\div {{d1}} = {{r}}$ a kilometre throughout.",
+     "A proportional fare would charge ${{t1}} \\div {{d1}} = {{r}}$ a kilometer throughout.",
      "Over ${{d2}}$ km that comes to $\\${{answer}}$."
     ],
     "answerSummary": "It would be $\\${{answer}}$."
@@ -26176,7 +26185,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -26190,14 +26199,14 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A job is billed as a $\\${{b}}$ callout plus $\\${{k}}$ an hour. Which change would make the bill proportional to the hours?",
+   "prompt": "A job is billed as a $\\${{b}}$ service charge plus $\\${{k}}$ an hour. Which change would make the bill proportional to the hours?",
    "solutionReview": {
     "headline": "Only the fixed charge breaks proportionality.",
     "reasoning": [
      "Proportional means a bill of zero for zero hours.",
-     "The callout charge is the only thing standing in the way."
+     "The service charge is the only thing standing in the way."
     ],
-    "answerSummary": "Drop the callout charge."
+    "answerSummary": "Drop the service charge."
    },
    "attemptFeedback": [
     "Changing the hourly rate leaves the fixed charge exactly where it is."
@@ -26226,7 +26235,7 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "Dropping the callout charge."
+     "label": "Dropping the service charge."
     },
     {
      "id": "choice-b",
@@ -26235,7 +26244,7 @@
     },
     {
      "id": "choice-c",
-     "label": "Charging the callout twice.",
+     "label": "Charging the service charge twice.",
      "error": "partialTotal"
     },
     {
@@ -26269,7 +26278,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.5H:change-that-would-make-a-charge-proportional",
-    "sourcePrompt": "A job is billed as a $\\${{b}}$ callout plus $\\${{k}}$ an hour. Which change would make the bill proportional to the hours?"
+    "sourcePrompt": "A job is billed as a $\\${{b}}$ service charge plus $\\${{k}}$ an hour. Which change would make the bill proportional to the hours?"
    }
   },
   {
@@ -26300,7 +26309,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -26314,12 +26323,12 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A tank holds ${{b}}$ litres, gains ${{m}}$ a minute from a pump and loses ${{c}}$ a minute through a leak. Which equation gives the amount after $x$ minutes?",
+   "prompt": "A tank holds ${{b}}$ liters, gains ${{m}}$ a minute from a pump and loses ${{c}}$ a minute through a leak. Which equation gives the amount after $x$ minutes?",
    "solutionReview": {
     "headline": "Net the two rates, then add the starting amount once.",
     "reasoning": [
-     "Each minute the tank nets ${{m}} - {{c}}$ litres, and that is what multiplies $x$.",
-     "The ${{b}}$ litres are already there before any minute passes."
+     "Each minute the tank nets ${{m}} - {{c}}$ liters, and that is what multiplies $x$.",
+     "The ${{b}}$ liters are already there before any minute passes."
     ],
     "answerSummary": "It is $y = ({{m}} - {{c}})x + {{b}}$."
    },
@@ -26399,7 +26408,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.5I:equation-for-a-tank-that-gains-and-loses",
-    "sourcePrompt": "A tank holds ${{b}}$ litres, gains ${{m}}$ a minute from a pump and loses ${{c}}$ a minute through a leak. Which equation gives the amount after $x$ minutes?"
+    "sourcePrompt": "A tank holds ${{b}}$ liters, gains ${{m}}$ a minute from a pump and loses ${{c}}$ a minute through a leak. Which equation gives the amount after $x$ minutes?"
    }
   },
   {
@@ -26430,7 +26439,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5I:input-where-a-linear-rule-reaches-zero",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -26454,10 +26463,10 @@
     "answerSummary": "$x = {{answer}}$."
    },
    "attemptFeedback": [
-    "The crossing point is an input, not the rate multiplied by one."
+    "Find the change in $y$ for one step, then count the steps to zero."
    ],
    "supportHints": [
-    "Work out how far $y$ has to fall and how many steps that takes."
+    "Work out how far $y$ is from zero, and how many steps that takes."
    ],
    "generator": {
     "parameters": {
@@ -26583,7 +26592,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.5I:falling-line-written-as-a-rising-one",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -26633,7 +26642,7 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "The rate and the crossing value are the wrong way round.",
+     "label": "The rate and the crossing value are the wrong way around.",
      "error": "ratioReversed"
     },
     {
@@ -27539,7 +27548,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.6C:perimeter-of-the-square-on-the-longest-side",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -27970,7 +27979,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.7A:space-left-round-a-sphere-in-a-drum",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -28378,7 +28387,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -28392,20 +28401,20 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A tin of radius ${{r}}$ cm and height ${{h}}$ cm has no lid. What is its surface area, in terms of $\\pi$?",
+   "prompt": "A can of radius ${{r}}$ cm and height ${{h}}$ cm has no lid. What is its surface area, in terms of $\\pi$?",
    "solutionReview": {
-    "headline": "Count the faces the tin actually has.",
+    "headline": "Count the faces the can actually has.",
     "reasoning": [
-     "The curved surface is $2{{r}}{{h}}\\pi$ and the base is ${{r}}^{2}\\pi$.",
+     "The curved surface is $2 \\times {{r}} \\times {{h}}\\pi$ and the base is ${{r}}^{2}\\pi$.",
      "Together they come to ${{answer}}\\pi$ square cm."
     ],
     "answerSummary": "It is ${{answer}}\\pi$ square cm."
    },
    "attemptFeedback": [
-    "Leaving both ends out drops the base the tin still has."
+    "Leaving both ends out drops the base the can still has."
    ],
    "supportHints": [
-    "An open tin has one circular face, not two."
+    "An open can has one circular face, not two."
    ],
    "generator": {
     "parameters": {
@@ -28485,7 +28494,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.7B:surface-of-an-open-tin",
-    "sourcePrompt": "A tin of radius ${{r}}$ cm and height ${{h}}$ cm has no lid. What is its surface area, in terms of $\\pi$?"
+    "sourcePrompt": "A can of radius ${{r}}$ cm and height ${{h}}$ cm has no lid. What is its surface area, in terms of $\\pi$?"
    }
   },
   {
@@ -28516,7 +28525,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -28530,11 +28539,11 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "The curved surface of a tin of radius ${{r}}$ cm covers ${{S}}\\pi$ square cm. How tall is it?",
+   "prompt": "The curved surface of a can of radius ${{r}}$ cm covers ${{S}}\\pi$ square cm. How tall is it?",
    "solutionReview": {
     "headline": "The unrolled width is the circumference, not the radius.",
     "reasoning": [
-     "The curved surface unrolls into a rectangle $2{{r}}\\pi$ across and $h$ tall.",
+     "The curved surface unrolls into a rectangle $2 \\times {{r}}\\pi$ across and $h$ tall.",
      "So $h = {{S}} \\div (2 \\times {{r}}) = {{answer}}$ cm."
     ],
     "answerSummary": "It is ${{answer}}$ cm tall."
@@ -28625,7 +28634,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.7B:height-from-a-curved-surface",
-    "sourcePrompt": "The curved surface of a tin of radius ${{r}}$ cm covers ${{S}}\\pi$ square cm. How tall is it?"
+    "sourcePrompt": "The curved surface of a can of radius ${{r}}$ cm covers ${{S}}\\pi$ square cm. How tall is it?"
    }
   },
   {
@@ -28656,7 +28665,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -28670,7 +28679,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A tin of radius ${{r}}$ cm and height ${{h}}$ cm has its radius doubled and its height halved. Which statement is true?",
+   "prompt": "A can of radius ${{r}}$ cm and height ${{h}}$ cm has its radius doubled and its height halved. Which statement is true?",
    "solutionReview": {
     "headline": "The ends depend on the radius alone.",
     "reasoning": [
@@ -28750,7 +28759,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.7B:what-widening-and-shortening-does",
-    "sourcePrompt": "A tin of radius ${{r}}$ cm and height ${{h}}$ cm has its radius doubled and its height halved. Which statement is true?"
+    "sourcePrompt": "A can of radius ${{r}}$ cm and height ${{h}}$ cm has its radius doubled and its height halved. Which statement is true?"
    }
   },
   {
@@ -28781,7 +28790,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.7C:how-far-a-brace-exceeds-a-side",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -29267,7 +29276,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.7D:saving-from-cutting-the-corner",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -29332,8 +29341,7 @@
      "y2": "y1+k*2*m*n",
      "answer": "k*(m*m-n*n)+k*2*m*n-k*(m*m+n*n)",
      "d_operationInverted": "k*(m*m-n*n)+k*2*m*n+k*(m*m+n*n)",
-     "d_partialTotal": "k*(m*m+n*n)",
-     "d_signError": "k*(m*m+n*n)-k*(m*m-n*n)-k*2*m*n"
+     "d_partialTotal": "k*(m*m+n*n)"
     },
     "constraints": [
      "n<m",
@@ -29350,7 +29358,7 @@
     },
     {
      "id": "choice-b",
-     "label": "Longer by ${{d_signError}}$.",
+     "label": "Longer by ${{answer}}$.",
      "error": "signError"
     },
     {
@@ -29578,7 +29586,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.7D:pair-the-same-distance-apart",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -29597,7 +29605,7 @@
     "headline": "The same two moves give the same distance, wherever they start.",
     "reasoning": [
      "Distance depends only on the horizontal and vertical moves, here ${{a}}$ and ${{b}}$.",
-     "Only the first pair repeats both moves exactly."
+     "Only $({{p}}, {{q}})$ and $({{px}}, {{py}})$ repeats both moves."
     ],
     "answerSummary": "It is $({{p}}, {{q}})$ and $({{px}}, {{py}})$."
    },
@@ -29881,7 +29889,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.8A:monthly-charge-that-levels-two-plans",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -29899,7 +29907,7 @@
    "solutionReview": {
     "headline": "Spread the fee gap over the months to get the rate gap.",
     "reasoning": [
-     "Plan B starts ${{g}} \\times {{x}}$ dollars dearer, so Plan A must make that up over ${{x}}$ months.",
+     "Plan B starts ${{g}} \\times {{x}}$ dollars higher, so Plan A must make that up over ${{x}}$ months.",
      "That needs ${{g}}$ more a month, or ${{answer}}$."
     ],
     "answerSummary": "$m = {{answer}}$."
@@ -30312,7 +30320,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.8C:constant-that-puts-the-crossing-in-place",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -30336,7 +30344,7 @@
     "answerSummary": "$c = {{answer}}$."
    },
    "attemptFeedback": [
-    "The difference comes off the given constant, not the other way round."
+    "The difference comes off the given constant, not the other way around."
    ],
    "supportHints": [
     "The two $x$ terms differ by ${{gap}}$ for each unit of $x$."
@@ -30461,7 +30469,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.8C:what-a-false-statement-settles",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -30479,7 +30487,7 @@
    "solutionReview": {
     "headline": "A false statement with no $x$ left means no solutions.",
     "reasoning": [
-     "The $x$ terms cancelled, leaving a claim that does not depend on $x$ at all.",
+     "The $x$ terms canceled, leaving a claim that does not depend on $x$ at all.",
      "Since ${{a}}$ is not ${{b}}$, no value of $x$ can make the equation true."
     ],
     "answerSummary": "There are none."
@@ -30585,7 +30593,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-exterior-angles",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -30862,7 +30870,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -30876,20 +30884,20 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A transversal crosses two parallel lines and one angle is ${{a}}^\\circ$. How far apart are its co-interior and alternate partners?",
+   "prompt": "A transversal crosses two parallel lines and one angle is ${{a}}^\\circ$. How many degrees larger is its same-side interior angle than its alternate interior angle?",
    "solutionReview": {
-    "headline": "One partner matches the angle and the other completes a straight line.",
+    "headline": "Alternate interior angles match, and same-side interior angles add to $180^\\circ$.",
     "reasoning": [
-     "The alternate partner equals the angle at ${{a}}^\\circ$, while the co-interior partner is ${{sup}}^\\circ$.",
-     "They sit ${{answer}}^\\circ$ apart."
+     "The alternate interior angle is also ${{a}}^\\circ$. The same-side interior angle is ${{sup}}^\\circ$.",
+     "That is ${{answer}}^\\circ$ larger."
     ],
-    "answerSummary": "They are ${{answer}}^\\circ$ apart."
+    "answerSummary": "It is ${{answer}}^\\circ$ larger."
    },
    "attemptFeedback": [
-    "The co-interior partner on its own is not the gap between the two."
+    "Find both angles first, then subtract."
    ],
    "supportHints": [
-    "Decide for each partner whether it matches the angle or supplements it."
+    "Which of the two angles matches the given one?"
    ],
    "generator": {
     "parameters": {
@@ -30910,6 +30918,7 @@
      "a!=90",
      "180-2*a>6",
      "abs(180-3*a)>4",
+     "a<90",
      "answer!=d_forgotFinalStep",
      "answer!=d_usedGivenValue",
      "answer!=d_signError",
@@ -30965,7 +30974,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:8.8D:gap-between-two-partners-of-one-angle",
-    "sourcePrompt": "A transversal crosses two parallel lines and one angle is ${{a}}^\\circ$. How far apart are its co-interior and alternate partners?"
+    "sourcePrompt": "A transversal crosses two parallel lines and one angle is ${{a}}^\\circ$. How many degrees larger is its same-side interior angle than its alternate interior angle?"
    }
   },
   {
@@ -30996,7 +31005,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.9:sum-of-the-crossing-coordinates",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -31061,6 +31070,7 @@
      "m1-gap>0",
      "abs(b1+b2-(u+m1*u+b1))>5",
      "u+m1*u+b1>12",
+     "m1-gap>1",
      "answer!=d_forgotFinalStep",
      "answer!=d_usedGivenValue",
      "answer!=d_orderOfOperations",
@@ -31147,7 +31157,7 @@
    },
    "courseId": "grade8",
    "familyId": "mathmaster:asvab:mk:8.9:third-line-through-the-same-crossing",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -31719,7 +31729,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2A:claim-about-a-range-on-a-closed-domain",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -31738,7 +31748,7 @@
     "headline": "The sign of the slope decides which endpoint is which.",
     "reasoning": [
      "A negative slope would send the largest input to the smallest output.",
-     "The endpoints of the range would then be the other way round."
+     "The endpoints of the range would then be the other way around."
     ],
     "answerSummary": "The claim ignores a negative slope."
    },
@@ -31793,7 +31803,7 @@
     },
     {
      "id": "choice-c",
-     "label": "The range runs from $f({{lo}})$ up to $f({{hi}})$ whatever sign ${{m}}$ has."
+     "label": "If the slope were $-{{m}}$, the range would still run from $f({{lo}})$ up to $f({{hi}})$."
     },
     {
      "id": "choice-d",
@@ -32284,7 +32294,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2C:standard-form-with-a-discount",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -32298,7 +32308,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Tickets cost $\\${{a}}$ and programmes $\\${{b}}$, and a group pays $\\${{c}}$ after a $\\${{d}}$ discount. Which equation in standard form links the counts?",
+   "prompt": "Tickets cost $\\${{a}}$ and programs $\\${{b}}$, and a group pays $\\${{c}}$ for $x$ tickets and $y$ programs after a $\\${{d}}$ discount. Which equation in standard form links the counts?",
    "solutionReview": {
     "headline": "Undo the discount to reach the pre-discount total.",
     "reasoning": [
@@ -32392,7 +32402,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A.2C:standard-form-with-a-discount",
-    "sourcePrompt": "Tickets cost $\\${{a}}$ and programmes $\\${{b}}$, and a group pays $\\${{c}}$ after a $\\${{d}}$ discount. Which equation in standard form links the counts?"
+    "sourcePrompt": "Tickets cost $\\${{a}}$ and programs $\\${{b}}$, and a group pays $\\${{c}}$ for $x$ tickets and $y$ programs after a $\\${{d}}$ discount. Which equation in standard form links the counts?"
    }
   },
   {
@@ -32728,7 +32738,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2D:input-behind-a-chained-variation",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -32746,7 +32756,7 @@
    "solutionReview": {
     "headline": "Chained variations multiply their constants.",
     "reasoning": [
-     "Substituting gives $z = {{j}} \\times {{k}}x$, so $z = {{j}}{{k}}x$.",
+     "Substituting gives $z = {{j}} \\times {{k}}x$, so $z = {{jk}}x$.",
      "Setting that to ${{t}}$ gives $x = {{answer}}$."
     ],
     "answerSummary": "$x = {{answer}}$."
@@ -32776,6 +32786,7 @@
      }
     },
     "derived": {
+     "jk": "j*k",
      "t": "k*j*j*w",
      "answer": "j*w",
      "d_forgotFinalStep": "k*j*w",
@@ -33291,7 +33302,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2E:gap-between-two-parallel-lines-at-an-input",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -33562,7 +33573,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2F:axis-crossing-of-a-perpendicular-line",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -34424,7 +34435,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -34438,7 +34449,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A canteen sold ${{n}}$ items, sandwiches at $\\${{a}}$ and soups at $\\${{b}}$, taking $\\${{t}}$ after a $\\${{d}}$ refund. Which system fits?",
+   "prompt": "A cafeteria sold ${{n}}$ items, $x$ sandwiches at $\\${{a}}$ and $y$ soups at $\\${{b}}$, taking $\\${{t}}$ after a $\\${{d}}$ refund. Which system fits?",
    "solutionReview": {
     "headline": "Counting has coefficients of one; money carries the prices.",
     "reasoning": [
@@ -34538,7 +34549,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A.2I:system-with-a-refund",
-    "sourcePrompt": "A canteen sold ${{n}}$ items, sandwiches at $\\${{a}}$ and soups at $\\${{b}}$, taking $\\${{t}}$ after a $\\${{d}}$ refund. Which system fits?"
+    "sourcePrompt": "A cafeteria sold ${{n}}$ items, $x$ sandwiches at $\\${{a}}$ and $y$ soups at $\\${{b}}$, taking $\\${{t}}$ after a $\\${{d}}$ refund. Which system fits?"
    }
   },
   {
@@ -34712,7 +34723,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -34726,7 +34737,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A canteen sells sandwiches at $\\${{a}}$ and soups at $\\${{b}}$, and ${{n}}$ items go in all. Which statement about the system is wrong?",
+   "prompt": "A cafeteria sells sandwiches at $\\${{a}}$ and soups at $\\${{b}}$, and ${{n}}$ items go in all. Which statement about the system is wrong?",
    "solutionReview": {
     "headline": "Counting and money weight the unknowns differently.",
     "reasoning": [
@@ -34810,7 +34821,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A.2I:claim-about-a-counting-and-money-system",
-    "sourcePrompt": "A canteen sells sandwiches at $\\${{a}}$ and soups at $\\${{b}}$, and ${{n}}$ items go in all. Which statement about the system is wrong?"
+    "sourcePrompt": "A cafeteria sells sandwiches at $\\${{a}}$ and soups at $\\${{b}}$, and ${{n}}$ items go in all. Which statement about the system is wrong?"
    }
   },
   {
@@ -35269,7 +35280,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -35283,14 +35294,14 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A tank holds $y = {{b}} - {{m}}x$ litres after $x$ minutes. How much is left ${{g}}$ minutes before it empties?",
+   "prompt": "A tank holds $y = {{b}} - {{m}}x$ liters after $x$ minutes. How much is left ${{g}}$ minutes before it empties?",
    "solutionReview": {
     "headline": "Work from the emptying time backwards at the drain rate.",
     "reasoning": [
      "The tank empties at $x = {{b}} \\div {{m}} = {{z}}$ minutes.",
-     "With ${{g}}$ minutes still to run it holds ${{m}} \\times {{g}} = {{answer}}$ litres."
+     "With ${{g}}$ minutes still to run it holds ${{m}} \\times {{g}} = {{answer}}$ liters."
     ],
-    "answerSummary": "It holds ${{answer}}$ litres."
+    "answerSummary": "It holds ${{answer}}$ liters."
    },
    "attemptFeedback": [
     "Counting ${{g}}$ minutes from the start measures from the wrong end."
@@ -35383,7 +35394,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A.3C:litres-left-before-a-tank-empties",
-    "sourcePrompt": "A tank holds $y = {{b}} - {{m}}x$ litres after $x$ minutes. How much is left ${{g}}$ minutes before it empties?"
+    "sourcePrompt": "A tank holds $y = {{b}} - {{m}}x$ liters after $x$ minutes. How much is left ${{g}}$ minutes before it empties?"
    }
   },
   {
@@ -36429,7 +36440,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.5A:sound-first-step-on-two-brackets",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -36445,7 +36456,7 @@
    },
    "prompt": "For ${{a}}(x + {{p}}) = {{b}}(x - {{q}})$, which first step is sound?",
    "solutionReview": {
-    "headline": "Expanding is the one step that changes nothing.",
+    "headline": "Expanding keeps both sides equal.",
     "reasoning": [
      "Whatever is done to one side has to be done to the other in full.",
      "Expanding changes neither side's value, so it is always safe."
@@ -36499,7 +36510,7 @@
     },
     {
      "id": "choice-c",
-     "label": "Subtract ${{p}}$ from both sides.",
+     "label": "Subtract ${{p}}$ from the left side only.",
      "error": "signError"
     },
     {
@@ -37324,7 +37335,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.5C:how-much-heavier-a-crate-is",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -37889,7 +37900,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -37903,7 +37914,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "What is the vertex of $y = {{a}}x^2 - {{b}}x + {{c}}$?",
+   "prompt": "What is the vertex of $y = {{a|coef}}x^2 - {{b}}x + {{c}}$?",
    "solutionReview": {
     "headline": "Find the axis first, then evaluate there.",
     "reasoning": [
@@ -37994,7 +38005,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A.7A:vertex-from-standard-form",
-    "sourcePrompt": "What is the vertex of $y = {{a}}x^2 - {{b}}x + {{c}}$?"
+    "sourcePrompt": "What is the vertex of $y = {{a|coef}}x^2 - {{b}}x + {{c}}$?"
    }
   },
   {
@@ -38168,7 +38179,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -38182,7 +38193,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "The parabola $y = {{a}}(x - {{h}})^2 + {{k}}$ opens upwards. Which statement is wrong?",
+   "prompt": "The parabola $y = {{a}}(x - {{h}})^2 + {{k}}$ opens upward. Which statement is wrong?",
    "solutionReview": {
     "headline": "Vertex form shows the axis directly, sign included.",
     "reasoning": [
@@ -38269,7 +38280,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A.7A:claim-about-a-parabola-in-vertex-form",
-    "sourcePrompt": "The parabola $y = {{a}}(x - {{h}})^2 + {{k}}$ opens upwards. Which statement is wrong?"
+    "sourcePrompt": "The parabola $y = {{a}}(x - {{h}})^2 + {{k}}$ opens upward. Which statement is wrong?"
    }
   },
   {
@@ -38300,7 +38311,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.7B:axis-of-symmetry-from-two-zeros",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -38434,7 +38445,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.7B:coefficient-total-from-two-zeros",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -38453,7 +38464,7 @@
     "headline": "Expand the factored form and read the coefficients.",
     "reasoning": [
      "With zeros ${{r}}$ and $-{{s}}$ the quadratic is $(x - {{r}})(x + {{s}})$.",
-     "Expanding gives $b = {{s}} - {{r}}$ and $c = -{{r}}{{s}}$, so the total is ${{answer}}$."
+     "Expanding gives $b = {{s}} - {{r}}$ and $c = -{{rs}}$, so the total is ${{answer}}$."
     ],
     "answerSummary": "It is ${{answer}}$."
    },
@@ -38477,6 +38488,7 @@
      }
     },
     "derived": {
+     "rs": "r*s",
      "answer": "s-r-r*s",
      "d_operationInverted": "s-r+r*s",
      "d_signError": "r-s-r*s",
@@ -38696,7 +38708,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.8A:gap-between-the-two-roots",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -38975,7 +38987,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.8A:claim-about-two-distinct-solutions",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -39029,7 +39041,7 @@
     },
     {
      "id": "choice-b",
-     "label": "It factors into two different linear factors.",
+     "label": "Its discriminant is greater than zero.",
      "error": "usedGivenValue"
     },
     {
@@ -39099,7 +39111,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.10A:subtract-from-a-doubled-polynomial",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -39117,10 +39129,10 @@
    "solutionReview": {
     "headline": "Double every term, then subtract every term.",
     "reasoning": [
-     "Doubling the first gives $2{{a}}x^2 + 2{{b}}x + 2{{c}}$.",
-     "Subtracting the second takes each term away, leaving ${{qa}}x^2 + {{qb}}x + {{qc}}$."
+     "Doubling the first gives ${{a2}}x^2 + {{b2}}x + {{c2}}$.",
+     "Subtracting the second takes each term away, leaving ${{qa|coef}}x^2 + {{qb|coef}}x + {{qc}}$."
     ],
-    "answerSummary": "It is ${{qa}}x^2 + {{qb}}x + {{qc}}$."
+    "answerSummary": "It is ${{qa|coef}}x^2 + {{qb|coef}}x + {{qc}}$."
    },
    "attemptFeedback": [
     "The minus sign in front of the bracket changes every sign inside it."
@@ -39162,6 +39174,9 @@
      }
     },
     "derived": {
+     "a2": "2*a",
+     "b2": "2*b",
+     "c2": "2*c",
      "qa": "2*a-d",
      "qb": "2*b-e",
      "qc": "2*c-f",
@@ -39186,11 +39201,11 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "${{qa}}x^2 + {{qb}}x + {{qc}}$"
+     "label": "${{qa|coef}}x^2 + {{qb|coef}}x + {{qc}}$"
     },
     {
      "id": "choice-b",
-     "label": "${{qa}}x^2 + {{qb}}x + {{wc}}$",
+     "label": "${{qa|coef}}x^2 + {{qb|coef}}x + {{wc}}$",
      "error": "signError"
     },
     {
@@ -39200,7 +39215,7 @@
     },
     {
      "id": "choice-d",
-     "label": "${{ha}}x^2 + {{hb}}x + {{hc}}$",
+     "label": "${{ha|coef}}x^2 + {{hb|coef}}x + {{hc}}$",
      "error": "partialTotal"
     }
    ],
@@ -40087,7 +40102,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.10C:how-much-longer-the-other-side-is",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -40351,7 +40366,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.10D:two-brackets-one-subtracted",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -40424,7 +40439,9 @@
      "k*a-m*c>0",
      "m*d-k*b>0",
      "d-b!=m*d-k*b",
-     "k*a!=m*c"
+     "k*a!=m*c",
+     "d!=b",
+     "coef>1"
     ]
    },
    "assessmentItemFormat": "multipleChoice",
@@ -40818,7 +40835,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.10E:perimeter-from-a-factored-area",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -40832,7 +40849,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A rectangle covers ${{a}}x^2 + {{mid}}x + {{last}}$. What is its perimeter?",
+   "prompt": "A rectangle covers ${{a}}x^2 + {{mid}}x + {{last}}$ and one side is ${{b}}x + {{p}}$. What is its perimeter?",
    "solutionReview": {
     "headline": "Factor to find the sides, then double their total.",
     "reasoning": [
@@ -40935,7 +40952,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A.10E:perimeter-from-a-factored-area",
-    "sourcePrompt": "A rectangle covers ${{a}}x^2 + {{mid}}x + {{last}}$. What is its perimeter?"
+    "sourcePrompt": "A rectangle covers ${{a}}x^2 + {{mid}}x + {{last}}$ and one side is ${{b}}x + {{p}}$. What is its perimeter?"
    }
   },
   {
@@ -41118,7 +41135,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.10E:claim-about-a-monic-factorisation",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -41136,7 +41153,7 @@
    "solutionReview": {
     "headline": "Add for the middle, multiply for the constant.",
     "reasoning": [
-     "Expanding gives $x^2 + ({{p}} + {{q}})x + {{p}}{{q}}$.",
+     "Expanding gives $x^2 + ({{p}} + {{q}})x + {{p}} \\times {{q}}$.",
      "The two constants add for the middle term and multiply for the last one."
     ],
     "answerSummary": "The middle coefficient is ${{sum}}$."
@@ -41518,7 +41535,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.10F:expression-that-is-not-a-difference-of-squares",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -41557,7 +41574,7 @@
     "headline": "The pattern is a difference, never a sum.",
     "reasoning": [
      "The pattern needs one square taken away from another.",
-     "A sum of two squares has no such factorisation over the real numbers."
+     "A sum of two squares has no such factoring over the real numbers."
     ],
     "answerSummary": "It is $x^2 + {{bSq}}$."
    },
@@ -41666,7 +41683,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.11A:combine-two-scaled-roots",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -41682,7 +41699,7 @@
    },
    "prompt": "Simplify ${{k}}\\sqrt{{{a}}} + {{m}}\\sqrt{{{b}}}$.",
    "solutionReview": {
-    "headline": "Reduce both roots to the same surd before adding.",
+    "headline": "Reduce both roots to the same root before adding.",
     "reasoning": [
      "$\\sqrt{{{a}}}$ is ${{p}}\\sqrt{{{r}}}$ and $\\sqrt{{{b}}}$ is ${{q}}\\sqrt{{{r}}}$.",
      "Adding gives $({{k}} \\times {{p}} + {{m}} \\times {{q}})\\sqrt{{{r}}}$."
@@ -41690,7 +41707,7 @@
     "answerSummary": "It is ${{coef}}\\sqrt{{{r}}}$."
    },
    "attemptFeedback": [
-    "Roots add only once the surd inside them matches."
+    "Roots add only once the number under them matches."
    ],
    "supportHints": [
     "Pull the square factors out of each root first."
@@ -42088,7 +42105,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.11B:power-of-a-scaled-term-over-a-power",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -42161,7 +42178,7 @@
     },
     {
      "id": "choice-b",
-     "label": "${{kb}}x^{{{expBad}}}$",
+     "label": "${{kb}}x{{expBad|pow}}$",
      "error": "exponentError"
     },
     {
@@ -42370,7 +42387,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.11B:claim-about-two-powers-of-the-same-base",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -42419,7 +42436,8 @@
     },
     "constraints": [
      "a>b",
-     "a+b!=a*b"
+     "a+b!=a*b",
+     "a-b>1"
     ]
    },
    "assessmentItemFormat": "multipleChoice",
@@ -44380,7 +44398,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.4F:shift-behind-a-known-radical-solution",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -44517,7 +44535,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.4F:first-step-on-a-scaled-root",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -44531,12 +44549,12 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "Which first step solves ${{k}}\\sqrt{x} = {{p}}$ correctly?",
+   "prompt": "Which steps solve ${{k}}\\sqrt{x} = {{p}}$ correctly?",
    "solutionReview": {
     "headline": "Isolate the radical before squaring.",
     "reasoning": [
      "Squaring while the coefficient is still there squares the coefficient too.",
-     "Freeing the root first keeps the arithmetic straight."
+     "Divide by ${{k}}$ first, and squaring then leaves $x$ alone."
     ],
     "answerSummary": "Divide by ${{k}}$ first."
    },
@@ -44570,7 +44588,7 @@
    "choices": [
     {
      "id": "choice-a",
-     "label": "Square both sides straight away.",
+     "label": "Square only the root, then divide by ${{k}}$.",
      "error": "orderOfOperations"
     },
     {
@@ -44613,7 +44631,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A2.4F:first-step-on-a-scaled-root",
-    "sourcePrompt": "Which first step solves ${{k}}\\sqrt{x} = {{p}}$ correctly?"
+    "sourcePrompt": "Which steps solve ${{k}}\\sqrt{x} = {{p}}$ correctly?"
    }
   },
   {
@@ -45185,7 +45203,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -45199,11 +45217,11 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "One cubical tank holds ${{v}}$ cubic metres and another has side ${{s2}}$ metres. How much more does the second hold?",
+   "prompt": "One cubical tank holds ${{v}}$ cubic meters and another has side ${{s2}}$ meters. How much more does the second hold?",
    "solutionReview": {
     "headline": "A capacity gives the side through a cube root.",
     "reasoning": [
-     "The first tank has side $\\sqrt[3]{{{v}}} = {{s}}$ metres.",
+     "The first tank has side $\\sqrt[3]{{{v}}} = {{s}}$ meters.",
      "The second holds ${{s2}}^{3}$, which is ${{answer}}$ more."
     ],
     "answerSummary": "It holds ${{answer}}$ more."
@@ -45293,7 +45311,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A2.6B:extra-capacity-of-a-larger-cubical-tank",
-    "sourcePrompt": "One cubical tank holds ${{v}}$ cubic metres and another has side ${{s2}}$ metres. How much more does the second hold?"
+    "sourcePrompt": "One cubical tank holds ${{v}}$ cubic meters and another has side ${{s2}}$ meters. How much more does the second hold?"
    }
   },
   {
@@ -45589,7 +45607,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.6E:other-solution-of-an-absolute-value-equation",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -45603,9 +45621,9 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as one solution. What is the other?",
+   "prompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as its larger solution. What is the other?",
    "solutionReview": {
-    "headline": "The two solutions straddle the centre by the same distance.",
+    "headline": "The two solutions straddle the center by the same distance.",
     "reasoning": [
      "The two solutions sit ${{d}}$ either side of $p$, so they are $2 \\times {{d}}$ apart.",
      "The other is ${{high}} - 2 \\times {{d}} = {{answer}}$."
@@ -45613,10 +45631,10 @@
     "answerSummary": "It is ${{answer}}$."
    },
    "attemptFeedback": [
-    "The other solution lies on the far side of the centre, not beyond the one given."
+    "The other solution lies on the far side of the center, not beyond the one given."
    ],
    "supportHints": [
-    "The known solution is ${{d}}$ above the centre."
+    "How far apart are the two solutions?"
    ],
    "generator": {
     "parameters": {
@@ -45696,7 +45714,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A2.6E:other-solution-of-an-absolute-value-equation",
-    "sourcePrompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as one solution. What is the other?"
+    "sourcePrompt": "The equation $\\left|x - p\\right| = {{d}}$ has ${{high}}$ as its larger solution. What is the other?"
    }
   },
   {
@@ -46288,7 +46306,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.6L:fall-in-y-across-two-inputs",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -46716,7 +46734,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.7B:how-much-a-box-beats-a-cube",
-   "familyVersion": 2,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -46734,7 +46752,7 @@
    "solutionReview": {
     "headline": "Expand both volumes at the given value, then compare.",
     "reasoning": [
-     "The box holds ${{v}} \\times {{v}}+{{p}} \\times {{v}}+{{q}}$, and the cube holds ${{v}}^{3}$.",
+     "The box holds ${{v}} \\times {{vp}} \\times {{vq}}$, and the cube holds ${{v}}^{3}$.",
      "The difference is ${{answer}}$ cubic cm."
     ],
     "answerSummary": "It holds ${{answer}}$ more."
@@ -46764,6 +46782,8 @@
      }
     },
     "derived": {
+     "vp": "v+p",
+     "vq": "v+q",
      "answer": "v*(v+p)*(v+q)-v*v*v",
      "d_forgotFinalStep": "v*(v+p)*(v+q)",
      "d_usedGivenValue": "v*v*v",
@@ -47846,7 +47866,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.7D:claim-about-testing-a-factor",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -47860,7 +47880,7 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A cubic is worth zero at $x = {{r}}$ and nowhere else. Which statement is wrong?",
+   "prompt": "A cubic is worth zero at $x = {{r}}$ and nowhere else, and that root is not repeated. Which statement is wrong?",
    "solutionReview": {
     "headline": "One root does not mean three linear factors.",
     "reasoning": [
@@ -47934,7 +47954,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A2.7D:claim-about-testing-a-factor",
-    "sourcePrompt": "A cubic is worth zero at $x = {{r}}$ and nowhere else. Which statement is wrong?"
+    "sourcePrompt": "A cubic is worth zero at $x = {{r}}$ and nowhere else, and that root is not repeated. Which statement is wrong?"
    }
   },
   {
@@ -47965,7 +47985,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.7E:what-the-cube-difference-divides-to",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -47983,7 +48003,7 @@
    "solutionReview": {
     "headline": "A difference of cubes hands back its second factor on division.",
     "reasoning": [
-     "The volume left is ${{a}}^{3} - {{b}}^{3}$, which factors as $({{a}} - {{b}})({{a}}^{2} + {{a}}{{b}} + {{b}}^{2})$.",
+     "The volume left is ${{a}}^{3} - {{b}}^{3}$, which factors as $({{a}} - {{b}})({{a}}^{2} + {{a}} \\times {{b}} + {{b}}^{2})$.",
      "Dividing by ${{gap}}$ leaves ${{answer}}$."
     ],
     "answerSummary": "The result is ${{answer}}$."
@@ -48518,7 +48538,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.7F:lowest-terms-over-a-difference-of-squares",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -48534,7 +48554,7 @@
    },
    "prompt": "Write $\\frac{x^2 + {{sum}}x + {{product}}}{x^2 - {{sq}}}$ in lowest terms.",
    "solutionReview": {
-    "headline": "Factor both halves before cancelling anything.",
+    "headline": "Factor both halves before canceling anything.",
     "reasoning": [
      "The top is $(x + {{p}})(x + {{q}})$ and the bottom is $(x + {{p}})(x - {{p}})$.",
      "The shared factor cancels, leaving $\\frac{x + {{q}}}{x - {{p}}}$."
@@ -48775,7 +48795,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 5,
@@ -48789,11 +48809,11 @@
     "source": "MathMaster ASVAB fidelity rebuild",
     "kit": "ccmr-asvab-v2.1"
    },
-   "prompt": "A square of side $\\sqrt{{{a}}x^{{{e}}}}$ metres and a rectangle ${{L}}$ metres wide share that side. At $x = {{v}}$, how much more does the square cover?",
+   "prompt": "A square of side $\\sqrt{{{a}}x^{{{e}}}}$ meters and a rectangle ${{L}}$ meters wide share that side. At $x = {{v}}$, how much more does the square cover?",
    "solutionReview": {
     "headline": "Simplify the radical once; both areas then share that side.",
     "reasoning": [
-     "The side simplifies to ${{m}}x^{{{h}}}$, which is ${{side}}$ at $x = {{v}}$.",
+     "The side simplifies to ${{m}}x{{h|pow}}$, which is ${{side}}$ at $x = {{v}}$.",
      "The square covers ${{side}}^{2}$ and the rectangle ${{L}} \\times {{side}}$, a gap of ${{answer}}$."
     ],
     "answerSummary": "The square covers ${{answer}}$ more."
@@ -48897,7 +48917,7 @@
     ],
     "directAssessmentEvidence": true,
     "sourceFamilyId": "mathmaster:asvab:mk:A2.7G:square-against-a-rectangle-on-the-same-side",
-    "sourcePrompt": "A square of side $\\sqrt{{{a}}x^{{{e}}}}$ metres and a rectangle ${{L}}$ metres wide share that side. At $x = {{v}}$, how much more does the square cover?"
+    "sourcePrompt": "A square of side $\\sqrt{{{a}}x^{{{e}}}}$ meters and a rectangle ${{L}}$ meters wide share that side. At $x = {{v}}$, how much more does the square cover?"
    }
   },
   {
@@ -49082,7 +49102,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.7G:claim-about-an-odd-exponent-under-a-root",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -49151,7 +49171,7 @@
     },
     {
      "id": "choice-d",
-     "label": "The result is ${{m}}x^{{{h}}}\\sqrt{x}$.",
+     "label": "The result is ${{m}}x{{h|pow}}\\sqrt{x}$.",
      "error": "exponentError"
     }
    ],
@@ -49211,7 +49231,7 @@
    },
    "courseId": "algebra2",
    "familyId": "mathmaster:asvab:mk:A2.7H:two-rational-powers-multiplied",
-   "familyVersion": 2,
+   "familyVersion": 3,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 4,
@@ -49229,8 +49249,8 @@
    "solutionReview": {
     "headline": "Take each root down to its base before multiplying.",
     "reasoning": [
-     "The first is the ${{n}}$th root of ${{b1}}$, raised to ${{m}}$, which is ${{u}}^{{{m}}}$.",
-     "The second gives ${{w}}^{{{q}}}$, and the product is ${{answer}}$."
+     "${{u}}^{{{n}}} = {{b1}}$, so the first power is ${{u}}$ raised to ${{m}}$.",
+     "${{w}}^{{{r}}} = {{b2}}$, so the second is ${{w}}$ raised to ${{q}}$. The product is ${{answer}}$."
     ],
     "answerSummary": "It is ${{answer}}$."
    },

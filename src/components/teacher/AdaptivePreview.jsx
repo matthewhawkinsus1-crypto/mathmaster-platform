@@ -77,7 +77,7 @@ export default function AdaptivePreview({
           </thead>
           <tbody>
             {preview.rows.map((row) => {
-              const tone = VARY_TONE[String(row.varies)];
+              const tone = VARY_TONE[String(row.varies || row.ownVersion)];
               const expanded = openRow === row.questionId;
               return (
                 // A real Fragment, because a bare <> cannot carry the key React
@@ -90,7 +90,7 @@ export default function AdaptivePreview({
                       </div>
                       <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.prompt || '—'}</div>
                       <span style={{ display: 'inline-block', marginTop: 4, padding: '2px 7px', borderRadius: 999, background: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>
-                        {row.varies ? 'VARIES' : 'SAME FOR ALL'}
+                        {row.varies ? 'VARIES' : row.ownVersion ? 'DIFFERENT VERSIONS' : 'SAME FOR ALL'}
                       </span>
                     </td>
                     <td style={{ padding: '9px 11px', color: 'var(--mm-text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>

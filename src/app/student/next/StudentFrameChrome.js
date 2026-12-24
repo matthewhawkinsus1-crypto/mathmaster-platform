@@ -46,7 +46,8 @@ export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
 
 /** What the frame draws for what the shell handed it, or null when it draws nothing. */
 export const studentFrameView = (frame, layout) => {
-  if (!frame || frame.secureExam === true || !frame.routes) return null;
+  // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
+  if (!frame || frame.secureExam || !frame.routes) return null;
   const { routes } = frame;
   const where = studentFrameLevelFor({
     activeView: frame.activeView,

@@ -51,6 +51,8 @@ import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import useGradeTransferUnits from './useGradeTransferUnits.js';
+import { lessonsSynced, lessonsToRelabel, syncedWords } from '../../platform/teacher/nextView/filesModel.js';
+import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './teacherWorkspace.css';
 import './gradeExport.css';
@@ -80,11 +82,15 @@ const STATUS_GROUPS = [
   { id: 'notReady', label: 'Not ready yet', statuses: [EXPORT_STATUS.NOT_DUE, EXPORT_STATUS.WAITING_EXTENSION, EXPORT_STATUS.NOTHING_TO_SEND] },
 ];
 const groupOf = (status) => STATUS_GROUPS.find((group) => group.statuses.includes(status))?.id || 'notReady';
-const GROUP_ORDER = Object.fromEntries(STATUS_GROUPS.map((group, index) => [group.id, index]));
+const GROUP_ORDER = Object.fromEntries(STATUS_GROUPS.map((group, index) => [group.id, index]).concat([['synced', STATUS_GROUPS.length]]));
+const NO_CLASSES = Object.freeze([]);
 
 // The district's word for its gradebook, and (fetched when a file is made) its grade file writer
 // (gradeExportDistrict.js). For the current district: "TEAMS" and the TEAMS import file, as always.
 const EXPORT_WORDS = gradeExportWords();
+// Whether this district's gradebook takes grades by sync.
+const HAS_SYNC = districtScreenOn('teacher.gradeTransfer.sync');
+const SYNCED = syncedWords(EXPORT_WORDS.gradebook);
 const download = (bytes, fileName, type) => {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
   const link = document.createElement('a'); link.href = url; link.download = fileName; link.click();
@@ -112,10 +118,10 @@ const NO_STUDENTS = Object.freeze([]);
  * `actions` are the screen's own functions (the same object for its life).
  */
 const ExportRow = memo(function ExportRow({
-  unit, summary, checked, canSelect, busy, stateLoaded, periodLabel, peopleLabels, actions, opensAssignment, opensGrades,
+  unit, summary, checked, canSelect, busy, stateLoaded, periodLabel, peopleLabels, actions, opensAssignment, opensGrades, synced = false,
 }) {
   const { toggleSelected, openReview, markUploaded, downloadAgain, onOpenAssignment, onOpenGrades } = actions;
-  const status = exportStatusLabel(summary);
+  const status = synced ? SYNCED.row : exportStatusLabel(summary);
   const sections = (unit.sectionUnits || []).map((part) => part.sectionLabel).filter(Boolean);
   // "Changes only" is the established update file: it exists only
   // where a confirmed upload is the baseline and a grade moved since.
@@ -228,6 +234,8 @@ export default function GradeTransferCenter({
   // exactly those classes (platform/teacher/teacherClassControls.js).
   onClassScopeChange = null,
 }) {
+  // A district with no gradebook sync has one tab here, Files (CSV), whichever view it is opened on.
+  if (view && !HAS_SYNC) view = 'files';
   // The selection bar ("N selected · Review export…") is sticky at the foot of the screen, and Tab parked the rows,
   // chips and buttons under it as it went down the page (1 control at 1366×768, 9 on a phone: TT27, fifth slice). A
   // Tab-focused control it covers is scrolled just clear of it, as the student screens keep theirs clear of the
@@ -459,6 +467,23 @@ export default function GradeTransferCenter({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- periodOf reads periodByAssignment
   }, [listed, periodByAssignment]);
 
+  // On the new view's Files tab, a lesson never exported that the sync already has in TEAMS is its own group.
+  // Its class's sync state is asked for as the tab opens (an answer up to a minute old is used); one that cannot be read adds nothing.
+  const readsSync = view === 'files' && HAS_SYNC;
+  const [syncStates, setSyncStates] = useState(NO_CLASSES);
+  useEffect(() => {
+    if (!readsSync) return undefined;
+    let live = true;
+    Promise.all(authorizedClassIds.map((classId) => getTeamsSyncStateForVisit({ classId }).catch(() => null))).then((states) => { if (live) setSyncStates(states); });
+    return () => { live = false; };
+  }, [readsSync, authorizedClassIds]);
+  const synced = useMemo(() => {
+    const lessons = lessonsSynced(readsSync ? syncStates : NO_CLASSES);
+    return lessonsToRelabel({ units: listed, toExport: (unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY, lessons });
+  }, [readsSync, syncStates, listed, summaries]);
+  const statusGroups = synced.size ? [...STATUS_GROUPS, SYNCED.group] : STATUS_GROUPS;
+  const groupOfUnit = (unit) => (synced.has(unit.key) ? SYNCED.group.id : groupOf(summaries.get(unit.key)?.status));
+
   const inScope = (unit, { ignoreStatus = false } = {}) => {
     if (classFilter.size && !classFilter.has(unit.classId)) return false;
     if (assignmentFilter && unit.assignmentId !== assignmentFilter) return false;
@@ -466,7 +491,7 @@ export default function GradeTransferCenter({
     if (periodFilter !== 'current' && periodFilter !== 'all' && periodOf(unit).id !== periodFilter) return false;
     const needle = search.trim().toLowerCase();
     if (needle && !`${unit.assignmentTitle} ${unit.classLabel}`.toLowerCase().includes(needle)) return false;
-    if (!ignoreStatus && statusFilter !== 'all' && groupOf(summaries.get(unit.key)?.status) !== statusFilter) return false;
+    if (!ignoreStatus && statusFilter !== 'all' && groupOfUnit(unit) !== statusFilter) return false;
     return true;
   };
 
@@ -477,15 +502,15 @@ export default function GradeTransferCenter({
     [listed, classFilter, assignmentFilter, periodFilter, search, periodByAssignment],
   );
   /* eslint-enable react-hooks/exhaustive-deps */
-  const statusCounts = useMemo(() => STATUS_GROUPS.reduce((counts, group) => ({
+  const statusCounts = useMemo(() => statusGroups.reduce((counts, group) => ({
     ...counts,
-    [group.id]: scopedIgnoringStatus.filter((unit) => groupOf(summaries.get(unit.key)?.status) === group.id).length,
-  }), {}), [scopedIgnoringStatus, summaries]);
+    [group.id]: scopedIgnoringStatus.filter((unit) => groupOfUnit(unit) === group.id).length,
+  }), {}), [scopedIgnoringStatus, summaries, synced]); // eslint-disable-line react-hooks/exhaustive-deps
   const visible = useMemo(() => scopedIgnoringStatus
-    .filter((unit) => statusFilter === 'all' || groupOf(summaries.get(unit.key)?.status) === statusFilter)
-    .sort((left, right) => (GROUP_ORDER[groupOf(summaries.get(left.key)?.status)] - GROUP_ORDER[groupOf(summaries.get(right.key)?.status)])
+    .filter((unit) => statusFilter === 'all' || groupOfUnit(unit) === statusFilter)
+    .sort((left, right) => (GROUP_ORDER[groupOfUnit(left)] - GROUP_ORDER[groupOfUnit(right)])
       || ((right.ordinaryDeadline || 0) - (left.ordinaryDeadline || 0))
-      || String(left.assignmentTitle).localeCompare(String(right.assignmentTitle))), [scopedIgnoringStatus, statusFilter, summaries]);
+      || String(left.assignmentTitle).localeCompare(String(right.assignmentTitle))), [scopedIgnoringStatus, statusFilter, summaries, synced]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const classGroups = useMemo(() => {
     const byClass = new Map();
@@ -867,8 +892,12 @@ export default function GradeTransferCenter({
   ), [districtRoster, visibleDistrictRoster, shownDistrictRoster, differingDistrictIds, districtSearch, districtNeedle, districtEditor, busy, saveDistrictId]);
 
   const showsFiles = !view || view === 'files';
+  // The list is built in the background on every tab (the sync's tools are quick because of it); only a tab that lists it says so.
+  const listLoading = showsFiles && !listBuilt;
   // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
   if (view && view !== 'files') lastTeamsFocus.current = view;
+  // Its link is for "this class": with no class there is none.
+  if (!authorizedClasses.length) onOpenFailureNotices = null;
   const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
   const syncPanelElement = (
     <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={syncPanel.focus} onOpenFocus={onOpenView} />
@@ -881,14 +910,15 @@ export default function GradeTransferCenter({
     {!view && <div>
       <h2 id="grade-transfer-heading" style={{ margin: 0 }}>Grade Export</h2>
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
-        Final grades as Frontline TEAMS files: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL.
+        {HAS_SYNC ? 'Final grades as Frontline TEAMS files' : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL.
         Exporting never locks anything — the same grades can be exported again at any time.
       </p>
     </div>}
+    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.</p>}
     {view === 'files' && (
       <details className="tn-help">
         <summary>How this works</summary>
-        <p>Final grades as Frontline TEAMS files: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL. Exporting never locks anything: the same grades can be exported again at any time. A class that syncs to TEAMS does not need these files.</p>
+        <p>{HAS_SYNC ? 'Final grades as Frontline TEAMS files' : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL. Exporting never locks anything: the same grades can be exported again at any time.{HAS_SYNC && ' A class that syncs to TEAMS does not need these files.'}</p>
       </details>
     )}
 
@@ -921,7 +951,7 @@ export default function GradeTransferCenter({
       </div>
       <div className="tw-row" role="group" aria-label="Show">
         <button type="button" className="tw-chip" aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All <span className="tw-chip__count">{scopedIgnoringStatus.length}</span></button>
-        {STATUS_GROUPS.map((group) => (
+        {statusGroups.map((group) => (
           <button key={group.id} type="button" className="tw-chip" aria-pressed={statusFilter === group.id} onClick={() => setStatusFilter(group.id)}>
             {group.label} <span className="tw-chip__count">{statusCounts[group.id] || 0}</span>
           </button>
@@ -946,7 +976,7 @@ export default function GradeTransferCenter({
 
     {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
-    <div role="status" className={message || !stateLoaded || !listBuilt ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
+    <div role="status" className={message || !stateLoaded || listLoading ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : listLoading && !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
 
     {showsFiles && classGroups.length === 0 && stateLoaded && listBuilt && (
       <div className="tw-card tw-card--muted">
@@ -981,6 +1011,7 @@ export default function GradeTransferCenter({
               actions={rowActions}
               opensAssignment={Boolean(onOpenAssignment)}
               opensGrades={Boolean(onOpenGrades)}
+              synced={synced.has(unit.key)}
             />
           ))}
         </section>

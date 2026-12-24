@@ -502,7 +502,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 0,
@@ -1064,7 +1065,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 2,
@@ -1214,7 +1216,7 @@
             "headline": "On both solid lines: a solution, but not a sensible one.",
             "reasoning": [
               "200(10) + 100(−12) = 800 ≤ 800 and 75(10) + 50(−12) = 150 ≥ 150, so (10, −12) solves the system — but −12 children is impossible.",
-              "Two inequalities either share no points or share a whole region, so a system has no solution or infinitely many.",
+              "Shared points can be none, a region, or a line: no solution or infinitely many.",
               "3 adults and 3 children weigh 900 pounds, more than 800."
             ],
             "answerSummary": "yes, but not for Noah; none or infinitely many; 3 adults and 3 children",
@@ -1353,7 +1355,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "allowStudentTestPoint": true,
           "askClassification": true,
@@ -1588,7 +1591,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 10,
@@ -2330,7 +2334,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": -4,
@@ -2579,7 +2584,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "allowStudentTestPoint": true,
           "askClassification": true,
@@ -2698,7 +2704,7 @@
             "headline": "Two half-planes, one overlap.",
             "reasoning": [
               "Boundary 1: y = {{m1|coef}}x {{b1|signed}}, dashed, shaded above. Boundary 2: y = {{m2|coef}}x {{b2|signed}}, solid, shaded below.",
-              "The lines meet at ({{h}}, {{k}}); the solution set is the region shaded by both."
+              "The corner ({{h}}, {{k}}) is on the dashed line, so it is not a solution."
             ],
             "commonError": "Shading only one inequality: the solutions are where both shadings overlap."
           },
@@ -2964,7 +2970,7 @@
             "headline": "Parallel boundaries: compare the y-intercepts.",
             "reasoning": [
               "Both boundaries have slope {{m}}. The system shades above y = {{m|coef}}x {{b1|signed}} and below y = {{m|coef}}x {{b2|signed}}.",
-              "The shadings overlap only when the line shaded above is the lower one; otherwise there is no solution."
+              "The shadings overlap only if {{b1}} is less than {{b2}}. If not: no solution."
             ],
             "commonError": "Assuming parallel boundaries always mean no solution: they can also bound a strip."
           },
@@ -3320,7 +3326,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 6,
@@ -4047,21 +4054,21 @@
               "label": "The calorie boundary crosses the y-axis at y =",
               "answer": "38.46",
               "inputProfile": "number",
-              "numericTolerance": 0.01
+              "numericTolerance": 0.005
             },
             {
               "id": "xMeet",
               "label": "The time and calorie boundaries meet at x =",
               "answer": "19.43",
               "inputProfile": "number",
-              "numericTolerance": 0.01
+              "numericTolerance": 0.005
             },
             {
               "id": "yMeet",
               "label": "…and y =",
               "answer": "25.57",
               "inputProfile": "number",
-              "numericTolerance": 0.01
+              "numericTolerance": 0.005
             },
             {
               "id": "least",
@@ -4097,7 +4104,7 @@
         {
           "questionId": "m3t2l5h-p-16",
           "familyId": "mathmaster:sat:A.3H:ccmr-challenge-parameter-feasible-point",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.3H",
           "prompt": "The point $({{x}},{{y}})$ satisfies both $y\\ge {{m}}x+k$ and $y\\le {{upper}}$. What is the greatest integer value of $k$ that makes the point feasible?",
           "studentActions": [
@@ -4226,7 +4233,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3H_challenge_1_parameter-feasible-point_v21",
             "familyId": "mathmaster:sat:A.3H:ccmr-challenge-parameter-feasible-point",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. Solving y ≥ 2x + k for k gives…",
@@ -4243,9 +4250,9 @@
         {
           "questionId": "m3t2l5h-p-17",
           "familyId": "mathmaster:sat:A.3H:ccmr-challenge-integer-points-vertical-slice",
-          "familyVersion": 1,
+          "familyVersion": 3,
           "standard": "A.3H",
-          "prompt": "For a fixed integer $x={{x}}$, a feasible region satisfies $y\\ge {{m}}x {{c|signed}}$ and $y\\le {{high}}$. How many integer values of $y$ are feasible?",
+          "prompt": "For a fixed integer $x={{x}}$, a feasible region satisfies $y\\ge {{m|coef}}x {{c|term}}$ and $y\\le {{high}}$. How many integer values of $y$ are feasible?",
           "studentActions": [
             "multipleResponses"
           ],
@@ -4353,7 +4360,7 @@
           "solutionReview": {
             "headline": "Count the integers between the bounds, inclusive.",
             "reasoning": [
-              "At x={{x}} the lower bound is {{m}}({{x}}) {{c|signed}}={{low}}.",
+              "At x={{x}} the lower bound is {{m}}({{x}}) {{c|term}}={{low}}.",
               "The integers from {{low}} to {{high}} number {{high}}-({{low}})+1={{answer}}."
             ],
             "answerSummary": "{{answer}}",
@@ -4372,7 +4379,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3H_challenge_2_integer-points-vertical-slice_v21",
             "familyId": "mathmaster:sat:A.3H:ccmr-challenge-integer-points-vertical-slice",
-            "familyVersion": 1
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. How many integers are there from 2 to 5, including both?",
@@ -4572,7 +4579,7 @@
             "headline": "Rewrite, then compare the parallel boundaries.",
             "reasoning": [
               "{{m|coef}}x − y > {{c1}} becomes y < {{m|coef}}x {{nc1|signed}} (dividing by −1 reverses the symbol).",
-              "The system shades below y = {{m|coef}}x {{nc1|signed}} and above y = {{m|coef}}x {{b2|signed}}: a strip if the second line is lower, no solution if it is higher."
+              "Shade below the first, above the second: a strip only if {{b2}} < {{nc1}}."
             ],
             "commonError": "Keeping > after dividing by −1, which shades both inequalities above."
           },

@@ -231,7 +231,7 @@ test('5. a client-forged code is refused on every path: browser record, server r
   assert.equal('misconceptionCodes' in regraded.evidenceEvent.performance, false, 'unmodeled work stays unclassified whatever the browser said');
 
   // (b) A record the server cannot re-mark (sanitized path): a claimed code is dropped from the stored record.
-  const opaqueQuestion = { questionId: 'q-tool', id: 'q-tool', type: 'graphing2', activityRole: 'classwork' };
+  const opaqueQuestion = { questionId: 'q-tool', id: 'q-tool', type: 'graphing2', activityRole: 'classwork', generator: { kind: 'synthetic' } };
   const assignment = { ...ASSIGNMENT, sections: [{ id: 'cw', role: 'classwork', questions: [opaqueQuestion] }] };
   const envelope = Object.assign(normalizeSubmissionEnvelope(buildSubmissionEnvelope({
     actionId: 'act-forged', kind: 'ordinarySubmission', studentId: STUDENT, assignmentId: assignment.id, questionIndex: 0, questionId: 'q-tool',
