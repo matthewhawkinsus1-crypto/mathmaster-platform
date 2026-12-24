@@ -41,6 +41,7 @@ The student list stops at 40 matches and the simulator's at 25. The box now read
 - Ledger 0, lint 0.
 - First load on the landing tree, as downloaded: student Home +1 (2,084 left), teacher Home +12, sign-in -6. As written: 0.
 - On this cut: ledger 0, lint 0, no findings in `ccmrPlanHub.mjs`. **Its full suite is waiting its turn.**
+- First load on this cut, as downloaded: student Home +23, teacher Home +12, sign-in -6; as written, 0 on all three. Q348 accepted 1 and 12, measured on the older base. The code is the same: the names of the built files changed, and names squeeze differently.
 - Full platform suite on the cut before, tree `6c0a1e1b14d8`, in a clean copy: 22,700 tests, 22,698 pass, 0 fail, 2 skipped.
 - Audit eleven: take on the cut before. It tried all 141 ACT numbers in seven spellings and found no wrong match.
 

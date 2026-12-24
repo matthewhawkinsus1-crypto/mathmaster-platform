@@ -2,7 +2,7 @@
 
 ## The queue now
 
-Measured 24 December, 02:00 UTC, with the measure CI uses (gzip 9). Main is `498674247`: #964, #925 and #926 have landed. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**
+Measured 24 December, 01:10 UTC, with the measure CI uses (gzip 9). Main is `498674247`: #964, #925 and #926 have landed. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**
 
 | After | Student Home | Left | Teacher Home | Left |
 | --- | --- | --- | --- | --- |
