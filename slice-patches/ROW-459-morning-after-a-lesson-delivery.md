@@ -1,14 +1,20 @@
 # ROW-459: Home, the morning after a lesson
 
-> **Cut again, 24 December, on main `df50a21a8`**, after "Your school" (tree `8acaf4d3a5475b568b7af8ad0085c5ab4b741376`). Sha256 `8adb03727faff1e1879ec20166c925946eb8624b6e4c5b34facbf7f68b9ce24d`, tree `446f56012c30de4a7ab9868d72376f776cbb68c1`. Still waits for the owner's yes.
+> **Cut again, 24 December, on main `df50a21a8`**, after "Your school" (tree `8acaf4d3a5475b568b7af8ad0085c5ab4b741376`). Sha256 `c11f62e07a88139bfbf5e8b93dfa850f78e809e07a5d4c1f21c5f1d7e411c6ae`, tree `74b56d01578ff3b31b9f0dfea462a3c24a4721ca`. It replaces `8adb03727faf`. Still waits for the owner's yes.
+>
+> **What a teacher sees today:** the class has no lesson open, but Home shows students in red. Some still show yesterday's lesson and "Disconnected", because they shut their laptop on it. The others say "Not started" and "Check the device and the sign-in". The top says "8 need a look", or "8 need you" in the new view.
+>
+> **What they see after:** plain tiles that say "No assignment open", no red and no advice. The count is 0, and the new view says "Nobody needs you right now". When a lesson opens, "Not started" is back as before. A raised hand still counts.
+>
+> **Pictures:** `ROW-459-shots/`, taken again on this cut: `before-` and `after-`, both views, laptop (1366) and phone (390).
 >
 > - Neither LEFT-THE-LESSON nor POLISH-48 is on main, so this is the cut without them. `JOIN-1` and `JOIN-2` are for the older main and no longer apply.
-> - The program change is the same. The browser check is now a CI step, and also looks as class begins. Once a lesson opens it asks for 8 in "need you" and 8 in "not started", which is how main now counts.
-> - `morningAfterJourneys.mjs` 40 of 40; without the change, 32 findings. `walkthroughJourneys.mjs` 34 of 34. 349 related tests pass. Ledger 0, lint 0.
-> - **First load, downloaded: student Home +18 bytes, teacher Home +436** (5,506 left). The owner has not been asked about these bytes.
-> - Audit eleven: **take, when the full suite on this tree is clean and with the owner's yes.** Eleven faults put back, eleven caught. A record from earlier today still shows; a hand raised with nothing open still counts.
+> - **First load, downloaded: teacher Home +282 bytes** (it was +436 in the cut before), **student Home and sign-in nothing** (-9 and +1). The rule now lives in `liveAttendance.js`, which both Homes already fetch, instead of a file of its own.
+> - **It cannot load after Home.** It decides what Home first draws. Loaded later, the red tiles would show first and then go.
+> - **A student's name on a phone** is 25 pixels tall to press, as on main. The cut before made it 23.
+> - `morningAfterJourneys.mjs` 44 of 44, now with the name's height; without the change, 32 findings; without the height, 2. `walkthroughJourneys.mjs` 34 of 34. 1,858 related tests pass. Ledger 0, lint 0.
+> - Audit eleven took the cut before, when its full suite is clean and with the owner's yes. This cut has been sent to it.
 > - For the owner to know: "No assignment open" also shows for a class sitting a Test, and beside a lesson that is closed but still open for practice.
-> - Small: on a phone the tile's name button is 23 pixels tall, 25 before.
 > - Full platform suite: not run on this cut. The tables below are the earlier cut's.
 
 Polish walk row 459. Waits for the owner's yes. No server change.
