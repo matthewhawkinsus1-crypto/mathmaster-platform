@@ -2,6 +2,20 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 05:55 UTC: THE FULL SUITE IS GREEN with the held course Test on
+
+| Ran on `e5a68f675ed1dc694b963b87ff776af98ee99210` (the 25 and `HELD-DEMO-TEST-CYCLE` `da3c2cda7663`, on the preview's `00ad99a0daa2`) | Result |
+| --- | --- |
+| Platform suite | 22,884 tests: 22,882 pass, 0 fail, 2 skipped (they skip themselves) |
+| `tests/tools` | 2,031 of 2,031 |
+| CI's 18 plain checks | 17 exit 0; `audit:theme-colors` red, the same output as on the bare preview |
+| Every teacher screen, classic and new, 64 at 1366x768 | exit 0 |
+| The preview's driver, laptop and phone | exit 0 |
+
+**The lanes lead, 05:08 UTC, from the goal lane:** the line in `demoEveryScreen.mjs` that let the "0 of 4 sessions complete" screen wait can go. It had already gone: the check asks that screen for 1 to 4 of 4 sessions, and it passed above, on a preview that holds #964.
+
+**Not run by this lane:** the emulator suites and CI's browser jobs on the final cut (the audit has them). If the integrator changes the course Test's design, its suite runs again.
+
 ## 24 December 2026, 05:07 UTC: the preview's head `c8b6caff9e92`: every patch applies, same bytes
 
 Two files under `slice-patches/` are all that differ from `00ad99a0daa2`, so the runs on that cut stand. **Trees on `c8b6caff9e92c3bcacb253616f7ed56f708e8668`:** the 25, `ccad23f3c20946c5054d7d38b2b2f32ee2b30dfa`; with the held course Test, `dd00fc61b9f770f3dc1a9286561362873c9a1da3`. There: `ledger:switches` exit 0, `switchLedger.test.mjs` green.
