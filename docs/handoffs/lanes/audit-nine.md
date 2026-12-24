@@ -69,7 +69,7 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 | File | sha256 | Tree with it | Verdict |
 | --- | --- | --- | --- |
-| `18-REFUSED-CONTROLS-IN-WORDS`, second cut | `61b7c7da6907` | `f81d3d09795a` | TAKE, with the owner's yes |
+| `18-REFUSED-CONTROLS-IN-WORDS`, second cut | `61b7c7da6907` | `f81d3d09795a` | TAKE. The lane reports the owner's yes |
 | `19-TEACHER-ACCOUNTS-WORDS` | `4e0b914f4023` | `013d58ef38be`; after file 18, `48d89e105e52` | TAKE |
 
 **File 18, second cut.** The first cut (`0a0095035233`) told a teacher to check the Wi-Fi when the server failed without a message. The second makes the one change I asked for, with a test, and nothing else. Taking the change out turns that test red. Nothing is owed.
@@ -80,7 +80,7 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **Ran, with both in:** ledger, lint, colour check and build exit 0; first load within baseline; no workflow job lost; three browser journeys pass on the first cut, and file 18's again on the second. With four of the changed lines put back to the old words, both files' checks fail as they should.
 
-**Not run by me:** the full platform suite with both in. The lane's is to come.
+**Not run by me:** the full platform suite with both in. The lane's is to come, on `48d89e105e52`: files 13 and 15 to 19, the set it means to land.
 
 ## Polish fixes, four files without row 196: TAKE, and a new cut is needed on the main of the day
 
@@ -90,7 +90,7 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 | --- | --- | --- | --- | --- |
 | `13-SEVENTEEN-APPROVED-PATCHES` | `63a0d48ad3d6` | `aee02a257dd3` | `b382c548a8ed` | TAKE |
 | `15-OLDER-GROUPS` | `b7ee1ea53685` | `b382c548a8ed` | `0039f157f1c9` | TAKE |
-| `16-RIGHT-ANSWER-NO-STAMP` | `1c8fae4228cd` | `0039f157f1c9` | `1cca690d1291` | TAKE, once the lane's full run on it is clean |
+| `16-RIGHT-ANSWER-NO-STAMP` | `1c8fae4228cd` | `0039f157f1c9` | `1cca690d1291` | TAKE |
 | `17-DELETION-IN-THE-CHECK` | `49963a7b368d` | `1cca690d1291` | `1cd5b9dff69b` | TAKE |
 
 **Owed before landing:** the set starts from a tree without #966. In a trial merge of its end tree with #958's pushed branch, which holds #966, the product code joins by itself and three ledger records conflict (`SignInAccess.jsx.json`, `TeacherHome.jsx.json`, `saveStatusModel.js.json`). I will read only the joins.
@@ -111,7 +111,7 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **File 17** is tests only. Its journey passes at three widths, and with the corner notice silenced for a deletion alone, exactly its three new checks fail.
 
-**Not run by me:** the full platform suite and the tool tests on these trees. The lane reports both clean on `0039f157f1c9` (22,868 and 2,047 tests, 0 failures).
+**Not run by me:** the full platform suite and the tool tests on these trees. The lane reports both clean on `0039f157f1c9` and on file 16's `1cca690d1291` (22,868 and 2,047 tests each time, 0 failures, 2 skipped).
 
 ## Guides for leaders and families, fourth cut: TAKE
 
