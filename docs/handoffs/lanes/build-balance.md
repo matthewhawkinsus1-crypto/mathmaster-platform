@@ -117,6 +117,8 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **The lead's rule (24 December, 05:56 UTC):** try every patch now; a run under way on an older green main counts for what it is; a run not yet started runs once, here; no second full pass of what is already clean, only this lane's own tests and the browser jobs for screens the nine merges touched; a patch that no longer applies is cut again and goes back to its audit.
 
+153 near tests pass there. This lane's two server tests stop at once without the Firestore emulator, as they are written to; they run with the emulator suites.
+
 A full run had started on `684179c6246e` and was stopped after the first plain checks, all 0. Running now on the exact cut on `df50a21a8c9c`, one after another: plain and tools checks, the full platform suite, the builds and first-load bytes, the emulator suites; then 27 browser jobs, switch off and on, that open this tool's screens, since patch 3 has changed.
 
 **The full browser list on `7ce89961f5ce` is complete:** 46 of 46 jobs, switch off and on. Reds: the two known teams-family-emails steps, the same off and on, and the one below.
