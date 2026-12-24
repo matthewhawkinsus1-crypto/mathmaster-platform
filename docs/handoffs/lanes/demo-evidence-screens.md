@@ -2,6 +2,23 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 05:10 UTC: row 37 by itself on `main` `60a4f37aa616`
+
+The lanes lead asked for this at 05:04 UTC: row 37 has the owner's yes and lands alone. Row 53 stays held.
+
+| | |
+| --- | --- |
+| Branch and patch | `claude/lane-demo-evidence-screens`, `slice-patches/MASTERY-MATRIX-SAYS-WEIGHTED.patch` |
+| sha256 | `04a732819a55971326faaff90ffc22a62df22db634796f3ce35d942721cee30b` |
+| Base | `main` `60a4f37aa6169f4d318b66ae6d9a402c39324525` |
+| Tree after | `c928d60195a8b60b9cee9a9ab21430325e40aa3b` |
+| Server functions touched | None |
+| Ledger | Exit 0, every hunk has a box |
+
+**Runs on this exact tree started at 05:10 UTC and are not finished:** CI's plain checks, tool tests, the ledger's own test, its own tests, first load by content, the full platform suite, its screen in both teacher views, and the 9 browser jobs that open its screen.
+
+**Every earlier run in the section below (tree `744645f5a4cb`) was on row 37 WITH row 53,** on `498674247c56`, not on row 37 alone.
+
 ## 24 December 2026, 02:40 UTC: `main` moved to `60a4f37aa616`; rows 37 and 53 by themselves
 
 `main` is `60a4f37aa6169f4d318b66ae6d9a402c39324525` (pull requests 965 and 966), 54 files from `498674247c56`. **All twelve apply with the same sha256.** None of their files moved. They do not touch the calculator, the sign-in screens or the deletion words, so what runs on `498674247c56` counts and is not run again; its own CI finished green, by the lanes lead's reading (102 success, 0 failed, 3 skipped).
