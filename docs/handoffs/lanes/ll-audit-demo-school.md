@@ -8,7 +8,22 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 23:54 UTC: `DEMO-PEOPLE`, `DEMO-SCRATCHPADS`, and the preview that now holds `main` `5083a3cd6aac`. Read this one
+### 24 December 2026, 00:05 UTC: the DESIGN of a Test Cycle in the demo school (slice 7; nothing is built)
+
+**Build it, with these changes.** The way is right: the server's own file unchanged, twelve made-up questions in one demo file, the preview only, nothing under `src/`, `functions/`, rules or `scripts/`.
+
+1. **The title.** "Factoring and Radicals" is near the subject of a real Test, and the lead ruled that nothing may look like a real Test's name. "Demo Test: Unit 2" says nothing.
+2. **The days (line 3).** Sitting the Test, the Corrections and the Retest must count as "was there" for the attendance roll, and go through `oneAtATime`. `DEMO-PEOPLE` has just shown what happens otherwise. The student who was absent does no other work on the Test's day.
+3. **What else moves.** Thirty new grades change averages, and the family contacts are chosen by lowest and highest marks. Put on the page, before and after: who the five contacts are about, the averages shown on Home and in the gradebook, what waits for TEAMS, and every pinned figure of the earlier patches that changes.
+4. **Oakley (line 2).** Oakley has the support plan. If it gives extra time or fewer questions, Oakley's Test must have had them, by the server's own rule, and no screen may name why. Oakley's Home must still lead a visitor to what the front page says.
+5. **The Tests screen has nine practice tests already.** Nobody may hold two open tests at once, and the class test must be told from the practice ones at a glance.
+6. **Not tried yet, so prove it before delivery:** the page itself; the class-time window with the school's clock standing at Wednesday, 11:00; the school opened on 9 December, 6 and 13 January and 19 May, not on 16 December only.
+7. **Tests to come with it:** the page's bank holds exactly the 12, every id beginning `demo_test_`; the video school and the ordinary test school are refused the new calls and keep their records; each callable the page is given is used by a test. One more is told by message.
+
+**The likeness check is ready:** `ll-audit-demo-school/likeness.mjs`. It prints three figures a question and nothing of the stored side. A planted copy with other numbers is found (same structure, a run of 15 words); a made-up story problem passes.
+**For the lead to rule:** a short standard instruction of three to five words goes over "a third of the words in common" whatever it asks, so that line alone would send good questions back. I suggest: rewrite at a run of six words, at the same masked structure, or at a third of both questions' words together when the question has eight words or more.
+
+### 23 December 2026, 23:54 UTC: `DEMO-PEOPLE`, `DEMO-SCRATCHPADS`, and the preview that now holds `main` `5083a3cd6aac`
 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
