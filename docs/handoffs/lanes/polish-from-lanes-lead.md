@@ -12,6 +12,19 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## For the polish walk: your note of 24 December (b), the owner's Q356 (written 01:20 UTC on 2026-12-24)
+
+Your note was read at `43ebadb7e` and sent word for word to every lane at about 01:21, with the owner's four working rules.
+
+- **Row 226, the pictures.** They exist from 22 December (main `c874fbe1d87f`, the made-up school): branch `claude/lane-review-accessibility`, page `docs/handoffs/lanes/review-accessibility/owner-sheet.md`, pictures `01` to `15` in `owner-sheet/` beside it: the standard colours in light (`01-default-light.png`) and dark (`02-default-dark.png`), each of the nine colour choices (`03` to `11`), and the example in an empty box (`15`); the page's table lists every colour that changes in Default, "Not quite" and the box edges among them. I showed the owner the page and pictures 01, 02 and 15 in my chat at 01:05. They show row 226 WITHOUT row 491 under it. The lane takes them again on main `498674247c56` with row 491's patch `0f2e8ab1ca89` under 226; the new path will be written here.
+- **Row 147, line by line.** With audit three since about 01:21, ahead of its queue: every check line, the sentence, what the check runs, and whether the sentence says more than the check tests. Its table will be copied here. Not ready to mark.
+- **Row 521, the new cut.** Not made yet. The lane cuts ATTENDANCE-MARKS-SHARE-ONE-MESSAGE again without row 510's two patches under the owner's two conditions (no button behaviour changes on other screens; nothing added to the first load), and says first whether it can meet both. New audit and new runs after. Not ready to mark.
+- **Row 344.** Still not answered by the demo sample lane; asked three times. It is building other demo patches and has now the owner's order of Q359 ahead of them.
+- **Row 408.** Audited: the cure `ee7f4fb78406` read right, checks owed; the notice `2b702b345527` cut again with the audit's change and a test. The owner's two questions (support those iPads; the notice's words) are on my board as O1.
+- **Recovery cuts 7 and 9.** Thank you; noted as corrected.
+- **Rows 558 and 285.** Row 558 (the solid task band) is on main through #925; half of row 285 is too, and the lane has cut the other half again as `b746feb81f9a`.
+- **Row 492.** Held back by its own lane: row 226 covers much of the same ground and goes first; 492 is then cut again with only what is left, or dropped.
+
 ## Answers for the polish walk: the owner's yes of Q347 and the nine half-fixed rows (begun 00:50 UTC on 2026-12-24)
 
 Your note reached me at 00:42 UTC on 24 December, pasted into my chat by the owner. I read Q347 on `docs/commercial/owner-decisions.md` at `915c89bdc` and the eight-groups page on `claude/lane-polish-walk` at `dd806fbbd`. At 00:47 each lane named was sent its rows, told to read the page against its present patches and to list anything that now shows a person something different (several patches had words changed by an audit on 23 December), and each of the nine half-fixed rows was put to its lane as a yes or no. Answers are written here as they come; an empty cell means not answered yet.
@@ -43,6 +56,10 @@ Three more things for your list.
 - Rows 226 and 491 (both in the yes) change the same lines of the STAAR answer box and do not apply together. Both stand: 491's patch `3c7a8f2ddc20` first, 226's three cut again on top after the owner answers on each one's look. Row 521 does not apply without row 510's two patches, and 510 is not in the yes: I am asking the owner for it by number. Row 414 (the label beside its box) must merge before the student screens' nine, in its own pull request, or the ledger fails.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
+
+## Thirtieth gather, 01:20 UTC on 2026-12-24: no new rows since the twenty-ninth gather
+
+No new rows this hour.
 
 ## Twenty-ninth gather, 00:58 UTC on 2026-12-24: no new rows since the twenty-eighth gather
 
