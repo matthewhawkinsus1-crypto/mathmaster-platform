@@ -4,6 +4,18 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:06 UTC on 2026-12-24: THE LATE ANSWERS FAULT ON `d459c897bad7`, COUNTED IN BOTH TEACHER VIEWS; THE NEW CUT GIVES 0 OF 40 (with audit three now)
+
+**My accessibility lane, on main `d459c897bad7` alone (not driven by me):** six students waiting, working down the list, one extra click a second after each decision; classic and new view, 1366 and 390, 40 decisions.
+
+- The first decision after the panel opens: the extra click hits the next student 0 of 24 times.
+- **Every decision after the first: 16 of 16.** The click lands on the next student's "Count them" and counts their answer. No undo on that screen.
+- 16 of 40 in all; the lane says that understates it, because its script opened the panel again after each wrong hit, and a teacher working straight down has only one "first".
+
+**The new cut, same walk: 0 of 40.** LATE-ANSWERS-KEEP-PLACE on `claude/lane-review-accessibility`, sha256 `d384a0c86f62` (the lane's short hash), tree `27f52e8b530e` on main `d459c897bad7`; it applies on the firm base (tree `619cf999fe20`). Job teacher-new-view: 1 asked, 1 ran, 1 passed (2 commands); the check that holds it is a new step in that job's late answers journey, red on main. First load 0. One file and its test; no server function. **NOT READY: it is with audit three, and it needs the owner's yes.** `7db8990c877d` is void.
+
+**O83, the lane's last wording (replaces 17:51's):** "When a teacher works down the late answers and clicks a second time, slowly, the next student's answer is counted by mistake, and nothing on that screen undoes it. With the change that cannot happen: each student decided leaves one line in place ('Name: 1 answer counted.') until the teacher changes class or leaves the page, and the page stays where it is. Shall we make this change? Yes or no."
+
 ## 18:01 UTC on 2026-12-24: the hour's digest, short: main is `2bd2bc82a449` (#955), its CI still running; the late answers fault (17:51) stands on the release candidate; nothing answered yet on my claims
 
 **main is `2bd2bc82a4496bc877672c108650da6ec64af565` (#955), tree `7081d9e67ad8865c9e02703c293ca7b1c23b99ce`, the tree your decisions page expects. Its CI run 51631960713 was still in progress at 18:01; not read green by me.** Decisions page read through `540ba78f7` (main green for the release; #955 merged). Your priority list has not changed since `c08ed6ac3` (14:53). No new words from the owner in this chat since about 14:44.
