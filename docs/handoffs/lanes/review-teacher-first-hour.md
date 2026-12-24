@@ -964,7 +964,8 @@ HELD; asked of the owner as O77. Cut on the lead's word on #991's head `8efe38d8
 - **Own tests:** 9. The new one is red without the students' names. Five parts of the new code broken one at a time: red each time.
 - **First load, by content:** 0 bytes on all three pages. Ledger 0, `switchLedger.test.mjs` 0.
 - **With the three other held drafts,** in order, on the same base: `d42485133ce3`; 1,032 tests in the 72 files that name these screens pass.
-- **Not yet:** the full suite (under way on `d42485133ce3`), the browser jobs, a look in the app at a student who changed class.
+- **Audit three, 14:19 UTC: TAKE once the owner says yes,** same tree. It ran the case this lane had not: a late answer held under another teacher's class, the student then moved into this one. The export names the student on the lesson and in the last step, in both views. A new cut goes back to it if #991's head moves.
+- **Not yet:** the full suite (under way on `d42485133ce3`) and the browser jobs.
 
 ## Second versions of the two late-answer drafts (P82, P81)
 
