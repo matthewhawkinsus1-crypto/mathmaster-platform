@@ -857,6 +857,20 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## The cheap check on the firm base `0ebb7031917e`, 15:14 UTC, 24 December
+
+Tree `62ee00308b54`: main `0949942742b6` with #994, #955, #960, #962 and polish set A. Nothing was cut; no suite or browser job was run. Trees are each patch alone.
+
+| Result | Patches |
+|---|---|
+| Same sha256 | `sign-in-no-firebase-text` `c1a0b96ff08d`; `sign-in-numeric-error-code` (after the one before it; both `c56b316c2615`); `teacher-form-after-failed-sign-in-over-966` `d2b219589311`; `slow-sign-in-way-on-over-925` `0e171bd74ba3`; `bell-schedule-save-words` `b37f390cd29f`; `case-skills-plain-words-2` `14c26896273f` |
+| Needs a new cut, **ledger records only**; the code applies | `password-reset-no-connection-over-928` and `sign-in-storage-refused-over-928` (`LoginScreen.jsx.json`; the second also `SecureExamContainer.jsx.json`); `weekly-path-no-class-words`; `new-view-no-class-says-why-BAR-over-926` (`TeacherWorkspace.jsx.json`); `export-says-late-answers-wait-3-over-991` (`GradeTransferCenter.jsx.json`); `student-record-opens-on-lessons-2` (`StudentsRoster.jsx.json`); `gradebook-with-no-lessons-over-928`; `step-keeps-the-cursor-over-928` (the same fix as #961: not wanted) |
+| Needs a new cut, **code clashes** | `grades-caught-up-over-954`: `StudentGradeCenter.jsx`, changed by #994. `assign-to-class-focus-over-926`: only the browser test `journeys.mjs`. `open-administration-form-f-over-928`: `ClassContextBar.jsx`, `StudentsRoster.jsx` |
+
+**Already there in part:** set A takes form F's dead button off the student's page, with other words ("Class membership is managed in Administration"). The rest of form F is not there. No other change of this lane is in the base.
+
+Own tests, with the records joined on scratch only: 64 pass for the ten of the thirteen that go on, 21 for the four drafts.
+
 ## Stopped, 24 December, 14:46 UTC, by the owner's priority rules
 
 Nothing new is started here until the lead says so. The held drafts are not on the priority list by name, so their two long runs were stopped, not finished:
