@@ -106,6 +106,7 @@ What a teacher sees: in Grading, To review, "Not finishing enough work" can name
 - Tests first: 9 of the 12 new ones seen red (the other 3 describe what already held). Fifteen parts taken out one at a time: eleven turned a test red. Of the other four, one showed a missing test, now added; one was a needless check, now removed; two make no difference to any answer.
 - One class of 200 students who have each moved 20 times, with 150 lessons: about 0.3 seconds in all, was 0.1, still done in short turns.
 - First load: 0 bytes, as written and as downloaded, on the sign-in, student and teacher pages. Ledger 0, lint 0, build 0.
-- The full suite is running. Audit eleven has not read it yet. Not looked at in a browser: nothing new is drawn.
+- **Audit eleven: take, when the full suite is clean.** They put eleven faults back; each turned a test red. The full suite is running. Not looked at in a browser with a moved student: nothing new is drawn.
+- For the owner to know, none a fault: a lesson given to one student alone, due on or before the day they joined, is left out when they have no earlier class; a joining date that is there but cannot be read counts every lesson; students moved before step 1 is live have no date, so nothing changes for them.
 
 **Not in it:** lessons due while a student's sign-in was off, which waits for the owner's answer.
