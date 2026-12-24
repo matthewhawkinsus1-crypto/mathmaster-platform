@@ -1,5 +1,7 @@
 # The fourth part of the landing set: the older polish groups, cut again
 
+**Replaced** by `../if-196-stays-out/` (24 December, Q399). Do not land from this folder; it keeps the list of rows and joins.
+
 **The yes:** groups 1 to 5 and 7 to 9, 23 December 2026, and for what rows 4, 24, 38, 42, 47, 154 and 169 also show, Q356 (24 December). It is no release.
 
 **To land:** after `../landing-third/13-EIGHTEEN-APPROVED-PATCHES.patch`, with `git am`. This takes the place of the eight files in `../landing/`; do not land those.

@@ -1,17 +1,30 @@
-# Only if row 196 stays out
+# The files to land after the twelve: row 196 stays out
 
-The owner is being asked which words the Weekly Path column takes (Q399). **Until then, land nothing from this folder.**
+The owner answered on 24 December 2026: the other lane's Weekly Path words win, so row 196 is not here (Q399); and a right answer says "Correct" when a student comes back to it (Q384). **These three files take the place of `../landing-third/13` and `../landing-fourth/15`.** It is no release.
 
-| The answer | Land after the twelve files |
+**To land:** after `../landing-approved/` and `../landing-waiting/`, in this order, with `git am`, once their full run is clean and audit nine has taken them.
+
+| File | sha256 | Tree after it |
+| --- | --- | --- |
+| `13-SEVENTEEN-APPROVED-PATCHES.patch` | `63a0d48ad3d6c279622aa3867e9d76d3bfde81fc67068e205a7643f1c879eae0` | `b382c548a8ede9a3370e2dd8ecdf6dee5abba41d` |
+| `15-OLDER-GROUPS.patch` | `b7ee1ea53685d6b403415658fd5181cd502d70d00bbf02d998909ea7ee2a30dd` | `0039f157f1c968a8cc74358ef39decb1eb3f5576` |
+| `16-RIGHT-ANSWER-NO-STAMP.patch` | `1c8fae4228cdc1f730391f5fae71c3a313d55304d8489c06947e7162bcba270b` | `1cca690d1291d796ce207822d4cb3d2c4ec72232` |
+
+The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
+
+- **File 13** holds what `../landing-third/README.md` lists, less row 196. Its joins are described there.
+- **File 15** holds what `../landing-fourth/README.md` lists.
+- **File 16** is row 23. The large tilted "CORRECT" is no longer drawn over a right answer. When the student comes back to that question, a small green "Correct" stands where a missed question says "Incorrect". It shows on every kind of question, on a laptop and a phone. It is not shown right after answering, when the page already says "Correct! This question is complete.", nor where results are held.
+
+## Checks
+
+| Check | Result |
 | --- | --- |
-| Row 196's own words | `../landing-third/13-EIGHTEEN…`, then `../landing-fourth/15-OLDER-GROUPS.patch` |
-| The other lane's words | The two files here, in this order |
+| 21 plain checks (builds, first load, lint, ledger and the audits) | Exit 0 on the tree after file 15 |
+| File 16: ledger, lint, build, color check | Clean |
+| File 16: related platform tests | 86 of 86 |
+| File 16: browser checks (finishing a section, the verdict chip, one Next button), in GitHub's fonts | 3 pass |
+| Full platform run on the tree after file 15 | Running |
+| Full platform run with file 16 | Waiting its turn |
 
-| File | sha256 | Base tree | Tree after it |
-| --- | --- | --- | --- |
-| `13-SEVENTEEN-APPROVED-PATCHES.patch` | `63a0d48ad3d6c279622aa3867e9d76d3bfde81fc67068e205a7643f1c879eae0` | `aee02a257dd3b645286c8ee3c0d2ba28f37d7177` | `b382c548a8ede9a3370e2dd8ecdf6dee5abba41d` |
-| `15-OLDER-GROUPS.patch` | `b7ee1ea53685d6b403415658fd5181cd502d70d00bbf02d998909ea7ee2a30dd` | `b382c548a8ede9a3370e2dd8ecdf6dee5abba41d` | `0039f157f1c968a8cc74358ef39decb1eb3f5576` |
-
-The end trees differ from the first pair's by row 196 (WEEKLY-PATH-WEEK) and nothing else: its three product files, its note and ledger records, its browser check and its two places in the CI lists, and its unit tests.
-
-**Checks:** ledger, workflow file and build are clean; the 417 Weekly Path and CI list tests pass. The full platform run on `0039f157f1c9` is last in the queue. No audit has seen this pair.
+First load for file 16, against file 15: no change as written on any page.

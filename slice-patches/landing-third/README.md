@@ -1,5 +1,7 @@
 # The third part of the landing set: approved rows from older patches
 
+**Replaced** by `../if-196-stays-out/` (24 December, Q399). Do not land from this folder; it keeps the list of rows and joins.
+
 **The yes:** Q347 (24 December 2026). Every row here is among its 117, and no row here is one of the held ones. It is no release.
 
 **To land:** after `../landing-approved/` and `../landing-waiting/`, with `git am`.
@@ -79,17 +81,3 @@ Audit nine, on the first cut: **take**, once the full platform run and tool test
 | Sign-in | +3 | −1 |
 | Student Home | −429 | −69 |
 | Teacher Home | −563 | −186 |
-
-## Held: fix 66, the CORRECT stamp (row 23)
-
-**Do not land** `HELD-14-NO-STAMP-OVER-ANSWER.patch` (sha256 `c48ef14f598c847d9523400951e3b876add985612b771262feb40c9319f48189`, on top of file 13, tree `6121f459a9e9efbf4d8cf82b3826466e975b84b5`) until the owner answers.
-
-The row is approved, but it meets fix 42 (one Next button). When a student comes back later to a question they got right:
-
-| | What says it was right |
-| --- | --- |
-| Before either fix | The stamp "CORRECT", "You got it — keep going", and "Question complete" |
-| With file 13 (fix 42) | The stamp, and "Question complete" |
-| With both | Only "Question complete". The word "Correct" is nowhere. A missed question still says "Incorrect" |
-
-Straight after answering, "Correct! This question is complete." shows either way.

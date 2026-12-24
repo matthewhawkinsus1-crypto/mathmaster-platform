@@ -1,0 +1,310 @@
+From 6f78bdcc426a98f62fe36835fff8a58278745125 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:45:40 +0000
+Subject: [PATCH] No CORRECT stamp over a right answer; it says "Correct" when
+ the student comes back
+
+Row 23 and the owner's answer Q384.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../STUDENT_PASS3_SUBMIT_AND_FINISH.md        |  2 +-
+ .../notes/no-stamp-over-answer.md             | 14 +++++++++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  6 ++++
+ src/QuestionEngine.jsx                        | 29 +++++++-----------
+ .../submitAndFinishJourneys.mjs               | 30 +++++++++++++++++--
+ .../attemptResultsInWorkArea.test.mjs         |  2 +-
+ .../closedVerdictChipPlacement.test.mjs       | 10 ++++---
+ tests/platform/planePointLabels.test.mjs      |  5 ++--
+ tests/platform/submitAndFinish.test.mjs       | 14 +++++++--
+ 9 files changed, 79 insertions(+), 33 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/no-stamp-over-answer.md
+
+diff --git a/docs/handoffs/STUDENT_PASS3_SUBMIT_AND_FINISH.md b/docs/handoffs/STUDENT_PASS3_SUBMIT_AND_FINISH.md
+index 8b2f0740c..dee8961bb 100644
+--- a/docs/handoffs/STUDENT_PASS3_SUBMIT_AND_FINISH.md
++++ b/docs/handoffs/STUDENT_PASS3_SUBMIT_AND_FINISH.md
+@@ -66,7 +66,7 @@ question, and the next item under an unkeyed engine, at both sizes).
+ 
+ ### Polish
+ 
+-- **One live region per result.** The tries strip, the Correct watermark (now `aria-hidden`), the closed verdict chip and
++- **One live region per result.** The tries strip, the closed verdict chip and
+   the section completion card are no longer live regions; "<Section> complete." is said inside the result's own region
+   (outcome, closed card or held-feedback note). Batch 1's tool outcome slot is untouched. Proof: `submitAndFinish`
+   (rendered: one `role="status"` on a final miss), `submitAndFinishJourneys` (one non-empty region in the real App).
+diff --git a/docs/plans/switch-ledger/notes/no-stamp-over-answer.md b/docs/plans/switch-ledger/notes/no-stamp-over-answer.md
+new file mode 100644
+index 000000000..f9e722193
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-stamp-over-answer.md
+@@ -0,0 +1,14 @@
++# Nothing is stamped over a right answer (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner approved it: row 23 (Q347), and "Correct" on coming back (Q384).
++
++**What was wrong:** when a student answered correctly, a large tilted "✓ CORRECT" was drawn across their own answer. The answer was hard to read, and the screen had already said "Correct" beside it and again in the green box below.
++
++**What changes:**
++
++- The large tilted word and its tick are gone.
++- When the student comes back to the question later, a small green "Correct" stands at the top of the work, in the place where a missed question says "Incorrect". Without it only "Question complete" would be left.
++
++**What does not:** right after answering, "Correct" beside each answer, "Correct! This question is complete.", "See why it works", the section's own card and the way on. Where results are held (a quiz, a Test, an exit ticket), nothing is told, as before.
++
++Held by `tests/platform/submitAndFinish.test.mjs`, `tests/platform/closedVerdictChipPlacement.test.mjs`, `tests/platform/planePointLabels.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index e568376bf..5a669340a 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -10,15 +11,20 @@
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
++{"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
++{"key":"de49a2c828956378","at":"+4201,0","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index c2ccab4a4..13b301f3b 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -1017,6 +1017,8 @@ function QuestionEngineBody({
+   // attempts left. A teacher DOL grant raises the effective maximum, so the
+   // same preserved record becomes editable again without deleting its history.
+   const isExpired = remainingAttempts <= 0 && (record.status === 'expired' || feedback?.expired);
++  // A right answer the student has come back to: nothing on this visit says it was right.
++  const cameBackRight = isCorrect && !feedback;
+   const locked = Boolean(isCorrect || isExpired || assignmentLocked);
+   // TEACHER SIGNALS. Facts for the teacher's "worth a conversation", raised
+   // beside the attempt and never inside it (useAttemptSignals.js).
+@@ -3651,8 +3653,8 @@ function QuestionEngineBody({
+    * could be reached (the outcome sat at y=869 of an 844px screen, the worked
+    * solution at y=1244); on a Chromebook it landed under the sticky action
+    * bar. It renders inside the work area now, which scrolls on a phone, beside
+-   * the tool rather than over it (the Correct watermark and the back-up step
+-   * still cover only the tool). The element carrying the result is brought
++   * the tool rather than over it (the back-up step still covers only the
++   * tool). Nothing is drawn over the answer a student got right. The element carrying the result is brought
+    * into view once per submit (attemptResultsReveal.js).
+    */
+   const previousMissHintOffered = Boolean(previousMiss && hintOfferedAfterMiss({ attemptNumber: Number(previousMiss.attempt) || record.attemptCount, hintsAvailable: hintState.canRevealNext, open: !locked }));
+@@ -4036,8 +4038,10 @@ function QuestionEngineBody({
+             (--mm-work-view-opener-space, published by EnlargeableFigure) and
+             the row is at least as tall as the opener's bottom edge, so nothing
+             below it starts under the button either. Still shown only once the
+-            question is closed and outcome feedback is allowed. */}
+-        {isExpired && showOutcomeFeedback && (
++            question is closed and outcome feedback is allowed. A right answer
++            has it once the student comes back: just after the answer, the
++            outcome below says "Correct!" itself. */}
++        {(isExpired || cameBackRight) && showOutcomeFeedback && (
+           <div
+             className="mathmaster-closed-verdict-row"
+             style={{
+@@ -4062,9 +4066,10 @@ function QuestionEngineBody({
+                 color: expiredAlmost ? 'var(--mm-warning-text)' : 'var(--mm-error-text)',
+                 fontWeight: 900,
+                 boxShadow: '0 3px 10px rgba(0,0,0,0.12)',
++                ...(cameBackRight ? { borderColor: 'var(--mm-success-border)', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' } : {}),
+               }}
+             >
+-              {expiredAlmost ? 'Almost' : 'Incorrect'}{reviewAvailable && feedbackOpen ? ' — review below' : ''}
++              {cameBackRight ? 'Correct' : <>{expiredAlmost ? 'Almost' : 'Incorrect'}{reviewAvailable && feedbackOpen ? ' — review below' : ''}</>}
+             </div>
+           </div>
+         )}
+@@ -4186,20 +4191,6 @@ function QuestionEngineBody({
+           </section>
+         )}
+ 
+-        {isCorrect && showOutcomeFeedback && !isToolQuestion && (
+-          // The watermark only: "Correct!" is said once, by the outcome. It is
+-          // drawn over a form of answers, never over a math tool: on the
+-          // Transformations Lab it covered the whole grid the student had just
+-          // plotted (a 340 x 882 px wash at 390 wide, FB16), and the tool says
+-          // "Correct" in its own pill beside the grid.
+-          <div aria-hidden="true" data-correct-watermark="" style={{ position: 'absolute', inset: 0, zIndex: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', background: 'rgba(230,244,234,0.10)' }}>
+-            <div style={{ transform: 'rotate(-8deg)', textAlign: 'center', color: 'rgba(24,128,56,0.16)', textShadow: '0 2px 18px rgba(24,128,56,0.12)' }}>
+-              <div style={{ fontSize: 'clamp(calc(120 * var(--mm-px)), calc(24vw * var(--mm-text-scale, 1)), calc(250 * var(--mm-px)))', fontWeight: 900, lineHeight: 0.72 }}>✓</div>
+-              <div style={{ fontSize: 'clamp(calc(42 * var(--mm-px)), calc(8vw * var(--mm-text-scale, 1)), calc(92 * var(--mm-px)))', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Correct</div>
+-            </div>
+-          </div>
+-        )}
+-
+       </div>
+       {attemptResults}
+       </EnlargeableFigure>
+diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+index 7f373af5b..f7a53c8ae 100644
+--- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+@@ -15,6 +15,7 @@
+ //   skipped     Practice Q2 closed with Q1 skipped and the DOL locked: no
+ //               dead end — "Go back to Practice Q1 (not answered)" in the bar
+ //               and a card, and it goes there (RUN-12)
++//   right       a right answer is said to be right, and nothing is stamped over it; it says so again on coming back
+ //   finished    the last open question done: "Continue to your results", and
+ //               it lands on this assignment's results page, Up next below it
+ //               (RUN-12)
+@@ -93,7 +94,7 @@ const submit = async (page) => {
+   await submitButton(page).click();
+   await settle(page, 1200);
+ };
+-const goTo = async (page, label) => {
++const goTo = async (page, label, ready = 'math-field') => {
+   // The assignment chrome (pass 3): the visible question picker, or on a phone,
+   // whose compact navigator has none, "Show progress", the section's tab and
+   // its numbered question ("Practice question 2: …"), closed again after.
+@@ -113,7 +114,7 @@ const goTo = async (page, label) => {
+     await settle(page, 300);
+     if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click();
+   }
+-  await page.locator('math-field').first().waitFor({ timeout: 15000 });
++  await page.locator(ready).first().waitFor({ timeout: 15000 });
+   await settle(page, 900);
+ };
+ const saveLine = (page) => page.locator('[data-save-line]').first().innerText().catch(() => '');
+@@ -216,7 +217,30 @@ for (const device of DEVICES) {
+   check(await toClasswork.count() === 1, `${device.name}: Practice done, Classwork still open: Continue to Classwork`);
+   if (await toClasswork.count()) await toClasswork.click();
+   await settle(page, 1200);
+-  await useUpTries();
++  // This one is answered right: said beside each answer and in the outcome, and
++  // nothing is drawn over what the student typed.
++  await answerAll(page, ['-2/3', '4']);
++  await submit(page);
++  await settle(page, 800);
++  check(/Correct! This question is complete/.test(await resultsArea(page).innerText()), `${device.name}: a right answer is said to be right`);
++  const over = await page.evaluate((root) => {
++    const work = document.querySelector(root);
++    const area = work.getBoundingClientRect();
++    return [...work.querySelectorAll('*')].filter((node) => {
++      const r = node.getBoundingClientRect();
++      return getComputedStyle(node).position === 'absolute' && node.textContent.trim() && r.width * r.height > area.width * area.height * 0.5;
++    }).map((node) => node.textContent.trim());
++  }, WORKSPACE);
++  check(!over.length, `${device.name}: and nothing is drawn over it`, over.join(' | '));
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-right.png`) });
++  // Come back to it: "Correct" stands where a miss says "Incorrect", once, and only then.
++  const chip = page.locator('.mathmaster-closed-verdict:visible');
++  check(await chip.count() === 0, `${device.name}: just after the answer there is no second "Correct"`);
++  await goTo(page, 'Classwork Q1');
++  // A finished question has no answer box to wait for.
++  await goTo(page, 'Classwork Q2', '.mathmaster-question-attempt-strip');
++  check((await chip.allInnerTexts()).join('|') === 'Correct', `${device.name}: coming back to a right answer, it says "Correct"`, (await chip.allInnerTexts()).join('|'));
++  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-came-back.png`) });
+   const toResults = visibleButton(page, 'Continue to your results →');
+   check(await toResults.count() === 1, `${device.name}: the last open question done: Continue to your results`);
+   await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-finished.png`) });
+diff --git a/tests/platform/attemptResultsInWorkArea.test.mjs b/tests/platform/attemptResultsInWorkArea.test.mjs
+index 1bc1958f7..5dda1ee21 100644
+--- a/tests/platform/attemptResultsInWorkArea.test.mjs
++++ b/tests/platform/attemptResultsInWorkArea.test.mjs
+@@ -63,7 +63,7 @@ test('the results render inside the work area, after the tool, and nowhere else'
+   const uses = engine.match(/\{attemptResults\}/g) || [];
+   assert.equal(uses.length, 1, 'rendered once');
+   // Inside the Work View figure, right after the work area itself, so the
+-  // Correct watermark and the back-up step still cover only the tool.
++  // back-up step still covers only the tool.
+   assert.match(engine, /\n {6}<\/div>\n {6}\{attemptResults\}\n {6}<\/EnlargeableFigure>/);
+   const figure = region(engine, '<EnlargeableFigure', '</EnlargeableFigure>', 'the work view figure');
+   assert.ok(figure.indexOf('className="mathmaster-question-tool-workspace"') < figure.indexOf('{attemptResults}'));
+diff --git a/tests/platform/closedVerdictChipPlacement.test.mjs b/tests/platform/closedVerdictChipPlacement.test.mjs
+index 44f5fc1c9..80e7cc5af 100644
+--- a/tests/platform/closedVerdictChipPlacement.test.mjs
++++ b/tests/platform/closedVerdictChipPlacement.test.mjs
+@@ -24,7 +24,7 @@ const engine = executableSource(read('src/QuestionEngine.jsx'));
+ // The chip's own class: since student pass 3 it carries no role or label of
+ // its own (one announcement per result — the closed card says the verdict).
+ const CHIP_LABEL = 'className="mathmaster-closed-verdict"';
+-const GATE = '{isExpired && showOutcomeFeedback && (';
++const GATE = '{(isExpired || cameBackRight) && showOutcomeFeedback && (';
+ 
+ // From the chip's own gate to the end of its wording: the whole chip.
+ const chipBlock = () => {
+@@ -38,13 +38,15 @@ const chipBlock = () => {
+ test('the verdict chip is shown only once the question is closed and outcome feedback is allowed', () => {
+   const block = chipBlock();
+   // Nothing between the gate and the chip opens another condition: the gate
+-  // that encloses the chip is exactly "closed (out of attempts) and outcome
+-  // feedback allowed" — a DOL or an open item never shows it.
++  // that encloses the chip is exactly "closed (out of attempts, or a right
++  // answer the student came back to) and outcome feedback allowed" — a DOL or an open item never shows it.
+   assert.doesNotMatch(block.slice(GATE.length), /\{[^{}]*&&\s*\(/, 'no other condition sits between the gate and the chip');
+   // Shown, not announced: the closed card's region says the verdict once.
+   assert.doesNotMatch(block, /role="status"|aria-live/);
+   // The region ends at "' — review below' : ''}", so its wording is part of the match.
+-  assert.match(block, /\{expiredAlmost \? 'Almost' : 'Incorrect'\}\{reviewAvailable && feedbackOpen \? $/);
++  assert.match(block, /\{cameBackRight \? 'Correct' : <>\{expiredAlmost \? 'Almost' : 'Incorrect'\}\{reviewAvailable && feedbackOpen \? $/);
++  // Just after a right answer the outcome says "Correct!": the chip is for a later visit only.
++  assert.match(engine, /const cameBackRight = isCorrect && !feedback;/);
+   // One chip, not a second copy left floating somewhere else.
+   assert.equal(engine.split(CHIP_LABEL).length - 1, 1);
+ });
+diff --git a/tests/platform/planePointLabels.test.mjs b/tests/platform/planePointLabels.test.mjs
+index 789f2ff9a..6dab5c8ae 100644
+--- a/tests/platform/planePointLabels.test.mjs
++++ b/tests/platform/planePointLabels.test.mjs
+@@ -145,7 +145,6 @@ test('the plane draws each name where placePointLabels put it, and lets the orig
+   assert.match(plane, /originVisible && originSpot && !originUnderLabel/);
+ });
+ 
+-test('the Correct watermark is not drawn over a math tool', () => {
+-  assert.match(engine, /\{isCorrect && showOutcomeFeedback && !isToolQuestion && \(/);
+-  assert.match(engine, /aria-hidden="true" data-correct-watermark=""/, 'a form of answers still gets it');
++test('nothing is drawn over a right answer, on a math tool or a form of answers', () => {
++  assert.doesNotMatch(engine, /watermark=""|rotate\(-8deg\)/);
+ });
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index 47cc89508..d8b729c13 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -394,14 +394,24 @@ test('nothing ahead and a question skipped: the bar and a card offer the way bac
+ 
+ /* ---------------------------------------------- live regions, Enter, focus */
+ 
+-test('one live region per result: the strip, the watermark and the closed chip are not regions', async () => {
++test('one live region per result: the strip and the closed chip are not regions', async () => {
+   const closed = await renderEngine({ role: 'classwork', record: { status: 'expired', attemptCount: 3, totalAttempts: 3 }, props: { ...closedProps, onNextQuestion: () => {} } });
+   assert.equal((closed.html.match(/role="status"/g) || []).length, 1, 'a final miss: the closed card says it once');
+   assert.match(closed.html, /data-closed-question-card=""[^>]*>[\s\S]{0,80}<div role="status"/);
+   assert.match(closed.html, /class="mathmaster-closed-verdict"/, 'the chip is still shown');
+   const correct = await renderEngine({ role: 'classwork', record: { status: 'correct', attemptCount: 1 }, props: { onNextQuestion: () => {} } });
+   assert.doesNotMatch(correct.html, /role="status"[^>]*>[^<]*(Question complete|Correct)|aria-label="Correct answer"/);
+-  assert.match(correct.html, /aria-hidden="true" data-correct-watermark=""/);
++  // Come back to later, a right answer says "Correct" where a miss says "Incorrect" (Q384). No stamp is drawn
++  // over what the student typed, and the card that said "You got it" is gone (one Next button).
++  const chip = (html) => html.match(/class="mathmaster-closed-verdict"[^>]*>([^<]*)/)?.[1];
++  assert.equal(chip(correct.html), 'Correct');
++  assert.match(chip(closed.html), /^Incorrect/);
++  const held = await renderEngine({ role: 'dol', record: { status: 'correct', attemptCount: 1 }, props: { onNextQuestion: () => {} } });
++  assert.equal(chip(held.html), undefined, 'a result that is held is not told');
++  assert.match(correct.html, /<strong>Question complete<\/strong>/);
++  assert.doesNotMatch(closed.html, /Question complete/);
++  assert.doesNotMatch(correct.html, /You got it|keep going/);
++  assert.doesNotMatch(correct.html, /rotate\(-8deg\)/);
+   const engine = code('src/QuestionEngine.jsx');
+   // The milestone is said inside the result's own region.
+   assert.match(engine, /const sectionMilestoneWords = locked && sectionComplete && \(isCorrect \|\| isExpired\) \? `\$\{sectionLabel \|\| 'Section'\} complete\.` : '';/);
