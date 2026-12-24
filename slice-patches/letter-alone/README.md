@@ -1,5 +1,7 @@
 # LETTER-ALONE-FINISHES (fix B)
 
+> **On the firm base `0ebb7031917e` (tree `62ee00308b54`, 24 December) both files apply as they are,** same sha256, ledger exit 0: trees `2810bf5eb888`, `3956f3cce425`; own tests and the order test 80 of 80. No long run there.
+
 > **On main `8397800f19fe` (#988, 24 December) both files apply as they are,** same sha256, ledger exit 0: trees `8ce66cb1f13c`, `56400cbdfecd`; on the thirteen there `4d3cf1593b42`, `17073ab3cfff`. Runs: `../restack-8397800f/README.md`.
 
 > **On main `45f9341d7e24` (#954, 24 December) the words file is cut again: `7dd52be29e406175a2f2bfea00798aa568a59b039c68c06ccc5ed1d5f3b9977d`** (it replaces `6cda862d4f9a`). #954 added a record to the same ledger file; ours are joined to it, and no line of code or test changed. `LETTER-ALONE-FINISHES` is the same file, `7dcef7d59c60`. Trees: on main `b6f50354927a`, `c91e8d8ea06b`; on the thirteen `18bb93b3faf9`, `6fd1187bf8a2`. Ledger exit 0. Runs: `../restack-45f9341d/README.md`. **Audit two CONFIRMED it, 11:46 UTC;** the pair's conditions stand: the owner's yes to the wider rule, and the long runs. The table below is the cut before.
