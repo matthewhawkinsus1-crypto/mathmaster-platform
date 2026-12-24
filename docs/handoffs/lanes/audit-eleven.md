@@ -3308,6 +3308,41 @@ together and ROW-405: they match these.
 
 The ids in the table above this one are withdrawn with their base. Nothing built or tested on the new ones.
 
+### Replaced a fourth time: #954's head repairs two honors browser tests (00:20 UTC, 24 December)
+
+#954's head on GitHub is `19680aa779e2`, fetched by me: tree `cf9e11401097`, as the tool-sample lane states. Against
+the head before (`d7198e8d83ab`) two files differ, both browser tests
+(`teacherWorkflow/dol2ReviewHonorsJourneys.mjs`, `teacherWorkflow/honorsCcmrJourneys.mjs`); I did not read them.
+The join patch is unchanged (`cddf6727bb34`).
+
+Rebuilt by me from that head: the same 14 record conflicts and no other; join tree **`015254d46c12`**, as stated;
+ledger exit 0; it differs from `6d49b3ce52b6` in those two files only; no workflow touched. **Confirmed.**
+
+With `ROW-533-534.patch` (`52bb841b56bb`) and `ROW-546.patch` on top the lane states `bfe12b09bfda`. With the
+ROW-546 file I held (`9aa5daa35d36`) I got `ea578de5d8f8`: the lane's branch at `274b6687d` now carries a different
+ROW-546, sha256 starting `530dd48db109`, and with that one I get `bfe12b09bfda`. So the tree is confirmed, and
+**ROW-546 has changed in its product code** since the copy I applied before (how unclosed absolute value bars are
+read). I have audited neither cut of it; the rows are not in my queue.
+
+Downstream again, every file unchanged, none failing to apply:
+
+| What | Tree on `015254d46c12` |
+| --- | --- |
+| Plane Space, after patch 8 | `c87711c04f11` |
+| Places set (fifth cut), after groups 2 to 4 | `9ffab6e0751a` |
+| Places set (fifth cut), the end | `ad1b1a37d7c2` |
+| 05-I on the places set's end | `71bd004d17d8` |
+| #934 joined | `51b653a7bdd7` |
+| #960 joined | `ef214d112ca0` |
+| #962 joined | `cb52597ee59d` |
+| All three joined (no conflict) | `8ef5a4170dd5` |
+| ROW-405 on the three | `70fba0babe18` |
+| ROW-480 (third cut) on that | `d6fe13239c4b` |
+| QUESTION-BENCH-LESSONS on ROW-405 | `3112a8ab9d5d` |
+| ROW-480, the bench, then EXAM-SKILL-CARDS-FIT | `5ba72ca4806c` |
+
+All ids in the two tables above this one are withdrawn. Nothing built or tested on these.
+
 ## Fifty-first round, 23 December: Plane Space in a straight line on #954 joined with main
 
 At the integrator's request, records only. The base is the join confirmed just above, tree `29a1c4f6fc05`. Lane
