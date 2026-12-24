@@ -8,6 +8,58 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 24 December 2026, 03:06 UTC: `DEMO-OWN-LESSONS`, the eight lessons written new. Read this one
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| `DEMO-OWN-LESSONS` | `e39d98faf1c19be85933da71f62e248ea60d9da251d6f6280d086f449c1ee25b` | **TAKE WITH CHANGE**: the six below |
+| `HELD-DEMO-OWN-LESSONS-PLACES` | `a41675770bfe1a5c39bb067ddf8b77624897fac329ccd7856fc34c3d86260c24` | **TAKE**, only with the one above |
+| `HELD-DEMO-TEST-CYCLE` | `d26d652fad34d793ac6fe08bd49bdac8ffd88a57c4e0b2ad01c5fd73163d4a68` | **TAKE WITH CHANGE**: the two of 02:32 UTC are not in it yet, and two questions are to be written again (02:44 UTC) |
+
+**The changes to `DEMO-OWN-LESSONS`**
+1. **A backslash on screen.** `One gym costs \$25 to join` is drawn with its backslashes. The same form stands in `own-gro-c5` and `own-gro-c6`. Write a plain `$25`: the product's own splitter keeps all three sentences right that way (tried).
+2. **`own-sys-p5` weighs less for more food.** The box's third equation, 5x − y − z = 12, "is its weight", so an apple weighs less than nothing. For example x + 4y + 8z = 44 (ounces): the answer stays 4, 6 and 2, and the hint becomes "Take the first equation from each of the others."
+3. **Wrong advice from the teacher** (`people.js`). The question asked about is now 6x³ − 24x, and the answer still says "try grouping", which has nothing to group. Say: "Now look at what is left inside the parentheses: both terms still have an x. After that, look for a difference of two squares."
+4. **`own-sys-c3` gives away `own-sys-c2`.** It prints x = 2, y = 3 and z = −1, and a student can open it first. Say "You found three numbers. Where is that in the model?"
+5. **`own-div-w3`:** "goes into n exactly q whole times", with some left over. Leave out "exactly".
+6. **Nine questions are at or over the likeness line**, a third of both questions' words together. The lane's own test looks for a run of six only. Write them again:
+
+| Question | Against the eight old lessons | Against the stored questions |
+| --- | --- | --- |
+| `own-mse-p3` | 40%, run of 3 | 31%, run of 3 |
+| `own-pow-c6` | 42%, run of 4 | 16%, run of 1 |
+| `own-sys-c1` | 34%, run of 3 | 19%, run of 1 |
+| `own-div-c2` | 44%, run of 3 | 100%, run of 8 |
+| `own-div-c3` | 33%, run of 3 | 50%, run of 5 |
+| `own-div-c9` | 33%, run of 3 | 50%, run of 5 |
+| `own-div-c10` | 33%, run of 3 | 50%, run of 5 |
+| `own-div-p2` | 33%, run of 3 | 50%, run of 5 |
+| `own-div-p3` | 38%, run of 3 | 29%, run of 2 |
+
+The other 155 pass both. The video school's pin moves once more with these; the lane pins it after them.
+
+**The mathematics:** I read all 164 questions and worked each. The 111 fixed typed answers were worked by hand and all agree with the lesson's; the 10 choices, 26 drawn questions, 9 systems and 8 fixed divisions are right too. The standards in the head fit the questions. The head says the lessons were written from the standards alone; that is the lane's word, and I cannot prove it. What I can say is that no question shares six words in a row, or its wording with other numbers, with the eight old lessons.
+
+**The eight are gone:** `lessons-out.mjs` over the made school and the built preview ends with "none of the eight is there". Counted apart: two My Math Path skill names, "Solving Linear Equations" and "Radical Expressions", in one kind of record, and the STAAR review, still with the owner. The shot list (`docs/plans/2026-12-12-demo-school.md`), the preview's front page and its README name none of the eight. Shot 4's new sum is right: x + y + z = 4 and 2x − y + z = 0 give 3x + 2z = 4.
+
+**The video school's pin `702 9fdc22fa5874…`: confirmed** by a making of my own. 634 of the 702 records changed, and every one names one of the three lessons; the other 68 are the same to the byte. No student's marks moved, by place.
+
+| Ran on `5e16cba5cead07a50ec5e11a90dfd6ec541379f6` | Result |
+| --- | --- |
+| The demo tests | 126 of 126 |
+| 64 screens, both views, in the rig, CI's font | exit 0 |
+| `demoSchoolJourneys.mjs` | red on the two steps of shot 1 only; the lane has the same two on the bare preview, which I did not run |
+| By hand, 1366x768: every Classwork and Practice question of the systems lesson and of Multi-Step Equations; the gradebook of four lessons; Home, Library, Contact | drawn right but for the changes above |
+| Six faults of mine (`plant-faults-5.py`) | 6 red |
+
+**Not seen by me:** the questions of the closed lessons on a student's own page (a Late Pass card stands before them). **Not run:** the full suite (the lane's is running), CI's browser jobs.
+
+**Trees:** all 25 rebuilt here on `770b4fa5a3aa` and the same as the lane's. The set shares no file with what `main` `60a4f37aa616` changed.
+
+**The preview's new head, `4a1b7f5171`** (it holds `main` up to `53bbd182c`, #966; not #965 yet): the set applies but for one file, `docs/preview/README.md`, in `HELD-DEMO-WORDS-ON-58fc4d254` and `HELD-DEMO-OWN-LESSONS-PLACES`. Those two are to be cut again there. With the set less that file, tree `36f0e3126851ad0e73ccf3aa9fd2caf1757f2560`: the demo tests 126 of 126, `ledger:switches` green. The preview kept `main`'s step for `calculatorKeypadJourneys.mjs`.
+
+**The two final suites** and the teacher-side browser jobs wait for the lane's next cut on that head, so that they run once, on what is to land.
+
 ### 24 December 2026, 02:32 UTC: `HELD-DEMO-TEST-CYCLE`, the likeness figures, and my last nine browser jobs
 
 **`HELD-DEMO-TEST-CYCLE` `388ff1bab33843f51d4f5344e4c1e6cd596dcfabfa9faeda7d58fd08a7719b32`: TAKE WITH CHANGE, two.** On `1c0b277a54dd`: tree `ef42f66d74a8c563d1a50c0ce503f41bdb16a1fc`, the same as the lane's. It stays HELD, and it has to be cut again after the three lessons leave: it takes its shell from the Remainder lesson.
@@ -562,7 +614,7 @@ Nothing else wrote one, and no line of `demoWork/` sets one. Two things are the 
 
 One start of the rig broke off while this machine was overloaded, during the last run of the screen check. The rig's `in.sh` proves the seal itself each time, and did; the full proof passed again straight after.
 
-### 23 December 2026, 08:50 UTC: THE FINAL TEN, and the eleventh. Read this one
+### 23 December 2026, 08:50 UTC: THE FINAL TEN, and the eleventh
 
 Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the hashes I read; two follow them. All ten were rebuilt here on both previews, and every tree is as the lane stated.
 
