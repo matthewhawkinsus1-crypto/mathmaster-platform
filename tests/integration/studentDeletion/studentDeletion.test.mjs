@@ -418,7 +418,7 @@ const assertLeft = (left, expected) => {
 };
 
 test('a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept', async () => {
-  const { result, left, after } = await deleteAndRead({});
+  const { result, left, before, after } = await deleteAndRead({});
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
   assert.deepEqual(Object.keys(result.keptRecords).sort(), KEPT_COUNTED, 'the result says what was kept, by collection');
   Object.values(result.keptRecords).forEach((count) => assert.ok(count >= 1));
@@ -429,6 +429,14 @@ test('a permanent deletion of a student who used everything: what is left, ranke
   for (const [place, { data }] of audits) {
     const said = JSON.stringify(data).replaceAll('Quillon Vantress', gone).replaceAll('Quillon', gone).replaceAll('Vantress', gone).replaceAll(STUDENT, gone);
     assert.deepEqual(after[place], JSON.parse(said), place);
+  }
+  // Every collection cleared by the student's id is in what the answer and the audit entry say was deleted, with the number that went.
+  const { STUDENT_DIRECT_COLLECTIONS, STUDENT_QUERY_COLLECTIONS } = require(path.join(repo, 'functions/lib/admin.js'));
+  const entry = Object.entries(after).find(([place]) => !Object.hasOwn(before, place))[1];
+  for (const [list, names] of Object.entries({ STUDENT_DIRECT_COLLECTIONS, STUDENT_QUERY_COLLECTIONS })) {
+    const went = Object.fromEntries(names.map((name) => [name, Object.keys(before).filter((place) => place.split('/').length === 2 && place.startsWith(`${name}/`) && !Object.hasOwn(after, place)).length]).filter(([, number]) => number));
+    assert.ok(Object.keys(went).length >= 5, `${list}: the seed fills several`);
+    for (const said of [result.deletedRecords, entry.details.deletedRecords]) assert.deepEqual(Object.fromEntries(Object.keys(went).map((name) => [name, said[name]])), went, list);
   }
 });
 
@@ -481,8 +489,11 @@ test('a deletion that failed late, at the per-student collections, is finished b
 test('a deletion that failed after its audit entry is finished by running it again, with one audit entry and one receipt', async () => {
   // The first run wrote the audit entry and stopped at the identity records; the second reads the receipt back
   // from the roster row and finds the entry by it, so it writes no second one (deleteAndRead: one record written).
-  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
+  const { left, result } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
+  // The entry the first run wrote is the deletion's own: it is not one of the student's.
+  const { result: unstopped } = await deleteAndRead({});
+  assert.deepEqual(result.keptRecords, unstopped.keptRecords, 'kept, and counted, as by a deletion that never stopped');
 });
 
 /*
@@ -610,6 +621,15 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
     assert.equal(result.deletedRecords.disciplineStatusScrubbed, own === DEFAULT_DISTRICT ? 1 : undefined, 'the shared copy, counted only when scrubbed');
   });
 }
+
+test('a status list that keeps district numbers as numbers loses the student\'s, in either form, and no longer or other one', async () => {
+  await seedWorld();
+  const [number, place] = [Number(DISTRICT_NUMBER), `districts/${DEFAULT_DISTRICT}/status/familyMessaging`];
+  const others = [String(number + 1), Number(`1${DISTRICT_NUMBER}`)];
+  await db.doc(place).set({ testDistrictIds: [number, `0${DISTRICT_NUMBER}`, ...others] });
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+  assert.deepEqual((await db.doc(place).get()).data().testDistrictIds, others);
+});
 
 /*
  * WHERE THE STUDENT IS STILL NAMED, AS A LIBRARY (functions/lib/studentTraces.js, for the purge's --verify step):
@@ -1325,6 +1345,24 @@ const seedGame = async (room, ids, { result = null, report = null, seats = true,
   if (result) await db.doc(`liveChallengeMatchResults/${room}`).set({ roomId: room, status: 'finished', standings: named, recognitions, ...result });
   if (report) await db.doc(`liveChallengeReports/${room}`).set({ roomId: room, players: named.slice(0, 2), neverJoined: named.slice(2).map(({ studentId }) => ({ studentId })), lineGraph: { players: named, items: 4 }, ...report });
 };
+test('games with several private rounds: the student leaves every one of them, and each classmate stays in each', async () => {
+  await seedNamed();
+  // One game with a result that lists who played, and one that stopped before it had a result: a different step clears each.
+  await seedGame('game-rounds', [A, OUTSIDER], { result: { studentIds: [A, OUTSIDER] } });
+  await seedGame('game-stopped', [A, OUTSIDER]);
+  for (const room of ['game-rounds', 'game-stopped']) {
+    const first = await db.doc(`liveChallengePrivate/${room}/rounds/0`).get();
+    for (const round of ['1', '2', '3']) await db.doc(`liveChallengePrivate/${room}/rounds/${round}`).set(first.data());
+  }
+  const { real } = await planThenRun([A]);
+  assert.equal(real.results[0].status, 'done');
+  for (const room of ['game-rounds', 'game-stopped']) {
+    const rounds = (await db.collection(`liveChallengePrivate/${room}/rounds`).get()).docs;
+    assert.deepEqual(rounds.map((round) => [round.id, round.data().standings.map((row) => row.studentId)]), ['0', '1', '2', '3'].map((round) => [round, [OUTSIDER]]), room);
+  }
+  assert.equal(real.byCollection.rewritten['liveChallengePrivate/rounds'], 8);
+});
+
 /** Every document that holds any of `words` (an id, a player key's stem, a name), as it is stored now. */
 const holding = async (words) => Object.entries(await everything()).filter(([place, data]) => words.some((word) => `${place} ${JSON.stringify(data)}`.includes(word))).map(([place]) => place).sort();
 const wordsOf = (...ids) => ids.flatMap((id) => [id, KEY(id), ...FULL_NAME[id].split(' ')]);
@@ -1535,11 +1573,14 @@ test('a student who stays and whose id holds the planned one, or is only a perio
   // Longer ids that are on no roster now (a student who left long ago): not the planned student's either.
   entries['adminAuditLog/zz-not-here'] = { action: 'student_overrides', target: 'assignments', details: { students: [`${id}-gone`, `gone-${id}`] } };
   await seedStudents([id, '10', OUTSIDER, ...longer]);
+  // Named only by the sign-in name, which is the id in capitals.
+  await db.doc('adminAuditLog/zz-capitals').set({ action: 'student_overrides', target: 'assignments', details: { uid: `student:${id.toUpperCase()}` } });
   for (const [place, data] of Object.entries({ ...entries, 'adminAuditLog/zz-theirs': theirs })) await db.doc(place).set(data);
   const { dry, real } = await planThenRun([id, '10']);
   assert.deepEqual(dry.byCollection, real.byCollection);
   const [a, b] = real.results.map((result) => `deleted-student:${result.receipt}`);
   for (const [place, data] of Object.entries(entries)) assert.deepEqual((await db.doc(place).get()).data(), data, place);
+  assert.equal((await db.doc('adminAuditLog/zz-capitals').get()).data().details.uid, `student:${a}`);
   assert.deepEqual((await db.doc('adminAuditLog/zz-theirs').get()).data().details, {
     students: [b, a, `${a}__zz-lesson`, `x-${id}`], links: [{ kind: 'student', id: b }], byStudent: { [a]: 1, [`${id}-2`]: 2 }, uid: `student:${a}`,
     failures: [{ assignmentId: 'zz-lesson', reason: `No document to update: projects/p/databases/(default)/documents/grades/${a}/overrides/1, nor /documents/studentAssignmentOverrides/${a}__zz-lesson or /documents/grades/${id}-2/overrides/1` }],

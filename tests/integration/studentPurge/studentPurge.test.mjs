@@ -1463,7 +1463,11 @@ test('46d. a planned student whose id is the district number of a student who st
   await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: 'zz-other-9002', sis: FIRST }] } });
   assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
   await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: FIRST }] } });
-  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
+  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');  // A field of ids that names no owner, and one in the row of the student whose number it is.
+  for (const held of [{ recipients: [FIRST] }, { target: { rows: [{ studentId: 'zz-other-9001', notSentStudentIds: [FIRST] }] } }]) {
+    await db.doc('teamsSyncTargets/zz-later').set(held);
+    assert.equal(verifyLines(check().stdout)[3].status, 'FAIL', JSON.stringify(held));
+  }
 });
 
 test('47. old games whose rows no record ties to a student: counted in the plan and in --verify, the same, and left as they are', async () => {
