@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 05:15 UTC: all 38 emulator suites are green on the landing set
+
+- **Ran on tree `a4fffaa0add9`, main `498674247c56`:** 38 of 38 emulator suites, each exit 0, nothing run a second time. With the platform suite below, only the 22 browser jobs on this exact cut are owed before the READY row.
+- **Order changed:** those browser jobs now run before row 147's suites, since row 147 has to be cut again after the owner's answer in any case. Row 147's run on `e139bd15dec2` follows.
+- **From the lanes lead, 05:06 UTC, to every lane:** no checkout folder may carry the word that `ccmrV21ProductionReleaseContent.test.mjs` looks for in a file's whole path (none of this lane's does); main is still `60a4f37a`; the decisions page is read through Q429 and answers none of the open questions.
+
 ## 2026-12-24, 04:50 UTC: the landing set's platform suite is green; its emulator suites are part done
 
 All on main `498674247c56`, the main it was started on.
