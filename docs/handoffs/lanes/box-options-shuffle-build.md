@@ -5,6 +5,17 @@
 
 ## Latest, newest first
 
+### 2026-12-24 02:55 UTC: the whole platform suite passes on 1 + 2C; the ledger records are in order
+
+**1 + 2C, main `498674247c56`, tree `c787cf9f67aaab911234dfdf310f379e293a04c6`:**
+
+- **The whole platform suite,** in four parts: exit 0 each, 22,558 tests, 22,556 passed, 0 failed, 2 skipped. The two are main's own marks, on two real-callable grade tests. This is its first whole run on 1 + 2C.
+- **The 16 plain checks:** exit 0 each.
+
+**Ledger order, by the lanes lead's rule of 02:50 UTC:** `tests/platform/switchLedger.test.mjs` exit 0, 14 of 14, on all six trees: patch 1, 1 + 2C and 1 + 2C-MIN, on `498674247c56` and on `60a4f37aa616`.
+
+**1 + 2C, main `60a4f37aa616`, tree `41a4076a45d8b15bea00021b2db73ded18507a76`:** the three test files the patches change, exit 0, 42 of 42. Browser jobs: 3 of 18 passed (`secured-tool-browser-contract`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`), none red, 15 to go.
+
 ### 2026-12-24 02:45 UTC: the patches hold on main `60a4f37aa616`; the platform suite is three quarters done
 
 **Main moved to `60a4f37aa6169f4d318b66ae6d9a402c39324525`** (#965, #966; tree `65da90c03a8533175c0045a90330d60c80fed0bd`). All three patches apply unchanged, same sha256; nothing of them is on main. Its CI had not finished at 02:38 UTC.
