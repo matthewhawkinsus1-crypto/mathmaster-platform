@@ -64,17 +64,4 @@ if (process.env.VIEW !== 'new') { const page = await start();
   await twice(page, page.getByRole('button', { name: 'Save contact' }));
   const saved = await page.getByText('Spoke with the family.').count(); const error = await page.locator('form [role="alert"]').allInnerTexts();
   say(saved === 1, `Parent Contacts, "Save contact": ${saved} contacts in the history${error.length ? `; the form then says "${error.join(' ')}"` : ''}`); await page.context().close(); }
-// A slow connection: the first contact has no answer for four seconds. A second family is recorded meanwhile, and then a third
-// is begun and not yet saved when the first answer comes.
-if (process.env.VIEW !== 'new') { const page = await start(4000);
-  await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: /Parent Contacts$/ }).first().click(); await page.waitForTimeout(2500);
-  const student = page.locator('form select').first(); const outcome = page.locator('form textarea').last(); const save = page.getByRole('button', { name: 'Save contact' });
-  await student.selectOption({ index: 1 }); await outcome.fill('First family.'); await save.click();
-  await student.selectOption({ index: 2 }); await outcome.fill('Second family.'); await save.click(); await page.waitForTimeout(600);
-  await student.selectOption({ index: 3 }); await outcome.fill('Third family, being written.');
-  await page.waitForTimeout(6500); const words = await outcome.inputValue();
-  const inHistory = async (text) => page.locator('details').evaluateAll((all, wanted) => all.filter((e) => e.textContent.includes(wanted)).length, text);
-  const [first, second] = [await inHistory('First family.'), await inHistory('Second family.')];
-  say(first === 1 && second === 1, `Parent Contacts, slow connection: the first family's contact saved ${first}, a second family's saved ${second}`);
-  console.log(`      the third family's words, not yet saved, once the answers have come: "${words}"`); await page.context().close(); }
 await browser.close(); console.log(`\n${wrong} wrong`); process.exit(wrong ? 1 : 0);

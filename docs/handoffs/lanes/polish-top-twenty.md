@@ -2,6 +2,14 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 12:17 UTC: the contact form keeps the next family's words; the set that needs no owner's yes
+
+Main `45f9341d7e24` (its own CI green), rig `ea9fbd901`. **New, a fault on main mended:** `contact-form-keeps-the-next-words`, sha256 `cfaaa97a9e398fd269568ee2cd451d67d7ee19f35b3cca8cf28ab2556e0f7e2e`, on top of `save-contact-once`, tree `a2c4c334638d`. Browser check `slowContact.mjs`, both views: main 2 wrong, the patch 0. Bytes 0, 0, 0. With audit two.
+
+**Four patches wait for nothing of the owner's:** `mark-contacted-once`, then `support-cards-one-press`; `save-contact-once`, then `contact-form-keeps-the-next-words`. Neither pair can share a pull request. All four together: every double-click check and the slow connection 0 wrong, both views; first load 0, 0, -1.
+
+**The full platform suite on those four,** tree `50184b3d6664`, is running.
+
 ## 2026-12-24, 12:07 UTC: the first-hour six: full suite clean, and checked on main `45f9341d7e24`
 
 **Full platform suite,** main `96734c77e0d3`, all six together, tree `2660b7125bd3`: **22,926 tests, 22,924 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; every other step exit 0. `save-contact-once` was in it in its first cut only.
