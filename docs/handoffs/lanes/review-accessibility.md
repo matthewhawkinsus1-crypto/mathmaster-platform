@@ -2115,7 +2115,7 @@ In a Test on a small phone the graph kept 150 px and the keypad its own height, 
 - **Checks:** three more in the step this lane adds to `secureExamNavigation.mjs`; with today's layout all three fail. That journey: 43 of 43. A platform test, 2 tests. Four breaks (the rule gone, less room for the list, a graph that may go to 0, no scrolling) are each caught. The crash fix's own check still passes with it, 72 of 72. 459 related platform tests, lint, colours, ledger and order test pass. Rig `ea9fbd901`, no alarm.
 - **Not run on it:** CI's two calculator jobs, whole; the whole platform suite; Safari and Firefox.
 
-## Late answers: nothing moves under a still mouse (third cut, 19:35 UTC). HELD for the owner's yes (O83); to audit three again
+## Late answers: nothing moves under a still mouse (third cut, 19:35 UTC). HELD for the owner's yes (O83). **Audit three: TAKE once the owner says yes, 20:00 UTC**
 
 `slice-patches/LATE-ANSWERS-KEEP-PLACE.patch`, sha256 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`, cut on main `2bd2bc82a449`, tree `b6ed93d768ea`; it applies on the firm base `0ebb7031917e` too. `7db8990c877d` and `d384a0c86f62` are VOID. The integrator asked for this cut and for audit seven's three points.
 
@@ -2135,7 +2135,9 @@ Each at five spots on the button, both views, 1366 and 390.
 - **After a refused save** the message is under the row. Shift and Tab goes back to its buttons; Tab goes on to the next student.
 - **As before:** row 11 of 12, both views and sizes, the page does not move; double click, double tap, Enter twice decide nothing by mistake; six students worked down, 0 of 40 wrong; refused, then tried again; the class changed during a save.
 - **Checks:** the journeys `late`, `lateHome` and `lateAdmin`, 12 of 12; `late` has new steps for all this, red on `d384a0c86f62`, and its own steps are unchanged. Platform test, 5 tests, seven breaks each red. 971 related platform tests, lint, colours, ledger, order test pass. Rig `ea9fbd901`, no alarm.
-- **Not run on this cut:** the CI job `teacher-new-view` whole (it passed on `d384a0c86f62`), first load, the whole suite, Safari, Firefox, a screen reader.
+- **The CI job `teacher-new-view`, whole, on this cut:** 1 of 1 passes, 2 commands, 20:08 UTC, no alarm. First load by content: 0 bytes, all three pages.
+- **Left as on main (audit three):** with a slow server, a click between the save and the reload changes the words to "1 answer changed nothing: already decided". The answer stays as decided.
+- **Not run on this cut:** the whole suite, Safari, Firefox, a screen reader.
 
 # Comparison, all parts
 
