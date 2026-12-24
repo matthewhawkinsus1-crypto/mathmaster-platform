@@ -2,6 +2,44 @@
 
 Newest first.
 
+## 2026-12-24, 01:30 UTC: the owner answered (Q356): rows 47, 4, 10, 38, 41, 42, 154, 169, 227, 319 approved; row 147 waits for an audit, line by line
+
+**From the lanes lead, about 01:20 UTC,** passing on the integrator's note, and read at the source (`owner-decisions.md:481` on `claude/district-platform-phase2`; the page is `owner-polish-follow-up-2026-12-24.md` on `claude/lane-polish-walk`):
+
+- "polish fixes, teacher data: item 7, row 47; and item 10, rows 4, 10, 38, 41, 42, 154, 169, 227 and 319. The page gave examples and pointed to the lane's full table." **Approved.** The table is in the entry of 00:50 UTC below.
+- "polish fixes, teacher data, item 8, row 147 (TEST-CHECKS-WORDS, 158bf53753b9): approved ONCE AN AUDIT CONFIRMS that each check really tests what its new sentence says. Please send it to audit three, which read this patch. Go through every check line one by one, and above all these two: "No Test answers are sent to a student's device" and "Every question can be graded without showing its answer". Audit three already corrected the first one once, because the check reads only the Test's own plan. If a sentence says more than its check tests, it must not land as it is, and new words go to the owner."
+- **Working rules of the owner, in short:** questions for the owner go to the lanes lead by message, never into this lane's own chat; look at the decisions page first; where a permission check refuses something, stop, try no other way, and tell the lead exactly what was refused; only what the owner alone can clear in this chat is asked here, as the last message, in four short lines ending in yes or no.
+- **Rows 47 and 227 are free of the owner's words now.** Row 47's 5 and 8 bytes are not named in the answer: asked of the lead.
+
+### Row 147, line by line: this lane's own reading, for audit three
+
+The checks are in `functions/shared/testCyclePreflight.mjs`, from line 435, on main `498674247c56`. **Five of the ten checks have a sentence that says more than they test. Row 147 does not land as it is.**
+
+| New sentence | What the check tests | Says more? |
+| --- | --- | --- |
+| There are enough equal questions for the Test | Each part of the plan has at least as many approved question families as it asks questions | no |
+| The Test is set up | The plan has at least one part, or its reference was found | no |
+| The Review is set up | A section of the lesson has the role "review" | no |
+| Corrections are set up | **Nothing: it is always true.** A Test given outside MathMaster has no Corrections, and reads it too | **yes** |
+| The Retest is set up | **Nothing: it is always true** | **yes** |
+| There are enough equal questions for a Retest | Each part has a family to spare, or one that makes new versions | no |
+| Every question can be graded without showing its answer | The server can grade each family, tried on four made-up versions of one that makes its own. **Whether an answer shows is not tested** | **yes** |
+| Students cannot see Test questions before the Test | No section of the lesson has the role "test", "retest" or "quiz". **It reads only the section's role**, not the questions in it, nor anything outside this lesson | **yes** |
+| No Test answers are sent to a student's device | No field in the Test's plan has the name of an answer. **It reads only the plan**; and once a teacher releases the results, a student does see answers | **yes** |
+| All 12 questions can be shown with the tools they need, and its second form | Each family's tool is certified for every mode it will be given in, and is the one the plan asks for | no |
+
+**Proposed instead, each no more than its check:**
+
+| Now in the patch | Proposed |
+| --- | --- |
+| Corrections are set up | Corrections follow MathMaster's rules, with nothing to set up |
+| The Retest is set up | The Retest follows MathMaster's rules, with nothing to set up |
+| Every question can be graded without showing its answer | MathMaster can grade every question |
+| Students cannot see Test questions before the Test | No part of this lesson is marked as a Test |
+| No Test answers are sent to a student's device | The Test's plan has no answers in it |
+
+The first two could also be left out of the list, since they can never fail; that is a change of the code, not of words. The old sentences went as far or further for these lines. "Ready to assign" and "Not ready to assign yet" follow the list of errors, a Test on hold among them.
+
 ## 2026-12-24, 01:20 UTC: classic view and new view, patch by patch
 
 **Rule, lanes lead, about 01:16 UTC, to every lane, in full but for its first lines:** "A patch that mends a classic teacher screen may leave the same fault in the new view, be hidden there, or look different there. Three of ours already do: a banner that shows only in the classic view, two tests red because the screen they open is now wrapped, and two button looks overridden. So, for every patch that changes anything a TEACHER sees: write on your page, in the patch's row, which view you checked: classic, new, or both, and what a teacher sees in each. If you checked only one, say so, and check the other on 498674247c56 before you call the patch ready (your own browser check in both views, non-local requests blocked and logged as always). Do not edit any file of the new view: those are the integrator's; tell me what you find and I put it on my board. Student-only patches: nothing to do. Send me only differences between the two views."
