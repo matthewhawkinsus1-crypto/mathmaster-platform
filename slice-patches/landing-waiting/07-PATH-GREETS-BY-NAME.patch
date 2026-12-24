@@ -1,0 +1,157 @@
+From c58fb3ddba9a7b34e97432205cb8fb7eea3287ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 00:47:06 +0000
+Subject: [PATCH] A student's Math Path is headed with their name in reading
+ order, for a teacher
+
+PATH-GREETS-BY-NAME (747a3a769da1), on its own: the greeting it was written for is gone from a teacher's view.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/path-greets-by-name.md              | 11 ++++
+ .../teacher/StudentsRoster.jsx.json           |  1 +
+ src/components/teacher/StudentsRoster.jsx     |  2 +-
+ .../pathGreetsByNameJourneys.mjs              | 57 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 77 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-greets-by-name.md
+ create mode 100644 tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 0783b94a0..5efcd77fb 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -942,6 +942,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
++      - name: A student's Math Path says their name in reading order
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+       - name: The Classes page shows the class chosen above it
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/path-greets-by-name.md b/docs/plans/switch-ledger/notes/path-greets-by-name.md
+new file mode 100644
+index 000000000..4db4510dc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-greets-by-name.md
+@@ -0,0 +1,11 @@
++# A student's Math Path says their name in reading order (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher who opened a student and then My Math Path saw the page headed "Garza, Oakley", the list's last-name-first order.
++
++**What changes, for a teacher:** the heading says "Oakley Garza", and the line above it says "Oakley Garza · My Math Path", as the student's own page does.
++
++**What does not:** lists of students stay last name first. Nothing on the student's own screen changes.
++
++Held by `tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 8fca64740..ac7bf6346 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
+ ]
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index 9f4acda10..be86921a9 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -351,7 +351,7 @@ export default function StudentsRoster({
+           </div>
+         )}
+ 
+-        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected)} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} /></div></section>}
++        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected, { lastFirst: false })} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} /></div></section>}
+ 
+         {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
+ 
+diff --git a/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs b/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+new file mode 100644
+index 000000000..f9fc3d356
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+@@ -0,0 +1,57 @@
++// A STUDENT'S PATH, AS THE TEACHER SEES IT, SAYS THEIR NAME AS THEY READ IT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Students, a student, My Math Path shows the student's own page. It was
++// headed "Garza, Morgan": the list's last-name-first order. The student's own
++// page says "Morgan Garza". Here: both do.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const item = page.locator('nav, aside').getByRole('button', { name: /Students/ }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  const row = page.getByRole('row', { name: /Garza, Oakley/ }).first();
++  await row.waitFor({ timeout: 60000 });
++  await row.getByRole('button', { name: 'Open', exact: true }).click();
++  await page.getByRole('tab', { name: /My Math Path/ }).or(page.getByRole('button', { name: /^My Math Path$/ })).first().click({ timeout: 60000 });
++  const greeting = page.getByRole('heading', { level: 1, name: /Garza/ });
++  await greeting.waitFor({ timeout: 60000 });
++  await greeting.scrollIntoViewIfNeeded();
++  const said = await greeting.innerText();
++  check(said === 'Oakley Garza', `${label}: the page's heading is their name`, said);
++  check(await page.getByText('Oakley Garza · My Math Path').count() === 1, `${label}: and is headed with it`, await page.getByText(/· My Math Path$/).first().innerText().catch(() => 'no heading'));
++  await shot(page, `greets-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe page says the name as the student reads it.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index f08857ae7..5f9fcaa73 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -133,6 +133,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/labelBesideItsBoxJourneys']],
+   // "31 finalized grades · No finalized grade could be produced yet".
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/needsReviewAgreesJourneys']],
++  // A student's My Math Path, opened by a teacher, is headed with their name in reading order
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/pathGreetsByNameJourneys']],
+   // The page read the chosen class only as it opened.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classPageFollowsTheBarJourneys']],
+   // "No students match that search" on an empty roster nobody had searched.
+-- 
+2.43.0
+

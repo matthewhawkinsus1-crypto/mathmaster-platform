@@ -1,0 +1,1442 @@
+From 1b098ea8620e5a910be83edd1c965db0ba72a934 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 22:43:45 +0000
+Subject: [PATCH] Polish batch five
+
+One commit for these patches of the polish fixes lane, each audited on its own:
+- UPGRADE-SAYS-IT-ONCE (c20f2efde84a)
+- NOTICES-ABOVE-THE-BUTTONS (524258a3a257), joined with #944: a notice also
+  sits above the reason a setup was not saved
+- PUBLISHED-COMES-FIRST (5dbab76735c3)
+- MATRIX-TOO-FEW (900f03616025)
+- HOME-BEFORE-FIRST-CLASS (8459e0e5ec7f)
+- TOOLS-LIST-STAYS-PUT (9021b0ce57ca)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  30 +++++
+ .../notes/home-before-first-class.md          |  13 ++
+ .../switch-ledger/notes/matrix-too-few.md     |  11 ++
+ .../notes/notices-above-the-buttons.md        |  13 ++
+ .../notes/published-comes-first.md            |  11 ++
+ .../notes/tools-list-stays-put.md             |  11 ++
+ .../notes/upgrade-says-it-once.md             |  11 ++
+ .../src/AssignmentQuestionEditorBase.jsx.json |   2 +
+ .../switch-ledger/src/TeacherHome.jsx.json    |   5 +
+ .../src/TexasStandardsDashboard.jsx.json      |   1 +
+ .../src/app/teacher/AnsweredNotices.jsx.json  |   3 +
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   8 ++
+ .../workspaceAssignmentActions.js.json        |  17 +++
+ .../AssignmentContentUpgradeModal.jsx.json    |   3 +
+ .../teacher/LessonPreflightModal.jsx.json     |   3 +
+ .../src/dev/MathToolsLab.css.json             |   3 +
+ .../src/ui/noticesAboveFooter.js.json         |   3 +
+ src/AssignmentQuestionEditorBase.jsx          |   3 +-
+ src/TeacherHome.jsx                           |  10 +-
+ src/TexasStandardsDashboard.jsx               |   5 +-
+ src/app/teacher/AnsweredNotices.jsx           |  28 ++++
+ src/app/teacher/TeacherWorkspace.jsx          |  23 ++--
+ src/app/teacher/workspaceAssignmentActions.js |  31 +++--
+ .../teacher/AssignmentContentUpgradeModal.jsx |   2 +-
+ .../teacher/LessonPreflightModal.jsx          |   5 +-
+ src/dev/MathToolsLab.css                      |  10 ++
+ src/ui/noticesAboveFooter.js                  |  35 +++++
+ .../contentUpgradeSaidOnceJourneys.mjs        |  87 ++++++++++++
+ .../browser/teacherWorkflow/fakeFunctions.js  |   8 ++
+ .../homeBeforeFirstClassJourneys.mjs          |  73 ++++++++++
+ .../mathToolsListStaysPutJourneys.mjs         |  80 +++++++++++
+ .../matrixTooFewQuestionsJourneys.mjs         |  78 +++++++++++
+ .../noticesAboveFooterJourneys.mjs            | 127 ++++++++++++++++++
+ .../publishedComesFirstJourneys.mjs           |  77 +++++++++++
+ .../assignmentContentVersionUi.test.mjs       |  10 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  12 ++
+ 36 files changed, 817 insertions(+), 35 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/home-before-first-class.md
+ create mode 100644 docs/plans/switch-ledger/notes/matrix-too-few.md
+ create mode 100644 docs/plans/switch-ledger/notes/notices-above-the-buttons.md
+ create mode 100644 docs/plans/switch-ledger/notes/published-comes-first.md
+ create mode 100644 docs/plans/switch-ledger/notes/tools-list-stays-put.md
+ create mode 100644 docs/plans/switch-ledger/notes/upgrade-says-it-once.md
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+ create mode 100644 docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
+ create mode 100644 src/app/teacher/AnsweredNotices.jsx
+ create mode 100644 src/ui/noticesAboveFooter.js
+ create mode 100644 tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 4bf0910fa..fc0d7174c 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -847,6 +847,36 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
++      - name: A content upgrade says it saved once
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
++      - name: A notice never covers a dialog's buttons
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
++      - name: Published comes first after Create & Assign
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
++      - name: Too few questions reads as too few questions
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
++      - name: Home before a teacher's first class
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
++      - name: The Math Tools list is never under the tool
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/home-before-first-class.md b/docs/plans/switch-ledger/notes/home-before-first-class.md
+new file mode 100644
+index 000000000..432cfde25
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/home-before-first-class.md
+@@ -0,0 +1,13 @@
++# Home before a teacher's first class (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher with no class was told to "Choose an active class above" with none above, and was shown "0 of 0 present students working" and class periods that do not exist.
++
++**What changes:** until there is a class or a student, Home leaves out the live room and the invented periods. The class bar still says there are no classes yet.
++
++A teacher who teaches none of a school's classes also has no empty live room; the sentence that says who to ask stays.
++
++**What does not:** Home for any teacher with a class or a student.
++
++Held by `tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/matrix-too-few.md b/docs/plans/switch-ledger/notes/matrix-too-few.md
+new file mode 100644
+index 000000000..163016faf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/matrix-too-few.md
+@@ -0,0 +1,11 @@
++# Too few questions reads as too few questions (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the TEKS matrix showed a bold "100%" with "Insufficient" under it, which reads as a mistake.
++
++**What changes:** where there are too few questions to judge, "Insufficient Evidence" comes first and the percent is small and quiet under it.
++
++**What does not:** every number, every judged cell, the exports, and how mastery is worked out.
++
++Held by `tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/notices-above-the-buttons.md b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
+new file mode 100644
+index 000000000..c7325f514
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
+@@ -0,0 +1,13 @@
++# A notice never covers a dialog's buttons (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the question editor the notice that says to save lay over "Save Assignment Questions". In Assignment Review on a small laptop it lay over "Create & Assign".
++
++**What changes:** in both dialogs the notice stands above the row of buttons.
++
++**What does not:** every notice's words and how long it stays, and where notices stand everywhere else.
++
++**With #944:** when Review / Edit Setup says above its buttons why nothing was saved, a notice sits above that reason too. The words of the reason are #944's and do not change.
++
++Held by `tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/published-comes-first.md b/docs/plans/switch-ledger/notes/published-comes-first.md
+new file mode 100644
+index 000000000..2169128c8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/published-comes-first.md
+@@ -0,0 +1,11 @@
++# Published comes first after Create & Assign (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** four notices were up at once: two steps the teacher had already done, a Google Classroom warning, and "Published" last.
++
++**What changes:** each step's notice goes when the next step begins, and "Published" stands above what Google Classroom said.
++
++**What does not:** every word, what is saved, and what is posted.
++
++Held by `tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/tools-list-stays-put.md b/docs/plans/switch-ledger/notes/tools-list-stays-put.md
+new file mode 100644
+index 000000000..5b6b7d506
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/tools-list-stays-put.md
+@@ -0,0 +1,11 @@
++# The Math Tools list is never under the tool (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a tablet the tool was drawn over the list of tools, so up to 17 names could not be pressed.
++
++**What changes:** where the list is above the tool, it scrolls away with the page.
++
++**What does not:** a wide screen, where the list stays beside the tool, and a phone.
++
++Held by `tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/upgrade-says-it-once.md b/docs/plans/switch-ledger/notes/upgrade-says-it-once.md
+new file mode 100644
+index 000000000..5a826d47b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/upgrade-says-it-once.md
+@@ -0,0 +1,11 @@
++# A content upgrade says it saved once (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the dialog said "Upgrade complete." twice, and a notice said it again over the Done button.
++
++**What changes:** the dialog says it once and Done is in the clear. If a panel did not refresh, the dialog says so, in the words it already had.
++
++**What does not:** what an upgrade does, what it saves, and every other word.
++
++Held by `tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 8504ebaec..75f319df8 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -1,11 +1,13 @@
+ [
+ {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index c4056281d..780d359a8 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -1,11 +1,16 @@
+ [
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
++{"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"86e77c238a30e99b","at":"+14","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"a9914016573d7275","at":"+316","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 0b772f325..1fb9539d5 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json b/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
+new file mode 100644
+index 000000000..bf753406a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7ecf3ad58da751ff","at":"+1,28 (added)","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 238e5a8c3..766f30815 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -3,10 +3,14 @@
+ {"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+ {"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
++{"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"26f59f45550ac44d","at":"+520","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"31882b1d81e232b8","at":"+40","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -14,6 +18,7 @@
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -22,12 +27,14 @@
+ {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+@@ -42,6 +49,7 @@
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 340b3bf38..cb005e211 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -3,24 +3,41 @@
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"25e2dcf22886edbc#2","at":"+1469","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"30af9ebe03a8b5ed","at":"+24","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"3687badf9dfbbd0a","at":"+223","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"3b0819e51ea9afa5","at":"+285","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"3d5a0967a3bd96c5","at":"+648","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"3d5a0967a3bd96c5#2","at":"+653","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"3d5a0967a3bd96c5#3","at":"+658","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"48b8d9498db0bace","at":"+1426,11","box":"a","what":"owner's yes to Q322, 23 December: a Library lesson saved with no class ticked says to choose a class, and saves nothing (notes/assign-needs-a-class.md)"},
++{"key":"519834f391b7009c","at":"+652","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
++{"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"b49220257fca5c82","at":"+697","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f9a84397aae487ae","at":"+951","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+new file mode 100644
+index 000000000..aaa51dc2a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 995907d7e..88846564e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+@@ -21,6 +22,7 @@
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+@@ -31,6 +33,7 @@
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+new file mode 100644
+index 000000000..c6422f141
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ef8fbbf5817ef41a","at":"+17,10","box":"a","what":"The Math Tools list is never under the tool, for the owner's yes (notes/tools-list-stays-put.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json b/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
+new file mode 100644
+index 000000000..7b08c1752
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ca351d47056395e9","at":"+1,35 (added)","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"}
++]
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index dded621bc..7e58a5745 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -3,6 +3,7 @@ import QuestionStandardsEditor from './QuestionStandardsEditor';
+ import { getQuestionMetadataSummary } from './questionMetadata.js';
+ import { useToast } from './ui/Toast';
+ import Dialog from './ui/Dialog.jsx';
++import { noticesAboveFooter } from './ui/noticesAboveFooter.js';
+ import { buildQuestionRepairRequest, parseQuestionRepairResponse } from './platform/contract/questionRepairRequest.js';
+ import { buildSafeLiveRepairPackRequest } from './platform/contract/safeLiveRepairPackContract.js';
+ import {
+@@ -903,7 +904,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+           </div>
+           {error && <div style={{ marginTop: '15px', padding: '12px', borderRadius: '8px', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 800 }}>{error}</div>}
+         </div>
+-        <footer style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
++        <footer ref={noticesAboveFooter} style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
+       </Dialog>
+     </div>
+   );
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 2321929bf..17be85ce4 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -48,8 +48,10 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   useEffect(() => () => shareRoomProjected(false), []);
+   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
+ 
++  // A new teacher, before their first class: no room to watch, no periods to choose. The class bar says so.
++  const noClassYet = !allStudents.length && !classes.some((entry) => entry?.status !== 'archived');
+   // Period labels stand in for classes only in a school that has none.
+-  const classOptions = classes.length || noClassOfTheirs
++  const classOptions = classes.length || noClassOfTheirs || noClassYet
+     ? classes.filter((entry) => entry?.status !== 'archived')
+     : CLASS_PERIODS.map((period) => ({ classId: null, name: period, period }));
+ 
+@@ -318,7 +320,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+             }}
+           />
+         </section>
+-      ) : (
++      ) : (!noClassYet || noClassOfTheirs) && (
+         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
+           <strong>No class is in session right now.</strong>
+           {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
+@@ -329,7 +331,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           period this is the thing the teacher is actually looking at. An
+           assignment's "Live view" lands here, scrolled into view and focused. */}
+       <div ref={liveRef} id="home-live-class" style={{ scrollMarginTop: 12 }}>
+-        <LiveClassMonitor
++        {!noClassYet && <LiveClassMonitor
+           students={monitoredStudents}
+           assignments={assignments.filter((assignment) => getAssignmentLifecycle(assignment, nowValue).isOpen)}
+           timerAssignments={assignments}
+@@ -360,7 +362,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           // A student's current question in the Response Inspector, as the
+           // gradebook opens it (TeacherWorkspace's one inspector).
+           onInspectResponse={onInspectResponse}
+-        />
++        />}
+       </div>
+ 
+       {teachingNow && attentionQueue}
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index f7fcefb59..3766b8bd4 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -427,7 +427,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                       <td style={{ padding: '10px', textAlign: 'center', fontWeight: 900 }}>{courseProfile?.overall?.recommendedGeneratorBand || 3}</td>
+                       {visibleCodes.map((code) => (
+                         <td key={code} style={{ padding: '10px', textAlign: 'center' }}>
+-                          {courseProfile?.teks?.[code] ? <><div style={{ fontWeight: 900 }}>{pct(courseProfile.teks[code].score)}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))' }}>{courseProfile.teks[code].performance?.shortLabel}</div></> : '—'}
++                          {courseProfile?.teks?.[code] ? courseProfile.teks[code].performance?.key === 'insufficient'
++                            // Too few questions to judge: the reason leads and the percent is quiet, or "100%, Insufficient" reads as a mistake.
++                            ? <><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseProfile.teks[code].performance.label}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{pct(courseProfile.teks[code].score)}</div></>
++                            : <><div style={{ fontWeight: 900 }}>{pct(courseProfile.teks[code].score)}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))' }}>{courseProfile.teks[code].performance?.shortLabel}</div></> : '—'}
+                           {/* The server's record (F4), its own line, never combined with the assignment number above. */}
+                           {serverRecordFor(serverRecords, student.id, code) && (
+                             <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
+diff --git a/src/app/teacher/AnsweredNotices.jsx b/src/app/teacher/AnsweredNotices.jsx
+new file mode 100644
+index 000000000..6180775e4
+--- /dev/null
++++ b/src/app/teacher/AnsweredNotices.jsx
+@@ -0,0 +1,28 @@
++import { useEffect } from 'react';
++import { useToast } from '../../ui/Toast.jsx';
++
++/*
++ * A NOTICE GOES WHEN THE NEXT STEP ANSWERS IT.
++ *
++ * Assigning a lesson says what to do next, a step at a time. Each step answers
++ * the one before, so the notice before it goes then, and does not stay over
++ * the next one. The workspace draws this once: it holds the pop-ups' own
++ * dismiss, no state, and draws nothing.
++ */
++let dismiss = null;
++let shown = null;
++
++/** Close the last step's notice; `next` is the id of the notice that replaces it. */
++export const answerNotices = (next = null) => {
++  if (shown !== null) dismiss?.(shown);
++  shown = next;
++};
++
++export default function AnsweredNotices() {
++  const { dismissToast } = useToast();
++  useEffect(() => {
++    dismiss = dismissToast;
++    return () => { dismiss = null; };
++  }, [dismissToast]);
++  return null;
++}
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 822b2440c..b9610d918 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -39,6 +39,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
+ // The five panels drawn closed on every screen, each mounted when it first
+ // opens (./teacherPanels.js), and their code fetched while the browser is idle.
+ import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
++import AnsweredNotices, { answerNotices } from './AnsweredNotices.jsx';
+ import { useOnDemandCode } from './onDemandCode.js';
+ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
+@@ -327,9 +328,11 @@ export default function TeacherWorkspace({
+   const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
+   // The district gradebook connector's bridges to the MathMaster extension (TEAMS attendance, sync and
+   // emails), on every screen: its own chunk (./DistrictConnectorBridges.jsx), drawn in both returns below.
++  // With them, the hold on the last step's notice (./AnsweredNotices.jsx).
+   const connectorBridges = (
+     <Suspense fallback={null}>
+       <DistrictConnectorBridges user={user} classes={classes} students={allStudents} recordAttendance={handleRecordStudentSupportEvent} />
++      <AnsweredNotices />
+     </Suspense>
+   );
+   // "Try the new teacher view" (docs/plans/2026-12-07-teacher-view-redesign.md):
+@@ -378,6 +381,7 @@ export default function TeacherWorkspace({
+     autoPublishAssignmentPackageToClassroom,
+     // Every class: a lesson two teachers share is saved with both.
+     classes: allClasses,
++    answerNotices,
+     confirmAction,
+     editingAssignmentDates,
+     fetchAssignments,
+@@ -521,10 +525,10 @@ export default function TeacherWorkspace({
+     setAssignmentSearch('');
+     beginEditAssignmentDates(assignment);
+     setTeacherTab('assignments');
+-    toastInfo(
++    answerNotices(toastInfo(
+       'Choose the class and dates',
+       'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions and publish the saved Google Classroom post, notes, resources, and grade-passback settings.',
+-    );
++    ));
+   };
+ 
+   const selectedAssignment = assignments.find((assignment) => assignment.id === gradebookFilter.assignmentId) || null;
+@@ -792,17 +796,12 @@ export default function TeacherWorkspace({
+           assignment={contentUpgradeRequest.assignment}
+           targetAssignment={contentUpgradeRequest.targetAssignment}
+           onClose={() => setContentUpgradeRequest(null)}
+-          onUpgraded={async (result) => {
++          onUpgraded={async () => {
+             const refreshResults = await Promise.allSettled([fetchAssignments(), fetchTeacherRosterSummaries()]);
+-            const refreshFailed = refreshResults.some((entry) => entry.status === 'rejected');
+-            toastSuccess(
+-              result?.alreadyUpgraded
+-                ? `Content V${result.contentVersion} already saved`
+-                : `Upgraded to Content V${result.contentVersion}`,
+-              refreshFailed
+-                ? 'The assignment save succeeded. One dashboard panel did not refresh yet; press Done, then refresh the page.'
+-                : 'Student work and Google Classroom links were preserved.',
+-            );
++            // The dialog itself says it saved, and warns when a panel did not
++            // refresh. A toast said it again, over the dialog's Done button.
++            const refreshFailure = refreshResults.find((entry) => entry.status === 'rejected');
++            if (refreshFailure) throw refreshFailure.reason;
+           }}
+         />
+       )}
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 76468e98f..c910f7fd2 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -55,6 +55,7 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ 
+ export function createAssignmentActions(scope) {
+   const {
++    answerNotices,
+     allStudents,
+     assignmentFolderPaths,
+     assignmentPreflight,
+@@ -265,6 +266,9 @@ export function createAssignmentActions(scope) {
+     // created nothing and leaves the review open to try again; a failure after
+     // it must never read as "not created", or a second press duplicates it.
+     let committed = false;
++    // What Google Classroom said, told after "Published": the lesson is live either way.
++    const classroomNotices = [];
++    answerNotices();
+     try {
+       const {
+         assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
+@@ -645,27 +649,27 @@ export function createAssignmentActions(scope) {
+             const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
+             if (classroomResult.status === 'needs-mapping') {
+               // The lesson is assigned: nothing failed, so this is a notice and not a warning.
+-              toastInfo(
++              classroomNotices.push(() => toastInfo(
+                 'Assigned in MathMaster',
+                 `“${createdAssignment.title}” was not posted in Google Classroom, because no Google Classroom class is linked to ${createdAssignment.assignedClassPeriods.join(', ')}. To post it there too, link the class in Google Classroom Manager.`,
+-              );
++              ));
+             } else if (classroomResult.status === 'failed' || classroomResult.status === 'partial') {
+-              toastWarning(
++              classroomNotices.push(() => toastWarning(
+                 'MathMaster assignment published; Classroom needs attention',
+                 `${createdAssignment.title} is live in MathMaster. Google Classroom published ${classroomResult.published || 0} destination(s) and failed ${classroomResult.failed || 0}. Open Google Classroom Manager for details/retry.`,
+-              );
++              ));
+             } else if (classroomResult.status === 'published') {
+-              toastSuccess(
++              classroomNotices.push(() => toastSuccess(
+                 'Google Classroom published',
+                 `${createdAssignment.title} was posted automatically to ${classroomResult.published} mapped Classroom destination${classroomResult.published === 1 ? '' : 's'}.`,
+-              );
++              ));
+             }
+           } catch (classroomError) {
+             console.error('Automatic Google Classroom publication failed:', classroomError);
+-            toastWarning(
++            classroomNotices.push(() => toastWarning(
+               'MathMaster assignment published; Classroom did not post',
+               `${createdAssignment.title} is live in MathMaster, but Google Classroom returned: ${classroomError.message}`,
+-            );
++            ));
+           }
+         }
+       }
+@@ -697,12 +701,14 @@ export function createAssignmentActions(scope) {
+ 
+       const repairMessage = '';
+       const sourceMessage = 'Created with MathMaster Assignment Creator after teacher review.';
++      // Published first, then what Google Classroom said about it.
+       toastSuccess(
+         creationMode === 'library' ? `Saved “${title}” to the library` : `Published “${title}”`,
+         creationMode === 'library'
+           ? `${sourceMessage} Not assigned to any class yet, so it has no due date. Assign it when you are ready.${folder ? `\nFolder: ${folder}` : ''}${repairMessage}`
+           : `${sourceMessage} Assigned to ${assignedClassPeriods.length} class period(s)${folder ? `\nFolder: ${folder}` : ''}.${repairMessage}`,
+       );
++      classroomNotices.forEach((tell) => tell());
+ 
+     } catch (error) {
+       if (committed) {
+@@ -711,6 +717,7 @@ export function createAssignmentActions(scope) {
+         console.error('Created the assignment, but a step after saving it failed:', error);
+         setAssignmentPreflight(null);
+         toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
++        classroomNotices.forEach((tell) => tell());
+       } else {
+         toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
+       }
+@@ -1463,10 +1470,10 @@ export function createAssignmentActions(scope) {
+           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
+         });
+         setEditingAssignmentId(null);
+-        toastInfo(
++        answerNotices(toastInfo(
+           'Review before assigning',
+           'The library template is staying unchanged. Preflight will create the correct destination version(s) for the classes you selected.',
+-        );
++        ));
+       } catch (error) {
+         toastError('Could not open assignment Preflight', error.message);
+       }
+@@ -1500,10 +1507,10 @@ export function createAssignmentActions(scope) {
+           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
+         });
+         setEditingAssignmentId(null);
+-        toastInfo(
++        answerNotices(toastInfo(
+           'Review the added class delivery',
+           'The current class assignment and its dates stay unchanged. MathMaster reused the assignment for only the new class(es), so their due date and Standard/Honors depth can be managed independently.',
+-        );
++        ));
+       } catch (error) {
+         toastError('Could not prepare the added class', error.message);
+       }
+diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+index e38a1767b..633b5573a 100644
+--- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
++++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+@@ -100,7 +100,7 @@ export default function AssignmentContentUpgradeModal({
+       setSuccess(
+         result?.alreadyUpgraded
+           ? `Content V${version} was already saved on this assigned copy. No second upgrade was created.`
+-          : `Upgrade complete. Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
++          : `Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
+       );
+ 
+       try {
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 96a0e7b87..fe96d0197 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -68,6 +68,7 @@ import {
+   unavailableTestCycleFamilies,
+ } from '../../platform/teacher/testCycleFamilyRegistration.js';
+ import Dialog from '../../ui/Dialog.jsx';
++import { noticesAboveFooter } from '../../ui/noticesAboveFooter.js';
+ import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import RepresentationAudit from './RepresentationAudit';
+@@ -2807,12 +2808,12 @@ export const LessonPreflightModal = ({
+         </div>
+ 
+         {saveProblem && (
+-          <div role="alert" data-preflight-save-problem style={{ padding: isNarrow ? '10px 14px' : '12px 18px', borderTop: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textAlign: 'left', lineHeight: 1.5, whiteSpace: 'pre-line', maxHeight: '30vh', overflowY: 'auto', flexShrink: 0 }}>
++          <div role="alert" data-preflight-save-problem ref={noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px' : '12px 18px', borderTop: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textAlign: 'left', lineHeight: 1.5, whiteSpace: 'pre-line', maxHeight: '30vh', overflowY: 'auto', flexShrink: 0 }}>
+             <strong>{saveProblem.title}</strong>
+             <div>{saveProblem.message}</div>
+           </div>
+         )}
+-        <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
++        <footer ref={saveProblem ? null : noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
+           {/* On a phone "Ready to create" waits for the step that creates: on every step it made the bar a fifth of the screen. */}
+           {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+             {readiness.total === 0
+diff --git a/src/dev/MathToolsLab.css b/src/dev/MathToolsLab.css
+index 5cf9481af..175a7eea9 100644
+--- a/src/dev/MathToolsLab.css
++++ b/src/dev/MathToolsLab.css
+@@ -14,3 +14,13 @@
+     grid-template-columns: minmax(0, 1fr) !important;
+   }
+ }
++
++/* Under about 1060px wide the tool sits below the list, not beside it (the list and the tool need 700px
++   between them, and the teacher's menu takes the rest). A list that stuck there stayed over the page as
++   the tool scrolled up behind it, and the names under the tool could not be pressed. App.css says the
++   same up to 860px. */
++@media (max-width: 1100px) {
++  .mm-tools-lab-list {
++    position: static !important;
++  }
++}
+diff --git a/src/ui/noticesAboveFooter.js b/src/ui/noticesAboveFooter.js
+new file mode 100644
+index 000000000..d5ff9784e
+--- /dev/null
++++ b/src/ui/noticesAboveFooter.js
+@@ -0,0 +1,35 @@
++/*
++ * A NOTICE NEVER COVERS THE BUTTONS IT TALKS ABOUT.
++ *
++ * Notices sit in the bottom right corner (uiKit.css), and a teacher's tall
++ * dialog keeps its buttons there: "Save Assignment Questions when you are
++ * ready" lay over "Save Assignment Questions". The corner already lifts above
++ * a question's Submit bar by that bar's published height, so a dialog's
++ * footer publishes its room the same way: from the footer's top edge to the
++ * bottom of the window. As `ref={noticesAboveFooter}` on the footer.
++ */
++// The name is written out, not taken from stickyHeightRef.js: that file is a student's, and sharing it with
++// a teacher's dialog cut a student's first load into one more piece.
++const ACTION_BAR_HEIGHT_VAR = '--mm-action-bar-height';
++
++export const noticesAboveFooter = (footer) => {
++  if (!footer) return undefined;
++  const { style } = document.documentElement;
++  const before = style.getPropertyValue(ACTION_BAR_HEIGHT_VAR);
++  const publish = () => {
++    const room = Math.max(0, Math.ceil(window.innerHeight - footer.getBoundingClientRect().top));
++    style.setProperty(ACTION_BAR_HEIGHT_VAR, `${room}px`);
++  };
++  // The dialog is centred: a list that grows moves the footer without resizing it.
++  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(publish) : null;
++  observer?.observe(footer);
++  if (footer.parentElement) observer?.observe(footer.parentElement);
++  window.addEventListener('resize', publish);
++  publish();
++  return () => {
++    observer?.disconnect();
++    window.removeEventListener('resize', publish);
++    if (before) style.setProperty(ACTION_BAR_HEIGHT_VAR, before);
++    else style.removeProperty(ACTION_BAR_HEIGHT_VAR);
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs b/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
+new file mode 100644
+index 000000000..63f498bb3
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
+@@ -0,0 +1,87 @@
++// A CONTENT UPGRADE SAYS IT SAVED ONCE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The dialog said "Upgrade complete." twice, and a notice said it a third time
++// over the dialog's Done button. Here: once in the dialog, no notice, and Done
++// is what a press on it reaches. When a panel did not refresh, the dialog
++// still says so.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++for (const failing of [false, true]) {
++  const label = failing ? 'a panel did not refresh' : 'saved';
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  // The same school, with a newer library release of today's lesson.
++  await page.addInitScript((key) => {
++    const saved = localStorage.getItem(key);
++    if (!saved || saved.includes('"familyId":"harness-family"')) return;
++    localStorage.setItem(key, JSON.stringify(JSON.parse(saved).map(([where, data]) => {
++      const version = { 'assignments/a-today': 1, 'assignments/a-library': 2 }[where];
++      return [where, version ? { ...data, contentLineage: { familyId: 'harness-family', version } } : data];
++    })));
++  }, STORE);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await open(page, /Assignments$/);
++  await page.getByRole('button', { name: /Elimination/ }).first().waitFor({ timeout: 20000 });
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: /Upgrade to Content V2/ }).click();
++  const dialog = page.getByRole('dialog', { name: 'Upgrade assignment content' });
++  await dialog.getByRole('button', { name: /Upgrade and Save/ }).waitFor({ timeout: 20000 });
++  if (failing) await page.evaluate(() => { window.__mmHarness.failCallables = { listSignInAccess: 9 }; });
++  await dialog.getByRole('button', { name: /Upgrade and Save/ }).click();
++  await dialog.getByRole('status').waitFor({ timeout: 20000 });
++  await page.waitForTimeout(1200);
++  const seen = await page.evaluate(() => {
++    const box = document.querySelector('[role="dialog"][aria-label="Upgrade assignment content"]');
++    const done = [...box.querySelectorAll('button')].filter((button) => button.textContent.trim() === 'Done');
++    return {
++      times: box.innerText.split('Upgrade complete.').length - 1,
++      toasts: [...document.querySelectorAll('.mm-toast')].map((toast) => toast.innerText),
++      reached: done.map((button) => { const at = button.getBoundingClientRect(); const hit = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2); return button.contains(hit); }),
++      warned: /could not refresh every panel/.test(box.innerText),
++    };
++  });
++  check(seen.times === 1, `${label}: "Upgrade complete." once in the dialog`, String(seen.times));
++  check(!seen.toasts.length, `${label}: no notice over the dialog`, seen.toasts.join(' | '));
++  check(seen.reached.length === 2 && seen.reached.every(Boolean), `${label}: a press on Done reaches Done`, JSON.stringify(seen.reached));
++  check(seen.warned === failing, `${label}: the dialog ${failing ? 'says' : 'does not say'} a panel did not refresh`);
++  await shot(page, `upgrade-${failing ? 'refresh-failed' : 'saved'}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe upgrade says it saved once, and Done is in the clear.');
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 471782aae..58c4bd5da 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -342,6 +342,14 @@ const MIGRATION_COUNTERS = [
+ ];
+ 
+ const handlers = {
++  // The content upgrade (contentUpgradeSaidOnceJourneys.mjs): a plan with one clearer question, then its save.
++  // Only what the dialog reads; the server's own planner has its tests.
++  previewAssignmentContentUpgrade: () => ({
++    fromVersion: 1, toVersion: 2, liveAssignmentRevision: 1, targetAssignmentRevision: 1, planHash: 'harness', affectedStudentCount: 6,
++    counts: { clarificationOnly: 1 }, recovery: [],
++    changes: [{ questionId: 'q-1', classification: 'clarificationOnly', beforePrompt: 'Solve the system.', afterPrompt: 'Solve the system x + y = 5, x − y = 1.' }],
++  }),
++  commitAssignmentContentUpgrade: () => ({ contentVersion: 2, alreadyUpgraded: false }),
+   // Assignment Review's Honors version (tests/browser/honorsCcmrPreflight.mjs).
+   // The audited bank ships with the Functions, so the driver runs the REAL
+   // server selection (functions/lib/ccmrAssignmentBank.js) in node on exactly
+diff --git a/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+new file mode 100644
+index 000000000..3ca5491c7
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+@@ -0,0 +1,73 @@
++// HOME, BEFORE A TEACHER'S FIRST CLASS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher with no class was told to "Choose an active class above" with none
++// above, shown "0 of 0 present students working" and eight invented periods,
++// one of them marked NOW. Here none of that; the class bar still says there is
++// no class. A teacher with classes has the room as before.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const label = width > 640 ? 'laptop' : 'phone';
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  check((await page.getByRole('heading', { name: 'Live Class', exact: true }).count()) === 1 && (await page.locator('nav[aria-label="Today\'s classes"] button').count()) > 0, `${label}: with classes, the day and the live room are there`);
++  // The same teacher before their first class: no class, no student.
++  await page.addInitScript((key) => {
++    const saved = localStorage.getItem(key);
++    if (saved) localStorage.setItem(key, JSON.stringify(JSON.parse(saved).filter(([where]) => !/^(classes|users|students|grades|assignments|livePresence|presence)\//.test(where))));
++  }, STORE);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('No classes yet.').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(2500);
++  const text = await page.evaluate(() => document.body.innerText);
++  for (const said of ['Choose an active class above', 'present students working', 'Choose a class above', 'NOW']) check(!text.includes(said), `${label}: no "${said}"`);
++  check((await page.locator('nav[aria-label="Today\'s classes"] button').count()) === 0, `${label}: no invented periods`);
++  check(/Submission recovery/.test(text) && /No classes yet\./.test(text), `${label}: the class bar and the rest of Home are there`);
++  await shot(page, `first-day-${label}`);
++  await context.close();
++  // A teacher of no class, in a school that has classes: Home still says who to ask, with no empty room to watch.
++  const other = await newSchoolContext(browser, { viewport: { width, height } });
++  const theirs = await other.newPage();
++  theirs.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await theirs.goto(`${PAGE}?reset=1&colleague=all`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  const card = theirs.locator('.tw-card', { hasText: 'No class is in session right now.' });
++  await card.waitFor({ timeout: 60000 }).catch(() => {});
++  await theirs.waitForTimeout(1500);
++  const said = await theirs.evaluate(() => document.body.innerText);
++  check((await card.count()) === 1 && /You are not the teacher of any class yet\./.test(await card.first().innerText()), `${label}: a teacher of no class is told who to ask`);
++  check(!said.includes('present students working') && !said.includes('Choose an active class above'), `${label}: and has no empty live room`);
++  await shot(theirs, `no-class-of-theirs-${label}`);
++  await other.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nHome asks a new teacher for nothing they cannot do.');
+diff --git a/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+new file mode 100644
+index 000000000..7c00c17d4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+@@ -0,0 +1,80 @@
++// THE MATH TOOLS LIST IS NEVER UNDER THE TOOL.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Between 861 and about 1060px the tool sits below the list, and the list
++// stuck to the window as the page scrolled: the tool was drawn over it and the
++// names under it could not be pressed. At six widths: scrolled down the page,
++// nothing covers a name that is on screen. Beside the tool it still sticks.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++for (const width of [900, 1024, 1090, 1101, 1366, 390]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height: 768 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await open(page, /Math Tools Lab$/);
++  const list = page.locator('.mm-tools-lab-list');
++  await list.waitFor({ timeout: 30000 });
++  await page.waitForTimeout(2500);
++  const close = page.getByRole('button', { name: /Close full screen/ });
++  if (await close.count()) await close.first().click();
++  await list.getByRole('button', { name: 'Number Line and Intervals' }).evaluate((button) => button.click());
++  await page.waitForTimeout(1500);
++  if (await close.count()) await close.first().click();
++  const covered = [];
++  const height = await page.evaluate(() => document.documentElement.scrollHeight);
++  let read = 0;
++  for (let y = 0; y < height; y += 300) {
++    const seen = await page.evaluate((top) => {
++      window.scrollTo(0, top);
++      return [...document.querySelectorAll('.mm-tools-lab-list button')].flatMap((button) => {
++        const at = button.getBoundingClientRect();
++        const [x, middle] = [at.left + at.width / 2, at.top + at.height / 2];
++        if (middle < 0 || middle > window.innerHeight) return [];
++        const hit = document.elementFromPoint(x, middle);
++        return [{ name: button.textContent.trim(), covered: Boolean(hit?.closest('.mm-tools-lab-tool')) }];
++      });
++    }, y);
++    read += seen.length;
++    covered.push(...seen.filter((entry) => entry.covered).map((entry) => entry.name));
++    if (y === 1200) await shot(page, `lab-${width}`);
++  }
++  check(read > 20 && !covered.length, `${width}: no name in the list is under the tool`, `${new Set(covered).size} covered, such as ${covered[0]}`);
++  const beside = await page.evaluate(() => { window.scrollTo(0, 0); const [list, tool] = ['.mm-tools-lab-list', '.mm-tools-lab-tool'].map((name) => document.querySelector(name)); return { beside: tool.getBoundingClientRect().left >= list.getBoundingClientRect().right, position: getComputedStyle(list).position }; });
++  if (width >= 1101) check(!beside.beside || beside.position === 'sticky', `${width}: beside the tool, the list still sticks`, JSON.stringify(beside));
++  check(beside.beside || beside.position === 'static', `${width}: above the tool, it does not`, JSON.stringify(beside));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery tool in the list can be pressed.');
+diff --git a/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs b/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
+new file mode 100644
+index 000000000..56029f1f1
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
+@@ -0,0 +1,78 @@
++// TOO FEW QUESTIONS TO JUDGE READS SO IN THE MATRIX.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The TEKS matrix showed a bold "100%" with "Insufficient" under it. Where
++// there is too little to judge, the reason now leads and the percent is quiet.
++// Every number is the one it was, and a judged cell looks as it did.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const label = width > 640 ? 'laptop' : 'phone';
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  // One student has answered one question, and nothing else.
++  await page.addInitScript((key) => {
++    const saved = localStorage.getItem(key);
++    if (saved) localStorage.setItem(key, JSON.stringify(JSON.parse(saved).map(([where, data]) => {
++      const lesson = data.gradesByAssignment?.['a-lastweek'];
++      return [where, where === 'grades/910007' ? { ...data, gradesByAssignment: { 'a-lastweek': { 0: lesson[0] } } } : data];
++    })));
++  }, STORE);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await open(page, /TEKS & Mastery$/);
++  await page.getByRole('button', { name: 'Student Matrix' }).waitFor({ timeout: 30000 });
++  await page.waitForTimeout(2500);
++  const cells = await page.evaluate(() => [...document.querySelectorAll('td')].flatMap((cell) => {
++    const lines = [...cell.children].filter((child) => child.tagName === 'DIV' && !child.dataset.mathmasterRecord);
++    const score = lines.find((line) => /^\d+%$/.test(line.textContent));
++    if (!score || lines.length < 2) return [];
++    const other = lines.find((line) => line !== score);
++    return [{ score: score.textContent, label: other.textContent, first: lines[0] === score ? 'score' : 'label', bold: Number(getComputedStyle(score).fontWeight) >= 700 }];
++  }));
++  const few = cells.filter((cell) => /^Insufficient/.test(cell.label));
++  const judged = cells.filter((cell) => !/^Insufficient/.test(cell.label));
++  check(few.length > 0, `${label}: the matrix has cells with too few questions`, JSON.stringify(cells.slice(0, 3)));
++  check(few.every((cell) => cell.label === 'Insufficient Evidence' && cell.first === 'label' && !cell.bold), `${label}: there the reason leads and the percent is quiet`, JSON.stringify(few[0]));
++  check(judged.every((cell) => cell.first === 'score' && cell.bold), `${label}: a judged cell is as it was (${judged.length})`);
++  console.log(`     ${cells.length} cells, ${few.length} with too few questions`);
++  await page.evaluate(() => [...document.querySelectorAll('td > div')].find((line) => /^Insufficient/.test(line.textContent))?.scrollIntoView({ block: 'center', inline: 'center' }));
++  await shot(page, `matrix-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nToo few questions reads as too few questions.');
+diff --git a/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+new file mode 100644
+index 000000000..b04885ab1
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+@@ -0,0 +1,127 @@
++// A NOTICE NEVER COVERS THE BUTTONS OF THE DIALOG IT IS ABOUT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// "Save Assignment Questions when you are ready" lay over "Save Assignment
++// Questions", and "Review before assigning" over "Create & Assign". At three
++// sizes, in both dialogs: a press on each footer button reaches that button,
++// with the notice on screen. When a save fails, the reason above the buttons
++// is clear of the notice as well. Closed again, the notices are back in the corner.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const reachable = (page, name) => page.evaluate((label) => {
++  const footer = document.querySelector(`[role="dialog"][aria-label="${label}"] footer`) || [...document.querySelectorAll('[role="dialog"] footer')].at(-1);
++  const toasts = [...document.querySelectorAll('.mm-toast')].map((toast) => toast.getBoundingClientRect());
++  const buttons = [...footer.querySelectorAll('button')].map((button) => {
++    const at = button.getBoundingClientRect();
++    return { text: button.textContent.trim(), covered: toasts.some((toast) => toast.left < at.right && toast.right > at.left && toast.top < at.bottom && toast.bottom > at.top) };
++  });
++  return { toasts: toasts.length, onScreen: toasts.every((toast) => toast.top >= 0), buttons, covered: buttons.filter((button) => button.covered).map((button) => button.text) };
++}, name);
++
++for (const [width, height] of [[1366, 768], [1024, 768], [1920, 1080]]) {
++  const label = `${width}x${height}`;
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }); });
++  await page.goto(`${PAGE}?reset=1&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await page.addInitScript((key) => {
++    // Two of the harness's lessons, with the course and answers the editor and Assignment Review ask for.
++    const saved = localStorage.getItem(key);
++    if (!saved || saved.includes('"courseId":"algebra2"')) return;
++    localStorage.setItem(key, JSON.stringify(JSON.parse(saved).map(([where, data]) => (!['assignments/a-library', 'assignments/a-today'].includes(where) ? [where, data] : [where, {
++      ...data, courseId: 'algebra2', standards: ['A2.6E'],
++      sections: data.sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' ? { ...question, answer: question.acceptedAnswers[0] } : question)) })),
++    }]))));
++  }, STORE);
++  await page.goto(`${PAGE}?questions=real`, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++
++  await open(page, /Assignments$/);
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: /Edit Questions/ }).click();
++  const editor = page.getByRole('dialog', { name: 'Edit assignment questions' });
++  await editor.waitFor({ timeout: 30000 });
++  await editor.getByRole('button', { name: /Copy Safe Repair Pack Prompt|Copy AI Weight Review/ }).first().click();
++  await page.locator('.mm-toast').first().waitFor({ timeout: 10000 });
++  await page.waitForTimeout(500);
++  const inEditor = await reachable(page, 'Edit assignment questions');
++  check(inEditor.toasts > 0 && inEditor.onScreen && inEditor.buttons.length === 2 && !inEditor.covered.length, `${label}: the question editor's buttons are clear of its notice`, JSON.stringify(inEditor));
++  await shot(page, `editor-${label}`);
++  await editor.getByRole('button', { name: 'Close', exact: true }).click();
++  await editor.waitFor({ state: 'detached' });
++  check((await page.evaluate(() => document.documentElement.style.getPropertyValue('--mm-action-bar-height'))) === '', `${label}: closed, the notices are back in the corner`);
++  await page.locator('.mm-toast').first().waitFor({ state: 'detached', timeout: 15000 });
++
++  await open(page, /Library$/);
++  await page.getByRole('button', { name: 'Assign to class' }).first().click();
++  await page.locator('label', { hasText: 'Algebra II Lab — Period 3' }).locator('input[type="checkbox"]').last().check();
++  await page.getByRole('button', { name: 'Save Dates' }).click();
++  await page.getByRole('dialog', { name: 'Lesson pre-flight review' }).getByRole('button', { name: 'Create & Assign' }).waitFor({ timeout: 60000 });
++  await page.locator('.mm-toast', { hasText: 'Review before assigning' }).waitFor({ timeout: 10000 });
++  await page.waitForTimeout(500);
++  const inReview = await reachable(page, 'Lesson pre-flight review');
++  check(inReview.toasts > 0 && inReview.onScreen && inReview.buttons.length >= 2 && !inReview.covered.length, `${label}: Assignment Review's buttons are clear of its notice`, JSON.stringify(inReview));
++  await shot(page, `review-${label}`);
++
++  // Review / Edit Setup says above its buttons why nothing was saved. A notice the teacher is still reading is clear of that too.
++  await page.goto(`${PAGE}?questions=real`, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await open(page, /Assignments$/);
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: /Edit Questions/ }).click();
++  await editor.getByRole('button', { name: /Copy Safe Repair Pack Prompt|Copy AI Weight Review/ }).first().click();
++  // The pointer rests on the notice, so it stays.
++  await page.locator('.mm-toast').first().dispatchEvent('mouseover');
++  await editor.getByRole('button', { name: 'Close', exact: true }).click();
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: 'Review / Edit Setup' }).first().click();
++  const review = page.getByRole('dialog', { name: 'Lesson pre-flight review' });
++  await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Delivery/ }).click({ timeout: 60000 });
++  const calculator = review.locator('[data-preflight-calculator] select');
++  const now = await calculator.inputValue();
++  await calculator.selectOption((await calculator.locator('option').evaluateAll((options) => options.map((option) => option.value))).find((value) => value !== now));
++  await page.evaluate(() => { window.__mmHarness.failStudentWorkCheck = true; });
++  await review.locator('footer').getByRole('button', { name: 'Save Setup' }).click({ timeout: 60000 });
++  await page.locator('[data-preflight-save-problem]').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(500);
++  const refused = await reachable(page, 'Lesson pre-flight review');
++  const reason = await page.evaluate(() => ({ top: document.querySelector('[data-preflight-save-problem]').getBoundingClientRect().top, notices: [...document.querySelectorAll('.mm-toast')].map((toast) => toast.getBoundingClientRect().bottom) }));
++  check(refused.toasts > 0 && refused.onScreen && !refused.covered.length && reason.notices.every((bottom) => bottom <= reason.top), `${label}: why nothing was saved, and the buttons under it, are clear of a notice`, JSON.stringify({ refused, reason }));
++  await shot(page, `setup-refused-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery notice is clear of the dialog\'s buttons.');
+diff --git a/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+new file mode 100644
+index 000000000..8f9a1ec85
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+@@ -0,0 +1,77 @@
++// A LESSON IS PUBLISHED: THAT COMES FIRST, AND ALONE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// After "Create & Assign", four notices were up at once: two steps the teacher
++// had already done, a Google Classroom warning, and "Published" last. Here:
++// each step's notice goes when the next begins, and "Published" stands above
++// what Google Classroom said. The lesson is stored once either way.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const titles = (page) => page.locator('.mm-toast__title').allTextContents();
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(`${PAGE}?reset=1&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++await page.addInitScript((key) => {
++  // Two of the harness's lessons, with the course and answers the editor and Assignment Review ask for.
++  const saved = localStorage.getItem(key);
++  if (!saved || saved.includes('"courseId":"algebra2"')) return;
++  localStorage.setItem(key, JSON.stringify(JSON.parse(saved).map(([where, data]) => (!['assignments/a-library', 'assignments/a-today'].includes(where) ? [where, data] : [where, {
++    ...data, courseId: 'algebra2', standards: ['A2.6E'],
++    sections: data.sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' ? { ...question, answer: question.acceptedAnswers[0] } : question)) })),
++  }]))));
++}, STORE);
++await page.goto(`${PAGE}?questions=real`, { waitUntil: 'domcontentloaded' });
++await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++// Notices stay up through the whole journey, so an answered one can only have been taken away.
++await page.evaluate(() => { const real = window.setTimeout; window.setTimeout = (run, ms, ...rest) => real(run, ms >= 5000 && ms <= 10000 ? 600000 : ms, ...rest); });
++await open(page, /Library$/);
++await page.getByRole('button', { name: 'Assign to class' }).first().click();
++await page.locator('label', { hasText: 'Algebra II Lab — Period 3' }).locator('input[type="checkbox"]').last().check();
++check((await titles(page)).join() === 'Choose the class and dates', 'assigning says what to do first', (await titles(page)).join(' | '));
++await page.getByRole('button', { name: 'Save Dates' }).click();
++await page.locator('.mm-toast', { hasText: 'Review before assigning' }).waitFor({ timeout: 60000 });
++check((await titles(page)).join() === 'Review before assigning', 'the review takes the place of the step before it', (await titles(page)).join(' | '));
++const before = await page.evaluate(() => window.__mmHarnessStore.paths('assignments/').length);
++await page.getByRole('dialog', { name: 'Lesson pre-flight review' }).getByRole('button', { name: 'Create & Assign' }).click({ force: true });
++await page.locator('.mm-toast', { hasText: 'Published “' }).waitFor({ timeout: 60000 });
++await page.waitForTimeout(500);
++const after = await titles(page);
++check(after.length === 2 && /^Published “/.test(after[0]) && /^Assigned in MathMaster/.test(after[1]), 'then "Published", with what Google Classroom said under it', after.join(' | '));
++check((await page.evaluate(() => window.__mmHarnessStore.paths('assignments/').length)) === before + 1, 'one assignment is stored');
++await shot(page, 'published');
++await context.close();
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nPublished comes first, and no answered step is left up.');
+diff --git a/tests/platform/assignmentContentVersionUi.test.mjs b/tests/platform/assignmentContentVersionUi.test.mjs
+index 13ceb7e5b..e657fa0b0 100644
+--- a/tests/platform/assignmentContentVersionUi.test.mjs
++++ b/tests/platform/assignmentContentVersionUi.test.mjs
+@@ -63,10 +63,16 @@ test('upgrade modal keeps success visible and shows actionable function errors a
+ test('post-upgrade refresh cannot turn a successful server commit into a fake failure', async () => {
+   // The upgrade modal is mounted by the teacher's screen (its own module since G2).
+   const appSource = await readFile('src/app/teacher/TeacherWorkspace.jsx', 'utf8');
+-  assert.ok(appSource.includes('onUpgraded={async (result) => {'), 'the modal\'s onUpgraded callback');
+-  const start = appSource.indexOf('onUpgraded={async (result) => {');
++  assert.ok(appSource.includes('onUpgraded={async () => {'), 'the modal\'s onUpgraded callback');
++  const start = appSource.indexOf('onUpgraded={async () => {');
+   const end = appSource.indexOf('}}', start);
+   const callback = appSource.slice(start, end + 2);
+   assert.match(callback, /Promise\.allSettled/);
+   assert.doesNotMatch(callback, /setContentUpgradeRequest\(null\)/);
++  // The dialog says it saved before it refreshes, and a refresh that failed
++  // reaches the dialog's own catch, whose words say the save succeeded.
++  assert.match(callback, /if \(refreshFailure\) throw refreshFailure\.reason;/);
++  assert.doesNotMatch(callback, /toast\w+\(/);
++  const modal = await readFile('src/components/teacher/AssignmentContentUpgradeModal.jsx', 'utf8');
++  assert.match(modal, /setSuccess\([\s\S]*?try \{\s*await onUpgraded\?\.\(result\);\s*\} catch \(refreshError\) \{[\s\S]*?message: 'The Content V2 save succeeded, but/);
+ });
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 24661b14c..a369b659f 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -94,6 +94,18 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // The Google Classroom page counts its steps in order.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
++  // Polish walk: A content upgrade says it saved once.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/contentUpgradeSaidOnceJourneys']],
++  // Polish walk: A notice never covers a dialog's buttons.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noticesAboveFooterJourneys']],
++  // Polish walk: Published comes first after Create & Assign.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
++  // Polish walk: Too few questions reads as too few questions.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
++  // Polish walk: Home before a teacher's first class.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
++  // Polish walk: The Math Tools list is never under the tool.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/mathToolsListStaysPutJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+-- 
+2.43.0
+

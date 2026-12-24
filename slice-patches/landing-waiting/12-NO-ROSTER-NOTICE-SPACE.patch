@@ -1,0 +1,73 @@
+From c6bed3658e185f41b00b44bef5ff03a9388541af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 22:46:07 +0000
+Subject: [PATCH] A space in the notice about a student on no roster
+
+In the class bar, the notice read "which one they belong to.Ask your
+administrator". The check that reads this notice now reads the whole of it.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/notes/no-roster-notice-space.md | 9 +++++++++
+ .../src/components/teacher/ClassContextBar.jsx.json      | 1 +
+ src/components/teacher/ClassContextBar.jsx               | 2 +-
+ tests/browser/teacherWorkflow/colleagueClassJourneys.mjs | 3 ++-
+ 4 files changed, 13 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/no-roster-notice-space.md
+
+diff --git a/docs/plans/switch-ledger/notes/no-roster-notice-space.md b/docs/plans/switch-ledger/notes/no-roster-notice-space.md
+new file mode 100644
+index 000000000..a7c0ec005
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-roster-notice-space.md
+@@ -0,0 +1,9 @@
++# A space in the notice about a student on no roster (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the yellow notice in the class bar read "...which one they belong to.Ask your administrator to give them a class". The root administrator's wording ran together the same way.
++
++**What changes:** a space after "belong to." No words change.
++
++Held by `tests/browser/teacherWorkflow/colleagueClassJourneys.mjs`, C6.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+index 062c3d200..4f7b4123e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"4040bf7f830fdfcf","at":"+113","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"4fae741cb8fefbab","at":"+58,6","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"d2f49ad80dfbb097","at":"+97,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"d4d0b9d6e0226bcc","at":"+233","box":"a","what":"A space in the notice about a student on no roster, for the owner's yes (notes/no-roster-notice-space.md)"},
+ {"key":"f102a7584d69f0d0","at":"+232","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."}
+ ]
+diff --git a/src/components/teacher/ClassContextBar.jsx b/src/components/teacher/ClassContextBar.jsx
+index 92ddd7254..c70db2988 100644
+--- a/src/components/teacher/ClassContextBar.jsx
++++ b/src/components/teacher/ClassContextBar.jsx
+@@ -230,7 +230,7 @@ export default function ClassContextBar({
+       {unplaceable.length > 0 && (
+         <div style={{ flexBasis: '100%', marginTop: 2, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+           <strong>{unplaceable.length} student{unplaceable.length === 1 ? ' is' : 's are'} not on any class roster.</strong>{' '}
+-          Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.
++          Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.{' '}
+           {isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again.
+         </div>
+       )}
+diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+index 2a3efe1bc..030788ad2 100644
+--- a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+@@ -203,7 +203,8 @@ for (const [query, isRoot] of [['', false], ['&rootAdmin=1', true]]) {
+     localStorage.setItem(key, JSON.stringify(db));
+   });
+   expect('C6', unplaced.includes('not on any class roster'), `the premise: ${who} is told of a student on no roster`);
+-  expect('C6', unplaced.includes(isRoot ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'), `${who} is told the wrong thing about a student on no roster`);
++  expect('C6', unplaced.includes(`which one they belong to. ${isRoot ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again.`), `${who} is told the wrong thing about a student on no roster`);
++  await shot(page, isRoot ? 'c6-no-roster-root' : 'c6-no-roster');
+   const name = await page.evaluate(() => {
+     const [, record] = JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')).find(([key, data]) => /^grades\/[^/]+$/.test(key) && data.classId === null && data.classPeriod === 'Period 3');
+     return record.displayName || [record.firstName, record.lastName].join(' ');
+-- 
+2.43.0
+
