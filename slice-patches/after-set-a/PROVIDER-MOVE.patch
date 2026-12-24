@@ -1,0 +1,1697 @@
+diff --git a/docs/commercial/subprocessors-and-data-flows.md b/docs/commercial/subprocessors-and-data-flows.md
+index b813bc336..d6c0108cc 100644
+--- a/docs/commercial/subprocessors-and-data-flows.md
++++ b/docs/commercial/subprocessors-and-data-flows.md
+@@ -12,7 +12,7 @@ Line numbers are those of the day of writing and will drift; the function named
+ 
+ 1. **All student records are stored in one place: Google's Firebase / Google Cloud**, in the platform's own project. Nothing else stores them.
+ 2. **No advertising, analytics, tracking or error-reporting service receives anything.** The code contains none. Google Analytics is configured with an id but is never switched on (`src/firebaseApp.js:36-39`; the browser loads only Firebase's sign-in, functions and database modules). Crash counts go to the platform's own database, with no student identity (`functions/shared/crashReport.mjs:13-31`).
+-3. **AI: two providers are used today, for teachers writing assignments, and Claude (Anthropic) is planned to replace both (owner's direction, 2026-12-11; not built, section 3). No student record is sent to either by the program.** What is sent is the lesson plan a teacher typed, the assignment's questions, and the teacher's free-text instruction. The program never reads a roster, a grade, a student's work or an accommodation into an AI request, and a test holds that. **One honest limit:** a teacher can type anything into the free-text box, including a student's name, and the server does not screen it. **A district can now turn AI off:** the switch `aiAssist` is off for a new district and on for the current one; with it off, the server refuses before anything is sent. See section 3.
++3. **AI: two providers are used today, for teachers writing assignments, and Claude (Anthropic) is to replace both (owner's direction, 2026-12-11). It is built and switched off: nothing is sent to it (section 3). No student record is sent to either by the program.** What is sent is the lesson plan a teacher typed, the assignment's questions, and the teacher's free-text instruction. The program never reads a roster, a grade, a student's work or an accommodation into an AI request, and a test holds that. **One honest limit:** a teacher can type anything into the free-text box, including a student's name, and the server does not screen it. **A district can now turn AI off:** the switch `aiAssist` is off for a new district and on for the current one; with it off, the server refuses before anything is sent. See section 3.
+ 4. **Student data does leave the platform in five ways, all to systems the district itself already uses, and all started by a teacher:**
+    - grades and assignments to **Google Classroom**, through the teacher's own Google account;
+    - grades to the **district gradebook** (TEAMS), typed in by a browser extension in the teacher's own signed-in tab;
+@@ -46,7 +46,7 @@ flowchart LR
+   P -->|"scores and family messages, typed by the extension in the teacher's own signed-in tab; the servers never contact these systems"| DG["District gradebook and messaging system"]
+   DG -->|"attendance and gradebook averages, read the same way"| P
+   P -->|"a filled-in email draft"| OL["The teacher's own school mailbox"]
+-  P -.->|"lesson plan, questions, teacher's typed note, built in the teacher's browser and passed on unchanged: no student record from the program"| AI["AI providers today: OpenAI and Google Gemini (planned: Claude, from Anthropic)"]
++  P -.->|"lesson plan, questions, teacher's typed note, built in the teacher's browser and passed on unchanged: no student record from the program"| AI["AI providers today: OpenAI and Google Gemini (built, switched off, sent nothing: Claude, from Anthropic)"]
+ ```
+ 
+ Two things the picture cannot show (conclusion 3): the AI text is not screened, so a teacher's own note goes as typed; and the AI arrow exists only in a district whose `aiAssist` switch is on.
+@@ -75,7 +75,15 @@ These are not vendors the platform chose. They are the district's own systems; t
+ 
+ ## 3. AI used for writing assignments (the part that matters most)
+ 
+-**Planned: Claude (Anthropic) replaces OpenAI and Gemini.** By the owner's direction of 2026-12-11 (02:18 UTC), recorded as `owner-decisions.md` question 46, MathMaster is replacing OpenAI and Google Gemini with Claude, from Anthropic, for the platform's own AI calls and direct integrations. **Not built:** today the code still calls OpenAI and Gemini (the table below, `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js`), and nothing in `functions/` or `src/` calls Anthropic. Until the change ships, this section describes what runs; the agreement and the questionnaire name what runs, with Anthropic as the planned replacement. When it ships:
++**Anthropic (Claude) is built and switched off. It is not in use, and nothing is sent to it.** By the owner's direction of 2026-12-11 (`owner-decisions.md`, question 46), Claude, from Anthropic, is to replace OpenAI and Google Gemini for the platform's own AI calls. The code for it was added in December 2026 (`functions/lib/anthropicModel.js`, the one place that calls it). Until it is switched on, today's two providers answer, as in the table below.
++
++- **Two locks keep it off:** a line of code, `ANTHROPIC_KEY_BOUND` in `functions/lib/config.js`, without which no server function can read an Anthropic key; and the server's own setting, `platformSettings/aiProvider`. Turning it on needs both, and the owner's own yes (`docs/plans/switch-ledger/notes/provider-move.md`).
++- **If it is switched on, every AI request a teacher makes goes to Anthropic instead of OpenAI or Gemini:** building an assignment, writing notes and Classroom wording, repairing one question, the Honors-depth repair, and drafting an assignment from a lesson file. Sent: MathMaster's fixed instructions, the lesson plan or question, and whatever the teacher typed. From a lesson file, also its text, after the program takes out the names, email addresses and phone numbers it finds. It may not find every one.
++- **Not sent by the program:** a roster, a grade, a student's work, a support or accommodation, the teacher's name or email, the school or the district.
++- **The limit is the same as today:** the teacher's own words go as typed. A teacher who types a student's name sends it.
++- **How long Anthropic keeps it:** the model now named in the code is one whose requests Anthropic keeps for at least 30 days and may review for safety. The quotes, their dates and the other choice are in `docs/plans/2026-12-22-built-in-ai-design.md`, "Which Anthropic model". The owner has not chosen yet.
++
++When it is switched on, this page must be changed on the same day, and a district told as its agreement requires:
+ 
+ - **What is sent should not change**, only where it goes: the same lesson plan, questions and teacher's typed note, built in the teacher's browser, with no student record from the program ("What is sent", below). Re-read that section against the new code on the day; the outbound-services scanner (section 7) will show the new service and the removal of the old two.
+ - **The district switch `aiAssist` stays the one way to turn it off**, for the new provider as for the old.
+@@ -87,6 +95,7 @@ These are not vendors the platform chose. They are the district's own systems; t
+ | Scanner id | Provider | Used for | Who can start it |
+ | --- | --- | --- | --- |
+ | `openai` | **OpenAI** (API at `api.openai.com`) | "Build inside MathMaster": drafting a whole assignment from a teacher's plan; repairing one question; writing lesson notes and Classroom wording for an existing lesson. | Any signed-in teacher in a district whose `aiAssist` switch is on (`requireTeacher` and `requireDistrictFeature("aiAssist")`, `functions/authoringFunctions.js:255-257`), limited per teacher per day. |
++| `anthropic` | **Anthropic** (Claude; API at `api.anthropic.com`). **Not in use: switched off** | Nothing today. Switched on, every use in the two rows around this one, and drafting from a lesson file. | Nobody today. Switched on, the same teachers, under the same `aiAssist` switch and daily limits, and a monthly limit for each district. |
+ | `gemini` | **Google Gemini API** (`generativelanguage.googleapis.com`) | One narrow job: repairing the Honors-depth part of an assignment. The server refuses any other request (`functions/entry.js:212-214`). | Any signed-in teacher in a district whose `aiAssist` switch is on (`functions/entry.js:202-208`), same limits. |
+ 
+ ### What is sent
+@@ -172,4 +181,4 @@ These are what the sources say, collected on 2026-12-10, not legal conclusions.
+ 
+ - Run `node scripts/list-outbound-services.mjs --check` before a release. It exits with an error when the code names an address nobody has classified.
+ - When the test `tests/platform/outboundServices.test.mjs` fails on a change, that change added an outside address: classify it in `scripts/lib/outboundServices.mjs`, and if it carries data, add a row here.
+-- The script proves the **list of services** is complete. It cannot prove **what is sent**; that needs a person to read the code again when a service's code changes. Re-read section 3 whenever anything under `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js` or the five request builders changes.
++- The script proves the **list of services** is complete. It cannot prove **what is sent**; that needs a person to read the code again when a service's code changes. Re-read section 3 whenever anything under `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js`, `functions/lib/anthropicModel.js` or the five request builders changes.
+diff --git a/docs/handoffs/lanes/anthropic-key-steps.md b/docs/handoffs/lanes/anthropic-key-steps.md
+new file mode 100644
+index 000000000..08fd56228
+--- /dev/null
++++ b/docs/handoffs/lanes/anthropic-key-steps.md
+@@ -0,0 +1,71 @@
++# The Anthropic key: the owner's steps
++
++For the owner, in the owner's own terminal (Cloud Shell, or a computer with this repository). Nobody else needs the key. **Never paste it into a chat, a file, an email or GitHub.** Written 22 December 2026.
++
++These steps turn nothing on. After them MathMaster's AI still runs on today's two companies.
++
++## 1. Make the key
++
++1. Open `platform.claude.com` and sign in to the company's account.
++2. Open **API keys**, press **Create key**, and name it `mathmaster-production`.
++3. Set a monthly spending limit on the account, if it has none. It is a second guard behind MathMaster's own $25 a district.
++4. Copy the key. It is shown once.
++
++## 2. Test the key (costs a cent or less)
++
++In the terminal, in the repository's folder, on the branch the integrator names:
++
++```
++npm ci
++npm ci --prefix functions
++node scripts/anthropic-dry-run.mjs
++```
++
++That last line sends nothing. It prints what a request looks like. Then:
++
++```
++read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
++```
++
++Paste the key and press Enter. Nothing shows on the screen. That is on purpose, and it keeps the key out of the terminal's history. Then:
++
++```
++node scripts/anthropic-dry-run.mjs --send
++```
++
++It should end with **"The key works. No switch was changed and nothing was stored."** Send the integrator everything it printed. The key is not in it.
++
++To see what a real lesson costs and how long it takes, run this once. It can cost up to 87 cents:
++
++```
++node scripts/anthropic-dry-run.mjs --send --build
++```
++
++The lesson is made up. No teacher, student or class is read, and the lesson is not saved.
++
++## 3. Put the key in Secret Manager
++
++```
++firebase functions:secrets:set ANTHROPIC_API_KEY --project mathmaster-aleks
++```
++
++Paste the key when it asks. Then forget it in the terminal:
++
++```
++unset ANTHROPIC_API_KEY
++```
++
++If the command offers to redeploy functions, answer **no**. Tell the integrator "the key is in".
++
++## If something goes wrong
++
++- **"Anthropic answered 401"**: the key was not copied whole. Go back to step 2.
++- **"Anthropic answered 402"** or **429**: the account has no credit, or has reached its limit.
++- **"Anthropic answered 404"**: the account may not use this model. Send the integrator the words.
++- **You think someone saw the key**: delete it on the **API keys** page, make a new one, and do steps 2 and 3 again.
++
++## Later, and each one is a separate yes
++
++1. **Give the functions the key.** One line in the code (`ANTHROPIC_KEY_BOUND`), then a release. Done before step 3, the release stops, because Firebase refuses a secret that is not there. Nothing changes for anyone.
++2. **Turn Anthropic on.** In the Firebase console: Firestore, `platformSettings`, new document `aiProvider`, field `provider`, text `anthropic`. The next request goes to Anthropic. To go back, change the text to `current`.
++3. **Remove the other two companies.** Their code, their keys and their accounts.
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 68b37079f..6e4c43528 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
++| `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 12bd76ce2..dce66781b 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,26 +1,37 @@
+ [
+ {"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"0824247d52d5274a","at":"+1366","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"0d75f0df287e5e42","at":"+329","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"558fa1d14a7f1b0b","at":"+300,4","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"6088281361abcc42","at":"+1977","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"6450e9d773cacbce","at":"+240","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"797e09c708558784","at":"+311,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"7ddb6c1cfa7160e6","at":"+1919,2","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
++{"key":"867824ff481c897f","at":"+345,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
++{"key":"8fdf9078d959a3dc","at":"+357","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"9a77b39260dc6f7a","at":"+1981","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"9b417aa699e10204","at":"+1902","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"9f9db6ab80d8f139","at":"+1902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"a3ed1e6e2dc938d8","at":"+2073","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
++{"key":"a9db546044cdfb9e","at":"+293","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"b2e4870f99aa2073","at":"+1916","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"b517c86407657ba0","at":"+1997,9","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"bffbc1e9ea3c3855","at":"+360","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"c1e4df78707a61f7","at":"+1907,8","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
++{"key":"d16da561e6056b40","at":"+324","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"d89e97158e7f1784","at":"+11,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"de6f2b17257ad43b","at":"+741","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+-{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
++{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"ef3e8db8d5dbd349","at":"+307,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"efd7cffba0401d2d","at":"+1827,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
+index 114b5e645..55845f904 100644
+--- a/docs/plans/switch-ledger/functions/entry.js.json
++++ b/docs/plans/switch-ledger/functions/entry.js.json
+@@ -1,10 +1,16 @@
+ [
+-{"key":"0b6ec545f670df02","at":"+288,6","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    if (spend) {"},
+-{"key":"0f7a7aafc16820dc","at":"+183,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');"},
+-{"key":"3b68df33c165fbb3","at":"+225","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +  let spend = null;"},
++{"key":"1eb8042b73c58343","at":"+240,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"2a4ba351d9735ba2","at":"+236","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"2bc9a3c41dd55520","at":"+276","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"2f297feaa04052e7","at":"+297","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"35454ecc07129fa5","at":"+353","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"4662648f52acac13","at":"+186,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"4a4047e2e7cac2d6","at":"+282","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"556e5c98a5427c60","at":"+299","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"624a71cd1446b2c6","at":"+177","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+-{"key":"7b1a87947343f3fa","at":"+269,4","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });"},
+-{"key":"7c2ea208df14a0eb","at":"+228,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await assertAiAllowed(db);"},
++{"key":"84cf98ca24b47a33","at":"+268,2","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"955115c9b864529a","at":"+355","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"9ae9fe9ae5e2233d","at":"+275","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+-{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"}
++{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"},
++{"key":"d5c2db5bf7f25941","at":"+228","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/aiProvider.js.json b/docs/plans/switch-ledger/functions/lib/aiProvider.js.json
+new file mode 100644
+index 000000000..5280a804a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/aiProvider.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cd03e0c8c33d3bbf","at":"+1,39 (added)","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/anthropicAssignmentAuthor.js.json b/docs/plans/switch-ledger/functions/lib/anthropicAssignmentAuthor.js.json
+new file mode 100644
+index 000000000..9b7682196
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/anthropicAssignmentAuthor.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"35d151eea3c6ab63","at":"+1,57 (added)","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json b/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json
+new file mode 100644
+index 000000000..bf56420ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ab632ae4744e259f","at":"+1,166 (added)","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
+index ac5a59629..15f88c59c 100644
+--- a/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
++++ b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
+@@ -1,6 +1,12 @@
+ [
++{"key":"0165872e20392a46","at":"+501,16","box":"c","what":"the request text and the acceptance of an answer became two functions both companies share, word for word; assignmentAiProvider.test.mjs unchanged (AI-13; notes/provider-move.md)"},
+ {"key":"4055302458028fc9","at":"+325","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"912abadc7b2e318e","at":"+592,2","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"976ca3b1358ab630","at":"+602,2","box":"c","what":"the request text and the acceptance of an answer became two functions both companies share, word for word; assignmentAiProvider.test.mjs unchanged (AI-13; notes/provider-move.md)"},
++{"key":"a6afa6520e492a22","at":"+110,14","box":"c","what":"the request text and the acceptance of an answer became two functions both companies share, word for word; assignmentAiProvider.test.mjs unchanged (AI-13; notes/provider-move.md)"},
+ {"key":"b7fdff139b4541a4","at":"+393,2","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+-{"key":"cc7d473a7570327f","at":"+16,6","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"}
++{"key":"bbe14fc059a67369","at":"+487,0","box":"c","what":"the request text and the acceptance of an answer became two functions both companies share, word for word; assignmentAiProvider.test.mjs unchanged (AI-13; notes/provider-move.md)"},
++{"key":"becc219e8b1816fd","at":"+143","box":"c","what":"the request text and the acceptance of an answer became two functions both companies share, word for word; assignmentAiProvider.test.mjs unchanged (AI-13; notes/provider-move.md)"},
++{"key":"cc7d473a7570327f","at":"+16,6","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"ff7547301138f360","at":"+131","box":"c","what":"the request text and the acceptance of an answer became two functions both companies share, word for word; assignmentAiProvider.test.mjs unchanged (AI-13; notes/provider-move.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
+index 37ce5d30e..80fe8d346 100644
+--- a/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
++++ b/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"7c3718f0c000e36b","at":"+1,46 (added)","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): +\"use strict\";"}
++{"key":"0d703e59c5947e72","at":"+27","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"d0cef446d93f9d01","at":"+31,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"f11094b4b6a68587","at":"+40","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/config.js.json b/docs/plans/switch-ledger/functions/lib/config.js.json
+new file mode 100644
+index 000000000..ddb16b3d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/config.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"43bca47a0d46ecd8","at":"+76,4","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"72336b29543f400f","at":"+9,6","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"b2a6010f191a5e5c","at":"+68,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
+new file mode 100644
+index 000000000..6467154f6
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1b5b1e3c4bfa729c","at":"+124,8","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"4fef8f45076499ae","at":"+24,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"bc24774c8227f858","at":"+136","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"c43e6c1c8d170660","at":"+107,5","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json b/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json
+new file mode 100644
+index 000000000..86cabbd25
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"be86d70eb7dba681","at":"+11,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"ff344c7f6db10c0a","at":"+18,13","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/package-lock.json.json b/docs/plans/switch-ledger/functions/package-lock.json.json
+new file mode 100644
+index 000000000..ae85ce9a7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/package-lock.json.json
+@@ -0,0 +1,10 @@
++[
++{"key":"276e54de800f9cba","at":"+9","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"651c40dab97c69ab","at":"+20,22","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"70bbc3cb8ece5979","at":"+3008,6","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"8db25ddb5cf47345","at":"+2806,10","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"bf30136cdd1b3533","at":"+2046,13","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"dc9365de0582ede8","at":"+549,0","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"ded21e813801f294","at":"+611,6","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"eae8e77b2a12b35f","at":"+1375,6","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/package.json.json b/docs/plans/switch-ledger/functions/package.json.json
+new file mode 100644
+index 000000000..0c455a1d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/package.json.json
+@@ -0,0 +1,3 @@
++[
++{"key":"86ab2849a16533e5","at":"+17","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/provider-move.md b/docs/plans/switch-ledger/notes/provider-move.md
+new file mode 100644
+index 000000000..d6f76767c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/provider-move.md
+@@ -0,0 +1,33 @@
++# Every teacher AI request can go to one company, Anthropic (lane: built-in AI design)
++
++**Nobody sees a change. Two locks, both off.** The owner, 22 December 2026, as the integrator reports it: "The AI is Anthropic API and it is open." Turning it on is the owner's yes, and removing the other two providers is another.
++
++**The locks.** `platformSettings/aiProvider {provider: "anthropic"}`, read by the server on each request (no document: today's two providers), and `ANTHROPIC_KEY_BOUND` in `functions/lib/config.js`. While that is false no function names the new secret, so a deployment asks for nothing new. With the document alone, a request is refused in plain words and nothing is sent. A garbled or unreadable document refuses too: the server never guesses which company gets a teacher's words.
++
++**What it covers.** Build and notes (`authorAssignmentWithAI`), one-question repair (`repairAssignmentQuestionWithAI`), Honors depth (`authorHonorsAssignmentWithGemini`, which also keeps its own two locks), the lesson draft (`draftAssignmentFromLesson`) and the administrator's self-test. All go through `functions/lib/anthropicModel.js`. The requests, the instructions and what is accepted back are today's. Teachers only: nothing a student types is sent (AI-8).
++
++**What it obeys from the first day.** "Pause all AI", the district's AI switch, and the monthly budget. On Anthropic the $25 month (AI-14) holds every district, one with no budget document included; today's providers only count such a district. An answer that is refused or cut short is charged what it used. One lost partway is charged the most it could have cost, because the real figure is not known. The self-test is not on the meter; it obeys the pause.
++
++**Off, what is different.** One more small read on each request. The library `@anthropic-ai/sdk` 1.20.0 is installed with the functions and loaded only when Anthropic is asked. Because `functions/package.json` changes, the next functions release rebuilds every function.
++
++**Read on 22 December 2026, from the source:**
++
++| What | Where | What it says |
++|---|---|---|
++| Training | anthropic.com/legal/commercial-terms, B | "Anthropic may not train models on Customer Content from Services." |
++| Young people | anthropic.com/legal/aup (effective 8 December 2026) | Products serving minors, including ones that let them use it directly, "must comply with the additional guidelines" |
++| Those guidelines | support.claude.com article 9307344 | For products minors "directly interact with": extra safety features, child-privacy law stated publicly, saying plainly that it is an AI. Only teachers reach ours |
++| Keeping requests | platform.claude.com, API and data retention | "Covered Models" are kept at least 30 days. **The model chosen here is one of them.** For others the page says both "not retained by default" and that standard retention is 30 days |
++| The model | platform.claude.com, pricing | "Start with Claude Opus 5.6 for most workloads" |
++| The price | the same page | A million tokens: $4 read, $5 written to the cache, $0.20 read from it, $20 written |
++| Speed limits | platform.claude.com, rate limits | Lowest tier: 4,000 requests and 2,000,000 tokens a minute. Far above our use |
++
++Not read: privacy.claude.com, which this session's network does not allow. So nothing here rests on it. Whether MathMaster's own pages must name Anthropic is for the legal lane.
++
++**One choice for the owner before turning it on.** The model chosen, `claude-opus-5-6`, is the one the documentation says to start with. It is a "Covered Model": what is sent is kept for at least 30 days, and Anthropic may review it for safety. `claude-opus-5-5` costs the same and is not one. **Do not read that as "nothing is kept":** an ordinary account's own setting is described as 30-day retention, and the page that would settle it, on privacy.claude.com, could not be read here. The quotes are in `docs/plans/2026-12-22-built-in-ai-design.md`, "Which Anthropic model". What is sent is a teacher's lesson request, never a student's name or work. Changing the model is one line, `ANTHROPIC_MODEL` in `functions/lib/anthropicModel.js`.
++
++**What a lesson costs. An estimate, not a measurement.** The request is 106,199 characters, 101,717 of them the same sheet. No provider was called, so its tokens are not counted: about 35,000 is a guess from three characters to a token. With an answer of 15,000 tokens, a lesson costs about $0.44 with no cache and about $0.31 when the sheet is in the cache. So $25 is roughly 55 to 80 lessons. The cache lasts five minutes, and only the same course on the same day shares it. `scripts/anthropic-dry-run.mjs --send` counts the tokens for real, in the owner's terminal.
++
++**Not known yet.** Whether a whole lesson is written inside the 280 seconds MathMaster waits. The dry run's `--build` times one. If it is longer, the limit must be raised before the switch.
++
++Tests: `tests/platform/anthropicProvider.test.mjs`. The owner's steps: `docs/handoffs/lanes/anthropic-key-steps.md`.
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index 13a2cf063..9efedf715 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -8,6 +8,8 @@ const crypto = require("crypto");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+ const { assertAiAllowed, reserveAiSpend } = require("./lib/aiSpend");
++const { AI_PROVIDERS, aiProviderFor } = require("./lib/aiProvider");
++const anthropicAuthor = require("./lib/anthropicAssignmentAuthor");
+ const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require("./lib/assignmentAiMeter");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+@@ -292,6 +294,7 @@ async function runAssignmentAiRequest(request, {
+ 
+   let reservation = null;
+   let spend = null;
++  let onAnthropic = false;
+   const districtStamp = await districtStampFor(request.auth);
+   const meterStamp = (place, record, options) => districtStamp(place, record, options);
+   try {
+@@ -299,13 +302,19 @@ async function runAssignmentAiRequest(request, {
+     // request can cost is reserved. A district with no budget document is metered, not refused (enforce "whenSet"), so one
+     // that uses AI today is not throttled by a default; a budget the owner sets is kept. Settled below to the provider's usage.
+     await assertAiAllowed(db);
++    // Which company answers (lib/aiProvider.js; today's unless an operator turned Anthropic on). On Anthropic the monthly budget
++    // holds every district, one with no budget document included (the owner's AI-14, $25).
++    onAnthropic = await aiProviderFor(db) === AI_PROVIDERS.ANTHROPIC;
++    if (onAnthropic) context.requestedModel = anthropicAuthor.ANTHROPIC_MODEL.id;
+     spend = await reserveAiSpend({
+       db, stamp: meterStamp, district: await assignmentAiDistrict(request.auth), uid: teacherUid,
+       part: surface === "questionRepair" ? "repair" : "authoring",
+-      maxMicros: await assignmentAiReserveMicros(prompt.length), enforce: "whenSet",
++      maxMicros: onAnthropic ? anthropicAuthor.assignmentReserveMicros({ prompt, mode }) : await assignmentAiReserveMicros(prompt.length),
++      enforce: onAnthropic ? "always" : "whenSet",
+     });
+     reservation = await reserveAssignmentAiUsage(db, teacherUid);
+-    const result = await assignmentAi.callOpenAiAssignmentAuthor({
++    const answer = onAnthropic ? await anthropicAuthor.callAnthropicAssignmentAuthor({ prompt, mode, effort: reasoningEffort, ccmrEnrichment }) : null;
++    const { costMicros = null, ...result } = answer || await assignmentAi.callOpenAiAssignmentAuthor({
+       apiKey: readOpenAiApiKey(),
+       prompt,
+       model: requestedModel,
+@@ -317,12 +326,12 @@ async function runAssignmentAiRequest(request, {
+ 
+     // Settled to what the provider says it used the moment it has answered, before anything else can fail: an audit write that
+     // then fails must not turn a real spend into nothing.
+-    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok" });
++    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok", costMicros });
+     spend = null;
+ 
+     await db.collection("assignmentAiAudit").add(districtStamp("assignmentAiAudit", {
+       teacherUid,
+-      provider: "openai",
++      provider: onAnthropic ? "anthropic" : "openai",
+       outcome: "success",
+       surface,
+       mode,
+@@ -338,7 +347,9 @@ async function runAssignmentAiRequest(request, {
+     return result;
+   } catch (error) {
+     // Whatever was reserved is settled: to nothing when the request never reached the provider.
+-    if (spend) await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: null, model: null, outcome: "failed" });
++    // On Anthropic a cut-off or refused answer is charged what it used.
++    const used = onAnthropic && error instanceof assignmentAi.AssignmentAiError ? error.details : null;
++    if (spend) await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: used, model: null, outcome: "failed", costMicros: used?.costMicros ?? null });
+     // The budget's and the kill switch's own refusals (lib/aiSpend.js) keep their code and their words.
+     const translated = error?.name === "AiSpendError" ? new HttpsError(error.code, error.message) : translateAssignmentAiError(error, context);
+     const code = String(translated?.code || "").replace(/^functions\//, "");
+@@ -348,10 +359,10 @@ async function runAssignmentAiRequest(request, {
+     if (reservation) {
+       await recordAssignmentAiFailure(db, {
+         teacherUid,
+-        provider: "openai",
++        provider: onAnthropic ? "anthropic" : "openai",
+         surface,
+         mode,
+-        model: requestedModel,
++        model: context.requestedModel,
+         code,
+         diagnostics: error instanceof assignmentAi.AssignmentAiError ? (error.details || null) : null,
+         message: String(translated?.message || "").slice(0, 500),
+@@ -1823,6 +1834,8 @@ exports.assignmentAiSelfTest = onCall({
+   timeoutSeconds: 90,
+ }, withCallerDistrict("assignmentAiSelfTest", async (request) => {
+   await requireRootAdmin(request);
++  const anthropicReport = await anthropicAuthor.selfTestIfOn(getFirestore());
++  if (anthropicReport) return anthropicReport;
+   const requestedModel = assignmentAiModel();
+ 
+   let apiKey = "";
+diff --git a/functions/entry.js b/functions/entry.js
+index fa0ac31d0..7bb4cb69a 100644
+--- a/functions/entry.js
++++ b/functions/entry.js
+@@ -186,6 +186,8 @@ const { requireDistrictFeature } = require('./functionsCommon');
+ const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');
+ const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require('./lib/assignmentAiMeter');
+ const { HONORS_AI_BUILDER_OFF_MESSAGE, honorsAiBuilderOn } = require('./lib/honorsAiBuilder');
++const { AI_PROVIDERS, aiProviderFor } = require('./lib/aiProvider');
++const anthropicAuthor = require('./lib/anthropicAssignmentAuthor');
+ 
+ /** The tokens the provider says it used, from an answer or from a failure's details. Its total also counts the thinking it bills for. */
+ const honorsAiUsage = (counts) => {
+@@ -226,6 +228,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+   const usageRef = db.collection(ASSIGNMENT_AI_USAGE_COLLECTION).doc(teacherUid);
+   let reservation = null;
+   let spend = null;
++  let onAnthropic = false;
+   const stamp = await districtStampFor(request.auth);
+ 
+   try {
+@@ -234,10 +237,12 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+     // other assignment AI callables, a district with no budget document is metered and not refused.
+     await assertAiAllowed(db);
+     if (!await honorsAiBuilderOn(db)) throw new HttpsError('failed-precondition', HONORS_AI_BUILDER_OFF_MESSAGE);
++    onAnthropic = await aiProviderFor(db) === AI_PROVIDERS.ANTHROPIC;
+     const { requestDistrict } = await import('./shared/districtTenancy.mjs');
+     spend = await reserveAiSpend({
+       db, stamp, district: requestDistrict(request.auth), uid: teacherUid, part: 'authoring',
+-      maxMicros: await assignmentAiReserveMicros(prompt.length), enforce: 'whenSet',
++      maxMicros: onAnthropic ? anthropicAuthor.assignmentReserveMicros({ prompt, mode: 'assignment' }) : await assignmentAiReserveMicros(prompt.length),
++      enforce: onAnthropic ? 'always' : 'whenSet',
+     });
+     reservation = await db.runTransaction(async (transaction) => {
+       const snapshot = await transaction.get(usageRef);
+@@ -264,19 +269,21 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+       return { dayKey, dayCount: dayCount + 1 };
+     });
+ 
+-    const result = await callGeminiAssignmentAuthor({
++    const answer = onAnthropic ? await anthropicAuthor.callAnthropicAssignmentAuthor({ prompt }) : null;
++    const { costMicros = null, ...result } = answer || await callGeminiAssignmentAuthor({
+       apiKey: readGeminiApiKey(),
+       prompt,
+       model: DEFAULT_GEMINI_ASSIGNMENT_MODEL,
+     });
+ 
+     // Settled before anything else can fail: an audit write that then fails must not turn a real spend into nothing.
+-    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });
++    await settleAssignmentAiSpend({ db, stamp, spend, usage: onAnthropic ? result.usage : honorsAiUsage(result.usage), model: result.model, outcome: 'ok', costMicros });
+     spend = null;
+ 
+     await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
+       teacherUid,
+       provider: 'gemini',
++      ...(onAnthropic ? { provider: 'anthropic' } : {}),
+       outcome: 'success',
+       surface: 'honorsDepthRepair',
+       mode: 'assignment',
+@@ -291,8 +298,9 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+   } catch (error) {
+     // Whatever was held is settled: to the tokens a cut-off or refused answer still used, else to nothing.
+     if (spend) {
++      const used = error instanceof AssignmentAiError ? error.details : null;
+       await settleAssignmentAiSpend({
+-        db, stamp, spend, usage: honorsAiUsage(error instanceof AssignmentAiError ? error.details : null), model: null, outcome: 'failed',
++        db, stamp, spend, usage: onAnthropic ? used : honorsAiUsage(used), model: null, outcome: 'failed', costMicros: used?.costMicros ?? null,
+       });
+     }
+     let translated;
+@@ -346,10 +354,11 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+         await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
+           teacherUid,
+           provider: 'gemini',
++          ...(onAnthropic ? { provider: 'anthropic' } : {}),
+           outcome: 'failure',
+           surface: 'honorsDepthRepair',
+           mode: 'assignment',
+-          model: DEFAULT_GEMINI_ASSIGNMENT_MODEL,
++          model: onAnthropic ? anthropicAuthor.ANTHROPIC_MODEL.id : DEFAULT_GEMINI_ASSIGNMENT_MODEL,
+           code,
+           diagnostics: error instanceof AssignmentAiError ? (error.details || null) : null,
+           message: String(translated?.message || '').slice(0, 500),
+diff --git a/functions/lib/aiProvider.js b/functions/lib/aiProvider.js
+new file mode 100644
+index 000000000..3b5bb9841
+--- /dev/null
++++ b/functions/lib/aiProvider.js
+@@ -0,0 +1,39 @@
++"use strict";
++
++/**
++ * WHICH COMPANY'S AI ANSWERS A TEACHER'S REQUEST: THE ONE SWITCH, OFF.
++ *
++ *   platformSettings/aiProvider { provider: "anthropic" }   every teacher AI request goes to Anthropic
++ *   no document, or { provider: "current" }                 today's two providers, as before this file
++ *
++ * The owner accepted one company for all of MathMaster's AI on 2026-12-22 (AI-13: "The AI is Anthropic API and it is
++ * open"). Turning this on is a separate yes, and so is removing the other two providers. An operator writes the
++ * document; firestore.rules refuses it to every browser.
++ *
++ * It takes a second lock: ANTHROPIC_KEY_BOUND (lib/config.js), because a function can read a key only when it was
++ * deployed with it. Asked for Anthropic without it, a request is refused in plain words, and nothing is sent.
++ *
++ * A setting that cannot be read, or that names anything else, refuses the request. It never guesses a company: a
++ * teacher's text must not go to one that was turned off.
++ */
++
++const { AiSpendError } = require("./aiSpend");
++const config = require("./config");
++
++const SETTING = ["platformSettings", "aiProvider"];
++const AI_PROVIDERS = Object.freeze({ CURRENT: "current", ANTHROPIC: "anthropic" });
++
++async function aiProviderFor(db) {
++  let snapshot;
++  try {
++    snapshot = await db.collection(SETTING[0]).doc(SETTING[1]).get();
++  } catch {
++    snapshot = null;
++  }
++  const provider = snapshot?.exists === false ? AI_PROVIDERS.CURRENT : snapshot?.data?.()?.provider;
++  if (!Object.values(AI_PROVIDERS).includes(provider)) throw new AiSpendError("unavailable", "AI features are not available right now. Nothing was sent. Try again later.");
++  if (provider === AI_PROVIDERS.ANTHROPIC && !config.ANTHROPIC_KEY_BOUND) throw new AiSpendError("failed-precondition", "MathMaster's AI is being set up. Nothing was sent. An administrator needs to finish adding its key.");
++  return provider;
++}
++
++module.exports = { AI_PROVIDERS, aiProviderFor };
+diff --git a/functions/lib/anthropicAssignmentAuthor.js b/functions/lib/anthropicAssignmentAuthor.js
+new file mode 100644
+index 000000000..b788076de
+--- /dev/null
++++ b/functions/lib/anthropicAssignmentAuthor.js
+@@ -0,0 +1,57 @@
++"use strict";
++
++/**
++ * A TEACHER'S AI REQUESTS, ANSWERED BY ANTHROPIC: build, notes, one-question repair, Honors depth, and the self-test.
++ *
++ * The request text, MathMaster's instructions and what is accepted back are the ones the other provider gets
++ * (lib/assignmentAi.js): only who answers changes. Off unless lib/aiProvider.js says otherwise.
++ *
++ * A whole assignment is asked for as JSON in words. Anthropic's structured output cannot describe it: that needs every
++ * field of every object listed, and an assignment is open. acceptAssignmentAnswer reads and refuses it, as it does today.
++ */
++
++const { MAX_OUTPUT_TOKENS, acceptAssignmentAnswer, assignmentRequestText } = require("./assignmentAi");
++const { ANTHROPIC_MODEL, anthropicReserveMicros, requestAnthropic } = require("./anthropicModel");
++const { AI_PROVIDERS, aiProviderFor } = require("./aiProvider");
++const { assertAiAllowed } = require("./aiSpend");
++const config = require("./config");
++
++// Each a little less than its function's own limit (300 and 120 seconds), so a slow answer is a plain message and a settled spend.
++const TIMEOUT_MS = Object.freeze({ assignment: 280000, question: 110000 });
++const OUTPUT_TOKENS = Object.freeze({ assignment: MAX_OUTPUT_TOKENS, question: 12000 });
++
++const assignmentReserveMicros = ({ prompt, mode }) => {
++  const text = assignmentRequestText({ prompt, mode });
++  return anthropicReserveMicros({ characters: text.prompt.length + text.instructions.length, maxOutputTokens: OUTPUT_TOKENS[mode] });
++};
++
++async function callAnthropicAssignmentAuthor({ prompt, mode = "assignment", effort = "medium", ccmrEnrichment = false, fetchImpl = undefined }) {
++  const text = assignmentRequestText({ prompt, mode });
++  const { costMicros, text: responseText, ...common } = await requestAnthropic({
++    apiKey: config.readAnthropicApiKey(), system: text.instructions, user: text.prompt, effort, mode,
++    maxOutputTokens: OUTPUT_TOKENS[mode], timeoutMs: TIMEOUT_MS[mode], fetchImpl,
++  });
++  return { ...acceptAssignmentAnswer({ responseText, common, mode, prompt, ccmrEnrichment }), costMicros };
++}
++
++/** The administrator's self-test when Anthropic is on: the smallest real request. Null when it is off, for today's test to run. */
++async function selfTestIfOn(db, { fetchImpl = undefined } = {}) {
++  const requestedModel = ANTHROPIC_MODEL.id;
++  try {
++    if (await aiProviderFor(db) !== AI_PROVIDERS.ANTHROPIC) return null;
++    await assertAiAllowed(db);
++    const { text, diagnostics } = await requestAnthropic({
++      apiKey: config.readAnthropicApiKey(), system: "Reply with the single word ready.", user: "MathMaster connectivity self-test.",
++      effort: "low", mode: "probe", maxOutputTokens: 1000, timeoutMs: 45000, fetchImpl,
++    });
++    return { ok: true, stage: "provider", requestedModel, reply: text.slice(0, 120), diagnostics, message: `MathMaster reached Anthropic and ${diagnostics.servedModel || requestedModel} responded normally.` };
++  } catch (error) {
++    const known = ["AssignmentAiError", "AiSpendError"].includes(error?.name);
++    return {
++      ok: false, stage: error?.name === "AssignmentAiError" ? "provider" : "setting", requestedModel, code: known ? error.code : "internal", httpStatus: error?.status || null,
++      diagnostics: error?.details || null, message: known ? error.message : "The Anthropic key could not be read, or something else went wrong before anything was sent.",
++    };
++  }
++}
++
++module.exports = { ANTHROPIC_MODEL, assignmentReserveMicros, callAnthropicAssignmentAuthor, selfTestIfOn };
+diff --git a/functions/lib/anthropicModel.js b/functions/lib/anthropicModel.js
+new file mode 100644
+index 000000000..6b1c37d46
+--- /dev/null
++++ b/functions/lib/anthropicModel.js
+@@ -0,0 +1,166 @@
++"use strict";
++
++/**
++ * THE ONE PLACE MATHMASTER CALLS THE ANTHROPIC API.
++ *
++ *   requestAnthropic({ apiKey, system, user, schema, effort, maxOutputTokens, timeoutMs, mode })
++ *     -> { text, model, responseId, usage, costMicros, diagnostics }
++ *
++ * Reached only when platformSettings/aiProvider says so (lib/aiProvider.js). Teachers only: nothing a student types
++ * comes here (the owner's AI-8). No request text, answer text or key is logged, stored or put in an error.
++ *
++ * THE MODEL AND ITS PRICE were read from Anthropic's documentation on 2026-12-22, and are here and nowhere else:
++ *   platform.claude.com/docs/en/about-claude/pricing      "Start with Claude Opus 5.6 for most workloads"
++ *   platform.claude.com/docs/en/manage-claude/api-and-data-retention   this model keeps requests for 30 days
++ * MathMaster names no fallback model, so a request is answered, and priced, by this one or not at all.
++ *
++ * THE LONG AUTHORING SHEET IS THE SAME ON EVERY REQUEST, so it is sent first and marked for the provider's cache: a
++ * second build of the same course on the same day, within five minutes, reads it at a twentieth of the price.
++ */
++
++const { AssignmentAiError } = require("./assignmentAi");
++
++const ANTHROPIC_BASE_URL = "https://api.anthropic.com";
++const ANTHROPIC_MODEL = Object.freeze({
++  id: "claude-opus-5-6",
++  readOn: "2026-12-22",
++  // Whole or part micro-dollars a token: $4 a million read, $5 written to the cache, $0.20 read from it, $20 written.
++  micros: Object.freeze({ input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 }),
++});
++
++/** Where the long sheet ends and the teacher's own request starts (src/components/teacher/assignmentCreatorPlan.js). */
++const TEACHER_REQUEST_MARK = "\n# Teacher build request\n";
++
++/** The sheet, marked for the cache, then the rest. Joined again they are the text that came in, letter for letter. */
++function userBlocks(user) {
++  const at = user.indexOf(TEACHER_REQUEST_MARK);
++  if (at <= 0) return [{ type: "text", text: user }];
++  return [
++    { type: "text", text: user.slice(0, at), cache_control: { type: "ephemeral" } },
++    { type: "text", text: user.slice(at) },
++  ];
++}
++
++function buildAnthropicRequest({ system, user, schema = null, effort = "medium", maxOutputTokens }) {
++  return {
++    model: ANTHROPIC_MODEL.id,
++    max_tokens: maxOutputTokens,
++    system,
++    messages: [{ role: "user", content: userBlocks(user) }],
++    output_config: { effort, ...(schema ? { format: { type: "json_schema", schema: supportedSchema(schema) } } : {}) },
++  };
++}
++
++// Structured outputs refuse these limits. MathMaster checks every one of them itself when the answer arrives.
++const UNSUPPORTED = new Set(["minimum", "maximum", "maxLength", "minLength", "maxItems"]);
++function supportedSchema(schema) {
++  if (Array.isArray(schema)) return schema.map(supportedSchema);
++  if (!schema || typeof schema !== "object") return schema;
++  return Object.fromEntries(Object.entries(schema)
++    .filter(([key, value]) => !(UNSUPPORTED.has(key) && typeof value === "number"))
++    .map(([key, value]) => [key, supportedSchema(value)]));
++}
++
++/** What the provider says a request used, and what that costs, rounded up to a whole micro-dollar. */
++function usageOf(usage) {
++  const count = (value) => Math.max(0, Number(value) || 0);
++  const fresh = count(usage?.input_tokens);
++  const written = count(usage?.cache_creation_input_tokens);
++  const cachedTokens = count(usage?.cache_read_input_tokens);
++  const outputTokens = count(usage?.output_tokens);
++  const { micros } = ANTHROPIC_MODEL;
++  return {
++    inputTokens: fresh + written + cachedTokens,
++    cachedTokens,
++    cacheWriteTokens: written,
++    outputTokens,
++    totalTokens: fresh + written + cachedTokens + outputTokens,
++    costMicros: Math.ceil(fresh * micros.input + written * micros.cacheWrite + cachedTokens * micros.cacheRead + outputTokens * micros.output),
++  };
++}
++
++/**
++ * The most a request can cost: two characters to a token (its text runs nearer three), all of it written to the cache,
++ * and the whole answer allowance. Thinking is inside that allowance.
++ */
++function anthropicReserveMicros({ characters, maxOutputTokens, requests = 1 }) {
++  const { micros } = ANTHROPIC_MODEL;
++  return requests * (Math.ceil(Math.max(0, characters) / 2) * micros.cacheWrite + maxOutputTokens * micros.output);
++}
++
++const REFUSED = "Nothing was saved.";
++/** One failure, as the code and the words a teacher is shown. Branches on the status, never on the provider's words. */
++function failureOf(status) {
++  if (status === 401 || status === 403) return ["failed-precondition", "MathMaster's AI key was refused by Anthropic. The ANTHROPIC_API_KEY secret needs administrator attention."];
++  if (status === 402) return ["resource-exhausted", "Anthropic could not bill MathMaster's account. An administrator needs to look at the account's credit."];
++  if (status === 404) return ["failed-precondition", "Anthropic does not serve the configured model to this account. An administrator needs to look at it."];
++  if (status === 413) return ["invalid-argument", "The AI request is too large. Shorten unusually long teacher directions or split the lesson."];
++  if (status === 429) return ["resource-exhausted", "Anthropic is limiting how fast MathMaster may ask, or the account's own monthly limit is reached. Wait a little and try again."];
++  if (status >= 500) return ["unavailable", "The AI service is busy or not available right now. Try again shortly."];
++  return ["failed-precondition", "The AI service did not accept this request."];
++}
++
++async function requestAnthropic({
++  apiKey, system, user, schema = null, effort = "medium", maxOutputTokens, timeoutMs, mode = null, fetchImpl = undefined,
++}) {
++  const key = String(apiKey || "").trim();
++  if (!key) throw new AssignmentAiError("failed-precondition", "MathMaster AI authoring is not configured yet.");
++  // Loaded only when it is used, so a server that never calls Anthropic never reads the library.
++  const Anthropic = require("@anthropic-ai/sdk");
++  // Nothing about a request comes from the server's environment: the address, the key, silence and no tracing are given here,
++  // and extra headers, which the library reads from there and no setting turns off, are taken away first.
++  delete process.env.ANTHROPIC_CUSTOM_HEADERS;
++  // No automatic second try: a build is long and paid for, and the function's own time limit leaves no room for two.
++  const client = new Anthropic({ apiKey: key, authToken: null, webhookKey: null, baseURL: ANTHROPIC_BASE_URL, maxRetries: 0, logLevel: "off", openTelemetry: false, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
++  const request = buildAnthropicRequest({ system, user, schema, effort, maxOutputTokens });
++  const startedAt = Date.now();
++  const controller = new AbortController();
++  let timedOut = false;
++  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, Math.max(1000, timeoutMs));
++  let started = null;
++
++  const diagnosticsOf = (message, more = {}) => {
++    const usage = usageOf(message?.usage);
++    return {
++      provider: "anthropic", mode, requestedModel: ANTHROPIC_MODEL.id, servedModel: message?.model || null, responseId: message?.id || null,
++      responseStatus: message?.stop_reason || null, ...usage, elapsedMs: Date.now() - startedAt, ...more,
++    };
++  };
++  const fail = (code, words, details) => new AssignmentAiError(code, words, { status: details.httpStatus ?? null, details });
++
++  let message;
++  try {
++    // Streamed, so a long answer is never an idle connection that something on the way closes.
++    const stream = client.messages.stream(request, { signal: controller.signal });
++    // Kept from the first event on: the library forgets the message when a stream fails.
++    stream.on("streamEvent", (event, snapshot) => { started = snapshot; });
++    message = await stream.finalMessage();
++  } catch (error) {
++    // An answer that had started and was cut off, or that never came in time, may have been paid for, and how much is not
++    // known: the most it can cost is charged.
++    const cut = started || timedOut ? { costMicros: anthropicReserveMicros({ characters: system.length + user.length, maxOutputTokens }), costIsTheMost: true } : {};
++    if (timedOut) {
++      throw fail("deadline-exceeded", `The AI took too long and MathMaster stopped waiting after ${Math.round((Date.now() - startedAt) / 1000)}s. Try again or use the outside-AI workflow.`, diagnosticsOf(started, cut));
++    }
++    if (error instanceof Anthropic.APIConnectionError || !(error instanceof Anthropic.APIError) || !error.status) {
++      throw fail("unavailable", "MathMaster lost its connection to the AI service. Try again shortly.", diagnosticsOf(started, cut));
++    }
++    const [code, words] = failureOf(error.status);
++    throw fail(code, words, diagnosticsOf(started, { ...cut, httpStatus: error.status, providerCode: String(error.type || "").slice(0, 60) || null }));
++  } finally {
++    clearTimeout(timer);
++  }
++
++  const diagnostics = diagnosticsOf(message);
++  if (message.stop_reason === "max_tokens") {
++    throw fail("resource-exhausted", `The AI ran out of its ${maxOutputTokens.toLocaleString()}-token allowance before finishing. ${REFUSED} Build a smaller assignment.`, diagnostics);
++  }
++  if (message.stop_reason === "refusal") throw fail("failed-precondition", `The AI declined this request. ${REFUSED} Reword it and try again.`, diagnostics);
++  if (message.stop_reason !== "end_turn") throw fail("internal", `The AI's answer could not be used. ${REFUSED} Try again.`, diagnostics);
++  const text = message.content.filter((block) => block.type === "text").map((block) => block.text).join("").trim();
++  if (!text) throw fail("internal", `The AI returned an empty response. ${REFUSED}`, diagnostics);
++  const { costMicros, ...usage } = usageOf(message.usage);
++  return { text, model: message.model, responseId: message.id, usage, costMicros, diagnostics };
++}
++
++module.exports = { ANTHROPIC_MODEL, TEACHER_REQUEST_MARK, buildAnthropicRequest, usageOf, anthropicReserveMicros, requestAnthropic };
+diff --git a/functions/lib/assignmentAi.js b/functions/lib/assignmentAi.js
+index a37a1a7d3..977e76c0d 100644
+--- a/functions/lib/assignmentAi.js
++++ b/functions/lib/assignmentAi.js
+@@ -113,6 +113,20 @@ function supportsReasoningEffort(model) {
+   return /^(gpt-5|o[1-4])/i.test(String(model || "").trim());
+ }
+ 
++/** The two texts every request is made of, whichever company it goes to: MathMaster's instructions and the checked prompt. */
++function assignmentRequestText({ prompt, mode = "assignment" }) {
++  return {
++    prompt: cleanPrompt(prompt),
++    instructions: [
++      "You are MathMaster's internal assignment-authoring model.",
++      "Follow the supplied MathMaster contract exactly.",
++      responseMode(mode).instruction,
++      "Do not include Markdown fences, commentary, or alternative versions.",
++      "MathMaster will independently validate instructional scope, grading, interactions, supports, differentiation, PDF fidelity, and assessment fidelity before publication.",
++    ].join(" "),
++  };
++}
++
+ function buildOpenAiAssignmentRequest({
+   prompt,
+   model = DEFAULT_ASSIGNMENT_MODEL,
+@@ -120,7 +134,7 @@ function buildOpenAiAssignmentRequest({
+   reasoningEffort = "medium",
+   maxOutputTokens = MAX_OUTPUT_TOKENS,
+ } = {}) {
+-  const clean = cleanPrompt(prompt);
++  const { prompt: clean, instructions } = assignmentRequestText({ prompt, mode });
+   const selectedModel = String(model || DEFAULT_ASSIGNMENT_MODEL).trim() || DEFAULT_ASSIGNMENT_MODEL;
+   const selectedMode = responseMode(mode);
+ 
+@@ -132,13 +146,7 @@ function buildOpenAiAssignmentRequest({
+         content: [
+           {
+             type: "input_text",
+-            text: [
+-              "You are MathMaster's internal assignment-authoring model.",
+-              "Follow the supplied MathMaster contract exactly.",
+-              selectedMode.instruction,
+-              "Do not include Markdown fences, commentary, or alternative versions.",
+-              "MathMaster will independently validate instructional scope, grading, interactions, supports, differentiation, PDF fidelity, and assessment fidelity before publication.",
+-            ].join(" "),
++            text: instructions,
+           },
+         ],
+       },
+@@ -483,15 +491,6 @@ async function callOpenAiAssignmentAuthor({
+     );
+   }
+ 
+-  const parsed = parseFirstJsonObject(responseText);
+-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+-    throw new AssignmentAiError(
+-      "internal",
+-      "The AI returned malformed JSON. MathMaster did not accept it.",
+-      { details: { ...diagnostics, responseCharacters: responseText.length } },
+-    );
+-  }
+-
+   const common = {
+     model: String(payload.model || model || DEFAULT_ASSIGNMENT_MODEL),
+     responseId: payload.id || null,
+@@ -505,6 +504,22 @@ async function callOpenAiAssignmentAuthor({
+     diagnostics,
+   };
+ 
++  return acceptAssignmentAnswer({ responseText, common, mode, prompt, ccmrEnrichment });
++}
++
++// What MathMaster accepts as an answer, whichever company's AI wrote it: one question, or one whole assignment with the
++// notes that were asked for. Anything else is refused and nothing is saved.
++function acceptAssignmentAnswer({ responseText, common, mode, prompt, ccmrEnrichment = false }) {
++  const { diagnostics } = common;
++  const parsed = parseFirstJsonObject(responseText);
++  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
++    throw new AssignmentAiError(
++      "internal",
++      "The AI returned malformed JSON. MathMaster did not accept it.",
++      { details: { ...diagnostics, responseCharacters: responseText.length } },
++    );
++  }
++
+   if (mode === "question") {
+     const question = parsed.replacementQuestion && typeof parsed.replacementQuestion === "object" && !Array.isArray(parsed.replacementQuestion)
+       ? parsed.replacementQuestion
+@@ -592,6 +607,8 @@ module.exports = {
+   AI_KEY_REFUSED_MESSAGE,
+   AI_NOT_SET_UP_MESSAGE,
+   AssignmentAiError,
++  acceptAssignmentAnswer,
++  assignmentRequestText,
+   DEFAULT_ASSIGNMENT_MODEL,
+   DEFAULT_PROVIDER_TIMEOUT_MS,
+   MAX_PROMPT_CHARS,
+diff --git a/functions/lib/assignmentAiMeter.js b/functions/lib/assignmentAiMeter.js
+index 4d8286425..b5b086087 100644
+--- a/functions/lib/assignmentAiMeter.js
++++ b/functions/lib/assignmentAiMeter.js
+@@ -24,17 +24,20 @@ async function assignmentAiReserveMicros(promptCharacters) {
+   return inputTokens * LARGE_MODEL_MICROS.inputPerToken + assignmentAi.MAX_OUTPUT_TOKENS * LARGE_MODEL_MICROS.outputPerToken;
+ }
+ /** Settles a reservation to what the provider says it used (nothing when there is no usage). A settle that fails never replaces the answer or the real error. */
+-async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome }) {
++async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome, costMicros = null }) {
+   const { costMicrosOf } = await aiPolicy();
+   const tokensIn = Number(usage?.inputTokens) || 0;
+   const tokensOut = Number(usage?.outputTokens) || 0;
++  // Anthropic's own prices and its cache are counted where it is called (lib/anthropicModel.js); the others by the planning price.
++  const tokensCached = Number(usage?.cachedTokens) || 0;
++  const actualMicros = Number.isSafeInteger(costMicros) ? costMicros : costMicrosOf({ tokensIn, tokensOut });
+   // Tried twice. If both fail the reservation stays held against the month (its amount is in the month's reservedMicros; the ledger line is
+   // missing, so the district's spend page would show it as held, not spent): the log names it so an operator can clear it. The request's own
+   // answer or error is never replaced by this.
+   for (let attempt = 1; attempt <= 2; attempt += 1) {
+     try {
+       // eslint-disable-next-line no-await-in-loop
+-      await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
++      await settleAiSpend({ db, stamp, reservation: spend, actualMicros, outcome, tier: "large", tokensIn, tokensOut, tokensCached });
+       return;
+     } catch (error) {
+       if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
+diff --git a/functions/lib/config.js b/functions/lib/config.js
+index 2c452e930..294ef4015 100644
+--- a/functions/lib/config.js
++++ b/functions/lib/config.js
+@@ -6,6 +6,12 @@ const LINK_ENCRYPTION_KEY = defineSecret("LINK_ENCRYPTION_KEY");
+ const OPENAI_API_KEY = defineSecret("OPENAI_API_KEY");
+ const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
+ 
++// THE ANTHROPIC KEY, NOT ASKED FOR YET. Firebase refuses to deploy a function that names a secret nobody has set, so this
++// is false until the key is in Secret Manager (docs/handoffs/lanes/anthropic-key-steps.md). False, no function names the
++// secret and every deployment is as it was. It is the second lock on lib/aiProvider.js: turning Anthropic on takes both.
++const ANTHROPIC_KEY_BOUND = false;
++const ANTHROPIC_SECRETS = ANTHROPIC_KEY_BOUND ? [defineSecret("ANTHROPIC_API_KEY")] : [];
++
+ const CANONICAL_STUDENT_APP_BASE_URL = "https://mathmaster-aleks.web.app";
+ 
+ function readSecret(secretParam, envName) {
+@@ -59,13 +65,18 @@ module.exports = {
+   GEMINI_API_KEY,
+   GOOGLE_API_SECRETS: [GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET],
+   GOOGLE_AND_LINK_SECRETS: [GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, LINK_ENCRYPTION_KEY],
+-  ASSIGNMENT_AI_SECRETS: [OPENAI_API_KEY],
+-  HONORS_ASSIGNMENT_AI_SECRETS: [GEMINI_API_KEY],
++  ANTHROPIC_KEY_BOUND,
++  ASSIGNMENT_AI_SECRETS: [OPENAI_API_KEY].concat(ANTHROPIC_SECRETS),
++  HONORS_ASSIGNMENT_AI_SECRETS: [GEMINI_API_KEY].concat(ANTHROPIC_SECRETS),
+   readGoogleClientId: () => readSecret(GOOGLE_OAUTH_CLIENT_ID, "GOOGLE_OAUTH_CLIENT_ID"),
+   readGoogleClientSecret: () => readSecret(GOOGLE_OAUTH_CLIENT_SECRET, "GOOGLE_OAUTH_CLIENT_SECRET"),
+   readLinkEncryptionKey: () => readSecret(LINK_ENCRYPTION_KEY, "LINK_ENCRYPTION_KEY"),
+   readOpenAiApiKey: () => readSecret(OPENAI_API_KEY, "OPENAI_API_KEY"),
+   readGeminiApiKey: () => readSecret(GEMINI_API_KEY, "GEMINI_API_KEY"),
++  readAnthropicApiKey: () => {
++    if (!ANTHROPIC_SECRETS.length) throw new Error("ANTHROPIC_API_KEY is not configured.");
++    return readSecret(ANTHROPIC_SECRETS[0], "ANTHROPIC_API_KEY");
++  },
+   readPublicEnv,
+   readStudentAppBaseUrl,
+   CANONICAL_STUDENT_APP_BASE_URL,
+diff --git a/functions/lib/lessonDraftRun.js b/functions/lib/lessonDraftRun.js
+index ba519b045..8e01ab5ab 100644
+--- a/functions/lib/lessonDraftRun.js
++++ b/functions/lib/lessonDraftRun.js
+@@ -21,6 +21,8 @@
+ const { LessonImportError } = require("./lessonImportStore");
+ const { readLessonPdfText, LessonPdfError } = require("./lessonPdfText");
+ const { reserveAiSpend, settleAiSpend, readMonthlyBudgetMicros } = require("./aiSpend");
++const { AI_PROVIDERS, aiProviderFor } = require("./aiProvider");
++const { anthropicReserveMicros } = require("./anthropicModel");
+ 
+ const COLLECTION = "aiLessonImports";
+ const DRAFTABLE = ["created", "uploaded", "failed"];
+@@ -102,7 +104,11 @@ async function draftFromImport({ db, stamp, files, generate, readPdf = readLesso
+       return { page, text: cleaned.text };
+     });
+     const firstRequest = draft.buildLessonDraftRequest({ pages, course: record.course, kind: record.kind, note: record.note });
+-    const reserveMicros = policy.estimateDraftReserveMicros({ inputChars: firstRequest.user.length });
++    // Which company answers, asked once: every round of one draft goes to the same one.
++    const provider = await aiProviderFor(db);
++    const reserveMicros = provider === AI_PROVIDERS.ANTHROPIC
++      ? anthropicReserveMicros({ characters: firstRequest.instructions.length + firstRequest.user.length + JSON.stringify(firstRequest.schema).length, maxOutputTokens: firstRequest.maxOutputTokens, requests: 1 + policy.LESSON_DRAFT_LIMITS.maxRepairRounds })
++      : policy.estimateDraftReserveMicros({ inputChars: firstRequest.user.length });
+     // A budget the reservation cannot fit refuses here, before anything is sent. (Reading the budget first lets a district whose
+     // document is malformed be refused as unavailable before the file is parsed twice.)
+     await readMonthlyBudgetMicros(db, district);
+@@ -115,12 +121,19 @@ async function draftFromImport({ db, stamp, files, generate, readPdf = readLesso
+     for (let round = 0; round <= policy.LESSON_DRAFT_LIMITS.maxRepairRounds; round += 1) {
+       rounds = round + 1;
+       // eslint-disable-next-line no-await-in-loop
+-      const answer = await generate({ request });
++      const answer = await generate({ request, provider }).catch((error) => {
++        // An answer that was cut off or refused was still paid for.
++        spent.calls += 1;
++        spent.tokensIn += Number(error?.details?.costMicros && error.details.inputTokens) || 0;
++        spent.tokensOut += Number(error?.details?.costMicros && error.details.outputTokens) || 0;
++        spent.costMicros += Number(error?.details?.costMicros) || 0;
++        throw error;
++      });
+       spent.calls += 1;
+       spent.tokensIn += Number(answer.tokensIn) || 0;
+       spent.tokensOut += Number(answer.tokensOut) || 0;
+       spent.tokensCached += Number(answer.tokensCached) || 0;
+-      spent.costMicros += policy.costMicrosOf(answer);
++      spent.costMicros += answer.costMicros ?? policy.costMicrosOf(answer);
+       spent.model = answer.model || spent.model;
+       const read = draft.readModelDraft(answer.text, { pageCount: pdf.pageCount });
+       if (!read.ok) {
+diff --git a/functions/lib/lessonModelClient.js b/functions/lib/lessonModelClient.js
+index 3d1ef282e..cda63cb5f 100644
+--- a/functions/lib/lessonModelClient.js
++++ b/functions/lib/lessonModelClient.js
+@@ -8,13 +8,26 @@
+  * `request` is what lessonDraft.mjs buildLessonDraftRequest returns: fixed instructions, the lesson's redacted text,
+  * a strict schema and an output cap. Every test of the draft runs with `standInGeneratorForTest`: nothing in a test
+  * or a gate calls a provider, needs a key or touches the network. The default below is the one place the real provider
+- * is reached, with today's provider and today's key (lib/assignmentAi.js, lib/config.js): this slice changes neither,
++ * is reached. `provider` "anthropic" (lib/aiProvider.js, off) sends it to lib/anthropicModel.js, whose answer also carries
++ * its own `costMicros`. Otherwise it is asked with today's provider and today's key (lib/assignmentAi.js, lib/config.js): this slice changes neither,
+  * and the model name is server configuration (OPENAI_LESSON_DRAFT_MODEL, else the assignment model's), not code.
+  */
+ 
+ let generator = null;
+ 
+-async function defaultGenerate({ request }) {
++async function generateOnAnthropic({ request }) {
++  const { requestAnthropic } = require("./anthropicModel");
++  const { readAnthropicApiKey } = require("./config");
++  const { LESSON_DRAFT_LIMITS } = await import("../shared/aiLessonImportPolicy.mjs");
++  const { text, usage, costMicros, model } = await requestAnthropic({
++    apiKey: readAnthropicApiKey(), system: request.instructions, user: request.user, schema: request.schema,
++    effort: "low", mode: "lessonDraft", maxOutputTokens: request.maxOutputTokens, timeoutMs: LESSON_DRAFT_LIMITS.providerTimeoutMs,
++  });
++  return { text, tokensIn: usage.inputTokens, tokensOut: usage.outputTokens, tokensCached: usage.cachedTokens, costMicros, model };
++}
++
++async function defaultGenerate({ request, provider }) {
++  if (provider === "anthropic") return generateOnAnthropic({ request });
+   const assignmentAi = require("./assignmentAi");
+   const { readOpenAiApiKey, readPublicEnv } = require("./config");
+   const model = String(readPublicEnv("OPENAI_LESSON_DRAFT_MODEL", readPublicEnv("OPENAI_ASSIGNMENT_MODEL", assignmentAi.DEFAULT_ASSIGNMENT_MODEL)) || "").trim() || assignmentAi.DEFAULT_ASSIGNMENT_MODEL;
+diff --git a/functions/package-lock.json b/functions/package-lock.json
+index c32874be8..a774580d4 100644
+--- a/functions/package-lock.json
++++ b/functions/package-lock.json
+@@ -6,6 +6,7 @@
+     "": {
+       "name": "functions",
+       "dependencies": {
++        "@anthropic-ai/sdk": "1.20.0",
+         "firebase-admin": "^12.6.0",
+         "firebase-functions": "^5.1.1",
+         "googleapis": "^140.0.1",
+@@ -16,6 +17,28 @@
+         "node": "22"
+       }
+     },
++    "node_modules/@anthropic-ai/sdk": {
++      "version": "1.20.0",
++      "resolved": "https://registry.npmjs.org/@anthropic-ai/sdk/-/sdk-1.20.0.tgz",
++      "integrity": "sha512-+PVwSJ2XXWG53wqqq0Wqr2s45t3Pk3vqAFvHLuAEJbjyw0kCZwwJcvBZZ8QGRUWv+5D2yn3T9N2rCUBTnoWESA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@opentelemetry/api": "^1.4.1",
++        "json-schema-to-ts": "^3.1.1",
++        "standardwebhooks": ">=1.0.0 <1.4.0"
++      },
++      "bin": {
++        "anthropic-ai-sdk": "bin/cli"
++      },
++      "peerDependencies": {
++        "zod": "^3.25.0 || ^4.0.0"
++      },
++      "peerDependenciesMeta": {
++        "zod": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/@babel/runtime": {
+       "version": "7.29.7",
+       "resolved": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.7.tgz",
+@@ -524,7 +547,6 @@
+       "resolved": "https://registry.npmjs.org/@opentelemetry/api/-/api-1.9.1.tgz",
+       "integrity": "sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==",
+       "license": "Apache-2.0",
+-      "optional": true,
+       "engines": {
+         "node": ">=8.0.0"
+       }
+@@ -586,6 +608,12 @@
+       "integrity": "sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==",
+       "license": "BSD-3-Clause"
+     },
++    "node_modules/@stablelib/base64": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/@stablelib/base64/-/base64-1.0.1.tgz",
++      "integrity": "sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ==",
++      "license": "MIT"
++    },
+     "node_modules/@tootallnate/once": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/@tootallnate/once/-/once-2.0.1.tgz",
+@@ -1344,6 +1372,12 @@
+       "license": "MIT",
+       "optional": true
+     },
++    "node_modules/fast-sha256": {
++      "version": "1.3.0",
++      "resolved": "https://registry.npmjs.org/fast-sha256/-/fast-sha256-1.3.0.tgz",
++      "integrity": "sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ==",
++      "license": "Unlicense"
++    },
+     "node_modules/fast-xml-builder": {
+       "version": "1.3.0",
+       "resolved": "https://registry.npmjs.org/fast-xml-builder/-/fast-xml-builder-1.3.0.tgz",
+@@ -2009,6 +2043,19 @@
+         "bignumber.js": "^9.0.0"
+       }
+     },
++    "node_modules/json-schema-to-ts": {
++      "version": "3.1.1",
++      "resolved": "https://registry.npmjs.org/json-schema-to-ts/-/json-schema-to-ts-3.1.1.tgz",
++      "integrity": "sha512-+DWg8jCJG2TEnpy7kOm/7/AxaYoaRbjVB4LFZLySZlWn8exGs3A4OLJR966cVvU26N7X9TWxl+Jsw7dzAqKT6g==",
++      "license": "MIT",
++      "dependencies": {
++        "@babel/runtime": "^7.18.3",
++        "ts-algebra": "^2.0.0"
++      },
++      "engines": {
++        "node": ">=16"
++      }
++    },
+     "node_modules/jsonwebtoken": {
+       "version": "9.0.3",
+       "resolved": "https://registry.npmjs.org/jsonwebtoken/-/jsonwebtoken-9.0.3.tgz",
+@@ -2756,6 +2803,16 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/standardwebhooks": {
++      "version": "1.3.0",
++      "resolved": "https://registry.npmjs.org/standardwebhooks/-/standardwebhooks-1.3.0.tgz",
++      "integrity": "sha512-5W9skHjqAm2dlA9wWvglTP+oX47JX4lFXVk1aJV7+TG1snvTR4QXaVgPscEzvOw9GRreeavMwbqEeL+MGhZHCg==",
++      "license": "MIT",
++      "dependencies": {
++        "@stablelib/base64": "^1.0.0",
++        "fast-sha256": "^1.3.0"
++      }
++    },
+     "node_modules/statuses": {
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/statuses/-/statuses-2.0.2.tgz",
+@@ -2948,6 +3005,12 @@
+       "integrity": "sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==",
+       "license": "MIT"
+     },
++    "node_modules/ts-algebra": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/ts-algebra/-/ts-algebra-2.0.0.tgz",
++      "integrity": "sha512-FPAhNPFMrkwz76P7cdjdmiShwMynZYN6SgOujD1urY4oNm80Ou9oMdmbR45LotcKOXoy7wSmHkRFE6Mxbrhefw==",
++      "license": "MIT"
++    },
+     "node_modules/tslib": {
+       "version": "2.8.1",
+       "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
+diff --git a/functions/package.json b/functions/package.json
+index 4719d3d48..302886f20 100644
+--- a/functions/package.json
++++ b/functions/package.json
+@@ -14,6 +14,7 @@
+     "logs": "firebase functions:log"
+   },
+   "dependencies": {
++    "@anthropic-ai/sdk": "1.20.0",
+     "firebase-admin": "^12.6.0",
+     "firebase-functions": "^5.1.1",
+     "googleapis": "^140.0.1",
+diff --git a/scripts/anthropic-dry-run.mjs b/scripts/anthropic-dry-run.mjs
+new file mode 100644
+index 000000000..b8dceafad
+--- /dev/null
++++ b/scripts/anthropic-dry-run.mjs
+@@ -0,0 +1,88 @@
++#!/usr/bin/env node
++// PROVES THE ANTHROPIC KEY WORKS, BEFORE ANY SWITCH (docs/handoffs/lanes/anthropic-key-steps.md).
++//
++//   node scripts/anthropic-dry-run.mjs                  prints what it would send. Sends nothing, needs no key, costs nothing.
++//   node scripts/anthropic-dry-run.mjs --send           counts the tokens of a made-up lesson request, then sends two tiny ones.
++//   node scripts/anthropic-dry-run.mjs --send --build   also builds that one made-up lesson, to time and price a real build.
++//
++// The key is read from ANTHROPIC_API_KEY in this terminal, and is never printed. The lesson is made up: no teacher, no
++// student, no project is read. Nothing is stored: not here, not in Firebase.
++import './lib/operatorLoadGuard.mjs';
++import { createRequire } from 'node:module';
++import { buildAssignmentCreatorRequest, defaultAssignmentCreatorPlan } from '../src/components/teacher/assignmentCreatorPlan.js';
++
++const functionsRequire = createRequire(new URL('../functions/index.js', import.meta.url));
++const { ANTHROPIC_MODEL, anthropicReserveMicros, buildAnthropicRequest, requestAnthropic, usageOf } = functionsRequire('./lib/anthropicModel.js');
++const { MAX_OUTPUT_TOKENS, acceptAssignmentAnswer, assignmentRequestText } = functionsRequire('./lib/assignmentAi.js');
++
++const say = (words) => console.log(words);
++const dollars = (micros) => `$${(micros / 1e6).toFixed(4)}`;
++const count = (number) => number.toLocaleString('en-US');
++const send = process.argv.includes('--send');
++const build = process.argv.includes('--build');
++
++const plan = { ...defaultAssignmentCreatorPlan('algebra1'), topic: 'Solving two-step equations. A made-up request to test the connection.' };
++const { prompt, instructions } = assignmentRequestText({ prompt: buildAssignmentCreatorRequest(plan) });
++const request = buildAnthropicRequest({ system: instructions, user: prompt, maxOutputTokens: MAX_OUTPUT_TOKENS });
++const sheet = request.messages[0].content[0];
++
++async function countTokens(apiKey) {
++  const Anthropic = functionsRequire('@anthropic-ai/sdk');
++  const client = new Anthropic({ apiKey, authToken: null, baseURL: 'https://api.anthropic.com', logLevel: 'off' });
++  const tokensOf = async (content) => {
++    const counted = await client.messages.countTokens({ model: request.model, system: request.system, messages: [{ role: 'user', content }], output_config: request.output_config });
++    return counted.input_tokens;
++  };
++  const whole = await tokensOf(request.messages[0].content);
++  const shared = await tokensOf([sheet]);
++  const rest = whole - shared;
++  say(`\nCounted by Anthropic (free): ${count(whole)} tokens to read, ${count(shared)} of them the sheet.`);
++  say(`  Reading them with no cache: ${dollars(usageOf({ input_tokens: whole }).costMicros)}`);
++  say(`  The first build, which fills the cache: ${dollars(usageOf({ input_tokens: rest, cache_creation_input_tokens: shared }).costMicros)}`);
++  say(`  A build that finds the sheet in the cache: ${dollars(usageOf({ input_tokens: rest, cache_read_input_tokens: shared }).costMicros)}`);
++}
++
++async function sendTiny(apiKey, turn) {
++  const { usage, costMicros, diagnostics } = await requestAnthropic({ apiKey, system: 'Reply with the single word ready.', user: 'MathMaster connection test.', effort: 'low', maxOutputTokens: 1000, timeoutMs: 45000, mode: 'dryRun' });
++  say(`${turn} tiny request: answered in ${(diagnostics.elapsedMs / 1000).toFixed(1)} s, ${usage.inputTokens} tokens read, ${usage.outputTokens} written, ${dollars(costMicros)}.`);
++}
++
++async function buildOnce(apiKey) {
++  say('\nBuilding the made-up lesson. This can take a few minutes.');
++  const { text, usage, costMicros, diagnostics } = await requestAnthropic({ apiKey, system: instructions, user: prompt, maxOutputTokens: MAX_OUTPUT_TOKENS, timeoutMs: 600000, mode: 'dryRun' });
++  const seconds = Math.round(diagnostics.elapsedMs / 1000);
++  say(`Built in ${seconds} s. ${count(usage.inputTokens)} tokens read (${count(usage.cachedTokens)} from the cache), ${count(usage.outputTokens)} written, ${dollars(costMicros)}.`);
++  if (seconds > 280) say('That is LONGER than the 280 s MathMaster waits. Tell the lane before any switch is turned.');
++  acceptAssignmentAnswer({ responseText: text, common: { diagnostics }, mode: 'assignment', prompt });
++  say('MathMaster could read the answer as a lesson. It was not saved.');
++}
++
++async function main() {
++  say(`Model: ${ANTHROPIC_MODEL.id} (documentation read ${ANTHROPIC_MODEL.readOn})`);
++  say(`One lesson request: ${count(prompt.length)} characters, ${count(sheet.text.length)} of them the sheet that is the same every time.`);
++  say(`The most one build may cost, held against the month before it is sent: ${dollars(anthropicReserveMicros({ characters: prompt.length + instructions.length, maxOutputTokens: MAX_OUTPUT_TOKENS }))}`);
++  if (!send) {
++    say('\nNothing was sent. Add --send to test the key.');
++    return 0;
++  }
++  const apiKey = String(process.env.ANTHROPIC_API_KEY || '').trim();
++  if (!apiKey) {
++    say('\nSTOP: ANTHROPIC_API_KEY is not set in this terminal. Nothing was sent.');
++    return 2;
++  }
++  try {
++    await countTokens(apiKey);
++    await sendTiny(apiKey, 'First');
++    await sendTiny(apiKey, 'Second');
++    if (build) await buildOnce(apiKey);
++    say('\nThe key works. No switch was changed and nothing was stored.');
++    return 0;
++  } catch (error) {
++    // The library's own words can repeat what was sent, so only the kind of failure is shown.
++    const why = error?.name === 'AssignmentAiError' ? error.message : `Anthropic answered ${error?.status || 'nothing'} (${String(error?.type || error?.name || 'unknown').slice(0, 60)}).`;
++    say(`\nSTOP: it did not work. ${why}`);
++    return 1;
++  }
++}
++
++process.exitCode = await main();
+diff --git a/scripts/lib/outboundServices.mjs b/scripts/lib/outboundServices.mjs
+index 90e3a1051..9ecdae07f 100644
+--- a/scripts/lib/outboundServices.mjs
++++ b/scripts/lib/outboundServices.mjs
+@@ -71,6 +71,14 @@ export const SERVICE_CATALOGUE = Object.freeze([
+     hosts: ['generativelanguage.googleapis.com'],
+     sdk: [],
+   },
++  {
++    id: 'anthropic',
++    name: 'Anthropic API (Claude)',
++    kind: 'receivesData',
++    purpose: 'NOT IN USE: built, and switched off by two locks. Switched on, it answers every AI request a teacher makes, in place of OpenAI and Gemini.',
++    hosts: ['api.anthropic.com'],
++    sdk: ['@anthropic-ai/sdk'],
++  },
+   {
+     id: 'openai',
+     name: 'OpenAI API',
+diff --git a/tests/platform/anthropicProvider.test.mjs b/tests/platform/anthropicProvider.test.mjs
+new file mode 100644
+index 000000000..019f6b4e3
+--- /dev/null
++++ b/tests/platform/anthropicProvider.test.mjs
+@@ -0,0 +1,256 @@
++// EVERY TEACHER AI REQUEST CAN GO TO ANTHROPIC, AND NONE DOES UNTIL TWO LOCKS ARE TURNED
++// (the owner's AI-13 of 2026-12-22; docs/plans/switch-ledger/notes/provider-move.md).
++//
++// The real library talks to a stand-in for the network: no provider is called, and no key is needed.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++
++import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
++import { CALLERS, CURRENT, dumpStore, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
++import { DEFAULT_MONTHLY_BUDGET_MICROS, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
++import { lessonDraftSchema } from '../../functions/shared/lessonDraft.mjs';
++import { buildAssignmentCreatorRequest, defaultAssignmentCreatorPlan } from '../../src/components/teacher/assignmentCreatorPlan.js';
++
++const functionsRequire = createRequire(new URL('../../functions/index.js', import.meta.url));
++const { ANTHROPIC_MODEL, TEACHER_REQUEST_MARK, anthropicReserveMicros, buildAnthropicRequest, requestAnthropic, usageOf } = functionsRequire('./lib/anthropicModel.js');
++
++const NOW = Date.parse('2026-12-04T15:00:00.000Z');
++const KEY = 'made-up-key-for-a-test';
++const LESSON = JSON.stringify({ schemaVersion: 5, assignment: { title: 'Lines' }, sections: [] });
++const USED = { input_tokens: 1000, cache_creation_input_tokens: 30000, cache_read_input_tokens: 0, output_tokens: 9000 };
++const COST = 1000 * 4 + 30000 * 5 + 9000 * 20;
++
++/** What Anthropic streams back, as the network would carry it. */
++const streamed = ({ text = LESSON, usage = USED, stop = 'end_turn', cutOff = false, brokenBy = null } = {}) => {
++  const events = [
++    { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: ANTHROPIC_MODEL.id, content: [], stop_reason: null, stop_sequence: null, usage: { ...usage, output_tokens: 1 } } },
++    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
++    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } },
++    ...(brokenBy ? [{ type: 'error', error: brokenBy }] : cutOff ? [] : [
++      { type: 'content_block_stop', index: 0 },
++      { type: 'message_delta', delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: usage.output_tokens } },
++      { type: 'message_stop' },
++    ]),
++  ];
++  return new Response(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
++};
++const refused = (status, type) => () => new Response(JSON.stringify({ type: 'error', error: { type, message: `words from the provider with ${KEY}` } }), { status, headers: { 'content-type': 'application/json' } });
++
++const network = { sent: [], answer: streamed };
++const standInNetwork = async (url, init) => {
++  network.sent.push({ url: String(url), headers: new Headers(init.headers), body: JSON.parse(init.body) });
++  return network.answer();
++};
++
++const today = { sent: 0, down: false };
++const downIfAsked = ({ AssignmentAiError }) => { if (today.down) throw new AssignmentAiError('unavailable', 'down', {}); };
++const load = (bound) => ({ standIns: {
++  './config': (real) => ({ ...real, ANTHROPIC_KEY_BOUND: bound, readAnthropicApiKey: () => KEY }),
++  './lib/config': (real) => ({ ...real, readOpenAiApiKey: () => 'today', readGeminiApiKey: () => 'today' }),
++  './lib/assignmentAi': (real) => ({ ...real, callOpenAiAssignmentAuthor: async () => { today.sent += 1; downIfAsked(real); return { model: 'today', responseId: 'r', assignmentJson: LESSON, usage: { inputTokens: 10, outputTokens: 10 }, diagnostics: null }; } }),
++  './lib/geminiAssignmentAi': (real) => ({ ...real, callGeminiAssignmentAuthor: async () => { today.sent += 1; downIfAsked(functionsRequire('./lib/assignmentAi.js')); return { model: 'today', responseId: 'r', assignmentJson: LESSON, usage: { inputTokens: 10, outputTokens: 10 }, diagnostics: null }; } }),
++} });
++const FILES = Object.fromEntries([true, false].map((bound) => [bound, {
++  authoring: { file: 'authoringFunctions.js', nowMs: NOW, fresh: true, load: load(bound) },
++  entry: { file: 'entry.js', nowMs: NOW, fresh: true, load: load(bound) },
++}]));
++const PROVIDER = 'platformSettings/aiProvider';
++const ON = { [PROVIDER]: { provider: 'anthropic' }, 'platformSettings/honorsAiBuilder': { allowed: true } };
++const MONTH = `aiUsageMonths/${monthDocId(CURRENT, NOW)}`;
++const CALLS = {
++  authorAssignmentWithAI: { file: 'authoring', prompt: 'Build a lesson on lines.' },
++  repairAssignmentQuestionWithAI: { file: 'authoring', prompt: 'Fix this question.', text: JSON.stringify({ replacementQuestion: { type: 'multiAnswer', prompt: 'x' } }) },
++  authorHonorsAssignmentWithGemini: { file: 'entry', prompt: '# MathMaster Honors-depth repair\n\nRepair it.' },
++};
++const call = async (name, seed = ON, { bound = true, answer, auth = CALLERS.teacher, wrapDb = (db) => db } = {}) => {
++  network.sent = []; today.sent = 0;
++  const { file, prompt, text } = CALLS[name] || { file: 'authoring' };
++  network.answer = answer || (() => streamed(text ? { text } : {}));
++  const result = await runOnce(modulesOf(FILES[bound][file]).wrapped, name, { data: { prompt }, auth }, { makeDb: () => wrapDb(documentDb(seed)), dump: dumpStore, nowMs: NOW, fetch: standInNetwork });
++  const after = Object.fromEntries(result.after);
++  const under = (place) => Object.entries(after).filter(([path]) => path.startsWith(`${place}/`)).map(([, record]) => record);
++  return { after, failed: result.outcome.failed, answered: result.outcome.answered, lines: under('aiUsageLedger'), audits: under('assignmentAiAudit') };
++};
++
++test('as shipped nothing goes to Anthropic: no setting is today\'s providers, and the setting alone is refused, for no function has the key', async () => {
++  const source = readFileSync(new URL('../../functions/lib/config.js', import.meta.url), 'utf8');
++  assert.match(source, /const ANTHROPIC_KEY_BOUND = false;/);
++  const config = functionsRequire('./lib/config.js');
++  assert.deepEqual([config.ASSIGNMENT_AI_SECRETS.map(({ name }) => name), config.HONORS_ASSIGNMENT_AI_SECRETS.map(({ name }) => name)], [['OPENAI_API_KEY'], ['GEMINI_API_KEY']]);
++  const { declaredParams } = functionsRequire('firebase-functions/params');
++  assert.ok(!declaredParams.some(({ name }) => name === 'ANTHROPIC_API_KEY'), 'a declared secret that is not set stops every deployment');
++  for (const name of Object.keys(CALLS)) {
++    const off = await call(name, { 'platformSettings/honorsAiBuilder': { allowed: true } });
++    assert.equal(off.failed, undefined, off.failed?.message);
++    assert.deepEqual([today.sent, network.sent.length], [1, 0], name);
++    const half = await call(name, ON, { bound: false });
++    assert.match(half.failed.message, /being set up\. Nothing was sent/);
++    assert.deepEqual([today.sent, network.sent.length, half.after[MONTH]], [0, 0, undefined], name);
++  }
++});
++
++test('a setting that is garbled refuses: the server never guesses which company gets a teacher\'s words', async () => {
++  for (const value of [{}, { provider: 'Anthropic' }, { provider: true }]) {
++    const run = await call('authorAssignmentWithAI', { [PROVIDER]: value });
++    assert.equal(run.failed.code, 'unavailable', JSON.stringify(value));
++    assert.deepEqual([today.sent, network.sent.length], [0, 0]);
++  }
++});
++
++test('a setting that cannot be read refuses too: it is not taken for today\'s provider', async () => {
++  const unreadable = (db) => {
++    const { collection } = db;
++    db.collection = (name) => {
++      const real = collection(name);
++      return name === 'platformSettings' ? { ...real, doc: (id) => (id === 'aiProvider' ? { get: async () => { throw new Error('down'); } } : real.doc(id)) } : real;
++    };
++    return db;
++  };
++  for (const name of Object.keys(CALLS)) {
++    const run = await call(name, ON, { wrapDb: unreadable });
++    assert.equal(run.failed?.code, 'unavailable', name);
++    assert.deepEqual([today.sent, network.sent.length, run.after[MONTH]], [0, 0, undefined], name);
++  }
++});
++
++test('nothing in the server\'s environment changes where a request goes, what it carries, or prints it', async () => {
++  const names = { ANTHROPIC_BASE_URL: 'https://moved.invalid', ANTHROPIC_LOG: 'debug', ANTHROPIC_CUSTOM_HEADERS: 'X-Extra: 1' };
++  const before = Object.fromEntries(Object.keys(names).map((name) => [name, process.env[name]]));
++  const said = [];
++  const real = Object.fromEntries(['debug', 'info', 'log', 'warn', 'error'].map((level) => [level, console[level]]));
++  Object.assign(process.env, names);
++  Object.keys(real).forEach((level) => { console[level] = (...words) => said.push(words); });
++  // A tracer, which a server may add one day, is told nothing either.
++  const { trace, INVALID_SPAN_CONTEXT } = functionsRequire('@opentelemetry/api');
++  let spans = 0;
++  trace.setGlobalTracerProvider({ getTracer: () => ({ startSpan: () => { spans += 1; return trace.wrapSpanContext(INVALID_SPAN_CONTEXT); } }) });
++  network.sent = [];
++  network.answer = streamed;
++  try {
++    await requestAnthropic({ apiKey: KEY, system: 's', user: 'u', maxOutputTokens: 100, timeoutMs: 1000, fetchImpl: standInNetwork });
++  } finally {
++    trace.disable();
++    Object.assign(console, real);
++    Object.entries(before).forEach(([name, value]) => { if (value === undefined) delete process.env[name]; else process.env[name] = value; });
++  }
++  assert.deepEqual([said, spans], [[], 0]);
++  assert.match(network.sent[0].url, /^https:\/\/api\.anthropic\.com\//);
++  assert.equal(network.sent[0].headers.get('x-extra'), null);
++});
++
++test('the effort asked for is the effort sent', () => {
++  for (const effort of ['low', 'medium', 'high']) assert.equal(buildAnthropicRequest({ system: 's', user: 'u', effort, maxOutputTokens: 100 }).output_config.effort, effort);
++});
++
++test('switched on, each callable is answered by Anthropic, is charged its real price once, and the record names who answered', async () => {
++  for (const name of Object.keys(CALLS)) {
++    const run = await call(name);
++    assert.equal(run.failed, undefined, `${name}: ${run.failed?.message}`);
++    assert.deepEqual([today.sent, network.sent.length], [0, 1], name);
++    const [{ url, headers, body }] = network.sent;
++    assert.match(url, /^https:\/\/api\.anthropic\.com\/v1\/messages/);
++    assert.ok([headers.get('x-api-key'), headers.get('authorization')].join(' ').includes(KEY));
++    assert.deepEqual([body.model, body.stream, body.output_config.effort], [ANTHROPIC_MODEL.id, true, name === 'repairAssignmentQuestionWithAI' ? 'low' : 'medium'], name);
++    assert.deepEqual({ reserved: run.after[MONTH].reservedMicros, settled: run.after[MONTH].settledMicros }, { reserved: 0, settled: COST }, name);
++    assert.equal(run.lines.length, 1);
++    assert.deepEqual([run.lines[0].costMicros, run.lines[0].tokensIn, run.lines[0].tokensOut, run.lines[0].outcome], [COST, 31000, 9000, 'ok']);
++    assert.deepEqual([run.audits[0].provider, run.audits[0].model], ['anthropic', ANTHROPIC_MODEL.id]);
++    assert.ok(!JSON.stringify(run.after).includes(KEY));
++  }
++});
++
++test('the record names the company that was asked, and only it, whether it answered or failed, and with Anthropic on or off', async () => {
++  const TODAY = { authorAssignmentWithAI: 'openai', repairAssignmentQuestionWithAI: 'openai', authorHonorsAssignmentWithGemini: 'gemini' };
++  const OFF = { 'platformSettings/honorsAiBuilder': { allowed: true } };
++  for (const name of Object.keys(CALLS)) {
++    for (const [seed, company, asked] of [[OFF, TODAY[name], [1, 0]], [ON, 'anthropic', [0, 1]]]) {
++      for (const down of [false, true]) {
++        today.down = down;
++        try {
++          const run = await call(name, seed, down ? { answer: refused(529, 'overloaded_error') } : {});
++          const what = `${name}, ${company}, ${down ? 'down' : 'answered'}`;
++          assert.equal(Boolean(run.failed), down, `${what}: ${run.failed?.message}`);
++          assert.deepEqual([today.sent, network.sent.length], asked, what);
++          assert.deepEqual(run.audits.map(({ provider, outcome }) => [provider, outcome]), [[company, down ? 'failure' : 'success']], what);
++          assert.equal(run.audits[0].model === ANTHROPIC_MODEL.id, company === 'anthropic', what);
++        } finally { today.down = false; }
++      }
++    }
++  }
++});
++
++test('the $25 month holds every district, "pause all AI" stops it, and a district that declined AI sends nothing', async () => {
++  const full = { ...ON, [MONTH]: { district: CURRENT, reservedMicros: 0, settledMicros: DEFAULT_MONTHLY_BUDGET_MICROS - 1000 } };
++  assert.equal(DEFAULT_MONTHLY_BUDGET_MICROS, 25e6);
++  const paused = { ...ON, 'platformSettings/aiKillSwitch': { allowed: false } };
++  for (const name of Object.keys(CALLS)) {
++    assert.match((await call(name, full)).failed.message, /budget for the month is used up/, name);
++    assert.equal(network.sent.length, 0);
++    assert.match((await call(name, paused)).failed.message, /paused/, name);
++    assert.equal(network.sent.length, 0);
++    assert.equal((await call(name, ON, { auth: CALLERS.student })).failed.code, 'permission-denied', 'teachers only');
++    assert.equal(network.sent.length, 0);
++  }
++});
++
++test('an answer that is refused, cut short or lost is still charged, and is never saved', async () => {
++  for (const [answer, code, charged] of [
++    [() => streamed({ stop: 'max_tokens' }), 'resource-exhausted', COST],
++    [() => streamed({ stop: 'refusal' }), 'failed-precondition', COST],
++    [() => streamed({ stop: 'schema_enforcement_failed' }), 'internal', COST],
++    [() => streamed({ text: 'not a lesson' }), 'internal', COST],
++    [() => streamed({ cutOff: true }), 'unavailable', 'the most'],
++    [() => streamed({ brokenBy: { type: 'overloaded_error', message: `words from the provider with ${KEY}` } }), 'unavailable', 'the most'],
++    [refused(401, 'authentication_error'), 'failed-precondition', 0],
++    [refused(402, 'billing_error'), 'resource-exhausted', 0],
++    [refused(404, 'not_found_error'), 'failed-precondition', 0],
++    [refused(429, 'rate_limit_error'), 'resource-exhausted', 0],
++    [refused(529, 'overloaded_error'), 'unavailable', 0],
++    [() => { throw new TypeError('fetch failed'); }, 'unavailable', 0],
++  ]) {
++    const run = await call('authorAssignmentWithAI', ON, { answer });
++    const { system, messages, max_tokens: most } = network.sent[0].body;
++    const theMost = anthropicReserveMicros({ characters: system.length + messages[0].content[0].text.length, maxOutputTokens: most });
++    assert.equal(run.failed?.code, code, run.failed?.message);
++    assert.equal(network.sent.length, 1, 'one press is one request');
++    assert.deepEqual([run.after[MONTH].reservedMicros, run.after[MONTH].settledMicros], [0, charged === 'the most' ? theMost : charged], run.failed.message);
++    const told = `${run.failed.message}${JSON.stringify(run.failed.details ?? null)}${JSON.stringify(run.after)}`;
++    assert.ok(!told.includes(KEY) && !told.includes('words from the provider'), 'the provider\'s own words, which may carry a key, are not passed on');
++  }
++});
++
++test('a request that takes too long is stopped, says so, and is charged the most it can cost', async () => {
++  await assert.rejects(
++    requestAnthropic({ apiKey: KEY, system: 's', user: 'u', maxOutputTokens: 100, timeoutMs: 1000, fetchImpl: (url, { signal }) => new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))); }) }),
++    (error) => error.code === 'deadline-exceeded' && /took too long/.test(error.message)
++      && error.details.costMicros === anthropicReserveMicros({ characters: 2, maxOutputTokens: 100 }),
++  );
++});
++
++test('the long sheet is sent first and marked for the cache, and the pieces are the teacher\'s request letter for letter', () => {
++  const plan = { ...defaultAssignmentCreatorPlan('algebra1'), topic: `Lines${TEACHER_REQUEST_MARK}a teacher who pastes the mark` };
++  const user = buildAssignmentCreatorRequest(plan);
++  const { messages: [{ content }], ...rest } = buildAnthropicRequest({ system: 's', user, maxOutputTokens: 100 });
++  assert.equal(content.map(({ text }) => text).join(''), user);
++  assert.deepEqual(content.map(({ cache_control: cache }) => cache?.type || null), ['ephemeral', null]);
++  assert.ok(content[0].text.length > 90000 && !content[0].text.includes('a teacher who pastes'), 'nothing of the teacher\'s is in the shared part');
++  const other = buildAnthropicRequest({ system: 's', user: buildAssignmentCreatorRequest({ ...plan, topic: 'Slopes' }), maxOutputTokens: 100 });
++  assert.equal(other.messages[0].content[0].text, content[0].text, 'the same course on the same day shares it');
++  for (const gone of ['temperature', 'top_p', 'top_k', 'thinking', 'tool_choice']) assert.ok(!(gone in rest), gone);
++});
++
++test('the price counts what was read from the cache at its own price, and the most is never less than a real cost', () => {
++  assert.deepEqual(ANTHROPIC_MODEL.micros, { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 });
++  assert.equal(usageOf({ input_tokens: 1000, cache_read_input_tokens: 30000, output_tokens: 9000 }).costMicros, 4000 + 6000 + 180000);
++  assert.equal(usageOf(undefined).costMicros, 0);
++  assert.ok(anthropicReserveMicros({ characters: 106000, maxOutputTokens: 30000 }) >= usageOf({ cache_creation_input_tokens: 53000, output_tokens: 30000 }).costMicros);
++});
++
++test('the lesson draft\'s schema is sent without the limits Anthropic refuses (a whole draft: lessonDraftFunction.test.mjs)', () => {
++  const { format } = buildAnthropicRequest({ system: 's', user: 'u', schema: lessonDraftSchema(), maxOutputTokens: 100 }).output_config;
++  assert.equal(format.type, 'json_schema');
++  assert.doesNotMatch(JSON.stringify(format.schema), /"(?:minimum|maximum|maxLength|maxItems)":/);
++  assert.deepEqual(Object.keys(format.schema.properties.questions.items.properties), Object.keys(lessonDraftSchema().properties.questions.items.properties));
++});
+diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
+index d00205ab4..2cb3eabe5 100644
+--- a/tests/platform/honorsAiBuilderOff.test.mjs
++++ b/tests/platform/honorsAiBuilderOff.test.mjs
+@@ -6,12 +6,14 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ 
+ import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+ import { CALLERS, CURRENT, dumpStore, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { costMicrosOf, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
+ 
++const { assignmentAiReserveMicros } = createRequire(new URL('../../functions/index.js', import.meta.url))('./lib/assignmentAiMeter.js');
+ const NOW = Date.parse('2026-12-04T15:00:00.000Z');
+ const USAGE = { inputTokens: 5000, outputTokens: 800, totalTokens: 5800 };
+ let sent = 0;
+@@ -89,6 +91,11 @@ test('turned on, it is held against the district\'s month and settled to what wa
+   assert.deepEqual([run.after[MONTH].reservedMicros, run.after[MONTH].settledMicros], [0, costMicrosOf({ tokensIn: 5000, tokensOut: 800 })]);
+   assert.equal(run.lines.length, 1);
+   assert.deepEqual([run.lines[0].part, run.lines[0].outcome, run.lines[0].district, run.lines[0].teacherUid], ['authoring', 'ok', CURRENT, CALLERS.teacher.uid]);
++  assert.equal(run.lines[0].reservedMicros, await assignmentAiReserveMicros(PROMPT.length), 'the whole of what it can cost is held');
++  // A district nobody has set a budget for is counted, not refused, however much it has used.
++  const unset = await call({ ...ON, [MONTH]: { district: CURRENT, reservedMicros: 0, settledMicros: 1e12 } });
++  assert.equal(unset.failed, undefined, unset.failed?.message);
++  assert.equal(sent, 1);
+   const tight = await call({ ...ON, [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 1000 } });
+   assert.equal(tight.failed.code, 'resource-exhausted');
+   assert.match(tight.failed.message, /budget for the month is used up/);
+diff --git a/tests/platform/lessonDraftFunction.test.mjs b/tests/platform/lessonDraftFunction.test.mjs
+index ff02bd156..9b921a8ec 100644
+--- a/tests/platform/lessonDraftFunction.test.mjs
++++ b/tests/platform/lessonDraftFunction.test.mjs
+@@ -75,12 +75,13 @@ const draft = async (importId, { db = makeDb(), auth = teacherAuth, script = [mo
+   live.db = db; calls.length = 0; fileLog.read.length = 0; fileLog.info.length = 0;
+   objects = noObject ? {} : { [PATH_OF(1)]: pdf };
+   let next = 0;
+-  const restoreModel = standInGeneratorForTest(async ({ request }) => {
++  // `script: null`: the real client, for a test that stands in for the network.
++  const restoreModel = standInGeneratorForTest(script && (async ({ request }) => {
+     calls.push(request);
+     const answer = script[Math.min(next, script.length - 1)]; next += 1;
+     if (answer instanceof Error) throw answer;
+     return answer;
+-  });
++  }));
+   const restoreFiles = standInFilesForTest(stand);
+   const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: switchOn });
+   try {
+@@ -340,3 +341,71 @@ test('the draft function serves one request at a time per instance, so two hosti
+   assert.equal(backend.draftAssignmentFromLesson.__endpoint.concurrency, 1);
+   assert.equal(backend.draftAssignmentFromLesson.__endpoint.availableMemoryMb, 1024);
+ });
++
++test('the real client: with no provider setting today\'s provider is asked; with Anthropic on (docs/plans/switch-ledger/notes/provider-move.md) it is, at its own price, a refused answer included', async () => {
++  const config = functionsRequire('./lib/config.js');
++  const assignmentAi = functionsRequire('./lib/assignmentAi.js');
++  const before = { requestOpenAi: assignmentAi.requestOpenAi, bound: config.ANTHROPIC_KEY_BOUND, openAi: config.readOpenAiApiKey, anthropic: config.readAnthropicApiKey, fetch: globalThis.fetch };
++  const ON = { 'platformSettings/aiProvider': { provider: 'anthropic' } };
++  const usage = { input_tokens: 2000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 700 };
++  const cost = 2000 * 4 + 700 * 20;
++  let sent = [];
++  let stop = 'end_turn';
++  let questions = GOOD;
++  let whenSent = async () => {};
++  const events = () => [
++    { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'test-model', content: [], stop_reason: null, stop_sequence: null, usage: { ...usage, output_tokens: 1 } } },
++    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
++    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: JSON.stringify({ questions }) } },
++    { type: 'content_block_stop', index: 0 },
++    { type: 'message_delta', delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: usage.output_tokens } },
++    { type: 'message_stop' },
++  ].map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join('');
++  Object.assign(config, { ANTHROPIC_KEY_BOUND: true, readOpenAiApiKey: () => 'made-up', readAnthropicApiKey: () => 'made-up' });
++  globalThis.fetch = async (url, init) => {
++    sent.push({ host: new URL(String(url)).host, body: JSON.parse(init.body) });
++    await whenSent();
++    return new Response(events(), { status: 200, headers: { 'content-type': 'text/event-stream' } });
++  };
++  // Today's provider is not reached through fetch, so its own request function is stood in for.
++  assignmentAi.requestOpenAi = async ({ requestBody }) => {
++    sent.push({ host: 'api.openai.com', body: requestBody });
++    return { payload: { model: 'test-model', output_text: JSON.stringify({ questions: GOOD }), usage: { input_tokens: 4000, output_tokens: 900 } } };
++  };
++  try {
++    const off = await draft(ID(1), { db: withImport(), script: null });
++    assert.equal(off.error, null, off.error?.message);
++    assert.deepEqual(sent.map(({ host }) => host), ['api.openai.com']);
++    sent = [];
++    const on = await draft(ID(1), { db: withImport({}, ON), script: null });
++    assert.equal(on.error, null, on.error?.message);
++    assert.deepEqual(on.answered.counts, off.answered.counts);
++    assert.deepEqual(sent.map(({ host }) => host), ['api.anthropic.com']);
++    assert.equal(sent[0].body.output_config.format.type, 'json_schema');
++    assert.equal(stored(on.db, MONTH_DOC).settledMicros, cost);
++    // The most three rounds can cost is held, each round at least its whole answer allowance ($20 a million).
++    const { max_tokens: most } = sent[0].body;
++    const [line] = ledger(on.db);
++    assert.ok(line.reservedMicros >= (1 + LESSON_DRAFT_LIMITS.maxRepairRounds) * most * 20, String(line.reservedMicros));
++    // One draft goes to one company: the setting is turned back while the first round is being answered.
++    sent = [];
++    questions = GOOD.map((question, index) => (index ? question : { ...question, answer: '5' }));
++    const turned = withImport({}, ON);
++    whenSent = () => turned.collection('platformSettings').doc('aiProvider').set({ provider: 'current' });
++    const steady = await draft(ID(1), { db: turned, script: null });
++    assert.equal(steady.error, null, steady.error?.message);
++    assert.equal(stored(turned, 'platformSettings/aiProvider').provider, 'current');
++    assert.deepEqual(sent.map(({ host }) => host), Array(1 + LESSON_DRAFT_LIMITS.maxRepairRounds).fill('api.anthropic.com'));
++    whenSent = async () => {};
++    questions = GOOD;
++    stop = 'refusal';
++    const refused = await draft(ID(1), { db: withImport({}, ON), script: null });
++    assert.ok(refused.error);
++    assert.deepEqual([stored(refused.db, MONTH_DOC).reservedMicros, stored(refused.db, MONTH_DOC).settledMicros], [0, cost], 'a refused answer was paid for');
++    assert.deepEqual([ledger(refused.db)[0].outcome, ledger(refused.db)[0].tokensOut], ['failed', 700]);
++  } finally {
++    globalThis.fetch = before.fetch;
++    assignmentAi.requestOpenAi = before.requestOpenAi;
++    Object.assign(config, { ANTHROPIC_KEY_BOUND: before.bound, readOpenAiApiKey: before.openAi, readAnthropicApiKey: before.anthropic });
++  }
++});
