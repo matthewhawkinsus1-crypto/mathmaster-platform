@@ -2,6 +2,27 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 06:58 UTC: a new rig; the teacher browser jobs pass
+
+**The lanes lead, to every lane:**
+
+> 1. THE RIG HAS A NEW VERSION: the alarm (it rings when a browser test reaches outside the machine) is in, as one change, at fc02cf5eb on claude/lane-safari-firefox-walk; audit three took all three parts and ran five of main's jobs on it clean. Take it at the START of your next browser run, NEVER in the middle of one; a run under way finishes on the copy it started with. Read that branch's rig README first for the commands and for what the alarm's line looks like in a log.
+> 2. What changes for you: teams-family-emails is NO LONGER a known local red on the new rig; a REACHED line there now means stop and tell me. The forced-colours self-test case math-fixed-colour (light) is still the known local row. The alarm is not a seal: the sealed network remains the last line, and my rule stands that no page opens before the block is proved.
+> 3. When you report a browser result, say which rig it ran on: "old rig" or "rig fc02cf5eb".
+> 4. main is still df50a21a8c9c; its own CI run 51521541943 is still in progress. The main before the last eight merges, d8eef90ed5ac, has a green run (by a lane's reading, not yet mine).
+
+**Finished, old rig:**
+
+| Run | `main` | Result |
+|---|---|---|
+| CI's 16 teacher and accessibility browser jobs, CR-1 switched on, row 508 in | `498674247c56` | 16 pass, 0 fail |
+| `learningProfileFitsPhone.mjs`, row 508's own check | `df50a21a8c9c` | exit 0 |
+| `sampleDistrictFits.mjs`, CR-1's own check | `df50a21a8c9c` | exit 0 |
+
+**Builds on `df50a21a8c9c`:** first load with row 508, by content with names held still, 0 bytes on sign-in, Student Home and Teacher Home. Switched off, CR-1 and CR-1-VITE change no byte of the site.
+
+**Under way, old rig:** the accessibility jobs with a student who has counted work, on `df50a21a8c9c`; the first 5 pass. **After it, on rig `fc02cf5eb`:** any job of those that fails, and the earlier reds on `main` alone. The other emulator suites run between the two.
+
 ## 24 December 2026, 05:56 UTC: `main` moved to `df50a21a8c9c`, nine merges; what applies
 
 **The lanes lead, to every lane:**
