@@ -40,15 +40,18 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **The earlier cut** (`855e701f4c4a`) on main `60a4f37aa616`, without #958, gives `25922faa61f2`. TAKE, if the order changes.
 
-## Polish fixes, three files without row 196: TAKE, once the lane's full runs are clean
+## Polish fixes, four files without row 196: TAKE, and a new cut is needed on the main of the day
 
 `claude/lane-polish-fixes`, `slice-patches/if-196-stays-out/`. The owner chose the other lane's Weekly Path words, so row 196 is out. These replace the eighteen-patch file below, `landing-fourth/15`, and the eight files in `slice-patches/landing/`.
 
 | File | sha256 | Base tree | Tree with it | Verdict |
 | --- | --- | --- | --- | --- |
 | `13-SEVENTEEN-APPROVED-PATCHES` | `63a0d48ad3d6` | `aee02a257dd3` | `b382c548a8ed` | TAKE |
-| `15-OLDER-GROUPS` | `b7ee1ea53685` | `b382c548a8ed` | `0039f157f1c9` | TAKE, once the large-text walk passes |
-| `16-RIGHT-ANSWER-NO-STAMP` | `1c8fae4228cd` | `0039f157f1c9` | `1cca690d1291` | TAKE |
+| `15-OLDER-GROUPS` | `b7ee1ea53685` | `b382c548a8ed` | `0039f157f1c9` | TAKE |
+| `16-RIGHT-ANSWER-NO-STAMP` | `1c8fae4228cd` | `0039f157f1c9` | `1cca690d1291` | TAKE, once the lane's full run on it is clean |
+| `17-DELETION-IN-THE-CHECK` | `49963a7b368d` | `1cca690d1291` | `1cd5b9dff69b` | TAKE |
+
+**Owed before landing:** the set starts from a tree without #966. In a trial merge of its end tree with #958's pushed branch, which holds #966, the product code joins by itself and three ledger records conflict (`SignInAccess.jsx.json`, `TeacherHome.jsx.json`, `saveStatusModel.js.json`). I will read only the joins.
 
 **File 13** differs from the cut I passed only by row 196 leaving and one colour: the printed title now takes the page's own ink. The first cut failed `npm run audit:theme-colors`, and I had not run that check. The lane found it.
 
@@ -60,9 +63,11 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **Faults of mine:** seven of eight turn a test red. The one that does not is putting back the old words "(provisional pacing)" in Class pacing. Not owed.
 
-**Still running here:** the large-text walk, which caught the first skip-link fix, and the platform tests these files change. File 15 waits for the walk.
+**Ran after that, on file 16's tree:** the large-text walk, which had caught the first skip-link fix, passes every check. The platform tests these files change: 522 of 522.
 
-**Not run by me:** the full platform suite and the tool tests on these trees.
+**File 17** is tests only. Its journey passes at three widths, and with the corner notice silenced for a deletion alone, exactly its three new checks fail.
+
+**Not run by me:** the full platform suite and the tool tests on these trees. The lane reports both clean on `0039f157f1c9` (22,868 and 2,047 tests, 0 failures).
 
 ## Guides for leaders and families, fourth cut: TAKE
 
