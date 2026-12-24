@@ -43,7 +43,7 @@ These replace the earlier PR-11, PR-12 and PR-13. The session that wrote those h
 - **Seen in a browser** at laptop and phone width, all 38. That caught a table heading that showed `{x1}` instead of a number, and a family's old table under a new question. Both are fixed, and a test now looks for the first.
 - **`familyVersion` does not change,** because no student is given a different question. It must rise when a version is turned on.
 
-**Gates:** the full run on these patches is still to come. No patch goes to audit before it.
+**Gates:** parked on 24 December by the integrator. The last run, with an early PR-13 on top, was on an older main: 22,991 pass, 2 skipped, 1 fail. That failure came from joining #954 with main and is fixed there. The emulators have not run on these two. A new cut on the then current main, with a full run, comes before any merge.
 
 ## What a reviewer should know
 

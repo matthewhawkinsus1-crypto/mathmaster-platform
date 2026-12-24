@@ -38,6 +38,4 @@ The setting is a little kinder than main: `4(3x+2+1)` and `2*2(3x+3)` are right 
 - An inequality typed back is right. My list has this as rows 5, M7 and M46. The sweep adds `mm_A_5B_v2_variables-both-sides`, `mm_A_5B_v2_error-negative-division`, `mm_gen_7_7_11A_solve-at-least` and `mm_gen_7_7_11A_solve-at-most`.
 - `mm_A_11B_v2_add-rational-exponents` says "Simplify completely", and takes the unsimplified product when both exponents happen to be whole, such as x^(3/3) · x^(6/3).
 
-The patch sits on PR-12, but needs nothing from PR-9 to PR-12. If it should go first, ask for a new cut.
-
-**Gates:** still to come.
+**Where it is:** cut with PR-8 and PR-9 on the firm base, without PR-10 to PR-12, in [slice-patches/on-62ee0030](../../slice-patches/on-62ee0030/README.md). That page has the hashes and the gates: 23,276 pass, 0 fail, 2 skipped.

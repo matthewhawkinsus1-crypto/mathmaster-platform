@@ -2,7 +2,7 @@
 
 **What reaches students:** corrected questions and answer keys, only when a lesson or the question bank is next published. The merge and the publish each need the owner's yes.
 
-**Base:** tree `62ee00308b54`, main after polish set A with #993 in. I built it from main `094994274` with the published patches and joins, and each step gave the published tree.
+**Base:** tree `62ee00308b54`, main after polish set A with #993 in. It is commit `0ebb7031917e` (on `claude/lane-blank-submit`). The one-file patch applies there and gives the tree below.
 
 **To merge as one pull request, use `PR-8-9-13-TOGETHER.patch`.** The other three are the same change in reading order. The last one ends on a tree that differs from it only in three switch-ledger records: each small patch is recorded against the one before it, and the pull request against main.
 
@@ -23,4 +23,11 @@ PR-10 to PR-12 stay parked and are not in here.
 
 **Checks so far:** the switch ledger passes for each file on its own base, and for the one pull request from the base. The question typed back is marked right in 200 of 200 draws before PR-13 and in 0 of 200 after it, in both families.
 
-**Gates on tree `49c62cde3`:** running.
+**Gates on tree `49c62cde3`, 24 December: clean.**
+
+| Check | Result |
+|---|---|
+| Full platform suite | 23,278 tests: 23,276 pass, **0 fail**, 2 skipped, as on main |
+| Tool tests | 2,051 of 2,051 |
+| Emulators | 38 of 38 commands pass (the last one ran by itself: the run reached its time limit after 37) |
+| Lint, build, first load, audits, release identity, switch ledger | pass |
