@@ -117,7 +117,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
 | GRADER-POWER-BASE-IS-ONE-NUMBER `3b0aaf0e4ec6…` (row 573), on row 40's pair | **TAKE**, final; the lane's full run is clean. Owner's yes. Watch the first load beside BLANK-SUBMIT |
 | The lighter Home and the grading fixes, cut for main after polish set A (on tree `c8c7f3daa0b0`), in this order: HOME-WITHOUT-GRADERS `ebf1e2e8f89b…`, GRADER-LOG-AFTER-A-LETTER `e20cf65d668a…`, GRADER-READER-KNOWS-FUNCTIONS-THREE `9cdbce19e66a…`, GRADER-POWER-BASE-IS-ONE-NUMBER `db0c7f2e1313…`, GRADER-NEGATIVE-IN-BRACKETS `9e5a4c143b85…` | **TAKE**, all five, once the lane's full run on `65603fd420c9` is clean. Land these and no earlier cut. The first has the owner's yes (Q468); the other four change marks and need it |
-| GRADER-FUNCTION-POWERS-IN-FRACTIONS `40f0a87e6868…`; for main after polish set A `86dced9d1875…`, on the five above | **TAKE**; the lane's full run on `efd470a35608` is clean. Owner's yes: it changes marks |
+| GRADER-FUNCTION-POWERS-IN-FRACTIONS `4beb2bc82b43…`; for main after polish set A `65c6189401e8…`, on the five above | **TAKE**, final; the lane's full run on `efd470a35608` is clean, and only two test lines came after it. Owner's yes: it changes marks |
 | HOME-WITHOUT-GRADERS `1048ef8f899b…`, on main `df50a21a8` | **TAKE**, final; the lane's full run is clean. **The owner said yes on 24 December (Q468).** On main `8397800f1` (#988) it goes on without a clash, tree `ed8b0893fa1d`. Lands before rows 40 and 573, the bracket fix and BLANK-SUBMIT. Hosting and Functions |
 | GRADER-NEGATIVE-IN-BRACKETS, third cut `9cfe75a4de13…`, on row 573 | **TAKE**, final. The change I asked for is in, with its tests; the lane's full run is clean. Owner's yes; after HOME-WITHOUT-GRADERS. One ledger record to join on main `45f9341d7`. Replaces `1b93d1d38c5f…` and `b07a39ace061…` |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
@@ -647,7 +647,7 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 | GRADER-READER-KNOWS-FUNCTIONS-THREE | `9cdbce19e66a…` | `7b72b4b9a2b1` |
 | GRADER-POWER-BASE-IS-ONE-NUMBER | `db0c7f2e1313…` | `a104146885e3` |
 | GRADER-NEGATIVE-IN-BRACKETS | `9e5a4c143b85…` | `65603fd420c9` |
-| GRADER-FUNCTION-POWERS-IN-FRACTIONS | `86dced9d1875…` | `e255cf34eb37` |
+| GRADER-FUNCTION-POWERS-IN-FRACTIONS | `65c6189401e8…` | `bcf1943f9e75` |
 
 - **The first five are the cuts I took:** no added or removed line differs outside `docs/`, all trees match, ledger 0 on each, lint 0. My earlier sets of answers (the saved library and 20,000 random pairs among them) get the same marks as the cut I took. 2,684 nearby and tool tests pass.
 - **With the four empty-answer patches on the first five:** they apply with no clash, tree `8320d6867061`, ledger 0 on each, lint 0, 2,764 tests pass, and both sets of marks are unchanged. Student Home 672,117 bytes, teacher Home 788,444. Adding the sixth merges without a clash too; I did not run that one.
@@ -659,7 +659,7 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **60,000 random pairs of my own:** none right before is wrong now. 13,314 became right, each typed exactly as its key, and no altered answer became right. No key is refused for itself now.
 - **20 pairs by hand:** eight rewritten forms (`c*ln(3)*ln(3)^2`, `(2cln(3)^3)/(2x+2)`) are now right; another power, function, sign or letter, and a factor left to cancel, stay wrong. An extra 0.000001 is let through, as this box already did for `x`.
 - **Very large powers** (`ln(x)^99999`) are refused at once; the slowest answer took 8 ms.
-- **Faults:** 5 of 6 of mine go red. The limit taken off denominators alone stays green: one line, `(1)/(x^7)` refused for itself, would hold it. Not a condition.
+- **Faults:** all 6 of mine go red. The limit taken off denominators alone was not caught at first; the lane added two test lines and cut again (`40f0a87e6868…` and `86dced9d1875…` before). No program line changed.
 - **2,375 nearby and tool tests** pass, ledger 0, lint 0, student Home 672,891 bytes.
 
 ## The four empty-answer patches, cut for the end of the landing order: TAKE, all four
