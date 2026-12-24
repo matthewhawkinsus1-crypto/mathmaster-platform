@@ -10,6 +10,7 @@
 {"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
 {"key":"1eb6d45e1b569a9a","at":"+585","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
 {"key":"1eb6d45e1b569a9a#2","at":"+4423","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+{"key":"1eb6d45e1b569a9a#3","at":"+4479","box":"a","what":"the Test action knows which teacher asked, so it can leave out students they no longer teach (tests/integration/studentMovedTest.test.mjs)"},
 {"key":"22314daffe816f4d","at":"+3887","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
 {"key":"23ec9f4192d15b26","at":"+34,2","box":"a","what":"imports for the changes below (tests/integration/studentMovedTest.test.mjs)"},
 {"key":"273ad7b3bdf19f2a","at":"+3499","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
