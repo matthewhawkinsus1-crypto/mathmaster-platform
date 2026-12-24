@@ -2,6 +2,21 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 08:14 UTC: THE CHOICE SHUFFLE IS MADE EVEN, new patch 1 623f969fb0f8: CONFIRMED, READ RIGHT as before
+
+- Covers: claude/lane-box-options-shuffle-build at b24415d2a, slice-patches/, on main df50a21a8c9c. Trees rebuilt by me:
+| patch | sha256 | tree |
+|---|---|---|
+| 1 | 623f969fb0f83f0ee45a3d8ac2d403a967fb1e086d28bff41d8d7163073acccf | e5e6f565da24 |
+| 1 with 2C (the one I prefer) | 05b4de48d6f44b368c9a7f3957d802df8a9f99361442f47051eaa748130ed3a4 | 92f0115478fe |
+| 1 with 2C-MIN | 255da690e49ccfca75d5210073b74adc7c0953cd75957d0fc4cf237becb5fe7b | f1e71c07fccc |
+- Against aeeedf96e9db only the ledger record of MultiAnswerGrader.jsx differs. 2C and 2C-MIN are the same bytes as before.
+- Ledger 0 for patch 1 and for each pair; 1 for the second patch by itself, so one pull request, as before.
+- Read together with #968, which also changed src/MultiAnswerGrader.jsx: neither affects the other. Rendered together, the mark was on the chosen answer every time.
+- Tests that name a changed file, 353 files: 3,792 of 3,792 pass with each second patch. 17 of 17 plain checks on each.
+- Existing tests it edits: packetToolPolishBoardTableLab.test.mjs, questionFamilyPinContainment.test.mjs, as before.
+- HELD for the owner's answers. Not run by me on this cut: a browser, the whole platform suite, the emulator suites.
+
 ## 2026-12-24 07:42 UTC: THE BALANCE, patch 3 1d357c443eca: THE MEND IS REAL, HOLD LIFTED. TAKE when the lane's full CI browser list is in
 
 - Covers: claude/lane-build-balance, slice-patches/wip/held-for-the-integrator/, the bytes at 4f9a36598. Patch 3 1d357c443eca86f468e15ce4e2433c15ca20ad1f1fad528130fbcda9f5b36155; 1, 2, 4 and 5 are 67aea7fe478d, d5e144a2021e, 74d15ff464a9, e1f45f589b2a. It replaces ab0667eb05cb.
