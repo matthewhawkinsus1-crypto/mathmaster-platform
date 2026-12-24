@@ -2,7 +2,7 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
-## 2026-12-24 01:05 UTC: SIGN-IN-STORAGE-REFUSED be522d925339: the verdict of record. It still stands
+## 2026-12-24 00:52 UTC: SIGN-IN-STORAGE-REFUSED be522d925339: the verdict of record. It still stands
 
 VERDICT of 2026-12-23 03:34 UTC: TAKE, on the owner's yes to its sentence.
 - Patch: sign-in-storage-refused.patch, claude/lane-review-teacher-first-hour, sha256 be522d92533966ac6f777f0170f662e8170b7f0044a2eaf02861df74ba50d275.
