@@ -5,6 +5,7 @@ Polish walk, row 600. A fix, no switch. The teacher's own screen only.
 - **Patch:** `LC-ROW-600-WINNERS-NAMES.patch`, 2 commits, on landing file 3 (tree `6327043075319877c68ba227ea408df5a6870b43`).
 - **Head** `f37d493e23f55344f31b91ddfb68a4b4a2405913`, **tree** `a50dcb18a110ea22d840d34a90f6bf3cf5ed469c`, **sha256** `09b6686e9d4ceaca229779e42238dcb63cfa861fab2835963c9d9d020c08fe44`.
 - **Order:** after landing files 4, 2 and 3.
+- **The owner:** yes to the change (Q466, 24 December). The merge still needs audit eleven's TAKE, a clean full suite and the owner's yes to the merge, by number.
 
 ## It is real
 
