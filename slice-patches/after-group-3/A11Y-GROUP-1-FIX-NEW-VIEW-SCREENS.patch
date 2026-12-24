@@ -41,7 +41,7 @@ index d383f91faaae2f3e1cea98146b16fac4cfef83df..4b64b6d0c10ba35029e2f66de30d63c4
                  setGradebookFilter,
                  setGradebookProgressFilter,
 diff --git a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
-index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..7eea3235c8c595d3eea8899dc0460e528954818e 100644
+index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..940fe0c660d5a7e4d0f4aafa24aa92a4d7459fd8 100644
 --- a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
 +++ b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
 @@ -23,10 +23,31 @@ const classInBar = async (page, name) => {
@@ -63,7 +63,7 @@ index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..7eea3235c8c595d3eea8899dc0460e52
 +
 +// "Which class?" in the gradebook, answered by keyboard while the screen `next` opens is on its way.
 +const chosenInGradebook = async (page, next, arrive) => {
-+  const choice = page.getByRole('group', { name: 'Classes' }).getByRole('button', { name: /Algebra II — Period 3/ });
++  const choice = page.getByRole('region', { name: 'Which class?' }).getByRole('group', { name: 'Classes', exact: true }).getByRole('button', { name: /Algebra II — Period 3/ });
 +  await choice.waitFor({ timeout: 30_000 });
 +  await next.click();
 +  await page.locator('.tw-opening').waitFor();
