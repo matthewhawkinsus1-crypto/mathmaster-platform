@@ -30,6 +30,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## #928 is on main, and it is the tree I audited
+
+Main is now `96734c77e`, tree `445bad634391`: byte for byte the one I ran in full. On it, polish sets A and B, patches 8 and 9, and accessibility patch W apply in that order, give the trees named below, and pass the ledger at each step. **Set A can go in now.** The others still wait for the owner's yes.
+
 ## Two more polish patches, 8 and 9, on top of set B: TAKE both, each with the owner's yes
 
 Folder `slice-patches/after-928/next-two/` at `c133e9ac7`.
