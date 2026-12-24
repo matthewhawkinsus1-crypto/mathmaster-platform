@@ -1,0 +1,141 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-review-heading.md b/docs/plans/switch-ledger/notes/recovery-review-heading.md
+new file mode 100644
+index 000000000..38a08719f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-review-heading.md
+@@ -0,0 +1,11 @@
++# In a Recovery, the review of a question's parts names the button that is there
++
++**HELD. It may not land yet. It waits for two things:**
++
++1. **The integrator's word on one line.** `docs/handoffs/priority-list.md` (24 December 2026) allows the heading at `src/MultiAnswerGrader.jsx` line 404 and the one value handed to it in `src/QuestionEngine.jsx`, and no marking line. Line 214, where the component names that value, is asked for and not answered.
++2. **The owner's yes to O79** (on the lanes lead's board), the words "Review all parts, then save your answer". Not given yet.
++
++- In a Recovery that is turned in as a whole, each question's button says "Save answer". Above it stood "Review all parts, then submit". The one button that says Submit turns the whole Recovery in, without the answer on the screen. Reproduced on `main` `8397800f1`: three right answers, two saved, scored 70%.
++- **Box (a).** The heading there reads "Review all parts, then save your answer", and a screen reader is told the same. A lesson, an exit ticket, a quiz, a Test and practice say what they said.
++- No line that marks an answer changes. The question component takes one new value, `savesFirst`, and the engine gives it: the page named its own button, and it is not a secure Test. Today only the Recovery does both.
++- Test: `tests/platform/recoveryReviewHeading.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+index 25f058c0b..1290be762 100644
+--- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"022da6803e102b0f","at":"+404,2","box":"a","what":"visible wording, HELD: the owner's yes to O79 is not given yet; the integrator allows the heading. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+ {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
+ {"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
++{"key":"62118755382ed070","at":"+214","box":"a","what":"visible wording, HELD: the owner's yes to O79 is not given yet; the integrator's word on this line is not given yet. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+ {"key":"fbda95e57ce2d3cd","at":"+147","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 5a669340a..da10f9bd9 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -24,6 +24,7 @@
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
++{"key":"dddf9a1eea63bb5d","at":"+2969","box":"a","what":"visible wording, HELD: the owner's yes to O79 is not given yet; the integrator allows this value. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+ {"key":"de49a2c828956378","at":"+4201,0","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index e29c5667c..f726ad0c6 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -211,7 +211,7 @@ const ANSWERS_DRAFT = draftNormalizer(draftShape.map(draftShape.nullable(draftSh
+ // drawn. Read aloud reads only those (SP-1c).
+ // `stepsOptional`: the student's See every part at once support. A part's
+ // step (SHOW THE STEP, above) never holds its answer box shut for them.
+-function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null }) {
++function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null, savesFirst = false }) {
+   const { prompt, answerFields = NO_FIELDS } = question;
+   // Read as the box its key says it is: an older import stamped some number
+   // boxes as set boxes (RT02), and the grader reads them the same way.
+@@ -401,7 +401,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   const lineGrades = Array.isArray(feedback?.partGrades) ? feedback.partGrades : null;
+   // A part emptied since it was passed (Undo, a restored draft) opens again.
+   const openPartId = (safeFields.some((field) => field.id === walk.open) ? walk.open : null) ?? firstOpenPart();
+-  const reviewHeading = verdictsWithheld ? 'Review all parts, then submit' : 'Review all parts';
++  // `savesFirst`: a Recovery's question is saved here and turned in later, so "submit" would name the wrong button.
++  const reviewHeading = !verdictsWithheld ? 'Review all parts' : savesFirst ? 'Review all parts, then save your answer' : 'Review all parts, then submit';
+   const partName = (id) => `Part ${safeFields.findIndex((field) => field.id === id) + 1} of ${safeFields.length}`;
+   const partState = (field) => {
+     if (afterGrading) return afterMiss.includes(field.id) || !partDone.get(field.id) ? 'open' : 'answered';
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 13b301f3b..451ac62a9 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -2973,7 +2973,7 @@ function QuestionEngineBody({
+       case 'multiAnswer':
+         // An exit ticket, a quiz or a test before its release: the keypad says
+         // nothing about the answer (N56, withheldVerdictKeypad.js).
+-        return <MultiAnswerGrader {...commonModuleProps} verdictsWithheld={!showOutcomeFeedback} partByPart={walkAnswerParts} onShownPartsChange={setShownAnswerParts} stepsOptional={supportPresentation.everyPartAtOnce === true} StepComponent={ShowTheStep} />;
++        return <MultiAnswerGrader {...commonModuleProps} verdictsWithheld={!showOutcomeFeedback} partByPart={walkAnswerParts} onShownPartsChange={setShownAnswerParts} stepsOptional={supportPresentation.everyPartAtOnce === true} StepComponent={ShowTheStep} savesFirst={Boolean(hostSubmitLabel) && !secureTest} />;
+       case 'relationshipModel':
+         return <RelationshipModel {...commonModuleProps} />;
+       case 'graphScenarioMatch':
+diff --git a/tests/platform/recoveryReviewHeading.test.mjs b/tests/platform/recoveryReviewHeading.test.mjs
+new file mode 100644
+index 000000000..d0ef25c63
+--- /dev/null
++++ b/tests/platform/recoveryReviewHeading.test.mjs
+@@ -0,0 +1,58 @@
++// IN A RECOVERY THE REVIEW NAMES THE BUTTON THAT IS THERE.
++//
++// A Recovery turned in as a whole calls each question's button "Save answer"
++// (SectionRecoveryRunner.jsx). The review above it said "Review all parts, then
++// submit", and the one button that says Submit turns the Recovery in: a student
++// who followed the words lost the answer on the screen. Everywhere else the
++// heading is as it was.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const source = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++let loader = null;
++let Grader = null;
++let mount = null;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Grader = (await loader.ssrLoadModule('/src/MultiAnswerGrader.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const question = { type: 'multiAnswer', questionId: 'r1', prompt: 'Find the zeros.', answerFields: [{ id: 'a', label: 'Smaller zero', type: 'text', answer: '-8' }, { id: 'b', label: 'Larger zero', type: 'text', answer: '-5' }] };
++const pressButton = (view, words) => findElement(view.output, (node) => node.type === 'button' && [node.props.children].flat(Infinity).join('').trim() === words).props.onClick();
++/** The review's heading and what a screen reader is told, with both parts answered. */
++const reviewOf = (props) => {
++  const view = mount(Grader, { question, onStateChange() {}, onUndoStateChange() {}, feedback: null, draftKey: null, partByPart: true, ...props });
++  for (const [value, next] of [['-8', 'Next part'], ['-5', 'Review all parts']]) {
++    const box = findElement(view.output, (node) => typeof node.props?.onChange === 'function' && ('ariaLabel' in node.props || node.type === 'input'));
++    if (box.type === 'input') box.props.onChange({ target: { value } }); else box.props.onChange(value);
++    pressButton(view, next);
++  }
++  const words = (match) => [findElement(view.output, match).props.children].flat(Infinity).join('').trim();
++  return [words((node) => node.type === 'h3'), words((node) => node.props?.['data-part-announcer'] === 'true')];
++};
++
++test('a Recovery says to save the answer; every other place says what it said', () => {
++  const save = 'Review all parts, then save your answer';
++  const submit = 'Review all parts, then submit';
++  assert.deepEqual(reviewOf({ verdictsWithheld: true, savesFirst: true }), [save, save]);
++  assert.deepEqual(reviewOf({ verdictsWithheld: true }), [submit, submit], 'an exit ticket or a Test');
++  assert.deepEqual(reviewOf({}), ['Review all parts', 'Review all parts'], 'practice');
++  assert.deepEqual(reviewOf({ savesFirst: true }), ['Review all parts', 'Review all parts'], 'practice, whatever its button is called');
++});
++
++test('only a host that names its own button outside a secure Test gets it, and the Recovery is the only one', () => {
++  assert.match(source('src/QuestionEngine.jsx'), /<MultiAnswerGrader [^\n]*savesFirst=\{Boolean\(hostSubmitLabel\) && !secureTest\}/);
++  const hosts = readdirSync(new URL('../../src', import.meta.url), { recursive: true })
++    .filter((path) => path.endsWith('.jsx') && /<QuestionEngine\b/.test(source(`src/${path}`)) && /\bsubmitLabel=/.test(source(`src/${path}`)));
++  assert.deepEqual(hosts.map((path) => path.replaceAll('\\', '/')).sort(), ['components/question/RichQuestionRuntime.jsx', 'components/student/SectionRecoveryRunner.jsx']);
++  const test = source('src/components/question/RichQuestionRuntime.jsx');
++  assert.match(test, /submitLabel=\{policy\.secure \?[^}]*: null\}/, 'a Test names its button only when it is secure,');
++  assert.match(test, /secureTest=\{policy\.secure\}/, 'and then says it is a secure Test');
++  assert.match(source('src/components/student/SectionRecoveryRunner.jsx'), /submitLabel="Save answer"/);
++});

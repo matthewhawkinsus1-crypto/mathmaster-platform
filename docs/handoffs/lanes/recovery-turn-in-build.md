@@ -2,6 +2,32 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 15:08 UTC: cut 1 and O79 are cut once on the firm base
+
+**Firm base:** commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce` (tree `62ee00308b54`): main `0949942742b6` with polish set A on top. It is not main, and no CI run on it is known green.
+
+| Patch, in `slice-patches/held/` | sha256 | Tree |
+|---|---|---|
+| **Cut 1, alone:** `ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-THE-FIRM-BASE-0ebb70319.patch` | `a1166c4394ef26017ba2c3082853abbc423e2701709efd8eb82f90790f96ffda` | `0bec59f71a87` |
+| **O79, HELD:** `HELD-NEEDS-THE-INTEGRATORS-WORD-recovery-review-heading-ON-THE-FIRM-BASE-0ebb70319.patch` | `9da9419f7f431ce87847696cdc4f08178d5b1360add0f1dc7b1ac2d0e9f8551d` | `9c58ad53114c` |
+
+- **Neither fault is mended in the firm base already.** I looked for both.
+- **Both clashed in ledger records only.** The words added and taken out in code and tests are the same as before, compared word by word. Ledger 0, ledger-order test 0. Both apply together, in this order.
+- **O79's note and three reasons now say** that the integrator's list allows the heading and the one value, that line 214 is asked for and not answered, and that the owner's yes is not given.
+- Both are with audit one again. It had CONFIRMED cut 1 (`03523d4dd182`) and read O79 (`20ab1f32800f`) right on `8397800f19fe`. It had also CONFIRMED cut 6 (`46bdaa854053`), not to land before the 85% answer.
+- **What proves each, once, running now.** Cut 1: 185 nearest platform files; the five Recovery emulator files; `test:district-jobs:emulator`; `test:rules`; first load; browser jobs `teacher`, `teacher-case-review`, `pass3-student-journeys` (3). O79: the 115 files around its marking; first load; browser jobs `teacher`, `submit-and-finish` (2). Rig `ea9fbd901`.
+
+**The cheap check on the firm base, for my other audited patches. None is cut again:**
+
+| Patch | On the firm base | What clashes |
+|---|---|---|
+| Cut 6 `46bdaa854053` | needs a new cut | ledger record of `SectionRecoveryRunner.jsx` |
+| Cut 10 `4fbb7bbac433` | needs a new cut | ledger record of `AssignmentHub.jsx` |
+| Cut 2 `fa8d4672eeb8` | needs a new cut | `gradebookTabView.jsx` and its ledger record |
+| Cuts 4 and 5 `bab98b18fb02`, `8eb244cd166e` | not tried: they stand on cut 2 | |
+
+**Audit one's further point on O79, raised with the lanes lead:** the new words help, but "Submit anyway" still turns the Recovery in without the answer on the screen.
+
 ## 2026-12-24, 14:51 UTC: cuts 7 and 9 WITHDRAWN; the plan for cut 1 and O79 is agreed
 
 - **Cuts 7 and 9 are withdrawn** (the lanes lead): the polish fixes lane has patches for the same rows, `CLOSED-RECOVERY-NOT-READY` and `RECOVERY-SAYS-THE-CAP`. The files are in `slice-patches/withdrawn/`. Anything below that calls them held is out of date.
