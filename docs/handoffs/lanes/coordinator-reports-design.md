@@ -2,6 +2,22 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 08:25 UTC: row 508 is ready for its audit, held for the owner's yes
+
+`slice-patches/LEARNING-PROFILE-FITS-A-PHONE.patch`, sha256 `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae`, tree `f5152cfae762` on `main` `df50a21a8c9c`. What it does, what ran with counts, and what did not run: `slice-patches/README.md`.
+
+New since the last entry, all on `df50a21a8c9c`:
+
+- **The 12 accessibility jobs with a student who has counted work:** 12 pass, old rig.
+- **The other 42 emulator suites:** 42 exit 0, 1,413 tests, 0 fail.
+- **The picture of the District tab on a phone at 200% text** is retaken: "Last week" now stands on the line of the other bars.
+
+**Running:** the earlier red jobs on `main` alone, on rig `ea9fbd901`. They are about `main`, not about a patch here.
+
+**The lanes lead, 08:12 UTC, to every lane:**
+
+> MAIN df50a21a8c9c63e1d60e53d56339f216e6e459f3 IS GREEN: its own CI run 51521541943, attempt 1, completed success: 102 success, 0 failed, 3 skipped; all 105 jobs read by me in pages of 20 at 08:12. You may cite it as a green base. Results you made on it stand; nothing needs running again for this. For a new browser run take rig ea9fbd901 on claude/lane-safari-firefox-walk and say which rig in each result.
+
 ## 24 December 2026, 06:58 UTC: a new rig; the teacher browser jobs pass
 
 **The lanes lead, to every lane:**
@@ -214,7 +230,7 @@ Row 508's draft (`22f8627507e3`) is my only one. The test is green after it on b
 
 The draft was written before this came. Its first browser run is `main` as it stands. The stop's spoken name is "Depth of knowledge". The keyboard sweep opens only the student math tools, so CI's teacher keyboard, contrast, large-text and focus checks also run on a scratch copy whose made-up student has counted work.
 
-**My answer: yes.** The draft is `slice-patches/drafts/LEARNING-PROFILE-FITS-A-PHONE.patch`, first cut on `main` `5083a3cd6aac`, now on `498674247c56` (tree and sha256 in the table above). **Its browser runs have not started.** They wait behind the list below.
+**My answer: yes.** The draft is `slice-patches/LEARNING-PROFILE-FITS-A-PHONE.patch`, first cut on `main` `5083a3cd6aac`, now on `498674247c56` (tree and sha256 in the table above). **Its browser runs have not started.** They wait behind the list below.
 
 - **What it does:** each card is as wide as the page, and the Depth of Knowledge table scrolls inside its card. No words change. It has no switch.
 - **Who sees the fault today** (read in the code, not seen): a teacher on a phone, for a student with counted work. Today only work in older lessons, with one flat list of questions, counts. Lessons stored in sections, as today's are, do not.

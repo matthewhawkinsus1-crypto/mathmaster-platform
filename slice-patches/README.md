@@ -1,4 +1,55 @@
-# Three held cuts: EV-1, EV-1C and CR-1 (lane: coordinator reports)
+# Held cuts of the coordinator reports lane
+
+**HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
+
+## As it stands, 24 December 2026, on `main` `df50a21a8c9c63e1d60e53d56339f216e6e459f3` (tree `1219022437d2`, CI green)
+
+Apply with `git apply --index`, in the order given.
+
+| Patch | sha256 | Tree after it | State |
+| --- | --- | --- | --- |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `f5152cfae7622fdd70d435f58a81589cd0cb4c45` | **Ready for its audit.** Cut on `498674247c56`, tree `42218ea63dcd` there |
+| `CR-1` | `fc6886e5d53a99a938a042755b39c34b1b448410504d3397505869638d83fde3` | `f126d911090a61d1f57f90448fd3738925b5b07b` | Audited, held off. Same bytes as audited |
+| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `2baf75ea1de5efe569824f9df5e4b1ed88af3478` | The same |
+| The three: `CR-1`, `CR-1-VITE`, row 508 | | `c3a5132faf7020d8ba23ccf209c3d9eb538431eb` | |
+| `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** `EV-1` and `EV-1C` no longer apply. They are cut again once, after the owner's answer on `EV-1`'s words, and go back to audit |
+
+Switch ledger and `switchLedger.test.mjs`: exit 0 for each row above that applies.
+
+### Row 508: a student's Learning Profile fits a phone
+
+**It has no switch: a teacher sees it as soon as it is merged.** Today the Depth of Knowledge table keeps 640 pixels, so on a phone every card of the profile runs off the right side once a student has counted work.
+
+- **One product file:** `src/components/teacher/StudentLearningProfileView.jsx`. The cards keep to the screen; the table is as narrow as its words allow; what is still too wide scrolls inside its own card. That box is a new stop for the Tab key, with the spoken name "Depth of knowledge".
+- **Seen in both teacher views,** in the full record and in the panel a student's name opens. The same fault and the same fix in both. On a Chromebook, 1366 by 768, at the usual text size, before and after are the same pixel for pixel.
+- **Server functions to deploy: none.** No rule, index or stored record.
+- **First load:** 0 bytes on sign-in, Student Home and Teacher Home, by content with names held still.
+- **Ledger note** in the patch: `docs/plans/switch-ledger/notes/learning-profile-fits-a-phone.md`, box (d), a fix with no switch.
+- **Pictures, before and after:** [phone, classic view](pictures/row-508-classic-phone-before-after.jpg), [phone, new view](pictures/row-508-new-view-phone-before-after.jpg), [Chromebook](pictures/row-508-classic-chromebook-before-after.jpg).
+- **For CI, the integrator's to add:** a line in `.github/` for `tests/browser/learningProfileFitsPhone.mjs`. No CI job runs it yet.
+- **It meets `STUDENT-PROFILE-WORDS`** (another lane) only in the ledger file of the same screen. Whichever lands second needs that record joined.
+
+### What ran
+
+| What | On | Result |
+| --- | --- | --- |
+| Full platform suite, row 508 alone | `498674247c56` | 22,552 tests: 22,550 pass, 0 fail, 2 skipped |
+| Full platform suite, `CR-1` with `CR-1-VITE` | `498674247c56` | 22,572: 22,570 pass, 0 fail, 2 skipped |
+| Full platform suite, the three | `498674247c56` | 22,575: 22,573 pass, 0 fail, 2 skipped |
+| `tests/tools`, CI's plain checks, lint, builds; 481 rules tests; the three | `498674247c56` | exit 0 each |
+| CI's 16 teacher and accessibility browser jobs, `CR-1` switched on; old rig | `498674247c56` | 16 pass |
+| The 12 accessibility jobs of those, with a student who has counted work, so that the table is on screen; old rig | `df50a21a8c9c` | 12 pass |
+| The other 42 emulator suites, the three | `df50a21a8c9c` | 42 exit 0; 1,413 tests pass, 0 fail |
+| `learningProfileFitsPhone.mjs`, 168 checks; old rig | both | exit 0. On `main` without the fix 35 fail; without each of its three parts 10, 24 and 4 |
+| `sampleDistrictFits.mjs`; old rig | both | exit 0 |
+| Platform tests of these patches, and the ledger order test | `df50a21a8c9c` | 40 pass |
+| The built site, `CR-1` and `CR-1-VITE` switched off | both | no byte changed |
+
+**Not run:** the full platform suite and the 16 jobs again on `df50a21a8c9c` (by the lanes lead's ruling of 05:56: its nine merges touch no file of these patches); Safari and Firefox.
+
+---
+
+# History, before 24 December: EV-1, EV-1C and CR-1
 
 **HELD. Nothing here is on `main` or in a pull request.** The owner accepted EV1 to EV4 and CR1 on 23 December 2026. That is a yes to build, not to merge or to turn anything on.
 
@@ -14,7 +65,7 @@
 
 All five together: `dd1331261c6427b6a4c7053b3f76e904ed245c65`, in the order above.
 
-**Fonts.** CI draws most teacher screens in Liberation Sans and `system-ui` text in DejaVu Sans; these containers drew both in Inter until the lanes lead's ruling of 14:12 UTC. What follows was run again in CI's fonts on `0d0883f236ff`, with the shared rig at `933dde7ac`. Pictures drawn in CI's fonts: the two of the learning profile, [the District tab](pictures/cr-1-district-chromebook.jpg) and [the tab on a phone at 200% text, before and after](pictures/cr-1-district-large-text-phone.jpg) (taken before the bars were set on one line: "Last week" still stands lower there). **Every other picture here is drawn in Inter.**
+**Fonts.** CI draws most teacher screens in Liberation Sans and `system-ui` text in DejaVu Sans; these containers drew both in Inter until the lanes lead's ruling of 14:12 UTC. What follows was run again in CI's fonts on `0d0883f236ff`, with the shared rig at `933dde7ac`. Pictures drawn in CI's fonts: the two of the learning profile, [the District tab](pictures/cr-1-district-chromebook.jpg) and [the tab on a phone at 200% text, before and after](pictures/cr-1-district-large-text-phone.jpg) (the "after" retaken on 24 December, on `df50a21a8c9c`). **Every other picture here is drawn in Inter.**
 
 **`CR-1` changed, 23 December. The last cut turned one test of the full suite red (a plain screenshot in a touch context, in my own browser check). This cut mends that and stands the six bars on one line. The full suite passes on it, and audit three confirmed it, held off, at 17:02 UTC.** At 200% text on a phone, which I had not tried before, the six-week chart, the campus table and the words in the day cards ran past their space; on a Chromebook at 200%, "Wednesday" did. Now the chart is two rows of three, the day cards widen with the text, long words break, and the campus table scrolls in its own box. At the usual text size it looks as it did. Held by `tests/browser/sampleDistrictFits.mjs`: nine sizes, both teacher views, light and dark; exit 0 on this cut, exit 1 on the last one and with each of the five changes taken out. **No CI job runs it yet.**
 
