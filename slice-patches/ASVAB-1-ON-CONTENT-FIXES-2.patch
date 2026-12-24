@@ -1,0 +1,260 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 2bcc349ecc..d2a1ea25ae 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -28,7 +28,7 @@
+ {"key":"08613b0b1bc3d7af","at":"+60804","box":"d","what":"mm_asvab_mk_8_4B_value_further_along_a_proportional_graph: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"087962ec17c2c7de","at":"+2820","box":"d","what":"mm_asvab_ar_6_5A_proportion_missing_entry: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"08a3018e92a85612","at":"+118903","box":"d","what":"mm_asvab_ar_8_12D_deposit_behind_a_two_year_balance: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+-{"key":"08ed97b9b445bfa4","at":"+2626","box":"d","what":"mm_asvab_ar_6_5A_model_to_real_reverse: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4","at":"+149772","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
+ {"key":"08ed97b9b445bfa4#10","at":"+8656","box":"d","what":"mm_asvab_ar_7_4B_rate_from_two_readings: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#100","at":"+53586","box":"d","what":"mm_asvab_mk_7_11B_substituting_into_a_two_step_difference: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#101","at":"+53726","box":"d","what":"mm_asvab_mk_7_11B_does_the_load_fit: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -969,6 +969,7 @@
+ {"key":"8a564297ef6ac045","at":"+92820","box":"d","what":"mm_asvab_mk_A_12A_a_relation_described_in_words: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"8b509b498c822c3a","at":"+56406","box":"d","what":"mm_asvab_mk_8_2C_back_to_a_plain_number: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"8b8de94dc841a4eb","at":"+66908","box":"d","what":"mm_asvab_mk_8_6A_volume_from_base_and_height: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"8bd52385fc39ea11","at":"+149827,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
+ {"key":"8be90f81c1a83a86","at":"+157515","box":"d","what":"mm_asvab_mk_A_7A_vertex_from_standard_form: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"8bebb21ba2ed4c4d","at":"+102939","box":"d","what":"mm_asvab_mk_A2_7G_the_side_of_a_square_plot: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"8bfaac6f315434bb","at":"+155979","box":"d","what":"mm_asvab_mk_A_5A_sound_first_step_on_two_brackets: subtracting a number is sound when it is done to both sides. The option now does it to one side only."},
+@@ -1421,6 +1422,7 @@
+ {"key":"fdadb83d5bb12f48","at":"+47406","box":"d","what":"mm_asvab_mk_7_8A_halving_instead_of_thirding: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"fdbe7a25b1bfe3ed","at":"+12693","box":"d","what":"mm_asvab_ar_7_13A_which_item_carries_more_tax: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"fddf514079104047","at":"+77303","box":"d","what":"mm_asvab_mk_A_2E_which_line_is_parallel: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"fdec51f6996b262e","at":"+149837","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
+ {"key":"fe93e137800b5a2f","at":"+32075","box":"d","what":"mm_asvab_mk_6_7A_which_power_is_greatest: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"fec01ae157aee4ba","at":"+148235","box":"d","what":"mm_asvab_mk_8_7B_height_from_a_curved_surface: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"ff469af63c7e1409","at":"+61242","box":"d","what":"mm_asvab_mk_8_4C_what_the_starting_value_means: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+new file mode 100644
+index 0000000000..d9755ac99c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+@@ -0,0 +1,5 @@
++# the equation solved across a bracket
++
++- **Box (d), a fix.** One ASVAB practice question marked a wrong solution right in every version. Its key, solution and wrong options now follow the printed equation. No grader changes, and nothing stored is marked again.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** College & Career practice tests take the new question with the next functions deploy. My Math Path takes it when an administrator presses "Refresh ASVAB release" after that. It waits for the owner.
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 0585d478ce..8e20f8f3fe 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -30167,7 +30167,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30222,9 +30222,9 @@
+     "derived": {
+      "m2": "m1+gap",
+      "c": "gap*w/(m1+gap)",
+-     "b1": "gap*u-gap*w-m1*0",
+-     "answer": "u-w",
+-     "d_forgotFinalStep": "gap*(u-w)",
++     "b1": "gap*u-gap*w",
++     "answer": "u",
++     "d_forgotFinalStep": "gap*u",
+      "d_usedGivenValue": "gap*w",
+      "d_operationInverted": "u-2*w"
+     },
+@@ -30232,7 +30232,7 @@
+      "gap*w%(m1+gap)==0",
+      "u-2*w>2",
+      "gap*u-gap*w>0",
+-     "abs(gap*w-(u-w))>4",
++     "abs(gap*w-u)>4",
+      "u-w>7",
+      "answer!=d_forgotFinalStep",
+      "answer!=d_usedGivenValue",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index d0fc7461b0..21488bfb8b 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -149769,7 +149769,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149824,9 +149824,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149834,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b0..21488bfb8b 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -149769,7 +149769,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149824,9 +149824,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149834,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index 8867b72e09..5be6b0d417 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6698,6 +6698,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
+ // Solving with the unknown on both sides.
+ 
+ mkc('8.8C', 'solve-across-a-bracket', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
+   generator: {
+@@ -6710,16 +6711,17 @@ mkc('8.8C', 'solve-across-a-bracket', {
+     derived: {
+       m2: 'm1+gap',
+       c: 'gap*w/(m1+gap)',
+-      b1: 'gap*u-gap*w-m1*0',
+-      answer: 'u-w',
++      // m1*x + b1 = m2*(x - c) comes to gap*x = b1 + m2*c, and m2*c is gap*w.
++      b1: 'gap*u-gap*w',
++      answer: 'u',
+       // Stopped at the numerator.
+-      d_forgotFinalStep: 'gap*(u-w)',
++      d_forgotFinalStep: 'gap*u',
+       // Answered the amount inside the bracket.
+       d_usedGivenValue: 'gap*w',
+-      // Took the bracket's contribution off twice.
++      // Took the bracket's contribution off instead of adding it.
+       d_operationInverted: 'u-2*w',
+     },
+-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
++    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b0..21488bfb8b 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -149769,7 +149769,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149824,9 +149824,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149834,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/tests/platform/asvabSolveAcrossABracket.test.mjs b/tests/platform/asvabSolveAcrossABracket.test.mjs
+new file mode 100644
+index 0000000000..c28719c584
+--- /dev/null
++++ b/tests/platform/asvabSolveAcrossABracket.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * "Solve 7x + 72 = 11(x - 4)" marked 18 right. The answer is 29: the key took the
++ * bracket off twice, in every version, and the solution agreed with it. The
++ * equation is solved here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8C_solve_across_a_bracket'));
++const versions = Array.from({ length: 400 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('the option marked right is the solution of the printed equation, and no other option is', async () => {
++  for (const question of versions) {
++    const [, m1, b1, m2, c] = /^Solve \$(\d+)x \+ (\d+) = (\d+)\(x - (\d+)\)\$\.$/.exec(question.prompt).map(Number);
++    const solves = (x) => m1 * x + b1 === m2 * (x - c);
++    const right = question.choices.map((choice) => choice.label).filter((label) => solves(numbersIn(label)[0]));
++    assert.equal(right.length, 1, question.prompt);
++    assert.deepEqual(await markedRight(question), right, question.prompt);
++    assert.ok(solves(numbersIn(question.solutionReview.answerSummary)[0]), `the solution: ${question.prompt}`);
++    assert.ok(question.solutionReview.reasoning[1].endsWith(`so $x = ${numbersIn(right[0])[0]}$.`));
++  }
++});

@@ -12,6 +12,8 @@
 
 ## Where it stands
 
+**PATH-A is withdrawn (24 December).** #957 holds another lane's approved fix for the same fault. PATH-B is cut again to go on #957, and ASVAB-1 has a second cut for after #959. Both are HELD. [What to take, and what ran](../../../slice-patches/README.md).
+
 **`main` is now `498674247` (24 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES. None is on `main` yet. The browser list stays on `5083a3cd6`, where 35 of 70 jobs have passed and none has failed. What has not started runs on `498674247`. [The trees and the queue](../../../slice-patches/README.md).
 
 **`main` before that was `5083a3cd6` (#901, 23 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting.

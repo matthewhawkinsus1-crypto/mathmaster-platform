@@ -44,6 +44,25 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### Two open pull requests change what to take (24 December)
+
+**PATH-A is replaced. Do not take it.** Pull request #957 holds another lane's fix for the same 72 skills, approved as Q317. It reads 200 of a skill's questions, as PATH-A does. The two clash, so PATH-A is withdrawn and #957 stands.
+
+**PATH-B is cut again to go on #957.** The older PATH-B took away the whole filter in front of the index. After #957 that filter also keeps Test questions out of practice, so the new cut keeps that part. The owner has not said yes to PATH-B: Q317 covers course practice only.
+
+**ASVAB-1 has a second cut, for after #959.** #959 changes hundreds of ASVAB questions, though not this one, and ASVAB-1 does not apply on it. The question students get is the same in both cuts: the same 1,029 versions.
+
+| Patch | Base (tree) | Tree after | sha256 | State |
+|---|---|---|---|---|
+| `PATH-B-ON-WHOLE-SKILL.patch` | `main` `498674247` with #957 at `3292cf33d` (`0e42723f0e52`) | `5b202067ab97` | `59c0f334f602c1185ac1a818913ac685d22304d8b20809bf5eba72fcc8581530` | HELD: needs an audit, the integrator's word on `functions/mathPathFunctions.js`, and the owner's yes |
+| `ASVAB-1-ON-CONTENT-FIXES-2.patch` | `main` `498674247` with #959 at `3c68e39ae` (`03e7b5dbdfb9`) | `6e78adf73aea` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | HELD: needs an audit as a second form, a clean full run, and the owner's word on what the page left out |
+
+- **PATH-B, what ran:** its emulator test, 11 of 11. The tests near it, 1,076 of 1,076. The ledger is clean. Server function touched: `rebuildStoredPathCoverage` and the functions that call it.
+- **PATH-B, seen red:** with Test questions let back in, 1 of 11 fails. With the old filter, 5 of 11 fail, because the index opens no exam at all.
+- **ASVAB-1, what ran:** the tests near it, 100 of 100. The ledger is clean. With the old question put back, its test goes red. No server function is touched.
+- **After #959, WHOLE-BANK-CHECKER goes red** until somebody reads the answers it changed. That is what the checker is for. This lane will read them and write the record again.
+- **The full run of all patches together** now uses #957 and the new PATH-B in place of PATH-A and the old one (tree `1bfdae41a8d4`). The ledger is clean and 133 near tests pass. The full run has not started.
+
 ### What a teacher sees, in the classic view and the new one
 
 `main` now has a new teacher view with styles of its own, so each patch says which view was checked.

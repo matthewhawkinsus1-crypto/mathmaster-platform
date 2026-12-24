@@ -1,0 +1,159 @@
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index e64d8784d5..08005086b9 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"3ce3d703f2a6e4ff","at":"+542","box":"d","what":"a fix: the stored index is built from the exam questions too, so it can say which exam practice is open; Test questions stay out (everyOpenSkillStarts.test.mjs)."},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
++{"key":"640a8bb7c7c0f4b6","at":"+539","box":"d","what":"a fix: the stored index is built from the exam questions too, so it can say which exam practice is open; Test questions stay out (everyOpenSkillStarts.test.mjs)."},
+ {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"690caaf76916af78","at":"+3718,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"6c97959e4100454f","at":"+1150,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+diff --git a/docs/plans/switch-ledger/notes/path-exam-index.md b/docs/plans/switch-ledger/notes/path-exam-index.md
+new file mode 100644
+index 0000000000..ef815226f4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-exam-index.md
+@@ -0,0 +1,6 @@
++# the stored index counts exam questions
++
++- **Needs "Recompute from bank" in production, once, after the deploy. Only the owner orders that.**
++- **Box (d), a fix.** The server builds an index of which skills are open. It dropped every SAT, ACT, TSIA2 and ASVAB question first, so the index said that no exam practice exists, and My Math Path refused all of it. It now builds from every practice question. The course part comes out the same.
++- **Test questions stay out,** as before.
++- **What a student sees.** Exam practice opens on the skills that have it, once the index is built again.
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index ab1951e720..5ca039bb94 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -539,9 +539,10 @@ async function rebuildStoredPathCoverage(db, { courses = PATH_COURSE_IDS } = {})
+   if (!validCourses.length) throw new HttpsError("invalid-argument", "Choose at least one supported Math Path course.");
+ 
+   const snapshot = await db.collection("pathQuestionBank").get();
++  // Every practice question, the exams' included: buildCoverageIndex keeps course and exam apart itself.
+   const bankItems = snapshot.docs
+     .map((doc) => ({ id: doc.id, ...doc.data() }))
+-    .filter((item) => pathQuestionMatchesFramework(item, null));
++    .filter((item) => !isTestOnlyQuestion(item));
+   const plans = {};
+   for (const item of bankItems) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+new file mode 100644
+index 0000000000..18630659cf
+--- /dev/null
++++ b/tests/integration/myPathJourney/everyOpenSkillStarts.test.mjs
+@@ -0,0 +1,111 @@
++/*
++ * EVERY SKILL MY MATH PATH CALLS OPEN MUST GIVE A QUESTION, through the real
++ * callables against the Firestore emulator (journeyHarness.mjs).
++ *
++ * The other suites here load one skill's questions, so they cannot see a fault
++ * that needs the whole bank: a skill can hold over a hundred questions, most of
++ * them for the SAT, ACT, TSIA2 or ASVAB. This one stores every built-in bank with
++ * the administrator's own function, reads the index the server builds of what is
++ * open, then starts each open skill once and asks for its first question.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++const h = await import('./journeyHarness.mjs');
++const { getTexasStandardsForCourse } = await import('../../../functions/shared/texasStandards.mjs');
++const { isFrameworkSkillLaunchable, isSkillLaunchable } = await import('../../../functions/shared/pathCoverageLookup.mjs');
++const { getSkillCrosswalk } = await import('../../../src/platform/ccmr/assessmentCrosswalk.js');
++const requireFromFunctions = createRequire(path.join(h.repo, 'functions/package.json'));
++const { ROOT_ADMIN_EMAIL } = requireFromFunctions('./shared/rolePolicyIdentity.cjs');
++
++const COURSES = ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'];
++const EXAMS = ['digitalSAT', 'act', 'tsia2', 'asvab'];
++const STUDENT = { id: 'every-skill-student' };
++const indexes = {};
++const skillsOf = (courseId) => getTexasStandardsForCourse(courseId).filter((standard) => standard.classification !== 'process').map((standard) => standard.code);
++
++// Once for the file: storing 3,000 questions takes longer than the tests.
++const ROOT = { auth: { uid: 'every-skill-admin', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, rawRequest: { headers: {} } };
++const installBank = async () => {
++  await h.emptyProject();
++  const world = h.classWorld([STUDENT]).filter(([docPath]) => !/^(pathQuestionBank|pathCoverage)\//.test(docPath));
++  await h.writeAll(world);
++  // The administrator's own button: every built-in bank stored, then the index built from it.
++  const result = await h.fns.initializeStarterPathQuestionBank.run({ ...ROOT, data: {} });
++  assert.equal(result.phase, 'complete');
++  for (const courseId of COURSES) indexes[courseId] = (await h.db.doc(`pathCoverage/${courseId}`).get()).data();
++};
++let installed = null;
++const bankInstalled = () => { installed ??= installBank(); return installed; };
++
++/** Start the skill and ask for its first question. Null when one comes; otherwise the refusal. */
++const refusal = async (code, assessmentFramework = null, studentId = STUDENT.id) => {
++  const started = await h.asStudent(studentId, 'startMyMathPathSession', { targetAlignmentKey: `texas:${code}`, sessionKind: 'practice', requiredQuestions: 5, assessmentFramework });
++  if (started.refused) return `${code} (start refused: ${started.message})`;
++  const issued = await h.asStudent(studentId, 'issueNextQuestion', { sessionId: started.session.sessionId });
++  return issued.questionInstance ? null : `${code} (no question: ${issued.message})`;
++};
++// Eight at a time: each skill has its own session and lock, so none waits on another.
++const refusals = async (codes, framework) => {
++  const found = [];
++  for (let at = 0; at < codes.length; at += 8) {
++    // eslint-disable-next-line no-await-in-loop
++    found.push(...await Promise.all(codes.slice(at, at + 8).map((code) => refusal(code, framework))));
++  }
++  return found.filter(Boolean);
++};
++
++for (const courseId of COURSES) {
++  test(`${courseId}: every skill open for course practice gives a question`, async () => {
++    await bankInstalled();
++    const open = skillsOf(courseId).filter((code) => isSkillLaunchable(indexes[courseId], code));
++    assert.ok(open.length >= 40, `only ${open.length} skills are open, so this would prove little`);
++    const found = await refusals(open, null);
++    assert.equal(found.length, 0, `${found.length} of ${open.length} open skills refused:\n${found.join('\n')}`);
++  });
++}
++
++for (const framework of EXAMS) {
++  test(`${framework}: the index opens skills, and every one gives a question`, async () => {
++    await bankInstalled();
++    const open = COURSES.flatMap((courseId) => skillsOf(courseId).filter((code) => (
++      getSkillCrosswalk(code).frameworks[framework] && isFrameworkSkillLaunchable(indexes[courseId], code, framework))));
++    assert.ok(open.length >= 40, `the server's own index opens ${open.length} skills for ${framework}, though the bank holds questions for many`);
++    const found = await refusals(open, framework);
++    assert.equal(found.length, 0, `${found.length} of ${open.length} open skills refused:\n${found.join('\n')}`);
++  });
++}
++
++// Algebra's ids start mm_A, ahead of every exam's id today. No code asked for that, so a bank named another way must not close a skill.
++test('algebra1: a new exam bank whose ids sort ahead of the course\'s closes nothing', async () => {
++  await bankInstalled();
++  const [exam] = (await h.db.collection('pathQuestionBank').where('assessmentContext.framework', '==', 'act').limit(1).get()).docs.map((doc) => doc.data());
++  await h.writeAll(Array.from({ length: 45 }, (_, n) => [`pathQuestionBank/mm_0_made_up_exam_${n}`, {
++    ...exam, id: `mm_0_made_up_exam_${n}`, familyId: `made-up-exam-${n}`, alignmentKeys: ['texas:A.5A'],
++  }]));
++  // Another student: the first one already has a session open on this skill.
++  await h.writeAll([['grades/sorts-first-student', { studentId: 'sorts-first-student', classId: h.CLASS_ID, classPeriod: '3', name: 'sorts-first-student' }]]);
++  assert.equal(await refusal('A.5A', null, 'sorts-first-student'), null);
++});
++
++// The index counts exam questions, but a question written for a secure Test is never practice, whatever exam it names.
++test('Test questions alone open no exam practice; the same questions as practice do', async () => {
++  await bankInstalled();
++  const closed = COURSES.flatMap((courseId) => skillsOf(courseId).flatMap((code) => EXAMS
++    .filter((framework) => getSkillCrosswalk(code).frameworks[framework] && !isFrameworkSkillLaunchable(indexes[courseId], code, framework))
++    .map((framework) => ({ courseId, code, framework }))));
++  assert.ok(closed.length, 'every exam is open on every skill it matches, so this needs a made-up skill');
++  const [{ courseId, code, framework }] = closed;
++  const [exam] = (await h.db.collection('pathQuestionBank').where('assessmentContext.framework', '==', framework).limit(1).get()).docs.map((doc) => doc.data());
++  const opens = async (activityRole) => {
++    await h.writeAll(Array.from({ length: 8 }, (_, n) => [`pathQuestionBank/made_up_exam_${n}`, {
++      ...exam, id: `made_up_exam_${n}`, familyId: `made-up-exam-${n}`, alignmentKeys: [`texas:${code}`], activityRole,
++    }]));
++    await h.fns.rebuildPathCoverage.run({ ...ROOT, data: { courses: [courseId] } });
++    return isFrameworkSkillLaunchable((await h.db.doc(`pathCoverage/${courseId}`).get()).data(), code, framework);
++  };
++  assert.equal(await opens('test'), false, `${code} opened for ${framework} on Test questions`);
++  assert.equal(await opens('practice'), true, `${code} did not open for ${framework} on practice questions, so the line above proves nothing`);
++});
