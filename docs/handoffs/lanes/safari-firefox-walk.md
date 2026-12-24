@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 08:04 UTC: the older-iPad checks are finished
+
+- **All 48 browser jobs ran on tree `4e2dc712ea52`** (`main` `498674247c56` with both patches, old rig): 44 pass, 4 red, all four the known `forced-colours` self-test. No alarm.
+- **The new teacher view opens in Chromium copying old Safari,** with both patches on `df50a21a8c9c`: 96 screens, no error. Details: `older-safari.md`. It is not Safari.
+- **Running now:** the four CI jobs that hold the new and grown drivers, on `df50a21a8c9c` alone, on the new rig: `teacher-new-view`, `teacher-case-review`, `app-urls`, `pass3-student-journeys`.
+
 ## 2026-12-24, 06:56 UTC: the rig's new alarm is in
 
 - **The three alarm patches are in the rig, as one change,** after audit three's "take" on each. An answer a driver makes up itself no longer rings; real answers do. **Take the new rig at the start of a run, never in the middle of one.** The three patch files are taken off the branch, since the rig now holds them.
