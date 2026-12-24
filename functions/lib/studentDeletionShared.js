@@ -84,10 +84,12 @@ function newSharedRecords(planned = []) {
      */
     deletedRecords(planned) {
       const rows = [];
-      for (const { holders, deleted } of jobs.values()) {
+      // In the records' own order: several are changed at a time, so the order they went in says nothing.
+      const inOrder = (records) => [...records].sort(([left], [right]) => (left < right ? -1 : 1));
+      for (const [, { holders, deleted }] of inOrder(jobs)) {
         if (deleted) rows.push({ collection: JOB, holders: holders.size, holdersOutsideThePlan: [...holders].filter((id) => !planned.has(id)).length });
       }
-      for (const [path, { deleted, rows: seen }] of copies) {
+      for (const [path, { deleted, rows: seen }] of inOrder(copies)) {
         if (deleted) rows.push({ collection: path.split("/").filter((part, index) => index % 2 === 0).join("/"), holders: seen?.before ?? null, holdersOutsideThePlan: seen?.left ?? null });
       }
       return rows;

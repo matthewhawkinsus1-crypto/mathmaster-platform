@@ -17,6 +17,8 @@
  * canonicalDistrictStudentId (../shared/studentDistrictId.mjs; a test holds the two to one answer). Our ids are exact.
  */
 
+const { readOnce } = require("./dryRunWrites");
+
 const ROSTER_FIELDS = Object.freeze(["sisStudentId", "mergedInto", "district", "firstName", "lastName", "displayName", "name", "googleName", "studentName", "linkedEmail", "googleEmail"]);
 const text = (value) => String(value ?? "").trim();
 const DELETED = "deleted-student:";
@@ -40,9 +42,9 @@ const rosterRow = (id, data = {}) => {
   const names = [data.firstName, data.lastName, data.displayName, data.googleName, data.studentName, ...(data.name && typeof data.name === "object" ? [data.name.first, data.name.last] : [data.name])];
   return { id: String(id), number: text(data.sisStudentId), into: text(data.mergedInto), district: data.district ?? null, names: names.map((name) => text(name).toLowerCase()).filter(Boolean), emails: [data.linkedEmail, data.googleEmail].map((email) => text(email).toLowerCase()).filter(Boolean) };
 };
-/** The roster. One read. */
+/** The roster. One read, one for a whole plan. */
 async function readRoster(db) {
-  return (await db.collection("grades").select(...ROSTER_FIELDS).get()).docs.map((row) => rosterRow(row.id, row.data() || {}));
+  return (await readOnce("grades whose rows", () => db.collection("grades").select(...ROSTER_FIELDS).get())).docs.map((row) => rosterRow(row.id, row.data() || {}));
 }
 
 /** The rows of the roster that stay when `planned` go. */

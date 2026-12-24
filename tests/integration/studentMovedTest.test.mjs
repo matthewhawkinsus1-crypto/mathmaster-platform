@@ -19,11 +19,14 @@ import {
 const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const CLASS_A = 'movedtest-class-a';
 const CLASS_B = 'movedtest-class-b';
-const CLASSES = { [CLASS_A]: TEACHER_EMAIL, [CLASS_B]: OTHER_TEACHER_EMAIL };
+const CLASS_NOT_ON_IT = 'movedtest-class-not-on-it'; // the Test's teacher teaches it too; the Test is not for it
+const CLASSES = { [CLASS_A]: TEACHER_EMAIL, [CLASS_B]: OTHER_TEACHER_EMAIL, [CLASS_NOT_ON_IT]: TEACHER_EMAIL };
 const STAYS = 'MOVEDTEST_STAYS';
 const MOVED = 'MOVEDTEST_MOVED';
 const OF_B = 'MOVEDTEST_OF_B';
-const STUDENTS = [STAYS, MOVED, OF_B];
+const NOT_STARTED = 'MOVEDTEST_NOT_STARTED';
+const NOT_GIVEN_IT = 'MOVEDTEST_NOT_GIVEN_IT';
+const STUDENTS = [STAYS, MOVED, OF_B, NOT_STARTED, NOT_GIVEN_IT];
 const TEST = 'movedtest-test';
 const ROOM = 'movedtest-room';
 // This suite's own copy of the made-up question families: the suites share one emulator.
@@ -116,6 +119,29 @@ test('that opens one student to the new teacher, and nothing else of the Test', 
   await refused(fns.releaseTestCycleResults.run(asB({ studentIds: [MOVED] })), theirs);
   await refused(fns.listTeacherTestCycleRecords.run(asB()), theirs);
   await refused(fns.releaseTestCycleAnswers.run(asB({ stage: 'test' })), theirs);
+});
+
+test('a teacher\'s own student the Test was never given to is refused, and gets no record of it', async () => {
+  await roster(NOT_GIVEN_IT, CLASS_NOT_ON_IT);
+  await roster(NOT_STARTED, CLASS_A);
+  // A record is itself what lets a student in, so none of these may write one.
+  const written = async (id) => {
+    const found = await Promise.all(['testCycleRecords', 'testCycleCorrectionPlans', 'testCycleRetestPlans', 'examSessions', 'testCycleOperations']
+      .map((name) => db.collection(name).where('studentId', '==', id).get()));
+    return found.flatMap((answer) => answer.docs.map((doc) => doc.ref.path));
+  };
+  const calls = [...Object.entries(ONE_STUDENT), ['updateTestCycleAvailability', { action: 'reopenStudentTest', opensAt: Date.now(), closesAt: Date.now() + 3600000 }]];
+  for (const [name, data] of calls) {
+    const label = `${name} ${data.action || ''}`;
+    for (const as of [asA, asAdmin]) await refused(fns[name].run(as({ studentId: NOT_GIVEN_IT, ...data })), /^That student is not assigned this Test Cycle\.$/);
+    assert.deepEqual(await written(NOT_GIVEN_IT), [], `${label} wrote something`);
+    // The same call for a student of a class the Test is for, with no record yet either.
+    await db.recursiveDelete(db.doc(recordPath(NOT_STARTED)));
+    const error = await refusal(fns[name].run(asA({ studentId: NOT_STARTED, ...data })));
+    assert.equal(error, null, `${label}: ${error?.message}`);
+  }
+  await fns.teacherTestCycleAction.run(asA({ studentId: NOT_STARTED, action: 'waiveReview' }));
+  assert.equal((await read(NOT_STARTED)).teacherControls.reviewWaived, true, 'the action really ran for the student who is on it');
 });
 
 test('releasing to the class reaches the student who moved and does not name them', async () => {

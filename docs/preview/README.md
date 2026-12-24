@@ -14,8 +14,9 @@ You said yes to these, and they are in MathMaster's own code. Teachers get them 
 - **Teachers' screens and sign-in, with a keyboard or a screen reader** (#928).
 - **Typed answers and tools marked more carefully, and twenty small screen fixes** (#954).
 - **A teacher a student has left no longer keeps some of that student's records** (#988). Nothing looks different here, because the demo teacher teaches every class.
+- **An answer that arrives after the close waits for the teacher** (#991), and the new view's Home says when one is waiting.
 - **Smaller ones**: a Live Challenge banner and clock (#956), no pay in Solver Race for a player who touched nothing (#967), calculators that close on Escape (#965, #969), corrections to some questions (#959), and secure Test questions kept out of practice (#957).
-- **A correction to how a student's account is permanently deleted** (#966). There is nothing to try for it here.
+- **A correction to how a student's account is permanently deleted** (#966), and the same deletion in much less time (#990). There is nothing to try for them here.
 
 ![](laptop-teacher-sees-the-given-week.jpg)
 
@@ -189,6 +190,6 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `8397800f1`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `094994274`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)

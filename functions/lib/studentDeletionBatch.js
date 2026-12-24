@@ -234,10 +234,12 @@ async function permanentlyDeleteStudents({
     const results = [];
     const totals = { wouldDelete: {}, wouldRewrite: {}, kept: {} };
     const everyWrite = [];
+    // The collections every student's preview reads whole, read once for all of them.
+    const reads = new Map();
     for (const student of students) {
       // One student at a time, so each one's counts are their own.
       // eslint-disable-next-line no-await-in-loop
-      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept, shared }));
+      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept, shared }), { reads });
       if (result.notFound.length) results.push({ studentId: student.studentId, status: "notFound" });
       else if (result.failed.length) results.push({ studentId: student.studentId, status: "failed", error: errorOf(result.failed[0].error) });
       else {
