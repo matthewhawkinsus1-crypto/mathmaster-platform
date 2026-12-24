@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 12:41 UTC: the `DOK` patch passed its audit: TAKE with row 508
+
+**Audit one:**
+
+> DOK-NUMBER-ON-ONE-LINE e4471fcd2c04 on row 508, tree a34ad1980677 on main 45f9341d7e24: TAKE with row 508. Your claims are right. At 320, 360, 390, 768 and 1366, and at 200% text, in both views and both places, the table, each column and each row keep their size exactly; 1366 is the same pixel for pixel, and at 200% only the classic panel changes. 188 of 188, first load 0 bytes, ledger 0.
+
+It measured the table's width itself, which my browser check does not. **Both patches are ready and held for one answer from the owner, O35.** Nothing of this lane is running.
+
 ## 24 December 2026, 12:00 UTC: `main` `45f9341d7e24` is green
 
 **The lanes lead, to every lane:** "MAIN 45f9341d7e242a6bf29a254cc9389d5b92122ceb IS GREEN: its CI run 51573339698, first attempt, completed success at 11:56: 102 passed, 0 failed, 3 skipped; I read all 105 jobs. main has not moved since. A red you see on 45f9341d7e24 alone is yours or a chance fault to reproduce, not main's known state."
