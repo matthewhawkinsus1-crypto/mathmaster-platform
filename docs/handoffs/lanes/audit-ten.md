@@ -116,7 +116,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
 | GRADER-POWER-BASE-IS-ONE-NUMBER `3b0aaf0e4ec6…` (row 573), on row 40's pair | **TAKE**, final; the lane's full run is clean. Owner's yes. Watch the first load beside BLANK-SUBMIT |
 | HOME-WITHOUT-GRADERS `1048ef8f899b…`, on main `df50a21a8` | **TAKE**, final; the lane's full run is clean. **Needs the owner's yes: it changes a decision of 4 November.** Lands before rows 40 and 573, the bracket fix and BLANK-SUBMIT. Hosting and Functions |
-| GRADER-NEGATIVE-IN-BRACKETS, second cut `1b93d1d38c5f…`, on row 573 | **TAKE WITH CHANGES**, one small: a typed root with a long minus or a space in the bracket still turns wrong. Full run clean. Owner's yes; after HOME-WITHOUT-GRADERS. Replaces `b07a39ace061…` |
+| GRADER-NEGATIVE-IN-BRACKETS, third cut `9cfe75a4de13…`, on row 573 | **TAKE**, final. The change I asked for is in, with its tests; the lane's full run is clean. Owner's yes; after HOME-WITHOUT-GRADERS. One ledger record to join on main `45f9341d7`. Replaces `1b93d1d38c5f…` and `b07a39ace061…` |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
 | GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE**; full run clean |
@@ -238,6 +238,19 @@ Raised only; none of these holds a patch unless its row says so.
 - **Gates:** 2,338 of 2,338 nearby tests, lint 0, ledger 0, 129 of 129 in eight emulator files. No conflict with main `96734c77e` (tree `d12dd3c7edb0`), #954, #961 or #970. On the whole approved stack 2,627 of 2,627. BLANK-SUBMIT, the eighteen AI patches and the new courses' stack clash with main exactly as much as before.
 - **Raised:** the size limit is left where it was, so there are now about 36 KB of room. Lower it once the queue has landed, or the saving will be used up unseen.
 - **Not run by me:** the full suite (the lane's: 22,901 tests, 0 fail, 2 skipped), the browser jobs.
+
+## GRADER-NEGATIVE-IN-BRACKETS, third cut (sha256 `9cfe75a4de13…`, on row 573, tree `506c9df9c183`): TAKE
+
+- **What was owed is in.** A typed root with a long minus or a space in its bracket is right again, in both directions, and the two tests I asked for are there (`5-x*-2` for `5+2x`, and `∛` and `∜` with a kept bracket). All three of those faults are now red.
+- **What changed since the second cut:** four patterns and one new step in the grader, and the tests. Nothing else.
+- **My 255 aimed pairs from before:** seven differ from the second cut. Five are the roots that were owed. The other two are `x(−5)` for `x−5` and back, now wrong, as they already were with a plain minus.
+- **`(−2)/(3+10)` and `cbrt(− 7)`**, which the lane broke on the way: right, as on main.
+- **40,000 new random pairs with long minuses and spaces mixed in, and 15,000 plain.** In 13,552 of them the two sides are the same but for how the minus or the spaces are typed: **none of these is lost**, and 5 are refused where the base refuses 19 and the second cut 50. Against the base, 14 pairs of equal value are lost in a plain box; most are missing brackets that happen to give the same number, such as `1/2-1^{-1}` for `1/2(-1)^{-1}`.
+- **Gained with a different value:** 366 against the base. The ones I read are again `f*(-3)` or `-3f` for `f(-3)`, as in the second cut.
+- **Eight faults of mine on the new lines and the root step:** all red. Eleven inputs of a few hundred characters built to be slow: 2 ms at most.
+- **Gates:** 2,315 of 2,315 nearby tests, lint 0. The lane's full run: 22,595 tests, 0 fail, 2 skipped.
+- **Joining.** HOME-WITHOUT-GRADERS: no conflict, tree `1632cf1de37b`. Main `45f9341d7`: one ledger record. The stack with ROW-549: the clash rows 40 and 573 already have in `sameValueAsProducts`; keep the `sameAbsoluteValues` line.
+- **Not run by me:** the full suite, the emulator.
 
 ## GRADER-NEGATIVE-IN-BRACKETS, second cut (sha256 `1b93d1d38c5f…`, on row 573, tree `edf57f48aaed`): TAKE WITH CHANGES
 
