@@ -2,6 +2,81 @@
 
 Newest first.
 
+## 2026-12-24, 07:03 UTC: all 21 patches with their decisions; the approved eleven as one file; the owner's questions
+
+**The lead, 06:59 UTC, in short:** (1) one table of all 21: row, file, sha256, the owner's decision that approves it or "none: question", the audit's verdict, what it shares with the integrator's side. (2) Those with a decision and a take: that set alone on `df50a21a8c9c`, in landing order, no unapproved patch under any; trees, ledger, ledger-order test, own tests, first-load bytes, the full platform suite once, emulator suites only if a function, rule or index changes, the teacher browser jobs in both views on rig `c37cab0f2`. (3) For the rest, each question in plain words. Row 53 stays out until O3 (the line above the grade export button) is answered: say whether a form without it or waiting is cheaper.
+
+**(1) The table.** Decisions read on `docs/commercial/owner-decisions.md` at `a4d9c5b23`, now through Q453; none after Q356 names a patch of mine. Group 3's page and its lines are in the section of 00:58 UTC below. Shared files are read from the integrator's open pull requests.
+
+| Row | Patch | sha256 | The owner's decision | Audit | Files shared with an open pull request |
+| --- | --- | --- | --- | --- | --- |
+| 32 | ASSIGNMENT-MENU-FITS | `8303e9a1fd556bb57e3767959406df9f04d290b16229cd1a1fa0be412325926f` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: TAKE, confirmed | #960: `journeys.mjs` |
+| 32 | ASSIGNMENT-MENU-EDIT-QUESTIONS | `fe26a2397e74b08ae36c271bdcecbe950547468bbd5706c5df233367bbd17d4c` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: TAKE | nothing |
+| 28 | REVIEW-FIRST-BOX-QUIET | `f613ec960deb34dd827f8d6a02f5a8352fd572accc562464c1264e219113186a` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: TAKE | #954: `RepresentationAudit.jsx` and its ledger record |
+| 28 | REVIEW-FIRST-BOX-WORDS | `c8b54a4b7a7fa7eaada4d686baee4dde948cc67235cca1e14b70d2e5667e1acd` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: TAKE | #954: `RepresentationAudit.jsx` and its ledger record |
+| 156 | PACING-PLAIN-WORDS | `dcaa79376df054e74ca9b8733c93d3beca724890878ff6fd016c3edb34d7d26b` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: TAKE | nothing |
+| 12, part | REVIEW-ASKS-FIRST | `213087a69938e5247b0d4145c7c20391a493ed5186829e36eaa289d7b96062ab` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: CONFIRMED on this cut | #954: `LessonPreflightModal.jsx`, `RepresentationAudit.jsx` and ledger records; #960: `LessonPreflightModal.jsx` and its ledger record; #928: `LessonPreflightModal.jsx` and its ledger record |
+| 44 | OLDER-LESSON-WORDS | `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: TAKE | #954: `accessibilityTeacherScreens.mjs` |
+| 340 | REVIEW-TITLE-ONCE | `43c23a6a2379c1b6427dcba63d4ca61c2f214f9d8b6a8deee9bf7fd0533170ed` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | two: TAKE, confirmed | #954: `workspaceAssignmentActions.js` and its ledger record; #960: `workspaceAssignmentActions.js` and its ledger record; #962: `workspaceAssignmentActions.js` and its ledger record |
+| 392 | EXIT-TICKET-TIMING-ENDS | `06b166a781464343d50d13452285291f313f1af66f6225466c50957e098914cb` | Polish group 3, "Yes to polish 1-5 and 7-9", 23 December (that yes has no Q number) | three: CONFIRMED | #954: `workspaceAssignmentActions.js` and its ledger record; #960: `workspaceAssignmentActions.js` and its ledger record; #962: `workspaceAssignmentActions.js` and its ledger record |
+| 547 | HELD-EDITOR-SHOWS-THE-QUESTION | `8a0f0d0d5e364c9eb3da9e5c209b43c4486e19d1017162baf19c679299731cee` | Q347, and Q356 item 11 | three: CONFIRMED | #954: `AssignmentQuestionEditorBase.jsx` and its ledger record |
+| 342, last part | HELD-EDITOR-COUNTS-QUESTIONS | `68511efb5e648d420dc7ca147d14d9b224378d17f1ea8d8d478d52cd579f7989` | Q347, and Q356 item 11 | three: TAKE | #954: `AssignmentQuestionEditorBase.jsx` and its ledger record |
+| 53, part | HELD-EDITOR-NAMES-GRADE-EXPORT | `bdd4f1023a2ba8a317e7b7eefd6a84515553fd8b181137b05cb35a3ab19946af` | Q347; **the lead holds it for O3** | three: TAKE | #954: `AssignmentQuestionEditorBase.jsx` and its ledger record |
+| 170 | HELD-CLIPBOARD-REFUSED-IN-WORDS | `31c06bd9c4ce09a87402547612db4905c12efbba085eae5238235f07cceedb1c` | none: question 1 | three: TAKE | #954: `AssignmentQuestionEditor.jsx`, `AssignmentQuestionEditorBase.jsx`, `IncompleteAssignmentRepairCenter.jsx` and ledger records |
+| 548 | HELD-REPAIR-SAYS-WHAT-CHANGED | `93ea12a2591220aecdfcbe54c74c86cbc9af7c63dc457649e2e5a44920bb6aa7` | none: question 1 | three: TAKE | #954: `AssignmentQuestionEditor.jsx`, `IncompleteAssignmentRepairCenter.jsx` and ledger records |
+| 548 | HELD-REPAIR-CENTER-PLAIN-WORDS | `e1e9714dcac3dc39511b5b06dc97d7c7fa436b27dc0ca4139c7369a3c165910b` | none: question 1 | three: TAKE | #954: `IncompleteAssignmentRepairCenter.jsx` and its ledger record |
+| 432, part | LIBRARY-FILTERS-SAID | `e361a3d1669f029c6ceaa2647764a8c345df099dd1631e4459415c1d3cc8cb2b` | none: question 2 | three: CONFIRMED on this cut | nothing |
+| no row | PASTED-QUESTION-KEEPS-ITS-SECTION | `cc5b33397b99454985fcfc9721139dc4b1d4c9df6dd9a29626bc22a9f11cbe85` | none: question 3 | one and three: TAKE | #954: `AssignmentQuestionEditorBase.jsx` and its ledger record |
+| no row | REPAIR-IMPORT-KEEPS-SECTION | `d1f79850bc56836cd7afca50ac7af0c8151ff25bbbc608d3116ed35cb75749c1` | none: question 3 | three: CONFIRMED | nothing |
+| no row | EXIT-TICKET-BACK-UNTIMED | `b341b76b59897511d963bb080b2d722d2e368c136aec9c139c1358e665e623d5` | none: question 4 | three: CONFIRMED | #954: `workspaceAssignmentActions.js` and its ledger record; #960: `workspaceAssignmentActions.js` and its ledger record; #962: `workspaceAssignmentActions.js` and its ledger record |
+| no row | HELD-LIBRARY-OPENS-ITS-LESSON | `b33371b554ee3f2859ae95cfefba16f21346a77699e408343122db9781192a92` | none: question 5 | three: CONFIRMED on this cut, held | nothing |
+| 393 | HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `270aa3cd0a9d19e879ca4be6b33fa97a586d4cded9ea8f8e0afdd1b98609223f` | none: question 6, after the integrator's go-ahead by file | three: CONFIRMED, held | #869: `wrappedFunctionsHarness.mjs`; #870: `wrappedFunctionsHarness.mjs` |
+
+- Rows 53, 342 and 547 are read by audit three once more as one file, `EDITOR-THREE-TOGETHER`: CONFIRMED.
+- **Clashes, tried by a trial merge of the eleven below with each pull request:** #960 and #962 none. #928 clashes in `LessonPreflightModal.jsx`, with REVIEW-ASKS-FIRST. #954 clashes in three ledger records only. #972 none.
+
+**(2) The approved eleven, one file: `APPROVED-ELEVEN-TOGETHER.patch`,** sha256 `40cd9ac99504177646eb3e73937cf2ab9fa44a5f4228fc3f1df1392392e9b5af`, base `df50a21a8c9c`, tree `dc143f858bb9`. It applies by plain `git am`. Every product, test and note line is the patches' own, in order (1,130 lines compared); only shared ledger records are joined. No server function, rule or index changes, so the emulator suites are not owed. **Its audit has not seen this file.** In landing order, the tree after each:
+
+| Patch | Tree | Ledger | Ledger-order test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `8525c5f152ff` | 0 | 14 of 14 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS (record joined) | `858a6762615e` | 0 | 14 of 14 |
+| REVIEW-FIRST-BOX-QUIET | `1d369b1c8741` | 0 | 14 of 14 |
+| REVIEW-FIRST-BOX-WORDS (record joined) | `ac00cc4b8d1f` | 0 | 14 of 14 |
+| PACING-PLAIN-WORDS | `fc799daa8d0a` | 0 | 14 of 14 |
+| REVIEW-ASKS-FIRST (record joined) | `bee5192d35f0` | 0 | 14 of 14 |
+| OLDER-LESSON-WORDS | `eb595ddaece3` | 0 | 14 of 14 |
+| REVIEW-TITLE-ONCE | `b1c0342f7af2` | 0 | 14 of 14 |
+| EXIT-TICKET-TIMING-ENDS (record joined) | `5a70a9ae3d7a` | 0 | 14 of 14 |
+| EDITOR-TWO-TOGETHER (rows 547 and 342) | `dc143f858bb9` | 0 | 14 of 14 |
+
+- **Row 53: the form without it is cheaper, and it is made.** `EDITOR-TWO-TOGETHER.patch`, sha256 `bdf9e138bb0cda50fbb4201a706dba67c9c4ee143b7dec7b295208d7376f9da0`, is the first four commits of `EDITOR-THREE-TOGETHER`, unchanged; alone on `df50a21a8c9c`, tree `ede7a930f06d`, ledger 0, ledger-order test 14 of 14. Row 53 is the last two commits and can follow by itself after O3.
+- **Running now on tree `dc143f858bb9`:** own tests, first load by content, the rig's alarm proof, six teacher browser jobs, the full platform suite, the plain checks. No result yet.
+
+**(3) The questions, for the lead to put to the owner**
+
+1. **Rows 170 and 548, three patches together. May the question editor and the two Repair Centers speak plainly?**
+   - Before: "Stable ID: q2 · status: needsRepair"; "4 changed fields · activityRole · prompt · sectionId"; and, when the browser blocks the clipboard, "Failed to execute 'readText' on 'Clipboard': Read permission denied."
+   - After: "Needs repair"; "Question 1" and "Changes the question's words."; "MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair."; and "Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again."
+   - What is checked, and what may be changed, stay the same. Recommend yes.
+2. **Row 432, the Library's part. May a screen reader say which Library filter is on?**
+   - Before: only the color shows which filter is on; nothing is said when the list changes; a "·" beside an empty folder is a button that does nothing.
+   - After: each filter says whether it is on, the number of lessons ("7 lessons") is said when the list changes, and the "·" is no longer a button. Nothing looks different. Recommend yes.
+3. **No row, two patches together. When a teacher pastes an AI's new version of a question, may MathMaster refuse one that would move the question to another section?**
+   - Before, in the question editor: the paste is taken and Save moves a Quiz question into a new Practice section. Before, in the Repair Center: the question stays in the Quiz but follows Practice's rules. Either way a student may get a hint, up to three tries, and see the answer at once.
+   - After: "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." A reply that does not name a section is taken and the question stays where it is.
+   - To know: no button moves a question between sections. That paste was the only way, by accident, and it closes. Recommend yes.
+4. **No row. When a teacher puts an exit ticket back into a lesson whose exit ticket timing is off, may MathMaster say so?**
+   - Before: nothing is said, and students can open the exit ticket from the start of class.
+   - After: "Exit ticket timing is still off. This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup." The timing itself is never changed for the teacher. Recommend yes.
+5. **No row. When a teacher presses a lesson in the Library, may Assignments open at that lesson?**
+   - Before: Assignments opens at the top of its list, and a Library copy is out of sight in a closed group.
+   - After: the lesson's group opens and its card comes into view. An old search is cleared. If the chosen class does not have the lesson, a line says "Opened from Library · not given to this class". Recommend yes.
+6. **Row 393, not ready to ask. It needs the integrator's go-ahead by file first** (`functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`), and later a server update. **May upgrading a lesson turn off the exit ticket timing when the upgrade takes out the last exit ticket question?**
+   - Before: nothing is said, and a classwork question is locked and timed in its place until the last minutes of class.
+   - After: "Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup." These are the words already approved for the question editor (row 392). Recommend yes.
+
+
 ## 2026-12-24, 06:57 UTC: the teacher browser jobs pass on the new main; the quiet box is grey in both views
 
 All on main `df50a21a8c9c`, all twenty-one joined, tree `29124fdd6918`, CI's fonts.
