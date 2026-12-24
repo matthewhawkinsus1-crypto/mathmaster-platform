@@ -2,6 +2,13 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 09:14 UTC: a correction to row 37's browser jobs
+
+**This page and two messages said CI picks 8 browser jobs for row 37 and does not pick `teacher-large-text`. That was wrong.** CI picks 70. The 8 were what this lane's own filter by name let through. It was meant to hold the 9 whose drivers open the screen; a slash in a name dropped `browser-teacher-large-text/2`.
+
+- **That ninth job has not run on row 37 alone.** It passed on row 37 WITH row 53, on `498674247c56`. It is now in the run under way on `df50a21a8c9c`.
+- **The patch, its hash, its trees and every other result stand.** The rows below are corrected. The lanes lead is told.
+
 ## 24 December 2026, 09:11 UTC: Grade Export, two forms; land one, never both
 
 The lanes lead, 09:10 UTC: the sentence goes to the owner as **O64**, with a recommendation of yes. The button is already covered by Q347, so it has a form of its own.
@@ -27,7 +34,7 @@ If the button lands first and the answer to O64 is yes, the sentence is cut agai
 
 The lanes lead asked at 09:09 UTC for whatever has not run on this `main`. Two runs, one after the other. **Neither has finished.**
 
-1. **Row 37 alone,** `MASTERY-MATRIX-SAYS-WEIGHTED`, tree `5ec6cef6b227`: the full suite, and the 8 browser jobs CI picks for it.
+1. **Row 37 alone,** `MASTERY-MATRIX-SAYS-WEIGHTED`, tree `5ec6cef6b227`: the full suite, and the 9 browser jobs that open its screen (CI picks 70; see the correction above).
 2. **Every held patch of this lane together,** fifteen files, scratch tree `dcc655f58faff2451f717769f93bff9983ca79f8`: plain checks, the full suite, the emulator suites, and the 71 browser jobs CI picks for them. **It is for finding a red early. It is not a cut to land,** and each patch still needs its run on the exact cut. The fifteen fit in one order with only ledger records to join, and one word added where `CASE-REVIEW-UNFINISHED-COUNT` meets `CASE-REVIEW-ANSWERS-WAITING`. Ledger exit 0; its own test and the patches' own platform tests, 86 of 86.
 
 ## 24 December 2026, 08:14 UTC: `main` `df50a21a8c9c` is green
@@ -206,9 +213,9 @@ The lanes lead asked for this at 05:03 UTC: row 37 has the owner's yes and lands
 | Build against `main` alone | One file of code differs, the TEKS & Mastery screen | The same one |
 | Full platform suite, alone, four shards | 22,559 run, 22,557 pass, 0 fail, 2 skipped | Not run |
 | Its screen in both teacher views, 1366 and 390 wide | Once in each, same words, size and colour; centred in classic, from the left in new, as its neighbour is. Not in CI's fonts | Not looked at by hand |
-| Browser jobs CI picks for it, in CI's fonts | 8: 6 pass, 2 red. The reds are forced colours, desktop and phone, the known one on this machine; `forcedColorsCertification.mjs` exits 0 in both | `teacher-new-view` passes. It is the only one of the 8 whose check `main` changed |
+| 8 of the 9 browser jobs that open its screen, in CI's fonts (corrected; CI itself picks 70) | 6 pass, 2 red. The reds are forced colours, desktop and phone, the known one on this machine; `forcedColorsCertification.mjs` exits 0 in both | `teacher-new-view` passes. It is the only one of the 8 whose check `main` changed |
 
-**Not run on row 37 alone, on either `main`:** the 38 emulator suites, and browser jobs CI does not pick for it. They passed on row 37 WITH row 53 where they were run.
+**Not run on row 37 alone, on either `main`:** the 38 emulator suites, `browser-teacher-large-text/2`, which does open its screen, and the 61 other browser jobs CI picks for it. The first two passed on row 37 WITH row 53 where they were run.
 
 **Every run in the 02:40 section below (tree `744645f5a4cb`) was on row 37 WITH row 53,** on `498674247c56`, not on row 37 alone.
 
