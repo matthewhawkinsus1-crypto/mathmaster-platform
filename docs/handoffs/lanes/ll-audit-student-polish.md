@@ -4,6 +4,26 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Student screens, set one on main `498674247c56`, 2026-12-24, 02:35 UTC
+
+Nine rows the owner approved, on the polish fixes lane's label patch with its two lists joined (`32f8985554d1`). `SET-ONE-STACKED.patch` `5e4c7c4c6870…`, tree `344495a4528b`; the same tree one by one. Without ROW-235: `d33be8746756`.
+
+| Patch | Verdict |
+| --- | --- |
+| ROW-24-YOUR-ANSWER-AFTER-414 `9a4e192bd170…` | **TAKE.** The same words and tests; its line now stands in the label patch's box |
+| ROW-23-ONE-CONTINUE `de313d828628…` | **TAKE.** Ledger record only |
+| PATH-MENU-AT-THE-LEFT `3517b32ef530…` | **TAKE.** Ledger record only |
+| LEDGER-IF-ONE-PULL-REQUEST `d79205c16b12…` | **TAKE,** only if the label patch and set one go in one pull request. With it the ledger is 0 against main |
+| the other six, hashes unchanged | TAKE stands. ROW-235 is held by its lane for one sentence |
+
+- **Seen by me,** six sizes and text at 200%: "Your answer" over the box, "Type your answer" in it, "y =" beside it on a laptop and above it on a phone; nothing pushes the page sideways. At 200% on a 390 wide phone the hint loses its last letter; main's hint is longer.
+- **Browser, all exit 0:** My Math Path landmarks 25, which the lane had not yet run here; the label 16; submit and finish 59; finding the work 72; a Path session's end 14; Radical Workshop 188; show the step 153; student Home; spoken mathematics.
+- **718 platform test files near these patches:** 7,214 of 7,214, 0 skipped. Lint 0.
+- **Two faults planted in ROW-24's cut,** the old hint and the old heading: each red at both sizes, on its own line only.
+- **Not run by me:** the full suite, the emulator suites, first load on this main, and either teacher view. The lane owes these before READY. The trees hold only if the integrator joins the two lists the same way.
+
+**Main's own, not these patches':** an equation question with no formula shows an empty grey box over the answer (`src/LiteralGrader.jsx`, the formula's card is drawn whether or not there is one). Seen on a made-up lesson; whether a real lesson has such a question I have not checked.
+
 ### The student screens lane's browser list for the 26, 2026-12-24, 01:55 UTC: no red that is theirs
 
 As the lane reports, `last-full-pass.md` at `c30b0a7c0`: 82 of 82 jobs ran, each with its main and tree, on trees I confirmed. 77 exit 0, 5 exit 1. I counted the table: 28 on `7ce89961f5ce`, the ones I cleared, and 54 on `5083a3cd6aac`.
