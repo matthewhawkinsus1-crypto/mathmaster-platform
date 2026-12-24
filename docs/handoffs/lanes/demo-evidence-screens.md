@@ -8,6 +8,9 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 - **That ninth job has not run on row 37 alone.** It passed on row 37 WITH row 53, on `498674247c56`. It is now in the run under way on `df50a21a8c9c`.
 - **The patch, its hash, its trees and every other result stand.** The rows below are corrected. The lanes lead is told.
+- **Every earlier list was checked for the same slip: no other job was dropped.** The 19 for rows 37 and 53 hold every job whose log shows either screen. The list for the twelve left out four that CI picks (graph feature rush, graph the line, systems rush screens, `response-formats`), on purpose and said below; all four passed on `716113f5d045`.
+- **The filter now takes whole job names** and stops, before anything runs, if a name is not one CI picks or the list that comes back is not the list asked for.
+- **The lanes lead's ruling, 09:17 UTC:** each small cut runs the jobs whose drivers open the changed screen, on the cut alone, and the whole set runs once on the joint tree. For row 37 that is the 9 above. For the Grade Export button it is 9: ratchet, contrast and targets, contrast dark, keyboard and names, `browser-teacher-large-text/2`, `district-id`, `private-controls`, and forced colours, desktop and phone.
 
 ## 24 December 2026, 09:11 UTC: Grade Export, two forms; land one, never both
 
