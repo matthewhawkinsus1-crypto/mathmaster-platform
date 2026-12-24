@@ -35,10 +35,10 @@ index 48145f34a543bbc074d10278d521db02df988ebb..2c84793a0fc1f07086887ae543fb55a2
  {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index c2751b6742517feb6949212760289fb4becd0ffd..a7efe519ee1eac1f91c30bfaabd17abaaf23ffff 100644
+index efefe405f93e158014ce869fdfd089f314320bb6..d3503dff9de78431ea66cf0b9ebd2cf8fd4924d4 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -19,8 +19,10 @@
+@@ -20,8 +20,10 @@
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -91,15 +91,17 @@ index c88db41d18100be59fc48643cfb76a5e34af9da1..e424eff37ccca720399eb39739645544
  {"key":"c2b2a821ff384a3d","at":"+50,8","box":"a","what":"NEEDS THE OWNER'S YES. F38: high contrast is the theme's strongest words and edges, on the card and what is inside it (WCAG 1.4.3)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
-index 1199ce46d6ed07d0b51c15827465f09d2571302f..6de7abb795fea941e5ab9b6f33f471ba172d489b 100644
+index 63c88c47e576e386f4b3cc072546110c5dfddb6e..c80ca92eb20e32ee839657b731724d4eabeffda3 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
-@@ -1,4 +1,5 @@
- [
+@@ -2,6 +2,7 @@
+ {"key":"05dab18a6b0c1325","at":"+363","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"09cbdb297ee1407a","at":"+266","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"145f964b90c5dbc0","at":"+368","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 +{"key":"2385c3c70db39677","at":"+194,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
- {"key":"6ef64cbd63d596f2","at":"+127","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
- {"key":"91d9ed8193fd6d55","at":"+407,2","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
- {"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"441627091b40f967","at":"+125,4","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"4866e5cae32e3300","at":"+264","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"6a5ff3ae8c574eee","at":"+158","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..16a52b65c7569817c48e81882318a592f6b5cba2
@@ -119,17 +121,17 @@ index 75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a..46c7659779405e019c14da0a89b33e00
  {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-index 43605c44bde0ddec89843c3248e442752b7539e8..91e75fc2c84b44a59bd4a35f5eaf6d9de9047d02 100644
+index fa4b6af8e6e7db1e39d83682faedac454d47bde8..9bb02267ec3e944e9480b05ed9c77c43ffc8067b 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-@@ -1,6 +1,7 @@
- [
+@@ -3,6 +3,7 @@
+ {"key":"188219da875ebf3b","at":"+323","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
  {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
 +{"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
  {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"57d05c4f66866e2c","at":"+387","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
- {"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
 diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..43f710822b712b0959bb2fd81baff74e4b3fb735
@@ -181,7 +183,7 @@ index 35b0b7f6244e4fc74faabb3f6c9de8609b45d3c3..72cc3f55e2cde1b75fe0d5e193dbad1e
    color: var(--mm-text-strong);
    background: var(--mm-surface) !important;
 diff --git a/src/App.jsx b/src/App.jsx
-index ad790b419e8c60e77dc861955251369ba2d66495..43980f4eac976078c949f12d9bdbd49d88dc5614 100644
+index 1b079456ef1209187472addb16653564923f4feb..ff84646159481d2901d9fc3c1a986eb35498788c 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -259,10 +261,10 @@ index 379f763751306d28d9170dbb118fe0b9a96155b9..406616c55bac64b3576e33b7e17aeefb
    }
    if (on.has(SUPPORT.HIGH_CONTRAST)) {
 diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
-index 97a9370f9f1b8335cfe45154afa854ed7ca6f0ec..71e4c9eeddbe9c3c8daad905caf9fdf9c421be99 100644
+index 80dc514851dc0e9aaadd6d1a7af4116fe1987076..faa9736cf8ada36d190dd0ebbedb4760066addcb 100644
 --- a/src/components/student/StudentAssignmentResult.jsx
 +++ b/src/components/student/StudentAssignmentResult.jsx
-@@ -198,7 +198,6 @@ export default function StudentAssignmentResult({
+@@ -205,7 +205,6 @@ export default function StudentAssignmentResult({
        style={{
          minHeight: '100vh', background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
          padding: '20px 14px 48px', fontFamily: '"Segoe UI", sans-serif',
@@ -296,10 +298,10 @@ index 0af4d14087d85874f48181079bc16ba19716d856..d3241a65ad231d5ee59dbc46dbeb8060
          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 20px) clamp(14px, 3vw, 30px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: saveStatus ? '8px' : '20px', gap: '16px', flexWrap: 'wrap' }}>
            {/* Name and class period only. Nothing about a support plan is ever
 diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
-index 019bd1c3b2a18bcb66c6c3e2736501d510a045d8..1fe7ef6f1ab438e23a9d2ac5d63e1cd47b48fe93 100644
+index 4e6963599009c141ba4548bdb1483371979247e6..22b05f44ab63918c74afd393477c7d404f0cfed6 100644
 --- a/src/components/student/StudentGradeCenter.jsx
 +++ b/src/components/student/StudentGradeCenter.jsx
-@@ -610,7 +610,6 @@ export default function StudentGradeCenter({
+@@ -619,7 +619,6 @@ export default function StudentGradeCenter({
          fontFamily: '"Segoe UI", sans-serif',
          background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
          minHeight: '100vh', padding: '20px 14px 48px',

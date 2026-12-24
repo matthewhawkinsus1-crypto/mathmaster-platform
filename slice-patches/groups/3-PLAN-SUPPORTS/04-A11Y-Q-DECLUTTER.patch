@@ -24,10 +24,10 @@ index 0000000000000000000000000000000000000000..170e100a58ef61062b0af586388c2f90
 +
 +Held by `tests/browser/accessibilityFixes/cases/declutter.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index a7efe519ee1eac1f91c30bfaabd17abaaf23ffff..5e14a9f7d3c1411a08b3ba12cbba28329066d723 100644
+index d3503dff9de78431ea66cf0b9ebd2cf8fd4924d4..4be8ac636844f13cd586fbacd69ae6b060320e58 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -11,6 +11,7 @@
+@@ -12,6 +12,7 @@
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -35,7 +35,7 @@ index a7efe519ee1eac1f91c30bfaabd17abaaf23ffff..5e14a9f7d3c1411a08b3ba12cbba2832
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
  {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
-@@ -19,10 +20,9 @@
+@@ -20,10 +21,9 @@
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -204,7 +204,7 @@ index d27d5a3e191a465df5da32ad6ee8cfceb5eb1c56..da0ac253735de84242fb317bbeb40541
 +{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index 43980f4eac976078c949f12d9bdbd49d88dc5614..445969265a1fd482ef8dec0f2a61e70a740adabb 100644
+index ff84646159481d2901d9fc3c1a986eb35498788c..d5a2ca794141261148dc123df3d06bc04889e5ee 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
