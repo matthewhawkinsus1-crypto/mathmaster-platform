@@ -4,6 +4,29 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Student screens, set two: six joined files and fourteen plain ones, 2026-12-24, 10:15 UTC
+
+All fourteen wait for the owner. At `b80e8977e` on `claude/lane-polish-student-screens`; trees on main `96734c77e0d3`.
+
+**The six joined files: TAKE, each only in its own place, once the owner says yes to that patch.** Every code, test and note line is that of the form I took; only a ledger record is joined. Ledger 0 and the order test green on each.
+
+| Joined file | Goes on after | Tree |
+| --- | --- | --- |
+| ROW-180 `a3e5a2450d3b…` | set one | `1d2615b22252` |
+| FOCUS-ON-ONE-BOX `4d1ed57e35f4…` | set one | `646f24e3fd99` |
+| BLANK-POWER-RAISED `9cbee11dfac8…` | set one | `eea65bd749b6` |
+| HINT-LINES `843ce8bcd24b…` | set one | `c5ff4cd95431` |
+| ROW-210 `3cd342ec77f8…` | ROW-180 | `b68fa1f027c0` |
+| WORDS-START-AT-THE-LEFT `4516768c5d5d…` | ROW-212 | `18acff0461b3` |
+
+- **No other join is needed, whichever the owner picks.** I tried each of the fourteen on set one, and each after every other on main: only these meet. ROW-416 goes on set one with any of them.
+- **The order is fixed for two pairs:** ROW-180 before ROW-210, and ROW-212 before WORDS. The other way round would need another cut.
+- **All fourteen plain files** in `alone-on-df50a21a/` hold the same code, tests and notes as the forms I took. Their verdicts carry over: ROW-109, ROW-180, ROW-210, ROW-212, ROW-266, FOCUS, WORDS, F57, PHONE-TASK-FRACTION, GRADES-BOXES-APART, BLANK-POWER, HINT-LINES, HISTORY, REWARDS.
+- **All fourteen on the nine,** built here from the files above: `1537431e1635`. Their own platform tests pass, with the order test.
+- `SET-TWO-STACKED.patch` beside them is an older cut and does not apply on this main. Do not use it.
+
+The lane reports the full suite on the fourteen with the nine, on `df50a21a8c9c`: 22,915 run, 0 failed, 2 skipped. Its twenty browser jobs are running.
+
 ### Every tree on main `96734c77e0d3`, 2026-12-24, 09:50 UTC
 
 Main moved by #928, accessibility group 1, 44 files. **Every current patch applies with the same file; none shares a file with it; every verdict carries over.** Ledger 0 against the step before, and the order test green, at each.
