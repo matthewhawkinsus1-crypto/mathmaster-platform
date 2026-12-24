@@ -51,17 +51,18 @@ Each was checked against the server's own function in the emulator, and each has
 | Patch | Tree on `df50a21a8` | sha256 | State |
 |---|---|---|---|
 | `ASVAB-1-ON-CONTENT-FIXES-2.patch` (row 384) | `6c8878391c4a` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | applies as it is. Audited, clean full run. HELD for the owner's word on what his page left out |
-| `ASVAB-2-SECOND-DRUM-AFTER-959.patch`, on ASVAB-1 | `87a79758495e` | `bcfeaf10e2fd52322d7de046826b23d9cd6afccbd9cd6b9c60b2e4cd897abd38` | second form, for audit. Waits for the owner's yes |
+| `ASVAB-2-SECOND-DRUM-AFTER-959.patch`, on ASVAB-1 | `87a79758495e` | `bcfeaf10e2fd52322d7de046826b23d9cd6afccbd9cd6b9c60b2e4cd897abd38` | audit two: CONFIRMED. Waits for the owner's yes |
 | `ASVAB-3-FRACTION-QUOTIENT-AFTER-959.patch`, on ASVAB-2 | `2627287a75ce` | `fae0d470b3e64b6d38e9fce5509b4e8416764e57bafb6915c09dbf16edeb9c55` | the same |
 | `ASVAB-5-LEAST-NEGATIVE-AFTER-959.patch`, on ASVAB-3 | `45a2e9d50036` | `0a7d24806d8b7acb91bbf596ee501a7bcfbeee1837d5a07d91defe327da72584` | the same |
 | `ASVAB-6-ANGLE-BESIDE-AFTER-959.patch`, on ASVAB-5 | `7d7633feacb3` | `8db7c0394dbcd9cd473c4cb8abd8f205e01dc62632a91874ef5a667711885455` | the same |
-| `WHOLE-BANK-CHECKER-AFTER-959.patch`, on the two SECURE-TEST patches | `99c05355751f` | `b318da299906ec4be43612ed5733408857f594ce7d4f20f4db97de3e842bfe69` | second form, for audit. Red on one question that came with #959 |
+| `WHOLE-BANK-CHECKER-AFTER-959.patch`, on the two SECURE-TEST patches | `99c05355751f` | `b318da299906ec4be43612ed5733408857f594ce7d4f20f4db97de3e842bfe69` | audit two: CONFIRMED, **not to land**: red on one question that came with #959. Replaced by the next row |
+| `WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL.patch`, on ASVAB-WATER-LEVEL, then the two SECURE-TEST patches (`094504a6c268`) | `409a7d90bcb3` | `beb6662cdcddf3eca62ed4433881b2b8de917c9168114592f0da2c56ac7d15e2` | **the checker's cut to land,** once the water level patch is in. One line of the answer record differs from the cut above. No new fault, 107 of 107 near tests pass, the ledger is clean. For audit |
 | `EXAM-PRACTICE-COMES-LATER.patch` | `042291c49138` | `4735afb9e206a9123e087f7eb83b6e251c37d70f04c53f9c61c6a6d7483187c9` | applies as it is. No use without PATH-B |
 | `REPORT-SAVED-PATH-SETTINGS.patch` | `e1a539bd5d93` | `0e2a3ef21070b1147c5fe79f3f19c3d516333d3c95785db13cd871475b8c260c` | applies as it is. One of the merges changed `operatorToolDefaults.test.mjs` too; its tests pass |
 | `STORED-RECORDS-FIT.patch` | `621eb2d3bce7` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | applies as it is |
 | PATH-B, every cut | | | **DO NOT TAKE** |
 
-- **`ASVAB-WATER-LEVEL.patch`: a DRAFT, waits for an audit and the owner's yes (O41).** It mends the one fault #959 brought, `mm_asvab_mk_7_3A_balance_after_weekly_falls`. Alone on `df50a21a8`, tree `9ebb7a6fb715`, sha256 `44d725914052a24215f33db66af1bbb3c765b0c8b3611e451eef5c80f423a2a8`. It applies on ASVAB-1 too.
+- **`ASVAB-WATER-LEVEL.patch`: audit two says TAKE. It waits for the owner's yes to the words (O41).** It mends the one fault #959 brought, `mm_asvab_mk_7_3A_balance_after_weekly_falls`. Alone on `df50a21a8`, tree `9ebb7a6fb715`, sha256 `44d725914052a24215f33db66af1bbb3c765b0c8b3611e451eef5c80f423a2a8`. It applies on ASVAB-1 too.
 
   | One version | Today | After |
   |---|---|---|
