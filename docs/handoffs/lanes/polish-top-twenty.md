@@ -2,6 +2,14 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 04:05 UTC: audit three on row 162: TAKE WITH ONE CHANGE, made
+
+**Row 162, `third-set/math-tools-opens-on-its-list`:** sha256 `947ed74bae3374e8973341468430f171cc5575ced0b012937eea9aeb9f88130f` (was `a5ed6c6f9618`), base main `60a4f37aa616`, tree after `e36023aa79a30793e4d2ee8d8e01fa1230d72153`. Only five lines are added, all in this patch's own test, `mathToolsOpensOnItsList.test.mjs`.
+
+Audit three (`2f5c9a6cf`) accepts the changed line of `newTeacherViewParityJourneys.mjs` as it is, and ran the whole `teacher-new-view` job: clean on main alone and with the patch, 96 journeys and 72 screens each. Its change: the test drew the page without asking which view it is in, so a tool that opens by itself only when the page is **first** opened in the classic view passed. The test now draws it once in each view. Tried here: green on the patch; red on that break, which the test before this change let through; red on main's screen. Ledger exit 0, `switchLedger.test.mjs` 14 of 14.
+
+**Still owed for row 162:** audit three's word on this hash, the integrator's word on the one line, the owner's answer. The full suite now running holds the cut before this one; the shard with this test runs again on the exact tree of the stack, `72700cc48f1744cf7ef02347ba7965a5de507566`.
+
 ## 2026-12-24, 03:40 UTC: row 162's new cut, and the last browser group is done
 
 **Row 162, `third-set/math-tools-opens-on-its-list`, second form of today:** sha256 `a5ed6c6f96183dcf606b2fd3e753db1cebacf204945082b1d8ae85e1e2f1ea59` (was `adde2fbbddea`), base main `60a4f37aa616`, tree after `57a73cc9bc56da4079bf93a22d1f2a090f623485`. **It needs the integrator's word on one line of its check, audit three's word, and the owner's answer.**

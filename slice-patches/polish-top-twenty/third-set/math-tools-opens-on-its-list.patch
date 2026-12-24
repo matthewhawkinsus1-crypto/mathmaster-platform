@@ -174,10 +174,10 @@ index d2b410346..9e1f31879 100644
  // The four scenes whose callables the harness now answers (fakeAdminScreens.js) are registered without replacing a callable
 diff --git a/tests/platform/mathToolsOpensOnItsList.test.mjs b/tests/platform/mathToolsOpensOnItsList.test.mjs
 new file mode 100644
-index 000000000..4e9b2eed7
+index 000000000..795a7f87b
 --- /dev/null
 +++ b/tests/platform/mathToolsOpensOnItsList.test.mjs
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,36 @@
 +// Math Tools Lab opens on its list, and a tool's program code is folded away (polish walk row 162).
 +import test, { after } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -194,6 +194,11 @@ index 000000000..4e9b2eed7
 +  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 +  const { default: Lab } = await vite.ssrLoadModule('/src/dev/MathToolsLab.jsx');
 +  const { listTools } = await vite.ssrLoadModule('/src/tools/toolRegistry.js');
++  // As it first opens in the usual view (no data-teacher-view) and in the new one.
++  for (const teacherView of [undefined, 'new']) {
++    globalThis.document = { documentElement: { dataset: teacherView ? { teacherView } : {} } };
++    try { assert.doesNotMatch(renderToStaticMarkup(React.createElement(Lab)), /mm-tools-lab-tool"/, `${teacherView || 'classic'} view`); } finally { delete globalThis.document; }
++  }
 +  const html = renderToStaticMarkup(React.createElement(Lab));
 +  assert.doesNotMatch(html, /mm-tools-lab-tool/);
 +  assert.match(html, /Choose a tool from the list to try it\./);
