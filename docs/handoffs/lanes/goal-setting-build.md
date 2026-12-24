@@ -40,6 +40,38 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 00:48 UTC: the owner's yes of Q347, matched to the six patches
+
+**Row 437 is carried by WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS, and it is the only one of my six in the Q347 yes.** It shows what the page says and no new words. Three others already have a yes (Q302) and are in open pull request #964. Two have no yes to merge.
+
+| Row | Patch | sha256 | Owner's yes | Audit and verdict | What ran, on which main and tree | Owed |
+| --- | --- | --- | --- | --- | --- | --- |
+| 437 | WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS | `55ed974b8c05` | Q347 | two: TAKE, once CI's checks on the new main are in | (a), (b), (c) | the end of (c); then CI on its pull request; the join with WEEKLY-PATH-WEEK, below |
+| 493 | WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK | `05bde29887c0` | Q302 | two: TAKE; nine: TAKE | (a), (b), (c) | nothing from me: in #964 |
+| 507 | TEACHER-IS-NOT-GREETED-AS-THE-STUDENT, on 493's | `127cb922e6fe` | Q302 | two: TAKE; nine: TAKE, after 493's | (a), (b), (c) | nothing from me: in #964 |
+| 493, the profile | PLANNED-IS-NOT-THE-GIVEN-WEEK | `4521595a27e2` | Q302 | two: TAKE; nine: TAKE | (a), (b), (c) | nothing from me: in #964 |
+| 417 | WEEKLY-PATH-NO-EMPTY-CHOICE | `838bdd7160d9` | **none** | **none found on any audit page** | (a), (b), (c) | an audit; the owner's yes, with its words |
+| 26, the real cure | WEEKLY-PATH-PRACTICE-EXISTS | `8d75f6153d32` | Q253 is a yes to the rule; **no yes to the merge** | two: TAKE WITH CHANGES on the older cut `235f060adbdc`; its one change is in this cut, **which no audit has confirmed** | (a), (b), (c) | the confirmation; the owner's yes; the integrator's word on `functions/lib/weeklyPathServerPlan.js`; a fresh cut after #964 |
+
+What ran, always with the six joined, not one by one:
+- (a) Main `c31cb695c453`, tree `7b82cbfcd955`: all 61 commands of `full-platform-suite.yml`, exit 0; tests/platform 22,477 pass, 0 fail, 2 skipped.
+- (b) Main `7ce89961f5ce`, tree `8f350d0fc191`: browser part one, 31 of 32 pass; `teams-family-emails` is red by its known local row only.
+- (c) Main `5083a3cd6aac` (the newest), tree `dedb059ef303`: browser part two, 41 of 49 pass and 0 fail so far, still running; then the 61 commands again.
+
+**Shown to a person but not on the eight-groups page, so each needs a new yes:**
+1. Row 417, NO-EMPTY-CHOICE: not on the page.
+2. Row 26: the page says the student sees that the skill is being prepared, and the week still counts that session. That is WEEKLY-PATH-READY. PRACTICE-EXISTS does more: such a skill is left out of a new week, and a teacher reads new words about it.
+
+**Three things to settle, found by trying the patches on each other (a scratch index; nothing built or run):**
+1. **Rows 444 and 507 give one heading two wordings.** 444 (PATH-GREETS-BY-NAME, group F) promises a teacher "Welcome back, Oakley Garza!". 507, in #964, promises "Dunn, Harper" and no greeting. Both patches apply together, and by the code the teacher would then read "Oakley Garza": neither page's words. The new check in 444's patch asks for "Welcome back, Oakley Garza!", so I expect it to go red once #964 is in (read, not run). My advice: no greeting, name in reading order, "Oakley Garza", with 444's check changed to that. It differs from the words he read, so he should be asked.
+2. **Row 437 and row 196 (WEEKLY-PATH-WEEK) change the same lines of `WeeklyPathControls.jsx`** (about line 72). Whichever goes second must be cut again and looked at by its audit. SESSIONS-PER-WEEK-NAMED (457) meets 437 only in the ledger record; COUNT-AS-SET (436) and WEEKLY-PATH-READY (26) do not meet it in code. I can cut 437 on top of 196, or stay first: 437 is the smaller.
+3. **WEEKLY-PATH-READY (26) no longer applies on #964:** both change `WeeklyPathGoalPanel.jsx` near line 271. That is for the polish fixes lane.
+
+On #964's head `1c57276be`, 437 applies as it is (tree `180582c34e5f`), and so does 417's (tree `75c23591797d`). PRACTICE-EXISTS applies in code and needs its ledger records again.
+
+**Q328 is not mine and is in none of the six.** Weekly Path's status words are row 196, WEEKLY-PATH-WEEK, the polish fixes lane.
+**The "0 of 4" follow-up** (a student in no class) is still mine and not cut. It will be cut on main once #964 is in.
+
 ## 2026-12-23 23:18 UTC: part one of the browser list is done (31 of 32 pass, the other is the known local red); part two is running on the newest main
 
 - **Part one, main `7ce89961f5ce`, tree `8f350d0fc191`:** ended 21:56 UTC. 31 pass; `teams-family-emails` red by its known row only (last section).
