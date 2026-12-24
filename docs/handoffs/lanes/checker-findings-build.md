@@ -145,7 +145,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 Trees there: A1 `12427e04a62e`, A2 `8f966b29c4b2`, A3 `6a18f058b9bb`, A4 `2f790c6b3bc3`, B1 `2d5abf634472`, B2 `bf5bfa331599`, B3 `82f8a86cdb58`, B4 `2fa5f9c88b20`, B5 `e0c52d6e22d0`, B6 `caad5addd312`. Join A1 to B6 `47751a763eb4`, without A4 `f92fe84de833`. Join B1 to B6 `80ecddc6a532`, without A4 `74c69197e676`.
 
-**The last checks go here, not on `53bbd182c092`:** none had started. They begin by themselves when the browser list on `5083a3cd6aac` ends. That list has 64 passed and 3 red, all the rig's own; `forced-colours/phone` is the third.
+**The last checks go here, not on `53bbd182c092`:** none had started. They begin by themselves when the browser list on `5083a3cd6aac` ends. That list has 65 passed and 3 red, all the rig's own, with 2 to go. `forced-colours/phone` is the third, read: its certification passed and its self-test failed only `math-fixed-colour`, light.
 
 ### 24 December, 02:38 UTC: main moved to `53bbd182c092` (#966, student deletion), and no patch clashes
 
