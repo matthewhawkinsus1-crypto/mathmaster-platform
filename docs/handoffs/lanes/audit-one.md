@@ -2,6 +2,20 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 15:14 UTC: ON THE FIRM BASE: Recovery's joined cut 1 and the O79 heading, both CONFIRMED
+
+Base 0ebb7031917ed283e6f5aa3ebf93d7661b2333ce, tree 62ee00308b54. Ledger 0 on it for each alone and for both together (af245df9dbe7), in that order.
+| patch | sha256 | tree |
+|---|---|---|
+| joined cut 1, alone form | a1166c4394ef26017ba2c3082853abbc423e2701709efd8eb82f90790f96ffda | 0bec59f71a87 |
+| O79, the review heading, HELD | 9da9419f7f431ce87847696cdc4f08178d5b1360add0f1dc7b1ac2d0e9f8551d | 9c58ad53114c |
+- Words added and taken out in code and tests: the same as in 03523d4dd182 and 20ab1f32800f, 1,898 and 61. No row of the base's is lost.
+- Records, by file, key, box and reason, the server's included: cut 1, 48 rows, none changed. O79, three rows, all three reasons new and true to the integrator's list: the heading and the value are allowed, the line that names the value is not answered, the owner's yes is not given.
+- By meaning: the base's changes to late answers and to the Recovery's scratchpad do not meet cut 1's code.
+- Seen on screen together, 1366 by 768: "Review all parts, then save your answer" stands over "Save answer". The Recovery's Submit ends 25 pixels inside the screen on question 1 and 5 on question 2 (the base 40 and 20).
+- 1,061 of 1,061 nearest tests on the two together, 17 of 17 plain checks. No suite, emulator or browser list by me: the lane's proving runs are under way.
+- **Cut 1:** its words still need the owner's yes. **O79:** needs the owner's yes and the integrator's word on one line.
+
 ## 2026-12-24 15:04 UTC: a correction to my comparison of reasons; Recovery cuts 6 and 1, row 21 and the O79 heading read
 
 **1. A CORRECTION.** My comparison of reasons (13:57) read only the records under switch-ledger/src/. It skipped those for the server's files, under switch-ledger/functions/. Done again in full, with the number of rows checked against a plain count: 36 steps from one form to the next, all of today's.
