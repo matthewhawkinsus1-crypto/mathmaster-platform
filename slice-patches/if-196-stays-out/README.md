@@ -31,3 +31,7 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | Full platform run with file 16 | Waiting its turn |
 
 First load for file 16, against file 15: no change as written on any page.
+
+## The audit
+
+Audit nine, 24 December: **take** files 13 and 16; **take** file 15 once `studentShellLargeText.mjs` passes, which that lane is running. All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. File 17 was sent after this answer.
