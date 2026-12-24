@@ -113,7 +113,9 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 ### A thirteenth time: `60a4f37aa616` (#965, #966)
 
-**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes.** New trees are in the held folder's README. None of the files that moved is in a patch here. Nothing has been run on this main yet.
+**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes.** New trees are in the held folder's README. None of the files that moved is in a patch here.
+
+**Ledger order (asked by the lead, 02:50 UTC, after another lane's joined record was out of key order while `ledger:switches` exited 0):** on `60a4f37aa616`, `tests/platform/switchLedger.test.mjs` passes 14 of 14 on the tree after each of patches 1 to 4, after EXIT-TICKET-TIMING-ENDS and after patch 5; the ledger exits 0 after each and on the whole stack. No patch needs cutting again. Nothing else has been run on this main yet.
 
 **The lead's rule (24 December, 02:39 UTC):** results on `498674247c56` count, unless a patch touches a moved file or a screen that draws `CalculatorPanel.jsx`, sign-in, or the deletion words; then its own tests and the browser jobs that open that screen run on `60a4f37aa616`. This tool opens on question screens that can draw the calculator, and nothing had been started on `498674247c56` except the two-view walk, which is cut on it. So everything not yet started runs on `60a4f37aa616`.
 
