@@ -1,15 +1,17 @@
-WARMUP-CLOSED-WORDS, cut again on main 498674247c56: ledger rows only, no other added or removed line differs. Resulting tree: ac5565f07195.
+WARMUP-CLOSED-WORDS, cut again on main 498674247c56: the ledger row, and the note's opening lines, which now name the owner's yes (Q217). No line of code or test differs. Resulting tree: 5835ad71fa17.
 
 diff --git a/docs/plans/switch-ledger/notes/warmup-closed-words.md b/docs/plans/switch-ledger/notes/warmup-closed-words.md
 new file mode 100644
-index 000000000..e7256e0a0
+index 000000000..72c097266
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/warmup-closed-words.md
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,20 @@
 +# Lane review of a student's Chromebook day (finding 21, WARMUP-CLOSED-WORDS): why the box
 +
-+One line of words, `src/app/student/assignmentWorkspaceView.jsx:1505`. Box a: a visible change. **It needs the
-+owner's yes, which has not been given;** there is no decision number yet.
++One line of words, in `src/app/student/assignmentWorkspaceView.jsx`. Box a: a visible change, with the owner's yes, **Q217** (22 December 2026):
++"a closed Warm-Up reads 'The Warm-Up is closed for this class.', the rest unchanged, opened once its picture is in". The pictures, before
++and after: `warmup-closed-before.png` and `warmup-closed-after.png`, in `docs/handoffs/lanes/review-student-chromebook-day/shots/` on the
++lane's branch (`claude/lane-review-student-chromebook-day`).
 +
 +- Before: "Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is
 +  allowed."
@@ -25,12 +27,12 @@ index 000000000..e7256e0a0
 +their own sample text (`tests/platform/helpers/warmupServerLifecycle.mjs:653`, `tests/browser/warmupReopenDraftMain.jsx:171`)
 +and check nothing about it; they are left alone. `tests/platform/warmupClosedWords.test.mjs` is new and red on the old words.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index c44faf68a..741b84889 100644
+index c44faf68a..60edffbfb 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"5598c8e95ec44f96","at":"+1505","box":"a","what":"A visible change, words only, which NEEDS THE OWNER'S YES (not given yet): a closed Warm-Up no longer says the teacher closed it when its time ran out (warmup-closed-words, finding 21)"},
++{"key":"5598c8e95ec44f96","at":"+1505","box":"a","what":"The owner's yes Q217, words only: a closed Warm-Up no longer says the teacher closed it when its time ran out (warmup-closed-words, finding 21)"},
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},

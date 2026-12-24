@@ -1,18 +1,18 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 01:17 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 01:22 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `498674247c56`** (tree `74a92766b67d`; #964, #925, #926; from `git ls-remote`). Nothing of this lane's is on `main`. **Four patches no longer applied, on ledger rows only,** and are cut again in
-`slice-patches/on-49867424/`; every line they add to or remove from code, tests and notes is the same. They go back to audit three as second forms:
+`slice-patches/on-49867424/`; every line they add to or remove from code and tests is the same, and in three of the four the notes too. They go back to audit three as second forms:
 - `LATE-TEST-ANSWERS-3-DEVICE-COPY` `52da1b54e8f5d31c5b066165ce3588df4d7907e9afc60b1bc8127c1c6de1f6e6`
 - `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` `29e0e064f97299ed85db8fde126ffd240eecf62c612b3d0083c72468040a955b` (still HELD)
-- `WARMUP-CLOSED-WORDS` `533dbe66e0e5eb70002f9f2842f8ebee8e0a8a3881b270d15590bda2ae7fd273`
+- `WARMUP-CLOSED-WORDS` `359df050a49915223e57150f43e6cb3e871ddfe9ddf01b5b6f85cfc9eea4d4d2`: its note and ledger row now also name the owner's yes, Q217; they still said it had not been given (replaces `533dbe66e0e5`)
 - `BELL-OFFLINE-ANSWER-WORDS` `1da081bd106a8d4a8b61e0c7b8c06467d1ac0007f7c78f0b4dbe2be7ddbe41d7`
 
 The rest apply with the same sha256: slices 1, 2 and 4, the test on hold, the retry (alone, and after the slices), the join, Q215. Ledger 0 for each and for all together. Trees: slices 1 to 4 in order `75405beb44ff`,
-`2b48aa64b282`, `a6f528c3f0e7`, `a23836ee88f3`; with the on-hold test `5af0c59c65fc`; own numbers `f1e6f4ca8763`; retry alone, filled in, `dc93ac22becb`; Q215 `17d2cf0c7c2b`; Warm-Up `ac5565f07195`; bell `aca8bb82a826`; whole
-stack `efd3311ba98f`, with the Warm-Up and bell words `a403656a20fb`. `main` changed three code files these four also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `TestCycleCard.jsx`), in other places.
+`2b48aa64b282`, `a6f528c3f0e7`, `a23836ee88f3`; with the on-hold test `5af0c59c65fc`; own numbers `f1e6f4ca8763`; retry alone, filled in, `dc93ac22becb`; Q215 `17d2cf0c7c2b`; Warm-Up `5835ad71fa17`; bell `aca8bb82a826`; whole
+stack `efd3311ba98f`, with the Warm-Up and bell words `875d41672eb1`. `main` changed three code files these four also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `TestCycleCard.jsx`), in other places.
 
 **Which teacher view was checked.** Only `LATE-TEST-ANSWERS-2-TEACHER-ROW` changes what a teacher sees (behind `lateTestAnswers`, off for every district).
 - **Classic:** checked before. A line under the student's Test or Retest, "1 late answer, in Actions"; in Actions, the panel "arrived after time ran out" (`shots/late-answers-teacher-row.png`).
