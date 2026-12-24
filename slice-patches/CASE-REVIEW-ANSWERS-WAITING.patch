@@ -1,33 +1,34 @@
-From d148770134de488aa368a8c2d890b8fd1591eabb Mon Sep 17 00:00:00 2001
+From 6cfb83bcd7d37d524c9586c373ee0b1b5c3e7be1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 07:02:19 +0000
+Date: Thu, 24 Dec 2026 07:18:59 +0000
 Subject: [PATCH 1/2] The case review knows when answers wait for the teacher
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../notes/case-review-answers-waiting.md      | 25 +++++
- functions/shared/caseReviewEvidence.mjs       | 10 +-
- .../teacher/caseReview/CasePrintView.jsx      |  5 +-
- .../teacher/caseReview/CaseSummaryTab.jsx     |  1 +
- .../caseReview/StudentCaseReviewView.jsx      |  4 +-
- src/platform/caseReview/attentionSummary.js   |  2 +-
- src/platform/caseReview/caseReviewExport.js   | 12 ++-
- src/platform/caseReview/completionAnalysis.js |  7 +-
- src/platform/caseReview/narrativeFacts.js     |  7 +-
- src/platform/caseReview/studentCaseReview.js  |  8 +-
- .../caseReviewLateAnswers.test.mjs            | 74 ++++++++++++++
- .../caseReviewAnswersWaiting.test.mjs         | 96 +++++++++++++++++++
- 12 files changed, 238 insertions(+), 13 deletions(-)
+ .../notes/case-review-answers-waiting.md      |  28 +++++
+ functions/shared/caseReviewEvidence.mjs       |  10 +-
+ .../teacher/caseReview/CaseCompletionTab.jsx  |   1 +
+ .../teacher/caseReview/CasePrintView.jsx      |   5 +-
+ .../teacher/caseReview/CaseSummaryTab.jsx     |   1 +
+ .../caseReview/StudentCaseReviewView.jsx      |   4 +-
+ src/platform/caseReview/attentionSummary.js   |   2 +-
+ src/platform/caseReview/caseReviewExport.js   |  12 +-
+ src/platform/caseReview/completionAnalysis.js |   8 +-
+ src/platform/caseReview/narrativeFacts.js     |   7 +-
+ src/platform/caseReview/studentCaseReview.js  |  12 +-
+ .../caseReviewLateAnswers.test.mjs            |  74 ++++++++++++
+ .../caseReviewAnswersWaiting.test.mjs         | 105 ++++++++++++++++++
+ 13 files changed, 255 insertions(+), 14 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/case-review-answers-waiting.md
  create mode 100644 tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs
  create mode 100644 tests/platform/caseReviewAnswersWaiting.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/case-review-answers-waiting.md b/docs/plans/switch-ledger/notes/case-review-answers-waiting.md
 new file mode 100644
-index 0000000000..5ed49602f0
+index 0000000000..81becec03d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/case-review-answers-waiting.md
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,28 @@
 +# The case review knows when answers wait for the teacher (lane: demo evidence screens)
 +
 +Box **a**, a visible change with no switch. A **draft, held**: it waits for the owner's own yes, by number, and for the integrator's word on `functions/shared/caseReviewEvidence.mjs`.
@@ -40,12 +41,15 @@ index 0000000000..5ed49602f0
 +| The assignment's status, everywhere it is shown | Missing | Answers waiting for a decision |
 +| Summary | 1 missing (no answers, past final cutoff) | 0 missing, and a tile: 1 with answers waiting for a decision (arrived after the final cutoff) |
 +| Grades, a section with no graded answer | No answers | No answers counted |
++| Questions & attempts and its CSV, a question in that assignment with no graded answer | Skipped (a later question in the section was attempted), or Not attempted | No answer counted |
++| Completion | 1 missing | 0 missing, and a tile: 1 with answers waiting for a decision |
 +| Narrative facts | MathMaster records no answers on 1 assigned activity whose final cutoff has passed. | 1 assigned activity has answers that arrived after the final cutoff and wait for the teacher's decision. |
 +
 +- **With nothing waiting, no word changes.** The test holds it.
 +- **An assignment partly answered in time** keeps "Closed · incomplete". The note and the fact name it too.
 +- **Once the teacher counts them,** they are answers like any other. **Once the teacher does not,** the assignment is "Missing" again, and Completion and the Timeline say how many arrived and were not counted, in the words they already have.
 +- **Not changed:** every grade, every rule for what counts, the teacher's list, and the other screens that say "Not started" or "Missing".
++- **The limit that remains.** The server reads at most 500 of a student's receipts for each group of 30 assignments. A student with more than that can still read "Missing" while an answer waits. `HELD-CASE-REVIEW-READS-HELD-RECEIPTS`, a separate held patch on top of this one, cures it.
 +- **What the server adds:** one number for each assignment, how many questions wait. No answer and no time. The same teacher as today may ask.
 +
 +**Server function changed: one, `loadStudentCaseEvidence`** (its projection, `functions/shared/caseReviewEvidence.mjs`). No rule, index or stored field.
@@ -84,6 +88,18 @@ index b09fc91ead..c27ce80ad1 100644
        entry.notCountedAfterClose += 1;
        if (Number.isFinite(at)) entry.lastNotCountedAtMs = entry.lastNotCountedAtMs === null ? at : Math.max(entry.lastNotCountedAtMs, at);
      }
+diff --git a/src/components/teacher/caseReview/CaseCompletionTab.jsx b/src/components/teacher/caseReview/CaseCompletionTab.jsx
+index 47ddc20275..fa8d1523a1 100644
+--- a/src/components/teacher/caseReview/CaseCompletionTab.jsx
++++ b/src/components/teacher/caseReview/CaseCompletionTab.jsx
+@@ -27,6 +27,7 @@ export default function CaseCompletionTab({ model }) {
+           <Tile value={summary.completed} label="completed" />
+           <Tile value={summary.incomplete} label="incomplete" />
+           <Tile value={summary.missing} label="missing" />
++          {summary.answersWaiting > 0 && <Tile value={summary.answersWaiting} label="with answers waiting for a decision" />}
+           <Tile value={summary.completedLate} label="completed after the due date" />
+           <Tile value={`${summary.resumed} of ${summary.resumedDeterminable}`} label="resumed on another day (where dated)" />
+           <Tile value={summary.reopened} label="reopened (extension or Recovery)" />
 diff --git a/src/components/teacher/caseReview/CasePrintView.jsx b/src/components/teacher/caseReview/CasePrintView.jsx
 index 3df51752ce..65cb343f40 100644
 --- a/src/components/teacher/caseReview/CasePrintView.jsx
@@ -194,7 +210,7 @@ index 6f65f2d541..ba81e1f69f 100644
    const header = [
      'Assignment', 'Assignment ID', 'Type', 'Category / weight', 'Assigned', 'Class due', 'Individualized due', 'Final cutoff for this student',
 diff --git a/src/platform/caseReview/completionAnalysis.js b/src/platform/caseReview/completionAnalysis.js
-index 1e0ded87c5..6b273eb556 100644
+index 1e0ded87c5..55421190c4 100644
 --- a/src/platform/caseReview/completionAnalysis.js
 +++ b/src/platform/caseReview/completionAnalysis.js
 @@ -93,7 +93,9 @@ export const analyzeAssignmentCompletion = ({
@@ -225,6 +241,14 @@ index 1e0ded87c5..6b273eb556 100644
        lateActiveMinutes: engagement.source === 'ledger' ? finite(engagement.lateMinutes) ?? 0 : null,
      },
      reopened,
+@@ -320,6 +323,7 @@ export const summarizeCompletion = (assignments = []) => {
+     completed: count((row) => row.completed),
+     incomplete: count((row) => row.incomplete),
+     missing: count((row) => row.missing),
++    answersWaiting: count((row) => row.status === 'answers-waiting'),
+     excused: count((row) => row.excused),
+     completedLate: count((row) => row.late),
+     resumed: count((row) => row.resumed === true),
 diff --git a/src/platform/caseReview/narrativeFacts.js b/src/platform/caseReview/narrativeFacts.js
 index 8c5cb87376..4fbf5fd630 100644
 --- a/src/platform/caseReview/narrativeFacts.js
@@ -258,10 +282,28 @@ index 8c5cb87376..4fbf5fd630 100644
        add(`deadline.individualized.${entry.assignmentId}`, 'deadlines', 'individualizedDue', { title: entry.title, date: fmtDate(entry.individualizedDueAtMs) }, CASE_PROVENANCE.DERIVED,
          [caseSource({ label: 'Support profile extra-time rule (PR #401)', path: 'grades/{student}/supportProfileRevisions', detail: 'Individualized dates are derived from the profile; they are not stored.' })]);
 diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
-index 79153c2156..f521b4721f 100644
+index 79153c2156..853cae81c7 100644
 --- a/src/platform/caseReview/studentCaseReview.js
 +++ b/src/platform/caseReview/studentCaseReview.js
-@@ -278,8 +278,8 @@ export const buildStudentCaseReview = ({
+@@ -30,7 +30,7 @@ import { isTestCycleAssignment } from '../assessment/testCycle.js';
+ import { getStoredAssignmentTypeProjection } from '../contract/storedAssignmentV5.js';
+ import { CASE_PROVENANCE, CASE_PROVENANCE_LEGEND, fromSupportProvenance } from './caseProvenance.js';
+ import {
+-  analyzeAssignmentQuestions, attemptEventsForAssignment, describeAttemptSummary, summarizeQuestionOutcomes,
++  UNANSWERED_OUTCOMES, analyzeAssignmentQuestions, attemptEventsForAssignment, describeAttemptSummary, summarizeQuestionOutcomes,
+ } from './attemptAnalysis.js';
+ import { analyzeSkills } from './skillAnalysis.js';
+ import { compareSections, describeSectionComparison } from './sectionComparison.js';
+@@ -258,6 +258,8 @@ export const buildStudentCaseReview = ({
+       challenge: student?.warmupChallengeByAssignment?.[row.assignmentId] || null,
+       nowValue: now,
+     });
++    // Not "skipped" or "not attempted": which of them hold a waiting answer is on the teacher's list, not here.
++    if (completion.afterDeadline.answersWaiting) questions.forEach((question) => { if (UNANSWERED_OUTCOMES.includes(question.outcome)) question.outcomeLabel = 'No answer counted'; });
+     const typeKey = isTestCycle ? 'testCycle' : getStoredAssignmentTypeProjection(assignment);
+     const questionOverrides = Object.keys(student?.teacherGradeOverridesByAssignment?.[row.assignmentId] || {})
+       .filter((key) => /^\d+$/.test(key) && student.teacherGradeOverridesByAssignment[row.assignmentId][key]?.active === true).length;
+@@ -278,8 +280,8 @@ export const buildStudentCaseReview = ({
        finalAtMs: row.effectiveFinalAtMs,
        completedAtMs: completion.completedAt?.atMs ?? null,
        completedAtProvenance: completion.completedAt?.provenance ?? CASE_PROVENANCE.NOT_RECORDED,
@@ -272,7 +314,7 @@ index 79153c2156..f521b4721f 100644
        completedLate: row.completedLate,
        excused: row.status === 'excused',
        condition: { ...row.condition, caseProvenance: fromSupportProvenance(row.condition.provenance) },
-@@ -297,7 +297,7 @@ export const buildStudentCaseReview = ({
+@@ -297,7 +299,7 @@ export const buildStudentCaseReview = ({
        requiredItems: Number(workload?.overall?.reducedFrom) > 0
          ? { required: workload.overall.total, of: workload.overall.reducedFrom }
          : null,
@@ -281,7 +323,7 @@ index 79153c2156..f521b4721f 100644
        exportSummary: describeExport(gradeItems),
        changedSinceExport: gradeItems.some((item) => item.exportStatus?.state === 'changed-since-export'),
        attempts: row.attempts.total,
-@@ -389,6 +389,8 @@ export const buildStudentCaseReview = ({
+@@ -389,6 +391,8 @@ export const buildStudentCaseReview = ({
      completed: count((entry) => entry.status === 'completed'),
      incomplete: count((entry) => ['in-progress', 'closed-incomplete'].includes(entry.status)),
      missing: count((entry) => entry.status === 'missing'),
@@ -372,10 +414,10 @@ index 0000000000..d178596870
 +});
 diff --git a/tests/platform/caseReviewAnswersWaiting.test.mjs b/tests/platform/caseReviewAnswersWaiting.test.mjs
 new file mode 100644
-index 0000000000..2f067de390
+index 0000000000..8bd71cd123
 --- /dev/null
 +++ b/tests/platform/caseReviewAnswersWaiting.test.mjs
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,105 @@
 +// THE CASE REVIEW KNOWS WHEN ANSWERS WAIT FOR THE TEACHER.
 +//
 +// An assignment whose answers arrived after the close was called "Missing", with "no answers", and the review offered
@@ -387,7 +429,7 @@ index 0000000000..2f067de390
 +import { LATE_ARRIVAL_DECLINED_REASON } from '../../functions/shared/lateArrivals.mjs';
 +import { SUBMISSION_DISPOSITION } from '../../functions/shared/studentSubmissionDisposition.mjs';
 +import { buildStudentCaseReview } from '../../src/platform/caseReview/studentCaseReview.js';
-+import { answersWaitingNote, caseAssignmentsCsv } from '../../src/platform/caseReview/caseReviewExport.js';
++import { answersWaitingNote, caseAssignmentsCsv, caseQuestionsCsv } from '../../src/platform/caseReview/caseReviewExport.js';
 +import { caseEvidenceA, caseInputs, studentB } from './helpers/caseReviewFixture.mjs';
 +import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
 +
@@ -417,6 +459,9 @@ index 0000000000..2f067de390
 +test('the server counts the questions that wait, not the tries, apart from every other receipt', () => {
 +  const summary = summarizeReceipts([held(0), held(0), held(1), { ...held(2), disposition: 'accepted' }], { assignmentIds: ['L6'] });
 +  assert.deepEqual([summary.L6.waitingForTeacher, summary.L6.accepted, summary.L6.other, summary.L6.total], [2, 1, 0, 4]);
++  // Two assignments at once, their receipts mixed: each has its own count, whether or not the question numbers match.
++  const two = summarizeReceipts([held(0), { ...held(0), assignmentId: 'L5' }, { ...held(5), assignmentId: 'L5' }, held(1), { ...held(6), assignmentId: 'L5' }], { assignmentIds: ['L5', 'L6'] });
++  assert.deepEqual([two.L6.waitingForTeacher, two.L5.waitingForTeacher], [2, 3]);
 +});
 +
 +test('with none waiting, the review says what it always did', () => {
@@ -444,6 +489,12 @@ index 0000000000..2f067de390
 +    assert.doesNotMatch(text, /\bno answers\b(?! counted|,)/i, name);
 +  }
 +  assert.match(said('CaseGradesTab', model), /no answers counted/i);
++  assert.match(said('CaseCompletionTab', model), /1 with answers waiting for a decision/);
++  const labels = (of, id) => new Set(of.assignments.find((entry) => entry.assignmentId === id).questions.filter((question) => question.totalAttempts === 0).map((question) => question.outcomeLabel));
++  assert.deepEqual([...labels(model, 'L6')], ['No answer counted']);
++  assert.match(caseQuestionsCsv(model), /No answer counted/);
++  assert.ok(![...labels(review([]), 'L6')].includes('No answer counted'));
++  for (const { assignmentId } of model.assignments) if (assignmentId !== 'L6') assert.ok(!labels(model, assignmentId).has('No answer counted'), assignmentId);
 +  assert.match(said('CasePrintView', model), /this review does not count them/);
 +  assert.match(caseAssignmentsCsv(model), /Answers waiting for a decision/);
 +  assert.ok(model.attention.incomplete.some((entry) => entry.assignmentId === 'L6'), 'it is still listed as work to look at');
@@ -476,25 +527,27 @@ index 0000000000..2f067de390
 2.43.0
 
 
-From 198702b000f06547bbdcbb799cd72af3496ca2ab Mon Sep 17 00:00:00 2001
+From 2a68c390c47eb7c2d1fe5832b267dc5c96d549fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 07:02:21 +0000
+Date: Thu, 24 Dec 2026 07:19:02 +0000
 Subject: [PATCH 2/2] Ledger: The case review knows when answers wait for the
  teacher
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../functions/shared/caseReviewEvidence.mjs.json             | 5 +++++
- .../src/components/teacher/caseReview/CasePrintView.jsx.json | 5 +++++
- .../components/teacher/caseReview/CaseSummaryTab.jsx.json    | 3 +++
- .../teacher/caseReview/StudentCaseReviewView.jsx.json        | 5 +++++
- .../src/platform/caseReview/attentionSummary.js.json         | 3 +++
- .../src/platform/caseReview/caseReviewExport.js.json         | 4 ++++
- .../src/platform/caseReview/completionAnalysis.js.json       | 5 +++++
- .../src/platform/caseReview/narrativeFacts.js.json           | 5 +++++
- .../src/platform/caseReview/studentCaseReview.js.json        | 5 +++++
- 9 files changed, 40 insertions(+)
+ .../functions/shared/caseReviewEvidence.mjs.json           | 5 +++++
+ .../teacher/caseReview/CaseCompletionTab.jsx.json          | 3 +++
+ .../components/teacher/caseReview/CasePrintView.jsx.json   | 5 +++++
+ .../components/teacher/caseReview/CaseSummaryTab.jsx.json  | 3 +++
+ .../teacher/caseReview/StudentCaseReviewView.jsx.json      | 5 +++++
+ .../src/platform/caseReview/attentionSummary.js.json       | 3 +++
+ .../src/platform/caseReview/caseReviewExport.js.json       | 4 ++++
+ .../src/platform/caseReview/completionAnalysis.js.json     | 6 ++++++
+ .../src/platform/caseReview/narrativeFacts.js.json         | 5 +++++
+ .../src/platform/caseReview/studentCaseReview.js.json      | 7 +++++++
+ 10 files changed, 46 insertions(+)
  create mode 100644 docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSummaryTab.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
@@ -514,6 +567,15 @@ index 0000000000..b52c6ecece
 +{"key":"1d1f1efe157d8325","at":"+198,6","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
 +{"key":"25400d33685ca27b","at":"+186","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
 +{"key":"e321e8404a0e826b","at":"+191","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json
+new file mode 100644
+index 0000000000..69b559a9e0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8da63f1606ebd684","at":"+30","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
 new file mode 100644
@@ -567,14 +629,15 @@ index 0000000000..4e9b07ad59
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
 new file mode 100644
-index 0000000000..3f816d9be8
+index 0000000000..62083154bd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,6 @@
 +[
 +{"key":"05eb86a42f4ebd6a","at":"+248","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
 +{"key":"13d01a8ae30dbc00","at":"+228","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
-+{"key":"460a2721dfd38b74","at":"+96,3","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"}
++{"key":"460a2721dfd38b74","at":"+96,3","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
++{"key":"77141e5e35271ab8","at":"+326","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
 new file mode 100644
@@ -589,14 +652,16 @@ index 0000000000..24817aba4e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
 new file mode 100644
-index 0000000000..56f0ad9d81
+index 0000000000..215adc2e65
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,7 @@
 +[
-+{"key":"29ff374f0a073ce0","at":"+281,2","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
-+{"key":"682db7fa83c7c3b4","at":"+300","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
-+{"key":"c13a00edf21a0c47","at":"+392,2","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"}
++{"key":"0f147800758c803d","at":"+33","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
++{"key":"17f2aae8d96d7e71","at":"+261,2","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
++{"key":"29ff374f0a073ce0","at":"+283,2","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
++{"key":"682db7fa83c7c3b4","at":"+302","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"},
++{"key":"c13a00edf21a0c47","at":"+394,2","box":"a","what":"The case review says when answers wait for the teacher, instead of missing, for the owner's yes (notes/case-review-answers-waiting.md)"}
 +]
 -- 
 2.43.0

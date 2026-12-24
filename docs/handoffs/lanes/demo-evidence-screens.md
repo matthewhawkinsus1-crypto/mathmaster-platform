@@ -2,10 +2,38 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 07:31 UTC: the late-answers draft cut again, in two parts
+
+The lanes lead ruled at 07:19 UTC that the draft is split: nobody here can give the word for `functions/gradingFunctions.js`. **Both are DRAFTS, HELD,** for the owner's yes and the integrator's word by file. Both go back to audit three.
+
+| | A: `CASE-REVIEW-ANSWERS-WAITING`, second form | B: `HELD-CASE-REVIEW-READS-HELD-RECEIPTS`, on top of A |
+| --- | --- | --- |
+| sha256 | `09ee7b8ad8bde32e20fcb98b9c7217565e4a1bc3576d55ebfcba179c4beb7097` (was `62cb16b991be`) | `e8316b2548e8e0a94db935de1286ac49c23edf8639bd1f01113e3456676697b0` |
+| Base | `main` `df50a21a8c9c` | A |
+| Tree after | `bf282ee089d182caafb8210cae52f111cec55a57` | `1991bfc5dea9cf251d3ef0aa15b4d5d3a8f82a9a` |
+| Needs the integrator's word for | `functions/shared/caseReviewEvidence.mjs` | **`functions/gradingFunctions.js`. Do not apply without it** |
+| Server function to release | `loadStudentCaseEvidence` | The same one |
+
+**What changed in A.** A question with no graded answer, in an assignment where answers wait, reads "No answer counted" on Questions & attempts and in its CSV ([picture](demo-evidence-screens/50-case-questions-waiting.jpg)). The Completion tab has a tile for it. There is a test with two lessons waiting at once.
+
+**The limit that A leaves, said in its note:** the server reads at most 500 of a student's receipts for each group of 30 assignments. A student with more can still read "Missing" while an answer waits. B cures it.
+
+| Check | A | B |
+| --- | --- | --- |
+| Ledger; the ledger's own test | Exit 0; 14 of 14 | Exit 0, from A and from `main`; 14 of 14 |
+| Own tests | 6 of 6; 18 planted faults, all red | One emulator case, 510 other receipts and one that waits. Red without the read, and red when a receipt found twice is counted twice |
+| `test:callable-boundaries:emulator`, whole | 133 of 133 | 134 of 134 |
+| Platform tests: case review, late answers, district, tenancy, identity | In B's run, on top of A | 775 of 775 |
+| Lint | Exit 0 | Exit 0 |
+| Build, first-load check; first load by content | Exit 0; 0 at sign-in, student Home, teacher Home (135,456; 696,772; 807,848). One file of the build differs | No browser code |
+| Both teacher views, 1366 and 390 | Same words. A student with nothing waiting keeps today's words | No screen change |
+
+**Not run:** the full suite and the browser jobs, for either. The emulator does not check indexes: B asks for two fields to be equal, which needs no new index by the database's rules, but the first call after a release is the proof.
+
 ## 24 December 2026, 07:17 UTC: audit three on the two drafts
 
 - **`CASE-REVIEW-SUPPORT-LINE` `1bb4302295d3`: TAKE** once the owner says yes. One line is added to its question, below: a support that was available but never used no longer shows its zero.
-- **`CASE-REVIEW-ANSWERS-WAITING` `62cb16b991be`: TAKE WITH CHANGES. Do not take this form; it will be cut again.**
+- **`CASE-REVIEW-ANSWERS-WAITING` `62cb16b991be`: TAKE WITH CHANGES. Do not take this form; it is cut again, in the section above.**
   1. For a student with a very large number of receipts, the review can still miss an answer that waits. The cure is one more read in `loadStudentCaseEvidence`, in `functions/gradingFunctions.js`. **That file is not this lane's, so the claim stops here** until the integrator gives the word for it by name.
   2. Questions & attempts and the questions CSV still called a waiting question "Skipped" or "Not attempted". Done in scratch: "No answer counted". A new word for the owner's question.
   3. A test with two lessons waiting at once. Done in scratch, with the fault audit three found green now red.
@@ -22,7 +50,7 @@ The lanes lead asked for these at 06:53 UTC. **Each patch is a DRAFT, on its own
 | | `CASE-REVIEW-ANSWERS-WAITING` | `CASE-REVIEW-SUPPORT-LINE` |
 | --- | --- | --- |
 | Patch | `slice-patches/CASE-REVIEW-ANSWERS-WAITING.patch` | `slice-patches/CASE-REVIEW-SUPPORT-LINE.patch` |
-| sha256 | `62cb16b991bee750812a024c4162bb4788de3907145372d92d19984ff8f0f321` | `1bb4302295d3d5339414f7493d72661b184ce993e732ca6d2f341dac644908fb` |
+| sha256 | `62cb16b991bee750812a024c4162bb4788de3907145372d92d19984ff8f0f321`, **replaced, see above** | `1bb4302295d3d5339414f7493d72661b184ce993e732ca6d2f341dac644908fb` |
 | Base | `df50a21a8c9c63e1d60e53d56339f216e6e459f3` | The same |
 | Tree after | `cd9fda62b508babb4ae37d9e433dca11a671d4ff` | `7f1dde155dd0990b53d80eb60955c98137429274` |
 | Server functions touched | **One: `loadStudentCaseEvidence`** | None |
@@ -33,7 +61,7 @@ The lanes lead asked for these at 06:53 UTC. **Each patch is a DRAFT, on its own
 **1. Case review, when a student's late answers wait for you.** Answers that arrive after an assignment closes now wait in a list for the teacher. While they wait, the student's case review still calls the assignment "Missing", with "no answers", and offers that as a fact for a letter or a meeting. Should it say the answers are waiting?
 - *Today:* "Missing", and "MathMaster records no answers on 1 assigned activity whose final cutoff has passed."
 - *Proposed:* "Answers waiting for a decision", and "1 assigned activity has answers that arrived after the final cutoff and wait for the teacher's decision." One line above every tab says the same, and that the review does not count them yet ([Summary](demo-evidence-screens/47-case-answers-waiting.jpg), [facts](demo-evidence-screens/49-case-facts-waiting.jpg)).
-- A question in that assignment with no graded answer reads "No answer counted", where it reads "Skipped" or "Not attempted" today (in the next cut).
+- A question in that assignment with no graded answer reads "No answer counted", where it reads "Skipped" or "Not attempted" today ([picture](demo-evidence-screens/50-case-questions-waiting.jpg)).
 - With nothing waiting, no word changes. No grade changes. It needs a functions release.
 
 **2. Case review, "Support evidence that exists".** The list shows zeros, and a zero for something MathMaster cannot measure, where the Supports tab says "n/a". Should it list only what is on record?
@@ -1349,3 +1377,4 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | Home (today's view), with late answers waiting, while any class is in session | Nothing at all. The list appears after the last bell. Student questions, held back the same way, still show a count | no | teacher, visitor | `src/TeacherHome.jsx:259` | the same, with three late answers put in by hand |
 | Classes → a class (today's view), the class bar | "Showing the class for this class" | no | teacher, visitor | `src/app/screenScopes.js:33` | demo school's files on `main` `df50a21a8c9c` |
 | Students → a student (new view) | "No TEAMS average: the student's record is not in this class", for a student in the class. The demo's stand-in server refuses the call; the product is not at fault | yes | visitor | `tests/browser/teacherWorkflow/fakeFunctions.js:1122` | demo school's files on `main` `df50a21a8c9c` |
+| Case review → Completion and Timeline, a student with more than 500 submission receipts in a group of 30 assignments | The count of late answers "not counted" can stop short. The server says it stopped; no screen does | no | teacher | `functions/gradingFunctions.js:1946`; `src/platform/caseReview/studentCaseReview.js:462` does not read `truncated.receipts` | none: read in the code; the limit itself reached on the emulator |

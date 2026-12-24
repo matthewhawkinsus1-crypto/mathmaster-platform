@@ -1,0 +1,150 @@
+From 828273b87c6d63884a746422d6ab4adb17acaab2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:21:19 +0000
+Subject: [PATCH 1/2] HELD: the case review finds every answer that waits
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../held-case-review-reads-held-receipts.md   | 15 ++++++++++
+ functions/gradingFunctions.js                 | 18 ++++++++----
+ .../caseReviewLateAnswers.test.mjs            | 28 ++++++++++++++++++-
+ 3 files changed, 54 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/held-case-review-reads-held-receipts.md
+
+diff --git a/docs/plans/switch-ledger/notes/held-case-review-reads-held-receipts.md b/docs/plans/switch-ledger/notes/held-case-review-reads-held-receipts.md
+new file mode 100644
+index 0000000000..55f691c58a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/held-case-review-reads-held-receipts.md
+@@ -0,0 +1,15 @@
++**HELD: needs the integrator's word for `functions/gradingFunctions.js`; do not apply without it.**
++
++# The case review finds every answer that waits (lane: demo evidence screens)
++
++Box **a**, with the same yes as `case-review-answers-waiting.md`. It applies on top of `CASE-REVIEW-ANSWERS-WAITING` and is nothing without it.
++
++**In one sentence:** the case review reads at most 500 of a student's receipts for each group of 30 assignments, so for a student with more it could still say "Missing" while an answer waits; it would also ask for the waiting ones by themselves.
++
++- **One more read, in one function: `loadStudentCaseEvidence`.** This student's receipts whose disposition is `held-for-teacher`, at most 500. A receipt that both reads find is counted once.
++- **No new index.** It asks for two fields to be equal, which the database answers from the indexes it keeps by itself. The emulator does not check indexes, so the first call after a release is the proof.
++- **Cost:** one read more for each waiting answer when a case review is built, and at least one.
++- **Not changed:** who may ask, what any receipt says, and every line that marks or stores an answer.
++- **Release:** the same one function, `loadStudentCaseEvidence`, before Hosting.
++
++Held by the second test in `tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs`: 510 other receipts on one lesson, and one answer that waits.
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 4cbf1e353d..9ee82e0014 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -1940,11 +1940,16 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+       .where("source.assignmentId", "in", ids)
+       .limit(Math.ceil(limits.maxEvents / chunks.length))
+       .get())),
+-    Promise.all(chunks.map((ids) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
+-      .where("studentId", "==", studentId)
+-      .where("assignmentId", "in", ids)
+-      .limit(limits.maxReceiptsPerChunk)
+-      .get())),
++    // The last: every answer of this student's that waits for the teacher, so a
++    // busy chunk that stops at its limit cannot leave one out.
++    Promise.all([
++      ...chunks.map((ids) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
++        .where("studentId", "==", studentId)
++        .where("assignmentId", "in", ids)),
++      db.collection(SUBMISSION_RECEIPT_COLLECTION)
++        .where("studentId", "==", studentId)
++        .where("disposition", "==", "held-for-teacher"),
++    ].map((query) => query.limit(limits.maxReceiptsPerChunk).get())),
+     // Only the Practice Mode fields: a draft's saved work is never read here.
+     db.getAll(...draftRefs, { fieldMask: ["practice", "practiceUpdatedAt", "updatedAt"] }),
+     gradeRef.collection("gradeOverrideAudits").limit(limits.maxAudits).get(),
+@@ -1962,7 +1967,8 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+   const response = caseEvidence.buildCaseEvidenceResponse({
+     request: validation.request,
+     events: eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() || {} }))),
+-    receipts: receiptSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => entry.data() || {})),
++    // One that both reads found is one receipt.
++    receipts: [...new Map(receiptSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => [entry.id, entry.data() || {}]))).values()],
+     drafts,
+     audits: auditSnapshot.docs.map((entry) => entry.data() || {}),
+     misconceptionRecords: misconceptionSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() || {} }))),
+diff --git a/tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs b/tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs
+index d178596870..bcc2e02364 100644
+--- a/tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs
++++ b/tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs
+@@ -49,7 +49,7 @@ const review = async () => {
+     assignments: [{ id: LESSON, ...lesson }], gradingPeriodSettings: { periods: [period], currentPeriodId: 'mp' }, selection: { gradingPeriodId: 'mp', gradingPeriodLabel: period.label },
+     caseEvidence, nowValue: Date.now(), generatedByEmail: 'case.late.teacher@district-one.test',
+   });
+-  return { status: model.assignments[0].status, facts: model.narrativeFacts.map((fact) => fact.text).join('\n'), waiting: caseEvidence.receipts[LESSON]?.waitingForTeacher ?? 0, notCounted: caseEvidence.receipts[LESSON]?.notCountedAfterClose ?? 0 };
++  return { status: model.assignments[0].status, facts: model.narrativeFacts.map((fact) => fact.text).join('\n'), waiting: caseEvidence.receipts[LESSON]?.waitingForTeacher ?? 0, notCounted: caseEvidence.receipts[LESSON]?.notCountedAfterClose ?? 0, total: caseEvidence.receipts[LESSON]?.total ?? 0 };
+ };
+ 
+ test('while an answer waits in the list the lesson is not missing, and once decided it no longer waits', async () => {
+@@ -72,3 +72,29 @@ test('while an answer waits in the list the lesson is not missing, and once deci
+   const declined = await review();
+   assert.deepEqual([declined.status, declined.waiting, declined.notCounted], ['missing', 0, 1]);
+ });
++
++test('an answer that waits is found behind more receipts than one read holds, and is counted once', async () => {
++  const { answers: before } = await teacher.call('reviewLateAnswers', { action: 'list', classIds: [CLASS_ID] });
++  assert.equal(before.length, 0);
++  await student.call('ingestStudentSubmissions', { submissions: [buildSubmissionEnvelope({
++    actionId: 'case-late-1', kind: 'ordinarySubmission', studentId: STUDENT, assignmentId: LESSON, questionIndex: 1, questionId: 'q-1', activityRole: 'classwork',
++    capturedAt: closedAt - HOUR, previousTotalAttempts: 0, record: null, response: { kind: 'scalar', type: 'literal', value: '7x', fields: [] },
++  })] });
++  const { answers } = await teacher.call('reviewLateAnswers', { action: 'list', classIds: [CLASS_ID] });
++  assert.equal(answers.length, 1);
++  const alone = await review();
++  assert.deepEqual([alone.status, alone.waiting, alone.total], ['answers-waiting', 1, 2], 'this one, found by both reads and counted once, and the one decided above');
++
++  // 510 receipts of other kinds on the same lesson, first in the order the database reads them.
++  for (let from = 0; from < 510; from += 255) {
++    const batch = db.batch();
++    for (let n = from; n < from + 255; n += 1) {
++      batch.set(db.collection('studentSubmissionReceipts').doc(`!${String(n).padStart(4, '0')}`), { studentId: STUDENT, assignmentId: LESSON, classId: CLASS_ID, questionIndex: 0, disposition: 'duplicate', issuedAt: new Date(closedAt - 2 * HOUR) });
++    }
++    // eslint-disable-next-line no-await-in-loop
++    await batch.commit();
++  }
++  const waits = await review();
++  assert.deepEqual([waits.status, waits.waiting], ['answers-waiting', 1]);
++  assert.doesNotMatch(waits.facts, /records no answers/);
++});
+-- 
+2.43.0
+
+
+From 24e49144501ceb156ed1511a5ffe757b2dd06f10 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:21:21 +0000
+Subject: [PATCH 2/2] Ledger: HELD: the case review finds every answer that
+ waits
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ docs/plans/switch-ledger/functions/gradingFunctions.js.json | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index c15826b160..ac14cb98ba 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -8,12 +8,14 @@
+ {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
+ {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
++{"key":"79bbe15e385ed35e","at":"+1936,10","box":"a","what":"Held for the integrator's word on this file: the case review also reads the answers that wait, for the owner's yes (notes/held-case-review-reads-held-receipts.md)"},
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
++{"key":"b3ee29faf4685079","at":"+1963,2","box":"a","what":"Held for the integrator's word on this file: the case review also reads the answers that wait, for the owner's yes (notes/held-case-review-reads-held-receipts.md)"},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+-- 
+2.43.0
+
