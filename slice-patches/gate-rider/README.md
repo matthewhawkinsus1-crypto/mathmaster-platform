@@ -2,7 +2,7 @@
 
 **The change that turns the switch on is written and held:** `held/HELD-GATE-RIDER-SWITCH-ON.patch`, with its note and questions beside it. It is in no landing order and is applied only on the owner's yes. What follows, on what that change must carry, is how it was found.
 
-**On main `45f9341d7e24`, the newest at 11:17 UTC, 24 December: the same patches, in the same order, but with `GATE-RIDER-3-TOOL-on-45f9341d7.patch`** (sha256 `77735c9cccccfeed45ce805cdfa6f554549ae6a37d3b9810441a918dd53a60f9`; two ledger records joined with #954's rows, no code differs) **and a new cut of EXIT-TICKET-TIMING-ENDS, which its own lane has still to make.** Tree after 9F `749dc188fc9549a9a7c0b0b4ee0732f244d918f7`.
+**On main `45f9341d7e24`, the newest at 11:17 UTC, 24 December: the same patches, in the same order, but with `GATE-RIDER-3-TOOL-on-45f9341d7.patch`** (sha256 `77735c9cccccfeed45ce805cdfa6f554549ae6a37d3b9810441a918dd53a60f9`; two ledger records joined with #954's rows, no code differs) **and the assignments lane's new cut of EXIT-TICKET-TIMING-ENDS**, sha256 `5cb8a86404b04ea065ef86e0df04e57959fd4d87ec9c887f49f71e9158fdfe3c`. Tree after 9F `749dc188fc9549a9a7c0b0b4ee0732f244d918f7`; the whole stack with the join `625c8e512fe767575659785f1ff74b174a647dd0`; with the held patch `4f16a4a08c5405ba07696cbd600134759c0a8da0`.
 
 **On main `96734c77e0d3`: the same patches, in the same order, and the held one.** Tree after 9F `b4c30f40d86e90e595921322ec4c709382e195fa`; the whole stack with the join `ea6e9f56687edd5683b06b0d3f3148f753142be2`; with the held patch `840eeccbec34315f291aa9ec81dc9e1ac999b7bb`. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after every patch; 178 of 178 nearby tests, 291 of 291 with the held patch.
 
