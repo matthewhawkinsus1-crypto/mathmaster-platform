@@ -28,7 +28,9 @@
 | 20 | ANSWER-CHECK-10 | unchanged, `slice-patches/` | `c6c0364ecce2120943c4dce76feb1f129b0e33114f86010e92d94814bd16caf9` | `2016eafcb3a9` |
 | 21 | CARDS-SMALL-VALUES | unchanged, `slice-patches/` | `4bc9169d47b61032a9e51f115f71c2c0ba397fe9c1a7f5509f4debf2533d1a47` | `c24ae26021cf` |
 
-**Five are cut again, in records only.** Code, tests and notes add and remove the same lines as before.
+**Five are cut again.** Against the cuts made earlier on 24 December, only records differ.
+
+**Against the cut audit ten had first taken (`c9351909dc35`), TEST-QUESTIONS-APART-3 has one more program line**, in `functions/lib/studentKeptRecords.js`: the log entry for removing old Test questions is not about a student. It also has one count in a test and a note. Audits four and ten have both read it and take it. An earlier version of this page said "records only", which was wrong for that patch.
 
 - TEST-QUESTIONS-APART-2: two ledger lists, and `docs/commercial/data-map.md`, written again by its own script because #988 also adds a collection.
 - TEST-QUESTIONS-APART-3: three ledger lists. TEST-QUESTIONS-APART-4: two.
