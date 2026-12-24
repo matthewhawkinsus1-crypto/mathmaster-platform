@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-shifted-cube-root-one-solution",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,11 +21,11 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve ${{a}}(x-({{h}}))^(1/3)+({{k}})={{rhs}}$ over the real numbers. Isolate the rational power, undo it, and report the complete solution set.",
+      "prompt": "Solve ${{a}}{{h|xshift}}^{1/3}{{k|term}}={{rhs}}$ over the real numbers. Isolate the rational power, undo it, and report the complete solution set.",
       "responseFields": [
         {
           "id": "isolated-root",
-          "label": "Value of (x-({{h}}))^(1/3) after isolating it",
+          "label": "Value of {{h|xshift}}^(1/3) after isolating it",
           "inputProfile": "number",
           "expected": "{{r}}"
         },
@@ -45,8 +45,8 @@
       "solutionReview": {
         "headline": "An odd root can be undone over all real inputs.",
         "reasoning": [
-          "Subtract {{k}} and divide by {{a}} to get $(x-({{h}}))^(1/3)={{r}}$.",
-          "Cube both sides: $x-({{h}})={{r3}}$.",
+          "Subtract {{k}} and divide by {{a}} to get ${{h|xshift}}^{1/3}={{r}}$.",
+          "Cube both sides: ${{h|xshift}}={{r3}}$.",
           "So x={{xsol}}, and no even-root domain restriction creates another case."
         ],
         "answerSummary": "$x={{xsol}}$"
@@ -101,7 +101,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-shifted-three-halves-one-solution",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -110,7 +110,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "application",
-      "prompt": "Solve ${{a}}(x-({{h}}))^(3/2)+({{k}})={{rhs}}$ over the real numbers. State the domain restriction from the even denominator, isolate the power, and give the complete solution set.",
+      "prompt": "Solve ${{a|coef}}{{h|xshift}}^{3/2}{{k|term}}={{rhs}}$ over the real numbers. State the domain restriction from the even denominator, isolate the power, and give the complete solution set.",
       "stimulus": {
         "kind": "steps",
         "title": "Domain and inverse-power check",
@@ -118,7 +118,7 @@
           {
             "id": "domain",
             "label": "Real-domain requirement",
-            "work": "Because the denominator of 3/2 is 2, require x-({{h}})≥0."
+            "work": "Because the denominator of 3/2 is 2, require x{{neg_h|term}}≥0."
           },
           {
             "id": "inverse",
@@ -136,7 +136,7 @@
         },
         {
           "id": "isolated-power",
-          "label": "Value of (x-({{h}}))^(3/2) after isolation",
+          "label": "Value of {{h|xshift}}^(3/2) after isolation",
           "inputProfile": "number",
           "expected": "{{s3}}"
         },
@@ -157,8 +157,8 @@
         "headline": "The even denominator restricts the base before the reciprocal power is applied.",
         "reasoning": [
           "Real inputs require x≥{{h}}.",
-          "Isolation gives $(x-({{h}}))^(3/2)={{s3}}$.",
-          "Raise to 2/3: x-({{h}})={{s2}}, so x={{xsol}}, which satisfies the domain."
+          "Isolation gives ${{h|xshift}}^{3/2}={{s3}}$.",
+          "Raise to 2/3: {{h|xshift}}={{s2}}, so x={{xsol}}, which satisfies the domain."
         ],
         "answerSummary": "$x={{xsol}}$"
       },
@@ -166,7 +166,7 @@
         "Track the real-domain restriction before applying the reciprocal exponent."
       ],
       "supportHints": [
-        "The generated right side after isolation is a perfect cube, so the 2/3 power is exact."
+        "Get the power alone. Then raise both sides to the 2/3 power."
       ],
       "generator": {
         "parameters": {
@@ -195,7 +195,8 @@
           "s2": "s*s",
           "s3": "s*s*s",
           "xsol": "h+s2",
-          "rhs": "a*s3+k"
+          "rhs": "a*s3+k",
+          "neg_h": "-h"
         }
       }
     },
@@ -207,7 +208,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-two-solutions-two-thirds",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -216,7 +217,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "reverseReasoning",
-      "prompt": "Solve $(x-({{h}}))^(2/3)={{r2}}$ over the real numbers. Do not lose the negative cube-root branch. Give both solutions from least to greatest and the complete solution set.",
+      "prompt": "Solve ${{h|xshift}}^{2/3}={{r2}}$ over the real numbers. Do not lose the negative cube-root branch. Give both solutions from least to greatest and the complete solution set.",
       "stimulus": {
         "kind": "table",
         "title": "Equivalent substitution",
@@ -227,7 +228,7 @@
           ],
           "rows": [
             [
-              "u=(x-({{h}}))^(1/3)",
+              "u={{h|xshift}}^(1/3)",
               "u²={{r2}}"
             ]
           ]
@@ -268,8 +269,8 @@
       "solutionReview": {
         "headline": "An even numerator can create two real branches even when the root index is odd.",
         "reasoning": [
-          "Let u=(x-({{h}}))^(1/3). Then u²={{r2}}, so u=±{{r}}.",
-          "Cubing gives x-({{h}})=±{{r3}}.",
+          "Let u={{h|xshift}}^(1/3). Then u²={{r2}}, so u=±{{r}}.",
+          "Cubing gives {{h|xshift}}=±{{r3}}.",
           "Therefore x={{xlow}} or x={{xhigh}}."
         ],
         "answerSummary": "$x={{xlow}},{{xhigh}}$"
@@ -310,7 +311,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-no-real-two-thirds-negative",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -319,7 +320,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "conceptual",
-      "prompt": "Solve $(x-({{h}}))^(2/3)=-{{c}}$ over the real numbers. Explain the sign restriction on the left side and report the complete real solution set.",
+      "prompt": "Solve ${{h|xshift}}^{2/3}=-{{c}}$ over the real numbers. Explain the sign restriction on the left side and report the complete real solution set.",
       "responseFields": [
         {
           "id": "sign-reason",
@@ -360,7 +361,7 @@
       "solutionReview": {
         "headline": "The structure of the rational exponent can rule out real solutions before any arithmetic.",
         "reasoning": [
-          "$(x-({{h}}))^(2/3)=((x-({{h}}))^(1/3))^2$.",
+          "${{h|xshift}}^{2/3}=({{h|xshift}}^{1/3})^2$.",
           "A real square is never negative.",
           "Because -{{c}}<0, there are no real solutions."
         ],
@@ -395,7 +396,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-square-root-extraneous-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -404,7 +405,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student solves $(x+{{c}})^(1/2)=x$ by squaring both sides. The resulting quadratic has candidates x={{s}} and x={{r}}, and the student reports both. Diagnose the error, test the candidates in the original equation, and give the correct real solution set.",
+      "prompt": "A student solves $(x{{c|term}})^{1/2}=x$ by squaring both sides. The resulting quadratic has candidates x={{s}} and x={{r}}, and the student reports both. Diagnose the error, test the candidates in the original equation, and give the correct real solution set.",
       "stimulus": {
         "kind": "steps",
         "title": "Student work",
@@ -412,7 +413,7 @@
           {
             "id": "square",
             "label": "After squaring",
-            "work": "$x+{{c}}=x^2$"
+            "work": "$x{{c|term}}=x^2$"
           },
           {
             "id": "candidates",
@@ -506,7 +507,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student solves a square-root equation and keeps both algebraic candidates after squaring. Diagnose why one candidate is extraneous, test the candidates in the original equation, and report the valid solution.",
+          "prompt": "A student solves $\\sqrt{x{{c|term}}}=x$ and keeps both algebraic candidates after squaring. Diagnose why one candidate is extraneous, test the candidates in the original equation, and report the valid solution.",
           "generator": {
             "parameters": {
               "r": {

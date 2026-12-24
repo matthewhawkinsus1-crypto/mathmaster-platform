@@ -42,6 +42,7 @@ import {
   feasibleRegionVertices,
   modelingEntryCorrect,
   modelingEntryToCanonical,
+  isQuestionsOwnPoint,
   pointMembership,
   pointOnBoundaryIndex,
   sameGraphingConstraint,
@@ -355,7 +356,7 @@ const studentBuildInequalities = (question, work) => {
   const {
     buildConfig, hasBuildSteps, modeling, expectedConstraints,
     askClassification, askVertices, boundaryProbeEnabled, teacherTestPoint,
-    testPointReasoningEnabled, allowStudentTestPoint,
+    testPointReasoningEnabled, allowStudentTestPoint, studentPointMustSolve,
   } = task;
   const workingClassification = classifyFeasibleRegion(workingConstraints);
   const workingVertices = feasibleRegionVertices(workingConstraints);
@@ -405,9 +406,16 @@ const studentBuildInequalities = (question, work) => {
   const studentResponse = pointResponse(work.studentPointResponse, workingConstraints.length);
   const studentPointApplicable = allowStudentTestPoint && Boolean(studentTestPoint);
   const studentMembership = studentPointApplicable ? pointMembership(workingConstraints, studentTestPoint) : [];
-  const studentPerInequalityCorrect = studentPointApplicable
+  // The point the question marked is not one of the student's own, so testing
+  // it a second time earns neither part.
+  const studentPointIsOwn = studentPointApplicable && !isQuestionsOwnPoint(teacherTestPoint, studentTestPoint);
+  const studentPerInequalityCorrect = studentPointIsOwn
     && studentMembership.every((member, index) => explicitBooleanAnswerMatches(studentResponse.perInequality[index], member));
-  const studentOverallCorrect = studentPointApplicable && explicitBooleanAnswerMatches(studentResponse.overall, studentMembership.every(Boolean));
+  // Where the question asks for a solution, a point outside the overlap is not
+  // one, however well the student judged it.
+  const studentOverallCorrect = studentPointIsOwn
+    && explicitBooleanAnswerMatches(studentResponse.overall, studentMembership.every(Boolean))
+    && (!studentPointMustSolve || studentMembership.every(Boolean));
 
   const vertices = list(work.vertices).map((vertex) => (isRecord(vertex) ? vertex : {}));
   const vertexResults = vertices.map((vertex) => {
@@ -426,9 +434,12 @@ const studentBuildInequalities = (question, work) => {
     && (vertices.length > 0 || workingVertices.length === 0);
 
   const teacherAsked = testPointReasoningEnabled && teacherPointApplicable;
-  const studentAsked = testPointReasoningEnabled && studentPointApplicable;
+  // Asked whenever the question asks for it. Counted only once a point was
+  // placed, work with no point at all scored full marks (content review, row 7).
+  const studentAsked = testPointReasoningEnabled && allowStudentTestPoint;
   const teacherInequalitiesAnswered = teacherResponse.perInequality.every(answered);
-  const studentInequalitiesAnswered = studentResponse.perInequality.every(answered);
+  const studentInequalitiesAnswered = studentPointApplicable && studentResponse.perInequality.every(answered);
+  const studentOverallAnswered = studentPointApplicable && answered(studentResponse.overall);
   const boundaryAnswered = answered(teacherResponse.onBoundary) && answered(teacherResponse.boundaryIncluded);
 
   const parts = [
@@ -442,7 +453,7 @@ const studentBuildInequalities = (question, work) => {
     ...(teacherBoundaryApplicable ? [part('teacher-point-boundary', 'Marked point: on a boundary, and included?', teacherBoundaryCorrect, boundaryAnswered, `${teacherResponse.onBoundary},${teacherResponse.boundaryIncluded}`)] : []),
     ...(studentAsked ? [
       part('student-point-inequalities', 'Your point: each inequality', studentPerInequalityCorrect, studentInequalitiesAnswered, studentResponse.perInequality.join(',')),
-      part('student-point-system', 'Your point: the whole system', studentOverallCorrect, answered(studentResponse.overall), studentResponse.overall),
+      part('student-point-system', 'Your point: the whole system', studentOverallCorrect, studentOverallAnswered, studentResponse.overall),
     ] : []),
     ...(askVertices ? [part('vertices', 'Every vertex found and judged', vertexCoverageCorrect, verticesComplete, `${vertices.length} marked`)] : []),
   ];
@@ -453,7 +464,7 @@ const studentBuildInequalities = (question, work) => {
     && (!askClassification || regionClassification !== '')
     && (!teacherAsked || (teacherInequalitiesAnswered && answered(teacherResponse.overall)))
     && (!teacherBoundaryApplicable || boundaryAnswered)
-    && (!studentAsked || (studentInequalitiesAnswered && answered(studentResponse.overall)))
+    && (!studentAsked || (studentInequalitiesAnswered && studentOverallAnswered))
     && (!askVertices || verticesComplete);
 
   return gradedResult({ parts, isComplete, isCorrect: allOf(parts) });

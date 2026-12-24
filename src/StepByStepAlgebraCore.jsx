@@ -64,6 +64,7 @@ import {
   equationRewriteLabel,
   equationRewriteStepGrade,
   equationStatePatch,
+  equationStepWithProgress,
   equationStepWork,
   prefilledFirstStep,
   rejectedMoveStatePatch,
@@ -1147,12 +1148,16 @@ export default function StepByStepAlgebra({
     setSavingStep(true);
     try {
       const stepGrade = equationMoveStepGrade({ action, move, supportLevel, before: equation, after: equationAfter, question });
-      return await onStepGrade({
+      const progressed = equationStepWithProgress({
         stepGrade,
-        countsAttempt: stepActionCountsAttempt(action, { attemptsDoNotExpire }),
         statePatch: stepGrade.accepted
           ? equationStatePatch({ equation: equationAfter, supportLevel, stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1 })
           : rejectedMoveStatePatch(move),
+      }, { record: normalizedRecord, move, before: equation, after: equationAfter, start: pristineEquation });
+      return await onStepGrade({
+        stepGrade: progressed.stepGrade,
+        statePatch: progressed.statePatch,
+        countsAttempt: stepActionCountsAttempt(action, { attemptsDoNotExpire }),
         stepWork: equationStepWork({
           action,
           before: equation,
@@ -1341,13 +1346,15 @@ export default function StepByStepAlgebra({
   // earns the shared rewrite credit, and carries the two equations as its raw
   // work so the server can check the rewrite and derive the same credit.
   const rewriteStepPayload = (beforeEquation, nextEquation, { kind, label }) => ({
-    stepGrade: equationRewriteStepGrade({ kind, label, supportLevel, before: beforeEquation, after: nextEquation, question }),
+    ...equationStepWithProgress({
+      stepGrade: equationRewriteStepGrade({ kind, label, supportLevel, before: beforeEquation, after: nextEquation, question }),
+      statePatch: equationStatePatch({
+        equation: nextEquation,
+        supportLevel,
+        stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1,
+      }),
+    }, { record: normalizedRecord, before: beforeEquation, after: nextEquation, start: pristineEquation }),
     countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.REWRITE),
-    statePatch: equationStatePatch({
-      equation: nextEquation,
-      supportLevel,
-      stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1,
-    }),
     stepWork: equationStepWork({
       action: STEP_ACTIONS.REWRITE,
       kind,

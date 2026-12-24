@@ -318,6 +318,20 @@ export const CalculatorPanel = ({
     event.stopPropagation();
     closePanel();
   };
+  // Focus goes in a frame after opening, later on a slow device: until then
+  // Escape lands on the button that opened the panel, and closes it as well.
+  useEffect(() => {
+    const opener = openerRef.current;
+    if (!isOpen || !opener?.matches?.('button')) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closePanel();
+    };
+    opener.addEventListener('keydown', closeOnEscape);
+    return () => opener.removeEventListener('keydown', closeOnEscape);
+  }, [isOpen, closePanel]);
 
   const panelDimensions = () => {
     const rect = panelRef.current?.getBoundingClientRect();

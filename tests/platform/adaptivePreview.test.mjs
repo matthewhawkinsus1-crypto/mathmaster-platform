@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 
 import { buildAdaptivePreview, previewProfiles, PREVIEW_STUDENTS } from '../../src/platform/assignments/adaptivePreview.js';
 import { resolveAdaptedTarget } from '../../src/platform/assignments/assignmentAdaptation.js';
+import { generateQuestion } from '../../src/problemGenerator.js';
 import { INSTRUCTIONAL_BAND } from '../../src/platform/profile/studentLearningProfile.js';
 
 const question = (overrides = {}) => ({
@@ -133,6 +134,44 @@ test('a question is marked as not varying even inside an adaptive section when i
     questions: [question({ id: 'assess', activityRole: 'quiz' })],
   });
   assert.equal(preview.rows[0].varies, false);
+});
+
+// --- different versions, same difficulty ----------------------------------------
+
+const inMode = (mode) => ({ id: 'asn-3', schemaVersion: 5, variantPolicy: { mode, sectionModes: { practice: mode } } });
+const fixedQuestion = question({ id: 'fixed', type: 'multipleChoice', prompt: 'Which is a function?', options: ['A', 'B'], answer: 'A' });
+
+test('"Different versions, same difficulty" is previewed as different versions, not as identical questions', () => {
+  // What the student's screen does with these questions: a version per student
+  // for the first, one for everyone for the second.
+  const versions = (item) => new Set(['s1', 's2', 's3', 's4', 's5'].map((student) => JSON.stringify(generateQuestion(item, `asn-3|${student}|0|variant:0`)))).size;
+  assert.ok(versions(question()) > 1);
+  assert.equal(versions(fixedQuestion), 1);
+
+  const all = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [question(), question({ id: 'q2' })] });
+  assert.equal(all.summary.varying, 0);
+  all.rows.forEach((row) => assert.equal(row.ownVersion, true));
+  assert.equal(all.summary.headline, 'All 2 questions would come in different versions, at the same difficulty for every student. Nothing in this assignment adapts to the student.');
+
+  const some = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [question(), fixedQuestion] });
+  assert.deepEqual(some.rows.map((row) => row.ownVersion), [true, false]);
+  assert.match(some.summary.headline, /^1 of 2 questions would come in different versions.*the same version of the rest/);
+
+  // Chosen, but nothing here can vary: identical is the truth.
+  const none = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [fixedQuestion] });
+  assert.match(none.summary.headline, /^Every student would receive identical questions/);
+  // And "Same questions for all students" stays identical, whatever could vary.
+  const shared = buildAdaptivePreview({ assignment: inMode('shared'), questions: [question()] });
+  assert.equal(shared.rows[0].ownVersion, false);
+  assert.match(shared.summary.headline, /^Every student would receive identical questions/);
+});
+
+test('beside questions that adapt, the ones that only change version are counted too', () => {
+  const preview = buildAdaptivePreview({
+    assignment: { id: 'asn-4', schemaVersion: 5, variantPolicy: { mode: 'adaptive', sectionModes: { practice: 'adaptive', dol: 'personalized' } } },
+    questions: [question(), question({ id: 'dol1', activityRole: 'dol' })],
+  });
+  assert.equal(preview.summary.headline, '1 of 2 questions would change difficulty or depth between these three students. The assigned standard is preserved on all of them. 1 more stays at one difficulty, with a different version for each student.');
 });
 
 // --- what the teacher is told ---------------------------------------------------

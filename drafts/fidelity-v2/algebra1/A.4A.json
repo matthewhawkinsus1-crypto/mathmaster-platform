@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-positive-noisy",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -47,11 +47,13 @@
       ],
       "correlationTolerance": 0.025,
       "solutionReview": {
-        "headline": "Calculate first; interpret second.",
+        "headline": "Calculate $r$ first, then read its sign and its size.",
         "reasoning": [
-          "Use the full set of ordered pairs in a correlation or linear-regression calculation rather than estimating from the picture.",
-          "The sign of $r$ gives direction and $|r|$ gives the strength of the linear association."
-        ]
+          "Enter all 5 points in the technology. It reports $r\\approx {{rr}}$.",
+          "By hand: $\\bar x=2$ and $\\bar y={{ybar}}$ give $S_{xy}={{sxy}}$, $S_{xx}=10$ and $S_{yy}\\approx {{syy}}$, so $r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}\\approx {{rr}}$.",
+          "The sign of $r$ is positive, so y tends to rise as x rises. $|r|$ is at least 0.8, so the association is strong."
+        ],
+        "answerSummary": "$r\\approx {{rr}}$: a strong positive linear association."
       },
       "attemptFeedback": [
         "Re-enter every ordered pair in the technology and check the sign of the reported $r$."
@@ -77,7 +79,11 @@
           "y1": "b+m+1",
           "y2": "b+2*m-1",
           "y3": "b+3*m+1",
-          "y4": "b+4*m-1"
+          "y4": "b+4*m-1",
+          "ybar": "round(100*(y0+y1+y2+y3+y4)/5)/100",
+          "sxy": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4))/100",
+          "syy": "round(100*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4-(y0+y1+y2+y3+y4)*(y0+y1+y2+y3+y4)/5))/100",
+          "rr": "round(1000*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/sqrt(10*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4-(y0+y1+y2+y3+y4)*(y0+y1+y2+y3+y4)/5)))/1000"
         }
       }
     },
@@ -89,7 +95,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-negative-noisy",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -98,7 +104,7 @@
       "assessedConstruct": "A.4A",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "For this generated data set, the first point is $(0,{{y0}})$. Calculate $r$ using technology and report the direction and strength of the linear association. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
+      "prompt": "The first point in this data set is $(0,{{y0}})$. Calculate $r$ using technology and report the direction and strength of the linear association. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
       "type": "dataModelingLab",
       "mode": "correlation",
       "points": [
@@ -175,7 +181,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-scattered",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -211,11 +217,13 @@
       ],
       "correlationTolerance": 0.03,
       "solutionReview": {
-        "headline": "Scattered data make technology especially important.",
+        "headline": "Calculate $r$ first, then read its sign and its size.",
         "reasoning": [
-          "A scatter plot can suggest a trend, but the requested coefficient must be calculated from the numerical pairs.",
-          "Interpret the computed coefficient by sign and by how close its magnitude is to 1."
-        ]
+          "Enter all 5 points in the technology. It reports $r\\approx {{rr}}$.",
+          "By hand: $\\bar x=2$ and $\\bar y={{ybar}}$ give $S_{xy}={{sxy}}$, $S_{xx}=10$ and $S_{yy}\\approx {{syy}}$, so $r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}\\approx {{rr}}$.",
+          "The sign of $r$ is positive, but $|r|$ is below 0.5, so the association is weak."
+        ],
+        "answerSummary": "$r\\approx {{rr}}$: a weak positive linear association."
       },
       "attemptFeedback": [
         "If your visual impression and calculated value disagree, trust the correctly entered calculation and re-check the data entry."
@@ -241,7 +249,11 @@
           "y1": "a+3*k",
           "y2": "a-k",
           "y3": "a+4*k",
-          "y4": "a+2*k"
+          "y4": "a+2*k",
+          "ybar": "round(100*(y0+y1+y2+y3+y4)/5)/100",
+          "sxy": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4))/100",
+          "syy": "round(100*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4-(y0+y1+y2+y3+y4)*(y0+y1+y2+y3+y4)/5))/100",
+          "rr": "round(1000*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/sqrt(10*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4-(y0+y1+y2+y3+y4)*(y0+y1+y2+y3+y4)/5)))/1000"
         }
       },
       "variants": [
@@ -254,7 +266,7 @@
           "coverageKey": "adaptive-d2b4-eight-point-noisy-correlation",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "Use statistical technology on all EIGHT observations to calculate the correlation coefficient r. The point cloud is intentionally noisy, so do not classify the association by visual impression alone. Report r and interpret its direction and strength. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
+          "prompt": "Use statistical technology on all EIGHT observations to calculate the correlation coefficient r. Do not judge by how the points look. Report r, then give its direction and strength. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
           "points": [
             {
               "x": 0,
@@ -295,12 +307,13 @@
             "note": "All eight pairs must be entered before calculating r."
           },
           "solutionReview": {
-            "headline": "A larger noisy data set makes technology more important, not the reasoning deeper.",
+            "headline": "Calculate $r$ first, then read its sign and its size.",
             "reasoning": [
-              "Enter all eight ordered pairs and calculate r with statistical technology.",
-              "Use the sign of r for direction and |r| for strength; do not let one unusual point determine the classification."
+              "Enter all 8 points in the technology. It reports $r\\approx {{rr}}$.",
+              "By hand: $\\bar x=3.5$ and $\\bar y={{ybar}}$ give $S_{xy}={{sxy}}$, $S_{xx}=42$ and $S_{yy}\\approx {{syy}}$, so $r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}\\approx {{rr}}$.",
+              "$|r|$ is at least 0.8, so the association is strong. The sign of $r$ gives the direction: a minus sign means negative."
             ],
-            "answerSummary": "Report the technology-calculated r with its direction and strength."
+            "answerSummary": "$r\\approx {{rr}}$: a strong linear association. Its direction is the sign of $r$."
           },
           "attemptFeedback": [
             "Re-check all eight entries before interpreting the coefficient."
@@ -336,7 +349,11 @@
               "y4": "a+dir*(3*k)",
               "y5": "a+dir*(6*k)",
               "y6": "a+dir*(5*k)",
-              "y7": "a+dir*(8*k)"
+              "y7": "a+dir*(8*k)",
+              "ybar": "round(100*(y0+y1+y2+y3+y4+y5+y6+y7)/8)/100",
+              "sxy": "round(100*((-3.5)*y0+(-2.5)*y1+(-1.5)*y2+(-0.5)*y3+(0.5)*y4+(1.5)*y5+(2.5)*y6+(3.5)*y7))/100",
+              "syy": "round(100*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4+y5*y5+y6*y6+y7*y7-(y0+y1+y2+y3+y4+y5+y6+y7)*(y0+y1+y2+y3+y4+y5+y6+y7)/8))/100",
+              "rr": "round(1000*((-3.5)*y0+(-2.5)*y1+(-1.5)*y2+(-0.5)*y3+(0.5)*y4+(1.5)*y5+(2.5)*y6+(3.5)*y7)/sqrt(42*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4+y5*y5+y6*y6+y7*y7-(y0+y1+y2+y3+y4+y5+y6+y7)*(y0+y1+y2+y3+y4+y5+y6+y7)/8)))/1000"
             }
           }
         }
@@ -350,7 +367,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-context-study",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -359,7 +376,7 @@
       "assessedConstruct": "A.4A",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A study records practice time $x$ and a performance measure $y$; one generated response is {{y0}} when $x=0$. Calculate $r$ using technology, then interpret its direction and strength for this study. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
+      "prompt": "A study records practice time $x$ and a performance measure $y$; one response is {{y0}} when $x=0$. Calculate $r$ using technology, then interpret its direction and strength for this study. Call $|r|$ of 0.8 or more strong, from 0.5 up to 0.8 moderate, and below 0.5 weak.",
       "type": "dataModelingLab",
       "mode": "correlation",
       "points": [
@@ -397,11 +414,13 @@
         }
       },
       "solutionReview": {
-        "headline": "Context does not change what $r$ measures.",
+        "headline": "Calculate $r$ first, then read its sign and its size.",
         "reasoning": [
-          "Use all six observations in a correlation calculation.",
-          "State whether the linear association is positive or negative and how strong it is from the magnitude of $r$."
-        ]
+          "Enter all 6 points in the technology. It reports $r\\approx {{rr}}$.",
+          "By hand: $\\bar x=2.5$ and $\\bar y={{ybar}}$ give $S_{xy}={{sxy}}$, $S_{xx}=17.5$ and $S_{yy}\\approx {{syy}}$, so $r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}\\approx {{rr}}$.",
+          "The sign of $r$ is positive, so y tends to rise as x rises. $|r|$ is at least 0.8, so the association is strong."
+        ],
+        "answerSummary": "$r\\approx {{rr}}$: a strong positive linear association between practice time and performance."
       },
       "attemptFeedback": [
         "Use every observation; leaving out one pair changes the coefficient."
@@ -428,7 +447,11 @@
           "y2": "a+2*step",
           "y3": "a+3*step-1",
           "y4": "a+4*step+2",
-          "y5": "a+5*step"
+          "y5": "a+5*step",
+          "ybar": "round(100*(y0+y1+y2+y3+y4+y5)/6)/100",
+          "sxy": "round(100*((-2.5)*y0+(-1.5)*y1+(-0.5)*y2+(0.5)*y3+(1.5)*y4+(2.5)*y5))/100",
+          "syy": "round(100*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4+y5*y5-(y0+y1+y2+y3+y4+y5)*(y0+y1+y2+y3+y4+y5)/6))/100",
+          "rr": "round(1000*((-2.5)*y0+(-1.5)*y1+(-0.5)*y2+(0.5)*y3+(1.5)*y4+(2.5)*y5)/sqrt(17.5*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4+y5*y5-(y0+y1+y2+y3+y4+y5)*(y0+y1+y2+y3+y4+y5)/6)))/1000"
         }
       }
     },
@@ -440,7 +463,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4A:v2-correlation-error-visual-guess",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -476,11 +499,13 @@
       ],
       "correlationTolerance": 0.025,
       "solutionReview": {
-        "headline": "Not perfect does not mean no correlation.",
+        "headline": "Calculate $r$ first, then read its sign and its size.",
         "reasoning": [
-          "Calculate $r$ from all of the points instead of assigning a value from a visual rule.",
-          "Only the computed sign and magnitude justify the direction-and-strength description."
-        ]
+          "Enter all 5 points in the technology. It reports $r\\approx {{rr}}$.",
+          "By hand: $\\bar x=2$ and $\\bar y={{ybar}}$ give $S_{xy}={{sxy}}$, $S_{xx}=10$ and $S_{yy}\\approx {{syy}}$, so $r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}\\approx {{rr}}$.",
+          "So $r$ is not 0. The points are off one line, but they still rise together: the association is strong and positive."
+        ],
+        "answerSummary": "$r\\approx {{rr}}$: a strong positive linear association, not 0."
       },
       "attemptFeedback": [
         "The mistake is treating “not perfect” as “no linear association.” Calculate the coefficient."
@@ -506,7 +531,11 @@
           "y1": "a+m",
           "y2": "a+2*m+2",
           "y3": "a+3*m-1",
-          "y4": "a+4*m+1"
+          "y4": "a+4*m+1",
+          "ybar": "round(100*(y0+y1+y2+y3+y4)/5)/100",
+          "sxy": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4))/100",
+          "syy": "round(100*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4-(y0+y1+y2+y3+y4)*(y0+y1+y2+y3+y4)/5))/100",
+          "rr": "round(1000*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/sqrt(10*(y0*y0+y1*y1+y2*y2+y3*y3+y4*y4-(y0+y1+y2+y3+y4)*(y0+y1+y2+y3+y4)/5)))/1000"
         }
       }
     }

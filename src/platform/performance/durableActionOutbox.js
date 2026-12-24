@@ -27,6 +27,7 @@
  */
 import { recordPerformanceSample, startPerformanceSpan } from './performanceTelemetry.js';
 import { generateRuntimeUUID } from '../../utils/idUtils.js';
+import { setOutboxReader } from './outboxReader.js';
 import {
   RETIRING_DISPOSITIONS,
   SUBMISSION_DISPOSITION,
@@ -1093,6 +1094,7 @@ const emptyTally = () => ({
   duplicate: 0,
   superseded: 0,
   permanentlyInvalid: 0,
+  heldForTeacher: 0,
   needsReview: 0,
   retryable: 0,
   failed: 0,
@@ -1153,6 +1155,7 @@ export const drainDurableActions = ({
           if (normalized.disposition === SUBMISSION_DISPOSITION.ACCEPTED) tally.accepted += 1;
           if (normalized.disposition === SUBMISSION_DISPOSITION.DUPLICATE) tally.duplicate += 1;
           if (normalized.disposition === SUBMISSION_DISPOSITION.SUPERSEDED) tally.superseded += 1;
+          if (normalized.disposition === SUBMISSION_DISPOSITION.HELD_FOR_TEACHER) tally.heldForTeacher += 1;
           if (normalized.disposition === SUBMISSION_DISPOSITION.PERMANENTLY_INVALID) {
             tally.permanentlyInvalid += 1;
             rejected += 1;
@@ -1501,5 +1504,15 @@ export const createMemoryOutboxStorage = (initial = [], { retired: initialRetire
     },
   };
 };
+
+/**
+ * The answers still to be sent. One a teacher has to look at is not, and
+ * neither is a later try at the same question: it is not sent before that one.
+ */
+export const answersWaiting = (actions) => groupDurableActionsIntoStreams(actions.filter(isGradeBearingAction)).flatMap(({ actions: tries }) => {
+  const stopped = tries.findIndex((action) => action.delivery?.disposition === SUBMISSION_DISPOSITION.NEEDS_REVIEW);
+  return stopped < 0 ? tries : tries.slice(0, stopped);
+});
+setOutboxReader(async (query) => answersWaiting(await listDurableActions(query)));
 
 export { SUBMISSION_DISPOSITION };

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-growth",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -47,17 +47,19 @@
       ],
       "predictionX": 5,
       "solutionReview": {
-        "headline": "Exponential regression returns an initial factor and a multiplicative base.",
+        "headline": "The data change by a steady factor, so fit $y=a(b)^x$.",
         "reasoning": [
-          "Use exponential regression on the complete data set and write $y=a(b)^x$.",
-          "Use the fitted equation at the requested input; a base above 1 indicates growth and a base between 0 and 1 indicates decay."
-        ]
+          "Run exponential regression on all five points: $a={{a}}$ and $b={{base}}$. The model is $y={{a}}({{base}})^x$.",
+          "A base above 1 means growth. A base between 0 and 1 means decay.",
+          "Put in $x=5$: $y={{a}}({{base}})^{5}\\approx {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{a}}({{base}})^x$; when $x=5$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Choose exponential regression and enter every row of the table. Then use your a and b to predict."
       ],
       "generator": {
         "parameters": {
@@ -81,7 +83,8 @@
           "y1": "a*base",
           "y2": "a*base*base",
           "y3": "a*base*base*base",
-          "y4": "a*base*base*base*base"
+          "y4": "a*base*base*base*base",
+          "pr": "round(100*a*pow(base,5))/100"
         }
       },
       "variants": [
@@ -125,12 +128,12 @@
             "note": "The data follow an exact multiplicative pattern, making the technology workflow accessible."
           },
           "solutionReview": {
-            "headline": "A clean multiplicative table is an accessible use of exponential-regression technology.",
+            "headline": "Each output is the last one times the same number, so an exponential model fits.",
             "reasoning": [
               "The technology fit returns a={{a}} and b={{base}}.",
               "Use the fitted model at x=4 to obtain {{pred}}."
             ],
-            "answerSummary": "$y={{a}}({{base}})^x$; prediction {{pred}}."
+            "answerSummary": "$y={{a}}({{base}})^x$; when $x=4$, $y\\approx {{pred}}$."
           },
           "attemptFeedback": [
             "Enter all four points, run exponential regression, and record both a and b before predicting."
@@ -210,13 +213,13 @@
             "note": "Use every observation. The target x=8 is beyond the observed range 0 through 6."
           },
           "solutionReview": {
-            "headline": "More noisy observations increase difficulty while the regression reasoning remains routine.",
+            "headline": "The data change by a steady factor, so fit $y=a(b)^x$.",
             "reasoning": [
-              "Run exponential regression on all seven positive observations rather than selecting a convenient pair.",
-              "The log-balanced multiplicative noise keeps the best-fit model centered on a={{a}}, b={{base}}.",
-              "Use the fitted model at x=8; this is extrapolation."
+              "Run exponential regression on all seven points: $a={{a}}$ and $b={{base}}$. The model is $y={{a}}({{base}})^x$.",
+              "A base above 1 means growth. A base between 0 and 1 means decay.",
+              "Put in $x=8$: $y={{a}}({{base}})^{8}\\approx {{pr}}$. This x-value is past the last data point (extrapolation)."
             ],
-            "answerSummary": "Fit all seven points, then extrapolate to x=8."
+            "answerSummary": "$y={{a}}({{base}})^x$; when $x=8$, $y\\approx {{pr}}$."
           },
           "attemptFeedback": [
             "Do not discard observations just because their pairwise ratios are not identical."
@@ -256,7 +259,8 @@
               "y4": "a*pow(base,4)/q",
               "y5": "a*pow(base,5)/q",
               "y6": "a*pow(base,6)*q",
-              "pred": "a*pow(base,8)"
+              "pred": "a*pow(base,8)",
+              "pr": "round(100*a*pow(base,8))/100"
             }
           }
         }
@@ -270,7 +274,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-decay",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -306,17 +310,19 @@
       ],
       "predictionX": 5,
       "solutionReview": {
-        "headline": "Exponential regression returns an initial factor and a multiplicative base.",
+        "headline": "The data change by a steady factor, so fit $y=a(b)^x$.",
         "reasoning": [
-          "Use exponential regression on the complete data set and write $y=a(b)^x$.",
-          "Use the fitted equation at the requested input; a base above 1 indicates growth and a base between 0 and 1 indicates decay."
-        ]
+          "Run exponential regression on all five points: $a={{a}}$ and $b={{base}}$. The model is $y={{a}}({{base}})^x$.",
+          "A base above 1 means growth. A base between 0 and 1 means decay.",
+          "Put in $x=5$: $y={{a}}({{base}})^{5}\\approx {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{a}}({{base}})^x$; when $x=5$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "The outputs shrink, so which two numbers must b be between? Check the regression's b against that."
       ],
       "generator": {
         "parameters": {
@@ -341,7 +347,8 @@
           "y1": "a*base",
           "y2": "a*base*base",
           "y3": "a*base*base*base",
-          "y4": "a*base*base*base*base"
+          "y4": "a*base*base*base*base",
+          "pr": "round(100*a*pow(base,5))/100"
         }
       }
     },
@@ -353,7 +360,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-interpolation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -392,17 +399,19 @@
         "title": "Multiplicative trend"
       },
       "solutionReview": {
-        "headline": "Exponential regression returns an initial factor and a multiplicative base.",
+        "headline": "The data change by a steady factor, so fit $y=a(b)^x$.",
         "reasoning": [
-          "Use exponential regression on the complete data set and write $y=a(b)^x$.",
-          "Use the fitted equation at the requested input; a base above 1 indicates growth and a base between 0 and 1 indicates decay."
-        ]
+          "Run exponential regression on all five points: $a={{a}}$ and $b={{base}}$. The model is $y={{a}}({{base}})^x$.",
+          "A base above 1 means growth. A base between 0 and 1 means decay.",
+          "Put in $x=2.5$: $y={{a}}({{base}})^{2.5}\\approx {{pr}}$. This x-value is between data points (interpolation)."
+        ],
+        "answerSummary": "$y={{a}}({{base}})^x$; when $x=2.5$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Run exponential regression on the whole table first. Then put 2.5 in for x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -425,7 +434,8 @@
           "y1": "a*base",
           "y2": "a*base*base",
           "y3": "a*base*base*base",
-          "y4": "a*base*base*base*base"
+          "y4": "a*base*base*base*base",
+          "pr": "round(100*a*pow(base,2.5))/100"
         }
       }
     },
@@ -437,7 +447,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-context-decay",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -476,17 +486,19 @@
         "title": "Measured decay"
       },
       "solutionReview": {
-        "headline": "Exponential regression returns an initial factor and a multiplicative base.",
+        "headline": "The data change by a steady factor, so fit $y=a(b)^x$.",
         "reasoning": [
-          "Use exponential regression on the complete data set and write $y=a(b)^x$.",
-          "Use the fitted equation at the requested input; a base above 1 indicates growth and a base between 0 and 1 indicates decay."
-        ]
+          "Run exponential regression on all five points: $a={{a}}$ and $b={{base}}$. The model is $y={{a}}({{base}})^x$.",
+          "A base above 1 means growth. A base between 0 and 1 means decay.",
+          "Put in $x=6$: $y={{a}}({{base}})^{6}\\approx {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{a}}({{base}})^x$; when $x=6$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Enter every row, then run exponential regression. Does your b make the quantity shrink as x grows?"
       ],
       "generator": {
         "parameters": {
@@ -510,7 +522,8 @@
           "y1": "a*base",
           "y2": "a*base*base",
           "y3": "a*base*base*base",
-          "y4": "a*base*base*base*base"
+          "y4": "a*base*base*base*base",
+          "pr": "round(100*a*pow(base,6))/100"
         }
       }
     },
@@ -522,7 +535,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9E:v2-exponential-regression-error-linear",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -558,17 +571,19 @@
       ],
       "predictionX": 5,
       "solutionReview": {
-        "headline": "Exponential regression returns an initial factor and a multiplicative base.",
+        "headline": "The data change by a steady factor, so fit $y=a(b)^x$.",
         "reasoning": [
-          "Use exponential regression on the complete data set and write $y=a(b)^x$.",
-          "Use the fitted equation at the requested input; a base above 1 indicates growth and a base between 0 and 1 indicates decay."
-        ]
+          "Run exponential regression on all five points: $a={{a}}$ and $b={{base}}$. The model is $y={{a}}({{base}})^x$.",
+          "A base above 1 means growth. A base between 0 and 1 means decay.",
+          "Put in $x=5$: $y={{a}}({{base}})^{5}\\approx {{pr}}$. This x-value is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y={{a}}({{base}})^x$; when $x=5$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Write both $a$ and the base $b$ from the regression output before predicting."
       ],
       "supportHints": [
-        "Do not replace a decay base with a negative number; exponential decay uses $0<b<1$."
+        "Divide each output by the one before it. Is this a repeated sum or a repeated product?"
       ],
       "generator": {
         "parameters": {
@@ -593,7 +608,8 @@
           "y1": "a*base",
           "y2": "a*base*base",
           "y3": "a*base*base*base",
-          "y4": "a*base*base*base*base"
+          "y4": "a*base*base*base*base",
+          "pr": "round(100*a*pow(base,5))/100"
         }
       }
     }

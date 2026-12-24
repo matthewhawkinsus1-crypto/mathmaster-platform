@@ -1,0 +1,6 @@
+[
+{"key":"235892d7244edeeb","at":"+81","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+{"key":"39030d11433a7ddc","at":"+1120","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"b2a959b7485e980a","at":"+1119,2","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+{"key":"e71fbdf660650723","at":"+1126","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."}
+]

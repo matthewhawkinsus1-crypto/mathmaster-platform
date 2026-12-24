@@ -135,7 +135,8 @@ test('the panel loader has the memory a class needs and reads only the fields it
   assert.doesNotMatch(executableSource(list), /collection\("grades"\)\.where\(/);
   // The delete check reads only this assignment's evidence entries.
   const evidence = region(functionsIndex, 'async function assignmentEvidenceSummary(', 'exports.getAssignmentEvidenceSummary', 'evidence');
-  assert.match(evidence, /\.where\("classId", "==", classId\)\.select\(\.\.\.evidenceMask\)\.get\(\)/);
+  assert.match(evidence, /collection\("grades"\)\.select\(\.\.\.evidenceMask\)\.get\(\)/);
+  assert.equal((executableSource(evidence).match(/collection\("grades"\)/g) || []).length, 1, 'and no other read of the grades, unmasked or by class');
 });
 
 test('every teacher Test Cycle callable asks who is calling before it reads the assignment', () => {

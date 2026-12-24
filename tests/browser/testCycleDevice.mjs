@@ -82,6 +82,22 @@ const measure = async (page, stage) => page.evaluate((expected) => {
     innerWidth: document.documentElement.clientWidth,
     innerHeight: document.documentElement.clientHeight,
     bodyText: (document.body.innerText || '').slice(0, 4000),
+    // Resolved by the browser, so a token and a literal compare alike.
+    colours: (() => {
+      const probe = document.createElement('span');
+      document.body.append(probe);
+      const resolved = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; };
+      const label = document.querySelector('[data-secure-label]')
+        || [...document.querySelectorAll('span')].find((span) => /^Secure · monitored$/.test(span.textContent.trim()));
+      const seen = {
+        primary: resolved('--mm-primary'), muted: resolved('--mm-text-muted'),
+        action: actionButton ? getComputedStyle(actionButton).backgroundColor : null,
+        label: label ? getComputedStyle(label).color : null,
+        lock: Boolean(label?.querySelector('svg')),
+      };
+      probe.remove();
+      return seen;
+    })(),
     action: actionRect ? {
       text: actionButton.textContent.trim(),
       disabled: actionButton.disabled,
@@ -142,6 +158,13 @@ for (const device of DEVICES) {
       if (Boolean(result.action.disabled) !== Boolean(stage.disabledAction)) {
         problems.push(`action disabled=${result.action.disabled}, expected ${Boolean(stage.disabledAction)}`);
       }
+    }
+    // Start Test and Start Retest are the screen's ordinary next step, and
+    // "Secure" is a plain label with a lock: red reads as something wrong.
+    if (stage.id === 'test' || stage.id === 'retest') {
+      const { colours } = result;
+      if (colours.action !== colours.primary) problems.push(`the action button is ${colours.action}, not the primary colour ${colours.primary}`);
+      if (colours.label !== colours.muted || !colours.lock) problems.push(`the Secure label is ${colours.label} ${colours.lock ? 'with' : 'without'} a lock, expected ${colours.muted} with one`);
     }
     if (result.smallControls.length) {
       problems.push(`${result.smallControls.length} control(s) under ${MIN_TAP}px: ${result.smallControls.map((entry) => entry.text).join(', ')}`);

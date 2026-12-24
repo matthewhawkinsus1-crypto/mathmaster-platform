@@ -93,6 +93,7 @@ import {
   substitutionEquationText,
 } from '../toolMath/stepAlgebra2/linearInterceptsMath.mjs';
 import { serverResponseGradingSupport } from './gradingSupport.mjs';
+import { keptProgress, relationMoveIsProductive, stepProgress } from './stepProgress.mjs';
 import { radicalGradingContext } from './stepAlgebraRadicalGrading.mjs';
 import {
   IDENTITY,
@@ -251,6 +252,49 @@ export const equationRewriteStepGrade = ({ kind, label, supportLevel, before, af
   equationAfter: equationToLatex(after),
   expectedTotalPoints: equationExpectedStepPoints(question),
 });
+
+/** A step that is correct but gets no closer to a solution: accepted, and earns nothing. */
+const withProgress = (stepGrade, earns) => (earns ? stepGrade : { ...stepGrade, productive: false, earned: 0 });
+/** The mark a step leaves on the state it saves (stepProgress.mjs). */
+const markState = (statePatch, mark) => ({ ...statePatch, algebraState: { ...statePatch.algebraState, ...mark } });
+
+/**
+ * A committed equation step's grade and saved state, with the progress it
+ * made: `payload` is { stepGrade, statePatch } from the builders here and
+ * `start` the equation the question opens on. The workspace and the server
+ * both finish a step with this.
+ */
+export const equationStepWithProgress = ({ stepGrade, statePatch }, { record, move = null, before, after, start }) => {
+  if (stepGrade.accepted === false) return { stepGrade, statePatch };
+  const expressions = (state) => [state.left, state.right];
+  const { earns, progress } = stepProgress({
+    record,
+    kind: move ? 'move' : 'rewrite',
+    before: expressions(before),
+    after: expressions(after),
+    startKey: equationKey(start),
+    productive: move?.productive === true,
+  });
+  // A move the engine calls unproductive already pays nothing
+  // (calculateStepPartialCredit); its record keeps saying it was valid.
+  const unproductive = move !== null && stepGrade.productive === false;
+  return { stepGrade: withProgress(stepGrade, earns || unproductive), statePatch: markState(statePatch, { progress }) };
+};
+
+/** The same for a committed relation step, from its validation context. */
+export const relationStepWithProgress = ({ stepGrade, statePatch }, { record, transition = { kind: 'equivalentRewrite' }, before, after, start }) => {
+  const expressions = (state) => (state?.branches || []).flatMap((branch) => branch.expressions || []);
+  const kind = { balancedOperation: 'move', equivalentRewrite: 'rewrite', factor: 'factor' }[transition.kind] || 'structure';
+  const { earns, progress } = stepProgress({
+    record,
+    kind,
+    before: expressions(before),
+    after: expressions(after),
+    startKey: relationKey(start),
+    productive: kind === 'move' && relationMoveIsProductive({ before, transition }),
+  });
+  return { stepGrade: withProgress(stepGrade, earns), statePatch: markState(statePatch, { progress }) };
+};
 
 /** What an accepted equation step saves: the equation the student now sees. */
 export const equationStatePatch = ({ equation, supportLevel, stepNumber }) => ({
@@ -757,7 +801,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
     return declinedStep(action, reason, {
       beforeKey: startKey,
       afterKey: equationKey(end),
-      statePatch: equationStatePatch({ equation: end, supportLevel, stepNumber: stepNumberBase + 1 }),
+      statePatch: markState(equationStatePatch({ equation: end, supportLevel, stepNumber: stepNumberBase + 1 }), keptProgress(record)),
     });
   };
   if (expressions.some((expression) => beyondBudget(expression, budget))) return decline();
@@ -801,13 +845,16 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
       if (produced === BEYOND) return decline();
       if (!produced) return unverified(action, 'step-not-from-operation');
     }
-    return outcome({
-      action,
+    const payload = {
       stepGrade: equationMoveStepGrade({ action, move, supportLevel, before, after, question }),
-      countsAttempt: stepActionCountsAttempt(action),
       statePatch: action === STEP_ACTIONS.REJECTED_MOVE
         ? rejectedMoveStatePatch(move)
         : equationStatePatch({ equation: after, supportLevel, stepNumber: stepNumberBase + 1 }),
+    };
+    return outcome({
+      action,
+      countsAttempt: stepActionCountsAttempt(action),
+      ...(action === STEP_ACTIONS.BALANCED_MOVE ? equationStepWithProgress(payload, { record, move, before, after, start: pristine }) : payload),
     });
   }
 
@@ -827,16 +874,18 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
     }
     return outcome({
       action,
-      stepGrade: equationRewriteStepGrade({
-        kind,
-        label: equationRewriteLabel(kind, changed, text(work.label)),
-        supportLevel,
-        before,
-        after,
-        question,
-      }),
       countsAttempt: false,
-      statePatch: equationStatePatch({ equation: after, supportLevel, stepNumber: stepNumberBase + 1 }),
+      ...equationStepWithProgress({
+        stepGrade: equationRewriteStepGrade({
+          kind,
+          label: equationRewriteLabel(kind, changed, text(work.label)),
+          supportLevel,
+          before,
+          after,
+          question,
+        }),
+        statePatch: equationStatePatch({ equation: after, supportLevel, stepNumber: stepNumberBase + 1 }),
+      }, { record, before, after, start: pristine }),
     });
   }
 
@@ -899,7 +948,7 @@ const verifyRelationStep = ({ work, question, record }) => {
     const end = relationStateFromWork(pristine, work.after, UNBOUNDED_BUDGET);
     const startKey = start ? relationKey(start) : '';
     if (!end || !startOf(startKey)) return declinedStep(action, reason);
-    return declinedStep(action, reason, { beforeKey: startKey, afterKey: relationKey(end), statePatch: relationStatePatch(end) });
+    return declinedStep(action, reason, { beforeKey: startKey, afterKey: relationKey(end), statePatch: markState(relationStatePatch(end), keptProgress(record)) });
   };
   if (stateExpressions.some((expression) => beyondBudget(expression, stateBudget))
     || (work.transition?.kind === 'balancedOperation' && beyondBudget(operandExpression(work.transition.operandExpression), stepBudget(...pristineExpressions)))) {
@@ -936,9 +985,11 @@ const verifyRelationStep = ({ work, question, record }) => {
     action,
     // The workspace's own display label, as the browser recorded it (an empty
     // one falls back to recordQuestionStep's default on both sides alike).
-    stepGrade: relationStepGrade({ kind, label: text(work.label), before, after, question }),
     countsAttempt: false,
-    statePatch: relationStatePatch(after),
+    ...relationStepWithProgress({
+      stepGrade: relationStepGrade({ kind, label: text(work.label), before, after, question }),
+      statePatch: relationStatePatch(after),
+    }, { record, transition, before, after, start: pristine }),
   });
 };
 

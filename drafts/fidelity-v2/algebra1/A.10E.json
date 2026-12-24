@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10E:v2-factor-monic-trinomial",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.10E",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Factor $x^2{{sum|signed}}x{{prod|signed}}$ completely.",
+      "prompt": "Factor $x^2{{sum|xterm}}{{prod|term}}$ completely.",
       "responseFields": [
         {
           "id": "answer",
@@ -38,7 +38,7 @@
           "The needed numbers are {{p}} and {{q}} because they add to {{sum}} and multiply to {{prod}}.",
           "Those numbers become the constants in the two binomial factors."
         ],
-        "answerSummary": "$(x{{p|signed}})(x{{q|signed}})$"
+        "answerSummary": "$(x{{p|term}})(x{{q|term}})$"
       },
       "attemptFeedback": [
         "Use the sum-and-product conditions together."
@@ -277,7 +277,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10E:v2-reverse-factor-from-root-structure",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -301,10 +301,10 @@
       "solutionReview": {
         "headline": "A zero becomes the opposite constant in its linear factor.",
         "reasoning": [
-          "A zero {{r1}} corresponds to factor $x{{p|signed}}$.",
-          "A zero {{r2}} corresponds to factor $x{{q|signed}}$; multiply the factors only if you want to check."
+          "A zero {{r1}} corresponds to factor $x{{p|term}}$.",
+          "A zero {{r2}} corresponds to factor $x{{q|term}}$; multiply the factors only if you want to check."
         ],
-        "answerSummary": "$(x{{p|signed}})(x{{q|signed}})$"
+        "answerSummary": "$(x{{p|term}})(x{{q|term}})$"
       },
       "attemptFeedback": [
         "Translate each zero into a factor before combining them."
@@ -351,7 +351,7 @@
           "difficultyBand": 2,
           "taskType": "application",
           "representation": "context",
-          "prompt": "A rectangle has area $x^2+{{sum}}x+{{prod}}$. The integer side-length constants are positive. Factor the area polynomial to write the two side-length expressions.",
+          "prompt": "A rectangle has area $x^2{{sum|xterm}}{{prod|term}}$. The integer side-length constants are positive. Factor the area polynomial to write the two side-length expressions.",
           "responseFields": [
             {
               "id": "factor1",
@@ -381,7 +381,7 @@
               "{{p}}+{{q}}={{sum}}.",
               "{{p}}·{{q}}={{prod}}."
             ],
-            "answerSummary": "$(x+{{p}})(x+{{q}})$"
+            "answerSummary": "$(x{{p|term}})(x{{q|term}})$"
           },
           "attemptFeedback": [
             "Use both the sum and product conditions."
@@ -417,7 +417,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student factors $x^2+{{sum}}x+{{prod}}$ as $(x+{{wrongP}})(x+{{wrongQ}})$. The proposed constants have the correct product {{prod}} but the wrong sum. Diagnose the claim, identify the correct pair, write the factorization, and verify both sum and product.",
+          "prompt": "A student factors $x^2{{sum|xterm}}{{prod|term}}$ as $(x{{wrongP|term}})(x{{wrongQ|term}})$. The proposed constants have the correct product {{prod}} but the wrong sum. Diagnose the claim, identify the correct pair, write the factorization, and verify both sum and product.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -463,7 +463,7 @@
               "The correct constants {{p}} and {{q}} add to {{sum}} and multiply to {{prod}}.",
               "The proposed pair matches only the product, so it cannot reproduce the middle term."
             ],
-            "answerSummary": "$(x+{{p}})(x+{{q}})$"
+            "answerSummary": "$(x{{p|term}})(x{{q|term}})$"
           },
           "attemptFeedback": [
             "Check the sum and product before accepting a factor pair."
@@ -507,7 +507,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. A student writes $(x{{r1|signed}})(x{{r2|signed}})$, using each zero with the same sign inside its factor. Test the zero-to-factor relationship, diagnose the sign error, and give the correct factorization.",
+          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. A student writes $(x{{r1|term}})(x{{r2|term}})$, using each zero with the same sign inside its factor. Test the zero-to-factor relationship, diagnose the sign error, and give the correct factorization.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -554,11 +554,11 @@
           "solutionReview": {
             "headline": "A factor must become zero at its corresponding zero.",
             "reasoning": [
-              "Substituting x={{r1}} into x-({{r1}}) gives 0, so the factor is x{{p|signed}}.",
-              "Likewise zero {{r2}} gives factor x{{q|signed}}.",
+              "Substituting x={{r1}} into x-{{r1}} gives 0, so the factor is x{{p|term}}.",
+              "Likewise zero {{r2}} gives factor x{{q|term}}.",
               "Using the same sign as each root would make the factors zero at the opposite x-values."
             ],
-            "answerSummary": "$(x{{p|signed}})(x{{q|signed}})$."
+            "answerSummary": "$(x{{p|term}})(x{{q|term}})$."
           },
           "attemptFeedback": [
             "Check a claimed factor by substituting the stated zero into that factor."

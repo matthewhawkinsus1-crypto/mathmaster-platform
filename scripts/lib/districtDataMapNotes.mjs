@@ -58,7 +58,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     holds: 'One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details.',
     keyedBy: 'random id',
     studentData: ['name', 'ids'],
-    other: 'admin/teacher uid and email; target is often a student id; details may include student names',
+    other: 'admin/teacher uid and email; target is often a student id; details may include student names (a deleted student is taken out of both)',
     readFrom: 'functions/functionsCommon.js',
     confirmed: true,
   },
@@ -1215,11 +1215,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   studentSubmissionReceipts: {
-    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled.',
+    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it.',
     keyedBy: 'studentId__actionId',
     studentData: ['ids', 'work'],
-    other: '',
-    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission)',
+    other: 'class id; the email of the teacher who decided a late answer',
+    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission, reviewLateAnswers)',
     confirmed: true,
   },
   studentSupportEvents: {

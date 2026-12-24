@@ -12,7 +12,12 @@ import {
 // shows the solutions, and the pass is refused on that work from then on
 // (functions/lib/reviewMyWork.js recordClosedPracticeHandler). Here, not in
 // rewardsClient.js, so it joins no first load.
-const recordClosedPractice = async ({ assignmentId }) => (await httpsCallable(functions, 'recordClosedPractice')({ assignmentId: String(assignmentId || '') })).data || {};
+const recordClosedPractice = async ({ assignmentId }) => {
+  // This device's own answers go in first.
+  const { sendMyAnswersFirst } = await import('../../services/answersBeforeSolutionsService.js');
+  await sendMyAnswersFirst(assignmentId);
+  return (await httpsCallable(functions, 'recordClosedPractice')({ assignmentId: String(assignmentId || '') })).data || {};
+};
 
 // The confirm step (#694), loaded only when "Use a Late Pass" is pressed.
 const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
@@ -143,8 +148,8 @@ export default function ClosedWorkLatePass({
         // next question asks the server again.
         answers.delete(assignmentId);
         setAcknowledged(true);
-      } catch {
-        setError(LATE_PASS_OFFER.lockFailed);
+      } catch (failure) {
+        setError(failure?.answersStillSending === true ? failure.message : LATE_PASS_OFFER.lockFailed);
       } finally {
         inFlight.current = false;
         setBusy(false);
