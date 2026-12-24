@@ -40,6 +40,13 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 01:26 UTC: today's owner decisions, read for this lane
+
+- **The heading of rows 444 and 507 is settled (Q351):** the teacher reads "Oakley Garza" (a made-up name), with no greeting. That is what 507, on main, and 444's patch give together. 444's own new check asked for "Welcome back, Oakley Garza!" when last read; that is the polish fixes lane's.
+- **Not answered on the decisions page:** row 417 (WEEKLY-PATH-NO-EMPTY-CHOICE) and the merge of row 26 (WEEKLY-PATH-PRACTICE-EXISTS). Both questions are with the lanes lead.
+- **Q356** names nothing of this lane.
+- **The four working rules of 24 December are taken:** questions for the owner go to the lanes lead by message only; a refused action is reported, not tried another way.
+
 ## 2026-12-24 01:26 UTC: browser part two is done; each patch checked in both teacher views; row 437's own checks are running
 
 **Browser part two** (six joined, main `5083a3cd6aac`, tree `dedb059ef303`) ended 01:25 UTC: 44 of 48 pass. The four `forced-colours` jobs are red by their known local row and nothing else; the screen walk in each passes. With part one: 75 of 80 jobs pass, 5 red by known rows. (The two lists were said to be 49 here before; it is 48.)
