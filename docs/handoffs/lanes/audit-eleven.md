@@ -5601,6 +5601,21 @@ full suite.
   `e397e37edc44e545…`, unchanged from the one I judged, on Home patch 4 on main after #954 (`b65b12182ff8`)
   gives `9c35b680a30c`. The other file, `552e5a8cbea8…`, does not apply there, as expected.
 
+## #988 gained one line, 24 December: what it does to the trees on this page
+
+The integrator reports one more commit on #988. Checked: its head is `9e2fbd236634`, tree `eaa5bac82b59`; against
+the head I used, `36cde31e2180`, it adds one line (`classNameOf,`) to
+`tests/browser/classRewardsQaClientStub.js` and nothing else. Main after #928, #954 and the new #988 is tree
+**`e27e20318380`**, rebuilt here; it was `1429c922c794`.
+
+- No patch I hold touches that file (searched every file from the screens, teacher view and Live Challenge
+  lanes: 0).
+- Two tried on the new main: the joining-date cut gives `dfd38c80f9e3` (was `dd7d279140b6`) and Home patch 4
+  gives `36797d3c2ce8` (was `35a2b7f47c4c`); each differs from the tree I confirmed in that one file only.
+
+**Every tree on this page stated on `1429c922c794`, or on `7af5218d1f9b` above it, shifts by that one line.**
+The verdicts do not change. I did not judge the new commit; audit seven did.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
