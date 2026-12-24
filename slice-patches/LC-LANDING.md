@@ -14,6 +14,22 @@ File 1 is on main (#956). Files 2 and 3 are recut on top of the demo file, `LC-L
 - **Checks:** ledger and lint pass; 1,371 of 1,371 related tests pass with both on. **File 2's full suite on its tree: 22,979 tests, 22,977 pass, 0 fail, 2 skipped.** File 3's is running.
 - **Switched-off build, on these trees:** the website built with file 2, or with files 2 and 3, is the same as without them: 793 files, no byte differs. So they add nothing to the first load. (Build time and commit id held fixed.)
 - **Audit eleven has read the joins:** trees, ledger and lint agree on all three files; TAKE for each once its full suite is clean.
+
+## On main as it will be next (24 December)
+
+I rebuilt both future mains and got the trees named. Each file was put on the one before it.
+
+| File | On `91a552ff0ea1` (after #928 and #954) | On `1429c922c794` (then the former-teacher files) |
+|---|---|---|
+| Demo fixes 2 to 9 | unchanged file, tree `820e7bc6cce1` | unchanged file, tree `c7cd544b33f7` |
+| Landing 2, clocks | unchanged file, tree `c9ad1d41cbad` | **needs the join file**, tree `7c5a80d62ff8` |
+| Landing 3, table upkeep | unchanged file, tree `abc6bdf175b2` | unchanged file, tree `dca1466e82c9` |
+| Row 600, winners' names | unchanged file, tree `0db5bda16cbe` | unchanged file, tree `96adc3fd69ed` |
+
+- The ledger passes at every step. With all four files on the second main, 3,060 of 3,060 related tests pass, and lint.
+- **Shared files:** the clocks file and the former-teacher files both change `functions/liveChallengeFunctions.js` and its ledger record. Nothing else is shared.
+- **The join file:** `LC-LANDING-2-CLOCKS-AFTER-FORMER-TEACHER.patch`, sha256 `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3`, 18 commits. Use it in place of the clocks file, only on that second main. Git joined the code by itself: the added and removed lines are exactly the audited ones. Only the ledger record clashed: 43 entries, none lost.
+- **Not done yet on the join:** its full suite and audit eleven's read.
 - **The owner said yes to file 3 (Q452):** after file 2, as its own merge.
 - **Content PR-8 is not on this main.** If it lands before file 2, the table is made again once more. If it lands after file 3, its own build command makes the table.
 
