@@ -188,7 +188,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| P75. Attendance marks, on the firm base (set A), by keyboard | **Read, not driven.** Set A keeps the keyboard on the mark button while a mark saves (Attendance History and the live room). Before, the button was switched off and lost the keyboard, so a held Enter marked once. Now Enter held down can record the same mark again each time the last one has saved. | yes, if so | teacher |  |  |
+| P75. Attendance marks by keyboard, on the firm base (set A), not on main | **Seen, 15:34 UTC.** One press of Enter held for 3 seconds on "Late" records the mark 5 or 6 times when a save takes half a second, and up to 59 times when it is quick. On main it is recorded once. The live room in both views, and classic Attendance History. Part 41. | yes | teacher | src/components/teacher/LiveAttendancePanel.jsx, AttendanceHistoryPanel.jsx | teacher test harness, made-up class |
 | P74. Late answers, after any decision (new with #991) | The page jumps up to the message above the list, by mouse too: on the new view 756 px at 1366 and 1,527 at 390 for row 11 of 12. The next student's row is out of sight. | yes | teacher, administrator |  |  |
 | P73. Live Challenge at 200% text | Podium on a 1366 projector: "Clever Pa…", and "Play Again" sits on top of second place. Student's results on a phone: "Clev…", "Nim…". The console during a round on a phone runs off the right side, 457 px in 390. WCAG 1.4.4, 1.4.10. Older than #956; see also F46. | yes | teacher, student, visitor | src/components/liveChallenge/LiveChallengeArenaProjector.jsx | Live Challenge on the local emulator with the real server functions, made-up class |
 | P72. The same standings, the "Practice Pass" label | Hard to read: 2.38:1 in the dark theme, 4.11:1 in the light one. 4.5:1 is needed. WCAG 1.4.3. Older than #956. | yes | teacher | src/components/liveChallenge/ChallengeShellParts.jsx:32 | Live Challenge on the local emulator with the real server functions, made-up class |
@@ -2055,8 +2055,24 @@ Asked for by the lanes lead, 12:28 UTC. **HELD; its checks pass (13:11 UTC); aud
 | 469 / N78 / REWARD-SUGGESTION after N78 / row 510's first | same sha256, `ce4493b3488e` / `c69cff4bcb5e` / `e421dc5c0938` / `f621ab6609a9` |
 | 377, TEKS-COURSE, TEKS-PLACE, their joins; the three Discipline patches | the code applies and their own tests pass; **the ledger records need a new cut** |
 | 521, and its join with 469 | **needs a new cut:** the first lines of the two attendance panels moved |
-| LIVE-ATTENDANCE, ATTENDANCE-HISTORY | **not to be cut again:** set A already keeps the keyboard on the mark buttons. One part is not in it (P75) |
+| LIVE-ATTENDANCE, ATTENDANCE-HISTORY | **not to be cut again:** set A already keeps the keyboard on the mark buttons. The guard against a held Enter is not in it (P75, below) |
 | Row 510's second | clashes, as before; left |
+
+## Enter held down on an attendance mark: the firm base against main (15:34 UTC)
+
+Asked for by the lanes lead. "Late" has the keyboard and Enter is held for 3 seconds, as a slow hand does. New records in the made-up school's store, 1366 wide, rig `ea9fbd901`, no alarm; no patch of this lane's is in either tree.
+
+| Where | Main `0949942742b6` | Firm base `0ebb7031917e`, a save takes 500 ms | Firm base, a save is instant |
+|---|---|---|---|
+| Live room, new view | 1 | **6** | **31 and 33** |
+| Live room, classic | 1 | **5** | **41 and 42** |
+| Attendance History, classic | 1 | **6** | **54 and 59** |
+
+- **Why:** main switches the button off while a mark saves, so it loses the keyboard and a held key marks once. Set A keeps the keyboard there, which is right, and has no guard against a key held down. While one mark saves, more presses are refused; the next repeat after the save is a new mark.
+- **What is wrong and what is not:** the mark that counts is the right one. The student's record gets the same mark many times over, each with its own message on the screen. Such records are kept, not replaced.
+- **The new view's own Attendance page** is not touched by this, by reading: it ignores a press on the mark already set, and its buttons are switched off while a mark saves.
+- **The half second** was put into the test school's stand-in store for this run only. The key repeats came from the test driver, about 20 a second; Space was not tried.
+- Pictures, new view: [firm base](review-accessibility/attendance-held-enter/new-view-live-room-firm-base.png), [main](review-accessibility/attendance-held-enter/new-view-live-room-main.png).
 
 # Comparison, all parts
 
