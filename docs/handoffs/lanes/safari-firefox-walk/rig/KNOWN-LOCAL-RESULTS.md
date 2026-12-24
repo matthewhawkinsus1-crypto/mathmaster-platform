@@ -4,7 +4,9 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`96734c77e0d3` (the base now, 24 December): green.** CI run `51557320966`, first attempt, finished 10:39 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped.
+**`45f9341d7e24` (the base now, 24 December): green.** CI run `51573339698`, first attempt, finished 11:56 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped.
+
+**`96734c77e0d3` (24 December): green.** CI run `51557320966`, first attempt, finished 10:39 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped.
 
 **`df50a21a8c9c` (24 December): green.** CI run `51521541943`, first attempt, finished 08:10 UTC: 102 jobs passed, 0 failed, the same 3 nightly jobs skipped. The seven mains between it and `d8eef90ed5ac` had their runs cancelled: cite none of them. Run here on it alone, rig `ea9fbd901`, the four jobs that hold CI's new and grown drivers: `teacher-new-view`, `teacher-case-review`, `app-urls`, `pass3-student-journeys`, 27 commands: all pass, no alarm.
 
