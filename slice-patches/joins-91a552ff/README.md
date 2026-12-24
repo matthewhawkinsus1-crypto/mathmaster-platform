@@ -45,3 +45,12 @@ All three: `7af5218d1f9b9456e7d816174f20002a4f5337bd`, the same in both orders. 
 **Do not use `JOIN-PR960.diff` there.** It applies without an error, but gives tree `c0de2ee03ea2`, which has lost seven ledger records of `TestCycleControls.jsx`, and the ledger check fails.
 
 `src/components/teacher/TestCycleControls.jsx` is changed by both #988 (who is still testing, in the release question) and #960 (the "on hold" notice). Git merges it with no clash, in different places. 524 tests that name it, the Recovery page or the ledger pass on `7af5218d1f9b`. **The full suite is clean on that tree** (23,052 tests, 23,050 pass, 0 fail, 2 skipped, 24 December, 08:20 to 09:23 UTC), and ten browser drivers pass. Audit eleven confirmed the joins.
+
+## #955 joined to main `d459c897b` (15:50 UTC, 24 December)
+
+The finished merge commit is `8eee486df33b114226519743803816857358af0f`, tree `7081d9e67ad8`, in `JOINED-955.bundle` (sha256 `0b0064c8affc`). Its parents are #955's head `8909d185fdb6` and main `d459c897b`. Ledger 0, lint 0, its own test file passes. It is not on #955's branch: this lane pushes only to its own. To put it there, from a checkout of this branch that has both parents:
+
+```
+git fetch slice-patches/joins-91a552ff/JOINED-955.bundle joined-955
+git push origin 8eee486df33b114226519743803816857358af0f:refs/heads/claude/pr-row-232
+```
