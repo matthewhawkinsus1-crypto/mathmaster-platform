@@ -2022,7 +2022,26 @@ Asked for by the lanes lead, 12:28 UTC. **HELD; its checks pass (13:11 UTC); aud
 
 # Part 41: the calculator that lost a Test on a small phone; the late answers panel after #991 (24 December, 15:24 UTC)
 
-## Typing on a small phone held sideways (line 1b: ready for audit three)
+## The new cut after audit three (17:12 UTC): line 1b, back with audit three
+
+Audit three read the first cut (`684b6edb9c72`): **take with changes** (its page, `609df493cf`). It was right: the crash was gone, but after a turn the graph was often drawn for another size, and y=x too steep. This lane's check counted a line in the page, not one a student can see.
+
+**The new cut:** `GRAPHING-CALCULATOR-NO-ROOM.patch`, sha256 `11b07af5167e`, on the firm base `0ebb7031917e`, tree `b3db4a03d279`. `684b6edb9c72` is VOID. The library's own watch on its size is off; the panel gives the graph each new size, and keeps the last size with room, so the scale comes back. That also mends what main does today after a turn in a lesson and after the calculator's corner is dragged on a Chromebook.
+
+| Check | Result |
+|---|---|
+| `graphingCalculatorNoRoom.mjs`: now also the drawing's size, how steep y=x is, that it is in sight, and six corner drags at 1366 by 768 | 129 of 129. The first cut fails 45 |
+| The step in `secureExamNavigation.mjs`: one check more, the size and the slope after the turn | passes; the first cut fails it, 13 times too steep |
+| Seven breaks | the browser check catches all seven, the platform test six (not "the last size forgotten") |
+| CI's calculator jobs, 2 of 2 | `pass3-secure-screens` 4 commands, `student-runtime-2` 8 commands, rig `ea9fbd901`, no alarm |
+| Platform tests that name the calculator or the secure Test; lint; colours; ledger; order test | 695 of 695; all pass |
+| First load by content, against the firm base | 0 bytes, all three pages |
+
+Not run: the whole platform suite, the emulator suites, Safari and Firefox.
+
+**P66 is cut again on top of it,** no line of its own change different: sha256 `51378a6acf6a`, tree `df4f027df9d1`; `f53f7a09d16c` is VOID. Still HELD for the owner (O81). With it the check above still passes, 129 of 129, and the Test walk's calculator journey, 44 of 44.
+
+## Typing on a small phone held sideways: the first cut, VOID (15:24 UTC)
 
 **What happens on main:** in a Test on a phone held sideways (667 by 375, 640 by 360, 568 by 320), a line typed in the graphing calculator puts the app's error page in place of the question, the timer and Submit. The same if the line is typed upright and the phone is then turned. The toolbar and the keypad leave the graph no height, and drawing on a graph without height throws. In a lesson the same fault takes the calculator away, and leaves the page, on a lower screen (667 by 280, 568 by 232). The saved answers and the running Test are not harmed: the student can go back in without the teacher.
 

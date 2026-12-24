@@ -43,13 +43,13 @@ index 7f06461fc7..d523ad4f99 100644
  
  /* ------------------------------------------------------------------ list */
 diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
-index 15c0908447..6fe556f293 100644
+index d793b9dcb7..a1339e2bdc 100644
 --- a/tests/browser/secureExamNavigation.mjs
 +++ b/tests/browser/secureExamNavigation.mjs
-@@ -883,6 +883,18 @@ const toolGoneJourney = async (context, device) => {
-     await flat.page.waitForTimeout(1200);
+@@ -892,6 +892,18 @@ const toolGoneJourney = async (context, device) => {
      seen = await graph();
      check(seen.timer && seen.height > 0 && seen.lines === 1 && seen.typed === 'y=x', flatLabel('turned upright, the line is drawn'), JSON.stringify(seen));
+     check(seen.off < 1 && Math.abs(seen.steep - 1) < 0.05, flatLabel('turned upright, the graph is drawn for its own size, y=x as steep as it is'), JSON.stringify(seen));
 +    // Upright on a small phone the keys and the graph left the list no room: the line being typed was out of sight.
 +    for (const [width, height] of [[360, 740], [375, 667], [360, 640]]) {
 +      await flat.page.setViewportSize({ width, height });
