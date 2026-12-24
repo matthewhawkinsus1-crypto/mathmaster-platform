@@ -21,6 +21,8 @@ Verdicts in full, newest first. The integrator reads this page.
 
 ## 24 December 2026, 18:12 UTC: the late answers list keeps the teacher's place, cut again on the firm base: TAKE once the owner says yes (O83)
 
+**VOID.** I tried a slow second click on "Count them" only; "Do not count" had the same fault. See the third cut, `84751ef6960f`, above.
+
 **Covers:** `LATE-ANSWERS-KEEP-PLACE`, `claude/lane-review-accessibility` at `e8515488a7`, sha256 `d384a0c86f62`, on `0ebb7031917e`, tree `62ee00308b54`. My tree is the lane's, `619cf999fe20`. Replaces `7db8990c877d`. The lane's tree on main `d459c897bad7` I did not rebuild. Read as new code: the lane wrote its own change in place of mine.
 
 - **A slow second click no longer decides another student.** In my own drive, 16 students waiting, I counted a row and clicked once more at the same spot, six times over: 0 wrong in the new view and the classic view, at 1366 by 768 and 390 by 844. The page did not move. In the new view at 1366 some of those clicks were below the window, so I ran it again from the first row: 0 of 4. (Before: 5 of 6.)
