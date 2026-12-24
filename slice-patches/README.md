@@ -17,6 +17,21 @@ Each row goes on the one before it. The trees were made by applying these files 
 | 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, unchanged; then `SECURE-TEST-FACTOR-BOX-KEY.patch`, **one test changed** (below) | `c0b3bc168cb4`, then see main `716113f5d` | the first in the table below; the second `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428` | audit two: **TAKE** on this file |
 | 8 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`: unchanged | `0afc3eac3ec9` | in the table below | the owner's yes |
 
+### What a teacher sees, classic view and new view
+
+The new teacher view came to main with #926. No patch here changes a teacher screen's layout or words, or a file of the new view. By reading the code, both views draw the same components for these. **No patch has been checked in a browser in the new view yet.**
+
+| Patch | Where a teacher meets it | Classic view | New view |
+| --- | --- | --- | --- |
+| 1 and 5 | nowhere: a student's worked example | nothing to check | nothing to check |
+| 2 and 3 | a question's answer, sentence or label, where a teacher previews that question | not checked on screen | not checked on screen |
+| 4 | nowhere: ledger records | nothing to check | nothing to check |
+| 6 | the version of a question drawn in the Live Challenge dry run | not checked on screen | not checked on screen |
+| 7 | the choices and key of secure test questions, in the Test preview | not checked on screen | not checked on screen |
+| 8 | a number box in the My Math Path preview, the question review panel and the Test preview: it keeps the words typed in it | not checked on a teacher screen | **owed before it is called ready** |
+
+Owed on the newest main, when the browser list ends: row 8 typed in a teacher's preview in both views, and one look at rows 2, 3, 6 and 7 in each.
+
 - **On main `716113f5d` (#949) every file applies.** Trees in the same order: `06918195983b`, `96ee98bf5486`, `9a22708fa3eb`, `1061213e2fe9`, `0f39b32090bd`, `815f391ddda8`, `361e1e9a2fbf` and `0dd868800286`, `fcc22b00db22`. The ledger on the whole stack exits 0.
 - **Why row 7's second patch changed.** Its own test, `tests/platform/choiceBoxKeysAreOptions.test.mjs`, said the banks hold exactly 3,258 choice boxes. #941 rewrote three questions and there are more now, so the patch would have turned CI red on any main since. No box was wrong.
   - Old: `assert.equal(boxes, 3258)`, one number for every bank together.

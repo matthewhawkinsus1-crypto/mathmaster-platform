@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 01:16 UTC: which teacher view each patch was checked in: none in the new view yet.** By reading, no patch of mine changes a teacher screen's layout or words, and both views draw the same preview components. The browser check in both views is owed before any patch a teacher can meet is called ready. It waits for the browser list, so the machine is not overloaded. The table is in `slice-patches/README.md`.
+
 - **2026-12-24 00:59 UTC: every patch still applies on main `498674247c56`** (after #964, #925 and #926), same sha256, in the landing order. Stacked tree `bc35513a37fc`. Whole-stack switch ledger: exit 0. None of the 245 files main changed is a file of mine, and none of my patches is on main yet. No suite has run on this tree yet.
   - **Browser jobs, on main `5083a3cd6`, tree `8753c47f1111`: the run goes on there.** 58 of 70 pass, 1 is red, 11 are still to finish. The red is `teams-family-emails`, and only by its row in the rig's `KNOWN-LOCAL-RESULTS.md`: both commands exit 9 because the drivers answer an outside address themselves. Every check in them is `ok`, and the job's third command passes. The run was stopped twice by its two-hour limit and carried on; passes are kept.
   - **After it, once, on the newest main:** platform suite, tool tests, plain checks, first-load bytes, the emulator suites, and the browser jobs that main's moves and my patches both reach. The other browser jobs will not run here on the newer main: CI on the pull request covers those.
