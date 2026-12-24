@@ -4,6 +4,24 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Every tree on main `8397800f19fe`, 2026-12-24, 13:25 UTC
+
+Main moved by #988, 168 files, mostly server code; its CI has started. **Every current patch applies with the same file, no new cut is needed, and every verdict carries over.** Ledger 0 against the step before, the order test and each patch's own platform tests green at every step. No patch shares an app file with #988; ROW-212 shares one test file, `secureResultsWiring.test.mjs`, and it passes.
+
+| In this order | Tree |
+| --- | --- |
+| 167 A `2f34fc6f…`, B, Bell Schedule `d73b96b07468…` | `4a4b4b7e1e24`, `54de8c9808de`, `a2c2f58eb581` |
+| the label patch with its two lists joined, set one's nine | `8e40ce5139f4`, `fccefaa70166` (without ROW-235 `9c7a6f0e9a2d`) |
+| then 167 A `69da9a6a…`, B, Bell Schedule | `bfe072b7d1a4`, `ecc0e918786b`, `2883b91b5522` |
+| or, on the nine, ROW-416 | `7fbe327a8a46` |
+| or, on the nine, set two's fourteen | `82445941d9da` |
+| the bar patch alone | `de7e95d8f269` |
+| 167 A then L `4dcfbd5cd9c4…`; 167 A then C | `3484eae6ef7f`; `261ca704f5ee` |
+| the four sheets, the strip, TEST-TOOLS | `0eb59e94f0af`, `e09e2a9f29b1`, `0e25ffa03e20` |
+| older Safari, its notice | `611e6fbb6433`, `8cb9cf87c96a` |
+
+**Not run on this main:** a browser, the full suite, the emulator suites. Still waiting for a new cut: form 2, FILL-THE-WINDOW and POLISH-33.
+
 ### Student screens: the cuts for main `45f9341d7e24`, 2026-12-24, 12:50 UTC
 
 Main is green. Files in `on-45f9341d/` at `61dc1cf8d`. **All are the patches I took: every code, test and note line is the same, ledger records only.** Ledger 0, the order test and their own platform tests green on each.
