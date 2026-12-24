@@ -4,7 +4,7 @@
 
 `FINISHED-MERGE-928-ON-MAIN-60a4f37aa.patch`, sha256 `855e701f4c4ae83722448da6071d0da23c0e1d998fa4e6e17588b6948e4b2a39`. Put it on main `60a4f37aa6169f4d318b66ae6d9a402c39324525`: tree `25922faa61f269ce4fa8338e7e4c51c5e59ea2b3`. **Good for that main only.** It is the same file, byte for byte, as the one audit nine took on main `498674247` (tree `c2a032c0dfef`); #966 and #965, merged since, share no file with it. (On `53bbd182c`, between them, the tree was `6f27f0a6d610`.)
 
-It holds group 1, its fix (1), and the two test changes (2a, 2a-2). It does not hold 2b, which waits for the owner. The fix's 14 and 114 bytes also wait for the owner (Q390).
+It holds group 1, its fix (1), and the two test changes (2a, 2a-2). It does not hold 2b, which waits for the owner. The owner said yes to the fix's 14 and 114 bytes (Q390).
 
 To make the merge commit on #928's branch: parents `14ba2d47c` and `60a4f37aa`, with that tree. With the graphing calculator's patch on that main too, in either order, the tree is `2400a86c91def67dc37ebe09b51cdb27caf7dd85`.
 
@@ -17,6 +17,17 @@ To make the merge commit on #928's branch: parents `14ba2d47c` and `60a4f37aa`, 
 | Held Recovery, setup guard, plain district walk, new teacher view parity, inner-screen Back | all pass | not run |
 | The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | all exit 0 | not run whole |
 | Full platform suite, audit nine's run and ours | 22,547 pass, 0 fail, 2 skipped, both | not run |
+
+### 0a. The same, for when #958 is on main
+
+`FINISHED-MERGE-928-AFTER-958.patch`, sha256 `a357de9205a76308587f5a846660a5cfe87bce2da0c2d16397313e2ca0d18e09`. The patch in 0 does not apply there: both add a row to `src/App.jsx`'s switch-ledger file. Joined with every row of both. `src/App.jsx` itself joins by git, and its change is the same.
+
+| Main is | Tree with #928 |
+| --- | --- |
+| #958's tree `04ea7fc6b030` | `e8dc70d42374c2621410b84e213829ad4de4c203` |
+| #958 and #969, in either order | `45b6c5572fa3177f3b411acca1c41ab3dbe45a6e` |
+
+On the first: ledger, lint, build and first load exit 0; `accessibilityFixes.mjs` 24 of 24. The full suite is queued. Merge commit parents: `14ba2d47c` and main's commit then.
 
 ## 1. `A11Y-GROUP-1-FIX.patch`: #928 must not merge without it
 
