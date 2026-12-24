@@ -10,7 +10,7 @@ Newest first.
 - **Six teacher browser jobs, both views, rig `c37cab0f2`:** 6 of 6, no alarm.
 - **First load by content:** sign-in 0; student Home and teacher Home 4 bytes smaller each. The budget check passes.
 - **Not run:** the emulator suites, because no function, rule or index changes; the rest of the browser list on this tree. No server function; the site only.
-- **Clashes:** #928 in `LessonPreflightModal.jsx`; #954 in ledger records.
+- **Clashes, tried again now:** #928 in `LessonPreflightModal.jsx`; #960 in one ledger record (`workspaceAssignmentActions.js`), new since the earlier try; #954 in three ledger records. #962 and #972 none.
 - **Running now:** the same on the ten with PACING-THREE-PHRASES on top, tree `349dc550abc1`.
 
 ## 2026-12-24, 07:48 UTC: audit two takes the ten and row 156's three phrases
