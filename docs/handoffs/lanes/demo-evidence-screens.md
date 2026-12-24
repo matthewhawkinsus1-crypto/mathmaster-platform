@@ -32,7 +32,7 @@ Rows 37 and 53 together on `60a4f37aa616`: tree `64e15deb58df8640a8dea017d3c98c0
 | First load by content, names held still, against `main` `498674247c56` | 0 at sign-in, 0 at student Home, 0 at teacher Home (135,429; 696,351; 807,325) |
 | Build against `main` alone | Only three files of code differ: the Action Center screen, its rows, and the TEKS & Mastery screen. The 19 browser jobs were chosen for those screens; no more are needed |
 | Full platform suite, alone, four shards | 22,552 run, 22,550 pass, 0 fail, 2 skipped; exit 0 for each shard |
-| 19 browser jobs, in CI's fonts, then the 38 emulator suites | Browser jobs running since 02:42 UTC; emulator suites not started |
+| 19 browser jobs, in CI's fonts, then the 38 emulator suites | At 03:35 UTC, 7 of 19 finished, 7 pass; the two-hour limit then stopped the list and it was started again. Emulator suites not started |
 
 ## 24 December 2026, 01:26 UTC: every patch in both teacher views
 
