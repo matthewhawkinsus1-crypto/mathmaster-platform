@@ -2,6 +2,21 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 16:16 UTC: cut 1 and O79 are PROVED on the firm base; both wait only for answers
+
+Base `0ebb7031917e` (tree `62ee00308b54`). Each ran once; no red, no re-run. Rig `ea9fbd901`, alarm proved first, no alarm in any log.
+
+| | Cut 1 alone, `a1166c4394ef…`, tree `0bec59f71a87` | O79, HELD, `9da9419f7f43…`, tree `9c58ad53114c` |
+|---|---|---|
+| Platform files | 185 files, 2,266 of 2,266 | 115 files, 1,507 of 1,507 |
+| Emulators | Recovery, 5 files: 39 of 39. `test:district-jobs:emulator`: 15 of 15. `test:rules`: 483 of 483 | not needed: nothing on the server changes |
+| Browser jobs, asked / ran / passed | 3 / 3 / 3: `teacher`, `teacher-case-review`, `pass3-student-journeys` | 2 / 2 / 2: `teacher`, `submit-and-finish` |
+| First load | nothing added; student Home 293 bytes smaller compressed, teacher Home 292 | no file's content changes |
+| Audit one | CONFIRMED: take | CONFIRMED: take |
+| Waits for | the owner's yes to its words (O78) | the owner's yes to its words (O79); the integrator on `MultiAnswerGrader.jsx:214` |
+
+Not run, by the rules on usage: the full list on either. Release cut 1's server functions before Hosting, `finalizeStudentResponseCheckpoints` first (its note says why). Nothing of mine is running.
+
 ## 2026-12-24, 15:09 UTC: design only: the Recovery's Submit and an answer not saved
 
 Asked for by the lanes lead. **Nothing is built and no file is touched;** it is a claim on the lead's board, waiting for the integrator. Read from the code, not tried.
