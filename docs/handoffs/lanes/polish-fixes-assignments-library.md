@@ -2,6 +2,41 @@
 
 Newest first.
 
+## 2026-12-24, 06:23 UTC: main is `df50a21a8c9c`; every patch applies with the same hash
+
+**The lead, 05:56 UTC, in short:** main is `df50a21a8c9c` (tree `1219022437d2`) after #958, #959, #963, #945, #967, #969, #956, #957, #968; its CI was not finished then. Try every patch there: apply, ledger, the ledger-order test, own tests; say what applies, what does not, what meets a merged change. A run under way on an earlier green main stays and counts; one not started runs once, on the new main; no second full pass of something clean. A patch that no longer applies is cut again and goes back to its audit. Forms cut "after #959" or "after #967" are now the ones to use. **The lead, 05:06 UTC:** no checkout folder may have "asvab" in its name (none of mine has); no question of ours is answered on the decisions page, read through Q429.
+
+- **All twenty-one, both joins and `EDITOR-THREE-TOGETHER` apply by plain `git am`, same sha256.** `ledger:switches` 0 and `switchLedger.test.mjs` green on each and on the stack. None shares a file with the nine merges. I have no form cut "after #959" or "after #967".
+- **My own tests there** (every platform test that names a file I change): all twenty-one joined, tree `29124fdd6918`, 1,788 of 1,788; `EDITOR-THREE-TOGETHER` alone, tree `09626f2ba897`, 1,706 of 1,706.
+- **The last full pass of all twenty-one joined, on `498674247c56`, tree `a9959cd7f051`:** platform suite 22,639 run, 22,637 passed, 0 failed, 2 skipped, exit 0; plain checks 20 of 20; the thirteen layout jobs 11 pass, 2 red (`forced-colours/desktop` and `/phone`, the known local `math-fixed-colour` light self-test). **The emulator suites were not run on that tree:** they had not started when main moved, and they passed on the twenty-one joined at `716113f5d045` and on the three-patch cut.
+- **Where a merge meets my patches: #945.** Pre-Flight now refuses a question in a DOL or Quiz that MathMaster cannot mark itself. With REPAIR-IMPORT-KEEPS-SECTION, tried on the new main with a made-up Quiz: a reply of such a type is not saved and says why in #945's own words; a reply that marks itself "practice" is refused by mine, as before. The two do not clash. #945's sentence also advises "move this question to Classwork or Practice"; I found no control for that (see Polish notes).
+- **Running:** six teacher browser jobs on all twenty-one joined, tree `29124fdd6918`, then the quiet box's grey. Not run on this main: the full platform suite, the emulator suites, first load.
+- `EDITOR-THREE-TOGETHER` `09626f2ba897`; the exit ticket pair with its join `569461e5a1fc`; the repair pair with its join `726621042e25`; and:
+
+| Patch | Tree on `df50a21a8c9c` |
+| --- | --- |
+| ASSIGNMENT-MENU-FITS | `8525c5f152ff` |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `2c335ea0046f` |
+| REVIEW-FIRST-BOX-QUIET | `27d62fcce6c3` |
+| REVIEW-FIRST-BOX-WORDS | `dae135660d4d` |
+| PACING-PLAIN-WORDS | `188530626bfc` |
+| REVIEW-ASKS-FIRST | `896b5ae4ee07` |
+| OLDER-LESSON-WORDS | `e603a39bf25b` |
+| REVIEW-TITLE-ONCE | `16694eb39cb1` |
+| EXIT-TICKET-TIMING-ENDS | `45bcdf62d763` |
+| EXIT-TICKET-BACK-UNTIMED | `972057abe0ff` |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `ca3aae127ac5` |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `bb3ea04684bc` |
+| REPAIR-IMPORT-KEEPS-SECTION | `5f99ecc8fb62` |
+| LIBRARY-FILTERS-SAID | `ff359389aacc` |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `6eb164e4b7f9` |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `17eef95b8012` |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `efc5af9ab686` |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `d45cd353f159` |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `c0a9682286df` |
+| HELD-EDITOR-COUNTS-QUESTIONS | `3ac2a91fb5c3` |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `461a416ee22c` |
+
 ## 2026-12-24, 04:16 UTC: `EDITOR-THREE-TOGETHER` is run in full, all green
 
 **On the exact cut:** the patch alone on main `498674247c56`, tree `84d87ad2ea25`, sha256 `c5e46b44e995`.
@@ -830,6 +865,7 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| The question editor and the Repair Center, a DOL or Quiz question MathMaster cannot mark itself (new with #945); read in the code on main `df50a21a8c9c`, the sentence printed by a script, not seen on a screen | "… or move this question to Classwork or Practice." The editor only moves a question up or down, and I found no control that moves it to another section | no | teacher | `functions/shared/serverGrading/serverMarkedSections.mjs:65`, `src/AssignmentQuestionEditorBase.jsx:338` | made-up Quiz |
 | Assignments, a lesson's ⋮, Edit Questions, Remove, by audit three, 2026-12-23, with HELD-EDITOR-SHOWS-THE-QUESTION; not driven by me | The box that asks still shows code for 160 of the 1,729 built-in questions, for example "Simplify \dfrac 36a^6b³ 6a²b³". Main shows code there too: the plain-text helper does not know `\dfrac` and a few others | yes | teacher, visitor | `toPlainMath`, `src/components/common/mathSegments.js` | built-in lessons |
 | Assignments, a lesson's ⋮, Edit Questions, the cards, by audit three, 2026-12-23, with the same patch; not driven by me | 114 questions are labelled "Math tool": the list has no name for their tool | no | teacher, visitor | the tool names in `EditorQuestionWords.jsx`'s source | built-in lessons |
 | Assignments, a lesson's ⋮, Review / Edit Setup, main `0d0883f236ff`, 2026-12-23, by audit two; the line read by me, the screen not driven | The lesson's title twice at the top: "title · Existing · title". REVIEW-TITLE-ONCE mends the same thing for a Library lesson. The integrator's file | no | teacher | `src/app/teacher/TeacherWorkspace.jsx:495` | made-up school |
