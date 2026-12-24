@@ -2,6 +2,37 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 09:39 UTC: two screens say when a late answer waits (P82, P81): both TAKE once the owner says yes
+
+**Covers:** `claude/lane-review-teacher-first-hour`, two held drafts, on main `df50a21a8c9c`, rebuilt from scratch. Every tree is the lane's.
+
+| Draft | sha256 | Tree alone | Verdict |
+| --- | --- | --- | --- |
+| P82 `export-says-late-answers-wait` | `b0b2fc9a865e` | `e04f125fea95` | **TAKE once the owner says yes** |
+| P81 `grades-say-late-answer-waits` | `2d3ede31c492` | `3cd8f3c2127b` | **TAKE once the owner says yes** |
+| Both | | `a500ad0e7537` | |
+
+**Seen,** both together, in the real app on the emulators (rig `ea9fbd901`, no alarm), 1366 by 768, made-up school, with the server's own decisions. One student had a lesson with only a late answer, one partly in time, one with nothing sent, and one all in time.
+
+- **Grade Export, classic and new view:** the two lessons with a waiting answer name the student and where to decide, each view its own place. The other two read exactly as before. The last step names lesson and student; the lesson with nothing waiting still says "Held back None". The number of grades and of files is the same. With the request refused, the lesson says "Late answers could not be checked.", never "ready to export".
+- **The student's Grades:** "Waiting for your teacher" on the first lesson, one sentence beside the 50% of the second, and the other two untouched. The average counts the same two lessons.
+
+**What it must not do, it does not:** no grade, average, file, count of grades or button changes, by reading and on screen. A student can read only their own receipts, by a rule that is on main already. First load by content, names held still, both together: 0 at all three, no file changed there.
+
+**Tests:** ledger 0 and the order test for each alone; 307 tests of export, student grades, late answers, tenancy and the new view on both. My breaks: a lesson mixed up between classes, a failed check read as ready, the counts not moved, a teacher's own grade overwritten, each red.
+
+**Small, not conditions**
+
+1. **One break stayed green in P82:** the list cut short by the server treated as complete. The code is right; a line in the test would hold it.
+2. **P81 is silent when the teacher has given more time and not yet decided.** That row then reads "Missing" and "nothing has been recorded for this assignment", as on main, though an answer waits. The model shows it; I did not drive it. `waitingEntry` returns early because the row has a reason of its own.
+3. **"Decide on Home"** is not true while a class is in session or the room is shown: Home hides that list then. That is main's rule.
+
+**Not proved:** that production needs no new index for the student's read. It asks two fields to be equal, as the teacher's list does. If it failed, Grades would say what it says today.
+
+**For the owner,** the lane's two questions as written, and with P81 one more thing: the "See results" page of that lesson still says "this closed with no recorded work". It should follow soon, or the two pages disagree.
+
+**Not run:** the full suite and browser jobs (the lane ran them on both together), the emulator suites, 390 wide.
+
 ## 24 December 2026, 09:34 UTC: late answers, the double press, cut again: TAKE
 
 **Covers:** `claude/lane-review-accessibility` at `b62e6a6dbe`, `LATE-ANSWERS-DOUBLE-PRESS.patch` `6677932225af`, on main `df50a21a8c9c`. Tree from scratch `aa78cfeb9831`, the lane's. It replaces `6f173dcdaf1f`.
