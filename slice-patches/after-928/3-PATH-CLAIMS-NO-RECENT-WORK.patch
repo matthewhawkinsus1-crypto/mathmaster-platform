@@ -1,0 +1,292 @@
+From 8c363f4832f66cd92ae4bb86ed3b56d2a9e65589 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:08:29 +0000
+Subject: [PATCH 1/2] My Math Path claims no recent work a student has not done
+
+A skill is called "Review" when no other reason fits, with no look at whether
+the student worked on it, and its sentence spoke of recent work. The owner's
+words (Q442) are true for everyone.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/review-claims-no-recent-work.md     | 15 ++++
+ .../teacher/StudentLearningProfileView.jsx    |  2 +-
+ src/platform/path/recommendationV2.js         |  2 +-
+ src/platform/path/weeklyPathChoice.js         |  2 +-
+ .../reviewClaimsNoRecentWorkJourneys.mjs      | 85 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ .../reviewClaimsNoRecentWork.test.mjs         | 38 +++++++++
+ 8 files changed, 148 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/review-claims-no-recent-work.md
+ create mode 100644 tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
+ create mode 100644 tests/platform/reviewClaimsNoRecentWork.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 22c097f3f..33123c00a 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -890,6 +890,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
++      - name: My Math Path claims no recent work a student has not done
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
+       - name: My Math Path, when the server refuses
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/review-claims-no-recent-work.md b/docs/plans/switch-ledger/notes/review-claims-no-recent-work.md
+new file mode 100644
+index 000000000..bc2f71b92
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-claims-no-recent-work.md
+@@ -0,0 +1,15 @@
++# My Math Path claims no recent work a student has not done (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner chose the words (Q442, 24 December 2026); the merge waits for the owner's own yes.
++
++**What was wrong.** My Math Path calls a skill "Review" when no other reason fits. It does not look at whether the student has worked on that skill. Its sentence still said "Review, after how your recent work on this went.", so a brand-new student read about work they had never done.
++
++**What changes.** Three sentences, each true for every student:
++
++- The student's week: "Extra practice with a skill from your course."
++- The swap list: "Another skill from your course."
++- The teacher's view of the student: "Extra practice with a skill from the course."
++
++**What does not change.** Which skills are chosen, their order, and any grade. A week keeps the sentences it was given, so a student sees the new one from their next week. The label "Review" is a separate change.
++
++Held by `tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs` and `tests/platform/reviewClaimsNoRecentWork.test.mjs`.
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 6a4714f25..7b8af64c9 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -82,7 +82,7 @@ function DokTable({ dokProfile }) {
+ // (recommendationV2.js STUDENT_EXPLANATION) says "you", and the engine's reasons are its own names.
+ const WHY_THIS_SKILL = Object.freeze({
+   currentLearning: 'It is part of what the class is learning now.',
+-  responsiveReview: 'Review, after how recent work on this went.',
++  responsiveReview: 'Extra practice with a skill from the course.',
+   foundationBridge: 'The current work depends on this skill, so it is strengthened first.',
+   retention: 'A quick check that this has stuck.',
+   extension: 'Already shown, so this version goes further.',
+diff --git a/src/platform/path/recommendationV2.js b/src/platform/path/recommendationV2.js
+index a21919980..2da9319e5 100644
+--- a/src/platform/path/recommendationV2.js
++++ b/src/platform/path/recommendationV2.js
+@@ -59,7 +59,7 @@ export const PURPOSE_LABEL = Object.freeze({
+  */
+ export const STUDENT_EXPLANATION = Object.freeze({
+   [PURPOSE.CURRENT_LEARNING]: 'This supports what you are learning right now.',
+-  [PURPOSE.RESPONSIVE_REVIEW]: 'Review, after how your recent work on this went.',
++  [PURPOSE.RESPONSIVE_REVIEW]: 'Extra practice with a skill from your course.',
+   [PURPOSE.FOUNDATION_BRIDGE]: 'This supports the skill you are working toward. Strengthen it here, then you will go back.',
+   [PURPOSE.RETENTION]: 'A quick check that this one has stuck.',
+   [PURPOSE.TRANSFER]: 'You know this well in class — now try it the way the exam asks it.',
+diff --git a/src/platform/path/weeklyPathChoice.js b/src/platform/path/weeklyPathChoice.js
+index fcb73300e..a52b0905f 100644
+--- a/src/platform/path/weeklyPathChoice.js
++++ b/src/platform/path/weeklyPathChoice.js
+@@ -46,7 +46,7 @@ const text = (value) => String(value ?? '').trim();
+ // in a way a current-learning slot is not.
+ const SWAP_RATIONALE = Object.freeze({
+   [PURPOSE.CURRENT_LEARNING]: 'Also part of what your class is learning now.',
+-  [PURPOSE.RESPONSIVE_REVIEW]: 'Another skill your recent work says is worth another look.',
++  [PURPOSE.RESPONSIVE_REVIEW]: 'Another skill from your course.',
+   [PURPOSE.FOUNDATION_BRIDGE]: 'Another building block this unit leans on.',
+   [PURPOSE.RETENTION]: 'Another skill you have already learned that is due for a refresh.',
+   [PURPOSE.TRANSFER]: 'Another way to practise this in a college-and-career test format.',
+diff --git a/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs b/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
+new file mode 100644
+index 000000000..44dedda54
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
+@@ -0,0 +1,85 @@
++// MY MATH PATH NEVER TELLS A STUDENT ABOUT RECENT WORK THEY HAVE NOT DONE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// "Review" is what the week calls a skill when no other reason fits, and it
++// never looks at whether the student has worked on it. Its sentence said
++// "after how your recent work on this went", to brand-new students too. Here:
++// a student who has practiced nothing reads a sentence that is true, and so
++// does their teacher. (The swap list's sentence: reviewClaimsNoRecentWork.test.mjs.)
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++import { CURATED_STUDENT_LABELS } from '../../../functions/shared/pathSkillLabels.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const recentWork = async (page) => ((await page.locator('body').innerText()).match(/[^\n]*recent work[^\n]*/gi) || []).join(' | ');
++const coverage = { courseId: 'algebra2', skills: Object.fromEntries(Object.keys(CURATED_STUDENT_LABELS).map((code) => [code, { studentReady: true }])) };
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++
++  // The student: nothing practiced yet, and practice published for every skill.
++  await page.goto(`${PAGE}?reset=1&as=student&studentId=910002`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await page.evaluate((index) => window.__mmHarnessStore.set('pathCoverage/algebra2', index), coverage);
++  await page.waitForTimeout(500);
++  await page.goto(`${PAGE}?as=student&studentId=910002`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await page.waitForTimeout(800);
++  await page.getByText('My Math Path', { exact: true }).first().evaluate((node) => node.click());
++  await page.getByText('Weekly session 1 of 4').first().waitFor({ timeout: 60000 });
++  await page.waitForTimeout(1500);
++  const cards = page.locator('li').filter({ hasText: /Weekly session \d of 4/ });
++  check(await cards.count() === 4, `${label}: a week of four`, String(await cards.count()));
++  check(await page.getByText('Extra practice with a skill from your course.', { exact: true }).count() > 0, `${label}: a skill no other reason fits says it is extra practice`);
++  const card = cards.filter({ hasText: /Extra practice with a skill|recent work/ }).first();
++  await card.evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 200));
++  const claimed = await recentWork(page);
++  check(!claimed, `${label}: nothing on the student's page speaks of recent work`, claimed);
++  await page.waitForTimeout(300);
++  await shot(page, `student-${label}`);
++
++  // Their teacher.
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const item = page.locator('nav, aside').getByRole('button', { name: /Students/ }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  const row = page.getByRole('row', { name: /Garza, Oakley/ }).first();
++  await row.waitFor({ timeout: 60000 });
++  await row.getByRole('button', { name: 'Open', exact: true }).click();
++  await page.getByRole('tab', { name: /Learning Profile/ }).or(page.getByRole('button', { name: /^Learning Profile$/ })).first().click({ timeout: 60000 });
++  const reason = page.getByText(/Extra practice with a skill from the course\.|Review, after how recent work/).first();
++  await reason.waitFor({ timeout: 60000 });
++  await reason.scrollIntoViewIfNeeded();
++  check(/Extra practice with a skill from the course\./.test(await reason.innerText()), `${label}: the teacher reads the same reason`, await reason.innerText());
++  const told = await recentWork(page);
++  check(!told, `${label}: nothing on the teacher's page speaks of recent work`, told);
++  await shot(page, `teacher-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nNo sentence speaks of work the student has not done.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 3261d8ef1..dba166a94 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -113,6 +113,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/accountsTabNamedJourneys']],
+   // In View as Student, Teacher review lay on Submit.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teacherReviewClearsSubmitJourneys']],
++  // My Math Path told a new student how their recent work went.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reviewClaimsNoRecentWorkJourneys']],
+   // A refused My Math Path read is said in words.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
+   // A finished Recovery says its limit
+diff --git a/tests/platform/reviewClaimsNoRecentWork.test.mjs b/tests/platform/reviewClaimsNoRecentWork.test.mjs
+new file mode 100644
+index 000000000..0cfea700f
+--- /dev/null
++++ b/tests/platform/reviewClaimsNoRecentWork.test.mjs
+@@ -0,0 +1,38 @@
++// My Math Path calls a skill "Review" when no other reason fits, without looking at whether the student has
++// worked on it. So its sentence, the swap's and the teacher's say nothing about recent work.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { attachWeeklyAlternatives } from '../../src/platform/path/weeklyPathChoice.js';
++import { PURPOSE } from '../../src/platform/path/recommendationV2.js';
++
++const now = Date.parse('2026-12-24T15:00:00Z');
++
++test('a brand-new student is told of no recent work, in the week or in the swaps', () => {
++  for (const courseId of ['algebra1', 'algebra2', 'grade8', 'grade7', 'grade6']) {
++    const options = buildStudentPathOptions({ student: {}, assignments: [], courseId, nowValue: now });
++    const week = buildWeeklyPathPlan({ options, courseId, sessions: 4, now });
++    const sessions = attachWeeklyAlternatives({ sessions: week.sessions, considered: week.considered });
++    const review = sessions.filter((session) => session.purpose === PURPOSE.RESPONSIVE_REVIEW);
++    assert.ok(review.length, `${courseId}: the week has a skill no other reason fits`);
++    review.forEach((session) => {
++      assert.equal(session.studentExplanation, 'Extra practice with a skill from your course.');
++      (session.alternatives || []).forEach((option) => assert.equal(option.swapReason, 'Another skill from your course.'));
++    });
++    assert.ok(!/recent work/i.test(JSON.stringify(sessions)), `${courseId}: nothing speaks of recent work`);
++  }
++});
++
++test('some of those weeks do offer a swap, so its sentence was read', () => {
++  const options = buildStudentPathOptions({ student: {}, assignments: [], courseId: 'algebra1', nowValue: now });
++  const week = buildWeeklyPathPlan({ options, courseId: 'algebra1', sessions: 4, now });
++  const sessions = attachWeeklyAlternatives({ sessions: week.sessions, considered: week.considered });
++  assert.ok(sessions.some((session) => session.alternatives?.length));
++});
++
++test('the teacher reads the same reason about the student', () => {
++  const view = readFileSync(new URL('../../src/components/teacher/StudentLearningProfileView.jsx', import.meta.url), 'utf8');
++  assert.match(view, /responsiveReview: 'Extra practice with a skill from the course\.'/);
++});
+
+From baac07a57dbd7877a35105f0f1affb8bea144768 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:08:32 +0000
+Subject: [PATCH 2/2] Ledger: My Math Path claims no recent work, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/StudentLearningProfileView.jsx.json | 1 +
+ .../switch-ledger/src/platform/path/recommendationV2.js.json   | 3 +++
+ .../switch-ledger/src/platform/path/weeklyPathChoice.js.json   | 3 +++
+ 3 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index b5603a03b..2303b6292 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+ {"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
++{"key":"88192a3bc0a202aa","at":"+85","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
+ {"key":"b4cac5a0020a217a","at":"+81,27","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+new file mode 100644
+index 000000000..8f5e75ef7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4c686f87f417e86e","at":"+62","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+new file mode 100644
+index 000000000..63f34f07f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"911a7f0facef0c55","at":"+49","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
++]
