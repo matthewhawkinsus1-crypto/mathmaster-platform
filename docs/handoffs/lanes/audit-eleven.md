@@ -10,6 +10,10 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| TEST-IN-CLASS-TILES for the base after set A (screens lane, at `1a7954fcc`, `slice-patches/after-set-a/`) | `a2a111385e4ad2d7c67b1f46c2f1369bafc73e083cb0d6a44f451584c3b4aa29` | row 459's tree `88aea8b8f071` | `812617803a5a` (matches) | **TAKE WITH ONE CHANGE:** a test for the edge of its one new rule. In a Test the student who left a lesson reads plain: held, fault red. That the same student stays amber when the class simply has nothing open: held by nothing, fault green in 142 tests and three walks. The new rule is the owner's to see. Test names removed: 0 (ninety-first round) |
+| ROW-459-morning-after-a-lesson for the base after set A | `cdea2a9edf04a469e8f95e5d622e9b7f297a8cebb9202d7401bff3d4fe2c06f3` | "Your school"'s tree `69115526205c` | `88aea8b8f071` (matches) | **TAKE WITH ONE CHANGE:** a test for the order of the two steps in Home. The order is right in both Homes. Reversed in the new Home it is green in 142 tests and three walks. Test names removed: 0 |
+| YOUR-SCHOOL-FIRST-SLICE for the base after set A | `9d0e68d012f7263710e753a72c5167490f2351b5c6232c5d626b02f806a73801` | skill cards' tree `86c0fc7abcb6` | `69115526205c` (matches) | **TAKE, as before.** The join is in test files only and makes the walk stricter: 104 of 104; a revoked account counted is red, 4. Test names removed: 0 |
+| The other seven screens patches for the base after set A | as the lane's table | `3641bbfb520f`, rebuilt here | top `43569fa8e9c2`; all match | **Trees confirmed; 0 lines differ from the cuts judged, seven times. Verdicts carry over.** Test names removed: 0 not put back (one renamed in place in the standards' wording patch) |
 | The teacher view lane's fifteen patches on the landing base after set A, `3641bbfb520f` (lane at `cd1886f96`); Home 06 cut again | Home 06 `81cfef75a4809d8a…`; the other fourteen as in rounds 88 and 89 | `3641bbfb520f`, rebuilt here | Home 08 `866efcc42d87`; My Math Path on Home 04 `9c16746563f5`; steps 1 and 2a `911f15c967f8` (alone), `020d346c92a2` (on Home 08); 2b `8e4a7a4fb309`; sign-in off server `a60cabb5d558`, screen `bd6f8a3d9c2b`; rules `a2f022f3f6c5` then `b13fa4bdd941`; all match | **All trees confirmed; verdicts stand.** Home 06's only change is one joined ledger record, nothing lost. Test names removed: 0 in each of the fifteen, my count. No full suite has run on this base yet (ninetieth round) |
 | My Math Path (Q459) for the base after set A, second cut (teacher view lane, at `716e78a48`) | `d7fc7f7e65fc0c482a02dcbf2c83cbd0cc21bf5e604ba684b69fdd7f1a3d586e` | Home patch 4 on the base after set A, `c35e72687a08`; and Home patch 8, `115d11c809a5` | `98887c113a00`; `4870a51ffca3` (both match) | **TAKE when the lane's full suite is clean.** The one change is made: one test added, 17 lines, no source line changed; my three faults are each red now. Replaces `1ddc35a7e700`. The merge is the owner's question |
 | Sign-in off (Q475), server (teacher view lane, at `d0b11faa3`, `joining-date/sign-in-off/1-server.patch`) | `6a27bb1791a76cbe…` | base after set A with joining steps 1 and 2a, tree `094f3b060d20`; and with Home 1 to 8 and 2b, `7fe2294e8746` | `f4f6d6eb2742`; `836740ff2329` (both match) | **TAKE when the lane's full suite is clean.** Eight faults red. On the emulator, my run on the fixed version: account merge 16 of 16, deletion 78 of 78. The lane calls it not ready to merge until its own runs finish (eighty-eighth round) |
@@ -5941,6 +5945,77 @@ all.
 full suite on this base, and the owner's answer on Home 01's words.
 
 **Not checked:** builds or bytes on this base; a browser; a full suite.
+
+## Ninety-first round, 24 December: the screens lane's ten patches on `3641bbfb520f`, three of them real joins
+
+Screens lane at `1a7954fcc`, `slice-patches/after-set-a/`. On the base I rebuilt in the eighty-ninth round.
+
+| Patch | sha256 (first 12) | Tree | Ledger | Lines differing from the cut judged |
+| --- | --- | --- | --- | --- |
+| ROW-405-timing-off-stays-open | `ecfbc0f61a60` | `7f2528f7d9ec` | 0 | 0 |
+| STANDARDS-TEXT-AFTER-FIRST-PAINT | `fa9ccfaeba19` | `fb29102122a1` | 0 | 0 |
+| ROW-236-233-connection-words | `a1d08d808afc` | `a5e66c103d24` | 0 | 0 |
+| ROW-480-college-and-career-search | `95a267c2e2bf` | `95f584aa2160` | 0 | 0 |
+| QUESTION-BENCH-LESSONS | `481b33731944` | `6fef06c1eb25` | 0 | 0 |
+| EXAM-SKILL-CARDS-FIT | `3bcfaccea165` | `86c0fc7abcb6` | 0 | 0 |
+| YOUR-SCHOOL-FIRST-SLICE | `9d0e68d012f7` | `69115526205c` | 0 | 12, tests only |
+| ROW-459-morning-after-a-lesson | `cdea2a9edf04` | `88aea8b8f071` | 0 | 37 |
+| TEST-IN-CLASS-TILES | `a2a111385e4a` | `812617803a5a` | 0 | 8 |
+| ROWS-663-664-STANDARDS-PAGE | `180545f00aa0` | `43569fa8e9c2` | 0 | 0 |
+
+All ten trees as the lane states. Lint 0 at the top. Test names removed, my count: none not put back.
+
+### Join 1, row 459: is the order right in both Homes?
+
+Yes. Set A's rule (`withLeftLessons`) leaves alone any student whose live record names a lesson. A laptop
+closed on yesterday's lesson leaves such a record. So yesterday's record has to be dropped first
+(`liveToday`), or a student who worked today and left would be passed over and read "Not started", in red.
+Both Homes now do it in that order: `NewTeacherHome.jsx` and `TeacherHome.jsx`. The room's grouping keeps a
+left-lesson row out of "working" and "not started", as set A had it.
+
+**But the order is held by no test.** The lane's platform test puts the two steps together by hand; it does
+not go through either Home.
+
+| Fault | 142 platform tests | Three walks (44, 12, 72) |
+| --- | --- | --- |
+| New Home: left lessons read before yesterday's record is dropped | green | **green** |
+| New Home: left lessons not read | green | red, 2 |
+| New Home: yesterday's record not dropped | green | red, 8 and 10 |
+| Classic Home: yesterday's record not dropped | green | red, 16 and 10 |
+| A left-lesson row grouped as working | red | |
+
+**TAKE WITH ONE CHANGE:** a check, through Home, of a student with yesterday's record on file who worked
+today and left, red when the order is reversed. I did not try the reversed order in the classic Home.
+
+### Join 2, Test tiles: the one new rule
+
+In a Test, a student with set A's "left the lesson" row reads "Not in a lesson · 3 answered", plain, like the
+rest. The reason given is sound: in a Test they are probably in the Test, which sends no live record, so
+amber would single them out for nothing. Removing the rule is red.
+
+The lane asks whether it is right that this holds in a Test and not when the class simply has nothing open.
+It can be argued either way, and it is the owner's to say: with nothing open the student cannot be in
+anything, so amber tells the teacher little; but that is set A's approved colour for one who left. What I
+can say is that **the edge is not held**: making the rule apply whenever nothing is open is green in the 142
+platform tests and in all three walks.
+
+**TAKE WITH ONE CHANGE:** a test that fixes the colour of that row when the class has nothing open,
+whichever way the owner answers.
+
+### Join 3, "Your school": test files only
+
+Set A's stand-in now hands the root administrator the teacher records on file. The lane kept that, dropped
+its own stand-in lines, and its walk now puts three accounts on file, one revoked, and expects exactly 2,
+where it expected any number from 1 to 9. Stricter. The walk on its own server: 104 of 104, twice. A revoked
+account counted: red, 4. **TAKE, as before.**
+
+### The other seven
+
+Outside the ledger, each carries the lines of the cut I judged. Verdicts carry over, the standards page's
+second cut included.
+
+**Not checked:** builds and bytes on these trees (the lane's table gives them); the walks of the other seven;
+the pages by my own hand; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
