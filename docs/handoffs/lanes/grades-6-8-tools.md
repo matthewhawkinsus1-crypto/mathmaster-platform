@@ -120,4 +120,4 @@ Things I passed that fall short of a commercial product. I changed none of them.
 20. **8.9 `workspace-intersection` says "Graph" two lines that are already drawn.** The student only reads where they cross.
 21. **The word "generated" reaches students in grade 8.** Examples: "Plot the generated point" (8.5A) and "has generated y-intercept 4" (8.5I).
 22. **On a phone, a graph's "y" touches the top number on its side.** Seen at 390 and 320 wide on every graph question. The numbers there are also very small.
-23. **In dark mode the choices get letters A to D; in light mode they do not.** Seen on My Math Path choice questions in the practice screen. A question whose own labels are A to D then reads "B: Point C".
+23. **The letters A to D beside the choices are white on white in light mode** until a choice is picked (`PathResponseFields.jsx`, the round mark before each choice). In dark mode they show. A question whose own labels are A to D then reads "B: Point C".

@@ -16,7 +16,7 @@ Five new kinds of picture, and 24 questions that named one and drew none. **Off 
 | Chips | 6.3C `zero-pairs` | Plus chips over minus chips, so pairs line up. |
 | Squares on a right triangle | 8.6C (4) | Areas in the squares, one missing. Always the same shape, marked "Not to scale", so nothing can be measured off it. |
 
-The regions and points are P, Q, R and S, not A to D: in dark mode the app letters the choices A to D itself, and "B: Region C" would confuse a student.
+The regions and points are P, Q, R and S, not A to D: the app letters the choices A to D itself (seen in dark mode, and on a picked choice), and "B: Region C" would confuse a student.
 
 7.2 `fraction-region`, the worst of the 54, said "the same nested-set diagram" with no diagram. It now stands alone.
 
