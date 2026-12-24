@@ -405,8 +405,9 @@ Raised only; none of these holds a patch.
 | Administrator file 2, `fadm-2` | commit `71fcc7583` | `0447c3dce59a` on `08de44113bd6` | TAKE. The version audited before, with the two points owed at the join folded in and nothing else. Same administrator as today, by comparison. The guard test is red when a server file names the old constant. Test names: 3 removed, all rewritten; 7 added. |
 | Administrator file 3, `fadm-3` | commit `ef7ca4b09` | `23e9bac374fe` on file 2 | TAKE. Line for line the version audited before. Callable emulator tests on both files 152 of 152; ledger and lint 0. The lane's full run: 23,282 pass, 2 skipped, 1 failure from log files its own run left; that file passes on a clean checkout, checked here too. |
 | LATE-ANSWERS-ON-LISTS, first cut | `8e8959e6b774` | `10d8606e6bec` on the firm base | NOT YET. One fault and two tests were owed; all three are done in the second cut. |
-| LATE-ANSWERS-ON-LISTS, second cut | `c8732b1ceb62` | `1930e99c9777` on the firm base | NOT YET. One new fault and one test are owed; the lane has them. |
-| PRACTICE-WHILE-LATE-ANSWERS-WAIT | `315022d919e9` | `8e2bd0dc183b` on the row above | TAKE its own change. It waits for the row above, and I check the new tree then. |
+| LATE-ANSWERS-ON-LISTS, second cut | `c8732b1ceb62` | `1930e99c9777` on the firm base | NOT YET. One new fault and one test were owed; both are done in the third cut. |
+| LATE-ANSWERS-ON-LISTS, third cut | `f3089eb0178f` | `6523f5d8a6ef` on the firm base | TAKE. |
+| PRACTICE-WHILE-LATE-ANSWERS-WAIT | `7477af866fc3` | `e7ccc596b76e` on the row above | TAKE. Isolation 5 of 5 on this tree; the sign-in suite passed 152 of 152 on the cut before, which differs by three small changes. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
