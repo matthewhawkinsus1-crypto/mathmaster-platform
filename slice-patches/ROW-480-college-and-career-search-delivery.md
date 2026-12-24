@@ -29,13 +29,13 @@ Matches found, in the made-up school:
 | SAT nonlinear functions | 0, now 11 | 0, now 26 | 1, now 11 |
 | ACT F 502 | 0, now 1 | 0, still 0 (not in the course) | 1, still 1 |
 | F 502 | 5, now 1 | 4, now 0 | 5, now 1 |
-| ACT A 601 | 0, now 5 | not run on the final words | 1, now 5 |
+| ACT A 601 | 0, now 5 | 0, now 3 | 1, now 5 |
 
 The student list stops at 40 matches and the simulator's at 25. The box now reads "Try ASVAB MK or equations", whole on a phone; the old words needed more than twice the room.
 
 ## Checks
 
-- Walked from sign-in in the made-up school (the teacher harness on the landing tree, not the demo school's own page): Algebra I and Algebra II students, laptop and phone, light and dark. No sideways scroll. Page errors: being read again on the final cut, after the suite.
+- Walked from sign-in in the made-up school (the teacher harness on the landing tree, not the demo school's own page): Algebra I and Algebra II students, laptop and phone, light and dark. No sideways scroll. Read again on the final cut: no page error. The one console error is the harness's own: it has no stand-in for the call `resolveWeeklyPathGoalSnapshot`.
 - Path Simulator, Question bench: laptop and phone, light and dark. Reached only after adding an older-format lesson (see below).
 - `tests/browser/ccmrPlanHub.mjs`: no findings, four runs, about 12 seconds each.
 - `tests/platform/ccmrSearchWords.test.mjs`: 3 pass; with `main`'s search all 3 fail; with only the new number rule taken out, the new test fails.

@@ -1,0 +1,127 @@
+diff --git a/docs/plans/switch-ledger/notes/exam-skill-cards-fit.md b/docs/plans/switch-ledger/notes/exam-skill-cards-fit.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..32c7f02ef4c35b2006090b4192d6709c6582cfc0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exam-skill-cards-fit.md
+@@ -0,0 +1,9 @@
++# College and Career's match cards fit, and the Path Simulator's search examples are whole
++
++Box **a**, visible changes with no switch. They wait for the owner's own yes to merge.
++
++**For a student:** a skill card in College and Career was a little wider than the panel that holds it and stuck out of it. It now ends where the panel does.
++
++**For a teacher:** the examples in the Path Simulator's exam skill search were cut off on a phone. They are now the student's two, "Try ASVAB MK or equations", which fit and find something in every course.
++
++Nothing else changes. Held by `tests/browser/ccmrPlanHub.mjs`, `tests/browser/teacherWorkflow/questionBenchJourneys.mjs` and `tests/platform/ccmrSearchWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+index efe7ab3e2f3ef1fcdd3f04a5a92bef6d4587e7b7..f7414a1e96bcd7d07b27d946cc0b6a65153afe4b 100644
+--- a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"8f06729bd6af505b","at":"+402","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
++{"key":"e8b130d5ca608edd","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"NEEDS THE OWNER'S YES: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+index b8ed5fda4047cfb5ebc3044a59709866955096c5..2edfa47983b8aa6ba11f68c4ffbc4d247c4a226e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"02c4677fc9593b63","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"897172b32c010dbc","at":"+1135","box":"a","what":"NEEDS THE OWNER'S YES: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
+ {"key":"c319729fe3be64f3","at":"+111","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+diff --git a/src/components/student/CCMRHub.jsx b/src/components/student/CCMRHub.jsx
+index ab822838ed34e309c32522feab9dd0ba0b296312..0440c846baeda28c45a3bc2cfd0413079f39acb9 100644
+--- a/src/components/student/CCMRHub.jsx
++++ b/src/components/student/CCMRHub.jsx
+@@ -198,7 +198,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
+   return (
+     <div
+       style={{
+-        display: 'block', width: '100%', textAlign: 'left', minHeight: 60,
++        display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'left', minHeight: 60,
+         padding: '12px 14px', borderRadius: 12, marginBottom: 8,
+         border: `2px solid ${style.border}`, background: style.background,
+       }}
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index 82d541f9bcc6fa68d1fddb9133f3808c89dab5b3..94f7eb1921c0aaf59b342e567283b36d821c355c 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -1132,7 +1132,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+                 <input
+                   value={ccmrStandardSearch}
+                   onChange={(event) => setCcmrStandardSearch(event.target.value)}
+-                  placeholder="ACT F 502, SAT nonlinear functions, TSIA2 Algebraic Reasoning, ASVAB MK, or A.12C"
++                  placeholder="Try ASVAB MK or equations"
+                   style={input}
+                 />
+               </label>
+diff --git a/tests/browser/ccmrPlanHub.mjs b/tests/browser/ccmrPlanHub.mjs
+index 6b42f857cc768d9d19d28613dde079a9273c1bd5..da61c88fcbb8e64bf26ba46b8f7a7b83e1d7d72e 100644
+--- a/tests/browser/ccmrPlanHub.mjs
++++ b/tests/browser/ccmrPlanHub.mjs
+@@ -215,6 +215,16 @@ for (const device of VIEWPORTS) {
+     await page.waitForTimeout(150);
+     if (/\b0 matching course skills/.test((await measure(page)).text)) searching.push(`the example "${example}" finds nothing`);
+   }
++  // Each match keeps inside the panel the box is in.
++  const outside = await box.evaluate((input) => {
++    const panel = input.closest('section');
++    const style = getComputedStyle(panel);
++    const right = panel.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
++    const rows = [...panel.querySelectorAll('div')].filter((row) => row.style.minHeight === '60px');
++    return { rows: rows.length, most: Math.round(Math.max(0, ...rows.map((row) => row.getBoundingClientRect().right - right))) };
++  });
++  if (!outside.rows) searching.push('no match on screen to measure');
++  if (outside.most > 0) searching.push(`a match sticks out of its panel by ${outside.most}px`);
+   seen = await measure(page);
+   check(`${device.name}/student-search`, seen, {}, searching);
+   await box.scrollIntoViewIfNeeded();
+diff --git a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
+index 327b0843069b81f1d48c48fc516cec32a44cfebc..dbcfa06f6e3dd7a93e48334149c711c6810c386a 100644
+--- a/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
++++ b/tests/browser/teacherWorkflow/questionBenchJourneys.mjs
+@@ -88,9 +88,20 @@ for (const device of [
+     check(/from 1 item$/.test(await why.innerText()), `${device.name}: an answer typed here reaches the simulated student`, await why.innerText());
+     await shot('answered');
+     const search = page.getByLabel(/Search CCMR standards/);
+-    await search.fill('ASVAB MK');
+-    await page.waitForTimeout(500);
+-    check(await search.locator('xpath=ancestor::label/..').getByRole('button').count() > 0, `${device.name}: the exam skill search can be reached and finds something`);
++    await search.scrollIntoViewIfNeeded();
++    await shot('search');
++    const hint = await search.evaluate((input) => {
++      const style = getComputedStyle(input);
++      const pen = document.createElement('canvas').getContext('2d');
++      pen.font = style.font;
++      return { text: input.placeholder, needs: Math.ceil(pen.measureText(input.placeholder).width), room: Math.floor(input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) };
++    });
++    check(hint.needs <= hint.room, `${device.name}: the exam skill search's examples are not cut off`, `${hint.needs}px in ${hint.room}px`);
++    for (const example of hint.text.replace(/^Try /, '').split(/, or |, | or /)) {
++      await search.fill(example);
++      await page.waitForTimeout(500);
++      check(await search.locator('xpath=ancestor::label/..').getByRole('button').count() > 0, `${device.name}: "${example}" finds something`);
++    }
+     check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${device.name}: no sideways scroll`);
+     for (let at = 1; at < offered.length; at += 1) {
+       await questions.selectOption({ index: at });
+diff --git a/tests/platform/ccmrSearchWords.test.mjs b/tests/platform/ccmrSearchWords.test.mjs
+index c7e39214bcfc81a3914fae904a97e172b7c1fe5f..e6367518e74a06a44f9320cb41440635fbc9debb 100644
+--- a/tests/platform/ccmrSearchWords.test.mjs
++++ b/tests/platform/ccmrSearchWords.test.mjs
+@@ -61,3 +61,10 @@ test('an ACT number finds the skills that carry that number, and no others', ()
+   });
+   assert.ok(itemsFor('algebra1').some((item) => carries(item, 'F 502')) && itemsFor('algebra2').some((item) => carries(item, 'AF 502')), 'both numbers are there to be told apart');
+ });
++
++test("the Path Simulator's search gives the same examples", () => {
++  const placeholderOf = (file, start) => readFileSync(new URL(`../../src/components/${file}`, import.meta.url), 'utf8').match(start)?.[1];
++  const student = placeholderOf('student/CCMRHub.jsx', /placeholder="(Try [^"]+)"/);
++  assert.ok(student);
++  assert.equal(placeholderOf('teacher/PathSimulator.jsx', /setCcmrStandardSearch\(event\.target\.value\)\}\s+placeholder="([^"]+)"/), student);
++});
