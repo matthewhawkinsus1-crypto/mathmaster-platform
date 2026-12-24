@@ -268,7 +268,7 @@ I did not work around any of these.
 
 | Host | What I needed from it |
 |---|---|
-| `brandfolder.com`, `app.smartsheet.com` | **No longer needed for the lists.** The same breakouts are on `tea.texas.gov` (below). Still unseen: the log of changes, and whether the copies on `brandfolder.com` are newer. |
+| `brandfolder.com`, `app.smartsheet.com` | **No longer needed for the lists.** Lists for the same courses are on `tea.texas.gov` (below). Still unseen: the log of changes, and whether the copies on `brandfolder.com` are newer. |
 | `dir.texas.gov` (TX-RAMP page, refused) | Whether the state's own page says anything about school districts. |
 | `texreg.sos.state.tx.us` | The official rule text. I read TEA's own copies instead (April 2026, May 2025 and March 2024 updates). |
 | `www.texasassessment.gov` | Practice tests and online tools. |
