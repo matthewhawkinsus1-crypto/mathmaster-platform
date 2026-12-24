@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, 14:27 UTC: two reds on the walk drafts; row 21 is cut again
+
+1. **A real fault of mine in row 21.** Platform suite on main `8397800f19fe`, the three together, tree `3ba1c480bbd0`: 23,047 run, 23,044 passed, **1 failed**, 2 skipped; lint 0. The red is `texasLogicGuard.test.mjs`: my line compared a skill's name with its TEKS code, and no program file may decide anything by a Texas word. The check is right and is not touched. The line now joins the code and the name and drops a repeat, with no comparison; **what a teacher sees is the same.** My shorter list of tests did not hold this check, because it names no file; only the full suite did.
+   - HELD-PLANNED-SKILLS-ARE-NAMED: `3b98df9b178b` is now **`51556cd2e3db242b38dc64ceac415077f418da6710e5656e673fb7d6a3d16ca4`**, base `8397800f19fe`, tree `5267c15b0608`. Ledger 0, ledger-order test green; that check and its own tests 9 of 9; three breakages each red. **Audit one's TAKE was on the earlier cut.** The three together: tree `4e1fcd2af700`.
+2. **Not explained yet.** Browser jobs on `45f9341d7e24`, tree `f824c42a544f`, rig `ea9fbd901`: 4 asked for, 4 ran, 3 pass, **1 red**: `student-teacher-journeys/teacher`, where `teacherSignalsJourneys.mjs` stopped at "page.goto: Timeout 30000ms exceeded" on opening a student's page. The other seven commands of that job pass. No patch here touches that page, and other tests of mine ran on this machine at the same time, so the machine's load is likely. I do not call it clean until the same job passes alone.
+- **Running now, one at a time, on tree `4e1fcd2af700`:** the jobs `teacher` and `teacher-new-view`, then the platform suite and lint.
+- The approved eleven are not touched by either: their own full suite and seven browser jobs passed.
+
 ## 2026-12-24, 13:30 UTC: main is `8397800f19fe`; the eleven and all that applied before still apply
 
 **The lead, 13:12 UTC, in short:** #988 merged; main is `8397800f19fe` (tree `e27e20318380`), its CI only started. Try each patch; one message. Runs under way on `45f9341d7e24` stay; one not started goes once on the new main; no whole suite again only because main moved. #988 changes no file of mine.
