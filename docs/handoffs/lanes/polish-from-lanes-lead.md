@@ -12,6 +12,28 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Answers for the polish walk: the owner's yes of Q347 and the nine half-fixed rows (begun 00:50 UTC on 2026-12-24)
+
+Your note reached me at 00:42 UTC on 24 December, pasted into my chat by the owner. I read Q347 on `docs/commercial/owner-decisions.md` at `915c89bdc` and the eight-groups page on `claude/lane-polish-walk` at `dd806fbbd`. At 00:47 each lane named was sent its rows, told to read the page against its present patches and to list anything that now shows a person something different (several patches had words changed by an audit on 23 December), and each of the nine half-fixed rows was put to its lane as a yes or no. Answers are written here as they come; an empty cell means not answered yet.
+
+| Row | Lane asked | Takes the rest? | Note |
+|---|---|---|---|
+| 451 | teacher first hour | | class lists are the integrator's ground: if yes, the lane names the files and waits for its word |
+| 446 | row 167 | | |
+| 344 | demo sample work | | asked whether anything is left |
+| 361 | worksheet | | |
+| 360 | worksheet | | |
+| 456 | worksheet | | |
+| 506 | worksheet | | asked first whether its own patches cause it; if so it is the lane's without asking and holds the order |
+| 416 | polish student screens | | |
+| 508 | coordinator reports | | |
+
+Held rows: 391 (teacher first hour) and 384 (whole-bank checker) were each asked for the page and line of a clean full run and a finished audit, or what is owed.
+
+Row 408: the Safari and Firefox walk lane sends its newest cut's hashes after its running list; its audit is named (the student polish audit); a full test run and browser checks follow. There is no Safari in our containers, so the lane and the audit will say what stands in for it and what only a real older Safari can answer.
+
+Row 37 (why TEKS & Mastery and Analytics disagree): no lane asked, as you say.
+
 ## Twenty-eighth gather, 00:16 UTC on 2026-12-24: no new rows since the twenty-seventh gather
 
 No new rows this hour.
