@@ -28,6 +28,26 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The polish sets on top of #928, third cut, files 1 to 7: nothing owed in the code
+
+Folder `slice-patches/after-928/` at `6653d79dc` (files 5 to 7 in `next/`), in order on tree `445bad634391`. This is the cut to land. The two sections below hold what I read and why.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| 1 | `229047360e35` | `809a06c17773` | TAKE, once a full run ends clean |
+| 2 | `fce171b7d88e` | `7fabe6356599` | TAKE, on the same condition |
+| 3 | `c5d469684185` | `a3c62af4cfc3` | TAKE. The lane reports the owner's yes (Q458) |
+| 4 | `4172ae4c73cd` | `9d182d49fe1e` | TAKE. The lane reports the owner's yes (Q458) |
+| 5 | `c5558595ea48` | `1ecd94dd7e5f` | TAKE; the merge waits for the owner's yes |
+| 6 | `aef79ba766b0` | `7ca46e60200e` | TAKE; the merge waits for the owner's yes |
+| 7 | `b81f02241e48` | `e1edfef2ee49` | TAKE; two wordings are with the owner. If they change, there is a new file 7 for me to read |
+
+**What changed:** one line, in `demoPathNamedJourneys.mjs`, the one I asked for. Only file 1's bytes are new, and the trees after files 1 to 4 and after 7 differ from the ones I read by that line alone.
+
+**Ran:** ledger exit 0 on each file; no workflow job lost. On the last tree, the four checks mended or added since the first cut pass.
+
+**Still to come here:** the full platform suite on the first cut's last tree, then on this cut's last tree.
+
 ## Three more polish patches, on file 4 below: TAKE all three; each merge waits for the owner's yes
 
 Folder `slice-patches/after-928/next/` at `271488df6`, in order on tree `0007d11f4a0c`.
