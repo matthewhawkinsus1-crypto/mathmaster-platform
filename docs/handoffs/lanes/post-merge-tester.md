@@ -10,6 +10,26 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 #929 was checked with the repository's own two tests on this commit, not by hand: `tests/platform/replacementRecordsNothingClaimed.test.mjs` 6 of 6, and `tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs` 3 of 3 against real functions on emulators. It needs a functions deploy to take effect. Network: nothing outside this machine was requested by the screen walk.
 
+## Round 26: main `45f9341d7` (#954)
+
+Contains #954 (tool samples and about twenty polish rows, including server marking of typed answers). Tree `91a552ff0ea1`. Made-up school.
+
+**No new fault. The same two older faults remain in the walk, and the #958 held-answers fault is not touched by this merge.**
+
+| What ran | Result |
+| --- | --- |
+| Screen walk, 60 steps | 58 pass, 2 fault (N205, N206, as before) |
+| Two teachers on emulators, 30 steps | 20 pass, 10 fault, the same steps as before |
+| Honors on emulators, 3 steps | 3 pass |
+| All emulator suites and rules tests | 37 of 37 pass |
+| Full platform suite | 23,002 tests: 23,000 pass, 0 fail, 2 skipped |
+| Tool tests | 2,051 pass |
+| Accessibility certification; figure descriptions | pass |
+| Teacher journeys: DOL 2 review honors, honors CCMR, colleague class, new view parity, plain district walk | all pass |
+| By eye: the new "For example" line, Math Tools Lab number line, 1366 and 390 | PASS: above the empty box, no sideways scroll |
+
+Not seen by eye: the example line in the other four tools (none is drawn for their opening lab question) and the individual polish rows. Real devices not tried.
+
 ## Round 25: main `96734c77e` (#928)
 
 Contains #928 (accessibility group 1: teachers' screens and sign-in). Tree `445bad634391`. Made-up school.
@@ -440,106 +460,106 @@ Contains up to #897; none of #899 to #917. Faults 1 to 3 above, plus:
 
 T = teacher. S1 = today's student view at 1366, S2 = at 390. N1, N2 = new view at 1366, 390. X1, X2 = secure Test and practice test at 1366, 390.
 
-| Step | What | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 7 | Round 8 | Round 9 | Round 10 | Round 11 | Round 12 | Round 13 | Round 14 | Round 15 | Round 16 | Round 17 | Round 18 | Round 19 | Round 20 | Round 21 | Round 22 | Round 23 | Round 24 | Round 25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| T101 | sign out, then sign in by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T102 | Home shows today and the class in session | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T103 | open a class by keyboard (Classes, then Algebra I Period 1) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T104 | class hub shows 12 students, lessons and roster | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T105 | class grades (View Full Gradebook, pick the balance lesson) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T110 | Library "Assign to class" with a class already chosen shows the class and date boxes | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T106 | assign the saved practice lesson from the Library to Algebra I Period 1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T107 | Review / Edit Setup opens and Cancel leaves it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T108 | TEKS and Mastery for Algebra I Period 1, Student Matrix and Item Analysis | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T109 | a student's page: Finley Flores, work and a question's steps | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T201 | a student writes on the scratchpad, saves, then submits that question | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T202 | Spotlight: teacher asks, student accepts, teacher sees the work, teacher stops | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T203 | teacher opens that student's saved scratchpad | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T301 | teacher creates a Live Challenge lobby | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T302 | student joins from their dashboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T303 | teacher starts, the student answers one round, the standings show | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T304 | teacher ends the game | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T401 | grade monitor (Google Classroom screen, grade passback monitor) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T402 | Test Cycle: Secure Exams screen | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T403 | Test Cycle: open its details from Assignments | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| B101 | second teacher account on the same school (stand-in: screens only) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S101 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S103 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S104 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S106 | back to Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S108 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S201 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS (1) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S203 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S204 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S205 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S206 | back to Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| S208 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N101 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N103 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N104 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N106 | back to Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N108 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N201 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N203 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N204 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N205 | teacher opens the exit ticket (DOL) now; the student opens it | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| N206 | back to Home | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| N207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| N208 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| X101 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| X102 | practice test: start, choose an answer, Next, Previous | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| X201 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| X202 | practice test: start, choose an answer, Next, Previous | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T111 | teacher guides are switched off | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T204 | scratchpad dialog: no saved scratchpad | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| T205 | scratchpad dialog: a read that fails | — | — | — | — | PASS (2) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| Step | What | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 7 | Round 8 | Round 9 | Round 10 | Round 11 | Round 12 | Round 13 | Round 14 | Round 15 | Round 16 | Round 17 | Round 18 | Round 19 | Round 20 | Round 21 | Round 22 | Round 23 | Round 24 | Round 25 | Round 26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T101 | sign out, then sign in by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T102 | Home shows today and the class in session | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T103 | open a class by keyboard (Classes, then Algebra I Period 1) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T104 | class hub shows 12 students, lessons and roster | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T105 | class grades (View Full Gradebook, pick the balance lesson) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T110 | Library "Assign to class" with a class already chosen shows the class and date boxes | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T106 | assign the saved practice lesson from the Library to Algebra I Period 1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T107 | Review / Edit Setup opens and Cancel leaves it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T108 | TEKS and Mastery for Algebra I Period 1, Student Matrix and Item Analysis | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T109 | a student's page: Finley Flores, work and a question's steps | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T201 | a student writes on the scratchpad, saves, then submits that question | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T202 | Spotlight: teacher asks, student accepts, teacher sees the work, teacher stops | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T203 | teacher opens that student's saved scratchpad | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T301 | teacher creates a Live Challenge lobby | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T302 | student joins from their dashboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T303 | teacher starts, the student answers one round, the standings show | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T304 | teacher ends the game | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T401 | grade monitor (Google Classroom screen, grade passback monitor) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T402 | Test Cycle: Secure Exams screen | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T403 | Test Cycle: open its details from Assignments | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| B101 | second teacher account on the same school (stand-in: screens only) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S101 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S103 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S104 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S106 | back to Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S108 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S201 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS (1) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S203 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S204 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S205 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S206 | back to Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| S208 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N101 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N102 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N103 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N104 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N105 | teacher opens the exit ticket (DOL) now; the student opens it | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N106 | back to Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N107 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N108 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N201 | Home offers the open Warm-Up | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N202 | Warm-Up opens and a typed step can be taken by keyboard | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N203 | Classwork question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N204 | Practice question opens | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N205 | teacher opens the exit ticket (DOL) now; the student opens it | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| N206 | back to Home | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| N207 | graphing calculator: open, type a line, close, reopen, the line is still drawn | FAULT | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| N208 | My Math Path opens its week | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| X101 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| X102 | practice test: start, choose an answer, Next, Previous | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| X201 | secure Test: answer, press Next quickly, go back, the answers are still there | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| X202 | practice test: start, choose an answer, Next, Previous | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T111 | teacher guides are switched off | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T204 | scratchpad dialog: no saved scratchpad | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| T205 | scratchpad dialog: a read that fails | — | — | — | — | PASS (2) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 ## Second teacher on emulators (main's own rules and functions)
 
-| Step | What | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 7 | Round 8 | Round 9 | Round 10 | Round 11 | Round 12 | Round 13 | Round 14 | Round 15 | Round 16 | Round 17 | Round 18 | Round 19 | Round 20 | Round 21 | Round 22 | Round 23 | Round 24 | Round 25 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| E-a0 | teacher a signs in | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-a1 | teacher a: Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-a2 | teacher a: Classes | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS |
-| E-a3 | teacher a: Assignments | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| E-a4 | teacher a: Library | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| E-a5 | teacher a: Students | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-a6 | teacher a: Grades | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| E-a7 | teacher a: TEKS & Mastery | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-a8 | teacher a: Secure Exams | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-a9 | teacher a: Live Challenge | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-a10 | teacher a: Google Classroom | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-a11 | teacher a: Action Center | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS |
-| E-b0 | teacher b signs in | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-b1 | teacher b: Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-b2 | teacher b: Classes | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS |
-| E-b3 | teacher b: Assignments | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| E-b4 | teacher b: Library | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| E-b5 | teacher b: Students | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-b6 | teacher b: Grades | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| E-b7 | teacher b: TEKS & Mastery | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-b8 | teacher b: Secure Exams | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-b9 | teacher b: Live Challenge | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-b10 | teacher b: Google Classroom | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| E-b11 | teacher b: Action Center | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS |
-| R-1 | teacher boundary check 1 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-2 | teacher boundary check 2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| R-3 | teacher boundary check 3 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-4 | teacher boundary check 4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| R-5 | teacher boundary check 5 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-6 | teacher boundary check 6 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| G-1 | owning teacher presses "Check delivered rigor" | — | — | — | — | PASS (2) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| G-2 | own teacher reads the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| G-3 | other teacher is refused the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| Step | What | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 7 | Round 8 | Round 9 | Round 10 | Round 11 | Round 12 | Round 13 | Round 14 | Round 15 | Round 16 | Round 17 | Round 18 | Round 19 | Round 20 | Round 21 | Round 22 | Round 23 | Round 24 | Round 25 | Round 26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E-a0 | teacher a signs in | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a1 | teacher a: Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a2 | teacher a: Classes | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a3 | teacher a: Assignments | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| E-a4 | teacher a: Library | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| E-a5 | teacher a: Students | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a6 | teacher a: Grades | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| E-a7 | teacher a: TEKS & Mastery | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a8 | teacher a: Secure Exams | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a9 | teacher a: Live Challenge | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a10 | teacher a: Google Classroom | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-a11 | teacher a: Action Center | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b0 | teacher b signs in | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b1 | teacher b: Home | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b2 | teacher b: Classes | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b3 | teacher b: Assignments | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| E-b4 | teacher b: Library | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| E-b5 | teacher b: Students | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b6 | teacher b: Grades | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| E-b7 | teacher b: TEKS & Mastery | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b8 | teacher b: Secure Exams | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b9 | teacher b: Live Challenge | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b10 | teacher b: Google Classroom | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| E-b11 | teacher b: Action Center | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS | PASS | PASS | PASS | PASS | PASS |
+| R-1 | teacher boundary check 1 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-2 | teacher boundary check 2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| R-3 | teacher boundary check 3 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-4 | teacher boundary check 4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| R-5 | teacher boundary check 5 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-6 | teacher boundary check 6 | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| G-1 | owning teacher presses "Check delivered rigor" | — | — | — | — | PASS (2) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| G-2 | own teacher reads the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| G-3 | other teacher is refused the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 ## What a PASS does not cover
 
@@ -581,3 +601,4 @@ About 20 minutes. The demo school is not on `main`, so `overlay.sh` lays the new
 - A Pace Race has no time limit, but the teacher's round box says "The round ends when time runs out or everyone has answered" (after round 24).
 - The publish review can show program names to a teacher: "assignment.title is required", "assignment.courseId is required", "needs the expected expression in `answer`" (after round 24; seen with a hand-written lesson file).
 - Math Tools Lab on a phone: the Transformations graph is about 190 px wide and its labels overlap (after round 24).
+- Math Tools Lab shows teachers a "Capability Contract" block of program code under the tool (seen at phone width, round 26).
