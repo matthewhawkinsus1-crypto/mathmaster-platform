@@ -4,16 +4,23 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## On `main` `60a4f37aa616`, 24 December (read this first)
+## 24 December (read this first)
 
-Read at the worksheet lane's commit `345d273f8`. All 38 files apply strictly in the README's order, every sha256 and every tree is the README's.
+Read at the worksheet lane's commit `9435a9404` and later. On `main` `df50a21a8c9c` every patch and join applies strictly, with the README's sha256 and trees.
 
-- **1 (`2852ebe6`), 2.R2 (`3acdf64e`), 2B (`c3472633`) and 3 (`a9c934d1`): TAKE stands.** The code and tests are, line for line, the ones I passed; `main` has changed none of the files they touch since. On each: the ledger against the patch before, `audit:theme-colors`, `switchLedger.test.mjs` and `mathLiveCompat.test.mjs` exit 0. As one pull request with the join 1 to 3: whole ledger exit 0. **The full platform suite, `tests/tools`, the plain checks and first load on this tree are running here; the result will be written in this line.**
-- **20-WHERE-THE-GRAPH-IS (`180bd972`): NOT YET, withdrawn by its lane for a new cut.** The built-in sheets are right: 74 lines, every page they name holds the thing, by comparing the drawings. A made-up long question is not: a given graph on page 21 and a part with an empty plane on page 24 leave pages 22 and 23 with no word, and pages 25 to 27 point to the empty plane. A table over pages 64 to 69 is said to be on 69. And one planted fault stayed green: naming a graph that is drawn again on the same page.
-- **21-TYPED-ROOTS (`df2b50ad`): no fault found; no verdict yet,** the suites have not run on it. All five faults planted in it are red. Read on paper: the roots are drawn, money stays as typed.
-- **4 to 19, 17, 13, 4D, 4B, 4C: code and tests the same** as the cuts I passed. Those above 20 will be cut again.
-- **Worksheet tests on the tree after 21:** 300 of 300. Student, teacher and key pages after 21, in CI's fonts: 1087, 1291, 740; nothing over the foot, no sheet refused.
-- **CI's browser list started at 18:56 UTC on 23 December, on the tree after 13, has NO result.** The container was restarted and none of its 79 jobs had finished. Nothing may rest on it. In its place, 14 jobs that open a screen these patches change are running on `60a4f37aa616`, tree after 13 `110bed5d264e`. Risk in one line: the other jobs are left to CI on the pull request.
+- **1 (`2852ebe6`), 2.R2 (`3acdf64e`), 2B (`c3472633`) and 3 (`a9c934d1`): TAKE stands.** Same code and tests as I passed.
+  - Full platform suite on the four with the join 1 to 3, on `main` `60a4f37aa616`, tree `d83554a5e6d9`: **22,575 tests, 22,573 pass, 0 fail, 2 skipped.** `tests/tools` 2,031 of 2,031; every plain check exit 0.
+  - On `df50a21a8c9c`, whose built-in lessons changed: worksheet tests after 1 207, after 2 215, after 2B 216, after 3 221, all pass. Ledger against the patch before, theme colours, `switchLedger.test.mjs`: exit 0 on each.
+  - Join 1 to 2B (`b60855a5`): tree `a7ff78a143d9`, ledger 0 with it, 1 without. Join 1 to 3: tree `3a40a05b3faa`, ledger 0.
+- **20.R2 (`4bb7e233`): nothing against it; no verdict until the platform suite on the whole order is through.** In CI's fonts, 171 sheets, 3,118 pages: 74 lines, every page they name holds the thing, nothing over the foot. 19 made-up long questions meant to break it, three exports: every line right on every page. The first cut (`180bd972`) sent a reader to the wrong graph on such a question; withdrawn.
+  - Six faults planted: four red. Two stay green and print nothing false: one changes nothing on paper, the other would name every page a repeated graph was on, not the nearest.
+- **21.R2 (`50622426`), a typed root: the same, no verdict yet.** Five faults planted, all red.
+- **17.R7, 13.R14, 4D.R12: the code and tests I passed.** Worksheet tests on `df50a21a8c9c`: after 20 308, after 21 309, after 13 310, after 4D 312, all pass.
+- **4B (`2f175758`) and 4C (`2c46698a`):** unchanged; they apply on the shuffle lane's new patch 1 (`623f969f`) with 2C: trees `bdf41d87e633` and `57b73bf2569d`; ledger, order test, colours exit 0.
+- **Ledger on `df50a21a8c9c`:** every patch against the one before, exit 0; the whole order with each of the six joins, exit 0.
+- **Browser jobs, old rig, CI's fonts, `main` `60a4f37aa616`, tree after 13 `110bed5d264e` (20 in its first cut):** 14 jobs, 82 commands, all pass, no alarm. They are the ones that open a screen the patches change. Three are repeated on `df50a21a8c9c`. Risk in one line: the other jobs are left to CI on the pull request.
+- **CI's browser list started at 18:56 UTC on 23 December has NO result:** the container restarted and none of its 79 jobs had finished. Nothing may rest on it.
+- **Running:** platform suite, `tests/tools`, plain checks and first load on 1 to 21 with 17, 13 and the join, on `df50a21a8c9c`.
 
 ## The new order at `efcfb7cea`, on `main` `716113f5d045`, 23 December
 
