@@ -22,7 +22,7 @@ Each row goes on the one before it. The trees were made by applying these files 
 | Patch | On main `60a4f37aa616` with #959 (`3c68e39ae129`), tree `67f73b11bd49` |
 | --- | --- |
 | `SECURE-TEST-FACTOR-BOX-KEY.patch` `98497a89…` | **before #959 only.** On #959 its test is red |
-| `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | **use this one after #959.** On top of `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: tree `7f2f14ba27da`, ledger exit 0. The record for landing it separately fits as it is |
+| `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | **use this one after #959.** On top of `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: tree `7f2f14ba27da`, ledger exit 0. **Audit two: confirmed.** Keep it in one pull request with the factored-form patch; the record for landing it separately fits as it is. Count again if #959 moves |
 | `PATH-BANK-REGRESSION-TOLERANCE`, `PATH-BANK-KEYS-SENTENCE-LABELS`, `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN` | **do not apply.** All three must be cut again on main with #959, then go to audit again |
 | the other patches in the table above | apply with the same sha256; their own tests pass |
 

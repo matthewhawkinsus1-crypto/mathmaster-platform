@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 03:35 UTC: audit two CONFIRMED `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18da…`,** both changed expectations and all three trees. Each old value put back is red at its one place, and a new Grade 8 box keyed to a label is red too. It ran 348 nearby tests and 17 plain checks: all pass. Two conditions: keep it in one pull request with `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` (landing it second needs the extra record file, as before), and count again if #959 moves from `3c68e39ae129`.
+
 - **2026-12-24 03:28 UTC: the last full run is complete and clean on main `498674247c56`, stacked tree `bc35513a37fc`.** All 38 emulator suites the workflow names: 1,700 tests, 1,700 pass, 0 fail. Platform suite, tools, plain checks, lint and first load were already clean there (entry of 02:44). Still running: the browser jobs my patches reach, on `53bbd182c`, then the calculator and secure Test jobs on `60a4f37aa616`.
 
 - **2026-12-24 03:26 UTC: my patches against #959** (`3c68e39ae129`, merged locally onto main `60a4f37aa616`, tree `67f73b11bd49`).
