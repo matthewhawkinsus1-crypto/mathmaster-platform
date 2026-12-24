@@ -48,12 +48,13 @@ One try on a school Chromebook should come before a yes.
 2. Open the **Files** app, then **Downloads**.
 3. Double-click `escape-key-check.html`. It opens in Chrome.
 
-**The try (one minute):** press **Start**, tap Esc once, then hold Esc for three seconds. The page says when. Take a photo of the last screen.
+**The try (one minute):** press **Start**, tap Esc once, then hold Esc for three seconds. The page says when. If no Esc reaches it in ten seconds, it says so and shows a **Finish** button. Take a photo of the last screen.
 
 | The last screen says | It means |
 |---|---|
 | "Both worked: a tap stays, and holding leaves." | the prototype should work on this Chromebook |
-| "One tap left full screen." | it would not; nothing should change |
+| "One tap left full screen." or "A short press left full screen …" | it would not; nothing should change |
+| "The page never got Esc …" or "… it never got Esc." | the Chromebook keeps the key for itself; it would not work, and nothing should change |
 | "Holding Esc did not leave." | stop: a student could not leave with Esc |
 | Permission: "the browser had a question to ask" | students would see that question as a Test starts; write down its words |
 
@@ -61,7 +62,7 @@ A school-managed Chromebook may block local files too. If the page does not open
 
 **It checks the browser, not the Test:** not the calculator, nor the counting. The longer try below does.
 
-**Checked** in a desktop Chromium, opened as a local file with real key presses: as normal; with no keyboard lock; with the lock refused; with a permission question made up; and with Esc held too early. Not on a Chromebook.
+**Checked** in a desktop Chromium, opened as a local file with real key presses: as normal; with no keyboard lock; with the lock refused; with a permission question made up; with Esc held too early; with Esc kept from the page; and with a short press that leaves. Not on a Chromebook.
 
 ## The longer try, in the made-up school
 

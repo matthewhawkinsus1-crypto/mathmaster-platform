@@ -38,9 +38,27 @@
   let step = 'start'; // start, tap, hold, done
   let downAt = 0;
   let overdue = 0;
+  let unseen = 0;
+  let waited = false; // ten seconds went by and no Esc reached the page
+
+  // The system may keep Esc: the page then gets no key and stays full. Do not wait for ever.
+  const expect = () => {
+    clearTimeout(unseen);
+    waited = false;
+    unseen = setTimeout(() => {
+      if (!full() || downAt) return;
+      waited = true;
+      say(step, 'no Esc reached the page in 10 seconds');
+      say('now', `No Esc has reached the page. If you did ${step === 'tap' ? 'tap' : 'hold'} it, press Finish. If you did not, do it now.`);
+      say('go', 'Finish');
+      at('go').hidden = false;
+    }, 10000);
+  };
 
   const finish = (words, photo = true) => {
     step = 'done';
+    clearTimeout(unseen);
+    clearTimeout(overdue);
     say('now', photo ? `${words} Please take a photo of this screen.` : words);
     say('go', 'Start again');
     at('go').hidden = false;
@@ -55,6 +73,11 @@
   }
 
   at('go').addEventListener('click', async () => {
+    if (full() && waited) {
+      finish(step === 'tap' ? 'The page never got Esc, and it stayed full screen.' : 'A tap stayed, but the page never got the held Esc, and it stayed full screen.');
+      document.exitFullscreen();
+      return;
+    }
     clearTimeout(overdue);
     downAt = 0;
     step = 'start';
@@ -79,11 +102,15 @@
     at('go').hidden = true;
     step = 'tap';
     say('now', 'Now tap Esc once, quickly.');
+    expect();
   });
 
   addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.repeat || downAt || !full()) return;
     downAt = performance.now();
+    clearTimeout(unseen);
+    waited = false;
+    at('go').hidden = true;
     if (step === 'hold') {
       say('now', 'Keep holding…');
       overdue = setTimeout(() => {
@@ -101,24 +128,40 @@
     clearTimeout(overdue);
     if (!full()) return;
     if (step === 'tap') {
-      if (held > 1) { say('now', 'That was a long press. Tap Esc once, quickly.'); return; }
+      if (held > 1) { say('now', 'That was a long press. Tap Esc once, quickly.'); expect(); return; }
       say('tap', 'the page got the key, and full screen stayed');
       step = 'hold';
       say('now', 'Good: one tap stayed. Now hold Esc down for three seconds.');
-    } else if (step === 'hold') say('now', `Held for ${held.toFixed(1)} seconds. Hold Esc down for longer.`);
+      expect();
+    } else if (step === 'hold') {
+      say('now', `Held for ${held.toFixed(1)} seconds. Hold Esc down for longer.`);
+      expect();
+    }
   });
   document.addEventListener('fullscreenchange', () => {
     if (full()) return;
     clearTimeout(overdue);
-    const held = downAt ? (performance.now() - downAt) / 1000 : 0;
+    const pressed = downAt > 0;
+    const held = pressed ? (performance.now() - downAt) / 1000 : 0;
     downAt = 0;
-    if (step === 'tap') {
+    if (step === 'tap' && waited) {
+      say('tap', 'left full screen, and the page never got the key');
+      finish('The page left full screen, and it never got Esc.');
+    } else if (step === 'tap') {
       say('tap', held > 1 ? `held for ${held.toFixed(1)} seconds, and it left full screen` : 'LEFT full screen');
       if (held > 1) finish('Esc was held, not tapped. Press Start again.', false);
       else finish('One tap left full screen.');
     } else if (step === 'hold') {
-      say('hold', held ? `left full screen after ${held.toFixed(1)} seconds` : 'left full screen without Esc being held');
-      finish(held ? 'Both worked: a tap stays, and holding leaves.' : 'The page left full screen another way.');
+      if (held >= 0.8) {
+        say('hold', `left full screen after ${held.toFixed(1)} seconds`);
+        finish('Both worked: a tap stays, and holding leaves.');
+      } else if (pressed) {
+        say('hold', `LEFT full screen after only ${held.toFixed(1)} seconds`);
+        finish('A short press left full screen, though the first tap stayed.');
+      } else {
+        say('hold', 'left full screen, and the page never got the key');
+        finish('A tap stayed. Then the page left full screen, and it never got Esc.');
+      }
     }
   });
 </script>
