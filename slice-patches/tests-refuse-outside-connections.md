@@ -68,7 +68,12 @@ leaves. In these containers it does.
   environment that leaves NODE_OPTIONS out.
 - The browser drivers under tests/browser: they run a real browser, which this
   cannot see.
-- Worker threads: not checked.
+- Found by audit four, 24 December (limits, not faults; no test on main does any of these):
+  - a worker thread started from a file is guarded and charged to the test; one
+    started with `{ eval: true }` is not guarded at all;
+  - `dns.lookupService` is not refused;
+  - a socket given its own lookup function for localhost can connect to any address;
+  - a test marked `todo` that tries an outside host does not fail the run.
 
 ## Checks
 
