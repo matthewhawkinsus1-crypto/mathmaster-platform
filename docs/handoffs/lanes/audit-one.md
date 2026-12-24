@@ -12,7 +12,7 @@ Both on main df50a21a8c9c. Browser work on rig ea9fbd901, alarm proved first, no
 - At 1366, light and dark, all eight pictures of the profile are the same, pixel for pixel.
 - **It cures one more than the lane says:** in the new view the full record ran off a 768-pixel tablet too (774).
 - The new Tab stop is reached and has a clear ring, light and dark. A student with no counted work has no table and no new stop, in both views.
-- The lane's check: 168 pass as cut; 35 fail on main. My seven breaks (narrow table, page-wide cards, scrolling box, Tab stop, spoken name, hidden overflow, Tab stop at -1): each turns the lane's platform test red, and the first three and last two turn its browser check red.
+- The lane's check: 168 pass as cut; 35 fail on main. My seven breaks (narrow table, page-wide cards, scrolling box, Tab stop, spoken name, hidden overflow, Tab stop at -1): each turns the lane's platform test red, and all but one its browser check. The one is the Tab stop taken out: Chromium stops at a scrolling box by itself, so only the platform test guards it.
 - Existing journeys: fullStudentRecordJourneys passes; newTeacherViewParityJourneys 96 of 96.
 - For the integrator: no CI job runs the new browser check until a line is added.
 - Not run by me: the whole platform suite, emulator suites, Safari, Firefox. The lane ran the first two and CI's 16 teacher browser jobs.
