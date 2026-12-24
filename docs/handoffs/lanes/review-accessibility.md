@@ -1777,7 +1777,7 @@ Driven on `498674247c56` at 1366 by 768 and 390 by 844, made-up school, behind t
 | The three Discipline patches | The press is said, Undo is the next Tab stop and in view, a held key records once, the keyboard's place is kept | The same, on Class, Conduct | On a phone the hidden Undo is 32 px tall in the new view and 1 px in the classic one. It is clipped away in both, so nobody sees it or can touch it |
 | ATTENDANCE-HISTORY-KEEPS-PLACE | The keyboard stays on the button pressed | **Not reached: after each mark the keyboard's place is lost** (`body`) | **Yes.** F60, seen again here; the integrator's file |
 | LIVE-ATTENDANCE-KEEPS-PLACE | The keyboard stays | The same, in the live room | None |
-| Row 521's new cut | not yet | not yet | Runs next |
+| Row 521's new cut, with 469 (`2f67590ebfe2`) | One message at a time: a second mark's takes the first one's place. The same in the live room | The same, on Class, Attendance and in the live room | None |
 | The two early-press patches (510) | not looked at | not looked at | Held, so not checked |
 
 ## The STAAR answer box: which patch owns which line (rows 491 and 226)
@@ -1829,7 +1829,8 @@ Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 - **How:** the words moved into a file that is already fetched when a mark is saved. A first try with two small files of their own added 25 bytes to student Home, by their names alone, so it was dropped.
 - **Tests on this tree:** 8 new ones, and five breaks each turn them red. 1,238 of 1,238 related platform tests pass, lint and the theme-colour audit pass. CI's `private-controls` gets journey P9, which has not run yet.
 - **With the other patches:** LIVE-ATTENDANCE-KEEPS-PLACE `8feb607943de` meets it in the code of `LiveAttendancePanel.jsx`, and ATTENDANCE-HISTORY-KEEPS-PLACE `958c4ae38679` in the ledger record. Whichever lands second is cut again.
-- **Not yet:** its browser checks, both teacher views, the platform and emulator suites, and the audit. It is not ready.
+- **Audit three: TAKE,** 24 December, 02:20 UTC, trees as here, both conditions confirmed. It ran journey P9 and the whole `private-controls` job at four sizes (896 checks, exit 0), and drove four quick marks: four messages on main, one with this.
+- **Not yet:** this lane's own run of `private-controls` and `teacher-new-view`, which is going, and the platform and emulator suites. It is not ready.
 
 **Browser jobs on `5083a3cd6aac`, tree `b0312991a5e5`: the list is finished. 36 of 40 passed, 4 red for one known reason.** The four are the `forced-colours` jobs. Each exits 1 on one case, `math-fixed-colour` in `forcedColorsSelfTest.mjs`, the row already in the rig's `KNOWN-LOCAL-RESULTS.md`, and the real check in each, `forcedColorsCertification.mjs`, passes. They were not run here on this main alone; CI's own browser decides that case.
 
