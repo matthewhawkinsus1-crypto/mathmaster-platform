@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-24, 05:25 UTC: row 147 seen on both Test screens, in both views
+
+Main `60a4f37a` against `e139bd15dec2`, a local build and a made-up school with the network sealed, 1366 by 768, with a good plan and a faulty one.
+
+| Screen, and how it was reached | Classic view | New view |
+| --- | --- | --- |
+| Secure Exams, the Test's checks | the patch's words | the same words |
+| Review assignment, after a Test's file is read in the Creator | the patch's words in the list; heading as on main | the same |
+
+- **Nothing scrolls sideways** in any of the sixteen pictures.
+- **The second screen's first heading needs other words than the ones before the owner in O28.** This lane recommends "Ready to publish". The reason went to the lanes lead by message. Audit three has not read the new words.
+
 ## 2026-12-24, 05:15 UTC: all 38 emulator suites are green on the landing set
 
 - **Ran on tree `a4fffaa0add9`, main `498674247c56`:** 38 of 38 emulator suites, each exit 0, nothing run a second time. With the platform suite below, only the 22 browser jobs on this exact cut are owed before the READY row.
