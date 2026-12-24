@@ -2,6 +2,31 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 11:26 UTC: main is now `45f9341d7e24`: cuts 6, 1 and 3 needed a new cut, for the ledger only
+
+`45f9341d7e242a6bf29a254cc9389d5b92122ceb` (#954). CI run 51573339698 was queued when the lanes lead wrote: **not known green**. None of my patches is on it.
+
+| Patch | On `45f9341d7e24` | Tree |
+|---|---|---|
+| **Cut 6** | **new cut** `cut-6-recovery-limit-said-ON-45f9341d7.patch`, `a0b08da703c630d1909fbe23ae8e1c57320d8a44d7fe6bcb44332dfd4148c5f6` | `df74b793beec` |
+| **Cut 1 joined, on cut 6** | **new cut** `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-TOP-OF-CUT-6-ON-45f9341d7.patch`, `0ef3899af7b6ef39109bdfbdc890bc3da013635a84dc0c39d3f0ae0bb53c2bcc` | `43647ee65462` |
+| **Cut 1 joined, alone** | **new cut** `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-45f9341d7.patch`, `d60b9be7723ca897f2ae3f2b44872e195a24841cc815586cb959e1d67b105544` | `4fa5f493b3b1` |
+| **Cut 3 (held)** | **new cut** `cut-3-WORDING-B-no-lesson-open-ON-45f9341d7.patch`, `f73cef5feeb64943ff044a43642beb048fa582516d9a08cc509a8942d9380a65` | `9c318c23ba2c` |
+| Cut 10 joined `4fbb7bbac433…` | applies, same sha256 | `71205d27793d` |
+| Cuts 2, 4, 5 `fa8d4672eeb8…`, `bab98b18fb02…`, `8eb244cd166e…` | apply, same sha256 | `c76c0dc1b49f`, `603eaf7964b3`, `5e3a8d5c2e91` |
+| 7, 8, 8B (held) | apply, same sha256 | `d2d0cc2598b9`, `0eaf9f0bc317`, `0e3dacf5dda2` |
+| 9 (held) | applies, same sha256 | `586faa301db6` |
+| 11 (held) | needs a new cut, as before | |
+
+Each: ledger on its parent exit 0, ledger-order test exit 0. The new cuts go back to audit one. Older forms are in `held/older-form/`.
+
+- **Why.** #954 gives `SectionRecoveryRunner.jsx` its first ledger record, where my patches made one, and adds a row to `LiveClassMonitor.jsx`'s. **The code of my patches applied as it was.** The records are main's with my rows added; no row of main's is dropped or changed.
+- **Files #954 also changed:** `SectionRecoveryRunner.jsx` (cuts 6 and 1) and `LiveClassMonitor.jsx` (cut 3).
+- **Read together:** in a Recovery turned in as a whole, main's button on each question now says "Save answer". Cut 1's "Submit before then." means the button for the whole Recovery, which still says Submit, so the two agree. Read, not looked at on a screen.
+- **Tests on the landing stack, `48ac7418e649`:** nearest tests with every platform test #954 changed, 219 files: 2,361 of 2,361.
+- **Cut 6 alone on `96734c77e0d3`, tree `e81bc9def0be`, rig `ea9fbd901`: 4 of 4 browser jobs pass,** no alarm in any log. That is its older form, with the same code.
+- **Runs.** Cut 10's 12 browser jobs go on, on `96734c77e0d3`. Not started, so now on `45f9341d7e24`: the five gradebook jobs for cuts 2, 4 and 5; cut 10's 69 commands; the landing stack's 69 commands.
+
 ## 2026-12-24, 10:48 UTC: the landing stack passes its whole list on `df50a21a8c9c`; audit one CONFIRMS cuts 2, 4 and 5 on `96734c77e0d3`
 
 - **Landing stack** (cut 6, joined 1 on 6, joined 10 new form, 2, 4, 5, the test-only patch) on `df50a21a8c9c`, tree `25a5a62e8dc2`: **69 of 69 commands exit 0.** Platform 22,948 tests, 22,946 pass, 0 fail, 2 skipped; tools 2,035; the emulator commands 1,904, 0 fail. No red, no re-run. This is cuts 2, 4 and 5 in their older form, with the same words; it is not a run of any one cut alone.

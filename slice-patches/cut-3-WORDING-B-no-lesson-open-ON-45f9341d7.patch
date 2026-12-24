@@ -1,0 +1,188 @@
+diff --git a/docs/plans/switch-ledger/notes/home-not-in-a-lesson.md b/docs/plans/switch-ledger/notes/home-not-in-a-lesson.md
+new file mode 100644
+index 000000000..2bf8354eb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/home-not-in-a-lesson.md
+@@ -0,0 +1,11 @@
++# Home: "No lesson open"
++
++Finding 28 of the teacher first-hour review. A student's live record is deleted when they leave a lesson, and Home does not hold saved answers, so a student who finished read "Not started" and "No activity recorded". The words now say only what Home knows, and point to Grades.
++
++- The tile stays red, and the counts are the same.
++- The new headline is longer. On a phone with large text it cut the student's name to one letter, so where both do not fit the headline now goes under the name.
++- The headline is shared code, so the new teacher view's Home shows it too. No file of that view is changed.
++- In `livePresence.js` a helper lost an argument no caller passed, with the same numbers coming out. There and in `liveCoaching.js`, three values read only as yes or no are no longer converted to true or false first. That is what keeps the first load from growing.
++- **Box (a): the words need the owner's yes, which is not given yet.**
++- Tests: `tests/platform/livePresence.test.mjs`, `tests/platform/liveCoaching.test.mjs`.
++- **Two wordings are before the owner.** The tile is the same before a student has opened the lesson and after they have finished and left, so these words are true of both. The other wording: headline "Not in a lesson now", then "They may have finished" and the same second line. This cut carries the wording the audit proposed and the lane recommends.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 2b27c7e4d..f75e0ae45 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"1ceae9f2edc62a7c","at":"+210","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The new headline is longer, so where it does not fit beside the student's name it goes under it (pictures in the lane's status page)"},
+ {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"8e5044d3ca11b76f","at":"+213,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The new headline is longer, so where it does not fit beside the student's name it goes under it (pictures in the lane's status page)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
++{"key":"a3cf65290f417794","at":"+79","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The tile's label says what its headline says: \"No lesson open\""},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+new file mode 100644
+index 000000000..095959566
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"6c2af4399526623d","at":"+70","box":"c","what":"an argument no caller passed is gone; the same numbers come out (tests/platform/livePresence.test.mjs)"},
++{"key":"8f2a593af2d144aa","at":"+72","box":"c","what":"the same"},
++{"key":"a480ddd60cb55440","at":"+244","box":"c","what":"called with nothing instead of an empty text: the same empty counts (tests/platform/livePresence.test.mjs)"},
++{"key":"c45f0c3630817c0b","at":"+260","box":"c","what":"the same condition: a value read only as yes or no, not converted first (tests/platform/livePresence.test.mjs)"},
++{"key":"d2feb133a9f7be38","at":"+262","box":"c","what":"the same condition: a value read only as yes or no, not converted first (tests/platform/livePresence.test.mjs)"},
++{"key":"db18f49eb2e5a650","at":"+248","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. \"No lesson open\" (tests/platform/livePresence.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+new file mode 100644
+index 000000000..5e3230e99
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0435a85e9ba278c9","at":"+60,5","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The advice box no longer says nothing was done (tests/platform/liveCoaching.test.mjs)"},
++{"key":"1dc3f61893a49662","at":"+68","box":"c","what":"the same condition: a value read only as yes or no, not converted first (tests/platform/liveCoaching.test.mjs)"},
++{"key":"b1ebd89853fd115c","at":"+72","box":"c","what":"the same condition: a value read only as yes or no, not converted first (tests/platform/liveCoaching.test.mjs)"}
++]
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 50b3093e9..7199ecce3 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -76,7 +76,7 @@ const SEVERITY_STYLE = {
+ 
+ const FLAG_LABEL = {
+   [LIVE_FLAGS.OFFLINE]: 'Offline',
+-  [LIVE_FLAGS.NOT_STARTED]: 'Not started',
++  [LIVE_FLAGS.NOT_STARTED]: 'No lesson open',
+   [LIVE_FLAGS.IDLE]: 'Idle',
+   [LIVE_FLAGS.BEHIND_PACE]: 'Behind pace',
+   [LIVE_FLAGS.STRUGGLING]: 'Low accuracy',
+@@ -207,10 +207,11 @@ function StudentTile({
+   const nameRow = (
+     <>
+       <span style={{ fontWeight: 700, color: 'var(--mm-text-strong)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</span>
+-      <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: style.chip, whiteSpace: 'nowrap' }}>{row.headline}</span>
++      <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: style.chip }}>{row.headline}</span>
+     </>
+   );
+-  const nameRowStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 };
++  // Where both do not fit, the headline goes under the name, never over it.
++  const nameRowStyle = { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 };
+ 
+   return (
+     <div
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 6953c7405..b03edf64d 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -67,9 +67,9 @@ const toMillis = (value) => {
+   return Number.isNaN(parsed) ? null : parsed;
+ };
+ 
+-const clampInt = (value, min = 0) => {
++const clampInt = (value) => {
+   const number = Math.floor(Number(value));
+-  return Number.isFinite(number) ? Math.max(min, number) : min;
++  return Number.isFinite(number) ? Math.max(0, number) : 0;
+ };
+ 
+ /**
+@@ -241,11 +241,11 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+       ...base,
+       isOnline: false,
+       activityState: LIVE_ACTIVITY.NOT_STARTED,
+-      counts: countQuestionStates(''),
++      counts: countQuestionStates(),
+       idleMs: null,
+       flags: [LIVE_FLAGS.NOT_STARTED],
+       severity: LIVE_SEVERITY.ALERT,
+-      headline: 'Not started',
++      headline: 'No lesson open',
+     };
+   }
+ 
+@@ -257,11 +257,9 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+   const flags = [];
+   const activityState = classifyLiveActivity(live, nowValue);
+ 
+-  const classwideQuiet = Boolean(
+-    classStats
++  const classwideQuiet = classStats
+     && classStats.activeCount >= 4
+-    && Number(classStats.idleShare) >= CLASSWIDE_QUIET_SHARE
+-  );
++    && Number(classStats.idleShare) >= CLASSWIDE_QUIET_SHARE;
+ 
+   if (!isOnline) flags.push(LIVE_FLAGS.OFFLINE);
+   else if (activityState === LIVE_ACTIVITY.AWAY && !classwideQuiet) flags.push(LIVE_FLAGS.IDLE);
+diff --git a/src/platform/teacher/liveCoaching.js b/src/platform/teacher/liveCoaching.js
+index 42a75d23d..74ce9aa27 100644
+--- a/src/platform/teacher/liveCoaching.js
++++ b/src/platform/teacher/liveCoaching.js
+@@ -57,16 +57,19 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
+   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
+     return {
+       move: MOVE.RESTART_ACCESS,
+-      headline: 'Has not started',
+-      why: 'No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics.',
++      // Home holds who is in a lesson now, not what anyone has answered: a
++      // student who finished and closed the lesson reads the same as one who
++      // never opened it. So this says only what it knows, and where to look.
++      headline: 'They may have finished, or not opened it yet.',
++      why: 'Check Grades, then the device and the sign-in.',
+     };
+   }
+ 
+-  const established = Boolean(profile?.baseline?.established);
++  const established = profile?.baseline?.established;
+   const dok1 = profile?.dokProfile?.['1'];
+   const dok2 = profile?.dokProfile?.['2'];
+   const dok3 = profile?.dokProfile?.['3'];
+-  const proceduresSecure = Boolean(dok1?.confident && dok1.accuracy >= 0.8);
++  const proceduresSecure = dok1?.confident && dok1.accuracy >= 0.8;
+   const reasoningWeak = [dok2, dok3].some((bucket) => bucket?.confident && bucket.accuracy < 0.5);
+ 
+   if (has(row, LIVE_FLAGS.STUCK)) {
+diff --git a/tests/platform/liveCoaching.test.mjs b/tests/platform/liveCoaching.test.mjs
+index c411bce18..13521b2ce 100644
+--- a/tests/platform/liveCoaching.test.mjs
++++ b/tests/platform/liveCoaching.test.mjs
+@@ -140,4 +140,10 @@ test('not started is checked as access before it is treated as mathematics', ()
+   const suggestion = suggestMove({ row: row([LIVE_FLAGS.NOT_STARTED]), profile: null });
+   assert.equal(suggestion.move, MOVE.RESTART_ACCESS);
+   assert.match(suggestion.why, /device and the sign-in/);
++  // Home does not hold saved answers: it may not say nothing was done, and it
++  // sends the teacher to where the finished work is before the student's device.
++  assert.doesNotMatch(`${suggestion.headline} ${suggestion.why}`, /not started|no activity/i);
++  assert.match(suggestion.why, /^Check Grades/);
++  // True at the start of class, before anyone has opened the lesson, and at the end.
++  assert.match(suggestion.headline, /finished, or not opened it yet/);
+ });
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index 494818b52..83f07ad8c 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -28,9 +28,12 @@ test('question states compress a whole assignment into a few bytes', () => {
+   assert.equal(countQuestionStates(null).untouched, 0);
+ });
+ 
+-test('a student with no live status reads as Not started', () => {
++test('a student with no lesson open is never called "not started": they may have finished', () => {
++  // Leaving a lesson deletes the live record, so finished and never opened look
++  // the same here. The headline is the tile's, and the new view's Home reads it.
+   const row = classifyLiveStudent(student('s1', null), { nowValue: NOW });
+   assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
++  assert.equal(row.headline, 'No lesson open');
+   assert.equal(row.severity, LIVE_SEVERITY.ALERT);
+   assert.equal(row.isOnline, false);
+ });
