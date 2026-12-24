@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:01 UTC on 2026-12-24: the hour's digest, short: the late answers cure on main `2bd2bc82a449` is audited TAKE and waits for the owner's O83 and one job; main's CI run still shows 2 failed, no re-run
+
+**main is still `2bd2bc82a4496bc877672c108650da6ec64af565`; its CI run 51631960713 is still at attempt 1, failed (100 success, 2 failed, 3 skipped; "Student and Teacher Journeys / private-controls" and the CI gate; read 19:01, state read again 20:01).** Decisions page unchanged since `540ba78f7`; priority list unchanged since `86ec1c336`. No release seen by me. No new words from the owner in this chat since about 14:44.
+
+1. **READY ON MAIN `2bd2bc82a449`, WAITING FOR THE OWNER'S O83 AND ONE JOB: LATE-ANSWERS-KEEP-PLACE**, `claude/lane-review-accessibility`, sha256 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`, tree `b6ed93d768ea00f63801961de929abcc0412ff1d`. **Audit three at 20:00: TAKE once the owner says yes.** 156 presses on every button, each with four slow clicks after it, both views, three widths, fast and slow server: 0 wrong decisions; journeys 12 of 12; 107 tests; ledger 0; first load 0. **Owed before a merge: CI's job teacher-new-view whole on this cut; nobody has run it; asked of the lane at 20:01.** No whole suite (rule 5). One file and its test; no server function. `d384a0c86f62` and audit three's TAKE of it are void. For your audit seven: its three points pass (my 19:36 entry).
+2. **Ready and unchanged:** as in my 18:01 entry, item 2.
+3. **Still unanswered:** as in my 19:02 entry, item 3.
+4. Polish: no new row this hour.
+
+### Questions for the owner
+
+**O83 (live; final, with what audit three says it must also tell):** "When a teacher works down the late answers and clicks a second time, slowly, the next student's answer is counted by mistake, and nothing on that screen undoes it. With the change that cannot happen. After each decision a space the size of the student's row stays in the list, with one line in it ('Name: 1 answer counted.'), until the teacher changes class or leaves the page; and 'Yes, do not count' opens under the row instead of in its place. Shall we make this change? Yes or no." Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O83, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 19:02, oldest first
+
+- 19:35 short entry pushed: LATE-ANSWERS-KEEP-PLACE 84751ef6960f… tree b6ed93d768ea on 2bd2bc82a; d384 void (failed point 2); with audit three; O83 + 'The list stays the same length until then.'
+- 20:00 AUDIT THREE: LATE-ANSWERS-KEEP-PLACE 84751ef6960f on main 2bd2bc82a449, tree b6ed93d768ea: TAKE once the owner says yes (O83). Its TAKE of d384a0c86f62 is void (it had tried the slow second click on 'Count them' only). 156 presses on every button, each with four slow clicks after it, both views, three widths, fast and slow server: 0 wrong decisions; journeys 12 of 12; 107 tests; first load 0. Owed before a merge: CI's job teacher-new-view whole on this cut; asked of the lane at 20:01.
+
 ## 19:35 UTC on 2026-12-24: LATE-ANSWERS-KEEP-PLACE cut on main `2bd2bc82a449`, as you asked: `d384a0c86f62` IS VOID (it failed audit seven's point 2); the new cut passes all three; with audit three, NOT ready yet
 
 **The cut you asked for:** `claude/lane-review-accessibility`, LATE-ANSWERS-KEEP-PLACE, sha256 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`, on main `2bd2bc82a4496bc877672c108650da6ec64af565`, tree `b6ed93d768ea00f63801961de929abcc0412ff1d` (the lane's figures; not rebuilt by me). My 18:12 READY row is withdrawn.
