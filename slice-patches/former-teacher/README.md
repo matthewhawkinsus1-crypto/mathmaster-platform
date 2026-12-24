@@ -1,12 +1,12 @@
 # A former teacher keeps access to some of a student's records
 
-Ten files, one stack, to be merged as one pull request. Nothing here is merged, released or live. **None of them is released without all of 1 to 4, 7 and 8.**
+Eleven files, one stack, to be merged as one pull request. Nothing here is merged, released or live. **None of them is released without all of 1 to 4, 7 and 8.**
 
 ## The gate: before a second teacher account is ever added
 
 **The complete fix must be live before a second teacher account is added:**
 
-1. these ten files;
+1. these eleven files;
 2. the database rules patch;
 3. the browser-copy patch;
 4. the change to records already stored (patch 6 is its tool), after a dry run with counts and the owner's own yes;
@@ -36,6 +36,7 @@ Every other added or removed line in the ten files is the same as in the cut bef
 | 7 | `FT-7-what-the-audit-found.patch` | `60f1372737d86996deadd49638b47a222104a53008ed729b8de28ee6f817b9d6` | `baa6f41d886813516c58eb85cf5f787f312313d9` |
 | 8 | `FT-8-a-student-the-administrator-added.patch` | `ad0411f3805e3277733531838dc262e8131a8a61bb7130ff9ccf5fd5e378a139` | `bb828af1758d5c137c249500fe9edb0245341c30` |
 | 9 | `FT-9-records-for-one-pull-request.patch` | `4197b3a38577f1d1e84746316ea44beb0b4e10b8068c8997e88c747b1518951f` | `b679dce0442ea0dcedff12937fe07627dc487624` |
+| 10 | `FT-10-the-rewards-check-loads-again.patch` | `4cad6816ca86241cf4d9d3c0d0184fd16be41e322b45017aeea2f19436e87670` | `eaa5bac82b590d124265a54f9bf013c97a16ef5a` |
 
 **Joined by hand:** in 3T, `updateTestCycleAvailability` in `functions/testCycleFunctions.js` keeps `main`'s refusal to open
 a Test that is on hold beside the patch's own check of who the student's teacher is. Every other patch's code is the same as before the
@@ -61,12 +62,20 @@ move. In some patches a switch-ledger record file holds both sides' entries.
    is put right too. Deleting a student removes their waiting job, tested with #966.
 9. **Records for one pull request.** Switch-ledger records only, no code and no test. With it the ledger exits 0 for the whole change
    from `main`. Patch by patch, it exits 0 for each of 1 to 8 against the one before it.
+10. **The class rewards browser check loads again.** One line, test support only. The check swaps the rewards client for a stand-in that
+   lists the real functions by name; patch 3 added one and the stand-in did not have it, so the page did not load. The app itself was
+   never affected.
 
 An archived class behaves exactly as today; the one place that would change is marked in the code.
 
 ## Checked
 
-**On this cut:** each patch applies in order and gives the tree above; the ledger exits 0 for the whole change; lint 0; the **full platform
+**File 10:** `npm run test:class-rewards-browser`, three runs each: files 1 to 9, failed all three before the first check; `main`
+`96734c77e` alone, 22 of 22 checks each time; files 1 to 10, 22 of 22 each time; files 1 to 10 on `main` `96734c77e` (tree
+`30f9900ef0a8ba61d772e70515a282bdb4dc449c`), 22 of 22 each time. Every other stand-in in the browser checks was compared with `main`: no
+other name is missing. Lint 0, ledger 0. The runs below were made before file 10.
+
+**On files 1 to 9:** each patch applies in order and gives the tree above; the ledger exits 0 for the whole change; lint 0; the **full platform
 suite: 22,930 tests, 22,928 passed, 0 failed, 2 skipped**. Emulator suites, all passed: integration 753, rules 481, student deletion 76,
 purge 49, account merge 15, callable boundaries 132, callable isolation 5, district jobs 15, Classroom push 6, My Path 36.
 If `main` moves before the merge, the full run is done again.
@@ -77,5 +86,5 @@ only; no live data was read.
 First load of the whole stack, as written / as downloaded, in bytes, before to after: sign-in 431,876 / 137,039 to 431,876 / 137,039;
 student home 2,170,790 / 707,027 to 2,170,785 / 707,007; teacher home 2,519,860 / 821,721 to 2,519,901 / 821,724.
 
-**Audit seven:** take, all ten, as one pull request, nothing owed. Its own full platform run on this cut: 22,930 tests, 22,928 passed,
-0 failed, 2 skipped; ten server suites, 1,568 passed, 0 failed. Draft pull request #988.
+**Audit seven (files 1 to 9; file 10 not yet read):** take, all ten, as one pull request, nothing owed. Its own full platform run on this cut: 22,930 tests, 22,928 passed,
+0 failed, 2 skipped; ten server suites, 1,568 passed, 0 failed. Pull request #988.

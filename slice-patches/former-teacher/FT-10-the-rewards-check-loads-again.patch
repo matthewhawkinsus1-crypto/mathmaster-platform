@@ -1,0 +1,12 @@
+diff --git a/tests/browser/classRewardsQaClientStub.js b/tests/browser/classRewardsQaClientStub.js
+index 70a83607377f750f667cce7259e1b2e2853ac5c6..9de6e3ff60ff7235305ca1911fc17b7794d4df4c 100644
+--- a/tests/browser/classRewardsQaClientStub.js
++++ b/tests/browser/classRewardsQaClientStub.js
+@@ -6,6 +6,7 @@
+ // REAL transactions (functions/lib/classRewardStore.js) against the same
+ // emulator, so a click here exercises the real store end to end.
+ export {
++  classNameOf,
+   newClassRewardRequestId,
+   subscribeToClassRewardCatalog,
+   subscribeToPendingClassRewardRequests,
