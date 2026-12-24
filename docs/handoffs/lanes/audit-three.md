@@ -2,6 +2,43 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:42 UTC: three more seen in the new teacher view: Recovery's cut 10, CR-1, Gate Rider switched on
+
+All on main `498674247c56`, in the local made-up school at 1366 by 768, every address outside this machine refused and logged; the app asked for none. Every tree is the lane's. Main has since moved to `53bbd182c092` (#966, student deletion: server, scripts and sign-in words). CR-1 and CR-1-VITE still apply there; I did not try the other two.
+
+### Recovery's cut 10, the assignment page's live numbers: works the same in both views
+
+**Covers:** `cut-10-HELD-live-numbers-on-the-assignment-page` `53a4ef52828f`, `claude/lane-recovery-turn-in-build`, on the stack without cut 3. Tree `dae88537c372`. Ledger 0 on its parent; its 16 tests pass. Still held: its two sentences need the owner's yes.
+
+Reached from Assignments (new view: Plan, Assignments), pressing the lesson in session, for a class of 8:
+
+| | Main, both views | Cut 10, both views |
+| --- | --- | --- |
+| Once the class has answered | 0 working now, **8 not signed in** | 3 working now, 1 stuck, 1 on other work, 4 not signed in |
+| Before every student has answered | the same wrong numbers | "Checking who is working now…", then the numbers |
+| One student cannot be read | | "Could not check 1 student, so that student is not counted here.", 3 not signed in |
+
+I held the answers back, and refused one, in the made-up database, in scratch only.
+
+### CR-1, the sample district, switched on: works the same in both views
+
+**Covers:** `CR-1` `fc6886e5d53a`, tree `e151292111b9`; with `CR-1-VITE` `e8536a47ae07`, `529d8c6e32cc`. My verdict stands: CONFIRMED, held off. New view: Setup, Demo, District. The five cards, both choosers and the "every number here is made up" sign are there, with the same button looks as in the classic view. The lane's own check on this main: exit 0, 90 checks, the new view in light and dark among them.
+
+### Gate Rider switched on: the same in both views, with one wrong sentence to put right before the switch
+
+**Covers:** `claude/lane-build-gate-rider`, 1 to 9F, EXIT-TICKET-TIMING-ENDS, 5 and the join. Tree `8809f3e8b876`. Audit one holds the verdict on the patches; this is the two places the lead named. I sent one wrong try as a made-up student, then opened the same work as the teacher.
+
+| Place | Classic view | New view |
+| --- | --- | --- |
+| View as Student, from Assignments: draw, press, send a try, read the result | Works | The same, to the pixel in size and place |
+| A student's Work, the question's row | 0% credit, both facts marked | The same |
+| "View Student Work" on that row | Opens the student's **scratchpad**: "No saved scratchpad is available for this question." | The same |
+| "Inspect Response / Override Grade" on that row | Shows the track, p(x) = (x + 2)(x − 1)(x − 4), and its height at each gate | The same |
+
+- **A sentence that is not true.** The tool's note for the teacher (`GateRider.jsx:371`) ends "View Student Work shows the polynomial the student built." It does not: that button opens the scratchpad. The button that shows it is "Inspect Response / Override Grade". **Proposed:** "Inspect Response / Override Grade shows the polynomial the student built." A teacher reads it, so the words are the owner's. It shows only with the switch on. I read where the note is drawn, the check before assigning; I did not open it there.
+- **A small one.** In that inspector the saved track stands as code, `{"roots":[-2,1,4],"halves":2}`, beside the polynomial. Other tools show no code there.
+- Neither shows while the switch is off.
+
 ## 24 December 2026, 02:28 UTC: accessibility's four as one tree: CONFIRMED
 
 **Covers:** `claude/lane-review-accessibility`, on main `498674247c56`, applied in this order. Every tree is the same as the lane's.
