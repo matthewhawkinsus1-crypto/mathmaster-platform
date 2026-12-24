@@ -34,15 +34,25 @@ index 0000000000000000000000000000000000000000..6b2a60f9fa8d1d2f8bcf036f8e19b8e1
 +
 +**Held by:** `tests/platform/matrixStudentPanelStaysInView.test.mjs` and `tests/browser/matrixStudentPanel.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index c5877f0814892d3bbb2b0619d1f38a280b48bfde..cf1a0c324cb72086bd29d4bf72243e09a804228b 100644
+index c5877f0814892d3bbb2b0619d1f38a280b48bfde..1c30e08a6e881eee05eaf3a98efe254e41fe78c5 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,4 +1,5 @@
- [
-+{"key":"0568cb5a74812918","at":"+458,4","box":"a","what":"The pressed student's card stays on the screen beside a long Student Matrix, for the owner's yes (notes/matrix-card-stays-in-view.md)"},
- {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
- {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
- {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -17,6 +17,7 @@
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"a23f85aec011e62e","at":"+473,4","box":"a","what":"The student's card stays beside the pressed name (row 665, the owner's yes Q500) and is 280 pixels wide (rows 663 and 664, Q498), joined on one line; notes/matrix-card-stays-in-view.md"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -24,7 +25,6 @@
+ {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+-{"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
 index 7fb8579a1317638c1697d7f15ba9d101a89abd26..cd6ee6fce56eca792646dd976ad76785011c32c6 100644
 --- a/scripts/lib/ciAreas.mjs

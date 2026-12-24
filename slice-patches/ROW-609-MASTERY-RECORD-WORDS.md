@@ -28,11 +28,13 @@ In the Student Matrix the second line of a box now reads "With My Path and tests
 
 | In `slice-patches/row-609-last/` (`git apply --index`) | What was joined | Tree after |
 |---|---|---|
-| `1-ROW-665-ON-663-664.patch` | by hand, one line: the student's card keeps row 665's sticky place and rows 663/664's 280 pixels | `4e39030d9e504a6278591837bbb87e38029af9db` |
-| `2-ROW-609-LAST.patch` | ledger rows only, both sides kept | `ef548fbb2b739140afd7fcb779a2d23b60077cf2` |
+| `1-ROW-665-ON-663-664.patch` | by hand, one line: the student's card keeps row 665's sticky place and rows 663/664's 280 pixels | `5e93b1093c3f9a4ae88965a9931e1274eb2936a0` |
+| `2-ROW-609-LAST.patch` | ledger rows only, both sides kept | `8ace17da3158388ec80a4c50f966b7e28eea1ad5` |
 
 On the last tree: 237 of 237 nearby tests, lint 0, and all three browser checks of this screen pass (this one, `matrixStudentPanel.mjs`, `standardsPageJourneys.mjs`).
 
 **Rows 663/664 made the columns narrower; these longer words do not make the table wider.** Its least width is the same with and without them (577 pixels in the classic view, 581 in the new). They make a row taller: at 1366 wide the line takes up to 82 pixels in place of 56 in the classic view, and 31 in the new.
 
-**Owed at the join:** the ledger has no box for the hand-joined card line. It is two approved changes on one line (Q498 and Q500), so box a. The other open rows on that tree are places where this chain changes lines main has already moved; they are not this patch's.
+**Audit eleven: TAKE; the join, take with one change, made here.** The hand-joined card line now has its own ledger row, box a (Q498 and Q500), in place of the two rows it replaced. Only the ledger record differs from the join that was audited. Counted across the three patches alone, the ledger exits 0.
+
+**Not this patch's:** counted from the firm base, the student view lane's hand-joined patches before these three have lines with no box yet (both Homes, the Live room).

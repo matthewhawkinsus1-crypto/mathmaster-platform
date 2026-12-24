@@ -39,7 +39,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 **24 December, the owner's yes to merge all six grading patches (Q510)**, recorded on the spine's decisions page; the lead lands them in their turn.
 
-**24 December, ROW-609-MASTERY-RECORD-WORDS** (Q502: "With My Path and tests: 100% · Secure"): built on the firm base in `slice-patches/`, before its claim was answered. The lead said OK: audit eleven; no full run of its own, as it rides in one pull request with rows 663/664 and 665, last of the three.
+**24 December, ROW-609-MASTERY-RECORD-WORDS** (Q502: "With My Path and tests: 100% · Secure"): built on the firm base in `slice-patches/`, before its claim was answered. The lead said OK: audit eleven; no full run of its own, as it rides in one pull request with rows 663/664 and 665, last of the three. Audit eleven: TAKE, and the one ledger row it asked for in the join is in.
 
 **24 December, cut again for main after polish set A:** the lighter Home (the owner's yes, Q468), rows 40 and 573 and the bracket fix are in `slice-patches/after-set-a/`, with the same program lines. Land those, not the cuts above. Their full run is clean (23,300 tests, 0 fail). The simplified-fraction box (`GRADER-FUNCTION-POWERS-IN-FRACTIONS`) is there too, as number 6: its own full run is clean, and audit ten takes it. Audit ten takes all of them. Rows 40, 573, the brackets and the fraction box still need the owner's yes.
 
