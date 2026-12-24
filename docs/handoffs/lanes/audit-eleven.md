@@ -5867,6 +5867,50 @@ The teacher view lane reports its full suite on `853861c9aa8b` (step 2b on main 
 landing base after set A the same file gives `7fe2294e8746`, which the lane's combined run still to come
 covers.
 
+## Eighty-ninth round, 24 December: the order changed again; the base after set A is `3641bbfb520f`
+
+The integrator put #992 (tests only) and LATE-ANSWERS-ON-RESULTS in after #991. Rebuilt here, each step as
+the blank-submit lane's page states:
+
+| After | Tree |
+| --- | --- |
+| #990 and #991 | `970b418ca9c1` |
+| #992 (merge of its head `24a46d18e`; one test file, 24 lines added) | `e4e4a26f5046` |
+| LATE-ANSWERS-ON-RESULTS (`11ef2f871f7b…`) | `edc9d1cfa7a8` |
+| Join of #955 | `fce978c9d2b4` |
+| Join of #960 | `ed5eb5c84ab8` |
+| Join of #962 | `b2cea8fbc7a7` |
+| Polish set A (`52e2d22c9925…`) | `3641bbfb520f` |
+
+The three join files and set A's file are the ones used before, unchanged. I did not judge #992 or
+LATE-ANSWERS-ON-RESULTS.
+
+### The teacher view lane's cuts for `c8c7f3daa0b0`, tried unchanged on `3641bbfb520f`
+
+| Cut | Applies | New tree | Ledger |
+| --- | --- | --- | --- |
+| Home 01 (`0af60c18b209d77d`) | yes | `3625eaa9c2a6` | 0 |
+| Home 02 | yes | `ead5023b98e3` | 0 |
+| Home 03 | yes | `89ed17d23fb7` | 0 |
+| Home 04 | yes | `cb07fadf47d9` | 0; 1 to 4 from the base 0 |
+| Home 05 | yes | `4e496c4d78f9` | 0 |
+| **Home 06 (`d7328ae58d163f2a`)** | **no** | | |
+| My Math Path second cut (`d7fc7f7e65fc0c48`) on Home 04 | yes | `9c16746563f5` | 0 |
+| Joining steps 1 and 2a (`2cbfc54dbff14091`) on the base | yes | `911f15c967f8` | 0 |
+| Sign-in off, server (`6a27bb1791a76cbe`) on that | yes | `595a001f3147` | |
+| Past-classes rules line (`69f179ab919c2726`) on the base | yes | `a2f022f3f6c5` | |
+| Sign-in off, rules (`db00024e29e2c387`) on that | yes | `b13fa4bdd941` | |
+
+**Home patch 06 needs a hand join: one ledger record, `docs/plans/switch-ledger/src/App.jsx.json`.**
+LATE-ANSWERS-ON-RESULTS wrote to the same record. With the ledger's records left out, the rest of 06 applies.
+Until it is cut again there is no tree for Home 07 and 08, for step 2b, for the sign-in off screen part, or
+for anything stacked on them. Where a cut applies unchanged my verdict stands.
+
+### A standing step from now, the integrator's
+
+For every patch read from here on I count the test names it removes (after #988 dropped two tests by
+accident), and write the count beside the verdict.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
