@@ -585,7 +585,7 @@ Audit two wrote "take". No first-load bytes. The last of its browser checks were
 |---|---|---|---|
 | 417 | On Weekly Path, "Who selects the standards" offers "You select every session". No screen lets a teacher pick, so MathMaster goes on choosing and nothing says so. | That choice is gone. A class already saved with it still shows it, with "You cannot pick the sessions here yet. For now, MathMaster picks them for this class." | `838bdd7160d9`, audit two |
 
-**Also answered (Q388):** "Your picks first, then MathMaster" stays, and its words will send the teacher to Curriculum Pacing. That part is still to be built.
+**Also answered (Q388):** "Your picks first, then MathMaster" stays, and its words will send the teacher to Curriculum Pacing. **That part is held:** at 03:12 UTC the lane and an audit found that a pick made in Curriculum Pacing does not reach a student today (row 501), so the words would not be true yet.
 
 ## Row 425, a page for the school: answered (Q343)
 
