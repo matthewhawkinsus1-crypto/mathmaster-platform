@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher Home truth, five patches (teacher view lane, `slice-patches/teacher-home-truth` at `c498212f3`): 01 `7c385ee77e83…`, 02 `f8af1c321362…`, 03 `0795ffef6212…`, 04 `886e4e3514a9…`, 05 `6e2cde341464…` | as named | #958's head `660aea7dd4ea`, tree `04ea7fc6b030` | `486aabe2eda0`, `8f0a522fc0c1`, `009b01b2f08d`, `49338a4ff92c`, `c4199a2648b8` (all match) | **Each: TAKE when the lane's full suite on this base is clean, with the owner's yes** (box a). In number order, each its own merge. Three notes for the lane (sixtieth round). First load, hash names normalised: 01 0 / -107 / -816; 02 +23 on teacher Home; 03 0; 04 +3 / +1; 05 +12 / +9 |
 | YOUR-SCHOOL-FIRST-SLICE, third cut (screens lane); replaces `769c21a5…` and `76720684…` | `f35e11dbb74874951ee0a3bdb2d1826601ea05af7295e3a18436f50847486610` | after the skill cards, `a198ffbee4db` | `eb78a4835a08` (matches) | **TAKE when the lane's full suite is clean** (box b: it ships off). Both changes made and each red when undone; the marker's free line is pinned too. Switched off: byte for byte the base's build, 799 files, 0 bytes (fifty-ninth round) |
 | QUESTION-BENCH-LESSONS, second cut (screens lane) | `4c9d2f359a59…` | after ROW-480 on the queue's new end, `f340908c7f6e` | `9c719b949727` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (box a). Both changes made, each red when put back; first load 0 bytes normalised (fifty-eighth round) |
 | The screens lane's stack on the queue's new end `54a731990e62`: STANDARDS-TEXT `1108b6243836`, ROW-236-233 `0d8f43f95c9d`, ROW-480 `fd9525660d34`, the bench, EXAM-SKILL-CARDS-FIT `10ac62698862`, YOUR-SCHOOL `7672068470b2` | as named | each on the one before | `b0d41ace64f6`, `caf037a06414`, `f340908c7f6e`, `9c719b949727`, `a198ffbee4db`, `b20baa52c81a` (all match) | Trees confirmed, ledger 0 at each step, workflows parse. ROW-480, the cards and Your school are line for line the cuts I read, so their verdicts stand: **Your school is still TAKE WITH CHANGES**, its two changes not yet made |
@@ -3878,6 +3879,114 @@ so it lands alone. My held copy, sha256 starting `b8d556ac158c`, applied on main
 `edeea1c9bcba`, as the lane states; ledger 0. My TAKE stands. The full suite is the lane's, on the older main
 `5083a3cd6aac` (tree `a268cf0c98d8`): 22,488 tests, 22,486 pass, 0 fail, 2 skipped. On current main the lane ran
 995 game and Solver Race tests, not the full suite; I ran neither.
+
+## Sixtieth round, 24 December: Teacher Home says only what is true (five patches)
+
+Teacher view lane, branch `claude/lane-teacher-view-standard` at `c498212f3`, folder
+`slice-patches/teacher-home-truth`. The lane calls them ready for audit and not ready to land until its full suite
+on this base is clean; my verdicts wait on the same thing. Main is now `60a4f37aa616` (#965 and #966 merged).
+Base: #958's head `660aea7dd4ea`, which holds that main; tree `04ea7fc6b030`, as stated.
+
+| Patch | File sha256 starts | Tree after it | Ledger on the one before |
+| --- | --- | --- | --- |
+| 01 Home says who is behind | `7c385ee77e832559` | `486aabe2eda0` | 0 |
+| 02 productivity review not read | `f8af1c321362255e` | `8f0a522fc0c1` | 0 |
+| 03 Practice excused on a student's page | `0795ffef6212b368` | `009b01b2f08d` | 0 |
+| 04 the full audit asks for student work | `886e4e3514a9992e` | `49338a4ff92c` | 0 |
+| 05 small groups in To review | `6e2cde34146469ce` | `c4199a2648b8` | 0 |
+
+Every tree is the lane's. As one pull request the ledger exits 1, as the lane says: they land one by one. No
+workflow file is touched. Lint on all five: exit 0. Every product hunk read.
+
+### First load, measured by me (gzip bytes: sign-in / student Home / teacher Home)
+
+| Tree | As built | Hash names normalised | Change, normalised |
+| --- | --- | --- | --- |
+| base | 137,036 / 707,024 / 821,732 | 135,428 / 696,331 / 807,337 | |
+| after 01 | 137,038 / 706,917 / 820,905 | 135,428 / 696,224 / 806,521 | 0 / -107 / -816 |
+| after 02 | 137,039 / 706,905 / 820,886 | 135,428 / 696,224 / 806,544 | 0 / 0 / **+23** |
+| after 03 | 137,037 / 706,899 / 820,893 | 135,428 / 696,224 / 806,544 | 0 / 0 / 0 |
+| after 04 | 137,037 / 706,906 / 820,910 | 135,428 / 696,227 / 806,545 | 0 / **+3** / **+1** |
+| after 05 | 137,035 / 706,919 / 820,911 | 135,428 / 696,236 / 806,554 | 0 / **+12** / **+9** |
+
+All five together, as built: -1 / -105 / -821. The budget is within baseline after each. Patches 02, 04 and 05
+each add bytes of their own; 01 takes away far more, so 01 lands first. Each addition is the owner's to say yes
+to, by these numbers.
+
+### Patch 01
+
+The lane asked me to look hardest here.
+
+**Who is behind.** I ran the counting on my own days. Monday to Wednesday of a Monday week: nobody, and the line
+says "checked from Thursday". Thursday, nothing done, no saved goal: each student is "0 of 4", the class's own
+number. A teacher who chose one skill where the class asks three: "0 of 1". A Sunday-start week: nobody on its
+Sunday, it speaks from Wednesday, and Saturday is its last day. Not read: no rows, and the line says it could not
+be read.
+
+**Work finished today** now counts: a saved goal of two with one finished an hour ago reads 1 of 2; counted the
+old way, at the start of the day, it reads 0 of 2.
+
+**Release Feedback.** If the first check cannot load, the teacher is told and the press ends there. With that
+return taken out, the lane's test is red.
+
+| Fault put back | Tests |
+| --- | --- |
+| No stand-in goal for a student whose week is not saved | red, 5 |
+| Counted at the start of the day | red |
+| The teacher's chosen skills ignored | red |
+| Always a Monday week | red, 2 |
+| Release goes on after a failed load | red |
+| "Not read" says no one is behind | red |
+| "Establishing Baseline" back where there is no profile | red |
+
+**In a browser, by me**, the teacher harness on the five-patch tree, my own clock, keyboard only, 1366 by 768 and
+390 wide. No class chosen: "Home does not read students' grades. Open Students to see who is falling behind.
+This week's learning path is checked once you choose a class." A class chosen from the menu by keyboard, on a
+Wednesday: "checked from Thursday". On a Thursday with the read working: the queue shows the class behind, "0 of
+4 sessions done", rolled into one row for 8 of 8 students. With the read failing: "could not be read for this
+class". Suggested Small Groups on Home: "Not checked here: Home does not read students' grades." Nothing scrolls
+sideways; no page error; "Establishing Baseline" appears nowhere on Home.
+
+Three existing journeys on the five-patch tree, CI's fonts: `studentNameJourneys` exit 0; `journeys` exit 0;
+`newTeacherViewParityJourneys` exit 0, 96 journeys, 0 findings.
+
+### Patches 02 to 05
+
+| Fault put back | Tests |
+| --- | --- |
+| 02: a failed read says "No recent session meets the threshold" | red |
+| 03: the excused set not handed to the list | red, 2 |
+| 03: the class asked before the Assignments tab opens | red |
+| 04: an answer that does not say it looked at every student is believed | red |
+| 04: always "none" | red |
+| 04: another assignment's answer kept after the assignment changes | **green** |
+| 05: the queue not built in To review | red, 2 |
+
+02: the sentence can show only after a failed read; while reading, the panel is not drawn at all. 04: the
+server's "has work" on a scan cut short errs toward the warning, which is the safe side; the dangerous side,
+"none" when unsure, is held by two tests.
+
+### Notes for the lane (none stops a TAKE)
+
+1. **Patch 04, one line no test holds.** The answer is tied to its assignment
+   (`asked?.assignmentId === assignmentId`). With that tie removed, all 62 tests pass. If the audit panel is ever
+   kept open across two assignments, the second could show the first's "none".
+2. **Patch 01, a student with finished sessions and no saved goal.** With the stand-in goal, finished sessions do
+   not count: two done reads "0 of 4", four done reads "0 of 4". It is only right if the server always saves the
+   goal before a session can be finished. I did not prove that it does.
+3. **Patch 01, absences.** "Students marked absent are left out" looks back over a Monday week still
+   (`needsAttention.js`, the week-so-far list), while the week's fraction now follows the class's own first day.
+   On a Sunday-start class an absence on its Sunday is not seen. Older than this patch.
+
+### Verdict
+
+**Each of the five: TAKE when the lane's full suite on this base is clean, with the owner's yes.** The side
+effect on Parent Follow-Up that the lane names is with the owner; I did not see it on a screen.
+
+**Not checked:** a full suite (the lane's on this base was still running when I wrote this; its clean run is on
+the earlier base `272a602a8726`, 24,622 passed, 0 failed, 2 skipped, the lane's count); Release Feedback pressed
+in a browser; patches 02, 03, 04 and 05 on a screen (tests only, except Home's small-groups line); the real
+server; Classic and the new view side by side beyond the parity journeys; a Sunday-start class in a browser.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
