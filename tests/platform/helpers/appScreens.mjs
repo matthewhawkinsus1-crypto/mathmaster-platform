@@ -13,6 +13,7 @@
  * still checked in the file that makes the call: no-undef covers src/**,
  * and the import assertions in these tests name the workspace's own paths.
  */
+import './outsideConnectionsGuard.mjs'; // first: no test reaches outside this machine
 import { readFileSync } from 'node:fs';
 
 const read = (repoPath) => readFileSync(new URL(`../../../${repoPath}`, import.meta.url), 'utf8');

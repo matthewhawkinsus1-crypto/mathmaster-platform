@@ -51,8 +51,13 @@ const args = process.argv.slice(2);
 const flags = args.filter((arg) => arg.startsWith('-'));
 const files = args.filter((arg) => !arg.startsWith('-'));
 
+// No test reaches outside this machine: the guard is loaded into every test
+// process, refuses any connection that is not to localhost, and fails the test
+// that tried (tests/platform/helpers/outsideConnectionsGuard.mjs).
+const OUTSIDE_CONNECTIONS_GUARD = '--import=./tests/platform/helpers/outsideConnectionsGuard.mjs';
+
 const run = () => new Promise((resolve) => {
-  const child = spawn('node', ['--test', ...flags, ...(files.length ? files : ['tests/platform/*.test.mjs'])], {
+  const child = spawn('node', ['--test', OUTSIDE_CONNECTIONS_GUARD, ...flags, ...(files.length ? files : ['tests/platform/*.test.mjs'])], {
     shell: true,
     encoding: 'utf8',
   });
