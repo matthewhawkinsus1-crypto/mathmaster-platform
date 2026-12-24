@@ -71,6 +71,9 @@ runs:
 
     # Playwright is not in package.json. CI adds it on top of the lockfile and
     # then proves nothing else moved (tests/platform/ciLockfileInstall.test.mjs).
+    # Moving this version moves the browser. One self-test page shows its defect
+    # only on this one: read the note beside 'math-part-fixed-colour' in
+    # tests/browser/forcedColorsSelfTest.mjs before changing it.
     - if: inputs.browser == 'true'
       shell: bash
       run: npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs
