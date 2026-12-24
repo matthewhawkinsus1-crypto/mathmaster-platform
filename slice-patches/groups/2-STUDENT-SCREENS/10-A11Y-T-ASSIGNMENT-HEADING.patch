@@ -13,27 +13,29 @@ index 0000000000000000000000000000000000000000..a25da01d2d58cc9961f4f088db7bb393
 +
 +Held by `tests/browser/accessibilityFixes/cases/main-heading.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index c9e183595c06f4fb24c8eac395b57cfd2b539b45..371edd4ac7e40b3ab45bbd224c41ec7527ffe4ff 100644
+index fd8d99add7631f11763628b3b9e81cbb19cce174..7a1360d547834e3f07289a702a5c840b357d83e8 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -1,3 +1,4 @@
- [
--{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"}
-+{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
-+{"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
- ]
+@@ -5,6 +5,7 @@
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"f1420fa1b478cf47","at":"+2672","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"f8e586276815879a","at":"+2665,3","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"fa5e09544cb81f2a","at":"+858,15","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 1a89b82456771d7d02cd73651491c8450e203bb8..ab669dfc2d920b1ac63c50205b697c3a6f167fa4 100644
+index 35ea1d8026210f3c6b472cfb747995e458ec6e8c..b7f7192552c273758c15e2b79d16c8d5e38a6d6a 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,6 +1,7 @@
- [
- {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
- {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+@@ -4,6 +4,7 @@
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
 +{"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
  {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
- {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
- {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..f0208122f4cd42f373dff67b24dbf492be5d6f5f
@@ -54,10 +56,10 @@ index 41cfd37db4cb84ac59c944523a070066372238fc..b41f69dee38bd0ba26381a8b083e0d82
  {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
  {"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
 diff --git a/src/App.css b/src/App.css
-index 056641829070239b288d0289795143b7941f7ed1..f83ba479bbc82357538107fcb42d0cb549f71125 100644
+index f9d5e84d061e66c50ec41bc06ce0865a24541290..e7cb4a41e0494a2b83f4e9f8bf4ea3e46c0d863b 100644
 --- a/src/App.css
 +++ b/src/App.css
-@@ -1110,6 +1110,10 @@
+@@ -1114,6 +1114,10 @@
      display: none !important;
    }
  
@@ -69,10 +71,10 @@ index 056641829070239b288d0289795143b7941f7ed1..f83ba479bbc82357538107fcb42d0cb5
      display: block;
    }
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index f1634d5c7912be79757711a2fe37769a8136ab01..0bac24329716d1a4c56626b8efa3b500b2e8f25c 100644
+index fb2dc69f9e86855062392175e4aef579dfc45dd3..03b2224b8569f8919301ee647da921d8acc9ae01 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -989,6 +989,8 @@ export function createAssignmentWorkspaceView(
+@@ -1007,6 +1007,8 @@ export function createAssignmentWorkspaceView(
              </section>
            )}
  

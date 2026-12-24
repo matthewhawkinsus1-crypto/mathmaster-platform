@@ -26,22 +26,27 @@ index 0000000000000000000000000000000000000000..548735686e5f55e1b6f2e6de49aff155
 +{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index cc0cfea6384f685344efc2f0bc87036efbe9933c..8e7ed1ec545f202b34ede48baf08a7bd4128cbf2 100644
+index 017d900b758d6ff8128dd9cac3c65a6db52c192c..9a50366456d7aa94b28a27fd5b4b29b655364b4f 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,6 +1,12 @@
+@@ -1,11 +1,17 @@
  [
 +{"key":"01cec65e1a0965b6","at":"+643","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
- {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"12afdfe82ec5a6e2","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES. F24: the import"},
 +{"key":"147d611800ec21df","at":"+604,18","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
+ {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
 +{"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
- {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
- {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..422b59b61a22814159833323f78348477992e701
@@ -82,10 +87,10 @@ index d6e731f675155e71843bf5fddbf8fa4f7adc9285..504e2129f3b2fe49a4fdac6d6033ee40
            <div data-mm-final-headline="place" style={{ margin: '10px 0 4px' }}>
              {/* A podium finish gets the trophy (silver and bronze below first). */}
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3b94ea684 100644
+index d5532ccb32447704c6321631e90fcd8414962600..0e719452f261d89d0b5ea4ba0690df0422df9911 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -31,7 +31,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
+@@ -32,7 +32,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
  import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
  import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
  import { db } from '../../firebase.js';
@@ -94,7 +99,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3
  import { GP_RACE_CSS } from './grandPrixTheme.js';
  import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
  import {
-@@ -601,8 +601,27 @@ export function ChallengeRound({
+@@ -606,8 +606,27 @@ export function ChallengeRound({
      ? lockedAnswerLine({ waitingForGo, waitingForResume, noteHasFocus: lockNoteHasFocus })
      : null;
  
@@ -122,7 +127,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3
        {/* The start lights' styles (grandPrixTheme.js): this round is also a
            teacher's dry run, which has no student page around it. */}
        <style>{GP_RACE_CSS}</style>
-@@ -633,7 +652,7 @@ export function ChallengeRound({
+@@ -638,7 +657,7 @@ export function ChallengeRound({
                  type="button"
                  data-mm-read-aloud="1"
                  onClick={() => speakAloud(promptText)}
@@ -131,7 +136,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3
                >
                  <span aria-hidden="true">🔊 </span>Read aloud
                </button>
-@@ -766,32 +785,15 @@ export function ChallengeRound({
+@@ -771,32 +790,15 @@ export function ChallengeRound({
        {submitError && <div role="alert" style={{ padding: 11, borderRadius: 9, background: '#4a3708', color: '#ffe9a8', border: '1px solid #f9ab00' }}>{submitError}</div>}
        {pending && !result && <button type="button" onClick={retryPending}>Retry locked answer</button>}
        {!result && !pending && (answeredOnServer || alreadyRecorded) && <div aria-live="polite" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{liveShell ? 'Your answer for this round is recorded. The results show when the round ends.' : 'Your answer for this round is recorded. Wait for your teacher to start the next round.'}</div>}
@@ -273,10 +278,10 @@ index 0000000000000000000000000000000000000000..65a69d5991e7a98f55cd3c75a8034b0b
 +  },
 +];
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 0e03b0fd38f2c419b8bce731ce3d2a4af85b9fb5..14f70e576b2599fca447012fcbc68353db9a8253 100644
+index 471782aaeab2f654376b45f44d6056db643dfea9..0ebf19260152c9d7c7c733cada980bb1fa98ae4e 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
-@@ -1471,6 +1471,15 @@ const handlers = {
+@@ -1517,6 +1517,15 @@ const handlers = {
      harnessStore.update(`liveChallengeInvites/${studentId}`, { status: room.status === 'running' ? 'running' : 'joined' });
      return { roomId, joined: true, playerKey: invite.playerKey, rejoined };
    },

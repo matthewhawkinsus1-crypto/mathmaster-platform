@@ -15,16 +15,17 @@ index 0000000000000000000000000000000000000000..423f1f3989720451ea960354994408bc
 +
 +Held by `tests/browser/accessibilityFixes/cases/contrast.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4184c98a4b2ce8f1274803c64a047af3..c89b2f9aa47e05f4d5fd63e4ba5c2d35edd6b157 100644
+index 948fe61c9c4fcffdf3b5bf6215bee5da4c430511..8a13955e981bf2e93a45aa078bdc38e450081585 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+@@ -5,6 +5,7 @@
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
- {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
- ]
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..50df5e3061b776767d09ffd5052d0c6c94a3a260
@@ -36,10 +37,10 @@ index 0000000000000000000000000000000000000000..50df5e3061b776767d09ffd5052d0c6c
 +{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612737fc6d40f181debb4ebe4d1c65225c..62157ddc0a99989fb2b47440bca0bd1daf512f57 100644
+index 85fdf3d6ec547c8665bc065be99615f6bbad6807..706dc9f9357367970838e51f7e1d2c4ef5449fea 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -3652,7 +3652,7 @@ function QuestionEngineBody({
+@@ -3673,7 +3673,7 @@ function QuestionEngineBody({
            it instead (`outcomeInTool`, PQ-022): one place, one announcement.
            A closed question says it once, in the closed card below (RUN-6). */}
        {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (

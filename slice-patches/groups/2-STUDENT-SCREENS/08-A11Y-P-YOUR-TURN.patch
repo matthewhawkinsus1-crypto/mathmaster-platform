@@ -15,15 +15,17 @@ index 0000000000000000000000000000000000000000..b721e8b670e327369a58baa877130505
 +
 +Held by `tests/browser/accessibilityFixes/cases/your-turn.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..6c2edc58a41bd4df1eae8ad730161cbdf6c00492
---- /dev/null
+index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..00365348bf33adb229eb27e18e790c8747d6f23b 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
-+{"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
-+]
++{"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..176c58b80ebe68e482775d174b1908c9a297c27f
@@ -36,10 +38,10 @@ index 0000000000000000000000000000000000000000..176c58b80ebe68e482775d174b1908c9
 +{"key":"d289af40793c2f1f","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 0284d59d71375305fb04b293408578cf081200d5..89b216462a654f5165cffcb89307dbffccf28f22 100644
+index 127205622d30a6ab412ca3eecd1771bde95d28f1..8cc6c791cc1aef04d8f8c6d8fc97e8034a558cc2 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
-@@ -2734,14 +2734,14 @@ export default function StepByStepAlgebra({
+@@ -2741,14 +2741,14 @@ export default function StepByStepAlgebra({
            PQ-025) — it sat on "Reset work" at 1366x768. */}
        <div className={embedded ? 'algebra-embedded-toolbar' : 'algebra-toolbar'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: embedded ? '8px 12px' : '12px', flexWrap: 'wrap', marginBottom: embedded ? '8px' : '16px' }}>
          {embedded ? (
@@ -141,7 +143,7 @@ index 0000000000000000000000000000000000000000..fab01b23c3982af37757cdb68f70e7ac
 +  },
 +];
 diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
-index 1c05ccf80daaf6dab80d5243e362e2c65a346aa3..f973bc018b24ac7671317270a6fe1635ccf4d64d 100644
+index 83f485a39b098da2ed995b74787c250438d5d69f..0b00b692e7b942fa8bfb2e5d7ea7418aea3eb070 100644
 --- a/tests/platform/workedExamplePlayer.test.mjs
 +++ b/tests/platform/workedExamplePlayer.test.mjs
 @@ -348,6 +348,12 @@ test('"Your turn" puts focus where the student can act: the answer, the next emp

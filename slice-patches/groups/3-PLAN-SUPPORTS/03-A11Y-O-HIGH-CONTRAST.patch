@@ -15,16 +15,17 @@ index 0000000000000000000000000000000000000000..3c6f2bba79a19fc01df2f7246b273f9c
 +
 +Held by `tests/browser/accessibilityFixes/cases/high-contrast.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index 1bddb47b6dffaf3aed1dcf2e7c241b0fc8a15c43..66c8b5b1f83d840b7d4ce343ca565bcb4deef0ef 100644
+index 61834f88a01a2764c0a31893bc4b89c09c4309a4..ed1898d6f04301bb257aa1d8e9411fee8de2b520 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
  [
  {"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 +{"key":"6c0f40df297530e8","at":"+363,11","box":"a","what":"NEEDS THE OWNER'S YES. F39: the edges are the theme's strongest colour, not black in both themes (WCAG 1.4.11)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
- {"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
- ]
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..a41013b013ebaf8da86d0dadae879d90803486b1
@@ -35,7 +36,7 @@ index 0000000000000000000000000000000000000000..a41013b013ebaf8da86d0dadae879d90
 +{"key":"dce1aa62fe345c2b","at":"+876","box":"a","what":"NEEDS THE OWNER'S YES. The same change as the rest of this file"}
 +]
 diff --git a/src/App.css b/src/App.css
-index c0767e2aa2805f755052bca6de2ea9d16364b2bc..361d76a7b15a6cf439f5a577bbb6610075f002d5 100644
+index 681d1a6882a0c3c8af8b05d71da4271b164c4b60..d5ecf27cf08ebd3ad6b5ef18d9bc4d4d566b884a 100644
 --- a/src/App.css
 +++ b/src/App.css
 @@ -360,7 +360,17 @@

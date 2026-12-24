@@ -24,52 +24,76 @@ index 0000000000000000000000000000000000000000..abec7e69eae556cdbe56be9baea9f569
 +
 +Held by `tests/browser/accessibilityFixes/cases/declutter.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 26eb7093552946d48f519d1c56722fa3b4b9a3b6..2d22dc064158eb847be3bc90159d9d98d8f1c501 100644
+index 84f6ebeeeb83e0c59744acee592be70dae94d737..149f38588b4bfe9d85a248a874ddd928082b7583 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,4 +1,4 @@
- [
--{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
--{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
+@@ -10,16 +10,16 @@
+ {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 +{"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
+ {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+-{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
++{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index c89b2f9aa47e05f4d5fd63e4ba5c2d35edd6b157..37e65e2e734b7a6e4258480e8a274367208c90d7 100644
+index 8a13955e981bf2e93a45aa078bdc38e450081585..8a6eea190025fd3b55391f6866e38de38c5f12a2 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,6 +1,15 @@
+@@ -1,16 +1,25 @@
  [
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
 +{"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
 +{"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
--{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
-+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 +{"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 +{"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 +{"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++{"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index d029d61f8e89f30c74bd06799b140db9f0f945df..f71ea71fe9cb0a9c4536beb7588d526ca7881b6f 100644
+index 399ef2304989ed664b4f8062c1f56e29c104bc4a..74b6d8965b09b23b6611d59d8342142c8e48b5c9 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,6 +1,10 @@
+@@ -1,8 +1,12 @@
  [
  {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 +{"key":"94106f331e028b39","at":"+1019","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
  {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
- {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
- {"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
 diff --git a/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json b/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..6d3e85aadbf6f3a713a71da404a4aa6211092fd6
@@ -108,17 +132,26 @@ index 0000000000000000000000000000000000000000..aa1bbb139d1783a74e0dbc9008aff4ab
 +{"key":"c047fa083e4d6e72","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..ce1f0f6c6434a8d763874ab90003043f01aa3ddd
---- /dev/null
+index 2e01127fe6bcfe592d283b20e536af7031a76e0f..4baabc51bcdfa4e93a7f4646e8f68363c25f925e 100644
+--- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"426b0a341db16cbb","at":"+423","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -6,6 +6,7 @@
+ {"key":"62d69da93e395f13","at":"+406","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"71727bcde13f01c7","at":"+389","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"75d310e192a2e9ed","at":"+361","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
 +{"key":"762fab2e81c5cc4c","at":"+278","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7bd17ab3881795d8","at":"+447","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7c47a7be5c711b95","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+@@ -14,6 +15,8 @@
+ {"key":"a6d56713b568c1b9","at":"+363,4","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"ba1b8ce200e332a3","at":"+231,16","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"bd975c2d8f67e5e4","at":"+414,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"c121ef2942915f2f","at":"+449,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"c240200ad64bfdba","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"e574d47dd5fca037","at":"+425,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
-+]
+ {"key":"cc93beb8be42b1d0","at":"+451,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"d0ce288ea01b884f","at":"+140","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"dbaf0c70ca5f547b","at":"+294","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
 index 3db5602a510c6062d91606fd57ece3a1a5da83fb..6069ac7a108e79442510d6a018f288ea783711c4 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
@@ -155,7 +188,7 @@ index d27d5a3e191a465df5da32ad6ee8cfceb5eb1c56..da0ac253735de84242fb317bbeb40541
 +{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index 9230e73680b3182e9d23953a6699940c77b0b5d3..56886e1bfe998eff3be474a5b3f4e2689bac48db 100644
+index 574a1e90119908d5855880df83751f5aed55633f..992c88d5f6ca060af982e5f69209f0d7bc40fd5c 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -166,7 +199,7 @@ index 9230e73680b3182e9d23953a6699940c77b0b5d3..56886e1bfe998eff3be474a5b3f4e268
  import { useLargerText } from './platform/layout/largerText.js';
  import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
  import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
-@@ -375,6 +376,7 @@ function App() {
+@@ -379,6 +380,7 @@ function App() {
    const [user, setUser] = useState(null);
    // Larger text, the accommodation, is one root size for every student screen.
    useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
@@ -175,10 +208,10 @@ index 9230e73680b3182e9d23953a6699940c77b0b5d3..56886e1bfe998eff3be474a5b3f4e268
    const [sessionHydrating, setSessionHydrating] = useState(false);
    const [sessionHydrationError, setSessionHydrationError] = useState(null);
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a5352bedc91a 100644
+index 706dc9f9357367970838e51f7e1d2c4ef5449fea..7ce39c7b5d980124a7858e23aed2049fafa16a88 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -128,6 +128,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
+@@ -130,6 +130,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
  // Asks exampleOpensByItself every condition but the example's own fade, which
  // only the played example knows (a Step Algebra example played when wanted).
  const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
@@ -187,7 +220,7 @@ index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a535
  const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
  import QuestionModuleBoundary from './QuestionModuleBoundary';
  import QuestionResolutionBoundary, { QuestionResolutionFailure, questionFailureContext, recordQuestionResolutionDiagnostic } from './QuestionResolutionBoundary';
-@@ -3262,6 +3264,15 @@ function QuestionEngineBody({
+@@ -3283,6 +3285,15 @@ function QuestionEngineBody({
    // graph questions — the student was several screens away from the control that
    // takes back the arrow they just drew. The work bar keeps them beside the
    // submit button at the bottom of the viewport instead.
@@ -203,7 +236,7 @@ index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a535
    const questionWorkBar = (
      <>
        {/* Every tool in this bar is an icon plus a word in its own span, so a
-@@ -3269,9 +3280,9 @@ function QuestionEngineBody({
+@@ -3290,9 +3301,9 @@ function QuestionEngineBody({
            and keep ONE row (MathToolMobileLayout.css). The word stays in the
            accessible name. */}
        {/* No Undo for work that has no history (pass 3, TOOL-2): a greyed ↶ Undo that can never work is hidden, not shown. */}
@@ -215,7 +248,7 @@ index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a535
          {scratchpadLoading ? 'Opening…' : <><span aria-hidden="true">✎</span><span className="mathmaster-action-label"> Scratchpad</span></>}
        </button>}
        {!calculatorInToolbar && !hostToolbar && <button
-@@ -3306,7 +3317,7 @@ function QuestionEngineBody({
+@@ -3327,7 +3338,7 @@ function QuestionEngineBody({
            aria-haspopup="dialog"
            aria-expanded={referenceSheetOpen}
            onClick={() => setReferenceSheetOpen((open) => !open)}
@@ -224,16 +257,16 @@ index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a535
          >
            <span aria-hidden="true">📐</span><span className="mathmaster-action-label"> {referenceSheet.buttonLabel || 'Reference sheet'}</span>
          </button>
-@@ -3322,7 +3333,7 @@ function QuestionEngineBody({
-           aria-label={notesNudge ? `${NOTES_BUTTON_LABEL}. ${NOTES_NUDGE_TEXT}` : NOTES_BUTTON_LABEL}
-           title={notesNudge ? NOTES_NUDGE_TEXT : NOTES_BUTTON_TITLE}
+@@ -3343,7 +3354,7 @@ function QuestionEngineBody({
+           aria-label={notesNudge ? `${notesLabel}. ${NOTES_NUDGE_TEXT}` : notesLabel}
+           title={notesNudge ? NOTES_NUDGE_TEXT : directionsOnly ? undefined : NOTES_BUTTON_TITLE}
            onClick={openNotes}
 -          style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
 +          style={{ ...foldedAway, minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
          >
-           <span aria-hidden="true">📓</span><span className="mathmaster-action-label"> {NOTES_BUTTON_LABEL}</span>
+           <span aria-hidden="true">{directionsOnly ? '📖' : '📓'}</span><span className="mathmaster-action-label"> {notesLabel}</span>
            {notesNudge ? <span className="mm-notes-nudge-dot" aria-hidden="true" /> : null}
-@@ -3364,7 +3375,7 @@ function QuestionEngineBody({
+@@ -3385,7 +3396,7 @@ function QuestionEngineBody({
            anywhere else close it, and the action inside keeps its own name. 
            The button is a tool of the bar like the others (a direct child, so
            the phone bar sizes it as one); its menu is fixed to the screen. */}
@@ -242,7 +275,7 @@ index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a535
          <>
            <button
              type="button"
-@@ -3387,6 +3398,27 @@ function QuestionEngineBody({
+@@ -3408,6 +3419,27 @@ function QuestionEngineBody({
            {moreActionsOpen ? (
              // Fixed to the screen, above the button: the bar clips what is drawn inside it on a phone.
              <span ref={moreMenuRef} data-work-bar-more-menu="" onKeyDown={closeMoreOnEscape} style={{ position: 'fixed', bottom: moreActionsPlace.bottom, right: moreActionsPlace.right, width: 'max-content', maxWidth: 'calc(100vw - 16px)', zIndex: 2147482000, display: 'grid', gap: 6, padding: 8, borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', boxShadow: '0 10px 30px rgba(0,0,0,0.22)', whiteSpace: 'nowrap' }}>
@@ -270,7 +303,7 @@ index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a535
                <button
                  className="mm-button-neutral"
                  type="button"
-@@ -3581,6 +3613,13 @@ function QuestionEngineBody({
+@@ -3602,6 +3634,13 @@ function QuestionEngineBody({
          </div>
        )}
  
@@ -285,10 +318,10 @@ index 62157ddc0a99989fb2b47440bca0bd1daf512f57..b057c2e84c913fcf2075dadcfb97a535
            grading vocabulary ("records the daily DOL grade during the active
            class window"), louder than the task it sat under. */}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index ec4affb6190a7b37a00e0021320e6d37323271ff..2d2bb5693c409d748862c784cd3176b28051cdf6 100644
+index 1ab094dc7d091652b0f3202f0c820d5850d32d1c..a090f345962bb7dacdce0023aa8a7d4daf5d0cc1 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -1016,9 +1016,9 @@ export function createAssignmentWorkspaceView(
+@@ -1034,9 +1034,9 @@ export function createAssignmentWorkspaceView(
                  )}
                </div>
                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -300,7 +333,7 @@ index ec4affb6190a7b37a00e0021320e6d37323271ff..2d2bb5693c409d748862c784cd3176b2
                  {/* Which version a section hands out is the teacher's setting,
                      not something a student acts on (pass 3, RUN-16). */}
                  {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
-@@ -1051,7 +1051,7 @@ export function createAssignmentWorkspaceView(
+@@ -1069,7 +1069,7 @@ export function createAssignmentWorkspaceView(
                )}
              </div>
  
@@ -309,7 +342,7 @@ index ec4affb6190a7b37a00e0021320e6d37323271ff..2d2bb5693c409d748862c784cd3176b2
                <div style={{ textAlign: 'right', minWidth: 190 }}>
                  <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textTransform: 'uppercase', fontWeight: 900 }}>
                    {preview
-@@ -1225,7 +1225,7 @@ export function createAssignmentWorkspaceView(
+@@ -1243,7 +1243,7 @@ export function createAssignmentWorkspaceView(
                    </span>
                    <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
                  </div>
@@ -386,16 +419,16 @@ index 6f695a7f240c98bd6e6969f7f443050bb7a6eca5..c8d955b55d4ec4a6395531db60574b3d
              {passSummary.totalCompletedPasses > 0 && (
                <> · <strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>
 diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
-index 586e66392701b63bf914ca7660c847b52fcc6d7a..3a677122fe346cfc35a46bc36c237a038fa99058 100644
+index 5d59fceb1529548df3f3d01b1ce953a1e5f00c47..5c2b1ba672400b90457d4a4c3e245a1e6333cc63 100644
 --- a/src/components/student/WeeklyPathGoalPanel.jsx
 +++ b/src/components/student/WeeklyPathGoalPanel.jsx
-@@ -271,11 +271,11 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
+@@ -287,11 +287,11 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
            {session.studentLabel || session.teksCode}
          </div>
  
 -        <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
 +        <div data-clutter="hide" style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
-           {choice.chose ? `You chose this instead of ${choice.recommendedLabel}` : 'Recommended for you'}
+           {choice.chose ? `${teacherView ? 'The student' : 'You'} chose this instead of ${choice.recommendedLabel}` : teacherView ? 'Recommended' : 'Recommended for you'}
          </div>
  
 -        <div style={MUTED}>{session.studentExplanation}</div>
@@ -403,16 +436,21 @@ index 586e66392701b63bf914ca7660c847b52fcc6d7a..3a677122fe346cfc35a46bc36c237a03
  
          {done ? (
            <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
-@@ -420,9 +420,10 @@ export default function WeeklyPathGoalPanel({
-             </h2>
-             {!complete && (
+@@ -446,9 +446,14 @@ export default function WeeklyPathGoalPanel({
                <p style={{ ...MUTED, margin: '5px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
-+                MathMaster picked these for you<span data-clutter="hide"> and says why</span>.{' '}
-                 {swapOffered
+                 {teacherView
+                   ? 'MathMaster picked these for the student and says why. They can be done in any order.'
+-                  : swapOffered
 -                  ? 'MathMaster picked these for you and says why. Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
 -                  : 'MathMaster picked these for you and says why. Do them in any order.'}
-+                  ? 'Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
-+                  : 'Do them in any order.'}
++                  : (
++                    <>
++                      MathMaster picked these for you<span data-clutter="hide"> and says why</span>.{' '}
++                      {swapOffered
++                        ? 'Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
++                        : 'Do them in any order.'}
++                    </>
++                  )}
                </p>
              )}
            </div>

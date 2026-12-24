@@ -14,19 +14,22 @@ index 0000000000000000000000000000000000000000..b6d0c949ed500cfbb722f2698034fef3
 +
 +Held by `tests/browser/accessibilityFixes/cases/zoom.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..c9e183595c06f4fb24c8eac395b57cfd2b539b45
---- /dev/null
+index 986124b72c9b60eecd1ab1af8fd49603ef19e55b..fd8d99add7631f11763628b3b9e81cbb19cce174 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"}
-+]
+@@ -1,6 +1,7 @@
+ [
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 diff --git a/src/App.css b/src/App.css
-index 0b21a4a6db55264a6a71b4572acee29f5b676088..056641829070239b288d0289795143b7941f7ed1 100644
+index a0e01d2de944eedcd1ca3b1a9d64eb10c189c76a..f9d5e84d061e66c50ec41bc06ce0865a24541290 100644
 --- a/src/App.css
 +++ b/src/App.css
-@@ -1979,6 +1979,12 @@
+@@ -1989,6 +1989,12 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
    .mathmaster-assignment-screen .mathmaster-assignment-status-panel {
      display: grid;
    }

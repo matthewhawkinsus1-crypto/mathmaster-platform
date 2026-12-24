@@ -171,36 +171,45 @@ index 0000000000000000000000000000000000000000..b6d0c949ed500cfbb722f2698034fef3
 +
 +Held by `tests/browser/accessibilityFixes/cases/zoom.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..371edd4ac7e40b3ab45bbd224c41ec7527ffe4ff
---- /dev/null
+index 986124b72c9b60eecd1ab1af8fd49603ef19e55b..7a1360d547834e3f07289a702a5c840b357d83e8 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,9 +1,11 @@
+ [
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 +{"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
-+{"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
-+]
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"f1420fa1b478cf47","at":"+2672","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"f8e586276815879a","at":"+2665,3","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"fa5e09544cb81f2a","at":"+858,15","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index abb21f7f4184c98a4b2ce8f1274803c64a047af3..c89b2f9aa47e05f4d5fd63e4ba5c2d35edd6b157 100644
+index 948fe61c9c4fcffdf3b5bf6215bee5da4c430511..8a13955e981bf2e93a45aa078bdc38e450081585 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+@@ -5,6 +5,7 @@
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
- {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
- ]
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..6c2edc58a41bd4df1eae8ad730161cbdf6c00492
---- /dev/null
+index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..00365348bf33adb229eb27e18e790c8747d6f23b 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
-+{"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
-+]
++{"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 diff --git a/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json b/docs/plans/switch-ledger/src/app/student/QuestionChooser.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..e5c5475660398c136f515a56a1e4d1e550bd1589
@@ -211,29 +220,36 @@ index 0000000000000000000000000000000000000000..e5c5475660398c136f515a56a1e4d1e5
 +{"key":"f62ed6e30f022406","at":"+1,52 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F5: a select that looks on an arrow key and opens on Enter or on a choice by mouse; the question is unchanged until then (WCAG 3.2.2)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..ab669dfc2d920b1ac63c50205b697c3a6f167fa4
---- /dev/null
+index c44faf68aaa5862b2d7228a6ff1117f303e952f7..b7f7192552c273758c15e2b79d16c8d5e38a6d6a 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -0,0 +1,8 @@
-+[
+@@ -1,7 +1,13 @@
+ [
 +{"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
 +{"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
 +{"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 +{"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
 +{"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..68c9f08057b251d43d3d4319bf46a1c39af0bd14
---- /dev/null
+index d3d9adc70de7f104b4251620fa007995c323b79e..4f8865ae53b4adad706a7f962bfcc5d0c39aa956 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
 +{"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
-+{"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"}
-+]
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+ {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..548735686e5f55e1b6f2e6de49aff1550570fa7c
@@ -245,22 +261,27 @@ index 0000000000000000000000000000000000000000..548735686e5f55e1b6f2e6de49aff155
 +{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index cc0cfea6384f685344efc2f0bc87036efbe9933c..8e7ed1ec545f202b34ede48baf08a7bd4128cbf2 100644
+index 017d900b758d6ff8128dd9cac3c65a6db52c192c..9a50366456d7aa94b28a27fd5b4b29b655364b4f 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,6 +1,12 @@
+@@ -1,11 +1,17 @@
  [
 +{"key":"01cec65e1a0965b6","at":"+643","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
- {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"12afdfe82ec5a6e2","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES. F24: the import"},
 +{"key":"147d611800ec21df","at":"+604,18","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
+ {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
 +{"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
- {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
- {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..422b59b61a22814159833323f78348477992e701
@@ -351,19 +372,20 @@ index 0000000000000000000000000000000000000000..7bd12a5c1c5337dc805c9bbedce85b07
 +{"key":"21fefd8b9253df5f","at":"+1278,8","box":"a","what":"NEEDS THE OWNER'S YES. G1: after a step change, if focus is nowhere or on a dead button, go to the step's heading (WCAG 2.4.3)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..3e427f2f6eb0429f6c129b5533c7c4479a5b5ab9
---- /dev/null
+index 21e163e214930e077bbbf15edb4d1ab213d0b9f8..a81d7d68d1a83c9169073f8e019969330b25e462 100644
+--- a/docs/plans/switch-ledger/src/theme/tokens.css.json
 +++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"}
-+]
+@@ -1,4 +1,5 @@
+ [
++{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"},
+ {"key":"c786b8f16cc28927","at":"+150,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"e80232db40bef38c","at":"+61,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
+ ]
 diff --git a/src/App.css b/src/App.css
-index 0b21a4a6db55264a6a71b4572acee29f5b676088..f83ba479bbc82357538107fcb42d0cb549f71125 100644
+index a0e01d2de944eedcd1ca3b1a9d64eb10c189c76a..e7cb4a41e0494a2b83f4e9f8bf4ea3e46c0d863b 100644
 --- a/src/App.css
 +++ b/src/App.css
-@@ -1110,6 +1110,10 @@
+@@ -1114,6 +1114,10 @@
      display: none !important;
    }
  
@@ -374,7 +396,7 @@ index 0b21a4a6db55264a6a71b4572acee29f5b676088..f83ba479bbc82357538107fcb42d0cb5
    .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
      display: block;
    }
-@@ -1979,6 +1983,12 @@
+@@ -1989,6 +1993,12 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
    .mathmaster-assignment-screen .mathmaster-assignment-status-panel {
      display: grid;
    }
@@ -388,10 +410,10 @@ index 0b21a4a6db55264a6a71b4572acee29f5b676088..f83ba479bbc82357538107fcb42d0cb5
  
  @media (max-width: 768px) and (orientation: portrait) {
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 361b41612737fc6d40f181debb4ebe4d1c65225c..62157ddc0a99989fb2b47440bca0bd1daf512f57 100644
+index 85fdf3d6ec547c8665bc065be99615f6bbad6807..706dc9f9357367970838e51f7e1d2c4ef5449fea 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -3652,7 +3652,7 @@ function QuestionEngineBody({
+@@ -3673,7 +3673,7 @@ function QuestionEngineBody({
            it instead (`outcomeInTool`, PQ-022): one place, one announcement.
            A closed question says it once, in the closed card below (RUN-6). */}
        {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (
@@ -401,10 +423,10 @@ index 361b41612737fc6d40f181debb4ebe4d1c65225c..62157ddc0a99989fb2b47440bca0bd1d
                check of the Thanksgiving packets, 2026-11-21): the miss's own
                message, then the generic "Not quite. You can try again…". */}
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 0284d59d71375305fb04b293408578cf081200d5..89b216462a654f5165cffcb89307dbffccf28f22 100644
+index 127205622d30a6ab412ca3eecd1771bde95d28f1..8cc6c791cc1aef04d8f8c6d8fc97e8034a558cc2 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
-@@ -2734,14 +2734,14 @@ export default function StepByStepAlgebra({
+@@ -2741,14 +2741,14 @@ export default function StepByStepAlgebra({
            PQ-025) — it sat on "Reset work" at 1366x768. */}
        <div className={embedded ? 'algebra-embedded-toolbar' : 'algebra-toolbar'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: embedded ? '8px 12px' : '12px', flexWrap: 'wrap', marginBottom: embedded ? '8px' : '16px' }}>
          {embedded ? (
@@ -480,10 +502,10 @@ index 0000000000000000000000000000000000000000..2f4abc4cfde2b2440ac7004544bacd40
 +  );
 +}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a8365ef1bfffcf035997e06eacf1ab6249c36205..0bac24329716d1a4c56626b8efa3b500b2e8f25c 100644
+index 1d97e7501b011337ba960a08e53424967d16f2fd..03b2224b8569f8919301ee647da921d8acc9ae01 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -49,6 +49,7 @@ import {
+@@ -50,6 +50,7 @@ import {
  } from '../../platform/liveChallenge/warmupChallengeLink.js';
  import { NO_RECORDS } from './noRecords.js';
  import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
@@ -491,7 +513,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..0bac24329716d1a4c56626b8efa3b500
  import { db } from '../../firebase.js';
  import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
  import { districtSetting } from '../../platform/district/districtSettings.js';
-@@ -988,6 +989,8 @@ export function createAssignmentWorkspaceView(
+@@ -1006,6 +1007,8 @@ export function createAssignmentWorkspaceView(
              </section>
            )}
  
@@ -500,7 +522,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..0bac24329716d1a4c56626b8efa3b500
            <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
              <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 5 }}>
-@@ -1141,18 +1144,14 @@ export function createAssignmentWorkspaceView(
+@@ -1159,18 +1162,14 @@ export function createAssignmentWorkspaceView(
                    </div>
                    <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
                      <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
@@ -521,7 +543,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..0bac24329716d1a4c56626b8efa3b500
                      <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
                    </div>
                  </>
-@@ -1253,18 +1252,14 @@ export function createAssignmentWorkspaceView(
+@@ -1271,18 +1270,14 @@ export function createAssignmentWorkspaceView(
  
                <div className="mathmaster-unified-question-controls">
                  <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
@@ -543,7 +565,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..0bac24329716d1a4c56626b8efa3b500
                </div>
              </div>
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index 82b064a76b93b3220d37592478446f8799b42b64..e46c2eb37f058ac88988317625a1408ee519b139 100644
+index b29c70938385d2395328bf34e91c20335be62ca3..7b438aea93403807cb6f474f4ae30f0414dda52a 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -224,6 +224,14 @@ const bannerStyle = (tone) => ({
@@ -561,7 +583,7 @@ index 82b064a76b93b3220d37592478446f8799b42b64..e46c2eb37f058ac88988317625a1408e
  const screenTitle = { marginTop: 0, fontSize: 'clamp(calc(24 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(32 * var(--mm-px)))', lineHeight: 1.2 };
  // On the dark pause screen the title takes the screen's own white: a bare <h1>
  // takes the page's heading colour (index.css), which in the light theme is
-@@ -1081,7 +1089,7 @@ export const SecureExamContainer = ({
+@@ -1116,7 +1124,7 @@ export const SecureExamContainer = ({
      const summary = finishedSummary(session, { courseTest });
      const showResults = summary.canSeeResults && typeof onOpenResults === 'function';
      return (
@@ -601,10 +623,10 @@ index d6e731f675155e71843bf5fddbf8fa4f7adc9285..504e2129f3b2fe49a4fdac6d6033ee40
            <div data-mm-final-headline="place" style={{ margin: '10px 0 4px' }}>
              {/* A podium finish gets the trophy (silver and bronze below first). */}
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3b94ea684 100644
+index d5532ccb32447704c6321631e90fcd8414962600..0e719452f261d89d0b5ea4ba0690df0422df9911 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -31,7 +31,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
+@@ -32,7 +32,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
  import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
  import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
  import { db } from '../../firebase.js';
@@ -613,7 +635,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3
  import { GP_RACE_CSS } from './grandPrixTheme.js';
  import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
  import {
-@@ -601,8 +601,27 @@ export function ChallengeRound({
+@@ -606,8 +606,27 @@ export function ChallengeRound({
      ? lockedAnswerLine({ waitingForGo, waitingForResume, noteHasFocus: lockNoteHasFocus })
      : null;
  
@@ -641,7 +663,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3
        {/* The start lights' styles (grandPrixTheme.js): this round is also a
            teacher's dry run, which has no student page around it. */}
        <style>{GP_RACE_CSS}</style>
-@@ -633,7 +652,7 @@ export function ChallengeRound({
+@@ -638,7 +657,7 @@ export function ChallengeRound({
                  type="button"
                  data-mm-read-aloud="1"
                  onClick={() => speakAloud(promptText)}
@@ -650,7 +672,7 @@ index c714799c3c1468418447bf5a1fef58734b2e9108..eff50037b113abc4c93bf97e620651d3
                >
                  <span aria-hidden="true">🔊 </span>Read aloud
                </button>
-@@ -766,32 +785,15 @@ export function ChallengeRound({
+@@ -771,32 +790,15 @@ export function ChallengeRound({
        {submitError && <div role="alert" style={{ padding: 11, borderRadius: 9, background: '#4a3708', color: '#ffe9a8', border: '1px solid #f9ab00' }}>{submitError}</div>}
        {pending && !result && <button type="button" onClick={retryPending}>Retry locked answer</button>}
        {!result && !pending && (answeredOnServer || alreadyRecorded) && <div aria-live="polite" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{liveShell ? 'Your answer for this round is recorded. The results show when the round ends.' : 'Your answer for this round is recorded. Wait for your teacher to start the next round.'}</div>}
@@ -926,10 +948,10 @@ index 8fb4416e00f16b1be25c3f8fa9de48d7c6916040..ba2068868c6d726cf2ee303505f19678
    // In Work View: whether the step has the height to be bounded, and how tall
    // its plane may be, as the step is laid out (stepRoom.js, WorkViewShell.css).
 diff --git a/src/theme/tokens.css b/src/theme/tokens.css
-index 9d17e04c05b4bb209aca03cc53b3fc4ad65d1cca..7f1b024b1f6211e692e451cd940be9eef5803968 100644
+index 8fe63116cccc9ed4951428173ecf87ad178ff1ce..755ec5b0319b996d3b3ab62767a0fded3b4c3ea4 100644
 --- a/src/theme/tokens.css
 +++ b/src/theme/tokens.css
-@@ -75,7 +75,7 @@
+@@ -72,7 +72,7 @@
    --mm-border-soft: #e8eaed;
    --mm-border: #dadce0;
    --mm-border-strong: #9aa0a6;
@@ -1469,10 +1491,10 @@ index 0000000000000000000000000000000000000000..3333d8fcd7b50422db9441e23b8ccf4a
 +  },
 +];
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 0e03b0fd38f2c419b8bce731ce3d2a4af85b9fb5..14f70e576b2599fca447012fcbc68353db9a8253 100644
+index 471782aaeab2f654376b45f44d6056db643dfea9..0ebf19260152c9d7c7c733cada980bb1fa98ae4e 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
-@@ -1471,6 +1471,15 @@ const handlers = {
+@@ -1517,6 +1517,15 @@ const handlers = {
      harnessStore.update(`liveChallengeInvites/${studentId}`, { status: room.status === 'running' ? 'running' : 'joined' });
      return { roomId, joined: true, playerKey: invite.playerKey, rejoined };
    },
@@ -1489,7 +1511,7 @@ index 0e03b0fd38f2c419b8bce731ce3d2a4af85b9fb5..14f70e576b2599fca447012fcbc68353
    // getMyWeeklyPathCompletions): the shared completion rule
    // (weeklyPathCompletion.mjs) over the student's own pathSessions documents —
 diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
-index 1c05ccf80daaf6dab80d5243e362e2c65a346aa3..f973bc018b24ac7671317270a6fe1635ccf4d64d 100644
+index 83f485a39b098da2ed995b74787c250438d5d69f..0b00b692e7b942fa8bfb2e5d7ea7418aea3eb070 100644
 --- a/tests/platform/workedExamplePlayer.test.mjs
 +++ b/tests/platform/workedExamplePlayer.test.mjs
 @@ -348,6 +348,12 @@ test('"Your turn" puts focus where the student can act: the answer, the next emp

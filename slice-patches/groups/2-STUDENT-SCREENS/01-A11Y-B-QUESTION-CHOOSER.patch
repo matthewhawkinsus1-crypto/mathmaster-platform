@@ -24,18 +24,23 @@ index 0000000000000000000000000000000000000000..e5c5475660398c136f515a56a1e4d1e5
 +{"key":"f62ed6e30f022406","at":"+1,52 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F5: a select that looks on an arrow key and opens on Enter or on a choice by mouse; the question is unchanged until then (WCAG 3.2.2)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..1a89b82456771d7d02cd73651491c8450e203bb8
---- /dev/null
+index c44faf68aaa5862b2d7228a6ff1117f303e952f7..35ea1d8026210f3c6b472cfb747995e458ec6e8c 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -0,0 +1,7 @@
-+[
+@@ -1,7 +1,12 @@
+ [
 +{"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
 +{"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
++{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 +{"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
 +{"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
-+]
+ ]
 diff --git a/src/app/student/QuestionChooser.jsx b/src/app/student/QuestionChooser.jsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..2f4abc4cfde2b2440ac7004544bacd406dfd6de0
@@ -95,10 +100,10 @@ index 0000000000000000000000000000000000000000..2f4abc4cfde2b2440ac7004544bacd40
 +  );
 +}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a8365ef1bfffcf035997e06eacf1ab6249c36205..f1634d5c7912be79757711a2fe37769a8136ab01 100644
+index 1d97e7501b011337ba960a08e53424967d16f2fd..fb2dc69f9e86855062392175e4aef579dfc45dd3 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -49,6 +49,7 @@ import {
+@@ -50,6 +50,7 @@ import {
  } from '../../platform/liveChallenge/warmupChallengeLink.js';
  import { NO_RECORDS } from './noRecords.js';
  import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
@@ -106,7 +111,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..f1634d5c7912be79757711a2fe37769a
  import { db } from '../../firebase.js';
  import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
  import { districtSetting } from '../../platform/district/districtSettings.js';
-@@ -1141,18 +1142,14 @@ export function createAssignmentWorkspaceView(
+@@ -1159,18 +1160,14 @@ export function createAssignmentWorkspaceView(
                    </div>
                    <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
                      <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
@@ -127,7 +132,7 @@ index a8365ef1bfffcf035997e06eacf1ab6249c36205..f1634d5c7912be79757711a2fe37769a
                      <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
                    </div>
                  </>
-@@ -1253,18 +1250,14 @@ export function createAssignmentWorkspaceView(
+@@ -1271,18 +1268,14 @@ export function createAssignmentWorkspaceView(
  
                <div className="mathmaster-unified-question-controls">
                  <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>

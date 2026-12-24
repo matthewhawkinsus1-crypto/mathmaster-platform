@@ -27,14 +27,15 @@ index 50df5e3061b776767d09ffd5052d0c6c94a3a260..41cfd37db4cb84ac59c944523a070066
 +{"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
  ]
 diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..3e427f2f6eb0429f6c129b5533c7c4479a5b5ab9
---- /dev/null
+index 21e163e214930e077bbbf15edb4d1ab213d0b9f8..a81d7d68d1a83c9169073f8e019969330b25e462 100644
+--- a/docs/plans/switch-ledger/src/theme/tokens.css.json
 +++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"}
-+]
+@@ -1,4 +1,5 @@
+ [
++{"key":"672cb762373b0668","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. F2: the light theme's control edge, #80868b, 3:1 or more on the page's surfaces"},
+ {"key":"c786b8f16cc28927","at":"+150,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"e80232db40bef38c","at":"+61,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
+ ]
 diff --git a/src/index.css b/src/index.css
 index cf4b08b98c03311adccf1c5680f053635072364d..981254be53948f68413014e43be01fd34efa2f03 100644
 --- a/src/index.css
@@ -74,10 +75,10 @@ index cf4b08b98c03311adccf1c5680f053635072364d..981254be53948f68413014e43be01fd3
  :root[data-theme='dark'] .mathmaster-question-stage :is(table, thead, tbody, tr, th, td) {
    background: var(--mm-surface) !important;
 diff --git a/src/theme/tokens.css b/src/theme/tokens.css
-index 9d17e04c05b4bb209aca03cc53b3fc4ad65d1cca..7f1b024b1f6211e692e451cd940be9eef5803968 100644
+index 8fe63116cccc9ed4951428173ecf87ad178ff1ce..755ec5b0319b996d3b3ab62767a0fded3b4c3ea4 100644
 --- a/src/theme/tokens.css
 +++ b/src/theme/tokens.css
-@@ -75,7 +75,7 @@
+@@ -72,7 +72,7 @@
    --mm-border-soft: #e8eaed;
    --mm-border: #dadce0;
    --mm-border-strong: #9aa0a6;

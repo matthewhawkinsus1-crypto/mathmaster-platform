@@ -6,7 +6,9 @@
 
 It holds group 1, its fix (1), and the two test changes (2a, 2a-2). It does not hold 2b, which waits for the owner. The owner said yes to the fix's 14 and 114 bytes (Q390).
 
-To make the merge commit on #928's branch: parents `14ba2d47c` and `df50a21a8`, with that tree.
+**Pushed to #928 as `6dd58cbca` on 24 December.** Audit nine: TAKE on this tree, nothing owed.
+
+The merge commit on #928's branch has: parents `14ba2d47c` and `df50a21a8`, with that tree.
 
 **Joined by hand:** `preflightSteps.js`, as the table below says (without the title line's fourth argument F15b fails), and `src/App.jsx`'s switch-ledger file, with every row of #958's and of this. Every ledger row of main is kept as it was.
 
@@ -14,9 +16,9 @@ To make the merge commit on #928's branch: parents `14ba2d47c` and `df50a21a8`, 
 | --- | --- | --- |
 | Ledger | exit 0 | exit 0 |
 | `accessibilityFixes.mjs` | 24 of 24 | 24 of 24 |
-| Held Recovery, setup guard, plain district walk, new teacher view parity, inner-screen Back | not run; all passed on `498674247` | running |
-| The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | lint, build and first load pass | running |
-| Full platform suite | 22,579 pass, 0 fail, 2 skipped, audit nine's run and ours | running |
+| Held Recovery, setup guard, plain district walk, new teacher view parity, inner-screen Back | not run; all passed on `498674247` | all pass |
+| The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | lint, build and first load pass | every command exits 0 |
+| Full platform suite | 22,579 pass, 0 fail, 2 skipped, audit nine's run and ours | 22,895 pass, 0 fail, 2 skipped, audit nine's run and ours |
 
 ## 1. `A11Y-GROUP-1-FIX.patch`: #928 must not merge without it
 
@@ -118,9 +120,9 @@ Case F23-page is red without it (all four classes shown) and green with it. Ledg
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
-**To be cut again:** #922, now on main, changes the same screen. The finished merge needs a new cut of this patch, checked with #922's own journey.
+sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. **New cut, 24 December. It needs a full suite, a fresh audit and the owner's own yes.**
 
-sha256 `d0674892904852d72890e2b5e4e633f8f05dc1113b5fb55bc17cf325b2c43562`, 13,611 bytes, on the tree of 2; with it `dc606cab3940e2534447393654b0533735867e14`. The code is the same as in its first cut. **It needs the owner's own yes.**
+**New in this cut.** #922 keeps a lesson on the screen while it is assigned with a class selected. On Cancel the lesson leaves the list, and its group with it, so the earlier cut left the keyboard on nothing. Now it goes to the list's heading, "Assignments". New case G6-class: red on the earlier cut's code, green now. All five G6 cases pass, and so does #922's own journey (L, both widths). Ledger exit 0.
 
 Commit message: "Library: Assign to class takes the keyboard to the lesson's dates and classes"
 
@@ -130,8 +132,8 @@ Commit message: "Library: Assign to class takes the keyboard to the lesson's dat
 
 When the form is opened from a lesson's menu on a phone, Cancel now also brings the page back to that lesson, about 570 px, with a mouse too (audit nine measured it).
 
-Cases G6 and G6-new are red without it, in each view. G6-menu and G6-menu-new hold the way in from a lesson's own menu: each goes red if the form takes the keyboard from the menu, if Cancel does not give it back, or if a keyboard that is somewhere else is moved. It adds no code to the first load: its form was already in a lazy chunk. Its full suite follows the two above.
+Cases G6 and G6-new are red without it, in each view. G6-menu and G6-menu-new hold the way in from a lesson's own menu: each goes red if the form takes the keyboard from the menu, if Cancel does not give it back, or if a keyboard that is somewhere else is moved. It adds no code to the first load: its form was already in a lazy chunk. Its full suite is still to run, and its first load is to be measured again.
 
 ## 4. Groups 2 and 3
 
-They go on in code. Their ledger rows do not go on by themselves, so they are cut again once #926 and #928 are on main.
+Cut again on #928's finished merge: `slice-patches/groups/`, each with its own README.

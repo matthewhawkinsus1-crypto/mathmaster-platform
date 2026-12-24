@@ -25,33 +25,39 @@ index 0000000000000000000000000000000000000000..6c7b26cc7f8a8136d04eff787d05ccf5
 +
 +Held by `tests/browser/accessibilityFixes/cases/larger-text.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index 371edd4ac7e40b3ab45bbd224c41ec7527ffe4ff..1bddb47b6dffaf3aed1dcf2e7c241b0fc8a15c43 100644
+index 7a1360d547834e3f07289a702a5c840b357d83e8..61834f88a01a2764c0a31893bc4b89c09c4309a4 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
- {"key":"ed4cb32b19b203bd","at":"+1106,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..26eb7093552946d48f519d1c56722fa3b4b9a3b6
---- /dev/null
+index 7ff317b9dab282727b62315063f1d3da3461ec13..84f6ebeeeb83e0c59744acee592be70dae94d737 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -16,8 +16,10 @@
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
+ {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+-{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
++{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 +{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index ab669dfc2d920b1ac63c50205b697c3a6f167fa4..d029d61f8e89f30c74bd06799b140db9f0f945df 100644
+index b7f7192552c273758c15e2b79d16c8d5e38a6d6a..399ef2304989ed664b4f8062c1f56e29c104bc4a 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -3,6 +3,7 @@
- {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
- {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+@@ -8,6 +8,7 @@
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
  {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 +{"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
  {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
  {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
@@ -78,14 +84,15 @@ index c88db41d18100be59fc48643cfb76a5e34af9da1..e424eff37ccca720399eb39739645544
  {"key":"c2b2a821ff384a3d","at":"+50,8","box":"a","what":"NEEDS THE OWNER'S YES. F38: high contrast is the theme's strongest words and edges, on the card and what is inside it (WCAG 1.4.3)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..61afd0ec428239d59b640e0336151a60df99b6ef
---- /dev/null
+index 1199ce46d6ed07d0b51c15827465f09d2571302f..6de7abb795fea941e5ab9b6f33f471ba172d489b 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"2385c3c70db39677","at":"+194,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
-+]
+@@ -1,4 +1,5 @@
+ [
++{"key":"2385c3c70db39677","at":"+194,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"6ef64cbd63d596f2","at":"+127","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"91d9ed8193fd6d55","at":"+407,2","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..16a52b65c7569817c48e81882318a592f6b5cba2
@@ -142,7 +149,7 @@ index 0000000000000000000000000000000000000000..8895f5e667f300cc814ac35ab877a90c
 +{"key":"378cced59b1ffbfd","at":"+1,42 (added)","box":"a","what":"NEEDS THE OWNER'S YES. F37: the one place that puts the setting on the root, counted so that two screens never make it larger twice"}
 +]
 diff --git a/src/App.css b/src/App.css
-index f83ba479bbc82357538107fcb42d0cb549f71125..c0767e2aa2805f755052bca6de2ea9d16364b2bc 100644
+index e7cb4a41e0494a2b83f4e9f8bf4ea3e46c0d863b..681d1a6882a0c3c8af8b05d71da4271b164c4b60 100644
 --- a/src/App.css
 +++ b/src/App.css
 @@ -350,17 +350,6 @@
@@ -164,7 +171,7 @@ index f83ba479bbc82357538107fcb42d0cb549f71125..c0767e2aa2805f755052bca6de2ea9d1
    color: var(--mm-text-strong);
    background: var(--mm-surface) !important;
 diff --git a/src/App.jsx b/src/App.jsx
-index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..9230e73680b3182e9d23953a6699940c77b0b5d3 100644
+index 990d554516e2d74c7bc7f78666af0aeeb5b01c41..574a1e90119908d5855880df83751f5aed55633f 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -175,9 +182,9 @@ index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..9230e73680b3182e9d23953a6699940c
  import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
  import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
  // The DOL recovery builders are teacher actions: they load with the teacher
-@@ -372,6 +373,8 @@ function App() {
+@@ -376,6 +377,8 @@ function App() {
    // the auth layer says is signed in.
-   const { toastSuccess, toastError, toastInfo, toastWarning, confirm: confirmAction } = useToast();
+   const { toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
    const [user, setUser] = useState(null);
 +  // Larger text, the accommodation, is one root size for every student screen.
 +  useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
@@ -185,10 +192,10 @@ index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..9230e73680b3182e9d23953a6699940c
    const [sessionHydrating, setSessionHydrating] = useState(false);
    const [sessionHydrationError, setSessionHydrationError] = useState(null);
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 0bac24329716d1a4c56626b8efa3b500b2e8f25c..ec4affb6190a7b37a00e0021320e6d37323271ff 100644
+index 03b2224b8569f8919301ee647da921d8acc9ae01..1ab094dc7d091652b0f3202f0c820d5850d32d1c 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -873,7 +873,6 @@ export function createAssignmentWorkspaceView(
+@@ -892,7 +892,6 @@ export function createAssignmentWorkspaceView(
            backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
            minHeight: '100vh',
            padding: '20px',
@@ -242,10 +249,10 @@ index 379f763751306d28d9170dbb118fe0b9a96155b9..406616c55bac64b3576e33b7e17aeefb
    }
    if (on.has(SUPPORT.HIGH_CONTRAST)) {
 diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
-index 0cc635dd4ea585dbcbc9bf1eea095c040d0664f3..2639448aa9b2fe4726e28cd83fe82eaf24436521 100644
+index 97a9370f9f1b8335cfe45154afa854ed7ca6f0ec..71e4c9eeddbe9c3c8daad905caf9fdf9c421be99 100644
 --- a/src/components/student/StudentAssignmentResult.jsx
 +++ b/src/components/student/StudentAssignmentResult.jsx
-@@ -192,7 +192,6 @@ export default function StudentAssignmentResult({
+@@ -198,7 +198,6 @@ export default function StudentAssignmentResult({
        style={{
          minHeight: '100vh', background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
          padding: '20px 14px 48px', fontFamily: '"Segoe UI", sans-serif',
