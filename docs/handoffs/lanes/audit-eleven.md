@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Joining date steps 1 and 2a for main after #954, with and without #988 (teacher view lane, at `7bdbebb40`, `joining-date/after-954/`) | `after-988-steps-1-and-2a.patch` `9e8b34ec12fd19f688949665573ab71a9a2a1f154bd2e0c96037d352c38750c2`; `step-1.patch` `67594157fa9749d5c95f72f0dba326d43795376379f4d1e42682029dd4104744`; `step-2a.patch` `c37f3d42e281743cd9e88502d9359e0b8a6ec7d26d6a0150220364f6b3667b30` | `1429c922c794`; `91a552ff0ea1` | `dd7d279140b6`; `c7e22a6e199e` then `a41c7066f9b5` (all match) | **Trees confirmed; the code is the code I judged. One correction: the lane's page gives each checksum against the wrong file.** With that mended, TAKE when the lane's full suite is clean. The rules line's condition is met by the lane's run: 482 passed, 0 failed (eighty-fourth round) |
 | The eight Teacher Home patches for main after #928 and #954, and after #988 too (teacher view lane, at `1030eb78a`; new files for patches 1 and 6 only) | `d8fa15ad7f0a5952…` (1), `5eee146f938869ac…` (6); the other six as before | `91a552ff0ea1`, and `1429c922c794` | after 4: `b65b12182ff8` and `35a2b7f47c4c`; after 8: `937357617478` and `e8d793d24967`; all sixteen match | **Trees confirmed.** Patches 1 and 6 carry the same lines as the cuts judged; the one joined ledger record lost nothing. The verdicts stand; no full suite has run on these bases (eighty-third round) |
 | Joining date step 2a, the server keeps the class a student left (teacher view lane, at `0a35dc4a2`) | `6e07e59183dd24ed…` (first 16, as the lane gives it) | main `df50a21a8c9c` with step 1's second cut, tree `0a75f311ef30` | `b56afc440c20` (matches) | **TAKE when the lane's related tests and full suite are clean.** Nine faults red; my same-period case is held. No file of the app changes. Goes out in the same functions release as step 1 (eighty-second round) |
 | The same, steps 1 and 2a in one, for #988 | `16be996060f3da43…` | #988's head `36cde31e2180` | `c1f8f828ebd7` (matches) | **Confirmed on #988's own head. NOT YET for the main the integrator expects:** on main after #928, #954 and #988 (tree `1429c922c794`) it does not apply; one ledger record clashes. It needs a cut for that main (eighty-second round) |
@@ -5471,6 +5472,38 @@ rounds).
 **Confirmed.** My verdicts on the eight patches stand. No full suite has run on these bases; the lane's clean
 runs were on main `df50a21a8c9c`. **Not checked:** builds and bytes here (the lane gives them), browser
 journeys, the joining step on top.
+
+## Eighty-fourth round, 24 December: the joining-date cuts after #954
+
+Teacher view lane, `slice-patches/joining-date/after-954/` at `7bdbebb40`: the cut I asked for in the
+eighty-second round.
+
+| File | sha256, taken from the branch | Goes on | Tree | Ledger |
+| --- | --- | --- | --- | --- |
+| `after-988-steps-1-and-2a.patch` | `9e8b34ec12fd19f6…` | main after #928, #954, #988 (`1429c922c794`) | `dd7d279140b6`, as stated | 0 |
+| `step-1.patch` | `67594157fa9749d5…` | main after #928, #954 (`91a552ff0ea1`) | `c7e22a6e199e`, as stated | 0 |
+| `step-2a.patch` | `c37f3d42e281743c…` | the tree above | `a41c7066f9b5`, as stated | 0 |
+
+**The checksums on the lane's page are against the wrong files.** Its table and its message give
+`9e8b34ec12fd19f6` for `step-1.patch`, `67594157fa9749d5` for `step-2a.patch` and `c37f3d42e281743c` for
+`after-988-steps-1-and-2a.patch`. The three files are right and give the right trees; the three numbers are
+each one row out. Whoever lands by checksum would stop on every one, so the page needs mending.
+
+- Lint 0 on `dd7d279140b6` and on `a41c7066f9b5`.
+- **The code is the code I judged.** Outside the ledger, each cut's lines are the same as the cut I read in
+  the eighty-second round (and step 1's as in the sixty-ninth): 0 differing, three times.
+- The one joined record, `functions/shared/classModel.mjs.json`: every row of both sides kept, none changed
+  (2 and 2 give 3; 3 and 2 give 4).
+- Platform tests that name the moved code: 216 of 216 on the #988 cut, 226 of 226 on the other.
+- The rules line, unchanged, gives `4e508dea24bd` on `91a552ff0ea1` and `4a4721ea5a02` on `1429c922c794`, as
+  the lane's page says.
+
+**The rules line.** The lane reports the whole rules suite: 482 passed, 0 failed, exit 0. Its run, on main.
+My condition is met: **the rules line is TAKE**, live before step 2b.
+
+**Steps 1 and 2a:** TAKE when the lane's full suite is clean, with the page's checksums mended.
+
+**Not checked:** the trees the lane names with Home patches underneath; the emulator suites; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
