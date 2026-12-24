@@ -49,4 +49,4 @@ Two new tests hold the first and third.
 - **Planted faults:** 38, all caught.
 - **On screen:** all 60 at 390 wide. That caught two faults the test had missed: "27 {,} 000" for 27,000, and tables too wide for a phone. Both are fixed and the test now holds them. Nine also at 1366, eight at 320 in dark mode with 150% text; there the wide tables scroll sideways. Not tried with a real screen reader.
 - **Lint** and the **switch ledger:** pass. No built file changes, so no build was run.
-- **Full platform suite:** queued after patches 6 and 7; added here when it ends.
+- **Full platform suite:** 22,504 tests: 22,502 pass, 0 fail, 2 skipped (run at `998449ef30c0`).
