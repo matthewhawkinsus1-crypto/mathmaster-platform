@@ -23,6 +23,7 @@ import {
   typedFractionKeyStep,
   typedFractionValueStep,
 } from './platform/math/typedFractionEntry.js';
+import { leaveForClosingBrace, placeholderLatex, stayInList } from './platform/math/typedSetEntry.js';
 import { climbToDepth, typedRootCommandStep, typedRootKeyStep } from './platform/math/typedRootEntry.js';
 import { insertIntoPower, rejoinDigitExponent, typedExponentCommandStep, typedExponentKeyStep } from './platform/math/typedExponentEntry.js';
 import { replaceWithCommonLog, typedSubscriptCommandStep, typedSubscriptKeyStep } from './platform/math/typedSubscriptEntry.js';
@@ -314,6 +315,9 @@ export default function MathInput({
   // A space typed after a whole number, waiting to see whether a mixed number
   // follows (GR33, typedFractionEntry.js mixedNumberKeyStep).
   const mixedNumberRef = useRef(null);
+  // A space typed in a bracket inside a set's braces: a comma next ends the
+  // bracket (typedSetEntry.js stayInList).
+  const commaLeavesRef = useRef(false);
   // A root the student opened by typing `sqrt` or `cbrt`, and its bracket
   // (typedRootEntry.js, F-RADICAL-TYPING).
   const typedRootRef = useRef(null);
@@ -541,7 +545,7 @@ export default function MathInput({
     // equations and expressions, where fence style carries no meaning.
     mathField.smartFence = toolProfile !== 'interval' && toolProfile !== 'orderedPair';
     mathField.smartSuperscript = true;
-    mathField.placeholder = placeholder ? `\\text{${placeholder}}` : '';
+    mathField.placeholder = placeholderLatex(placeholder);
     window.mathVirtualKeyboard?.hide?.();
 
     const handleInput = () => {
@@ -579,6 +583,7 @@ export default function MathInput({
         event.stopPropagation();
         typedFractionRef.current = null;
         mixedNumberRef.current = null;
+        commaLeavesRef.current = false;
         typedSubscriptRef.current = null;
         // A root typed as `sqrt(` stays watched: its `)` must still close it,
         // so sqrt(x^10)/2 is √(x¹⁰)/2, not √(x¹⁰/2). A digit put in the power
@@ -644,6 +649,10 @@ export default function MathInput({
       }
       if (subscriptStep.commonLog) replaceWithCommonLog(mathField);
       if (subscriptStep.climbTo !== null) climbToDepth(mathField, subscriptStep.climbTo);
+      // {3, 1/2} closes after the fraction, not inside it (typedSetEntry.js).
+      if (event.key === '}' && !event.isComposing) leaveForClosingBrace(mathField);
+      if (event.key === ',' && commaLeavesRef.current) mathField.executeCommand('moveAfterParent');
+      if (event.key !== 'Shift') commaLeavesRef.current = false;
       if (event.key === 'Enter' && onSubmit && !event.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
         event.stopPropagation();
@@ -667,6 +676,10 @@ export default function MathInput({
         mixedNumberRef.current = mathField.position === before
           ? mixedNumberSpaceStep(mathField.getValue?.(0, mathField.position, 'latex'))
           : null;
+        // In a list a space is only a space: {3, 1/2, -2} (typedSetEntry.js).
+        const list = stayInList(mathField, before);
+        if (list) mixedNumberRef.current = mixedNumberSpaceStep(list.typed);
+        commaLeavesRef.current = Boolean(list?.commaLeaves);
         emit(mathField.value);
         stabilizeMobileViewport();
         return;
@@ -698,6 +711,7 @@ export default function MathInput({
       typedFractionRef.current = null;
       typedExponentRef.current = null;
       mixedNumberRef.current = null;
+      commaLeavesRef.current = false;
       typedRootRef.current = null;
       typedSubscriptRef.current = null;
     };
@@ -731,6 +745,7 @@ export default function MathInput({
       typedFractionRef.current = null;
       typedExponentRef.current = null;
       mixedNumberRef.current = null;
+      commaLeavesRef.current = false;
       typedRootRef.current = null;
       typedSubscriptRef.current = null;
       // And so is the field's own undo history. MathLive keeps one per field,
@@ -815,6 +830,7 @@ export default function MathInput({
     if (action) {
       typedFractionRef.current = null;
       mixedNumberRef.current = null;
+      commaLeavesRef.current = false;
       typedRootRef.current = null;
       typedSubscriptRef.current = null;
       mathField.executeCommand?.(action);
@@ -827,6 +843,7 @@ export default function MathInput({
     const fractionStep = typedFractionCommandStep(typedFractionRef.current, command, mathField.value);
     typedFractionRef.current = fractionStep.state;
     mixedNumberRef.current = null;
+    commaLeavesRef.current = false;
     if (fractionStep.leaveFraction) mathField.executeCommand?.('moveAfterParent');
     // The same for a typed root: a keypad `)` closes it like the key, and
     // after its `)` a keypad key goes after the root (x² squares the root).
@@ -847,7 +864,9 @@ export default function MathInput({
     if (subscriptStep.swallow) return;
     if (subscriptStep.commonLog) replaceWithCommonLog(mathField);
     if (subscriptStep.climbTo !== null) climbToDepth(mathField, subscriptStep.climbTo);
-    mathField.insert(command, {
+    // A typed `{` already has its other side: the keypad's `}` goes past it.
+    if (command === '\\rbrace' && leaveForClosingBrace(mathField)) mathField.executeCommand('moveAfterParent');
+    else mathField.insert(command, {
       insertionMode: 'replaceSelection',
       selectionMode: /#0|#\?/.test(command) ? 'placeholder' : 'after',
     });

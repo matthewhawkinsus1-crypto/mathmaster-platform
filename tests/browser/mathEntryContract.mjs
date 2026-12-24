@@ -128,6 +128,42 @@ const ANSWER_CASES = [
   ['cbrt(x^12)/3', '\\frac{\\sqrt[3]{\\left(x^{12}\\right)}}{3}'],
   ['1/x^10+1', '\\frac{1}{x^{10}+1}'],
   ['x^10/2', '\\frac{x^{10}}{2}'],
+  // A list in brackets keeps what is typed after a space (typedSetEntry.js).
+  ['(3, 1/2)', '\\left(3,\\frac12\\right)'],
+  ['(x + 1/2)', '\\left(x+\\frac12\\right)'],
+  // A space after a finished item still closes a bracket nobody closes.
+  ['(1,2 ,(3,4', '\\left(1,2\\right),\\left(3,4\\right)'],
+  ['(1, 2 , (3, 4', '\\left(1,2\\right),\\left(3,4\\right)'],
+  ['(-3,1 U (2,5', '\\left(-3,1\\right)U\\left(2,5\\right)'],
+];
+
+// A set typed the way the box shows it, with spaces and with fractions, powers
+// and roots in it, is held as one set and marked right; a set with a wrong
+// member stays wrong (polish row 533). [key, typed, latex held, right? or null]
+const SET_ANSWERS = [
+  ['{3,1/2,-2}', '{3, 1/2, -2}', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3,1/2,-2}', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3, -2, 1/2}', '\\left\\lbrace3,-2,\\frac12\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3,-2,1/2}', '\\left\\lbrace3,-2,\\frac12\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{ 3 , 1/2 , -2 }', '\\left\\lbrace3,\\frac12,-2\\right\\rbrace', true],
+  ['{3,1/2,-2}', '{3, 1/2, 2}', '\\left\\lbrace3,\\frac12,2\\right\\rbrace', false],
+  ['{3,1/2,-2}', '{3, 12, -2}', '\\left\\lbrace3,12,-2\\right\\rbrace', false],
+  ['{1/2}', '{1/2}', '\\left\\lbrace\\frac12\\right\\rbrace', true],
+  ['{3,-2,1}', '{3, -2, 1}', '\\left\\lbrace3,-2,1\\right\\rbrace', true],
+  ['{1,1/x}', '{1, 1/x}', '\\left\\lbrace1,\\frac{1}{x}\\right\\rbrace', true],
+  ['{1,sqrt(2)}', '{1, sqrt 2}', '\\left\\lbrace1,\\sqrt2\\right\\rbrace', true],
+  // A mixed number in a set is one number (GR33), not 31/2. What the box holds:
+  // the set's marking does not read a mixed number yet.
+  ['{3 1/2,1}', '{3 1/2, 1}', '\\left\\lbrace3\\frac12,1\\right\\rbrace', null],
+  ['{3 1/2,1}', '{1, 3 1/2}', '\\left\\lbrace1,3\\frac12\\right\\rbrace', null],
+  // Brackets inside a set, with spaces, and points left open by a space
+  // (audit ten, 2026-12-23).
+  ['{2(x+1),3}', '{3, 2(x +1)}', '\\left\\lbrace3,2\\left(x+1\\right)\\right\\rbrace', true],
+  ['{2(x+1),3}', '{3, 2(x + 1)}', '\\left\\lbrace3,2\\left(x+1\\right)\\right\\rbrace', true],
+  ['{(1,2),(3,4)}', '{(1, 2), (3, 4)}', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
+  ['{(1,2),(3,4)}', '{ ( 1 , 2 ) , ( 3 , 4 ) }', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
+  ['{(1,2),(3,4)}', '{(1,2 ,(3,4 }', '\\left\\lbrace\\left(1,2\\right),\\left(3,4\\right)\\right\\rbrace', true],
+  ['{(1+sqrt(5))/2,(1-sqrt(5))/2}', '{(1 + sqrt(5))/2, (1 - sqrt(5))/2}', '\\left\\lbrace\\frac{\\left(1+\\sqrt{\\left(5\\right)}\\right)}{2},\\frac{\\left(1-\\sqrt{\\left(5\\right)}\\right)}{2}\\right\\rbrace', true],
 ];
 
 // An ordered pair types its brackets as characters (no smart fences): the
@@ -303,6 +339,37 @@ for (const [key, inputProfile, typed, expected] of SPELLING_ANSWERS) {
   if (verdict !== expected) failures.push(`spelling "${typed}" for the key ${key} is held as ${held} and graded ${verdict ? 'right' : 'wrong'}`);
   console.log(`${verdict === expected ? 'ok  ' : 'FAIL'} spelling    ${typed.padEnd(14)} -> ${held}  (key ${key}: ${verdict ? 'right' : 'wrong'})`);
 }
+
+for (const [key, typed, expected, right] of SET_ANSWERS) {
+  await typeInto('[data-entry="set"] math-field', typed);
+  const held = await page.evaluate(() => document.querySelector('[data-entry="set"] math-field').value);
+  const field = { id: 'answer', label: 'Solution set', answer: key, type: 'set', toolProfile: 'set' };
+  const verdict = gradeMultiAnswerResponse({ ...spellingQuestion(key, 'set'), answerFields: [field] }, { answer: held }).parts[0].isCorrect === true;
+  if (held !== expected || (right !== null && verdict !== right)) failures.push(`set "${typed}" for the key ${key}: held as ${held} (expected ${expected}), graded ${verdict ? 'right' : 'wrong'}`);
+  console.log(`${held === expected && (right === null || verdict === right) ? 'ok  ' : 'FAIL'} set         ${typed.padEnd(14)} -> ${held}  (key ${key}: ${verdict ? 'right' : 'wrong'})`);
+}
+
+// The on-screen keypad's braces, with a typed fraction before the closing one.
+const setBox = page.locator('[data-entry="set"]');
+await setBox.getByRole('button', { name: 'Show math tools' }).click();
+for (const [open, expected] of [['keypad', '\\lbrace3,\\frac12\\rbrace'], ['typed', '\\left\\lbrace3,\\frac12\\right\\rbrace']]) {
+  await typeInto('[data-entry="set"] math-field', open === 'typed' ? '{' : '');
+  if (open === 'keypad') await setBox.getByRole('button', { name: 'Insert opening set brace' }).click();
+  await page.keyboard.type('3,1/2', { delay: 15 });
+  await setBox.getByRole('button', { name: 'Insert closing set brace' }).click();
+  const held = await page.evaluate(() => document.querySelector('[data-entry="set"] math-field').value);
+  const field = { id: 'answer', label: 'Solution set', answer: '{3,1/2}', type: 'set', toolProfile: 'set' };
+  const right = gradeMultiAnswerResponse({ ...spellingQuestion('{3,1/2}', 'set'), answerFields: [field] }, { answer: held }).parts[0].isCorrect === true;
+  if (held !== expected || !right) failures.push(`set, ${open} opening brace and keypad closing brace: held as ${held}, graded ${right ? 'right' : 'wrong'}`);
+  console.log(`${held === expected && right ? 'ok  ' : 'FAIL'} keypad set  ${open.padEnd(14)} -> ${held}`);
+}
+
+// The empty box shows its example as it must be typed, braces and all (row 534).
+await page.evaluate(() => { document.querySelector('[data-entry="set"] math-field').value = ''; });
+await page.waitForTimeout(150);
+const shown = await page.evaluate(() => document.querySelector('[data-entry="set"] math-field').shadowRoot.querySelector('.ML__content-placeholder')?.textContent);
+if (shown !== '{1, 2, 3}') failures.push(`the empty set box shows "${shown}", not "{1, 2, 3}"`);
+console.log(`${shown === '{1, 2, 3}' ? 'ok  ' : 'FAIL'} placeholder ${shown}`);
 
 // The parent receives what the field holds (the value a grader reads).
 await typeInto('[data-entry="answer"] math-field', 'y=-2/3x+4');
