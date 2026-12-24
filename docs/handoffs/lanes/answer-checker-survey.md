@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 06:36 UTC: set a, `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch` alone, is clean** on main `60a4f37aa616`, tree `f94ea37b9760`: platform suite 22,559 tests, 0 fail, 2 skipped; tools 2,031 pass; 16 plain checks and lint exit 0; the first-load check passes; `student-teaching` and `every-question-renders` pass. On `df50a21a8c9c` (tree `0e02b5f95318`) its own tests, ledger and `switchLedger` are green, and its two browser jobs run once more. **It waits for the owner's yes.** The byte count against its main is still to be written.
+  - **Running:** the secure Test pair alone, tree `9cba4b091c54`. **Queued after it:** the labels alone, tree `955b4156e917`; then Live Challenge on the labels, tree `37590522ec8f`, with the 38 emulator suites.
+
 - **2026-12-24 06:11 UTC: the two ASVAB keys (M90, M91) go to the whole-bank checker lane; my keys patches are withdrawn.** Its ASVAB-1 and ASVAB-5 set the same key as mine and audit two has taken both, so only its patches exist. My labels patch is cut alone on main `df50a21a8c9c`, `d62fd23b…`, tree `955b4156e917`, and the Live Challenge patch goes on it, tree `37590522ec8f`. Neither waits for the regression patch now. The first table of `slice-patches/README.md` has every set.
   - **Set a, similar-problem alone on main `60a4f37aa616`, tree `f94ea37b9760`: the platform suite is clean.** 22,559 tests, 22,557 pass, 0 fail, 2 skipped. Plain checks, first load and its browser jobs are running.
 
