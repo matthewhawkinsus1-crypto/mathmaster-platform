@@ -51,6 +51,8 @@ The first contradicts the page's words on small phones. The other three are left
 
 **The browser run in progress** (51 jobs) is on `f02804896642`, main `5083a3cd6aac`, with the withdrawn file under it. By the lead's word it stands. Everything after it runs once on `498674247c56`.
 
+**The risk left:** three pull requests moved main under most of that run (`QuestionEngine.jsx`, `RichQuestionRuntime.jsx`, `App.css` and `tokens.css` among them). Only the browser jobs that open a secure Test or the reference sheet run again here; CI on the pull request has the last word on the rest.
+
 **What lands is not what was tested so far.** Every run since 16:42 UTC on 23 December has the strip in it. The approved set is the landing order, the four and the scratchpad patch, without the strip. On main `5083a3cd6aac` that is tree `f02804896642`. The scratchpad patch there is the first cut. Ledger 0 on its step and against main.
 
 | Ran | Main, tree | Result |
