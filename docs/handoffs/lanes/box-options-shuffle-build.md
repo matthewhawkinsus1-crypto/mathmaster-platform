@@ -5,6 +5,24 @@
 
 ## Latest, newest first
 
+### 2026-12-24 02:45 UTC: the patches hold on main `60a4f37aa616`; the platform suite is three quarters done
+
+**Main moved to `60a4f37aa6169f4d318b66ae6d9a402c39324525`** (#965, #966; tree `65da90c03a8533175c0045a90330d60c80fed0bd`). All three patches apply unchanged, same sha256; nothing of them is on main. Its CI had not finished at 02:38 UTC.
+
+| On main `60a4f37aa616` | Tree after | Ledger |
+| --- | --- | --- |
+| patch 1 | `1f27c24b72d39ebdf09cc8232b04146d368b5f56` | exit 0 |
+| 1 + 2C | `41a4076a45d8b15bea00021b2db73ded18507a76` | exit 0 |
+| 1 + 2C-MIN | `d2a9c9f60c20a0c302eef6212b5e5bc2b72d7ab4` | exit 0 |
+
+**Main `498674247c56` is green** (its CI run 51477178190, read by the lanes lead), so this lane's results on it stand.
+
+**1 + 2C on `498674247c56`, so far:** the whole platform suite, parts 1 to 3 of 4: exit 0 each, 16,945 tests, 16,943 passed, 0 failed, 2 skipped. Part 4 is running.
+
+**A correction:** the 02:02 entry said the 16 plain checks were running. Only the first ran (exit 0): a fault in this lane's own run script ended that loop early. The other 15 run after part 4, on the same tree.
+
+**The 18 browser jobs run on `60a4f37aa616`, not `498674247c56`:** they had not started, and #965 changed the calculator, which can open over the question screen. The three test files these patches change run there first.
+
 ### 2026-12-24 02:02 UTC: audit one confirms the new cut; all 38 emulator suites pass
 
 **Audit one, 02:00 UTC:** the three new patches are confirmed as second forms, sha256 and trees as in the 01:00 entry. Only ledger records differ from the cut it read, #925's lines do not meet these, and no change is asked. Its page: `claude/lane-rostering-designs` at `c478ad5c2`.
