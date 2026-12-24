@@ -12,7 +12,7 @@ const val = () => p.evaluate(() => [...document.querySelectorAll('math-field')].
 const open = async () => { await p.getByRole('button', { name: /(Start|Resume|Continue|Pick up).*session|^Resume|^Continue/i }).first().click(); await p.locator('math-field').first().waitFor({ timeout: 25000 }); await p.waitForTimeout(1200); };
 const type = async (t) => { await p.locator('math-field').first().click(); await p.keyboard.press('Control+a'); await p.keyboard.type(t, { delay: 60 }); };
 const boxReady = async () => { await p.locator('math-field').first().waitFor({ timeout: 25000 }); await p.waitForTimeout(1200); };
-const out = async () => { if (NEW) await p.getByRole('button', { name: /Account and Log out/ }).first().click(); await p.getByRole('button', { name: /Log Out/ }).first().click(); await p.locator('input[name=studentId]').waitFor(); };
+const out = async () => { await p.getByRole('button', { name: /Log Out/ }).first().click(); await p.locator('input[name=studentId]').waitFor(); };
 const kept = () => p.evaluate(() => Object.keys(localStorage).filter((k) => /^path-.*:answers$/.test(k)).length);
 await signIn(p, { id: A, first: false }); await home(p); await path(p); await open();
 await type('9'); await p.waitForTimeout(100); await p.reload(); await boxReady(); check((await val())[0] === '9', 'refresh 100 ms after typing', await val());
