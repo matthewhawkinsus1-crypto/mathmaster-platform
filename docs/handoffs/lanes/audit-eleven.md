@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| YOUR-SCHOOL-FIRST-SLICE (screens lane; behind a switch that is off) | `769c21a5595b2d4164c821288bcdaae16c03be042f240030d09fe2e0c355ae4c` | the lane's queue's end, then the standards text and rows 236/233: `fd13f58afc3c` (built on #954's join before its newest head) | `64617795e8ee` (matches) | **TAKE WITH CHANGES** (fifty-seventh round): (1) Enter on "Open Accounts & sign-in" drops keyboard focus to the top of the page; (2) the walk's "a teacher who is not the administrator cannot open it" stays green with every client gate opened. Switched off: byte for byte the base's build, 799 files, 0 bytes. No full suite yet |
+| STANDARDS-TEXT and ROW-236-233, recut on the queue's end (screens lane) | `1108b6243836…`; `0d8f43f95c9d…` | queue's end `b8d6dda1ff3d` | `cf43249ecd42`, then `fd13f58afc3c` (both match) | **Records only, confirmed**: against the cuts I passed (`2a5a1e97e9d6`, `767c84e11f3f`) every code and test line is the same; the records and notes now carry the owner's yes (Q339, Q342, as written there; not seen by me). My verdicts stand |
 | QUESTION-BENCH-LESSONS (screens lane) | `d2342c3c29f4fa7e0a5c509ab7c7de688fa842a528f746dbe6e9773f290e8f8f` | landing tree with ROW-405, `312020a39693` | `1787e866c663` (matches) | **TAKE WITH CHANGES** (fifty-sixth round): (1) an assignment marked `secureMode` or `assessmentMode` "secure" is listed, with its questions; (2) a question marked `secure: true` is offered. The platform's own code treats both as secure. Box a: the owner's yes. No full suite yet |
 | EXAM-SKILL-CARDS-FIT (screens lane) | `85d493a9b8ebe8702c96648ebfd3aa09e0a17ed4363c69e0f5841e3edf737045` | ROW-480 then QUESTION-BENCH-LESSONS, `3ed5a8686979` | `78dcacdaf015` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (box a). It sits on the patch above, so it lands after that one's changes; both faults red in a browser; first load 0 bytes normalised |
 | ROW-480, third cut: an ACT number is one name (screens lane) | `a542000a2e82b534ca32f6278d082dd5980a6390eb889ecc37e44336da4594b9` | landing tree with ROW-405, `312020a39693`; also main `5083a3cd6aac` giving `db5082594d52` | `6c0a1e1b14d8` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes** (box a, visible with no switch: the example words, and "F 502" alone no longer finds AF 502). I could not break the number rule: 987 searches, 0 wrong. First load: 0 bytes once hash names are normalised (fifty-fifth round) |
@@ -3682,6 +3684,93 @@ bench patch, so it follows that one's recut.
 **Not checked, either patch:** a full suite; the real teacher workspace outside the harness; keyboard alone on the
 bench (the journey clicks; I did not drive it by Tab); whether any stored assignment carries `secureMode`,
 `assessmentMode` or a secure question.
+
+## Fifty-seventh round, 24 December: "Your school", first slice
+
+Screens lane, `slice-patches/YOUR-SCHOOL-FIRST-SLICE.patch` at `9daf7b5f5`,
+sha256 `769c21a5595b2d4164c821288bcdaae16c03be042f240030d09fe2e0c355ae4c`. 29 files. A new first tab in
+Administration for the root administrator, behind a build switch that ships off.
+
+**The base, rebuilt by me.** #954's join `6d49b3ce52b6` (the one before #954's newest head; two browser test files
+behind), the three joins, ROW-405, #963's head `1a341c68e7ba` merged (no conflict): `b8d6dda1ff3d`. Then the lane's
+current standards cut `1108b6243836`: `cf43249ecd42`. Then its current rows 236/233 cut `0d8f43f95c9d`:
+`fd13f58afc3c`. All three as the lane states. Those two cuts are new files to me: I compared each with the cut I
+passed, and outside the ledger's records and notes every line is the same (2,213 and 184 lines).
+
+| Check | Result |
+| --- | --- |
+| Tree | `64617795e8ee`, as stated |
+| Ledger; lint | exit 0, 12 records, all box b; exit 0 |
+| Workflow (the standing step) | `student-teacher-journeys.yml` parses; 25 jobs to 25, none with fewer steps, 171 steps to 172 |
+| Its platform tests | 8 of 8 |
+| The 40 test files that use the marker helper, with its own | 516 of 516 |
+| The lane's browser walk, switch on, CI's fonts | exit 0, 84 of 84 |
+
+### 1. Off, is anything different? No.
+
+Two builds with fixed stamps, base and patch: `diff -r` finds nothing in 799 files. No built file holds "Your
+school", `YourSchool` or the switch's name. First load 137,094 / 700,299 / 815,430 on both: **0 bytes**. With the
+switch set to true in the source, the patch's own test is red.
+
+### 2. On: a person's name, ID or email; and who can open it
+
+**Names.** The page asks for the list Classes & rosters reads, and keeps only six numbers from it
+(`schoolCounts`); the list itself is never put in state. I made the page show one student's record on purpose:
+the walk went red at all four sizes ("910020, Parker Adler"). One thing it can show that it does not write
+itself: when the counts cannot be read, the server's own error sentence, as Classes & rosters does.
+
+**Who.** Three places in the browser ask whether this is the root administrator (the workspace, the on-demand
+load of Administration, and the address arrival), and the server decides what `listSignInAccess` hands back. By
+hand: a plain teacher at `/teacher/admin/school` is sent to `/teacher`; the administrator arriving cold at the same
+address gets the page.
+
+**But the walk's check does not hold it.** I opened the workspace's gate: green. I opened all the browser's gates
+at once: still green, 84 of 84. With them open I was a plain teacher by hand: the Administration button is there,
+the "Your school" tab is there, and the page opens with its counts. The walk only tries the address, which a
+fourth check on arrival still turns away, so it never sees the open door.
+
+### 3. The rewritten marker in `appScreens.mjs`
+
+It is as strict as before, and names more. With the result not returned: 23 tests red. With the module's screen
+not called: 23 red. One thing it allows: the line between the call and the return can say anything. I made it
+`return null;`, always: 516 of 516 still pass. The old marker had the same gap, since a line before its `return`
+could do the same, so this is not a loosening. It would be tighter if that line were named.
+
+### 4. `todaysBells` against `resolvePeriodWindow`
+
+The lane's test compares 16 pairs. I compared 40,000 made-up schedules, over five time zones and ten days
+including both clock-change days, old and new schedule shapes, special days and unset days. With well-formed
+times (`HH:MM`): 29,996 windows, **the two agree on every one.**
+
+They part only on times the bell editor cannot write (it is a time field, which gives `HH:MM`), but which the
+schedule would keep if they arrived some other way: "8:00", " 08:10" and "08:00:30" the page lists and the server
+times no class by; "24:00" the page shows as 12:00 PM. For a page whose job is to say what is set, showing a bell
+the server ignores is the wrong way round. A note, not a change: no screen can store such a time today.
+
+### In a browser, by me
+
+Keyboard only, CI's fonts, 1366 by 768 and 390 wide, as the administrator. "Your school" is the first tab and
+Administration still opens on Classes & rosters. Tab reaches the tab row; the arrow keys reach "Your school";
+Enter opens it at its own address; Tab then stops at the four buttons in order, each with a 3px focus ring;
+nothing scrolls sideways at either size.
+
+**Focus is lost.** With focus on "Open Accounts & sign-in" I pressed Enter. Accounts & sign-in opened, and focus
+fell to the top of the page: the button that held it is gone, and nothing takes it. A keyboard user has to Tab
+down through the page again. The same at both sizes. (I pressed that one button; "Open Classes & rosters" takes
+the same road, and I expect the two that leave Administration do the same, but did not press them.)
+
+### Changes I ask for
+
+1. When one of the page's buttons opens another screen, put keyboard focus on that screen (its selected tab, or
+   its heading), with a check that is red without it.
+2. Make "a teacher who is not the administrator cannot open it" a check that can fail: as a plain teacher there is
+   no Administration control and no "Your school" tab, as well as the address.
+
+**TAKE WITH CHANGES.** It ships off, so neither is seen by anyone today; both are for the day it is turned on.
+
+**Not checked:** a full suite (none has run on this cut); the page against the real server or real rules; dark
+theme by my own eye (the walk covers it); a screen reader; the design document against the page; the base is two
+test files behind #954's newest head, and I did not apply the patch on the newer one.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
