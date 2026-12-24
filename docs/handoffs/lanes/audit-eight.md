@@ -227,6 +227,25 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### Written opinion: the design "an unfinished answer uses no try" (Q364, no code yet)
+
+`docs/plans/2026-12-24-unfinished-answer-uses-no-try.md` at `4665179d2`. **Good to build once four things in it change.** The main rule is right: name a missing part only from the question the student has, never from the key.
+
+1. **One line lets the answer out again.** "Work that is right as it stands is never refused. Where the server finds it right, it counts." So an empty excluded-values box is accepted when there are none and refused when there are some. The refusal tells the student there are some, and costs no try. The corners of a region work the same way. **Whether an answer is finished must not depend on whether it is right.** An empty "Excluded x-value(s)" box is always unfinished, even when the rest is right. Test 4 ("right work is never refused") should then mean work with every needed part filled.
+2. **The graders' "complete" is used elsewhere.** When an assignment closes, `responseCheckpointFinalizer.mjs` marks saved work only if the grader says it is complete. If "complete" changes to match the new rule, a student whose saved work is all right, with that box empty, is marked at the close today and would not be then. Keep the new rule as its own function and leave the graders' "complete" alone until the owner chooses, or say plainly that the close changes too. Test 2 ("the two always agree") cannot hold for those two graders without this change.
+3. **Partial credit: I advise B, not A.** A student who cannot do one part of five would never use a try, so would never see the worked solution or move on as someone who tried. A only helps at the close, and today the close does not mark unfinished work on purpose ("a deadline never invents an attempt from work the student had not finished"). B lets the student decide: "Submit it unfinished — uses a try". It keeps the owner's rule, because no try is used without the student saying so. It is the owner's choice.
+4. **Test 3 needs a harder case.** Use two keys that differ in how many things there are: excluded values or none, three corners or four, two arrows or five. Compare the whole reply each time: the words, the tries, and whether it was accepted.
+
+Two smaller points. The button's words tell a student what to do, but they still press it, so a screen reader must not hear it as switched off. And the names read aloud ("a₁") need words. The blank-answer patch must be on main first, with its own yes.
+
+### The state test wording, product patch, recut (`STAAR-WORDS-product-main`, words only)
+
+sha256 `db513b90dab2`, on main `498674247`, tree `82ba9e7a64aa`. **TAKE.** Nothing is owed. The words are approved (Q353); the merge is a separate yes, not yet asked.
+
+- Against the patch I took before (`a9cb500749f5`), one line of the app differs. It now says "readiness and supporting labels not shown for this course", the words the owner asked for, and it keeps main's condition for the new teacher view. The rest is ledger records and their note.
+- The sha256 and tree match. Lint 0, ledger 0, workflow files parse. 74 platform test files that touch these words: 919 tests, 919 pass.
+- No grading, calculator rule or stored value changes. Not run by me: the full suite (the lane's: 22,547 of 22,549 pass, 0 fail, 2 skipped), or the page in a browser.
+
 ### The approved part of the landing files (`slice-patches/landing-approved/`, no switch)
 
 Six files at `7c2f331ac` on `claude/lane-polish-fixes`, on base tree `70fba0babe18`, ending at `45c5951881a7`. **TAKE all six, once the rest of the queue has landed.** Six more in `landing-waiting/` go on top and end at `aee02a257dd3`, the tree I took before.
