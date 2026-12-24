@@ -1,6 +1,6 @@
 # Teacher Home: five patches, and a sixth after them, that make it say only what is true
 
-Lane: teacher view. 24 December 2026. **Not merged. Ready for audit; not ready to land until the last line under "Checked" says the full suite on this base is clean.**
+Lane: teacher view. 24 December 2026. **Not merged. Patches 1 to 5: audit eleven says take, and the owner said yes to each merge in this order (Q411).**
 
 Base: tree `04ea7fc6b030756bad2d2a09c1d286ff0f54fe78` (#958 joined to main `60a4f37aa616`). Apply in this order, each as its own merge: `git apply --index <file>`.
 
@@ -26,7 +26,7 @@ Every change is box (a), in Classic too, except 2 and 5, which are in the new vi
 - Ledger: exit 0 for each patch on the one before it. As ONE pull request it exits 1, because 1 and 5 change neighbouring lines: two records would have to be joined.
 - New tests: planted faults were caught in each of patches 1 to 4. For 5, the group was seen in the browser with the change and not without it.
 
-- On this base: each patch builds, and its ledger exits 0. **Full suite and browser journeys on this base: running.**
+- On this base: each patch builds, and its ledger exits 0. Full suite on all five (tree `c4199a2648b8`): 24,630 passed, 0 failed, 2 skipped. Five browser journeys and lint exit 0.
 
 ## First load, against this base (bytes, as written / as downloaded)
 
@@ -44,7 +44,7 @@ Taken alone, 2, 4 and 5 each add a few bytes, paid for by 1. So 1 lands first.
 
 - Patch 4's new sentence was seen in tests, not in a browser.
 - Patch 5 was seen with below-level profiles given by a script: the made-up school's students have too little graded work for a level. In a real school, a student whose only work is in lessons may have none until decision 69 (B).
-- "Not finishing enough work to read" still never shows. Confirmed by running it; not part of these patches.
+- "Not finishing enough work to read" never shows with these five. Patch 6 is its answer.
 - **A side effect of 1, with the owner now:** Home's Parent Follow-Up card can list a student who has one teacher-confirmed off-task day and is behind on the week's path. The card's rule always said so; the signal never fired before. Being behind alone lists nobody. Run on the rule itself, not seen on the screen.
 
 ## After the five: 06-to-review-unfinished-work.patch
