@@ -36,4 +36,7 @@ The landing base is main after polish set A, tree `c8c7f3daa0b0` (see [../after-
 
 - Tests first: seven of the ten first written were seen red. The parts taken out one at a time showed three missing tests, now added; each part now turns a test red, except one that makes no difference to any answer.
 - Ledger 0 on all three, lint 0.
-- Running: account merge and deletion on the emulator, the rules suite, first load, and the full suite, on the fixed version. Audit eleven has not read it. **Not ready to merge.**
+- The fixed version, with everything else of this lane on the landing base (tree `1fe8b284b2d2`), on the emulator: account merge and its way back 16 passed, student deletion 78, 0 failed. One test turns sign-in off twice, then on twice at once.
+- The rules line: its test was red without it (every other one passed); with it, the whole rules suite 483 passed, and 964 platform tests that read the rules, 0 failed.
+- First load of the server and screen parts: 0 bytes on the sign-in, student and teacher pages. This was measured before the fix, which changes only the server.
+- 668 related tests passed, also before the fix. The full suite of the fixed version is queued on `1fe8b284b2d2`. Audit eleven has it to read.
