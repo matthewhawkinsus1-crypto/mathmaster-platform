@@ -113,7 +113,7 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 ### A fourteenth time: `df50a21a8c9c` (#945, #956 to #959, #963, #967 to #969)
 
-**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes**; 539 files moved, none of them in a patch here. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; ledger 0 on the whole stack, tree `309a8e4983c28d070a2427346c2e3c2ffdd1c59a`. None of this lane's forms waits on #959 or #967. Main's own CI there (run 51521541943) has only started.
+**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes**; 539 files moved, none of them in a patch here. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; ledger 0 on the whole stack, tree `309a8e4983c28d070a2427346c2e3c2ffdd1c59a`. None of this lane's forms waits on #959 or #967. Main is green there: its own CI run 51521541943, first attempt, 102 success, 0 failed, 3 skipped, as read by the lead (08:12 UTC); not read here.
 
 **The lead's rule (24 December, 05:56 UTC):** try every patch now; a run under way on an older green main counts for what it is; a run not yet started runs once, here; no second full pass of what is already clean, only this lane's own tests and the browser jobs for screens the nine merges touched; a patch that no longer applies is cut again and goes back to its audit.
 
@@ -134,7 +134,7 @@ A full run had started on `684179c6246e` and was stopped after the first plain c
 | Built files, whole stack against main | 793 and 793; one on-demand file differs, `workspaceAssignmentActions`, and the build's list. That is EXIT-TICKET-TIMING-ENDS, which has no switch and is in this stack |
 | With the switch on, for the record | first load: sign-in +13, student home +290, teacher home +303 bytes, names still |
 
-The emulator suites are running; the 27 browser jobs follow.
+**Emulator suites:** all 38 of CI's, exit 0, none red (1784 tests counted). This lane's two server tests with the switch on for their own process: 6 of 6. **The new rig's alarm** is proved here, and this lane's own count of it (a step that rings and ends 0 is turned to 9). The 27 browser jobs have started, two at a time, on rig `ea9fbd901`.
 
 **The rig (the lead, 24 December, 06:58 UTC):** a new version with an alarm for real answers from outside is at `ea9fbd901` (first named as `fc02cf5eb`, then `c37cab0f2`; only comments and pages differ); it is taken at the start of a browser run, never in the middle; teams-family-emails is no longer a known red on it; a `!!! REACHED` line means stop and tell the lead; every browser result names its rig. **Every browser result on this page up to here: old rig.** The 27 jobs on `df50a21a8c9c` run on rig `ea9fbd901`, after its alarm is proved here. This lane's runner does not use the rig's Node wrapper, so `steps.py` counts the alarm's lines itself and never ends such a step with 0.
 
