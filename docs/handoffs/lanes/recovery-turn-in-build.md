@@ -2,6 +2,28 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 08:58 UTC: the saved-copy check found two false counts in cut 10; both are fixed in a new joined form
+
+**New form: `held/ONE-PULL-REQUEST-cut-10-with-10A-10B-and-10C-ON-df50a21a8.patch`**, sha256 `4fbb7bbac433b05906a15cf532181e0a5fcd2bc809ebd7570ef5bf775d72487c`, base `df50a21a8c9c`, tree `a790eb6b6fa49e269dff322949f923ab1b23362c`. The earlier joined form (`a6b26b2b2895…`) and 10A and 10B alone are in `held/older-form/`: do not take them. The new form is held for audit one and for the owner's yes. **It has no new words,** so the question already asked is unchanged. No function changes, so no function to release.
+
+**How it was checked:** the real app on the emulators, real rules, a real browser (Chromium, 1366x768, the present teacher view), rig `ea9fbd901`, alarm and rig proved first, nothing reached. Nine made-up students; the panel opened by a click on the lesson; its words read every 30 ms. The script held back only the presence requests, by 3 or 12 seconds, to make the old copy show if it could. Script: `recovery-turn-in-build/saved-copies-check.mjs`.
+
+| Case | Before (tree `6db7f9d6dd96`) | New form's code |
+|---|---|---|
+| From Assignments: saved copy says 6 working, the slow server says 2 | "Checking who is working now…", then 2 | the same |
+| From Assignments: hour-old saved copy, new page, the slow server says 5 | "Checking…", then 5 | the same |
+| Opened with no connection, 15 s; then it comes back | "Checking…", no number; then 4 | the same |
+| **Over the class page, hour-old saved copy, the slow server says 5** | **"0 working now, 9 not signed in" until the server answers** | "Checking…", then 5 |
+| **The connection drops while the panel is open, 100 s** | **4 working stands, then after 72 s "0 working now, 9 not signed in"** | "Checking…" after 1 s, no number |
+
+- **Why.** The panel took what Home and Classes hold as an answer, and they may still hold an old copy. And it ignored word that the connection had dropped, so the last answer aged.
+- **Now** only the server's answer to the panel itself counts, and a drop withdraws it. Over the class page on an ordinary connection "Checking…" stood for about 10 ms.
+- **Not worse than main:** main says both false counts too, and more. But my note said this could not happen, and it could.
+- **Tests:** two are new in `assignmentPanelPresence.test.mjs` and one in `classPresence.test.mjs`. **Two of my own unmerged checks said the opposite and are replaced:** that Home's numbers show at once, and that the last answer stands when the line drops. Five breaks of the code each turned the tests red. Nearest tests and the ledger's own on `a790eb6b6fa4`: 2,019 of 2,019. Ledger on its base: exit 0.
+- **Not done on the new form:** its 69 commands and 12 browser jobs (the results on `6db7f9d6dd96` are the old form's), first load, and the new teacher view, which opens the same panel.
+
+**Landing stack, cut again with the new form,** `df50a21a8c9c`, tree `25a5a62e8dc26d4c649c98d0e15f0447105650f6`; each patch applies and its ledger is exit 0. I stopped the run on `0f6d842125e3` about 15 minutes in and started this one.
+
 ## 2026-12-24, 08:15 UTC: joined cut 10 passes its whole command list; `df50a21a8c9c` is green; the rig is now `ea9fbd901`
 
 - **Joined cut 10** (`a6b26b2b2895…`) on `60a4f37aa616`, tree `6db7f9d6dd96`: **69 of 69 commands exit 0.** Platform: 22,568 tests, 22,566 pass, 0 fail, 2 skipped. Tools: 2,031 of 2,031. The 41 emulator commands: 0 fail. `test:challenge-finish` is the re-run of 06:55; its first run hung and I stopped it. With the 12 browser jobs (old rig), its run list on this cut is complete.
@@ -1483,6 +1505,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Home and a class page, when the teacher's connection drops for more than 75 seconds, or is slow just after opening | The last known answers age: students who are working turn into "not signed in" or "Disconnected", and nothing says the connection is gone. Seen in the assignment panel over the class page; for Home itself read in the code, not watched | yes | teacher, visitor | `src/app/teacher/useTeacherPresence.js` | nine made-up students on the emulators |
 | A teacher whose lesson is also given to another teacher's class: Assignments, press the lesson | A button for the other teacher's class, and the page may open on it: "Students · live now, 0 in class", all zeros, as if the class were empty | no | teacher | `src/components/teacher/AssignmentHub.jsx`, `assignedClasses` | two made-up teachers sharing a lesson, on the emulators |
 | Student, a Recovery just turned in, phone, 200% text | "Original", "Recovery" and "Final" run into each other above the scores: "OriginaRecoveryFinal" (`recovery-turn-in-build/pictures/held/finished-phone-large-text.jpg`) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the three columns on the finished page | test school, tests/browser/teacherWorkflow fixture, behind the proved block |
 | Grades, any class, Details for a student, the question cards | Our own code names in each card's title: "Question 28 · polynomialWorkshop · Grade ×1.75", "Question 29 · multiAnswer". At 200% text on a phone the long one runs out of its card (`recovery-turn-in-build/pictures/held/headings-last-laptop.jpg`, `headings-last-phone-large-text.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my six cuts, behind the proved block |
