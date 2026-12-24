@@ -1,6 +1,6 @@
 # Lessons due before a student joined: step 2, design
 
-Teacher view lane, 24 December 2026. **Design only; nothing is built.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
+Teacher view lane, 24 December 2026. **Design only; nothing is built. Audit eleven has read it and their points are in.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
 
 ## What it does
 
@@ -16,7 +16,9 @@ When `setStudentClass` takes a student out of a class, it adds one entry to a li
 
 - One more field in a write that already happens. No new collection, index, server function or read.
 - It is written for a move and for a removal, not when the class stays the same.
-- A student cannot change it: the rules let them change named fields only, and this is not one. A teacher's browser could, on a student they teach. What it could change is that student's line in this list. I would add the field to the server-only rule beside `classJoinedAt`, with the next rules release; step 2 need not wait for it.
+- Only the server may write it. A student already cannot. A teacher's or administrator's browser could, so the rules must refuse it when a row is changed and when one is created, as they do for `classJoinedAt`. **The rules line must be live before the screen (2b).** The server half need not wait.
+- `to` and the new joining date are one and the same time, taken once from the server's own clock. (Firestore's server-time marker cannot stand inside a list, and two clocks could fall on either side of midnight.) This replaces the marker step 1 uses in `setStudentClass`.
+- The read and the write become one transaction, so two presses cannot lose an entry. The list keeps its newest 20.
 - It holds class ids and dates, no names, and is erased with the row.
 
 ## The rule on the screen
@@ -33,8 +35,11 @@ In `lessonIsDueFor` (`unfinishedDueWork.js`), after today's tests. "Day" is the 
 | Moved by mistake and put back the same day | Counts |
 | Removed in September, back in November | Left out: they were in neither class |
 | In the class since before this was released | Counts, as today |
+| Had a period and no class, then given a class in Accounts | Counts, as today (see below) |
 
-If only the new class was given the lesson, it is left out for a student who came later.
+If only the new class was given the lesson, it is left out for a student who came later. A teacher's separate copy for each class is two lessons here, so the new class's copy is left out too. That is the safer answer: work done on the old copy does not show on the new one, so today such a student is named for work they may have finished.
+
+**A student with a period and no class.** Every screen shows them in the class that has that period, so they were already there. Step 1 as built saves today's date when they are given a class, which would leave out all their earlier lessons. 2a changes that: no date is saved for a student who had a period and no class, as the migration already does. A student removed from a class is "Unassigned", not in a period, so their return is still dated.
 
 ## A student switched off and on again (one question for the owner)
 
@@ -45,18 +50,20 @@ Turning sign-in back on clears the date it was turned off, so nothing on the row
 ## What it does not fix
 
 - **Moves made before this is live.** No entry was saved for them. The joining date is not saved today either, so for those students nothing changes: every lesson counts.
-- **A student with a period but no class.** `assignStudentToTeacher` changes the period, and a class with that period then shows them. No date and no history are saved, so every lesson counts, as today. Giving the student a class in Accounts starts the record.
+- **A student with a period but no class.** `assignStudentToTeacher` changes the period, and a class with that period then shows them. No date and no history are saved, so every lesson counts, as today. Their first move after they are given a class starts the record.
 - **Two accounts combined.** The kept account keeps its own dates and list. The retired account's are not added.
 - **Other places that count old work**, such as the gradebook and Home.
 
 ## Order
 
 - **2a, server:** the list or lists above, on top of step 1. It should go out **in the same functions release as step 1.** Between the two releases a move would save a new date and lose the old class for good, except in the admin log.
-- **2b, screen:** the rule above. Merged only when 2a is live. With step 1 live and 2a not, it would drop students who had only changed period, which is what Q445 rules out.
+- **The rules line**, with a rules release, before 2b.
+- **2b, screen:** the rule above. Merged only when 2a and the rules line are live. With step 1 live and 2a not, it would drop students who had only changed period, which is what Q445 rules out.
 
 Each has its own audit and its own yes.
 
 ## Checks when it is built
 
-- 2a: the two functions run as written (`serverCallableHarness`): a move, a removal, a return, the same class again, a first placement; off and on, on when already on. Account merge and its undo on the emulator. Demo-people writer. Data map, ledger.
-- 2b: one test per row of the table; due before, on and after the joining day and the leaving day; late evening, where the day differs between UTC and the district; an extension past the joining day; lists missing or malformed. Each broken on purpose once. First load byte for byte.
+- 2a: the two functions run as written (`serverCallableHarness`): a move, a removal, a return, the same class again, a first placement, a student with a period and no class, two moves at once, the 21st move; off and on, on when already on. Account merge and its undo on the emulator. Demo-people writer. Data map, ledger.
+- The rules: no browser adds, changes or removes either list, or creates a row holding one, in `firestore.rules` and the district draft.
+- 2b: one test per row of the table; due before, on and after the joining day and the leaving day; late evening, where the day differs between UTC and the district; a move a minute before midnight; an extension past the joining day; lists missing or malformed. Each broken on purpose once. First load byte for byte.
