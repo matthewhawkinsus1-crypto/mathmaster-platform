@@ -104,6 +104,8 @@ Asked by the integrator, 24 December 2026, after the Texas adoption lane's part-
 
 ## The 12 money standards with no question
 
+**Update, 24 December:** the owner said yes (Q363). 60 questions are written, switched off, in `slice-patches/GRADES-6-8-8-money.patch`. What follows is the check made before that.
+
 **Confirmed in both banks**, and our own coverage summary (`docs/commercial/teks-staar-alignment-summary.md`) already lists the same 12.
 
 | Standard | What it asks | What a question would be |

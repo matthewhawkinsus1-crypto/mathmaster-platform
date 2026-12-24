@@ -16,6 +16,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
 | 7 | 18 questions that named a picture, now drawn with what My Math Path already has | Written, in neither bank; lands after patch 5; with audits eight and ten | `slice-patches/GRADES-6-8-6-drawn-pictures-delivery.md` |
 | 8 | Five new kinds of picture (set diagram, number line, shaded grid, chips, squares on a right triangle), and 24 questions | Built, off (`PATH_DATA_DISPLAYS`); lands after patch 6; with audits eight and ten | `slice-patches/GRADES-6-8-7-pictures-delivery.md` |
+| 9 | 60 questions for the 12 money standards (Q363) | Built, off (every question marked inactive); lands after patch 7; with audits eight and ten. Facts for a person to check: `grades-6-8-money-facts.md` | `slice-patches/GRADES-6-8-8-money-delivery.md` |
 
 ## Five teacher faults
 
@@ -121,3 +122,4 @@ Things I passed that fall short of a commercial product. I changed none of them.
 21. **The word "generated" reaches students in grade 8.** Examples: "Plot the generated point" (8.5A) and "has generated y-intercept 4" (8.5I).
 22. **On a phone, a graph's "y" touches the top number on its side.** Seen at 390 and 320 wide on every graph question. The numbers there are also very small.
 23. **The letters A to D beside the choices are white on white in light mode** until a choice is picked (`PathResponseFields.jsx`, the round mark before each choice). In dark mode they show. A question whose own labels are A to D then reads "B: Point C".
+24. **A wide table on a small phone scrolls sideways with no sign that it does.** At 320 wide with large text, a student may not see the last column.
