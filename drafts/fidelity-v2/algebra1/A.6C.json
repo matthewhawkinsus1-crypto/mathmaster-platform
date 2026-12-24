@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-monic-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.6C",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Write the complete MONIC quadratic equation whose real zeros are $x={{r1}}$ and $x={{r2}}$. Leave the equation in factored form.",
+      "prompt": "Write the complete MONIC quadratic equation whose real zeros are $x={{r1}}$ and $x={{r2}}$. Leave the equation in factored form, starting with $y=$.",
       "responseFields": [
         {
           "id": "answer",
@@ -28,7 +28,9 @@
           "inputProfile": "equation",
           "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],
@@ -73,7 +75,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-leading-coefficient-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -82,7 +84,7 @@
       "assessedConstruct": "A.6C",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "A quadratic has zeros ${{r1}}$ and ${{r2}}$ and leading coefficient {{a}}. Write the COMPLETE equation in factored form.",
+      "prompt": "A quadratic has zeros ${{r1}}$ and ${{r2}}$ and leading coefficient {{a}}. Write the COMPLETE equation in factored form, starting with $y=$.",
       "responseFields": [
         {
           "id": "answer",
@@ -90,7 +92,9 @@
           "inputProfile": "equation",
           "expected": "y={{a}}(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y={{a}}(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y={{a}}(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)={{a}}(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)={{a}}(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],
@@ -144,7 +148,7 @@
           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, starting with $y=$ and including the scale factor.",
           "responseFields": [
             {
               "id": "factor1",
@@ -164,7 +168,9 @@
               "inputProfile": "equation",
               "expected": "y=2(x{{nr1|signed}})(x{{nr2|signed}})",
               "accepted": [
-                "y=2(x{{nr2|signed}})(x{{nr1|signed}})"
+                "y=2(x{{nr2|signed}})(x{{nr1|signed}})",
+                "f(x)=2(x{{nr1|signed}})(x{{nr2|signed}})",
+                "f(x)=2(x{{nr2|signed}})(x{{nr1|signed}})"
               ]
             }
           ],
@@ -589,7 +595,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.6C:v2-error-signs-from-zeros",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -606,7 +612,9 @@
           "inputProfile": "equation",
           "expected": "y=(x{{nr1|signed}})(x{{nr2|signed}})",
           "accepted": [
-            "y=(x{{nr2|signed}})(x{{nr1|signed}})"
+            "y=(x{{nr2|signed}})(x{{nr1|signed}})",
+            "f(x)=(x{{nr1|signed}})(x{{nr2|signed}})",
+            "f(x)=(x{{nr2|signed}})(x{{nr1|signed}})"
           ]
         }
       ],

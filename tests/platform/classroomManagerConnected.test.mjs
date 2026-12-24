@@ -242,16 +242,18 @@ test('each section is headed by its title, one level under the screen\'s own, an
   // The screen's own heading, the workspace's (h1) being above it, and no other at its level or above.
   const headings = [...source.matchAll(/<h([1-6])\b[^>]*>([^<]*)<\/h\1>/g)].map(([tag, level, words]) => ({ tag, level: Number(level), words: words.trim() }));
   assert.deepEqual(headings.filter(({ level }) => level <= 2).map(({ tag }) => tag), ['<h2 style={{ margin: 0 }}>Google Classroom Manager</h2>']);
-  // Each section's first words are its title, a heading one level under the screen's: 1. to 8., in order.
+  // Each section's first words are its title, a heading one level under the screen's: steps
+  // 1. to 7., in order, then the grades sent, which are there before step 2 is and so have no number.
   const sections = elements('section').map(({ at, tag }) => source.slice(at + tag.length, closing(at, 'section')));
   assert.equal(sections.length, 8, 'the screen\'s eight sections');
   sections.forEach((inner, index) => {
     const first = /<(h[1-6]|strong|b|div|span|p|label)\b[^>]*>([^<{]*[^<{\s][^<{]*)</.exec(inner);
     assert.ok(first, `section ${index + 1} has words`);
-    assert.match(first[2].trim(), new RegExp(`^${index + 1}\\. `), `section ${index + 1} starts with its numbered title`);
+    if (index < 7) assert.match(first[2].trim(), new RegExp(`^${index + 1}\\. `), `section ${index + 1} starts with its numbered title`);
+    else assert.equal(first[2].trim(), 'Grades sent to Google Classroom', 'the last is not a step');
     assert.equal(first[1], 'h3', `"${first[2].trim()}" is a heading under the screen's h2, not bold text`);
   });
-  assert.deepEqual(headings.filter(({ level }) => level === 3).map(({ words }) => words.replace(/ .*/, '')), ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.'], 'the sections\' headings, and no other at their level');
+  assert.deepEqual(headings.filter(({ level }) => level === 3).map(({ words }) => words.replace(/ .*/, '')), ['1.', '2.', '3.', '4.', '5.', '6.', '7.', 'Grades'], 'the sections\' headings, and no other at their level');
   // In the screen's heading order: under the workspace's h1 its h2, and no heading more than one level under the last.
   headings.reduce((previous, heading) => {
     assert.ok(heading.level <= previous.level + 1, `"${heading.words}" (h${heading.level}) after an h${previous.level}: no level skipped`);

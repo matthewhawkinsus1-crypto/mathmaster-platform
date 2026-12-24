@@ -389,13 +389,13 @@ test('L1 PR 7: each imaginary root has its own box, named by the root it holds, 
 });
 
 // L1 PR 10 asks for ∛k to the nearest thousandth, then k to the nearest tenth.
-// Its key cubes the exact root, so a student who cubes that thousandth, as the
-// box above asks, can land one tenth from it (d = 2.3: 2.666³ ≈ 18.9 for the
-// key's 19.0), and a tolerance of exactly 0.1 refused that in floating point.
-test('L1 PR 10: the rounding the item asks for is right in every version, and two tenths off is not', () => {
+// Its key cubes the exact root, and cubing that thousandth could land one tenth
+// from it (d = 2.3: 18.9 for the key's 19.0), so the box took a tenth either
+// way and marked 18.8 and 19.2 right. The generator now draws only diameters
+// where both roundings agree, and the box takes the nearest tenth.
+test('L1 PR 10: the rounding the item asks for is right in every version, and one tenth off is not', () => {
   const versions = versionsOf(compiledQuestion(L1, 'a2r1-p-10'), 200);
   assert.ok(versions.length >= 30, `${versions.length} versions`);
-  let roundingsDiffer = 0;
   for (const version of versions) {
     const d = Number(/diameter (\d+(?:\.\d+)?) millimeters/.exec(version.prompt)[1]);
     const exactRoot = (d + 0.169) / 0.926;
@@ -404,24 +404,22 @@ test('L1 PR 10: the rounding the item asks for is right in every version, and tw
       .parts.find((part) => part.id === 'energy')?.isCorrect === true;
     const fromTypedRoot = (typedRoot ** 3).toFixed(1);
     const fromExactRoot = (exactRoot ** 3).toFixed(1);
-    if (fromTypedRoot !== fromExactRoot) roundingsDiffer += 1;
+    // The generator draws only diameters where rounding on the way changes nothing.
+    assert.equal(fromTypedRoot, fromExactRoot, `d = ${d}`);
     assert.equal(energy(fromTypedRoot), true, `d = ${d}: ${fromTypedRoot}, the cube of ${typedRoot}`);
     assert.equal(energy(fromExactRoot), true, `d = ${d}: ${fromExactRoot}`);
-    assert.equal(energy((Number(fromExactRoot) + 0.2).toFixed(1)), false, `d = ${d}: two tenths over`);
-    assert.equal(energy((Number(fromExactRoot) - 0.2).toFixed(1)), false, `d = ${d}: two tenths under`);
+    assert.equal(energy((Number(fromExactRoot) + 0.1).toFixed(1)), false, `d = ${d}: one tenth over`);
+    assert.equal(energy((Number(fromExactRoot) - 0.1).toFixed(1)), false, `d = ${d}: one tenth under`);
   }
-  assert.ok(roundingsDiffer > 0, 'some version rounds the two ways differently, so this can fail');
 });
 
-// L1 Exit Ticket 3, the same thing on the one try (2026-11-06 re-walk): it asks
-// for √(L/32) to the nearest thousandth, then T to the nearest hundredth, and
-// its key multiplies the exact root. 2π times that thousandth lands one
-// hundredth from the key in a version (L = 49: 2π · 1.237 = 7.77 for 7.78), and
-// a tolerance of exactly 0.01 refused that in floating point.
-test('L1 Exit Ticket 3: T worked from the rounded root, as its steps say, is right in every version, and two hundredths off is not', () => {
+// L1 Exit Ticket 3, the same thing on the one try: √(L/32) to the nearest
+// thousandth, then T to the nearest hundredth. Lengths where 2π times that
+// thousandth lands one hundredth from the key (L = 49: 7.77 for 7.78) are no
+// longer drawn, and the box takes the nearest hundredth.
+test('L1 Exit Ticket 3: T worked from the rounded root, as its steps say, is right in every version, and one hundredth off is not', () => {
   const versions = versionsOf(compiledQuestion(L1, 'a2r1-dol-3'), 200);
-  assert.ok(versions.length >= 50, `${versions.length} versions`);
-  let roundingsDiffer = 0;
+  assert.ok(versions.length >= 40, `${versions.length} versions`);
   for (const version of versions) {
     const length = Number(/pendulum (\d+) feet long/.exec(version.prompt)[1]);
     const typedRoot = Number(Math.sqrt(length / 32).toFixed(3));
@@ -429,13 +427,13 @@ test('L1 Exit Ticket 3: T worked from the rounded root, as its steps say, is rig
     const period = (typed) => gradeMultiAnswerResponse(version, { ...keyed(version), root: String(typedRoot), period: typed })
       .parts.find((part) => part.id === 'period')?.isCorrect === true;
     const fromTypedRoot = (2 * Math.PI * typedRoot).toFixed(2);
-    if (Number(fromTypedRoot) !== Number(key)) roundingsDiffer += 1;
+    // The generator draws only lengths where rounding on the way changes nothing.
+    assert.equal(Number(fromTypedRoot), Number(key), `L = ${length}`);
     assert.equal(period(fromTypedRoot), true, `L = ${length}: ${fromTypedRoot}, 2π times ${typedRoot}, for the key ${key}`);
     assert.equal(period(key), true, `L = ${length}: the key`);
-    assert.equal(period((Number(key) + 0.02).toFixed(2)), false, `L = ${length}: two hundredths over`);
-    assert.equal(period((Number(key) - 0.02).toFixed(2)), false, `L = ${length}: two hundredths under`);
+    assert.equal(period((Number(key) + 0.01).toFixed(2)), false, `L = ${length}: one hundredth over`);
+    assert.equal(period((Number(key) - 0.01).toFixed(2)), false, `L = ${length}: one hundredth under`);
   }
-  assert.ok(roundingsDiffer > 0, 'some version rounds the two ways differently, so this can fail');
 });
 
 // L1 Warm-Up 2: "Write px^(2h) as the square of a monomial" keyed bxʰ, and

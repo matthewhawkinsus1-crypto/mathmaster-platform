@@ -720,8 +720,11 @@
             },
             {
               "id": "remainder",
-              "label": "Written over the divisor 2y + 1, that remainder is",
-              "answer": "4"
+              "label": "Over the divisor 2y + 1 instead, the remainder is (the top number only)",
+              "answer": "4",
+              "acceptedAnswers": [
+                "4/(2y+1)"
+              ]
             },
             {
               "id": "answer",

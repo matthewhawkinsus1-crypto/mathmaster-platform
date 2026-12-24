@@ -30,11 +30,12 @@
  *
  * Fetched with the new view's screens, in no first load.
  */
-import { collection, getDocsFromServer, limit, orderBy, query, where } from 'firebase/firestore';
+import { collection, getDocsFromServer, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { questionsReport } from './waitingModel.js';
 import { QUESTION_STATUS, TEACHER_QUESTIONS_SHOWN, TEACHER_QUESTION_COLLECTION } from '../../supports/askTeacher.js';
 
 // Named, not the whole module: a namespace import put all of Firestore in every first load.
-const firestore = { collection, getDocsFromServer, limit, orderBy, query, where };
+const firestore = { collection, getDocsFromServer, limit, onSnapshot, orderBy, query, where };
 
 export const WAITING_EVENT_KINDS = Object.freeze(['integrityReview', 'signalDismissed', 'resolved', 'academicIntegrityIncident', 'parentFollowUp']);
 export const WAITING_EVENTS_LIMIT = 1000;
@@ -74,13 +75,30 @@ export const readWaiting = async ({ db, teacherEmail, fs = firestore } = {}) => 
  * tests/platform/newTeacherViewWaiting.test.mjs holds the two to the same
  * clauses.
  */
+const openQuestions = (fs, db, teacherEmail) => fs.query(
+  fs.collection(db, TEACHER_QUESTION_COLLECTION),
+  fs.where('teacherEmail', '==', teacherEmail),
+  fs.where('status', '==', QUESTION_STATUS.OPEN),
+  fs.limit(TEACHER_QUESTIONS_SHOWN),
+);
+
 export const readWaitingQuestionCount = async ({ db, teacherEmail, fs = firestore } = {}) => {
   if (!db || !teacherEmail) throw new Error('Questions need a signed-in teacher.');
-  const answer = await fs.getDocsFromServer(fs.query(
-    fs.collection(db, TEACHER_QUESTION_COLLECTION),
-    fs.where('teacherEmail', '==', teacherEmail),
-    fs.where('status', '==', QUESTION_STATUS.OPEN),
-    fs.limit(TEACHER_QUESTIONS_SHOWN),
-  ));
+  const answer = await fs.getDocsFromServer(openQuestions(fs, db, teacherEmail));
   return answer.docs.length;
+};
+
+/**
+ * The same questions, counted live: Home draws the questions panel, and
+ * fetches the classic Home's file that holds it, only once one waits. The
+ * panel then listens to this same query, which Firestore shares between the
+ * two. Returns the stop.
+ */
+export const watchWaitingQuestions = ({ db, teacherEmail, onReport, fs = firestore } = {}) => {
+  if (!db || !teacherEmail) return () => {};
+  return fs.onSnapshot(
+    openQuestions(fs, db, teacherEmail),
+    (snapshot) => onReport(questionsReport({ count: snapshot.docs.length, shown: TEACHER_QUESTIONS_SHOWN })),
+    () => onReport(questionsReport()),
+  );
 };

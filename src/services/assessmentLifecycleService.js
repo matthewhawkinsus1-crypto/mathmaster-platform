@@ -27,6 +27,13 @@ export const getAssignmentEvidenceSummary = async ({ assignmentId }) => {
   return call('getAssignmentEvidenceSummary', { assignmentId });
 };
 
+/**
+ * Whether any student, whoever teaches them now, has work on the assignment:
+ * `{ everyStudent: true, hasStudentWork }`. Asked in every mode: a sandbox
+ * answers for nobody, so it may not say "no work" either.
+ */
+export const askEveryStudentForWork = async ({ assignmentId }) => call('getAssignmentEvidenceSummary', { assignmentId, everyStudent: true });
+
 export const manageAssignmentLifecycle = async ({ assignmentId, action, confirmTitle = '', acknowledgeClassroom = false }) => {
   if (!ASSIGNMENT_LIFECYCLE_ACTIONS.includes(action)) throw new Error(`Unsupported assignment action: ${action}`);
   if (isSandbox()) throw new Error('Archiving, pausing and deleting run on the server and are not available in sandbox mode.');

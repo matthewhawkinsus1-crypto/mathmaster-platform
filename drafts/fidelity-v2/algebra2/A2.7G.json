@@ -388,7 +388,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7G:v2-absolute-value-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -498,7 +498,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student rewrites $\\sqrt{{{k2}}x^2}$ as {{k}}x for all real x. Diagnose the missing absolute value and repair the expression so it is equivalent for both positive and negative x.",
+          "prompt": "A student rewrites $\\sqrt{{{k2}}x^2y^4}$ as ${{k}}xy^2$ for all real x and y. Diagnose the missing absolute value and repair the expression so it is equivalent for both positive and negative x.",
           "generator": {
             "parameters": {
               "k": {

@@ -300,7 +300,7 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
     <details className="mm-outreach__panel" open={settingsOpen} onToggle={(event) => setSettingsOpen(event.currentTarget.open)}>
       <summary>Your name and tutoring times{settings.signName ? `: ${settings.signName}` : ''}</summary>
       <form className="mm-outreach__settings" onSubmit={saveSettings}>
-        <label>Your name, as you sign it<input value={settings.signName} maxLength={80} placeholder="Ms. Lane" onChange={(event) => setSettings({ ...settings, signName: event.target.value })} /></label>
+        <label>Your name, as you sign it<input value={settings.signName} maxLength={80} placeholder="Ms. Exampleton" onChange={(event) => setSettings({ ...settings, signName: event.target.value })} /></label>
         <label>Tutoring times (left out when empty)<input value={settings.tutoring} maxLength={160} placeholder="Tuesday and Thursday, 4:15 to 5:00" onChange={(event) => setSettings({ ...settings, tutoring: event.target.value })} /></label>
         <label>Email opens in<select value={settings.emailOpensIn} onChange={(event) => setSettings({ ...settings, emailOpensIn: event.target.value })}><option value="outlookWeb">Outlook on the web</option><option value="mailto">My default mail app</option></select></label>
         <button type="submit" className="mm-outreach__button" disabled={busy === 'settings'}>{busy === 'settings' ? 'Saving…' : 'Save'}</button>

@@ -235,6 +235,7 @@ export const decideSubmissionIngestion = ({
   authorizedForClass,
   assignmentClosedAtCapture,
   liveSectionAccess = null,
+  teacherHadWarmupOpen = false,
   question = null,
   canonicalRecord = null,
   deliveryAttempts = 0,
@@ -245,6 +246,10 @@ export const decideSubmissionIngestion = ({
 
   const canonical = normalizeQuestionRecord(canonicalRecord);
   const warmupActive = warmupWasActiveAtCapture(envelope.timedSectionAccess, envelope.capturedAt);
+  // The device says a teacher had the Warm-Up open; the stored question says it
+  // is a Warm-Up and the assignment says it was open (teacherHadWarmupOpenAt).
+  const deviceSawReopen = warmupActive === true && envelope.timedSectionAccess?.teacherTimerScheduled === true;
+  const isWarmupQuestion = trimmed(question?.activityRole).toLowerCase() === 'warmup';
   const classification = classifyCapturedSubmission({
     actionId: envelope.actionId,
     kind: envelope.kind,
@@ -256,7 +261,7 @@ export const decideSubmissionIngestion = ({
     gradeRecordExists,
     authorizedForClass,
     assignmentClosedAtCapture,
-    teacherReopenedWarmupAtCapture: warmupActive === true && envelope.timedSectionAccess?.teacherTimerScheduled === true,
+    teacherReopenedWarmupAtCapture: deviceSawReopen && isWarmupQuestion ? teacherHadWarmupOpen : false,
     warmupActiveAtCapture: envelope.activityRole === 'warmup' ? warmupActive : null,
     sectionOpenAtCapture: sectionWasOpenAtCapture({
       capturedSectionAccess: envelope.capturedSectionAccess,

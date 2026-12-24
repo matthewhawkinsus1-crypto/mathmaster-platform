@@ -310,7 +310,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7H:v2-no-real-two-thirds-negative",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -345,7 +345,16 @@
           "id": "solution-set",
           "label": "Complete real solution set",
           "inputProfile": "expression",
-          "expected": "∅"
+          "expected": "∅",
+          "accepted": [
+            "no real solution",
+            "no real solutions",
+            "no solution",
+            "no solutions",
+            "none",
+            "empty set",
+            "the empty set"
+          ]
         }
       ],
       "solutionReview": {

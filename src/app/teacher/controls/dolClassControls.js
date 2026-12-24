@@ -14,7 +14,7 @@ import { formatStudentName } from '../../../platform/studentName';
 export function createDolClassControls(
   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
   teacherKit, requireTeacherKit, classSchedule, setFeedbackReleaseBusyId, setDolUnlockBusyKey,
-  setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef,
+  setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef, allClasses,
 ) {
   const handleReleaseAssignmentFeedback = async (assignment) => {
     if (!assignment?.id || !assignmentUsesTeacherReleasePolicy(assignment) || assignmentFeedbackWasReleased(assignment)) return;
@@ -29,7 +29,7 @@ export function createDolClassControls(
     });
     const release = describeFeedbackRelease({
       title: assignment.title,
-      ...releaseHoldReport({ assignment, privateRecords, students: allStudents, classes, nowValue: Date.now() }),
+      ...releaseHoldReport({ assignment, privateRecords, students: allStudents, classes, allClasses, nowValue: Date.now() }),
     });
     const proceedWithRelease = await confirmAction({
       title: release.title,

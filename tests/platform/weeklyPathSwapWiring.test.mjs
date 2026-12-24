@@ -96,7 +96,9 @@ test('the Path screen offers only frozen swaps and launches what was chosen', ()
   assert.match(freeze, /mergeWeeklyGoalSnapshot\(\{ proposed: proposedWeeklyGoal, snapshot: simulatedSnapshot, assignmentState: 'simulation' \}\)/);
   assert.doesNotMatch(freeze, /\.\.\.snapshot,/, 'the raw spread kept the proposal\'s swaps on a frozen week');
   assert.match(app, /const unfrozenWeeklyGoal = useMemo\(\(\) => mergeWeeklyGoalSnapshot\(\{ proposed: proposedWeeklyGoal \}\)/);
-  assert.match(app, /const weeklyGoal = assignedWeeklyGoal \|\| unfrozenWeeklyGoal;/);
+  // Between the two: a teacher's read-only view shows the week the student was given, and only that view does.
+  assert.match(app, /const givenWeeklyGoal = useMemo\(\(\) => \(readOnly && givenGoal && givenGoal\.weekKey === proposedWeeklyGoal\?\.weekKey\s*\? mergeWeeklyGoalSnapshot\(\{ proposed: proposedWeeklyGoal, snapshot: givenGoal \}\)\s*: null\)/);
+  assert.match(app, /const weeklyGoal = assignedWeeklyGoal \|\| givenWeeklyGoal \|\| unfrozenWeeklyGoal;/);
 
   const choices = region(app, 'const weeklyGoalWithChoices = useMemo(', '}, [weeklyGoal,', 'weekly choices');
   // Raw completions: each carries the slot key its session was launched with.

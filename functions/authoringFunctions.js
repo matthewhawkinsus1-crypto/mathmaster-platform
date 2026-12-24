@@ -1909,48 +1909,31 @@ const ASSIGNMENT_EVIDENCE_GRADE_MAPS = Object.freeze([
 
 const ASSIGNMENT_EVIDENCE_SCAN_LIMIT = 400;
 
-async function assignmentEvidenceSummary(db, assignmentId, assignment) {
+async function assignmentEvidenceSummary(db, assignmentId) {
   const studentsWithWork = new Set();
   // Only this assignment's entry in each evidence map is read: a whole grade
   // document per student is every assignment that student ever did.
   const evidenceMask = ASSIGNMENT_EVIDENCE_GRADE_MAPS.map((field) => new FieldPath(field, assignmentId));
-  const noteWork = (studentId, data) => {
+  /*
+   * EVERY STUDENT, WHOEVER TEACHES THEM NOW. Looking only in the assignment's
+   * own classes missed a student who worked on it and then moved, so an
+   * assignment with work could be deleted, or have its setup changed.
+   */
+  const everyone = await db.collection("grades").select(...evidenceMask).get();
+  everyone.docs.forEach((doc) => {
+    const data = doc.data() || {};
     const hasWork = ASSIGNMENT_EVIDENCE_GRADE_MAPS.some((field) => {
-      const entry = data?.[field]?.[assignmentId];
+      const entry = data[field]?.[assignmentId];
       return entry !== undefined && entry !== null && (typeof entry !== "object" || Object.keys(entry).length > 0);
     });
-    if (hasWork) studentsWithWork.add(studentId);
-  };
-  const scanned = new Set();
-  for (const classId of assignmentAudience(assignment).classIds) {
-    // eslint-disable-next-line no-await-in-loop
-    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...evidenceMask).get();
-    snapshot.docs.forEach((doc) => {
-      scanned.add(doc.id);
-      noteWork(doc.id, doc.data() || {});
-    });
-  }
+    if (hasWork) studentsWithWork.add(doc.id);
+  });
   const [records, sessions, publications, operations] = await Promise.all([
     db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", assignmentId).limit(ASSIGNMENT_EVIDENCE_SCAN_LIMIT).get(),
     db.collection("examSessions").where("courseTest.assignmentId", "==", assignmentId).limit(ASSIGNMENT_EVIDENCE_SCAN_LIMIT).get(),
     db.collection("classroomLinks").where("assignmentId", "==", assignmentId).limit(50).get(),
     db.collection(TEST_CYCLE_OPERATIONS).where("assignmentId", "==", assignmentId).limit(200).select().get(),
   ]);
-  /*
-   * A STUDENT ADDED ON THEIR OWN, OR MOVED TO ANOTHER CLASS, STILL HAS WORK.
-   * Their class is not one of the assignment's, so the class scan above never
-   * saw their Review answers. Every record holder outside those classes is
-   * read by id, so "nobody has worked on this" is true of everybody.
-   */
-  const outside = [...new Set(records.docs.map((doc) => String(doc.data()?.studentId || "")).filter((id) => id && !scanned.has(id)))];
-  for (let index = 0; index < outside.length; index += 100) {
-    // eslint-disable-next-line no-await-in-loop
-    const snapshots = await db.getAll(
-      ...outside.slice(index, index + 100).map((id) => db.collection("grades").doc(id)),
-      { fieldMask: evidenceMask },
-    );
-    snapshots.forEach((gradeSnapshot) => { if (gradeSnapshot.exists) noteWork(gradeSnapshot.id, gradeSnapshot.data() || {}); });
-  }
   // More than one scan can hold: what was not read cannot be called empty.
   const scanIncomplete = records.size >= ASSIGNMENT_EVIDENCE_SCAN_LIMIT || sessions.size >= ASSIGNMENT_EVIDENCE_SCAN_LIMIT;
   const startedSessions = sessions.docs.filter((doc) => String(doc.data()?.status || "") !== "not_started");
@@ -1981,11 +1964,31 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
   };
 }
 
+/** A teacher of record of any class the assignment has; any teacher for one with no class (a Library template). */
+async function assertTeacherOfOneAssignedClass(request, snapshot) {
+  await requireTeacher(request);
+  const teacherEmail = callerEmail(request);
+  const { classIds } = assignmentAudience(snapshot.data() || {});
+  if (!classIds.length || authLib.isRootAdminEmail(teacherEmail)) return;
+  const classes = await Promise.all(classIds.map((classId) => getFirestore().collection(CLASS_COLLECTION).doc(classId).get()));
+  const teachesOne = Boolean(teacherEmail) && classes.some((entry) => String(entry.data()?.teacherOfRecord || "").trim().toLowerCase() === teacherEmail);
+  if (!teachesOne) throw new HttpsError("permission-denied", "Only a teacher of one of this lesson's classes can check it for student work.");
+}
+
 exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getAssignmentEvidenceSummary", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
+  // REVIEW / EDIT SETUP asks one yes or no: has any student, whoever teaches
+  // them now, worked on this? Its answer names nobody and counts nobody, so a
+  // teacher of any one of the assignment's classes may ask. What was not read
+  // cannot be called empty.
+  if (request.data?.everyStudent === true) {
+    await assertTeacherOfOneAssignedClass(request, snapshot);
+    const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id);
+    return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: studentsWithWork > 0 || scanIncomplete };
+  }
   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
-  const summary = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {});
+  const summary = await assignmentEvidenceSummary(db, snapshot.id);
   const {
     unstartedSessionIds: _unstarted, recordIds: _records, recordStudentIds: _recordStudents, operationIds: _operations,
     ...publicSummary
@@ -2078,7 +2081,7 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
   if (confirmTitle !== String(assignment.title || "").trim()) {
     throw new HttpsError("failed-precondition", "Type the assignment's exact title to confirm deletion.");
   }
-  const summary = await assignmentEvidenceSummary(db, ref.id, assignment);
+  const summary = await assignmentEvidenceSummary(db, ref.id);
   if (summary.scanIncomplete && summary.studentsWithWork === 0) {
     throw new HttpsError(
       "failed-precondition",

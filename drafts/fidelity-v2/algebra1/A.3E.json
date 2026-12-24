@@ -429,7 +429,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3E:v2-recover-shift",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -438,7 +438,7 @@
       "assessedConstruct": "A.3E",
       "taskType": "reverseReasoning",
       "representation": "verbal",
-      "prompt": "A vertical shift changes the intercept from {{old}} to {{new}}. By how many units was the graph shifted?",
+      "prompt": "A vertical shift changes the intercept from {{old}} to {{new}}. What number was added to every output? Use a negative number for a shift down.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [

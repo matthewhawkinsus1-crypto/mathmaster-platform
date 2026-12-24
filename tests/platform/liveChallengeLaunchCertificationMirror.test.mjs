@@ -205,7 +205,7 @@ test('both send gathered, one request at a time, and take the server\'s word on 
   assert.match(lineMirror, /const startMono = monotonicRoundOrigin\(\{\s*monotonicNow: performance\.now\(\),\s*serverNowMs: serverNow\(\),\s*startsAtMs,\s*\}\);/);
   assert.match(lineMirror, /const over = \(\) => performance\.now\(\) >= endMono \|\| roundClosed\(\);/);
   // Every change to the queue is stored, under the screen's key.
-  assert.match(lineScreen, /const queueKey = persist \? lineQueueKey\(roomId, roundIndex, roundVersion\) : null;/);
+  assert.match(lineScreen, /const queueKey = persist \? lineQueueKey\(deviceRoomKey\(roomId, studentId\), roundIndex, roundVersion\) : null;/);
   assert.match(lineMirror, /const queueKey = lineQueueKey\(roomId, roundIndex, roundVersion\);/);
   assert.match(region(lineMirror, 'const commit = (next) => {', '\n  };'), /if \(previous\?\.queue !== next\.queue\) writeQueue\(next\.queue\);/);
   // Items ahead; a finished set at once; at the buzzer, what is left.

@@ -26,6 +26,7 @@ import { loadConductEvidence } from '../../../platform/caseReview/caseReviewStor
 import { buildConductRecords } from '../../../platform/caseReview/conductRecords.js';
 import { FAMILY_MESSAGE_CREATOR_READY, messageFamilyAction } from '../../../platform/teacher/nextView/familiesModel.js';
 import { conductWindow, gradebookLine, studentFlags, teamsGradesFailure, teamsGradesPlan } from '../../../platform/teacher/nextView/studentPageModel.js';
+import { formatStudentName } from '../../../platform/studentName.js';
 import useWaitedTooLong from './useWaitedTooLong.js';
 import { loadStudentFollowUpSources, mergeStudentEvents } from '../../../platform/teacher/nextView/studentPageReads.js';
 import '../teacherWorkspace.css';
@@ -41,7 +42,7 @@ export function StudentPageActions({ student, teacherEmail = '', onContactFamily
     <span className="tw-row tn-student__actions">
       <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={contact}>Contact family</button>
       {student.classId && <button type="button" className="tw-btn tw-btn--sm" onClick={() => setAwarding(true)}>+ Points</button>}
-      {awarding && <ClassPointsAwardDialog student={student} classId={student.classId} teacherEmail={teacherEmail} onClose={() => setAwarding(false)} />}
+      {awarding && <ClassPointsAwardDialog student={{ ...student, name: formatStudentName(student, { lastFirst: false }) }} classId={student.classId} teacherEmail={teacherEmail} onClose={() => setAwarding(false)} />}
     </span>
   );
 }

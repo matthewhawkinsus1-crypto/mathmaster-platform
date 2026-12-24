@@ -2237,7 +2237,7 @@
           "responses": [
             {
               "id": "sum",
-              "label": "The sum of the three integers, in terms of n",
+              "label": "Add the expressions for the three integers. In terms of n, the sum is",
               "answer": "3n + 6",
               "inputProfile": "expression",
               "gradingMode": "equivalentExpression"

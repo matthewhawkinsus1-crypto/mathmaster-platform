@@ -292,6 +292,7 @@ import { forgetSessionPathCoverage } from './platform/path/pathCoverageService.j
 // loads for a teacher, never with a student's Home (app/teacher/teacherKit.js).
 import { loadTeacherKit, loadedTeacherKit, prefetchTeacherWorkspace } from './app/teacher/teacherKitLoader.js';
 import { classIdsForTeacher } from '../functions/shared/classModel.mjs';
+import { classesOnTeacherScreens } from './platform/teacher/teacherScreenClasses.js';
 // Only the event kinds and the live rapid-correct summary: the rest of
 // teacher/studentSupportSignals.js is the teacher's (first-load budget).
 import { summarizeRapidCorrectness } from './platform/teacher/rapidCorrectness.js';
@@ -369,7 +370,7 @@ function App() {
   // application-level profile that the rest of this component reads: the
   // roster record, class period and inclusion supports that hang off whoever
   // the auth layer says is signed in.
-  const { toastSuccess, toastError, toastInfo, toastWarning, confirm: confirmAction } = useToast();
+  const { toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
   const [user, setUser] = useState(null);
 
   const [sessionHydrating, setSessionHydrating] = useState(false);
@@ -505,7 +506,12 @@ function App() {
   const [teacherTab, setTeacherTab] = useState('home');
   const [teacherWorkspaceMode, setTeacherWorkspaceMode] = useState('teacher');
   const [adminTab, setAdminTab] = useState('classes');
-  const [classes, setClasses] = useState([]);
+  const [allClasses, setClasses] = useState([]);
+  // What a teacher's screens offer: the classes they teach (platform/teacher/teacherScreenClasses.js).
+  // `allClasses` is for naming a class by its id and for saving an assignment other teachers share.
+  const classes = useMemo(() => (user?.role === 'teacher'
+    ? classesOnTeacherScreens({ classes: allClasses, teacherEmail: user.email, isRootAdmin: user.isRootAdmin === true })
+    : allClasses), [allClasses, user?.role, user?.email, user?.isRootAdmin]);
   // Who is looking, and at which classes. Read by fetchStudents, which runs
   // during sign-in before `user` state exists.
   const viewerRef = useRef({ email: null, isRootAdmin: false });
@@ -1335,8 +1341,8 @@ function App() {
   // two tabs. Derived synchronously from the grades documents already in
   // memory, so no screen pays a Firestore read to show a badge.
   const classesById = useMemo(
-    () => Object.fromEntries((Array.isArray(classes) ? classes : []).map((entry) => [entry.classId, entry])),
-    [classes],
+    () => Object.fromEntries((Array.isArray(allClasses) ? allClasses : []).map((entry) => [entry.classId, entry])),
+    [allClasses],
   );
 
   const [
@@ -3376,7 +3382,7 @@ function App() {
   const [attendanceReviewBusyKey, setAttendanceReviewBusyKey] = useState(null);
 
   const [handleKeepAttendanceExtension, handleApplyShorterAttendanceExtension, handleRecordStudentSupportEvent] = teacherKit ? teacherKit.createAttendanceExtensionControls(
-    toastError, toastSuccess, user, classes, assignments, requireTeacherKit, classSchedule,
+    toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
     teacherStudentIdentityIndex, setAttendanceReviewBusyKey,
   ) : NO_TEACHER_CONTROLS;
 
@@ -3401,7 +3407,7 @@ function App() {
 
   useTimedSectionReminders({
     toastSuccess, toastWarning, user, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
-    currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker,
+    currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker, dismissToast,
   });
 
   useEffect(() => {
@@ -3739,7 +3745,7 @@ function App() {
   ] = teacherKit ? teacherKit.createDolClassControls(
     confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
     teacherKit, requireTeacherKit, classSchedule, setFeedbackReleaseBusyId, setDolUnlockBusyKey,
-    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef,
+    setDolAttemptGrantBusyKey, setDolControlBusyKey, studentControlsGateRef, allClasses,
   ) : NO_TEACHER_CONTROLS;
 
   const [
@@ -3778,7 +3784,7 @@ function App() {
     handleCreateGradingPeriod, handleSetCurrentGradingPeriod, handleSetGradingPeriodArchived,
     handleMoveSelectedAssignmentsToGradingPeriod, handleLinkWarmupChallenge, beginEditAssignmentDates,
   ] = teacherKit ? teacherKit.createAssignmentLibraryControls(
-    confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+    confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
     assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
     setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
   ) : NO_TEACHER_CONTROLS;
@@ -3945,7 +3951,7 @@ function App() {
     isPersonalizedBlueprint, changeQuestion, startTeacherPreview, teachAssignmentLive, endLiveTeaching,
     controlWalkthroughTimer, handleLoadScratchpad, handleSaveScratchpad, handleFamilyDelivery,
     handlePreviewFamilyDelivery, handleResponseCheckpoint, countedQuestionFor, countedQuestionKnownFor,
-    handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup, renderStudentWarmupBanner,
+    handleGradeSubmit, handleRequestNewQuestion, handleStepGrade, studentActiveWarmup,
     renderIdleOverlay, lobbyInviteHeldHere, joinLiveChallenge, openStudentAssignmentResult, openStudentRecovery,
     startAssignment, reopenedWork,
   );
@@ -4044,6 +4050,7 @@ function App() {
         classEvidenceByStudentId={classEvidenceByStudentId}
         classEvidenceLoading={classEvidenceLoading}
         classSchedule={classSchedule}
+        allClasses={allClasses}
         classes={classes}
         classesById={classesById}
         classroomManagerAssignmentId={classroomManagerAssignmentId}
@@ -4434,6 +4441,7 @@ function App() {
             reopenedByAssignment={reopenedWork}
             initialAttention={assignmentsAttention}
             onInitialAttentionShown={() => setAssignmentsAttention(null)}
+            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress } } : null)}
           />
         </>,
       );
@@ -4775,6 +4783,7 @@ function App() {
             : startAssignment(next.assignment.id, next.questionIndex ?? 0))}
           origin={assignmentResultRoute.origin || 'assignments'}
           onBackToHome={() => openStudentDashboardMode('assignments')}
+          {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
           recoveryPanel={studentRecoverySummary.length ? (
             <SectionRecoveryPanel
               summary={studentRecoverySummary}

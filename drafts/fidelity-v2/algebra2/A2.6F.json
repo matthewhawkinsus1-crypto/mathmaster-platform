@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-outside-and-interval",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -27,7 +27,11 @@
           "id": "isolated",
           "label": "Isolated absolute-value inequality",
           "inputProfile": "inequality",
-          "expected": "abs({{m}}x{{b|signed}})<={{D}}"
+          "expected": "abs({{m}}x{{b|signed}})<={{D}}",
+          "accepted": [
+            "abs({{b}}+{{m}}x)<={{D}}",
+            "abs({{nb}}-{{m}}x)<={{D}}"
+          ]
         },
         {
           "id": "lower",
@@ -81,7 +85,8 @@
           "D": "m*s",
           "y": "k-a*D",
           "left": "h-s",
-          "right": "h+s"
+          "right": "h+s",
+          "nb": "-b"
         }
       },
       "solutionReview": {
@@ -102,7 +107,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-strict-or-two-rays",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -117,7 +122,11 @@
           "id": "isolated",
           "label": "Isolated absolute-value inequality",
           "inputProfile": "inequality",
-          "expected": "abs({{m}}x{{b|signed}})>{{D}}"
+          "expected": "abs({{m}}x{{b|signed}})>{{D}}",
+          "accepted": [
+            "abs({{b}}+{{m}}x)>{{D}}",
+            "abs({{nb}}-{{m}}x)>{{D}}"
+          ]
         },
         {
           "id": "left-case",
@@ -171,7 +180,8 @@
           "D": "m*s",
           "y": "a*D+k",
           "left": "h-s",
-          "right": "h+s"
+          "right": "h+s",
+          "nb": "-b"
         }
       },
       "variants": [
@@ -192,7 +202,11 @@
               "id": "isolated",
               "label": "Absolute-value inequality",
               "inputProfile": "inequality",
-              "expected": "abs(x-({{h}}))>{{d}}"
+              "expected": "abs(x-({{h}}))>{{d}}",
+              "accepted": [
+                "abs({{h}}-x)>{{d}}",
+                "abs({{nh}}+x)>{{d}}"
+              ]
             },
             {
               "id": "left-case",
@@ -243,7 +257,8 @@
             },
             "derived": {
               "left": "h-d",
-              "right": "h+d"
+              "right": "h+d",
+              "nh": "-h"
             }
           }
         },
@@ -259,7 +274,11 @@
               "id": "isolated",
               "label": "Absolute-value inequality",
               "inputProfile": "inequality",
-              "expected": "abs(2x-({{center2}}))>{{d2}}"
+              "expected": "abs(2x-({{center2}}))>{{d2}}",
+              "accepted": [
+                "abs({{center2}}-2x)>{{d2}}",
+                "abs({{nc}}+2x)>{{d2}}"
+              ]
             },
             {
               "id": "left-case",
@@ -325,7 +344,8 @@
             },
             "derived": {
               "left": "(center2-d2)/2",
-              "right": "(center2+d2)/2"
+              "right": "(center2+d2)/2",
+              "nc": "-center2"
             }
           }
         }
@@ -453,7 +473,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-context-linear-tolerance",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -468,7 +488,15 @@
           "id": "model",
           "label": "Tolerance inequality",
           "inputProfile": "inequality",
-          "expected": "abs({{m}}t{{inside|signed}})<={{tol}}"
+          "expected": "abs({{m}}t{{inside|signed}})<={{tol}}",
+          "accepted": [
+            "abs({{m}}t{{b|signed}}-{{target}})<={{tol}}",
+            "abs(({{m}}t{{b|signed}})-{{target}})<={{tol}}",
+            "abs({{ninside}}-{{m}}t)<={{tol}}",
+            "abs({{inside}}+{{m}}t)<={{tol}}",
+            "abs({{target}}-({{m}}t{{b|signed}}))<={{tol}}",
+            "abs(t-{{h}})<={{s}}"
+          ]
         },
         {
           "id": "lower",
@@ -517,7 +545,8 @@
           "b": "target-m*h",
           "inside": "b-target",
           "early": "h-s",
-          "late": "h+s"
+          "late": "h+s",
+          "ninside": "-inside"
         }
       },
       "solutionReview": {

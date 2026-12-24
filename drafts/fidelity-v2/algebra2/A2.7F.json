@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-sum-rational-degree-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -35,10 +35,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{r}} and x!={{s}}}"
+              "expected": "{x|x!={{r}} and x!={{s}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -127,10 +135,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{r}} and x!={{s}} and x!={{t}}}"
+              "expected": "{x|x!={{r}} and x!={{s}} and x!={{t}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -231,10 +247,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{r}} and x!={{s}}}"
+              "expected": "{x|x!={{r}} and x!={{s}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -317,7 +341,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-difference-rational-degree-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -340,10 +364,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{r}} and x!={{s}}}"
+              "expected": "{x|x!={{r}} and x!={{s}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -434,10 +466,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{r}} and x!={{s}} and x!={{t}}}"
+              "expected": "{x|x!={{r}} and x!={{s}} and x!={{t}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -540,10 +580,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{r}} and x!={{s}}}"
+              "expected": "{x|x!={{r}} and x!={{s}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -627,7 +675,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-product-rational-degree-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -650,10 +698,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{b}} and x!={{c}}}"
+              "expected": "{x|x!={{b}} and x!={{c}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -748,10 +804,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{a}} and x!={{c}} and x!={{d}} and x!={{f}}}"
+              "expected": "{x|x!={{a}} and x!={{c}} and x!={{d}} and x!={{f}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -860,10 +924,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{b}} and x!={{d}} and x!={{e}}}"
+              "expected": "{x|x!={{b}} and x!={{d}} and x!={{e}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -956,7 +1028,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-quotient-rational-degree-variants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -980,10 +1052,18 @@
             },
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{b}} and x!={{c}} and x!={{d}}}"
+              "expected": "{x|x!={{b}} and x!={{c}} and x!={{d}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -1061,10 +1141,18 @@
           "responseFields": [
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{a}} and x!={{c}} and x!={{d}} and x!={{e}} and x!={{f}}}"
+              "expected": "{x|x!={{a}} and x!={{c}} and x!={{d}} and x!={{e}} and x!={{f}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -1167,10 +1255,18 @@
           "responseFields": [
             {
               "id": "restrictions",
-              "label": "All restrictions from the original rational expressions",
+              "label": "All restrictions from the original expressions, in set-builder notation",
               "inputProfile": "expression",
               "equivalence": "setBuilder",
-              "expected": "{x|x!={{b}} and x!={{c}} and x!={{d}} and x!={{e}} and x!={{f}}}"
+              "expected": "{x|x!={{b}} and x!={{c}} and x!={{d}} and x!={{e}} and x!={{f}}}",
+              "answerFormat": "set-builder",
+              "requiredSymbols": [
+                "{",
+                "|",
+                "}",
+                "≠"
+              ],
+              "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
             },
             {
               "id": "answer",
@@ -1276,7 +1372,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7F:v2-quotient-restriction-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -1325,10 +1421,18 @@
         },
         {
           "id": "restrictions",
-          "label": "All restrictions from the original rational expressions",
+          "label": "All restrictions from the original expressions, in set-builder notation",
           "inputProfile": "expression",
           "equivalence": "setBuilder",
-          "expected": "{x|x!={{a}} and x!={{c}} and x!={{d}} and x!={{e}} and x!={{f}}}"
+          "expected": "{x|x!={{a}} and x!={{c}} and x!={{d}} and x!={{e}} and x!={{f}}}",
+          "answerFormat": "set-builder",
+          "requiredSymbols": [
+            "{",
+            "|",
+            "}",
+            "≠"
+          ],
+          "responseHint": "Write a set-builder statement, for example {x | x ≠ 2 and x ≠ 5}."
         },
         {
           "id": "answer",

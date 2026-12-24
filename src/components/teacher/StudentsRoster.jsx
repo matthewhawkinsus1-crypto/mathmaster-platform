@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
 import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
 import { collectStudentEvidence } from '../../masteryEngine.js';
@@ -103,6 +103,8 @@ const supportStatusLabel = (profile) => {
   return profile?.modifications?.length ? 'Active · MOD' : 'Active';
 };
 
+const noSubscription = () => () => {};
+
 export default function StudentsRoster({
   students = [],
   classes = [],
@@ -128,6 +130,10 @@ export default function StudentsRoster({
   onOpenAssignment = null,
   onOpenStudentWork = null,
   gradingPeriodSettings = null,
+  // The student whose record to open, asked for from outside this screen (platform/teacher/recordToOpen.js).
+  recordToOpenStore = null,
+  // Chooses the class bar's class.
+  onSelectClass = null,
 }) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('name');
@@ -181,6 +187,26 @@ export default function StudentsRoster({
     });
   }, [students, search, sort]);
   const selected = students.find((student) => student.id === selectedId) || null;
+  const recordToOpen = useSyncExternalStore(recordToOpenStore?.subscribe || noSubscription, () => recordToOpenStore?.read() || null);
+  const recordHeadingRef = useRef(null);
+  useEffect(() => {
+    if (!recordToOpen) return;
+    setSelectedId(recordToOpen.id);
+    setDetailTab('overview');
+    // `students` is the chosen class only: a student of another class is opened in their own.
+    if (!students.some((student) => student.id === recordToOpen.id)) {
+      const classId = recordToOpen.classId || null;
+      onSelectClass?.({ classId, classPeriod: classes.find((entry) => entry.classId === classId)?.period || null });
+    }
+  }, [recordToOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const askedRecordShown = Boolean(recordToOpen) && selected?.id === recordToOpen.id;
+  useEffect(() => {
+    if (!askedRecordShown) return;
+    // The button that was pressed is gone, and the list may have been scrolled far down.
+    recordHeadingRef.current?.focus({ preventScroll: true });
+    recordHeadingRef.current?.scrollIntoView({ block: 'center' });
+    recordToOpenStore.ask(null);
+  }, [askedRecordShown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ONE PROFILE PER STUDENT, AND NO NEW FIRESTORE READS.
   //
@@ -271,7 +297,7 @@ export default function StudentsRoster({
       <div style={{ textAlign: 'left' }}>
         <button type="button" onClick={() => setSelectedId(null)} style={{ border: 0, background: 'transparent', color: 'var(--mm-primary)', fontWeight: 900, padding: 0, cursor: 'pointer' }}>← All students</button>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap', margin: '10px 0 16px' }}>
-          <div><h2 style={{ margin: 0 }}>{formatStudentName(selected)}</h2><div style={{ marginTop: 5, color: 'var(--mm-text-muted)' }}>ID {selected.id} · {classRecord?.name || selected.classPeriod || 'Unassigned'} · {classProfile.courseLabel} · <strong>{courseLevelLabel(classProfile.courseLevel)}</strong></div></div>
+          <div><h2 ref={recordHeadingRef} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(selected)}</h2><div style={{ marginTop: 5, color: 'var(--mm-text-muted)' }}>ID {selected.id} · {classRecord?.name || selected.classPeriod || 'Unassigned'} · {classProfile.courseLabel} · <strong>{courseLevelLabel(classProfile.courseLevel)}</strong></div></div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {isRootAdmin ? (
               <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Class <select value={selected.classId || ''} onChange={(event) => onChangeClassPeriod(selected.id, event.target.value || null)} style={{ marginLeft: 5, padding: '8px 9px', border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="">Unassigned</option>{classes.filter((entry) => entry?.status !== 'archived').map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}</select></label>

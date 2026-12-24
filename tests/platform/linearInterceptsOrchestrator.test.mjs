@@ -1,3 +1,4 @@
+import { keptProgress } from '../../functions/shared/serverGrading/stepProgress.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -121,7 +122,11 @@ test('conceptual undo history is scoped to the active intercept so x history can
 });
 
 test('the embedded solver keeps parent attempt history but never seeds from the parent algebraState equation', () => {
-  assert.match(orchestratorSource, /questionRecord \? \{ \.\.\.questionRecord, algebraState: null \} : null/);
+  assert.match(orchestratorSource, /questionRecord \? \{ \.\.\.questionRecord, algebraState: keptProgress\(questionRecord\) \} : null/);
+  // What is kept is the step allowance alone, never an equation or a board.
+  const progress = { shapes: 1 };
+  assert.deepEqual(keptProgress({ algebraState: { left: '3x', right: '12', currentEquation: '3x = 12', relationState: { branches: [] }, progress } }), { progress });
+  assert.deepEqual(keptProgress({ algebraState: { left: '3x', right: '12' } }), {});
   assert.match(orchestratorSource, /questionRecord=\{solverQuestionRecord\}/);
 });
 

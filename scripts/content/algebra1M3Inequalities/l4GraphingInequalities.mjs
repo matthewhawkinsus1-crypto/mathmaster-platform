@@ -488,7 +488,7 @@ const classwork = (P) => [
     directionSteps: ['Find the slope of the boundary line.', 'Find its y-intercept.', 'Choose the symbol from the line style and the shaded side.', 'Write the inequality and check it with a test point.'],
     responses: [
       number('slope', 'Slope of the boundary line', '-3/2'),
-      number('intercept', 'y-intercept', '-5'),
+      number('intercept', 'y-intercept, b', '-5'),
       choice('symbol', 'Solid line, shaded above: the symbol is', ['≥', '>', '≤', '<'], '≥'),
       graphInequality('inequality', 'The inequality', WORKED_EXAMPLE_KEY),
       choice('check', 'Test (0, 0): 0 ≥ −(3/2)(0) − 5 is…', [
@@ -548,7 +548,7 @@ const classwork = (P) => [
     directionSteps: ['Find the rate of change from the table.', 'Find the y-intercept.', 'Write the inequality.', 'Explain the symbol.'],
     responses: [
       number('rate', 'Rate of change (Mexico minutes per United States minute)', '-0.4'),
-      number('intercept', 'y-intercept', '100'),
+      number('intercept', 'y-intercept, b', '100'),
       inequality('inequality', 'Inequality for the minutes César can use', CESAR_KEY),
       choice('why', 'Why that symbol?', [
         'He can use the whole card or less, so the combinations are on or below the line',
@@ -977,7 +977,7 @@ const practiceHonors = (P) => [
     directionSteps: ['Find the slope.', 'Find the y-intercept.', 'Use the origin to choose the symbol.', 'Write the inequality.'],
     responses: [
       number('slope', 'Slope', '-1'),
-      number('intercept', 'y-intercept', '3'),
+      number('intercept', 'y-intercept, b', '3'),
       graphInequality('inequality', 'Inequality', TWO_POINTS_KEY),
     ],
     hints: ['How much does y change between the two given points? How much does x change?', 'The slope is the change in y over the change in x. Which number b makes y = mx + b true at one of the two points?', 'Substitute one point and the slope into y = mx + b and solve for b. The line is solid and the origin is shaded: choose the symbol that is true at (0, 0).'],

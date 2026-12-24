@@ -131,7 +131,7 @@
           "responses": [
             {
               "id": "power",
-              "label": "Exponential form",
+              "label": "Exponential form, with a fraction exponent",
               "answer": "x^({{p}}/{{q}})",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -205,7 +205,7 @@
           ],
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "Simplify with positive exponents: $\\left(x^{ {{e}} }\\right)^{-\\frac{ {{m}} }{ {{n}} }}$",
+          "prompt": "Simplify with positive exponents: $\\left(x^{ {{e}} }\\right)^{-\\frac{ {{m}} }{ {{n}} }}$ Assume $x > 0$.",
           "responses": [
             {
               "id": "simplified",
@@ -290,7 +290,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "The exponent rules hold for rational exponents. Simplify with positive exponents only: $\\left(27x^{-6}y^9\\right)^{\\frac{2}{3}}$ and $\\left(16a^8b^{-4}\\right)^{-\\frac{3}{4}}$.",
+          "prompt": "The exponent rules hold for rational exponents. Simplify with positive exponents only: $\\left(27x^{-6}y^9\\right)^{\\frac{2}{3}}$ and $\\left(16a^8b^{-4}\\right)^{-\\frac{3}{4}}$. Assume the variables are positive.",
           "responses": [
             {
               "id": "first",
@@ -442,14 +442,14 @@
           "responses": [
             {
               "id": "q",
-              "label": "√x / ∛x =",
+              "label": "√x / ∛x, as one radical =",
               "answer": "root(6)(x)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "n",
-              "label": "√(∛x) =",
+              "label": "√(∛x), as one radical =",
               "answer": "root(6)(x)",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -512,7 +512,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Factoring with rational exponents. The GCF uses the smallest exponent, even when it is a fraction or negative. Factor $x^{\\frac{3}{2}} - x^{\\frac{1}{2}}$, $\\;2x^{\\frac{5}{3}} + 6x^{\\frac{2}{3}}$ and $\\;x^{\\frac{1}{2}} + x^{-\\frac{1}{2}}$.",
+          "prompt": "Factoring with rational exponents. The GCF uses the smallest exponent, even when it is a fraction or negative. Factor $x^{\\frac{3}{2}} - x^{\\frac{1}{2}}$, $\\;2x^{\\frac{5}{3}} + 6x^{\\frac{2}{3}}$ and $\\;x^{\\frac{1}{2}} + x^{-\\frac{1}{2}}$. Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "g1",
@@ -1113,7 +1113,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify: $\\left({{cn}}x^{ {{ne}} }\\right)^{\\frac{ {{m}} }{ {{n}} }}$",
+          "prompt": "Simplify: $\\left({{cn}}x^{ {{ne}} }\\right)^{\\frac{ {{m}} }{ {{n}} }}$ Assume $x > 0$.",
           "responses": [
             {
               "id": "simplified",
@@ -1284,7 +1284,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Factor: $3x^{\\frac{7}{4}} - 6x^{\\frac{3}{4}}$ and $x^{-\\frac{1}{3}} + x^{\\frac{2}{3}}$.",
+          "prompt": "Factor: $3x^{\\frac{7}{4}} - 6x^{\\frac{3}{4}}$ and $x^{-\\frac{1}{3}} + x^{\\frac{2}{3}}$. Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "g",
@@ -1889,7 +1889,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Factor $x - 27$ as a difference of cubes, using $x = \\left(x^{\\frac{1}{3}}\\right)^3$.",
+          "prompt": "Factor $x - 27$ as a difference of cubes, using $x = \\left(x^{\\frac{1}{3}}\\right)^3$. Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "trinomial",
@@ -2061,7 +2061,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify with positive exponents: $\\left({{cn}}x^{ {{nk}} }\\right)^{-\\frac{ {{m}} }{ {{n}} }}$",
+          "prompt": "Simplify with positive exponents: $\\left({{cn}}x^{ {{nk}} }\\right)^{-\\frac{ {{m}} }{ {{n}} }}$ Assume $x > 0$.",
           "responses": [
             {
               "id": "simplified",
@@ -2154,7 +2154,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Simplify with positive exponents: $\\left({{cn}}x^{ {{nk}} }\\right)^{-\\frac{ {{m}} }{ {{n}} }}$",
+          "prompt": "Simplify with positive exponents: $\\left({{cn}}x^{ {{nk}} }\\right)^{-\\frac{ {{m}} }{ {{n}} }}$ Assume $x > 0$.",
           "responses": [
             {
               "id": "simplified",
@@ -2232,7 +2232,7 @@
           "responses": [
             {
               "id": "power",
-              "label": "Single power of x",
+              "label": "Single power of x, with a fraction exponent",
               "answer": "x^({{P}}/{{Q}})",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -2304,7 +2304,7 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Factor out the greatest common factor: ${{g|coef}}x^{\\frac{ {{aq}} }{ {{q}} }} {{gc|signed}}x^{\\frac{ {{a}} }{ {{q}} }}$",
+          "prompt": "Factor out the greatest common factor: ${{g|coef}}x^{\\frac{ {{aq}} }{ {{q}} }} {{gc|signed}}x^{\\frac{ {{a}} }{ {{q}} }}$ Use fraction exponents, not roots.",
           "responses": [
             {
               "id": "gcf",

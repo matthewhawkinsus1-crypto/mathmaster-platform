@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-growth-model",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26,7 +26,10 @@
           "id": "answer",
           "label": "Exponential equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}({{base}})^t"
+          "expected": "y={{a}}({{base}})^t",
+          "accepted": [
+            "y={{a}}(1+{{rate}})^t"
+          ]
         }
       ],
       "solutionReview": {
@@ -62,7 +65,8 @@
           }
         },
         "derived": {
-          "pct": "round((base-1)*100)"
+          "pct": "round((base-1)*100)",
+          "rate": "pct/100"
         }
       }
     },
@@ -74,7 +78,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-decay-model",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -89,7 +93,10 @@
           "id": "answer",
           "label": "Exponential equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}({{base}})^t"
+          "expected": "y={{a}}({{base}})^t",
+          "accepted": [
+            "y={{a}}(1-{{rate}})^t"
+          ]
         }
       ],
       "solutionReview": {
@@ -126,7 +133,8 @@
           }
         },
         "derived": {
-          "pct": "round((1-base)*100)"
+          "pct": "round((1-base)*100)",
+          "rate": "pct/100"
         }
       }
     },

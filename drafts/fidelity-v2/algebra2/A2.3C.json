@@ -102,7 +102,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3C:v2-tangent-repeated-root",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -138,7 +138,8 @@
           "inputProfile": "equation",
           "expected": "{{u|xshift}}^2=0",
           "accepted": [
-            "(x-({{u}}))^2=0"
+            "(x-({{u}}))^2=0",
+            "(x-({{u}}))(x-({{u}}))=0"
           ]
         },
         {

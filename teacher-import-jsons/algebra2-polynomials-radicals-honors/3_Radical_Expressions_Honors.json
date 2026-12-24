@@ -510,7 +510,7 @@
             },
             {
               "id": "numerator",
-              "label": "and the numerator is",
+              "label": "and the numerator, multiplied out, is",
               "answer": "8+2√15",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1286,7 +1286,7 @@
             },
             {
               "id": "simplified",
-              "label": "Simplified",
+              "label": "Simplified, with no parentheses left",
               "answer": "{{ta}}-{{t|coef}}√{{b}}",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1833,7 +1833,7 @@
           "responses": [
             {
               "id": "sq",
-              "label": "(3 − √5)² =",
+              "label": "(3 − √5)², multiplied out =",
               "answer": "14-6√5",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -2376,7 +2376,7 @@
           "responses": [
             {
               "id": "simplified",
-              "label": "Simplified",
+              "label": "Simplified, with no parentheses left",
               "answer": "{{t|coef}}√{{b}}+{{ta}}",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
