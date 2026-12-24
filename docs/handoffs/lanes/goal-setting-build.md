@@ -44,7 +44,7 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 ## 2026-12-24 06:57 UTC: which rig each browser result ran on
 
 - **Old rig (`5b720c821`):** every browser result on this page up to now, rows 437 and 417 and both two-view drives among them.
-- **Rig `c37cab0f2` (the new alarm):** taken before the follow-up's browser jobs started; its 13 jobs will run on it.
+- **Rig `ea9fbd901` (the lanes lead's newest; it differs from `c37cab0f2` only in comments and its page):** taken before the follow-up's browser jobs started; its 13 jobs will run on it. Main `df50a21a8c9c` is green on its own CI run 51521541943 (102 success, 0 failed, 3 skipped, as read by the lanes lead at 08:12 UTC).
 - **The follow-up (`679743dd0540`):** first load by content 0 bytes on all three; 22 of 61 commands done, all exit 0.
 
 ## 2026-12-24 06:50 UTC: the "0 of 4" follow-up is cut: TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED
