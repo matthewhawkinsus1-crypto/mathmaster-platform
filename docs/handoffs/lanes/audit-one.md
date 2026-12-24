@@ -2,6 +2,19 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 04:05 UTC: 10A with old copies and offline; a correction on Gate Rider; The Balance patch 3 on hold
+
+**1. RECOVERY 10A and 10B, two more breaks the lead asked for.** The real app's panel over Assignments, classic and new view, 1366 by 768. The test school's database was made to answer as a browser does.
+| The device answers with | with 10A | 10A with its one guard line taken out | with 10A and 10B |
+|---|---|---|---|
+| hour-old copies first, the server 1.5 seconds later | nothing, then the true numbers | "0 working now, 30 not signed in", then the true numbers | "Checking who is working now…", then the true numbers |
+| no copy, and the server never (offline) | nothing | "0 working now, 30 not signed in", and it stays | "Checking who is working now…", and it stays |
+So the counts come only from the server's answers. My verdict on both is unchanged.
+
+**2. A CORRECTION to my Gate Rider entry of 03:42 on 24 December.** It says TAKE for "the whole stack, switched off". Patches 1 to 9F and 5 are dark: their switch is off, and 1 to 9F builds main's site byte for byte. EXIT-TICKET-TIMING-ENDS is NOT behind that switch. It is the assignments lane's fix, audit three's to pass, and the lead says that audit has now said TAKE and that row 392 is approved. When it lands it changes what happens to exit ticket timing for today's teachers. My verdict is on this lane's patches and on the stack fitting together, not on that fix.
+
+**3. THE BALANCE, patch 3 ab0667eb05cb: ON HOLD.** Its lane found a real fault with the switch on: in the classic Math Tools Lab the tool's right side is cut off and "Place on the right pan" cannot be reached. I did not see it: my looks were at the student's page and the Lab's contrast. A new cut is coming. My confirmation stands only as a record that ab0667eb05cb differs from 7ca4379b3bef in the ledger alone.
+
 ## 2026-12-24 04:02 UTC: RECOVERY CUTS 10A AND 10B: both READ RIGHT. Better together: 10A alone can lose the counts
 
 - Covers: claude/lane-recovery-turn-in-build, slice-patches/held/. 10A 55e367aa82dd9a44fd9031add18d36e271019e0fdb53d81047de00231581c567, tree 71f06b941cf4 on main 60a4f37aa616. 10B 57461a93a57487e703567e662dd37360bf5fb1c2e93d300a46b0ddfdaa2c44e8 on it, tree c7850b30aa2d. Rebuilt. Ledger 0 for each on the one before it, 1 for the two as one change, so two pull requests in that order, or a joined record. They replace cut 10, 53a4ef52, which I had taken.
