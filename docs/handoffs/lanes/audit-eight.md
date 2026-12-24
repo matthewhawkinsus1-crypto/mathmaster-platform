@@ -227,6 +227,34 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### The approved part of the landing files (`slice-patches/landing-approved/`, no switch)
+
+Six files at `7c2f331ac` on `claude/lane-polish-fixes`, on base tree `70fba0babe18`, ending at `45c5951881a7`. **TAKE all six, once the rest of the queue has landed.** Six more in `landing-waiting/` go on top and end at `aee02a257dd3`, the tree I took before.
+
+- Every sha256 and all twelve trees match the README. Files 1 to 4 are the very files I took. File 5 is the one I took without the My Math Path name fix, and nothing else is missing from it. File 6 is the one I took, moved up.
+- **The owner's yes covers them.** The Q347 entry in `owner-decisions.md` approves the eight groups. Every row in the six files is on that list, and none is one of the five rows held back. The list itself says row 444 (the name fix) needs a new yes, and it is in the waiting folder.
+- The tree in the middle, which will stand by itself: 29 browser checks pass in GitHub's font; 660 related platform test files, 6,758 tests, 6,758 pass; lint 0; ledger 0 after each file; workflow files parse; all 97 jobs kept, 23 steps added. First load is within its limit: student Home 690.9 KB, teacher Home 803.8 KB.
+- Not run by me: the lane's full run on this tree.
+- Main is now `498674247`: it has taken #964, #925 and #926, the first three of the queue. The others must land first, as the README says.
+
+### The no-tracking test lists the maths files (`NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, one test file)
+
+sha256 `de7dbcb41773`, on main `5083a3cd6aac`, tree `1b4ad1e129ed`. It replaces the draft below. **Written opinion: it is no weaker for its real purpose, and for packages it is stronger. TAKE, with the owner's yes.**
+
+- **Why it cannot be weaker.** Today's patterns are kept word for word, "amplitude" among them, and the list of maths files is empty. Every shipped file is held to exactly what it is held to today. The four package files are held to more.
+- I ran 56 traces, the 40 from before and 16 new. Today's test refuses 51, and this one refuses the same 51.
+- Planted in the app and red: the self-hosted snippet, the `window` line, and the bare word in the server code. Faults in the test and red: a listed file that does not exist, a listed file that does not fit, the word taken out of the patterns, every file treated as listed.
+- It also applies to today's main `498674247`, and passes there. Lint 0, ledger 0. Not run by me: the full suite.
+- **What a listed file could still hide.** In a listed file, 22 of the 56 traces pass, such as `new Worker(u)`, `new Image().src`, `(0,eval)('x')` and `axios.post(...)`. That does not matter while the list is empty. When the wave files are added, each needs reading in full. Four more patterns (`Worker`, `Image`, `location`, `eval` in any form) would be cheap to add then.
+
+### New courses: the two fixes to the piecewise graphs (`PRECALCULUS-F5B-PIECEWISE-FIXES`, switch off)
+
+sha256 `bf65128a150d`, on `PRECALCULUS-F5-PIECEWISE`, tree `2f469011e69a`. **TAKE.** Nothing is owed; both things I asked for are done.
+
+- **The sentence is now true.** I wrote a judge of my own that reads the student's points directly, and gave it 60,000 random graphs. Of the 53,456 with two heights, the old code named a wrong x in 22,486, and the new code in none. No graph with two heights was missed. The assertion the lane corrected was wrong before, and is right now.
+- **The keyboard stays on the grid** after "Add a piece" and after "Remove piece 1", at both sizes, and all of the grid can be seen.
+- `pieceGraph.mjs` passes four ways; 489 related tests pass; five faults of mine are all red. Off build the same, all 784 files. Lint 0, ledger 0. Not run by me: the full suite.
+
 ### Written opinion: may the no-tracking test allow the word "amplitude"? (`NO-TRACKING-TEST-ALLOWS-THE-MATHS-WORD`, a draft)
 
 sha256 `bd5c87af4212`, on main `5083a3cd6aac`, tree `bd70cbaf6e3f`. One test file.
