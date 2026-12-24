@@ -2,6 +2,32 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 15:07 UTC: the cheap check on the firm base
+
+Commit `0ebb7031917e`, tree `62ee00308b54`: `main` `0949942742b6` with polish set A on top. Not `main`, and not known green. Apply, ledger, the ledger's own test and own platform tests only. **Six of the fourteen apply with the same sha256; eight need a new cut, seven of them for records alone.** Nothing was cut. Set A already does none of the fourteen.
+
+| Applies | sha256 | Tree after | Own tests |
+| --- | --- | --- | --- |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `f5d954cb6da2` | 1 of 1 |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `e4791fa224d3` | 3 of 3 |
+| `CASE-REVIEW-SUPPORT-LINE` | `1bb4302295d3` | `167c8ee22fc5` | 3 of 3 |
+| `CASE-REVIEW-ANSWERS-WAITING` | `09ee7b8ad8bd` | `6819255e32d3` | 6 of 6 |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `33902cf057eb` | 4 of 4 |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `8ef4f2a87000` | 4 of 4 |
+
+Ledger exit 0 and order test 14 of 14 for each.
+
+| Needs a new cut | sha256 | What clashes |
+| --- | --- | --- |
+| `MASTERY-MATRIX-SAYS-WEIGHTED (row 37)` | `f29288115706` | Records only: `src/TexasStandardsDashboard.jsx` |
+| `ACTION-CENTER-GRADE-EXPORT-BUTTON` | `2e5c0ced9c7e` | Records only: set A now has a record file for `src/components/teacher/TeacherActionCenter.jsx` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | Records only: the same file |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `8ad88ecd6b0a` | Records only: `src/TexasStandardsDashboard.jsx` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | Records only: set A now has a record file for `src/ClassesWorkspace.jsx` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | Records only: `src/components/teacher/GradeTransferCenter.jsx`, `src/platform/gradeTransfer/gradeTransferHistory.js` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `9a8b7253a7fb` | **Code and records:** `src/TexasStandardsDashboard.jsx`, beside set A's course choice |
+| `HELD-CASE-REVIEW-READS-HELD-RECEIPTS, on CASE-REVIEW-ANSWERS-WAITING` | `d607bc2ed24d` | Records only: `functions/gradingFunctions.js`, moved on `main` by the late-answers merges |
+
 ## 24 December 2026, 14:52 UTC: two patches WITHDRAWN; the lane stays stopped
 
 **Withdrawn, on the lanes lead's word: `QUESTION-BENCH-READS-SECTIONS` (`156fedfe668d`) and `QUESTION-BENCH-SUBMIT-COUNTS` (`af92b432e522`).** They repeat `QUESTION-BENCH-LESSONS` of the student view screens lane, which is on the landing list. Do not land them. The files stay in `slice-patches/` as a record only; wherever this page calls them held, this line replaces it. The look at Submit on a screen, owed for them, is dropped.
