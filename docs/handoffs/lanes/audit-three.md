@@ -108,7 +108,7 @@ The four joins of the last three: all three `2541b27fc9a7` (`7268be7274aa`), cou
 | Patch | Was | Now | Tree | |
 | --- | --- | --- | --- | --- |
 | `01-SCREEN-LOOKS` (landing) | `2fa89781c472` | `d469bdde3d20` | `eee3f2f16a80` | **TAKE,** see below |
-| `TEST-CHECKS-WORDS-BOTH-SCREENS` (row 147) | `b89200a11094` | `8e60c3ccabf3` | `79fcb52577f4` | CONFIRMED; two lines of its own note reworded; waits for O28 |
+| `TEST-CHECKS-WORDS-BOTH-SCREENS` (row 147) | `b89200a11094` | `8e60c3ccabf3` | `79fcb52577f4` | **VOID (24 December, 13:30 UTC).** Its code is the same, but one ledger record gave the wrong reason and I did not see it: see the section above on main `8397800f19fe` |
 | `classes-before-repairs` (row 159) | `55db92441fe7` | `6d8cbf8fd7ad` | `d0311654cd4a` | CONFIRMED |
 | `graded-means-finished` (row 374) | `5652f4fce5b7` | `24e3a52fd64f` | `8e83b42ee83c` | CONFIRMED |
 | `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37) | `04a732819a55` | `f29288115706` | `06a76bd0309b` | CONFIRMED |
