@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| REVIEW-ASKS-FIRST `a156648b6d44…` and APPROVED-TEN-TOGETHER `8580a06b29d2…`, cut again on `96734c77e0d3` | **CONFIRMED: TAKE**, each, once the lane's platform suite and CI's browser jobs are in. They replace `213087a69938` and `f0f5f3fb4e6b` |
 | Everything standing, tried on the newest main `96734c77e0d3` (#928) | All apply with the same hash, but **three need a new cut**: REVIEW-ASKS-FIRST, APPROVED-TEN-TOGETHER (one clash, the same) and row 10 (records only) |
 | MARK-CONTACTED-ONCE `3ca14b47114b…`, on `df50a21a8c9c`: a fault on main | **TAKE**, once the lane's platform suite and CI's browser jobs are in. No word or look changes |
 | Row 6, take-off-the-follow-up-list, fourth cut `fb8a449a61f5…`, on MARK-CONTACTED-ONCE | **CONFIRMED: TAKE**, once the owner says yes and CI's browser jobs are in. The only cut to use. In a pull request of its own, after the other has merged |
@@ -134,6 +135,20 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## REVIEW-ASKS-FIRST and the approved ten, cut again after #928 (24 December)
+
+**Covers.** Branch `claude/lane-polish-fixes-assignments-library` at `cdff7b231`, base main `96734c77e0d3`. REVIEW-ASKS-FIRST, sha256 `a156648b6d4473e12af687555a20c3d25667be5cd5783e150793bee2eb0107d4`; APPROVED-TEN-TOGETHER, `8580a06b29d2d29ae7c6ceb4dce2d711c66440ba288d323edb5735b33ee38e82`. My trees are the lane's: `4a443d2ea58a`, `8993e3e06992`, and `938ac7064a99` with PACING-THREE-PHRASES on the ten. Ledger clean on all three.
+
+**Verdict: CONFIRMED, take each**, once the lane's platform suite and CI's browser jobs are in.
+
+- **What differs from the cuts I confirmed:** the four moved boxes (title, due, late due, release) now carry #928's mark for a wrong box, word for word as main has them, and two ledger records have new keys. Nothing else, in either file. What is taken out in one place is put back in the other unchanged.
+- **#928's own browser check still holds with the boxes moved.** All 24 of its cases pass on the ten, in my sealed rig, no real host tried. With the title's mark taken out, its case for the wrong box goes red.
+- The patches' own tests with the ledger's: 43 and 96 pass; 99 with PACING-THREE-PHRASES.
+
+#954 comes next. The lane expects to join three ledger records again then, and no code; that cut comes back here.
+
+**Not run by me:** the whole platform suite, first load on this main, and CI's other browser jobs.
 
 ## Main moved to `96734c77e0d3` (24 December)
 
