@@ -11,18 +11,16 @@ Base: tree `c8c7f3daa0b0b8f90c34019446260c81ce04a128`, rebuilt here from main `8
 | `5-GRADER-NEGATIVE-IN-BRACKETS.patch` | `9e5a4c143b857a6a513b0046e54478a8f47421a4a7f5379a1c3096b0babb32dc` | `65603fd420c99c1dd3917372af6440f34f78e247` |
 | `6-GRADER-FUNCTION-POWERS-IN-FRACTIONS.patch` | `65c6189401e8e5233afd18e7a21ef177cb5cfe0229e073191e80d9eab8a878d0` | `bcf1943f9e75491476c2902789c28f884c53e8cb` |
 
-**On the newer base (24 December, 14:00 UTC).** #992 and LATE-ANSWERS-ON-RESULTS now go in before the screens lane's three, so main after set A is tree `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7` (rebuilt here, the same). All six files apply there unchanged with a plain `git am`; ledger 0 on each. No test name is removed; 39 are added.
+**On the firm base (24 December, 14:55 UTC).** Main after set A is now tree `62ee00308b54` (commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, on `claude/lane-blank-submit`), with #992, #993 and the results page for late answers in. All six files apply there unchanged with a plain `git am`; ledger 0 after the last. No test name is removed; 39 are added.
 
-| After | Tree on `3641bbfb520f` |
+| After | Tree on `62ee00308b54` |
 |---|---|
-| 1 | `8c3243395bb920f5a6fac5be4022310f65dc0286` |
-| 2 | `d33a6438ea0ac792ed4d2ba2abce6ca225414883` |
-| 3 | `1388cfb8c367c868cb578d0ca73131679bb0d910` |
-| 4 | `00c993d3e18cf0a82ebcbd68359b7f4d6aa9f880` |
-| 5 | `e594b8eb0800236f2c4de440c164ffab3967a224` |
-| 6 | `042e06a9839d0f158d9bca4b1fb2a66941185158` |
-
-LATE-ANSWERS-ON-RESULTS was then cut again, so main after set A will be tree `e583a335b045`. That changes one row of the district list-query inventory and two test files; none of these six touches them.
+| 1 | `3e085f30722882a7768524a068fd0c2e3c659a8f` |
+| 2 | `8910402aa69d750718645d2f6efdcc1ed41030b3` |
+| 3 | `8d2a605133e6ffdc32b1c3435d376763e4c2f6d9` |
+| 4 | `472ca74ba347627126c4b1b101a5098522322ab6` |
+| 5 | `b289ad37679db684ee8526cdef6863c650c3d048` |
+| 6 | `e17903227bef5c48aaec20efe9c5f8582a60a77b` |
 
 The checks and sizes below are on the base before, `c8c7f3daa0b0`.
 
