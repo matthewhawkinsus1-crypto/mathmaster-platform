@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const RERENDERING_SHIM = path.join(here, 'rerenderingHookShim.mjs');
 
-export const startRerenderingLoader = async () => {
+/** `plugins`: Vite plugins a test needs, e.g. one that stands in for a service. */
+export const startRerenderingLoader = async ({ plugins = [] } = {}) => {
   const { createServer } = await import('vite');
   return createServer({
     configFile: false,
@@ -25,6 +26,7 @@ export const startRerenderingLoader = async () => {
     server: { middlewareMode: true, hmr: false, watch: null },
     appType: 'custom',
     logLevel: 'silent',
+    plugins,
     optimizeDeps: { noDiscovery: true, include: [] },
     esbuild: { jsx: 'automatic' },
     resolve: {

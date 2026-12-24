@@ -142,9 +142,9 @@ const journeys = {
     const cases = [
       { number: 2, type: 'multiAnswer', name: 'typed-boxes', reason: 'Read differently from how it was typed', shows: ['0,49', 'The grader does not read a comma as a decimal point.', 'To accept it, use Grant Credit for r² under Grading Actions.'] },
       { number: 3, type: 'multiAnswer', name: 'factored-form', reason: 'Same value as the key, but not accepted', shows: ['x^2+5x+6', 'this box asks for factored form.'] },
-      { number: 4, type: 'graphing2', name: 'graph', heading: 'The submitted work', shows: ['(0, 1), (2, 5)', 'y = 2x + 1'] },
+      { number: 4, type: 'graphing2', name: 'graph', right: true, heading: 'The submitted work', shows: ['(0, 1), (2, 5)', 'y = 2x + 1'] },
       { number: 5, type: 'table', name: 'table', shows: ['y, row 2 (x = 0)', 'y, row 4 (x = 2)'] },
-      { number: 6, type: 'stepAlgebra', name: 'step-algebra', heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
+      { number: 6, type: 'stepAlgebra', name: 'step-algebra', right: true, heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
     ];
     for (const entry of cases) {
       const opener = inspectQuestion(page, entry.number, entry.type);
@@ -164,7 +164,13 @@ const journeys = {
       (await tableFindings(dialog)).forEach((problem) => expect('R1', false, `${entry.name}: ${problem}`));
       (await layoutFindings(page)).forEach((problem) => expect('R1', false, `${entry.name}: ${problem}`));
       await shot(page, `gradebook-${entry.name}`, viewport);
-      await dialog.getByRole('heading', { name: 'Why was this marked wrong?' }).evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
+      // A right answer is never asked why it was wrong.
+      const wrongHeading = dialog.getByRole('heading', { name: 'Why was this marked wrong?' });
+      const rightHeading = dialog.getByRole('heading', { name: 'Automatic Result', exact: true });
+      expect('R1', await wrongHeading.count() === (entry.right ? 0 : 1), `${entry.name}: "Why was this marked wrong?" is asked only of an answer marked wrong`);
+      expect('R1', await rightHeading.count() === (entry.right ? 1 : 0), `${entry.name}: "Automatic Result" heads the reasons only for a right answer`);
+      expect('R1', !(await text(dialog.locator('section[aria-labelledby="inspector-summary"]'))).includes('a-today)'), `${entry.name}: the lesson's id does not follow its title`);
+      await dialog.locator('#inspector-why').evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
       await shot(page, `gradebook-${entry.name}-why`, viewport);
       await closeInspector(page, opener, 'R1', entry.name);
     }
