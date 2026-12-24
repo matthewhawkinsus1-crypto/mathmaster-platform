@@ -28,6 +28,62 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The accessibility lane's finished merge of #928, on main `498674247c56`: TAKE
+
+Main now holds #901, #964, #925 and #926. Its tree is `74a92766b67d`, the one this page gave for that point.
+
+| File | sha256 | Tree on `498674247c56` | Verdict |
+| --- | --- | --- | --- |
+| `slice-patches/after-group-3/FINISHED-MERGE-928-ON-MAIN-498674247.patch`, at `53b7ee22f` | `855e701f4c4a` | `c2a032c0dfef` | TAKE |
+
+**Read:** outside `preflightSteps.js`, the product code adds and removes the same lines as the join I read before (`c272fbcd840d`). In that file every blocker of the Details step that points at a box carries both its rule and its box, and the two box names that differ from the rule (`dueAt`, `releaseAt`) are right. No ledger row of main is lost or changed.
+
+**The two test changes loosen nothing:** the held-Recovery journey counts a row's header cell along with the others, because each student's name is now a header; the plain-district walk waits for the screen to open, and has a new finding for one that never does.
+
+**Ran on the merged tree:** ledger, lint, build and the first-load check exit 0; the changed workflow file reads as YAML and loses no job; the accessibility cases pass, 24 of 24; the held-Recovery journey passes its 450 checks, as main does; the plain-district walk (72 screens), `setupGuard`, `studentName` and `colleagueClass` pass. The full platform run: 22,549 tests, 22,547 pass, 0 fail, 2 skipped.
+
+**#958's pushed branch** (`f0532101d841`) has tree `272a602a8726`, the one this page passed, so that verdict stands: TAKE.
+
+**Owed:** nothing. Points and passes is not in it, as the lane says; it waits for the owner.
+
+## Public pages lane, the guides for leaders and families, third cut: TAKE WITH CHANGES
+
+`claude/lane-public-pages` at `aef7ca032f05`. Documents and one test; no product code.
+
+| Patch | sha256 | Tree on `bf7f15a47688` | On main `498674247c56` | Verdict |
+| --- | --- | --- | --- | --- |
+| `COMMERCIAL-GUIDES` | `b5305d808488` | `72fdebaf2433` | `708c24d3ae40` | TAKE WITH CHANGES |
+
+**Owed, two lines and one check:**
+
+1. `docs/handoffs/lanes/commercial-guides.md`, line 74, still says no email address is in any of the files. The company contact address now is.
+2. The same page, line 14, still says the sentence about classmates is left out until the owner chooses its words.
+3. The Spanish page's half of the new sentence is not held. With "el maestro elige…" cut out, or "Otros estudiantes no pueden abrir…" cut out, the test still passes. English is held whole; hold Spanish whole too.
+
+**The new sentence is true of the product:** the rules open a student's grades only to that student, their teacher and an administrator, and the teacher chooses what name the game's shared screen shows (game names unless changed).
+
+**I read only what changed** since the cut I took. That the owner said yes to all fourteen is the lane's report; I have not seen it myself.
+
+**Ran:** the guides' test passes 14 of 14 on the base and on today's main; ledger exit 0; every file and line the proof tables name exists on today's main. Of seven faults of mine, five are caught: another address, the address twice, the address on the family page, a changed address, and the English sentence cut short. The two that are not are item 3.
+
+## "On Track", third cut: TAKE, once #958 is on main
+
+`claude/lane-last-three-switches` at `0b161e9f`, `slice-patches/on-track-nothing-done/ON-TRACK-NOTHING-DONE-3.patch`.
+
+| sha256 | Base tree | Tree with it | Verdict |
+| --- | --- | --- | --- |
+| `bb2ff3a55dd3` | `272a602a8726` | `266582525892` | TAKE |
+
+**No new cut is needed if #958 lands next.** The lane's ledger check fails against today's main, but #958's pushed branch (`f0532101d841`) already has this patch's exact base tree. I applied the patch on that branch: same end tree, ledger exit 0. If anything else lands before it, check the tree again.
+
+**Both things I owed them are done.** One wrong answer in a domain now reads "Not enough evidence yet". When this week's sessions cannot be read, all three cells say "Unavailable" and one sentence says why; while they are being read, all three say "…". A week with nothing to do reads "No goal this week".
+
+**In the browser**, which the lane had not done: its own journey passes (eight students: read refused, answered, on its way). I also watched every change to the cells as the tab opens, at 1366 and 390 wide. They go from "…" to the answer or to "Unavailable", with no false "Unavailable" first and no sideways scroll. I did not drive changing the class while the tab is open.
+
+**Ran:** lint and ledger exit 0; its 12 tests pass. Of seven faults of mine, six are caught; the seventh is a colour only. **Not run by me:** the full platform suite on this tree (the lane reports 0 failures).
+
+**Raised:** the teacher's first load grows by 8 bytes as downloaded (the lane's figure), which is the owner's rule to waive. A comment in `WeeklyPathControls.jsx` names the wrong file for `weeklyProgressState`; it is in `weeklyProgressWords.js`.
+
 ## Last three switches lane, "Check delivered rigor" can be pressed: TAKE WITH CHANGES
 
 `claude/lane-last-three-switches` at `dd6247c2083f`; `slice-patches/check-delivered-rigor/`. There is no switch: every teacher sees it, in both views.
