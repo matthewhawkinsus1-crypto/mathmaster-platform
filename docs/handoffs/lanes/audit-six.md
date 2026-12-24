@@ -41,7 +41,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 **Test names removed:** none is lost. 18 tests in the changed files have a new name, each with its new form in the same file, and one is added. By the same count, NEW-VIEW-CHECK, NEW-VIEW-CHECK-IN-CI and #972 (at `c6e4f1fdc`) remove none.
 
-**The landing order after #992:** I built #990, #991, #992 and LATE-ANSWERS-ON-RESULTS on main `8397800f1` and got the four trees the integrator gives, to `edc9d1cfa7a8`. This patch applies there unchanged. I did not build the later steps, so the tree on `3641bbfb520f` (`5774cc936561`) is the lane's number.
+**The landing order after #992:** I built #990, #991, #992 and LATE-ANSWERS-ON-RESULTS on main `8397800f1` and got the four trees the integrator gives, to `edc9d1cfa7a8`. LATE-ANSWERS-ON-RESULTS was then cut again (`770f174d30e3`), and I built that step again: `465e2491bbad`, as given. This patch applies there unchanged and shares no file with what the new cut changed. I did not build the later steps.
 
 **Full platform suite on `c09c24314c96`:** 22,897 tests, 22,895 pass, 2 skipped, 0 fail; tool tests 2,035, 0 fail. It was not run again on the new cut, which adds one test.
 
