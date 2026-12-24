@@ -84,6 +84,60 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Fifty-fifth gather, 18:01 UTC on 2026-12-24: 11 rows since the fifty-fourth gather
+
+### lane-review-student-chromebook-day @ `5e3254532` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Once the late Test answers switch is on: the teacher's list the list of late answers, and the Test's own row | Two places for late answers, and neither says which work it covers. The list holds ordinary work only, so the new view can say "No answer is waiting." while a Test row says "1 late answer, in Actions" | no (the switch is off for every district) | teacher | `src/components/teacher/LateAnswersPanel.jsx`; `src/components/teacher/TestCycleControls.jsx` (slice 2) | none: read in the code of main `df50a21a8c9c`, not seen in a browser |
+
+
+### lane-review-teacher-first-hour @ `cc7b4775f` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P83. New view, Home, both widths, while a late answer waits for the teacher (S78, S79) | "GRADING. No review, question or retest waiting" and "Needs you: No integrity review, family follow-up or question from a student is waiting." The answer is listed only in Grading, "To review". The usual Home does show it | yes | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:318` (the integrator's file) | made-up class of six on the emulators, main `df50a21a8c9c` |
+| P80. Usual Home and new "To review", the list of late answers | The row gives three times but not the student's answer, or whether it is right. It says "Question 3"; the tiles below say "PRACTICE Q1". "Count them", for one answer, acts at once; "Do not count" asks first: "This cannot be undone here." | no | teacher | `src/components/teacher/LateAnswersPanel.jsx`, `functions/shared/lateArrivals.mjs` | made-up class of six on the emulators, main `df50a21a8c9c` |
+
+
+### lane-review-accessibility @ `a9df5cf1d` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P77. Late answers, the class changed while a decision is being saved | The last class's late answers are drawn under the new class. Seen once, new view. Part 41. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
+| P76. Late answers, "Count them", then a slow second click | **Another student's answer is counted.** The list closes up and the next "Count them" is under the still mouse. No undo. Found by audit three; 4 of 4 on main, new view. Part 41. | yes, wrong marking | teacher | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
+| P61 (**fixed on main by #991**, part 41). Classic Home, and Grading, To review: the list of late answers, "Do not count" | **A double press makes the final decision.** The first press swaps in "This cannot be undone here. / Yes, do not count / Cancel" and the keyboard is already on "Yes, do not count". Enter twice, or held down: the answers are discarded, both views, 1366 and 390. A double click does the same where the new button comes up under the pointer, which depends on the length of the row's words and on the part of the button pressed (corrected 07:42 UTC; audit three saw it in both views). WCAG 3.3.4. New with #958. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx:97 | teacher test harness, made-up class; the decision itself was a stand-in |
+
+
+### lane-recovery-turn-in-build @ `e80f69dfd` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, a Recovery handed in as a whole, a question with more than one part, after the last part | "Review all parts, then submit" just above a button that says "Save answer". Pressing the Recovery's own Submit there, then "Submit anyway", hands it in without the answer on the screen. On main `8397800f19fe` alone (`recovery-turn-in-build/pictures/submit-or-save/question-2-saved-1366-main-alone.jpg`) | yes | student | `src/MultiAnswerGrader.jsx`:404 and `src/components/question/RichQuestionRuntime.jsx`:324, `reviewHeading` | demo-school test page, a made-up student, rig `ea9fbd901` |
+
+
+### lane-checker-findings-build @ `b1cd6f2b4` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher, "View as Student" on a phone (seen in the harness at 390 by 844, classic and new view, light and dark: Assignments, a lesson's menu, "View as Student", any question) | The blue "Teacher review" button lies over Submit, all of it (five points across it, all under the other button), so a tap on Submit opens the teacher panel instead. At 820 and 1366 wide it is clear | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844`; held by polish fixes, `20-TEACHER-REVIEW-CLEARS-SUBMIT` (Q441); the same on main alone, so from no patch of this lane | the harness's made-up teacher and lesson |
+
+
+### lane-demo-evidence-screens @ `083242c6d` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A student → Assignments, against Case review, closed lessons | "In progress · 25/29" and "Not started" for lessons marked Closed. Case review calls them "Closed incomplete" and "Missing", and that lesson's grade "70% so far" | no | teacher, visitor | `src/components/teacher/StudentAssignmentsList.jsx:25` | demo school's files on `main` `df50a21a8c9c` |
+
+
+### lane-polish-student-screens @ `35244767c` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| View as Student on a phone (390 wide), any question | The teacher's floating "Teacher review" button lies over nearly all of Submit: about 6px at its left edge is left to press. The owner's Q441 covers it, so it is not this lane's | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844` | teacher harness |
+| An equation question whose lesson gives no formula | A small empty grey box above "y =", where the formula would be | yes | student, teacher | `src/LiteralGrader.jsx:48`, on main | teacher harness |
+
 ## Fifty-fourth gather, 17:01 UTC on 2026-12-24: no new row since the fifty-third gather
 
 Every lane page was read again; none has a new polish row.
