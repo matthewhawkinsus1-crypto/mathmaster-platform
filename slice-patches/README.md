@@ -17,6 +17,15 @@ Each row goes on the one before it. The trees were made by applying these files 
 | 7 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, unchanged; then `SECURE-TEST-FACTOR-BOX-KEY.patch`, **one test changed** (below) | `c0b3bc168cb4`, then see main `716113f5d` | the first in the table below; the second `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428` | audit two: **TAKE** on this file |
 | 8 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`: unchanged | `0afc3eac3ec9` | in the table below | the owner's yes |
 
+### Once #959 is on main
+
+| Patch | On main `60a4f37aa616` with #959 (`3c68e39ae129`), tree `67f73b11bd49` |
+| --- | --- |
+| `SECURE-TEST-FACTOR-BOX-KEY.patch` `98497a89…` | **before #959 only.** On #959 its test is red |
+| `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | **use this one after #959.** On top of `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: tree `7f2f14ba27da`, ledger exit 0. The record for landing it separately fits as it is |
+| `PATH-BANK-REGRESSION-TOLERANCE`, `PATH-BANK-KEYS-SENTENCE-LABELS`, `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN` | **do not apply.** All three must be cut again on main with #959, then go to audit again |
+| the other patches in the table above | apply with the same sha256; their own tests pass |
+
 ### What a teacher sees, classic view and new view
 
 **Both views checked on main `53bbd182c`, 24 December, at 1366 and 390 px: the questions are the same in both.** The real app on the teacher harness, inside the shared rig's seal. No page error. No patch here changes a teacher screen's layout or words, or a file of the new view.

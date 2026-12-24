@@ -101,6 +101,18 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 03:26 UTC: my patches against #959** (`3c68e39ae129`, merged locally onto main `60a4f37aa616`, tree `67f73b11bd49`).
+  - **`SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, sha256 `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f`, for audit two.** The form `98497a89…` is for before #959 only. **Two expectations change, not one,** both in `tests/platform/choiceBoxKeysAreOptions.test.mjs`; the first red hid the second. The question bank, its author scripts and the ledger rows are the same in both forms; the note has one new paragraph.
+
+    | Expectation | Before | After | Why |
+    | --- | --- | --- | --- |
+    | choice boxes in the grade 8 bank | 96 | 99 | #959 gave three questions a choice box: `mm_gen_8_8_2B_reverse-radicand`, `mm_gen_8_8_10A_reverse-translation`, `mm_gen_8_8_11A_trend-predict` |
+    | boxes that nothing marks | one, `mm_A_3C_v2_multi-feature-intercepts version 1 diagnosis` | none | #959 took that box away. The test is stricter: any unmarked box is now red |
+
+    Counted by the test and by a second program that shares only the function listing a family's versions: 99 in both. **Proof the test can fail:** one grade 8 box deleted, red; main's unmarked box put back, red. The patch's own tests with the switch-ledger test: 40 tests, 40 pass. Lint and ledger: exit 0. No whole suite on this tree yet: #959 is not on main.
+  - **Three bank patches do not apply on #959** and must be cut again: `PATH-BANK-REGRESSION-TOLERANCE`, `PATH-BANK-KEYS-SENTENCE-LABELS` and the ledger join. #959 rewrote questions beside the same lines and raised the versions. **What #959 already mends:** the Grade 7 question's choices (M12), in its own words. **Not mended by it:** the two ASVAB keys (M90, M91), the two labels, and M47.
+  - The similar-problem, worked-example, Live Challenge, factored-form and number-box patches apply with the same sha256, ledger exit 0, and their own tests pass.
+
 - **2026-12-24 02:46 UTC: main `60a4f37aa616` (#965 on top of #966): every patch applies,** same sha256, stacked tree `8596f7d28ff8`, whole-stack ledger exit 0, no shared file. The runs on `498674247c56`, whose own CI is green, go on and count.
   - #965 changes the calculator panel. It draws the typing box that `NUMBER-BOX-KEEPS-TYPED-WORDS.patch` changes. So after the runs under way, the browser jobs that open the calculator or the secure Test run once more on this main.
   - My patches' 11 own platform test files on this tree: 72 tests, 72 pass.
