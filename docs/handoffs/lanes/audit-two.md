@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| CCMR-COUNTS `8ad88ecd6b0a…`, cut again on `45f9341d7e24` | **CONFIRMED**, records only; the conditions of its earlier verdict still stand. Replaces `a101f1a5db14` |
+| Everything standing, tried on the newest main `45f9341d7e24` (#954) | **New cuts needed:** code in two (the approved nine; ANSWER-BOX), ledger records only in the rest named below. All others apply with the same hash |
 | SAVE-CONTACT-ONCE, second cut `e0ddd0c62c34…`, on `96734c77e0d3` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. The only cut to use |
 | SUPPORT-CARDS-ONE-PRESS `f280d896f381…`, on MARK-CONTACTED-ONCE, `96734c77e0d3` | **TAKE**, once the lane's platform suite and CI's browser jobs are in. In a pull request of its own, after MARK-CONTACTED-ONCE has merged |
 | REVIEW-ASKS-FIRST `a156648b6d44…` and APPROVED-TEN-TOGETHER `8580a06b29d2…`, cut again on `96734c77e0d3` | **CONFIRMED: TAKE**, each, once the lane's platform suite and CI's browser jobs are in. They replace `213087a69938` and `f0f5f3fb4e6b` |
@@ -137,6 +139,40 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## CCMR-COUNTS, cut again after #954 (24 December)
+
+**Covers.** Branch `claude/lane-demo-evidence-screens` at `4b8cd66bf`, sha256 `8ad88ecd6b0a7b61e0c5abe2c1695ead61dc28ae67cb0f7ee70318843142973a`, base main `45f9341d7e24`. My tree is the lane's, `89d03c1c9ca9`; ledger clean; its tests with the ledger's pass.
+
+**Verdict: CONFIRMED.** Of its added and removed lines one differs: where one ledger record says it stands, +499 to +502. No code. It still waits for the owner's yes, with the 3 bytes on each Home.
+
+## Main moved to `45f9341d7e24` (24 December)
+
+**Covers.** Main `45f9341d7e242a6bf29a254cc9389d5b92122ceb`, tree `91a552ff0ea1`, with #954. Each patch I have said TAKE to: applied from scratch, the ledger, its test, the patch's own tests. Nothing else was run there. Its CI was not green yet at the lead's word of 11:18 UTC.
+
+**Need a new cut, code clashes:**
+
+- **COMBINED-APPROVED-NINE `63685c42bde3`,** in one place, `ComplexPlaneLab.jsx` near line 114; so also row 491, FUNCTION-CARDS and the joining record, which stand on it.
+- **ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97`,** in three files under `src/` (`InteractiveGraphWorkspace.jsx`, `MultiAnswerGrader.jsx`, `answerFormatHints.js`) and six tests. #954 worked on the same words, so its next cut is to be read as code, not as records.
+
+**Need a new cut, ledger records only:** REVIEW-ASKS-FIRST `a156648b6d44`; REVIEW-TITLE-ONCE `43c23a6a2379`; EDITOR-TWO `bdf9e138bb0c`; APPROVED-TEN-TOGETHER `8580a06b29d2` (four records); the words of LETTER-ALONE `6cda862d4f9a`; PASTED-QUESTION-KEEPS-ITS-SECTION of the repair pair; row 10, which is audit three's.
+
+**Apply with the same hash, ledger clean, their tests pass:**
+
+| Patch | Tree |
+| --- | --- |
+| STORED-RECORDS-FIT; Q253; the two QUESTION-BENCH | `540233a8a0a8`; `a864101c6d94`; `dc97bd5e8059` |
+| STAAR-TASK-CARD; ONE-SUBMIT; TEST-SCRATCHPAD; LOADING-THE-TOOL | `d0b63c70799d`; `1cda8ad9bb0a`; `1ce3c5beaecf`; `1fa9f0acbe12` |
+| HONORS-MIX; RECEIVED-COUNTS; CASE-REVIEW | `7b4fa798df51`; `13b2394d1bb7`; `6e2ab95bea14` |
+| ASSIGNMENT-MENU-FITS; PACING-THREE-PHRASES | `bdc0631e40e1`; `83b1ddf19179` |
+| No count for a student not counted; WEEKLY-PATH-NO-EMPTY-CHOICE; its form after row 437 | `1c0c503a03a3`; `8da04a408b83`; `a3492c1016aa` |
+| MARK-CONTACTED-ONCE; row 6 on it; SUPPORT-CARDS on it; SAVE-CONTACT-ONCE | `1986f4d6c0b1`; `d4170e77bc4b`; `931ff802dce9`; `ac3a0d3f615a` |
+| The secure Test pair; ASVAB-WATER-LEVEL; the checker on all three | `d6dbecba0719`; `d41d8d38fd72`; `ba89fdb8f2d0` |
+| SIMILAR-PROBLEM; the regression patch on it | `b8751f816657`; `88d0d51e01af` |
+| The labels patch; LIVE-CHALLENGE-LEVEL on it; ASVAB-1, 2, 3, 5 and 6 | `bac464ebd516`; `30ab1954cfcb`; `f5332455dbb7` |
+| LETTER-ALONE without its words; the exam sentence; REPORT-SAVED-PATH-SETTINGS | `b6f50354927a`; `3a316da53def`; `53a2df0adc54` |
+
+Row 6 and SUPPORT-CARDS have a clean ledger only once MARK-CONTACTED-ONCE has merged. #954 also changed three files that patches here touch: `QuestionEngine.jsx` (LOADING-THE-TOOL), `submitAndFinish.test.mjs` (ONE-SUBMIT) and `TexasStandardsDashboard.jsx` (CCMR-COUNTS). All three apply, and their tests pass.
 
 ## SAVE-CONTACT-ONCE, second cut: my change is in (24 December)
 
