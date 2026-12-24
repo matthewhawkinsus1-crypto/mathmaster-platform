@@ -41,6 +41,14 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 09:37 UTC: the "0 of 4" follow-up has run in full; HELD for the owner's yes
+
+- **Patch:** `slice-patches/given-week/TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED`, sha256 `679743dd05403eac3d4eeef7d62699c672b4f71184ecdc935714d8f46b124dec`, alone on main `df50a21a8c9c`, tree `39de20d5244a9cbeeeb1f4dcd77ec6d92bd3a9db`.
+- **The 61 plain commands:** all exit 0. tests/platform 22,898 tests, 22,896 pass, 0 fail, 2 skipped; tests/tools 2,035 pass, 0 fail.
+- **Browser jobs, rig `ea9fbd901`:** 12 of 13 pass; 74 of 75 commands exit 0. The one red is `forced-colours/desktop`: only `forcedColorsSelfTest.mjs`, case `math-fixed-colour` (light), the known row; `forcedColorsCertification.mjs` in the same job exits 0. No alarm in any log; the last column is 0 in every commands.tsv.
+- **First load by content:** 0 bytes. **Server functions touched:** none. **Teacher views:** classic and new checked, before and after, same in both.
+- **Still needed:** the owner's yes and audit two's verdict.
+
 ## 2026-12-24 06:57 UTC: which rig each browser result ran on
 
 - **Old rig (`5b720c821`):** every browser result on this page up to now, rows 437 and 417 and both two-view drives among them.
