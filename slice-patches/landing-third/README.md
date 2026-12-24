@@ -1,0 +1,83 @@
+# The third part of the landing set: approved rows from older patches
+
+**The yes:** Q347 (24 December 2026). Every row here is among its 117, and no row here is one of the held ones. It is no release.
+
+**To land:** after `../landing-approved/` and `../landing-waiting/`, with `git am`.
+
+| | |
+| --- | --- |
+| File | `13-EIGHTEEN-APPROVED-PATCHES.patch` |
+| sha256 | `3b22f0cb602a84aba67bc30d3f8dcb84dd91e1c8df1b672684e030e6699ff0f8` |
+| Base | tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177` (the end of the twelve files) |
+| Tree after it | `c3601852678ed60f67ac085cc6ca70cff42c4168` |
+
+## What it holds
+
+Seventeen rows, eighteen patches. The words are in `../FOR-THE-OWNER.md`, under the fix number.
+
+| Fix | Row | Patch | Audited as |
+| --- | --- | --- | --- |
+| 42 | 415 | ONE-NEXT-BUTTON | `a9a29c5a2d55` |
+| 43 | 498 | PATH-WRONG-CHOICE-NO-TICK | `5e6aa941a7da` |
+| 44 | 477 | HOME-LEVEL-ONLY-WHEN-KNOWN | `54bafdab6622` |
+| 45 | 439 | GRADES-OPENS-ON-WORK | `9ee8cc3736f6` |
+| 46 | 157 | STUDENT-ACCESS-READS-LEFT | `8b946fdb0378` |
+| 47 | 482 | REFERENCE-CLOSE-FITS | `f0fcf407095c` |
+| 48 | 442 (the singular) | ONE-UNIQUE-STUDENT | `01c4016ec2df` |
+| 49 | 462 | INSPECTOR-SAYS-WHO-GRADED | `17054a2bdcc6` |
+| 54, 55 | 378 | CONDUCT-FORM-WORDS, GRADE-EXPORT-WORDS | `b98c4cab321e`, `883e2de72103` |
+| 60 | 527 | PROJECTOR-LOBBY-START | `776ba2afe433` |
+| 63 | 196 | WEEKLY-PATH-WEEK | `c0412f64e661` |
+| 64 | 16 | REVIEW-FILLED-EXAMPLE | `dbdd30f679a1` |
+| 65 | 349 | PRINT-FROM-DARK-THEME | `2b35d3573a92` |
+| 67 | 26 | WEEKLY-PATH-READY | `073c3d9efe22` |
+| 68 | 58 | GAME-OVER-PRIZE-LINE | `13d29cf32939` |
+| 72 | 45 | PLAIN-HOME-WORDS | `97a2faaba1da` |
+| 73 | 141 | TEACHER-NOT-ADDED-YET | `faa10d35b51c` |
+
+## Joined by hand
+
+Each keeps the queue's line and adds the patch's:
+
+- `NeedsAttentionQueue.jsx`: the queue's "Show all" limit and the patch's sentence.
+- `TeacherWorkspace.jsx`: two imports.
+- `SignInAccess.jsx`: the queue's heading ("Accounts" in the new view) and the patch's left alignment.
+- `GradeTransferCenter.jsx`, two places: where TEAMS sync is on, the approved words; where it is off, the queue's "Final grades as CSV files" stays.
+- `WeeklyPathGoalPanel.jsx`: the queue's words for a teacher looking on, and the patch's rule for a skill that is not ready.
+- `AdaptivePreview.jsx`: two imports.
+
+`gradeExportDistrict.test.mjs` now requires both wordings, TEAMS and CSV, in full.
+
+Three ledger records were written again for these joins. The CI lists and other ledger clashes keep both sides.
+
+## Checks on this tree
+
+| Check | Result |
+| --- | --- |
+| Switch ledger from the base, workflow file, lint | Clean |
+| The browser checks it adds or changes, in GitHub's fonts | All 19 pass. Three ran on this exact tree; the rest ran while it was being built (with the stamp fix in; before rows 527, 16 and 141 for 13 of them) |
+| Related platform tests | The files the joins touch: 147 of 147 pass on this tree |
+| Production build | Exit 0 |
+| Full platform run and tool tests | Running |
+
+**First load, against the base:**
+
+| Page | As written | Downloaded |
+| --- | --- | --- |
+| Sign-in | +3 | −1 |
+| Student Home | −429 | −69 |
+| Teacher Home | −563 | −186 |
+
+## Held: fix 66, the CORRECT stamp (row 23)
+
+**Do not land** `HELD-14-NO-STAMP-OVER-ANSWER.patch` (sha256 `56c8ae60fe258718ad919ed030cc3434e6c2dcacc15639c8793813db7047d38f`, on top of file 13, tree `6bc762015d3a7d731bb32e9c09e2f6001141f4f5`) until the owner answers.
+
+The row is approved, but it meets fix 42 (one Next button). When a student comes back later to a question they got right:
+
+| | What says it was right |
+| --- | --- |
+| Before either fix | The stamp "CORRECT", "You got it — keep going", and "Question complete" |
+| With file 13 (fix 42) | The stamp, and "Question complete" |
+| With both | Only "Question complete". The word "Correct" is nowhere. A missed question still says "Incorrect" |
+
+Straight after answering, "Correct! This question is complete." shows either way.
