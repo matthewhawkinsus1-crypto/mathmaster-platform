@@ -105,5 +105,19 @@ Apply in order with `git apply --index`; `git write-tree` then gives the resulti
 - Not checked: a real Chromebook, where the order of the events may differ.
 - From audit eight: five new tabs 0.3 s apart count as one, which follows from the 750 ms. It saw the late full-screen message with real keys, up to 8 s
   after leaving, and it counts as one with the slip.
-- Proposed as a follow-up, not built: when the teacher resumes a Test while the student is in another window, the way back can count (main does
-  this too); and a test that copy or paste from the menu, close to a slip, still counts.
+- The owner's Q424: the 750 ms rule stays; a stricter one is not built. This patch is #978.
+
+### The follow-up: `SECURE-ONE-SLIP-2.patch`
+
+sha256 `62ff6d40b65a50982a1ccd172e3e12a4601b491b9e45e7e94b96237e52c704e8`, on `SECURE-ONE-SLIP`'s tree, resulting tree `217d5f1a1e6ecc752bff190d0fe547aacae64111`. **GATED**, at audit eight.
+**It needs its own yes from the owner**: on no switch, and it changes what a student sees.
+
+- When a teacher resumes a paused Test while the student is in another window, the way back could count as a new slip. The logger now reads, as it
+  starts, whether the student is away. With real keys, warnings after coming back: 2 without it, 1 with it.
+- One more test: copy and paste from the menu, close to a slip, still count. The code already did this.
+- Full suite 22,564 tests, 22,562 passed, 0 failed, 2 skipped, exit 0. Ledger 0, lint 0. First load as written the same.
+- `secureExamNavigation.mjs`: the first run was 636 of 637, the second 637 of 637. The one failure (phone, step journey: a rise typed as -2 was
+  recorded as -1) did not come back in six runs of that journey with the patch and six on main. Its cause is not found.
+
+Found on the way, on main, not touched here: in a question with a step (rise and run), the cursor jumps to the answer box after the first digit
+that completes the step. Typed at a person's speed, a run of 10 is kept as 1 and the 0 goes into the answer. Seen on a laptop and a phone.

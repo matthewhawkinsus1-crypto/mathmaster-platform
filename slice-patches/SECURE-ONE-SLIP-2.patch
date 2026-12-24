@@ -1,0 +1,94 @@
+diff --git a/docs/plans/switch-ledger/notes/secure-one-slip.md b/docs/plans/switch-ledger/notes/secure-one-slip.md
+index 507e448ea..e31feecb9 100644
+--- a/docs/plans/switch-ledger/notes/secure-one-slip.md
++++ b/docs/plans/switch-ledger/notes/secure-one-slip.md
+@@ -12,3 +12,9 @@ it already joined a hidden tab to a lost focus, but only in that order.
+ 
+ What it lets through that was counted before: a student who comes back and leaves again within 750 ms is counted once.
+ The record of a new tab now holds the first event only, usually `window_blur`. Nothing in the app reads the kind.
++
++## The follow-up: resumed while the student is away
++
++When a teacher resumes a paused Test while the student is in another window, the logger starts again with the student away and did
++not know it, so the flicker of focus on the way back counted, and at the limit paused the Test again. It now reads, as it starts,
++whether the student is away. The 750 ms rule is the same. It changes what a student sees, so it waits for the owner's own yes.
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
+index 7ba27402f..736277118 100644
+--- a/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
++++ b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
+@@ -4,6 +4,7 @@
+ {"key":"3ed1e380f0b1dbc2","at":"+96","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
+ {"key":"3f2f82aadb5f7e67","at":"+92,2","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
+ {"key":"5c430fc423d86e49","at":"+32","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"89d29e218fbb47c1","at":"+48,2","box":"a","what":"PROPOSED, needs the owner's yes: a Test the teacher resumes while the student is in another window does not count the way back as a new slip (notes/secure-one-slip.md)"},
+ {"key":"8c3e1e5a0cda10ce","at":"+73,13","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
+ {"key":"a0a9b89475c4a813","at":"+12,11","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
+ {"key":"ad21a8381cda57e3","at":"+64","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
+diff --git a/src/platform/assessment/examIntegrityLogger.js b/src/platform/assessment/examIntegrityLogger.js
+index c41af35aa..c270e4fe3 100644
+--- a/src/platform/assessment/examIntegrityLogger.js
++++ b/src/platform/assessment/examIntegrityLogger.js
+@@ -45,6 +45,8 @@ export class ExamIntegrityLogger {
+   startListening() {
+     if (this.isListening || typeof document === 'undefined') return;
+     this.isListening = true;
++    // A teacher can resume the Test while the student is in another window: the way back from there is no new slip.
++    this.away = document.hidden || !document.hasFocus();
+     document.addEventListener('visibilitychange', this.boundVisibility);
+     window.addEventListener('blur', this.boundBlur);
+     window.addEventListener('focus', this.boundReturn);
+diff --git a/tests/platform/examIntegrityOneSlip.test.mjs b/tests/platform/examIntegrityOneSlip.test.mjs
+index dc278135b..00f706502 100644
+--- a/tests/platform/examIntegrityOneSlip.test.mjs
++++ b/tests/platform/examIntegrityOneSlip.test.mjs
+@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
+ import { ExamIntegrityLogger } from '../../src/platform/assessment/examIntegrityLogger.js';
+ 
+ /** A made-up browser window: `play` sends the recorded events at their times and gives the types that were counted. */
+-const play = (moments, { start = 1_000_000 } = {}) => {
++const play = (moments, { start = 1_000_000, hidden = false, focused = true } = {}) => {
+   const listeners = { document: {}, window: {} };
+   const target = (name) => ({
+     addEventListener: (type, handler) => { (listeners[name][type] ||= new Set()).add(handler); },
+@@ -18,7 +18,7 @@ const play = (moments, { start = 1_000_000 } = {}) => {
+   });
+   const before = { document: globalThis.document, window: globalThis.window, now: Date.now };
+   let now = start;
+-  globalThis.document = Object.assign(target('document'), { hidden: false, fullscreenElement: {} });
++  globalThis.document = Object.assign(target('document'), { hidden, fullscreenElement: {}, hasFocus: () => focused });
+   globalThis.window = target('window');
+   Date.now = () => now;
+   const counted = [];
+@@ -27,13 +27,15 @@ const play = (moments, { start = 1_000_000 } = {}) => {
+     logger.startListening();
+     const send = (where, type, event = {}) => listeners[where][type]?.forEach((handler) => handler({ type, preventDefault() {}, ...event }));
+     const does = {
+-      blur: () => send('window', 'blur'),
+-      focus: () => send('window', 'focus'),
++      blur: () => { focused = false; send('window', 'blur'); },
++      focus: () => { focused = true; send('window', 'focus'); },
+       hidden: () => { document.hidden = true; send('document', 'visibilitychange'); },
+       visible: () => { document.hidden = false; send('document', 'visibilitychange'); },
+       fullOff: () => { document.fullscreenElement = null; send('document', 'fullscreenchange'); },
+       fullOn: () => { document.fullscreenElement = {}; send('document', 'fullscreenchange'); },
+       copy: () => send('document', 'keydown', { key: 'c', ctrlKey: true }),
++      copyFromMenu: () => send('document', 'copy'),
++      pasteFromMenu: () => send('document', 'paste'),
+       menu: () => send('document', 'contextmenu', { defaultPrevented: false }),
+     };
+     for (const [at, what] of moments) { now = start + at; does[what](); }
+@@ -81,4 +83,14 @@ test('copy, paste and right-click are counted by themselves, beside a slip too',
+   assert.deepEqual(play([[0, 'copy'], [10, 'copy'], [20, 'menu']]), ['shortcut_attempt', 'shortcut_attempt', 'context_menu']);
+   assert.equal(play([[0, 'blur'], [100, 'focus'], [200, 'copy']]).length, 2);
+   assert.equal(play([[0, 'copy'], [100, 'blur']]).length, 2, 'a copy does not hide a leave');
++  assert.deepEqual(play([[0, 'blur'], [100, 'focus'], [200, 'copyFromMenu'], [210, 'pasteFromMenu']]), ['window_blur', 'copy_paste_attempt', 'copy_paste_attempt'], 'from a menu, close to a slip');
++});
++
++test('a Test the teacher resumes while the student is away: the way back is no slip', () => {
++  // The logger starts again on the resume (SecureExamContainer.jsx), with the student still in the other window or tab.
++  assert.equal(play([[3000, 'focus'], [3001, 'blur'], [3006, 'focus']], { focused: false }).length, 0, 'focus that flickers');
++  assert.equal(play([[3000, 'visible'], [3016, 'fullOff'], [3020, 'focus']], { hidden: true, focused: false }).length, 0, 'full screen told late');
++  assert.equal(play([[3000, 'focus'], [6000, 'blur']], { focused: false }).length, 1, 'leaving again after it counts');
++  assert.equal(play([[3000, 'hidden']], { focused: false }).length, 1, 'and so does a tab hidden before any return, as before');
++  assert.equal(play([[100, 'focus'], [200, 'blur']]).length, 1, 'a student who was in the window gets no grace');
+ });
