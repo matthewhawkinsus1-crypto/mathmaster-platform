@@ -119,6 +119,10 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Browser jobs, on `df50a21a8c9c`, rig `ea9fbd901`, at 09:45 UTC:** 5 of 27 finished, switch off and on, every step 0, no alarm.
 
+**The lead's rule for every lane (24 December, 10:15 UTC):** `node --test` given an empty list runs every test file in the tree, the server and emulator suites included. Never pass a computed list to a runner without checking first that it is not empty and that every name is a file; never start an emulator or integration suite except by its own named command with the emulator address set; a run started by mistake is stopped and the lead told at once; say in the next report that this lane's scripts are checked.
+
+**Done here.** Four of this lane's scripts passed a computed list unchecked; they now go through `build-balance-checks/near.sh`. It stops, exit 64, on an empty list, an empty name, a missing file, a folder and an integration suite, and lets a real platform test through (all six tried, with the runner replaced by a stand-in). The other calls name their files or folder. The lists were never empty in the runs recorded here: each printed its count.
+
 ### A fourteenth time: `df50a21a8c9c` (#945, #956 to #959, #963, #967 to #969)
 
 **All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes**; 539 files moved, none of them in a patch here. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; ledger 0 on the whole stack, tree `309a8e4983c28d070a2427346c2e3c2ffdd1c59a`. None of this lane's forms waits on #959 or #967. Main is green there: its own CI run 51521541943, first attempt, 102 success, 0 failed, 3 skipped, as read by the lead (08:12 UTC); not read here.
