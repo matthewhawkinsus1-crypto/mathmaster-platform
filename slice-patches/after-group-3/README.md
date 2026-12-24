@@ -112,14 +112,14 @@ With group 1 the screen before stays shown while the next one opens. The walk to
 
 ## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page
 
-sha256 `7ca65322cee2bb326308d71211f9b04bc19bb3b65989350dba56a55ec8ef5ee5`, 10,133 bytes, on main after #954 (`45f9341d7`, tree `91a552ff0ea1`); tree `c10abcecdd1f44161e7eff069e263a289c3be423`, with W on top `740c902e053218e64cc4c179c1f0620858b38ab7`. Box (a): **it needs the owner's own yes.** Not urgent, and nothing here waits for it. The cut before it (`ac8ee0d23220`) missed the gradebook; audit nine found that, and this cut has it.
+sha256 `9e459ccb4226ae9aa4830c7e33314b73f22038a0e2a9adfdd841e21187cb593d`, 10,581 bytes, on main after #954 (`45f9341d7`, tree `91a552ff0ea1`); tree `54d4a96d588f83aa89bd70d8549575e2cc28ad25`, with W on top `650b0d0721d80e0edc6193d7ef6b1ee2b018b1a1`. Box (a): **it needs the owner's own yes.** Not urgent, and nothing here waits for it. The cut before it (`ac8ee0d23220`) missed the gradebook; audit nine found that, and this cut has it.
 
 With no class chosen, press TEAMS, then choose a class on the page by keyboard before TEAMS arrives: the top bar named that class and TEAMS showed all of them. It now shows the one chosen (WCAG 2.4.3). Two lines in `TeacherWorkspace.jsx`:
 
 - **the new view's own pages:** Points & passes, Class grid, Attendance;
 - **the gradebook's "Which class?", in both views.** So today's view changes too: the class chosen there while Grade Export opens is the one Grade Export shows.
 
-Cases F23-page, F23-gradebook and F23-gradebook-today are red without it (all four classes shown) and green with it. All twelve F23 cases pass, and the ledger exits 0. Audit nine ran Class grid and Attendance on the cut before: red without the line, green with it. The CI job commands and a full suite, together with W, are running.
+Cases F23-page, F23-gradebook and F23-gradebook-today are red without it (all four classes shown) and green with it. All twelve F23 cases pass, and the ledger exits 0. Audit nine ran Class grid and Attendance on the cut before: red without the line, green with it. With W, all 21 CI job commands exit 0; the full suite is running, on a tree (`740c902e0532`) that differs from this one only in the timing of these three cases. They first held the code back too late: the idle prefetch could bring Grade Export before that, and one case then failed about half the time. Now they hold that one file from the start: 15 of 15 on a busy machine, and all 27 cases of this cut pass.
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
