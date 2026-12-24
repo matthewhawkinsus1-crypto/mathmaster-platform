@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The accessibility groups on main after set A, `e583a335b045`
+
+`3641bbfb520f` is dead: LATE-ANSWERS-ON-RESULTS was cut again (`770f174d30e3`). I built the new main and got the stated tree. It differs from the old one in four files, one plan page and three test files, and my two cuts touch none of them.
+
+| Patch | Applies | Tree | Verdict |
+| --- | --- | --- | --- |
+| Group 2, `a5d3027cc1f9` | unchanged | `9a3cbcf6471d` | **TAKE** stands |
+| Group 3, `fb148c0fe2df`, on group 2 | unchanged | `e9ca59d3a5e4` | **TAKE** stands |
+
+Ledger 0 for both together; the 36 platform tests of the changed files pass. The rules test in it was not run, and the browser checks below were not run again. #993 adds a test file after #992, so these trees change once it is in.
+
 ### The accessibility groups on the new main after set A, `3641bbfb520f`
 
 The integrator put #992 and LATE-ANSWERS-ON-RESULTS (`11ef2f871f7b`) in after #991. I built that main from its parts; #992, the late answers patch and set A gave the stated trees. My two cuts for `c8c7f3daa0b0`:
