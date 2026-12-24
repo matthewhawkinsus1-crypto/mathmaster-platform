@@ -1,4 +1,4 @@
-From b7a0d4c4cb41aec1b569939a4a164719bbd8a9b2 Mon Sep 17 00:00:00 2001
+From f20fc279518b8539956a7f51ae87c118d326fcf1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:48 +0000
 Subject: [PATCH 1/2] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"Lo?=
@@ -49,10 +49,10 @@ index 000000000..277443c6f
 +
 +Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 743d586d3..1bec3fec8 100644
+index 85fdf3d6e..036d93c55 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2819,7 +2819,7 @@ function QuestionEngineBody({
+@@ -2824,7 +2824,7 @@ function QuestionEngineBody({
                {/* Named, so the phone's room under the Work View button does not
                    open for this line and close again when the tool loads
                    (WorkViewShell.css). */}
@@ -123,10 +123,10 @@ index e162678e7..511ddec9d 100644
  };
  const uncaught = async (page) => (await api(page, (pins) => pins.errors())).filter((entry) => entry.source === 'react.uncaught' || entry.source === 'window.error');
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..774586cf4 100644
+index bc49d6078..bd7c7f7a6 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -116,6 +116,16 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+@@ -129,6 +129,16 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
    return Boolean(hit && (hit === element || element.contains(hit)));
  }, selector);
@@ -143,7 +143,7 @@ index 1996c4fa9..774586cf4 100644
  const clearLesson = ({ lesson, student }) => {
    const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
    window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +526,28 @@ if (wanted('dolTimer')) {
+@@ -634,6 +644,28 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -301,7 +301,7 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From e81183931620972b66377f3a71e7956c699d8dbc Mon Sep 17 00:00:00 2001
+From 205a733440f46114af1beeb795305a24fc99194a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:49 +0000
 Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading=20?=
@@ -316,13 +316,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index eea6d80e9..d8bf2e605 100644
+index 948fe61c9..76782bd5d 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -5,5 +5,6 @@
- {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
- {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
- {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+@@ -11,5 +11,6 @@
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 -{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
 +{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
 +{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (waits for the owner's yes) (notes/loading-the-tool.md)"}

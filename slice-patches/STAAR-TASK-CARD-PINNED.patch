@@ -1,15 +1,15 @@
-From 0c4c9bb627a0211473a0c2a0fd39a784c8d29485 Mon Sep 17 00:00:00 2001
+From d85f4d09ee932341bce50c838e68e95ca576a798 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:32 +0000
-Subject: [PATCH 1/2] A STAAR question's task card is pinned right under the
+Subject: [PATCH 1/3] A STAAR question's task card is pinned right under the
  question's header
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../notes/staar-task-card-pinned.md           | 15 +++++++
- src/components/staar/StaarShell.css           | 11 ++++-
+ src/components/staar/StaarShell.css           |  7 ++++
  .../assignmentChromeJourneys.mjs              | 40 +++++++++++++++++++
- 3 files changed, 65 insertions(+), 1 deletion(-)
+ 3 files changed, 62 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/staar-task-card-pinned.md
 
 diff --git a/docs/plans/switch-ledger/notes/staar-task-card-pinned.md b/docs/plans/switch-ledger/notes/staar-task-card-pinned.md
@@ -34,7 +34,7 @@ index 000000000..492c98dd0
 +
 +Held by `staarTaskPinned` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
-index 15beac01e..3334d6e1d 100644
+index 246b2d1fd..3334d6e1d 100644
 --- a/src/components/staar/StaarShell.css
 +++ b/src/components/staar/StaarShell.css
 @@ -295,6 +295,13 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
@@ -51,22 +51,11 @@ index 15beac01e..3334d6e1d 100644
  .staar-column {
    box-sizing: border-box;
    width: 100%;
-@@ -307,7 +314,9 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
- .staar-qheader {
-   position: sticky;
-   top: 0;
--  z-index: 5;
-+  /* Over the question's pinned task card (72) and work bar (70): the header's
-+     menu opens across them. */
-+  z-index: 80;
-   display: flex;
-   align-items: flex-end;
-   gap: 8px;
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..8ff5a0f1c 100644
+index bc49d6078..ced864a1a 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -516,6 +516,46 @@ if (wanted('dolTimer')) {
+@@ -634,6 +634,46 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -117,28 +106,53 @@ index 1996c4fa9..8ff5a0f1c 100644
 2.43.0
 
 
-From 50f74dbed0737d0ccfc3097b3b0a89c3a067075d Mon Sep 17 00:00:00 2001
+From 58b7888987f9dc62ab998928a876667f8ebe593e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:33 +0000
-Subject: [PATCH 2/2] Ledger: A STAAR question's task card is pinned right
+Subject: [PATCH 2/3] Ledger: A STAAR question's task card is pinned right
  under the question's header, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 ++++
- 1 file changed, 4 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+ .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-new file mode 100644
-index 000000000..822d59a38
---- /dev/null
+index b3cc908f1..2f1861c25 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,3 +1,5 @@
+ [
+-{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"}
++{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
 +{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"},
 +{"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"}
-+]
+ ]
+-- 
+2.43.0
+
+
+From d928b57da8c16b1615f0e0676d8025f94f6bea8c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:00:48 +0000
+Subject: [PATCH 3/3] Ledger: main already has the header's place over the task
+ card
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../plans/switch-ledger/src/components/staar/StaarShell.css.json | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index 2f1861c25..033f690b2 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,5 +1,4 @@
+ [
+ {"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
+-{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"},
+ {"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"}
+ ]
 -- 
 2.43.0
 

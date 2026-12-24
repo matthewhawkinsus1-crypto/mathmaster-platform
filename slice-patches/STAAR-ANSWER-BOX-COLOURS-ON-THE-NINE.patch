@@ -1,4 +1,4 @@
-From ce5bf5495d2c5ffe118262311986d8dbb983af15 Mon Sep 17 00:00:00 2001
+From bcd7d5e582ebc15c74217f02a609fbc5919cbbc7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:32 +0000
 Subject: [PATCH 1/2] STAAR view: an answer box takes the student's colour
@@ -45,7 +45,7 @@ index 000000000..4f03cd2a8
 +
 +Held by `staarShell.test.mjs`, for all nine, and by `staarBoxColours` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, in a light and a dark browser, while answering, marked wrong and marked right.
 diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
-index 15beac01e..e9c617ff7 100644
+index 246b2d1fd..56735de14 100644
 --- a/src/components/staar/StaarShell.css
 +++ b/src/components/staar/StaarShell.css
 @@ -82,8 +82,19 @@
@@ -69,10 +69,10 @@ index 15beac01e..e9c617ff7 100644
  .staar-shell[data-staar-scheme='grayOnGreen'] { --staar-bg: #ccffcc; --staar-fg: #3a3a3a; }
  .staar-shell[data-staar-scheme='lightBlue'] { --staar-bg: #c6e2f5; --staar-fg: #000000; }
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1065a7cc9..9c497c090 100644
+index 8893bae7b..7599f0b09 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -757,6 +757,59 @@ if (wanted('sampleIsPaleInDark')) {
+@@ -875,6 +875,59 @@ if (wanted('sampleIsPaleInDark')) {
    }
  }
  
@@ -165,7 +165,7 @@ index 1ca098946..393b9785e 100644
 2.43.0
 
 
-From a46d332c48a77bc291ad5651e6e2695743962456 Mon Sep 17 00:00:00 2001
+From fa4909f5d48df295b86dfaf8fb6ad8a09ebb0334 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:34 +0000
 Subject: [PATCH 2/2] Ledger: STAAR view: an answer box takes the student's
@@ -173,20 +173,20 @@ Subject: [PATCH 2/2] Ledger: STAAR view: an answer box takes the student's
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 ++++
- 1 file changed, 4 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+ .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-new file mode 100644
-index 000000000..13bbd418f
---- /dev/null
+index b3cc908f1..accb32e77 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,3 +1,5 @@
+ [
+-{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"}
++{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
 +{"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
 +{"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
-+]
+ ]
 -- 
 2.43.0
 

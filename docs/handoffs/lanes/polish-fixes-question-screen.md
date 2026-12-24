@@ -1,5 +1,32 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **Main moved to `498674247c56` (tree `74a92766b67d`; #964, #925, #926), 24 December, 01:02 UTC. Every patch tried there.** Main's own CI on it had not finished when the lead wrote; `5083a3cd6aac` is the newest main seen green.
+
+  | Patch | On `498674247c56` | sha256 | Tree |
+  | --- | --- | --- | --- |
+  | **`COMBINED-APPROVED-NINE`** | **As it was** | `63685c42bde3` | `42aecd3980f2` |
+  | `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` (row 491) | Cut again, a ledger record only | `33f2e57a2570` | `e073e44cb816` |
+  | `STAAR-ANSWER-BOX-COLOURS` (491) by itself | Cut again, a ledger record only | `0f2e8ab1ca89` | `6b2a7ad2112a` |
+  | `STAAR-EVERY-WORD-COLOURS` (492), on it | Cut again, a ledger record only | `681b9c790063` | `3aee743881d1` |
+  | The join of those two | Cut again, a ledger record only | `fdd1a7badb1c` | `1b13f3e1877b` |
+  | `LOADING-THE-TOOL` (356) | Cut again, a ledger record only | `e23964d81806` | `8d9e7df62bb2` |
+  | `STAAR-TASK-CARD-PINNED` (285) | Cut again: main now has one of its two changes, the header drawn over the task card | `b746feb81f9a` | `d2fd95c63156` |
+  | **`SOLID-TASK-BAND` (558)** | **Dropped: main does this now**, through #925. The band beside the task is a solid surface, and the colours this patch changed are gone | | |
+  | `COMBINED-NINETEEN` | **No longer applies** (`StaarShell.css` and one ledger record). Not cut again: `COMBINED-APPROVED-NINE` takes its place for what is approved | | |
+  | `COMBINED-SEVEN` | As it was | `77bd7081931b` | `9646ae8f9812` |
+  | `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` (13) | As it was | `fab13362e842` | `91e867106ac8` |
+  | `CORRECT-KEEPS-THE-WORK` | As it was | `2a8d30bb1264` | `f7b9d6e27a36` |
+  | `MAPPING-CIRCLES-IN-THE-OVAL` (295) | As it was | `f138404e8bfb` | `69f4db7716e5` |
+  | `REGRESSION-TABLE-DRAWN` (148) | As it was | `7752cb25272b` | `f9378afb0613` |
+  | `CALCULATOR-POINT-HINT` (326) | As it was | `2040cb1e2ba9` | `576187ff9b5d` |
+  | `POINT-CARD-SAYS-X-ONCE` (88) | As it was | `e593269c9b8c` | `af05746d50d0` |
+  | `BUILDER-OPENS-EMPTY` (85) | As it was | `718bcb41569e` | `376f29ef158f` |
+  | `ONE-SUBMIT-IN-WORK-VIEW` (346) | As it was | `f74d7552c546` | `2d6f48b69883` |
+  | `MATH-SAMPLE-PALE-IN-DARK` (229) | As it was | `597c6c91ad44` | `a29ae0c9dd9a` |
+  | `STEP-SOLVER-KEEPS-THE-KEYBOARD` (557) | As it was | `eb84fdc7f1a2` | `9a2e83a269f8` |
+
+  Ledger exit 0 on every one that applies. In the recuts the product, test and note lines are the same as in the audited cuts, by comparing them; `STAAR-TASK-CARD-PINNED` alone has fewer. **No test has run on any of them on this main yet**, and #925 changed the pinned task card and the bar under the question (`App.css`), which rows 285, 337 and 345 stand beside. The recuts go back to their audits once their checks have run.
+- **What runs on `COMBINED-APPROVED-NINE`, on `498674247c56`:** the platform suite, tools and plain checks, first-load bytes, the emulator suites, and 46 of CI's 92 jobs in all: those that hold this patch's own cases, and those whose drivers open a graph, a tool or a box it changes. `calculatorKeypadJourneys`, new on this main, is in one of them. **The risk:** the other jobs run first in GitHub's CI on the pull request.
 - **Audit two on the four reds, 00:51 UTC, 24 December, in full:** "The TAKE stands with these four read this way. COMBINED-NINETEEN d2a546340d01 on 5083a3cd6aac, tree 713b72e7a251. I ran forcedColorsSelfTest.mjs on main alone and with the patch, sealed: the same one red (math-fixed-colour, light) and identical output. GitHub's run 51418936180 passed all four jobs on that main, and its log shows the case found. The patch changes none of the files the step reads. The browser version as the cause is likely, not proved. On your open point: by the code, the patch adds or moves two formulas, in LiteralGrader.jsx and InteractiveGraphWorkspace.jsx. Both stand in the theme's own colours (--mm-primary, --mm-text-strong), not a fixed one, so they are not the kind this step would miss. Still needed: your other 45 jobs green, and these four green in GitHub's CI on the pull request. Please send any further red the same way."
 - **The lanes lead's rulings, 01:10 UTC by its clock, 24 December (received 00:50 UTC), in full:** "(1) The four forced-colours reds: the known local row, red on main alone here and green on GitHub for that main; counted as that, not as passes; CI vouches. (2) Row 491 differs from the page twice (all nine colour choices, not three dark ones; a marked answer box keeps the background the student chose, with its coloured edge and the words telling right from wrong, where today it has a pale green or red fill): I put that to the owner now as one question. Held for it. (3) YES, cut the new file of only what is approved: COMBINED-SEVEN (yes of 23 December) with 148 and 229, and 491 as its own patch on top, to be added after his answer. Name it plainly (for example COMBINED-APPROVED-NINE), state trees on 5083a3cd6aac, send it to audit two as a difference from what it has read. (4) THE 70 JOBS: finish the job that is running, then PAUSE the list on COMBINED-NINETEEN, keeping every result as evidence for that tree. Your one rig goes to what can land: on the approved file, the platform suite, tools and plain checks, the emulator suites, and the browser jobs a build comparison between COMBINED-NINETEEN's tree and the new tree names, by imports; jobs that pass on NINETEEN and load nothing that differs stand, labelled. Resume NINETEEN's list afterwards; its ten unapproved changes go to the owner as their own questions (I list rows 85, 88, 285, 295, 326, 356, 492, 557, 558, 13 and the Powers panel for him). (5) Row 33's student half is not ready and waits for the teacher half's re-cut: say whose branch holds 7611b7ad67c4. Audit two's TAKE on COMBINED-NINETEEN stays as it is, for that file."
 - **The approved file is cut, 00:52 UTC, 24 December; its checks are not done and it is not delivered.** `COMBINED-APPROVED-NINE`, sha256 `63685c42bde3`, tree `b5f9354d32dc` on `5083a3cd6aac`: `COMBINED-SEVEN` with rows 148 and 229, line for line the audited pieces. Row 491 on top of it: `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE`, `fa5a64b92186`, tree `063f91d862c8`, the same product and test lines as `3c7a8f2ddc20`; held for the owner's answer. Ledger exit 0 on both, lint clean.
