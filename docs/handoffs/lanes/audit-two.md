@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| LIVE-CHALLENGE-LEVEL-NOT-ASKED `fe2eabe9d3e4…`, on the labels patch, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes; deploy only with no round open. The only cut to use |
 | Every re-cut confirmed today as records only, its records read again by reason | 26 compared: no reason or box changed in any. **One reason is wrong, and was before its re-cut:** LIVE-CHALLENGE-LEVEL claims the owner's yes; there is none |
-| LIVE-CHALLENGE-LEVEL-NOT-ASKED `763294321b3f…`, on the labels patch, `8397800f19fe` | **TAKE WITH CHANGES**, one: two ledger reasons. The code is as confirmed; then the owner's yes, and no round open at the deploy |
 | Everything standing, tried on the newest main `8397800f19fe` (#988) | **New cuts needed:** LIVE-CHALLENGE-LEVEL (records only) and REPORT-SAVED-PATH-SETTINGS (one test file), and one of the repair pair as before. All others apply with the same hash |
 | CONTACT-FORM-KEEPS-THE-NEXT-WORDS, second cut `46450bfe11c0…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in, after SAVE-CONTACT-ONCE has merged. The only cut to use |
 | NUMBER-BOX-KEEPS-TYPED-WORDS `6c08c163a3b5…`, on `45f9341d7e24` | **The change audit three asked for is in: TAKE**, once the owner says yes. Audit three had already said so of this same file |
@@ -148,6 +148,14 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## LIVE-CHALLENGE-LEVEL-NOT-ASKED, its two reasons put right (24 December)
+
+**Covers.** Branch `claude/lane-answer-checker-survey` at `45332addf`, `slice-patches/LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-8397800f1.patch`, sha256 `fe2eabe9d3e4797838c336f80382daf1d936abb5fd1d1de6007c0a8cd1a802dd`. Base main `8397800f19fe`, then the labels patch `d62fd23b6659`. My tree is the lane's, `404588e094ed`; ledger clean; 45 tests pass.
+
+**Verdict: CONFIRMED, take it**, once the owner says yes by number, with no round open at the deploy. Read record by record against `763294321b3f`: the same files, keys and boxes, and two reasons changed as I asked. They now say the change waits for the owner's yes. No code and no test differs.
+
+**Not run by me:** the whole platform suite, the emulator suites, the browser jobs.
 
 ## The reasons in the ledger's records, read again (24 December)
 
