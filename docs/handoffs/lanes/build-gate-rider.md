@@ -748,6 +748,17 @@ The contract test goes red with the switch on. The sweep runs with the switch on
 > 5. Audits: confirm trees on df50a21a8c9c for what you have taken, cheapest first.
 > Unchanged: push only to your own branch; no pull request, no merge; questions for the owner come to me by message; a refused permission stops you and you tell me.
 
+**24 December, 06:57 UTC, the lanes lead, to every lane, two notes in full:**
+
+> 1. THE RIG HAS A NEW VERSION: the alarm (it rings when a browser test reaches outside the machine) is in, as one change, at fc02cf5eb on claude/lane-safari-firefox-walk; audit three took all three parts and ran five of main's jobs on it clean. Take it at the START of your next browser run, NEVER in the middle of one; a run under way finishes on the copy it started with. Read that branch's rig README first for the commands and for what the alarm's line looks like in a log.
+> 2. What changes for you: teams-family-emails is NO LONGER a known local red on the new rig; a REACHED line there now means stop and tell me. The forced-colours self-test case math-fixed-colour (light) is still the known local row. The alarm is not a seal: the sealed network remains the last line, and my rule stands that no page opens before the block is proved.
+> 3. When you report a browser result, say which rig it ran on: "old rig" or "rig fc02cf5eb".
+> 4. main is still df50a21a8c9c; its own CI run 51521541943 is still in progress. The main before the last eight merges, d8eef90ed5ac, has a green run (by a lane's reading, not yet mine).
+
+> The commit to take is c37cab0f2 on claude/lane-safari-firefox-walk, not fc02cf5eb (same rig; the README section "How a lane picks this up", in rig/README.md, came one push later). Three points from it: 1. An alarm is a line in log.txt that begins "!!! REACHED", and anything but 0 in the last column of commands.tsv. The exit code is 9 only if it would have been 0; a driver that failed AND rang keeps its own code, so look at the column. 2. If you copied the rig's folder, copy the WHOLE folder again: block.mjs and ci-node/node belong together. 3. Take it at the START of a run, never in the middle; in every browser result say "old rig" or "rig c37cab0f2". (My last note was stamped 06:58; the machine clock read 06:56.)
+
+Every browser result on this page up to here is from the old rig. The list of 42 finishes on it. The held patch's last 20 jobs run on rig c37cab0f2, and only after its alarm is proved.
+
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
