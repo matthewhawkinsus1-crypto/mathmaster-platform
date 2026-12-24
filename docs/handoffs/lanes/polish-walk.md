@@ -11,7 +11,7 @@
 **Of the 281 rows marked embarrassing, 1 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 280: 20 are fixed on `main` and not released yet; 35 are in an open pull request; 175 have a fix built as a patch, and none of those still waits for the owner's yes; 28 are fixed or held only in part; 20 are held with no fix built yet; and 2 are unclear from their lane's page. Over the whole page, 231 of 663 rows have nobody.
 <!--/held-->
 
-**The worst that nobody holds:** row 576, new at 04:05 UTC on 24 December: Administration says a teacher sees every student's work, and that is not true. It waits for words from the owner. The last two, rows 567 and 573, were given to lanes at 03:02 UTC on 24 December. The one before them, row 425 (no page for the school or district itself), now has a design, and the owner has said yes to it (Q343).
+**The worst that nobody holds:** row 576, new at 04:05 UTC on 24 December: Administration says a teacher sees every student's work, and that is not true. It waits for words from the owner. The two before it, rows 567 and 573, were given to lanes at 03:02 UTC on 24 December. The one before them, row 425 (no page for the school or district itself), now has a design, and the owner has said yes to it (Q343).
 
 **No row has two patches now.** For rows 3 and 83 the integrator chose the Live Challenge lane's patch. For rows 34, 35 and 36 the patches the owner said yes to stand. **The older cases are settled.** Rows 499 and 526 are one fault (Submit goes gray, and the scratchpad closes by itself). Audit ten chose the Chromebook day lane's patch, because the other left the fault in some classes. For row 522 the owner said yes to the only patch left (Q313).
 
