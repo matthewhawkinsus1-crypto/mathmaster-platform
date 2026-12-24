@@ -114,3 +114,6 @@ Things I passed that fall short of a commercial product. I changed none of them.
 16. **A saved lesson whose questions fail today's checks cannot be opened in "Review / Edit Setup".** A message says so, and Dates & Classes still moves its dates. The integrator ruled to leave it as it is for now.
 17. **The delete dialog does not see a moved student's work on an ordinary lesson.** Now built: `delete-sees-moved-students`.
 18. **With two TEAMS sections linked, removing one and saving unlinks that one without a question.** Finding 58 asks only when the class would be left with none. Raised by audit nine.
+19. **54 questions name a picture that is never drawn.** The list and the worst five are in `grades-6-8-pictures-check.md`. 13 have a drawn version waiting in patches 2, 3 and 5.
+20. **8.9 `workspace-intersection` says "Graph" two lines that are already drawn.** The student only reads where they cross.
+21. **The word "generated" reaches students in grade 8.** Examples: "Plot the generated point" (8.5A) and "has generated y-intercept 4" (8.5I).
