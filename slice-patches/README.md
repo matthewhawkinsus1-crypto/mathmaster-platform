@@ -99,12 +99,14 @@ Only two files differ from the audited checker: the answer record and the known-
 
 | Patch | What a teacher sees | Classic view | New view |
 |---|---|---|---|
-| EXAM-PRACTICE-COMES-LATER | The new sentence, in two places that show the student's own page: Students, then My Math Path, then CCMR; and the Path Simulator | not checked yet | not checked yet |
+| EXAM-PRACTICE-COMES-LATER | The new sentence, in two places that show the student's own page: Students, then My Math Path, then CCMR; and the Path Simulator | checked in both places, 1366 and 390 wide: whole, in its card, same color and size | checked in both places, 1366 and 390 wide: the same, only wider lines |
 | The ASVAB patches | The corrected question, wherever a teacher opens it | changes no screen | changes no screen |
 | PATH-A, PATH-B | Nothing. They change what the server gives a student | nothing to check | nothing to check |
 | REPORT-SAVED-PATH-SETTINGS, WHOLE-BANK-CHECKER | Nothing. They are run from a command line | nothing to check | nothing to check |
 
-EXAM-PRACTICE-COMES-LATER is not ready until both views are checked on `498674247`. That check is written and waits for its turn in the browser queue. Until now the sentence was only looked at on the student's page.
+**EXAM-PRACTICE-COMES-LATER, checked on 24 December** on `main` `498674247`, in the shared runner, in CI's fonts, with outside requests blocked. The two views say the same words and there were no page errors. Nobody meets the sentence today, because the stored index says no exam practice exists. So for this check the index was made up, and on the student's page so were the course and the class's place in it. The teacher reads it as the student does: "Your class reaches this later in the course."
+
+The skill cards stick out past their panel in both views. That is not from this patch; it is in the lane's polish notes.
 
 ### Row 384, ASVAB-1: approved and held
 
