@@ -1,14 +1,14 @@
 # Polish row 665: the student's card stays beside the pressed name
 
-**Cut on the firm base, for audit eleven. Not merged.**
+**Second cut on the firm base, after audit eleven's one change. Not merged.**
 
 | | |
 |---|---|
 | File | `slice-patches/ROW-665-CARD-STAYS-IN-VIEW.patch` |
-| sha256 | `631a6df4ea18243e62c793cb4e7974bbee9fc684b317a9dc66623390ae858aa3` |
+| sha256 | `7955b54bf067f566c1652600f4a468159e392c9d4eb1ecba90cb313d4d5c1e2b` |
 | Base | commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce` on `claude/lane-blank-submit`, tree `62ee00308b54` (the firm base the integrator named: `main` after polish set A, with #993) |
-| Tree after | `2cb88c15cbcf9d8d4502e2a555513b8839fa4a4c` |
-| Files | `src/TexasStandardsDashboard.jsx` (one opening tag and a comment), and four new: `tests/platform/matrixStudentPanelStaysInView.test.mjs`, `tests/browser/matrixStudentPanel.html`, `.mjs` and `Main.jsx` |
+| Tree after | `4254663e0dd83ecd7db0114b7ada0a00571522a3` |
+| Files | `src/TexasStandardsDashboard.jsx` (one opening tag and a comment), and four new: `tests/platform/matrixStudentPanelStaysInView.test.mjs`, `tests/browser/matrixStudentPanel.html`, `.mjs` and `Main.jsx`; the ledger record in `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json` and its note `docs/plans/switch-ledger/notes/matrix-card-stays-in-view.md` |
 
 It was written and first checked on `main` at `094994274`, then applied unchanged to the base.
 
@@ -36,7 +36,15 @@ It is shared code, so it shows in both teacher views. No switch: it is a layout 
 | First load | Within baseline: sign in 134.0 KB, student home 691.0 KB, teacher home 804.2 KB, as downloaded |
 | In the new teacher view of the demo school (on `main` at `094994274`, not on the base) | After pressing the last of 51 names the card's heading is 27 pixels from the top of the screen |
 
-**The switch ledger exits 1 on the base itself, with or without this patch:** one hunk with no box in `src/app/teacher/workspaceAssignmentActions.js`, and three recorded hunks gone. The same two lines print on the base alone. This patch adds no hunk the ledger names.
+## Audit eleven
+
+First cut (sha256 `631a6df4ea18…`, tree `2cb88c15cbcf`): **TAKE WITH ONE CHANGE.** My hunk had no ledger record. I had run the ledger against `main`, where the base's own unrecorded hunk hid mine, and wrongly wrote that the patch added none. Against the firm base it was one line with no box.
+
+Second cut: the record is added (box a: seen with every switch off, waits for the owner's yes) with its note. `node scripts/switch-ledger.mjs --base 0ebb7031917e --head HEAD` now exits 0. The code and tests are unchanged from the first cut.
+
+Audit eleven also confirmed on the first cut: the browser check 33 of 33 and 29 of 33 without the fix; the unit test; 125 of 125 in the 14 files that read the dashboard; first load unchanged to the byte; and the real teacher page in the classic and the new view at 1366 by 768, by keyboard.
+
+Its note, not a condition: the browser check's page has no card taller than the screen, so there it goes red only if the card is not sticky. The maximum height and inner scroll are held by the unit test alone. Not changed in this cut.
 
 ## What was not checked
 
