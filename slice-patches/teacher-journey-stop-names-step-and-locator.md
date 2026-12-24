@@ -48,8 +48,8 @@ What a stop prints now (a planted click on a button that is not there, 390 wide)
   that is the second patch, `district-id-job-keeps-pictures-on-failure.patch`,
   for the owner's yes. The two patches are independent and apply in either order
   (both together: tree `6522896c60e107e598b06f5d34243d22a683747c`).
-- It covers the five drivers of this job, the family asked for. Twenty-one other
-  drivers in `tests/browser/teacherWorkflow/` print the bare first line the same
+- It covers the five drivers of this job, the family asked for. 22 other
+  files in `tests/browser/teacherWorkflow/` print the bare first line the same
   way; the helper is written so they can take it, and none is changed here.
 - It does not find the cause of the one stop on #966. It makes the next one readable.
 
