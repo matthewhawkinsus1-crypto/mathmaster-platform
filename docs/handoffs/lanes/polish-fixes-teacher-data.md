@@ -2,6 +2,38 @@
 
 Newest first.
 
+## 2026-12-24, 01:00 UTC: the look fixes that land before the words, by name and hash
+
+**Rulings, lanes lead, marked 01:14 UTC, arrived 00:50, in full:** "(1) The words on neither page: I put them to the owner now as one question, in your old and new, and I name the ones that touch a promise (row 147's check lines; row 41's hint; row 47's label also changing in Weekly Path, the level by course and a teaching group's name; 47's bytes). Until he answers, the rows are approved as quoted on the page and held for the rest. (2) The landing: YES as you recommend. The look fixes for the same screens land first; then you cut the nine word patches ONCE as one set on that main and audit three reads the set once. Until then do not re-cut them. The five that apply after each look fix (41, 47, 227, 407, 468) may go by themselves. Which look fixes, by name and hash, and whose are they (yours, or the landing files on the integrator's account)? Give me that list so I can put the order on the board for the integrator. (3) Owed stays as you list it; 10/42 still needs the integrator's word on vite.config.js, which I ask again by file. Good table." (The word patches to cut again are eight, not nine: corrected with the lead.)
+
+**All of them are this lane's patches.** The only landing files that hold them are `01`, `02` and `04` in `slice-patches/landing/` on `claude/lane-polish-fixes`, at `7c2f331ac`. Those must not land: their own page says so, `02` and `04` no longer apply to main, and three hashes in them are old cuts. The newer folders there, `landing-approved/` among them, do not hold these patches. **So nobody has a landing cut of the look fixes today.**
+
+| Order | Patch | sha256 | Rows | Words that wait for it | Old landing file |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `TEKS-ROW-4-BOTH` | `58928eeaad0d` | 4, 372 | 4, 38, 319 | 01, as `3b7352689032` (the screen is the same; the tests are newer) |
+| 2 | `TEKS-PATHWAY-TEST` (a test only) | `f729392aeb54` | 372 | | none |
+| 3 | `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b5674932` | 38 | 4, 38, 319 | 01 |
+| 4 | `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c` | 47, 155 | 155 | 01 |
+| 5 | `ANALYTICS-FITS-THE-CLASS` | `37d4340a88d4` | 154 | 154 | 01 |
+| 6 | `GRADES-DETAILS-QUESTION-TEXT` | `4271f8502313` | 42 | 10, 42 | 02, as `f5eba2b77e3d` |
+| 7 | `ACTION-CENTER-TABLE` | `5cc2b7d3df14` | 169 | 169 | 04 |
+| 8 | `ACTION-CENTER-NAMES-THE-LESSON` | `56d91d4abcc1` | 169 | 169 | 04 |
+| 9 | `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3` | 379 | 169 | 04 |
+| 10 | `ACTION-CENTER-STILL-CHECKING` | `4a9b612bf4de` | 401 | 169 | none |
+| 11 | `PARENT-CONTACTS-FORM` | `cb89ecb98c02` | 158 | 158 | 04 |
+| 12 | `TEST-CHECKS-FOLD` | `a0b95c2dde23` | 147 | 147 | 04 |
+| 13 | `SECURE-EXAMS-BUTTONS` | `c61bec35c6c4` | 150 | 151 | 04, as `7dee2ee6295e` |
+
+`RESPONSE-HISTORY-TIMES` (`991bfbd534cf`, row 97 in part) is approved too and in file 02; no words wait for it.
+
+**Tried in this order on `5083a3cd6aac`:** all apply but two. Number 3 meets number 1 in a ledger record. Number 8 meets number 7 in one line of `TeacherActionCenter.jsx` and a ledger record. The joined tree under test holds both joins.
+
+**Tried on `5083a3cd6aac` with files 1 to 5 of `landing-five-to-twelve/`** (the forms for this main of the first five files of `landing-approved/`; the queue's own base was not built here): 1, 3 and 4 meet them in ledger records only. The other ten do not. `STUDENT-PROFILE-WORDS`, `NOT-ENOUGH-WORK-YET-WORDS`, `CASE-REVIEW-WORDS`, `STUDENT-ASSIGNMENTS-OPENS` and `FAILURE-NOTICES-NOT-READ` apply there too.
+
+**Read together, rulings 1 and 2 free two patches now, not five:** 407 and 468. Rows 41, 47 and 227 also show words that wait for the owner's answer.
+
+**Recommendation:** this lane cuts the look fixes as one landing set, on the main the lead names, and audit three reads the joins.
+
 ## 2026-12-24, 00:50 UTC: the owner's yes (Q347) against this lane's patches, row by row
 
 **Task, lanes lead, 00:47 UTC, in full:** "THE OWNER SAID YES (Q347, 00:37 UTC; I read it on docs/commercial/owner-decisions.md on claude/district-platform-phase2 at 915c89bdc): the eight groups on docs/commercial/owner-polish-eight-groups.md (that page is on branch claude/lane-polish-walk, commit dd806fbbd) may each merge once checks are clean and an audit's TAKE stands. The integrator merges; it is not a release, deploy or switch. YOURS: rows 4, 38 and 319 (TEKS-WORDS), 10 and 42 (GRADES-DETAILS-WORDS), 41, 47, 147, 151, 154, 155, 158, 169, 227, 401, 407, 468; row 147 also needs a server update. DO NOW, in a pause: read that page row by row against your present patches. If a patch shows a person ANYTHING different from what the page says (words changed by an audit since, such as J's "No Test answers…" or C's hint), it needs a new yes: list those for me exactly, old and new. Then send me one table and put it on your status page: row, patch name, sha256, audit and verdict with its page, what has run on which main and tree, what is still owed, and for 147 which server function. Rows of yours not in the yes stay waiting. Nothing lands before your lists end and I write the ready row."
