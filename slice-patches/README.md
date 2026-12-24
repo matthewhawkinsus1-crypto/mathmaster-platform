@@ -136,10 +136,10 @@ It also guards #961's two cursor lines in `PathResponseFields.jsx`. `showTheStep
 "an answer in words" checks fail; with the math box's taken out, #961's own two "pick points" checks fail.
 On main after #954 and #988 (9e2fbd236634), #961 joined is tree `9c164ec209c98199815e845d6b46c2fac6ea5e3a`, and this makes it `ef6add238212958646d7d6c481d150b582e70bfb`.
 
-## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (audit eight TAKE; waits for the owner's yes)
+## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (audit eight TAKE; the owner's yes: Q499)
 
 sha256 `19b14d0047ec73d564126f7bcd6e97c1e2b5d50f0b802b7ddd1614022477bf2a`, on main 96734c77e, resulting tree `d7d88cb0a2c4f9be8c8ba77afab8a0edf7bb86b6`. Independent of the four patches above.
-On no switch, and students see it: **it needs the owner's yes.** Audit eight's find, and its TAKE on these bytes. Accessibility group 3 adds the same ledger page: whichever lands second keeps both records.
+On no switch, and students see it; **the owner said yes, Q499.** Audit eight's find, and its TAKE on these bytes. Accessibility group 3 adds the same ledger page: whichever lands second keeps both records.
 
 - On a phone, the button sat hard against the bottom of a fraction in the task, 0 px apart ("Write 6/8 in lowest terms.", the made-up school at 390 wide).
   The 8 was whole, not cut. Now there are 6 px, only when the task has mathematics in it. A laptop does not change.
@@ -171,7 +171,7 @@ Polish set A adds seven records to the same ledger page (`PathResponseFields.jsx
 Straight on set A: `TOOLS-CLEAR-OF-FRACTION` `6d64593a4e858790f1be693f2b3de191fb26b50c`; #961 `5b6a1d800cb9b56fc955e30304a5a6af8cf6b639`, then `CORRECTIONS-STEP-CHECK`
 `e621283be33ac68dd1512b42eebc40e4727c8e87`. Ledger 0 at each step, lint 0 at the end. No full suite here. The slice 5 patches are not in this check: they go on the view's own landing set.
 
-## Files 46 and 47, after the places lane's file 45 (BEING GATED, do not open yet)
+## Files 46 and 47, after the places lane's file 45 (gate clean, at audit eight)
 
 Base: the firm base `0ebb7031917e`, then the places lane's files 21 to 45 at its `2de1ba164`, tree `1a39e4fe77a298ae197d3e197d8442c6fdd98aca`. New student view only, switch off.
 
@@ -185,3 +185,6 @@ Base: the firm base `0ebb7031917e`, then the places lane's files 21 to 45 at its
   back. Without the fix, the old check and the new one fail; with it, the tools part is 64 of 64.
 - **47:** the same style rule and check as 05-I; only its ledger record is cut again.
 - Ledger from the firm base 0 after each, lint 0, 94 related platform tests pass.
+- Gate on the tree after 47: `newStudentViewQuestion.mjs` 287 of 287, `newStudentViewFrame.mjs` exit 0. Switched-off build against the firm base's: `diff -r`
+  empty, 805 files. First load, sign in / student / teacher: as written 432,652 / 2,172,348 / 2,523,909, as downloaded 137,276 / 707,605 / 823,561, both the base's
+  exactly. No full suite (the lead). No test name removed.
