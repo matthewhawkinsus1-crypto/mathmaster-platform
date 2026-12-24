@@ -10,6 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-LANDING-4-DEMO-2-TO-9, recut for main `df50a21a8c9c` (Live Challenge lane, at `4916b893e`) | `0dd66df3dbabf20f9c0458f6b226d7b02e76416b6f5e6504fdb8cc1c8630f7e7` | main `df50a21a8c9c` | `4080f298f321` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite on this tree is clean. Outside the ledger, the same 859 lines as the cut I took (sixty-eighth round) |
+| LC-LANDING-2-CLOCKS, recut on the file above | `8c87ef3b45cf26752aa3e8bae8064ec1b223258e69a41c8a82e3290e06bf1724` | file 4 above | `57bc91d9834a` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite is clean. One file differs from the cut I took: the question-time table, 14 lines, which the script makes again to the same text (sixty-eighth round) |
+| LC-LANDING-3-TABLE-UPKEEP, recut on the file above | `aeb9eb9de17005240e752179366d0b2f94aabe92c780418b2796e06b6caf35e5` | file 2 above | `632704307531` (matches) | **Join confirmed; TAKE stands**, when the lane's full suite is clean. The same 55 lines (sixty-eighth round) |
 | Joining date, step 1: the server saves `classJoinedAt` (teacher view lane, at `092c95273`) | `97d5c8f29ee8c11f8725f9e1ff3f14821438daab5e966594fb1ae66bd5827ca0` | main `df50a21a8c9c`, tree `1219022437d2` | `3d571e5e6db3` (matches); after Home patch 8, `2fe2c1ac6067` (matches) | **TAKE WITH ONE CHANGE**: a test for the new undo step (deleting it leaves every test green). Then TAKE when the lane's full suite is clean. Build identical to main's, 0 bytes. Seven of eight faults red. Nothing saves a date until the owner approves a functions release (sixty-seventh round) |
 | #954 joined on main `df50a21a8c9c` (tool-sample lane; replaces the join `497e7dd4d869`, now #954's own head) | join patch `72cf2c9fd78e` | #954 `1ab65ca80a5f` with main `df50a21a8c9c` | `7599a54dd616` (matches) | **Join confirmed.** One conflict, a ledger record, all 3 entries kept. `src/MultiAnswerGrader.jsx`, joined by git, holds exactly both sides. Ledger 0, lint 0. No full suite by me (sixty-sixth round) |
 | Teacher Home truth, patches 01 to 08 on main `df50a21a8c9c` (same eight files) | as before | main `df50a21a8c9c`, tree `1219022437d2` | `b9edab177df9`, `4e5613b81195`, `ef97c946d9f0`, `cf794267bb11`, `5b79468cf484`, `e623c55e1f2b`, `21e72377092c`, `626497b18d92` (all match) | **Trees confirmed**, ledger 0 each, lint 0. The eight change the same 1,697 lines as on the base I audited; main changed none of their files. Verdicts stand; each waits on the lane's full suite on these trees and the owner's yes (sixty-sixth round) |
@@ -4422,6 +4425,41 @@ the other undo steps are.
 **Not checked:** a full suite; the emulator runs (the lane gives account merge 14 and demo writer 21, 0 failed);
 the rules test against an emulator; anything live. Nothing here was deployed, and nothing saves a date until
 the two functions are released.
+
+## Sixty-eighth round, 24 December: three Live Challenge landing files recut for main `df50a21a8c9c`
+
+Live Challenge lane, branch at `4916b893e`. Applied from scratch with `git am`, in the lane's order.
+
+| File | sha256 starts | Commits | Tree | Ledger on the one before | Ledger on main |
+| --- | --- | --- | --- | --- | --- |
+| LC-LANDING-4-DEMO-2-TO-9 | `0dd66df3dbabf20f` | 29 | `4080f298f32149c3dacdf3d7743073ac0a09402a` | 0 | 0 |
+| LC-LANDING-2-CLOCKS | `8c87ef3b45cf2675` | 18 | `57bc91d9834a9158df8a80adb4bc45b88a40c4a7` | 0 | 0 |
+| LC-LANDING-3-TABLE-UPKEEP | `aeb9eb9de1700524` | 1 | `6327043075319877c68ba227ea408df5a6870b43` | 0 | 0 |
+
+All three trees as stated. Lint on the end tree: 0. The lane says 28 commits for the first file; I count 29.
+
+**Workflows.** File 4 touches `student-teacher-journeys.yml`: parses, 25 jobs before and after, none lost, none
+with fewer steps, 167 steps to 169. Files 2 and 3 touch none.
+
+**Against the cuts I took,** lines added and removed outside the ledger:
+
+| File | The cut I took | Lines then / now | Differing |
+| --- | --- | --- | --- |
+| 4 | `63320842` on #967's head | 859 / 859 | 0 |
+| 2 | `9d0bbd09`, third cut | 2,983 / 2,983 | 28, all in one file |
+| 3 | `7630ed2a` | 55 / 55 | 0 |
+
+**The one file that differs,** `src/platform/liveChallenge/challengeLengths.js`: 14 lines of the question-time
+table, made again after #959 changed the questions. I ran `scripts/build-live-challenge-lengths.mjs` on file 2's
+tree and on the end tree: it writes the same text, and `--check` exits 0. The largest move is 6 seconds (A2.7B,
+186 to 192), as the lane says.
+
+The Live Challenge platform tests on the end tree: 989 of 989 in 108 files.
+
+**My TAKEs stand**, each when the lane's full suite on its new tree is clean.
+
+**Not checked on these trees:** a full suite, a browser, the emulator suites, first-load bytes, and file 2's
+switched-off build against its parent's. The lane has not done these either and says so.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
