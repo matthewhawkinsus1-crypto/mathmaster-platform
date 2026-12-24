@@ -101,6 +101,24 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 07:39 UTC: READY, for the lanes lead: the secure Test pair, in one pull request, on main `df50a21a8c9c`** (main's own CI, run 51521541943, has not finished).
+
+    | | |
+    | --- | --- |
+    | Files, in order | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`, then `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` |
+    | Tree | `9cba4b091c549849d790273b84178cd69a87e061`, the same in audit two's hands |
+    | Audit, owner | audit two: TAKE. Owner: Q152 and Q204 |
+    | Ledger, `switchLedger`, own tests | exit 0; 14 of 14; 26 of 26 |
+    | Platform suite | 22,905 tests, 22,903 pass, 0 fail, 2 skipped |
+    | Tools, plain checks, lint | 2,035 of 2,035; 16 exit 0; exit 0 |
+    | First load against this main | 0 bytes: sign-in 137,041, student Home 707,037, teacher Home 821,741, the same on both |
+    | Browser jobs CI picks that open a secure Test | `pass3-test-cycle-rich-tools` and `pass3-test-cycle-lifecycle` pass, no alarm, rig `c37cab0f2` |
+    | Emulator suites | none owed: no server function, rule or index changes |
+    | Risk, in one line | the browser jobs use made-up Tests, so none opens these two questions as a student; the platform tests grade every version of both through the server's own functions |
+
+  - **Set a, similar-problem alone:** every gate clean too. On `df50a21a8c9c` its two browser jobs pass, no alarm, rig `c37cab0f2`. First load against main `60a4f37aa616`: 4, 10 and 21 bytes more (sign-in 137,015 to 137,019; student Home 706,575 to 706,585; teacher Home 821,135 to 821,156), the file count the same. It waits for the owner's yes.
+  - **Running:** the labels alone, then Live Challenge on them.
+
 - **2026-12-24 07:16 UTC: audit two takes the labels `d62fd23b…`, Live Challenge `09f6da0e…` and regression `05090919…`, each once the owner says yes,** and confirms the secure Test pair's tree `9cba4b091c54` on main `df50a21a8c9c`.
   - **Two sentences in my notes were wrong.** Live Challenge: the note said the server never mixes a box's own options. It does now. Put right at once, before its full run: the patch is `a5fe6f5cbc20666db5ee5a2d5a8599fadedf8702613938dbbebcfe66a2038679`, tree `9473ba41d603`, that one sentence and nothing else, sent back to audit two. Regression: one sentence about worked examples, to be put right when the patch is next cut.
   - **The secure Test pair alone on `df50a21a8c9c`:** platform suite 22,905 tests, 22,903 pass, 0 fail, 2 skipped; tools 2,035 pass; 16 plain checks and lint exit 0; the first-load check passes. Its two browser jobs are running, on rig `c37cab0f2`.
