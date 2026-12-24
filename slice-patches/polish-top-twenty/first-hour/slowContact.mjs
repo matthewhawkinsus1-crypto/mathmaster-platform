@@ -23,12 +23,14 @@ for (const view of ['classic', 'new']) {
   await page.waitForTimeout(3000);
   const student = page.locator('form select').first(); const outcome = page.locator('form textarea').last(); const save = page.getByRole('button', { name: 'Save contact' });
   const inHistory = (text) => page.locator('details').evaluateAll((all, wanted) => all.filter((e) => e.textContent.includes(wanted)).length, text);
-  await student.selectOption({ index: 1 }); await outcome.fill('First family.'); await save.click();
-  await student.selectOption({ index: 2 }); await outcome.fill('Second family.'); await save.click(); await page.waitForTimeout(600);
+  const notes = page.locator('form textarea').first();
+  await student.selectOption({ index: 1 }); await notes.fill('First notes.'); await outcome.fill('First family.'); await save.click();
+  await student.selectOption({ index: 2 }); await notes.fill('Second notes.'); await outcome.fill('Second family.'); await save.click(); await page.waitForTimeout(600);
   await student.selectOption({ index: 3 }); await outcome.fill('Third family, being written.');
   await page.waitForTimeout(6500);
   say(await inHistory('First family.') === 1 && await inHistory('Second family.') === 1, `${view}: two families' contacts, the second before the first was answered, are both saved once`);
   const words = await outcome.inputValue(); say(words === 'Third family, being written.', `${view}: once the answers have come, the third family's words are "${words}"`);
+  const left = await notes.inputValue(); say(left === '', `${view}: and nothing of the family before is left in the notes: "${left}"`);
   if (!words) await outcome.fill('Third family, being written.');
   await save.click(); await page.waitForTimeout(5000);
   say(await inHistory('Third family, being written.') === 1 && await outcome.inputValue() === '', `${view}: saved, and left alone until the answer, the form is empty again`);

@@ -1,26 +1,26 @@
-From 72e5565c76cfe8ce6113c931edcb49679471f044 Mon Sep 17 00:00:00 2001
+From 50fc439a8e44bfd5900c300857108f6082b37001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 12:09:43 +0000
+Date: Thu, 24 Dec 2026 12:23:53 +0000
 Subject: [PATCH] The contact form keeps what is being written for the next
  family
 
 The form emptied itself when a save was answered, whatever it held by then. On
-a slow connection the next family's words went, with nothing said. It now
+a slow connection the next family's words went, with nothing said. Each box now
 empties only if it still holds what was saved.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
  ...wenty-contact-form-keeps-the-next-words.md |  9 +++
- .../teacher/ParentContactCenter.jsx.json      |  1 +
- .../teacher/ParentContactCenter.jsx           |  4 +-
+ .../teacher/ParentContactCenter.jsx.json      |  3 +-
+ .../teacher/ParentContactCenter.jsx           |  5 +-
  .../contactFormKeepsNextWords.test.mjs        | 59 +++++++++++++++++++
- 4 files changed, 72 insertions(+), 1 deletion(-)
+ 4 files changed, 74 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
  create mode 100644 tests/platform/contactFormKeepsNextWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
 new file mode 100644
-index 000000000..898b970ef
+index 000000000..8b5743483
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
 @@ -0,0 +1,9 @@
@@ -32,35 +32,38 @@ index 000000000..898b970ef
 +
 +**What was wrong:** the form emptied itself when a save was answered, whatever it held by then. On a slow connection a teacher had begun writing about the next family, and the words went, with nothing said.
 +
-+**Now:** it empties only if its notes, outcome and follow-up date are still the ones that were saved. A normal save empties it as before.
++**Now:** each of the three boxes (notes, outcome, follow-up date) empties only if it still holds what was saved. What is being written stays, and nothing of the first family's is left to go into the next record. A normal save empties all three as before.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index 688d73623..8c55780d3 100644
+index 688d73623..bbb72d660 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
-+{"key":"1ce20e9073130a29","at":"+85,3","box":"d","what":"A fault mended: the contact form keeps what is being written for the next family when an earlier save is answered"},
  {"key":"52bc236de91e183b","at":"+36,3","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
  {"key":"7996b33c29e82024","at":"+81,3","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
- {"key":"8989807307737bb2","at":"+85","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"}
+-{"key":"8989807307737bb2","at":"+85","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"}
++{"key":"8989807307737bb2","at":"+85","box":"d","what":"A fault mended: a second press while a contact is being saved does not save the same one again"},
++{"key":"ac2b3287a0ce50af","at":"+85,4","box":"d","what":"A fault mended: the contact form keeps what is being written for the next family when an earlier save is answered"}
+ ]
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index f7c615b80..1af36052f 100644
+index f7c615b80..bc0b38cb5 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
-@@ -82,7 +82,9 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -82,7 +82,10 @@ export default function ParentContactCenter({ students = [], classes = [], assig
      if (press.saving === same) return;
      press.saving = same;
      setAsking(null);
 -    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; } finally { if (press.saving === same) press.saving = null; }
-+    // Emptied only if it still holds what was saved: on a slow connection the next family's words may be in it by now.
-+    const stillSaved = (current) => ['notes', 'outcome', 'followUpDate'].every((field) => current[field] === payload[field]);
-+    try { await onRecordContact(payload); setDraft((current) => (stillSaved(current) ? { ...current, notes: '', outcome: '', followUpDate: '' } : current)); } catch (reason) { setError(reason.message); return; } finally { if (press.saving === same) press.saving = null; }
++    // Each box that still holds what was saved is emptied, and no other: on a slow connection the next family's words may be in
++    // one by now, and this family's must not stay in the rest and go into the next record.
++    const emptied = (current) => Object.fromEntries(['notes', 'outcome', 'followUpDate'].filter((field) => current[field] === payload[field]).map((field) => [field, '']));
++    try { await onRecordContact(payload); setDraft((current) => ({ ...current, ...emptied(current) })); } catch (reason) { setError(reason.message); return; } finally { if (press.saving === same) press.saving = null; }
      if (completes) {
        try { await onCompleteFollowUp(completes); } catch (reason) {
          setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
 diff --git a/tests/platform/contactFormKeepsNextWords.test.mjs b/tests/platform/contactFormKeepsNextWords.test.mjs
 new file mode 100644
-index 000000000..28f751a1d
+index 000000000..9fc382036
 --- /dev/null
 +++ b/tests/platform/contactFormKeepsNextWords.test.mjs
 @@ -0,0 +1,59 @@
@@ -106,11 +109,11 @@ index 000000000..28f751a1d
 +});
 +
 +for (const [field, value, kept] of [
-+  ['outcome', 'Second family.', ['Called at noon.', 'Second family.', '2026-12-16']],
-+  ['notes', 'Left a message.', ['Left a message.', 'First family.', '2026-12-16']],
-+  ['followUpDate', '2026-12-18', ['Called at noon.', 'First family.', '2026-12-18']],
++  ['outcome', 'Second family.', ['', 'Second family.', '']],
++  ['notes', 'Left a message.', ['Left a message.', '', '']],
++  ['followUpDate', '2026-12-18', ['', '', '2026-12-18']],
 +]) {
-+  test(`what is written for the next family before the answer comes is kept: ${field}`, async (t) => {
++  test(`what is written for the next family before the answer comes is kept, and nothing of the first family's: ${field}`, async (t) => {
 +    const { answers, saving, write, choose, holds } = await first(t);
 +    choose('s-2'); write(field, value);
 +    answers[0].done({}); await saving;

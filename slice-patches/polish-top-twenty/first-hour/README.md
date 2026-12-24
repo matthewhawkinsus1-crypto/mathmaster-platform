@@ -12,7 +12,7 @@ Base: main `96734c77e0d3` (tree `445bad634391`, its own CI green). **All apply u
 | | **Faults on main, no word changed:** | | | |
 | 1a | `support-cards-one-press.patch`, **on top of 1** | `f280d896f38185b9cd26dbc2bd39b7a3d13daf79c395f7d2752d4922bce3cad9` | on 1: `2c4e72a989a23640148a92c120be74bfd8798ae9` | nothing of the owner's |
 | 1b | `save-contact-once.patch` | `e0ddd0c62c34f58f935eb2b82d3374864cd3f426dc05b20eb42731f8af330a24` | `cfe4e892f3ca1a96760db206608eef2fbc794158` | nothing of the owner's |
-| 1c | `contact-form-keeps-the-next-words.patch`, **on top of 1b** | `cfaaa97a9e398fd269568ee2cd451d67d7ee19f35b3cca8cf28ab2556e0f7e2e` | on 1b, on `45f9341d7e24`: `a2c4c334638d42582e098688b716cd9e615bd5ea` | nothing of the owner's |
+| 1c | `contact-form-keeps-the-next-words.patch`, **on top of 1b** | `46450bfe11c04bb237daaa42d39f5ca17ead74197bc798737f39fb4b45cb2669` | on 1b, on `45f9341d7e24`: `ad5f0b3ba27c78294e08d575e13d07329482dcf0` | nothing of the owner's |
 | | row 13 | | | **none needed: #928 mended it, and it is on main** |
 
 Patches 3 and 4 were cut again for this main. Row 10: its ledger record only, the code line for line the same (it was `e97be90828d1`). The contact patch: also a change audit three asked for (it was `f7fbff3d1e21`: do not take it).
@@ -87,9 +87,12 @@ Nothing on the page says so.
 
 `slowContact.mjs`, main `45f9341d7e24`, both views, a server that answers after four seconds. A teacher saves one family's contact and begins the next. When the first is answered, the form empties itself, whatever it holds by then: the new words are gone, and nothing says so.
 
-- **`contact-form-keeps-the-next-words.patch`:** the form empties only if its notes, outcome and follow-up date are still the ones that were saved. One file, `ParentContactCenter.jsx`. No new word.
+- **`contact-form-keeps-the-next-words.patch`:** each box (notes, outcome, follow-up date) empties only if it still holds what was saved. One file, `ParentContactCenter.jsx`. No new word.
 - Main: 2 wrong, one in each view. The patch, and the four faults on main together: 0. In the same run a second family's contact, saved before the first was answered, is kept, and a normal save still empties the form.
-- Own tests 5 of 5; without the change 3 red; each of the three fields left out, and never emptying, 1 red each. Ledger exit 0 against `save-contact-once`. First load 0, 0, 0.
+- **Second cut.** The first, `cfaaa97a9e39`, kept all three boxes if any one had changed, so the first family's notes could go into the second family's record (audit two). Do not take it.
+- Own tests 5 of 5; without the change 3 red; with the first cut's rule 3 red; each box never emptied, 3 red.  Ledger exit 0 against `save-contact-once`. First load 0, 0, 0.
+
+**Still so on main and with the patch, no mend made:** if a teacher saves one family and, before the answer, chooses another and presses Save without looking at every box, the second record takes what the first left there. The form empties on the answer, not on the press.
 
 ## Landing order, and what cannot share a pull request
 
@@ -133,7 +136,7 @@ Position of the student's name in the window, on main `df50a21a8c9c` and on `967
 | First load by content, names still: sign-in, student home, teacher home | `96734c77e0d3` | once 0, 0, 0 (on `df50a21a8c9c`); row 6 on it 0, 0, -14; row 10 0, 0, 0; contact 0, 0, 0; all four 0, 0, -14 |
 | **Full platform suite, four shards** | `df50a21a8c9c`, all four together, tree `a9a181a3c50d` | **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint, ledger exit 0 |
 
-**The full suite again, on main `96734c77e0d3`, all six together, records joined, tree `2660b7125bd3`: 22,926 tests, 22,924 pass, 0 fail, 2 skipped;** `tests/tools` 2,035 of 2,035; the other 23 steps exit 0. It had `save-contact-once` in its first cut. The second cut has its own 4 tests and 52 of the contact form's, not the full suite. **On `45f9341d7e24`, running since 12:17 UTC:** the full suite on the four that need no owner's yes, records joined, tree `50184b3d666441ffd36d63b1dc14f3c1daec66ef`, with `save-contact-once` in its second cut.
+**The full suite again, on main `96734c77e0d3`, all six together, records joined, tree `2660b7125bd3`: 22,926 tests, 22,924 pass, 0 fail, 2 skipped;** `tests/tools` 2,035 of 2,035; the other 23 steps exit 0. It had `save-contact-once` in its first cut. The second cut has its own 4 tests and 52 of the contact form's, not the full suite. **On `45f9341d7e24`, running since 12:28 UTC:** the full suite on the four that need no owner's yes, records joined, tree `2f867dc248d5d88529dd727751a8efad69091047`, with `save-contact-once` in its second cut.
 
 ### On main `45f9341d7e24`
 
