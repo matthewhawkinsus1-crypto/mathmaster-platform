@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| ASVAB-WATER-LEVEL `44d725914052…` | **TAKE**, once the owner says yes to the words |
+| ASVAB-2, 3, 5 and 6 AFTER-959 (`bcfeaf10e2fd…`, `fae0d470b3e6…`, `0a7d24806d8b…`, `8db7c0394dbc…`), in order on ASVAB-1 `81a3d17c6556…` | **CONFIRMED**, each; the owner's yes as before |
+| WHOLE-BANK-CHECKER-AFTER-959 `b318da299906…` | **CONFIRMED**, but **not to land yet**: its own test is red until ASVAB-WATER-LEVEL is in and one answer is recorded again |
 | The worked-example patch `088595b2b55e…` | **DO NOT TAKE.** The reasons are with the lead |
 | SECURE-TEST-FACTOR-BOX-KEY, form for main with #959, `619a18daa34b…` | **CONFIRMED: TAKE**, with #959. Both changed expectations hold; the second is stricter |
 | WEEKLY-PATH-NO-EMPTY-CHOICE-after-437 `cc3e8a2cb0be…`, records only, on `60a4f37aa616` over WEEKLY-PATH-SETTINGS | **CONFIRMED** |
@@ -118,6 +121,60 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Main is `df50a21a8c9c`: what applies, the joined suite, and the checker lane's cuts
+
+### What applies
+
+Same sha256, ledger 0, `switchLedger.test.mjs` and each patch's own tests green.
+
+| Patch | Tree |
+| --- | --- |
+| COMBINED-APPROVED-NINE; with row 491, FUNCTION-CARDS and the joining record | `99b39e1bc7ae`; `8414ae023d92` |
+| STORED-RECORDS-FIT; TEST-SCRATCHPAD | `621eb2d3bce7`; `326d85482d8f` |
+| WEEKLY-PATH-SETTINGS; NO-EMPTY-CHOICE-after-437 on it; NO-EMPTY-CHOICE alone; Q253 | `a8bd2571b8a4`; `156bffbaa2ac`; `6f71c1f1f151`; `2eeb0d5f1998` |
+| CCMR-COUNTS; both QUESTION-BENCH; HONORS-MIX | `bbde378ca367`; `ab5272e61bb5`; `c2a9fb047aed` |
+| RECEIVED-COUNTS; CASE-REVIEW | `3f34c1818fbd`; `c2f284b8a126` |
+| REVIEW-ASKS-FIRST; REVIEW-TITLE-ONCE; ASSIGNMENT-MENU-FITS | `896b5ae4ee07`; `16694eb39cb1`; `8525c5f152ff` |
+| LOADING-THE-TOOL; STAAR-TASK-CARD-PINNED | `fcc9f445656e`; `eb2ba5f9b851` |
+| LETTER-ALONE with its words; SIMILAR-PROBLEM | `74e3592c45f1`; `0e02b5f95318` |
+| The exam sentence; REPORT-SAVED-PATH-SETTINGS; the repair pair with its record | `042291c49138`; `e1a539bd5d93`; `726621042e25` |
+| SECURE-TEST-FACTORED-FORM with FACTOR-BOX-KEY.after-959, **now the form to use** | `9cba4b091c54` |
+
+**Cut again, ledger records only, CONFIRMED:** ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97…`, tree `91a08cc06d48`; ONE-SUBMIT-IN-WORK-VIEW `b281bc2fe977…`, tree `412865fd9325`. Every line outside the records is the same as in the cuts read before. `fab13362e842…` and `f74d7552c546…` are void.
+
+**The whole platform suite on 25 patch files joined on this main** (tree `d44b42f75f1d`): 23,019 tests, 23,017 pass, 0 fail. The 2 skipped are main's own, a callable that needs the emulator. Left out, because they meet each other in one shared browser file when laid by this method: the nine, row 491, FUNCTION-CARDS and STAAR-TASK-CARD-PINNED. Each of those applies in its own order.
+
+### The four ASVAB re-cuts: CONFIRMED
+
+In order on ASVAB-1 (tree `6c8878391c4a`): `87a79758495e`, `2627287a75ce`, `45a2e9d50036`, `7d7633feacb3`, all the lane's. Ledger 0 after each. Against the cuts I took, every line of the questions, scripts and tests is the same; the ledger rows and one sentence of each note differ. 800 tests that name the ASVAB pass on all of them together.
+
+### ASVAB-WATER-LEVEL: TAKE, once the owner says yes
+
+**Covers:** `claude/lane-whole-bank-checker` at `48579309b`, sha256 `44d725914052a24215f33db66af1bbb3c765b0c8b3611e451eef5c80f423a2a8`, alone on main; my tree `9ebb7a6fb715` is the lane's. Ledger 0.
+
+The question offered the same number with and without a minus sign and never said which way was negative. It now ends: "Where is it now, in cm, if below the mark counts as negative?" Two of the wrong options change.
+
+I worked 5,412 different versions from the words a student reads, and the server's own marker pressed every option:
+
+| Looked for | Found |
+| --- | --- |
+| Versions where not exactly one option is right, or it is not the level described | 0 |
+| Two options the same | 0 |
+| An option that is another with its sign changed | 0 |
+| Where the right answer stands on screen, first to fourth | 1,408; 1,363; 1,313; 1,328 |
+| Its place from least to greatest | 1,985; 2,004; 1,423; never the greatest |
+
+The greatest option is always the one that adds in place of taking away, as before. 802 tests that name the ASVAB pass.
+
+### WHOLE-BANK-CHECKER-AFTER-959: CONFIRMED, not to land yet
+
+**Covers:** the same branch at `00b037b8c`, sha256 `b318da299906ec4be43612ed5733408857f594ce7d4f20f4db97de3e842bfe69`, on the two secure-test patches; my tree `99c05355751f` is the lane's.
+
+- **Only the answer record and the known-faults list differ** from the cut I took. 814 of 3,617 entries change, none is added or lost. The known list goes from 148 to 9, and nothing was added to it.
+- **I ran the whole check:** one new fault, the water-level question, and no answer left unread. The 139 lines taken off are gone from the bank, or the check would name them.
+- **I read 48 of the 814 against the lane, picked at random.** All 48 are right. Two of them rest on a table my printout did not show.
+- **Its own test is red on the water-level question, on purpose.** So it lands after ASVAB-WATER-LEVEL, with that one answer recorded again; I will read that cut.
 
 ## The worked-example patch `088595b2b55e…`: DO NOT TAKE
 
