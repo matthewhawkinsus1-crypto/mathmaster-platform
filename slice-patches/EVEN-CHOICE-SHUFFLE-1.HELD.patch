@@ -72,21 +72,27 @@ index 0000000000000000000000000000000000000000..809523dfec0430e8f48bbf8e5a412ec9
 +{"key":"e803fc9e9dc2de91","at":"+236","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."}
 +]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index eea6d80e99a50149bc13ea9fe0ffca5fd73f3346..f1d78c25483f13809084f32087d416aa3c56c7ce 100644
+index 948fe61c9c4fcffdf3b5bf6215bee5da4c430511..ff631c99e7eb03e3b9255315bdaf203db19d652d 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,9 +1,14 @@
+@@ -1,15 +1,20 @@
  [
 +{"key":"03df3fae6b94d66c","at":"+1470","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 +{"key":"64d9a087c6017d99","at":"+4468,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
 +{"key":"9358f2a61a1faa4c","at":"+1457","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 +{"key":"c50b267c0b5f45c6","at":"+173","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 +{"key":"e8968edf7c83c74d","at":"+1468","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
@@ -212,10 +218,10 @@ index 235987549679085c1bc4d7e342d8690ff06228af..d6671b097d028e4fbc353946c4f00a82
    // PART BY PART (above). A part is done when it has an answer its box would
    // let the engine submit: an answer that breaks its shape keeps it open,
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 743d586d333e4f7091ee3e8f10f7389e1c454040..00ba0d1ed27e1781cbd88f1c1e9526b7ec72b2d6 100644
+index 85fdf3d6ec547c8665bc065be99615f6bbad6807..fe3a4612249aee9734055ce278039ecd0e957355 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -170,6 +170,7 @@ import { useFocusReturnAfterLock } from './components/common/useFocusReturnAfter
+@@ -172,6 +172,7 @@ import { useFocusReturnAfterLock } from './components/common/useFocusReturnAfter
  import { speakAloud, speechAvailable } from './platform/language/speechText.js';
  import { backUpQuestionText, questionReadingParts, questionReadingText, readingPartsShown } from './platform/language/questionReading.js';
  import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
@@ -223,7 +229,7 @@ index 743d586d333e4f7091ee3e8f10f7389e1c454040..00ba0d1ed27e1781cbd88f1c1e9526b7
  import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
  import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
  import { testTheAnswerChoicesEvidence } from '../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs';
-@@ -1453,6 +1454,7 @@ function QuestionEngineBody({
+@@ -1458,6 +1459,7 @@ function QuestionEngineBody({
      ? JSON.stringify(Object.fromEntries((answerState.parts || []).map((part) => [String(part?.id ?? ''), String(part?.response ?? '')])))
      : '';
    const readingAnswers = useMemo(() => (readingAnswersKey ? JSON.parse(readingAnswersKey) : null), [readingAnswersKey]);
@@ -231,7 +237,7 @@ index 743d586d333e4f7091ee3e8f10f7389e1c454040..00ba0d1ed27e1781cbd88f1c1e9526b7
    const everyReadingPart = useMemo(
      () => questionReadingParts(processedQuestion, {
        referenceInfo,
-@@ -1463,8 +1465,9 @@ function QuestionEngineBody({
+@@ -1468,8 +1470,9 @@ function QuestionEngineBody({
        figurePack,
        answers: readingAnswers,
        followThrough: followThrough.rules,
@@ -242,7 +248,7 @@ index 743d586d333e4f7091ee3e8f10f7389e1c454040..00ba0d1ed27e1781cbd88f1c1e9526b7
    );
    // PART BY PART (SP-1c): Read aloud reads the open part and the answered
    // lines, never a part the screen does not show yet.
-@@ -4462,7 +4465,10 @@ export default function QuestionEngine(props) {
+@@ -4469,7 +4472,10 @@ export default function QuestionEngine(props) {
        savedWorkNote={props.resolutionSavedWorkNote || ''}
        draftKey={props.draftKey || null}
      >

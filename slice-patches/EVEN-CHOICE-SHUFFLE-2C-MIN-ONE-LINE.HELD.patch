@@ -13,37 +13,38 @@ index ecb981baee7bcb2de261c74faeec1861f3765baf..2ee2f319469ba576df5ed166a339d2ca
 +
 +Two checks name what the question screen reads, and follow it here from `props.createdAt` to `props.assignment?.createdAt`, nothing else in them changed: test 14 of `tests/platform/questionFamilyPinContainment.test.mjs`, and the last test but one of `tests/platform/evenChoiceOrder.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index f1d78c25483f13809084f32087d416aa3c56c7ce..c9f4135a0f1de7ebd66afd7b7553c8d8bf5526ef 100644
+index ff631c99e7eb03e3b9255315bdaf203db19d652d..4d86406b97ae9535ec622674dc743e8c573d9348 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,11 +1,11 @@
+@@ -1,12 +1,12 @@
  [
  {"key":"03df3fae6b94d66c","at":"+1470","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"178c940254b8c07e","at":"+4468,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
 -{"key":"64d9a087c6017d99","at":"+4468,4","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
  {"key":"9358f2a61a1faa4c","at":"+1457","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
- {"key":"c50b267c0b5f45c6","at":"+173","box":"a","what":"The choice shuffle is made even, for assignments made from a set date on. Held for the owner's yes."},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 8ab21295ad8bffee85d4131ebe7bd329c8bae2d3..fae8169088c1bcbfb56d7518bbdd37ba1dc51492 100644
+index c44faf68aaa5862b2d7228a6ff1117f303e952f7..7c0b20dece0657a7b3dc41ea75fc8bf1a5ce83fd 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"33f43e6f641ea145","at":"+1520","box":"a","what":"The choice shuffle is made even: the question screen is given the assignment, for its date. Held for the owner's yes."},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
- {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
- {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 00ba0d1ed27e1781cbd88f1c1e9526b7ec72b2d6..072630be9b75f743a45dd4ea952b44cbc8582d4d 100644
+index fe3a4612249aee9734055ce278039ecd0e957355..6087eca0430a7535672563794b65e70d54c89a6c 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -4465,8 +4465,8 @@ export default function QuestionEngine(props) {
+@@ -4472,8 +4472,8 @@ export default function QuestionEngine(props) {
        savedWorkNote={props.resolutionSavedWorkNote || ''}
        draftKey={props.draftKey || null}
      >
@@ -55,10 +56,10 @@ index 00ba0d1ed27e1781cbd88f1c1e9526b7ec72b2d6..072630be9b75f743a45dd4ea952b44cb
        </EvenChoiceKeyProvider>
      </QuestionResolutionBoundary>
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index f2aced2c57b92a80475c46af6c1eecee148946f8..80fe78b530290afd7822fe38c57ac22ed5537223 100644
+index 1d97e7501b011337ba960a08e53424967d16f2fd..0f752d421f01c3e2396725b468920e3052265db0 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -1517,6 +1517,7 @@ export function createAssignmentWorkspaceView(
+@@ -1516,6 +1516,7 @@ export function createAssignmentWorkspaceView(
                studentProfile={preview ? null : renderMemo('studentProfile', [adaptiveStudentProfile || user?.profile], () => adaptiveStudentProfile || user?.profile, sameStableValue)}
                guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
                guidedNotesMode={currentGuidedNotesMode}

@@ -5,13 +5,33 @@
 
 ## Latest, newest first
 
-### 2026-12-23 23:40 UTC: 51 of 66 passed on main `5083a3cd6aac`; one red, known on the shared rig
+### 2026-12-24 01:15 UTC: cut again on main `498674247c56`
+
+**Main moved to `498674247c569b94e9da6727ccc016f237c7aba6`** (#964, #925, #926; tree `74a92766b67d2017054c57452a3e8820ce5b85d5`). **Patch 1 no longer applied:** #925 put six rows into `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, among this patch's five. It also put two into the record of `assignmentWorkspaceView.jsx`. Nothing of the patches is on main.
+
+**Cut again from main's own files, with this lane's rows on top.** Every added and removed line of all three patches is the same as in the cut audit one read; only positions and file hashes differ. No source line clashed. All 13 of main's rows in the first record and all 5 in the second remain.
+
+| Patch | sha256 | Tree after | Ledger against main |
+| --- | --- | --- | --- |
+| `EVEN-CHOICE-SHUFFLE-1.HELD.patch` | `aeeedf96e9db78f208407370912159b7e101f76103a7ccc00207f67b7d5a72ed` | `867aca867534d6c0c9b27c6599046ed2dcac09b1` | exit 0 |
+| `EVEN-CHOICE-SHUFFLE-2C-NOTHING-ADDED.HELD.patch`, on patch 1 | `05b4de48d6f44b368c9a7f3957d802df8a9f99361442f47051eaa748130ed3a4` | `c787cf9f67aaab911234dfdf310f379e293a04c6` | exit 0 for the pair |
+| `EVEN-CHOICE-SHUFFLE-2C-MIN-ONE-LINE.HELD.patch`, on patch 1 | `255da690e49ccfca75d5210073b74adc7c0953cd75957d0fc4cf237becb5fe7b` | `2f8d7aeacaab07bfe679f2a41986c9a31eb21f0e` | exit 0 for the pair |
+
+2A and 2B were not cut again and do not apply on this main. The older cut fits main `5083a3cd6aac` and before; it is in this branch's history at `8d7aaeee9`.
+
+**Ran on 1 + 2C, main `498674247c56`:** the three test files the patches change, 42 of 42. **Not run there yet:** build, first load, lint, tools, plain checks, the whole platform suite, the emulator suites, any browser job. Main's own CI on this commit had not finished (the lanes lead, 00:55 UTC).
+
+**On main `5083a3cd6aac`, the older cut:** the browser list goes on to its end there, by the lanes lead's rule. The 66 moved jobs ended at 00:05 UTC. Results in the next entry.
+
+**The risk in one line:** the browser list was run on main `5083a3cd6aac`; on this main only the jobs that open a screen these patches change are run again, and CI on the pull request is the last word for the rest.
+
+### 2026-12-23 23:36 UTC: 51 of 66 passed on main `5083a3cd6aac`; one red, known on the shared rig
 
 **1 + 2C, main `5083a3cd6aac`, rig `5b720c821`:** 51 of the 66 moved jobs passed, 1 is red, 14 are still to run.
 
 **The red: `theme-certification/forced-colours/desktop`, exit 1.** By the row for it in the rig's `KNOWN-LOCAL-RESULTS.md`, and by nothing else: `forcedColorsSelfTest.mjs` exit 1, one case, `math-fixed-colour`, light, "found nothing". The rig's page puts it down to the newer Chromium here, as likely and not proved, and saw the same on main `2e9ff54b9927`. The job's next command, `forcedColorsCertification.mjs`, exit 0: 194 readings of 97 scenes passed. It was not run again, and not run on this main alone. CI is where it can end green. The same row covers the other three `forced-colours` jobs, still to run, so three more reds of this one kind are expected.
 
-The run was stopped a second time by its two-hour limit, not by a fault, and started again at 23:37 without this job. Main had not moved at 23:35. **Still to run:** the 14 (`pass3-student-journeys`, three `forced-colours`, ten work-view), the 13 repeats, then the emulator suites and the whole platform suite, both **not run** on 1 + 2C.
+The run was stopped a second time by its two-hour limit, not by a fault, and started again at 23:35 without this job. Main had not moved at 23:35. **Still to run:** the 14 (`pass3-student-journeys`, three `forced-colours`, ten work-view), the 13 repeats, then the emulator suites and the whole platform suite, both **not run** on 1 + 2C.
 
 ### 2026-12-23 21:36 UTC: 23 of 66 passed on main `5083a3cd6aac`, no red
 
