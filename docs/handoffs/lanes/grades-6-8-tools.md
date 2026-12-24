@@ -124,3 +124,5 @@ Things I passed that fall short of a commercial product. I changed none of them.
 23. **The letters A to D beside the choices are white on white in light mode** until a choice is picked (`PathResponseFields.jsx`, the round mark before each choice). In dark mode they show. A question whose own labels are A to D then reads "B: Point C".
 24. **A wide table on a small phone scrolls sideways with no sign that it does.** At 320 wide with large text, a student may not see the last column.
 25. **In 8.11A `association-description` (patch 6), "Nonlinear association" is a choice but never the right answer.** Audit ten saw it; not a fault in the key.
+26. **In 7.4C `ratio-must-hold-everywhere` and 7.4A `check-every-step` (patch 6), the last row is always the one that breaks.** A student could learn to look only there. Audit eight saw it.
+27. **With text forced to 200%, lines of a long choice or page title overlap on a phone.** Seen on every question with long choices, not only ours. At 150% they do not.

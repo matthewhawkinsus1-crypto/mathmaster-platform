@@ -3,8 +3,8 @@
 Five new kinds of picture, and 24 questions that named one and drew none. **Off as shipped**, behind the switch the data displays have (`PATH_DATA_DISPLAYS`). It adds no switch. The questions are drafts, in neither bank.
 
 - **Base:** patch 6 (`6ce47b5af6f8`). Lands after it.
-- **Head:** `9099aa6e72a0`; **tree:** `33fc093d46cb`. `git am` on the base gives the same tree.
-- **sha256:** `f3cdb07d4a9cf99a3eb84019e4601a916279580ea7a017eadec03753de99d240`.
+- **Head:** `d31e239a7015`; **tree:** `f502911ad4b8`. `git am` on the base gives the same tree.
+- **sha256:** `0a67ab4b7f899fabe8dc0a7940c34dcc6b94af2fc57a331ce07b3007b9143599`.
 
 ## What a student sees, once it is on
 
@@ -30,6 +30,13 @@ A picture that cannot be read: a point off the line or between two marks, points
 - **Names by kind.** A name that belongs to another kind could be sent. Now it cannot, for all 11 kinds.
 - **Explanations.** A new check holds each version's explanation to its own keyed answer.
 - Five more planted faults, all caught.
+
+## Recut after audit eight (24 December)
+
+- **Words cut off with large text.** The audit saw two, both on patch 6's questions. Measuring every word at five widths and four text sizes found them on about 14 displays, most of them patch 2's. Axis titles now wrap, bar names take the levels they need, and the bars stop short of the edge so the last name fits. **The fix is here and not in patch 6**, because patch 2 holds the drawing code and this patch moves it.
+- **The screen reader's table** now has to lead to the same answer as the picture, on 40 draws of all 24 questions.
+- **Lettered points** must be a tenth of the line apart. None of 3,000 draws of each number line question is refused.
+- Ten more planted faults, the audit's two among them: all caught.
 
 ## What changed in shared code
 

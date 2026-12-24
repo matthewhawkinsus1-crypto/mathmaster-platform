@@ -1,4 +1,4 @@
-From 0581837c97ab584bf09fa6ed65fac0cbd1076cff Mon Sep 17 00:00:00 2001
+From 05230b4df22fe5bd4053a20bacfb65b69673493e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:00:27 +0000
 Subject: [PATCH 1/2] Grades 6 to 8: 60 questions for the 12 money standards
@@ -8936,7 +8936,7 @@ index 000000000..5019bea54
 2.43.0
 
 
-From b2c8518dc621b2c5fccaad78814d7b8cc0e9ca73 Mon Sep 17 00:00:00 2001
+From b8db5aac15c4c3fb431e96c9892fce2f0cb67c03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:04:41 +0000
 Subject: [PATCH 2/2] Money questions: each explanation ends in its own answer

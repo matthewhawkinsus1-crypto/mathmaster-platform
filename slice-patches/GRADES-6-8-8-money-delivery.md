@@ -2,9 +2,9 @@
 
 60 questions for the 12 money standards that had none: five each for 6.14A, B, D, E, F, G, H, 7.13B, C, D and 8.12E, F. Written from the state standard alone (Q363). **Switched off:** each is marked inactive, which the server skips, and no bank holds one. Drafts and one test; no app or server code.
 
-- **Base:** patch 7 as recut (`9099aa6e72a0`). Lands after it: the test uses patch 6's shared checks.
-- **Head:** `b2c8518dc621`; **tree:** `1aefcc2a4b06`. `git am` on the base gives the same tree.
-- **sha256:** `13e573d591da025678c19ebddfdcec48a1944c2de07d63ce4f15bd758bef952f`.
+- **Base:** patch 7 as recut (`d31e239a7015`). Lands after it: the test uses patch 6's shared checks.
+- **Head:** `b8db5aac15c4`; **tree:** `07f3dc0ae31a`. `git am` on the base gives the same tree.
+- **sha256:** `9acba2b9af9be48dc117acbcb51d79e80edce06c4e6fe6b3d79e98cec6088ba5`.
 
 ## The questions
 

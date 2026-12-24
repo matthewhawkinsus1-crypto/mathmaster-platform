@@ -1,7 +1,7 @@
 From 918c35ae0baf5498d249f3a0e0f41a2c5f1ee572 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:32:45 +0000
-Subject: [PATCH 1/5] Draw five more pictures behind the data displays' switch,
+Subject: [PATCH 1/7] Draw five more pictures behind the data displays' switch,
  and 24 questions that read one
 
 A set diagram, a number line, a shaded grid, counting chips and the squares on a
@@ -4971,7 +4971,7 @@ index 000000000..99546ac18
 From 40c3b239643b98f4bc69407f48533505198a59e4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:33:03 +0000
-Subject: [PATCH 2/5] Switch ledger: boxes for the five pictures
+Subject: [PATCH 2/7] Switch ledger: boxes for the five pictures
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -5072,7 +5072,7 @@ index 000000000..9c72ad04e
 From 7b8e94b5864a5f1582c5112acfa12f2569188dce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:36:58 +0000
-Subject: [PATCH 3/5] Pictures: the test holds each box inside the next, and
+Subject: [PATCH 3/7] Pictures: the test holds each box inside the next, and
  each shaded part inside the grid
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -5111,7 +5111,7 @@ index 99546ac18..b91f1b32e 100644
 From 1dba3735f058b161bcf95b3396c39a6a7991fa64 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:04:19 +0000
-Subject: [PATCH 4/5] Pictures: each kind sends its own parts only; points half
+Subject: [PATCH 4/7] Pictures: each kind sends its own parts only; points half
  a mark apart are drawn
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -5318,7 +5318,7 @@ index b91f1b32e..105fa5fd7 100644
 From 9099aa6e72a00bfb6a00dd27c0f05f64ed278e61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:04:19 +0000
-Subject: [PATCH 5/5] Switch ledger: pictures, each kind's own parts
+Subject: [PATCH 5/7] Switch ledger: pictures, each kind's own parts
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -5352,6 +5352,341 @@ index 6c468ea84..6bd851d14 100644
  [
 -{"key":"b25e1c8750b013cf","at":"+1,125 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
 +{"key":"ac9c570fc6b1e121","at":"+1,125 (added)","box":"b","what":"My Math Path data displays and pictures: checked and cleaned only when PATH_DATA_DISPLAYS is on; no bank question has a display"}
+ ]
+-- 
+2.43.0
+
+
+From 960f62d4960a29eb2de137fc768aeaeead0a93a8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:09:35 +0000
+Subject: [PATCH 6/7] Data displays and pictures: titles wrap, the last name
+ fits, and the screen reader's table is held to the answers
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ functions/shared/mathPicture.mjs        |  4 +-
+ src/components/student/DataDisplay.jsx  | 32 +++++----
+ src/components/student/displayParts.jsx | 25 +++++--
+ tests/platform/pathPictures.test.mjs    | 89 ++++++++++++++++++++++++-
+ 4 files changed, 127 insertions(+), 23 deletions(-)
+
+diff --git a/functions/shared/mathPicture.mjs b/functions/shared/mathPicture.mjs
+index 8dd5fed48..8650044f7 100644
+--- a/functions/shared/mathPicture.mjs
++++ b/functions/shared/mathPicture.mjs
+@@ -47,7 +47,9 @@ const FAULTS = {
+     if (named.length && (named.length < held.length || !held.every((point) => LETTER.test(point.label)) || !distinct(held.map((point) => point.label)))) return 'point_labels';
+     // A point with a letter is told by its letter. Any other is read from the marks, so it is on one.
+     if (held.some((point) => !onStep(point.value, min, named.length ? step / 10 : step))) return 'value_cannot_be_read';
+-    if (held.some((point, index) => held.some((other, at) => at > index && Math.abs(point.value - other.value) < step / 2 - 1e-9))) return 'points_touch';
++// Apart enough to see: half a mark, and with letters a tenth of the line, so the letters stand apart on a phone.
++    const apart = Math.max(step / 2, named.length ? (max - min) / 10 : 0);
++    if (held.some((point, index) => held.some((other, at) => at > index && Math.abs(point.value - other.value) < apart - 1e-9))) return 'points_touch';
+     return endsOnly && named.length ? 'points' : null;
+   },
+   shadedGrid: ({ across, down, shaded }) => {
+diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
+index 3e99d894a..bfc381ede 100644
+--- a/src/components/student/DataDisplay.jsx
++++ b/src/components/student/DataDisplay.jsx
+@@ -1,6 +1,6 @@
+ import React, { useLayoutEffect, useRef, useState } from 'react';
+ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '../../../functions/shared/dataDisplay.mjs';
+-import { FAINT, INK, Label, MARK, NumberAxis, lineUp, wrap } from './displayParts.jsx';
++import { FAINT, INK, Label, MARK, NumberAxis, Title, axisTitle, extraLines, lineUp, titleLines, wrap } from './displayParts.jsx';
+ import { PICTURES } from './MathPicture.jsx';
+ 
+ /*
+@@ -51,7 +51,7 @@ function DotPlot({ display, room }) {
+   const tall = Math.max(...display.groups.flatMap((group) => group.counts.map((entry) => entry.count)));
+   const named = display.groups.length > 1;
+   const row = (named ? size * 1.9 : 6) + tall * (dot + 2) + 14;
+-  const axis = 12 + size * 2.6;
++  const axis = 12 + size * 2.6 + extraLines(axisTitle(display, room), size);
+   let y = 0;
+   return {
+     height: display.groups.length * (row + axis) + 4,
+@@ -83,7 +83,7 @@ function BoxPlot({ display, room }) {
+   const row = (named ? size * 1.9 : 8) + box + 12;
+   const base = display.groups.length * row + 8;
+   return {
+-    height: base + 16 + size * 2.6,
++    height: base + 16 + size * 2.6 + extraLines(axisTitle(display, room), size),
+     marks: (
+       <>
+         {/* Down to the number line, so a line of the box can be followed to its number. */}
+@@ -124,19 +124,27 @@ function Bars({ display, room }) {
+   const ticks = axisTicks({ min: 0, max: display.max, step: display.step });
+   const mark = (tick) => (display.percent ? `${tick}%` : `${tick}`);
+   const left = Math.max(...ticks.map((tick) => mark(tick).length)) * size * 0.75 + 12;
+-  const right = width - 6;
+-  const top = size * 2.2;
++  const long = (name) => name.length * size * 0.62;
++  // The last name is under the middle of its bar, and may be wider than the bar: the bars stop short of the edge for it.
++  const half = 1 / (2 * bars.length);
++  const right = Math.min(width - 6, (width - 1 - long(bars.at(-1).name) / 2 - left * half) / (1 - half));
++  const over = titleLines(display.valueLabel, width - 4, size);
++  const top = size * 2.2 + extraLines(over, size);
+   const base = top + 200 * unit;
+   const up = (value) => base - (value / display.max) * (base - top);
+   const wide = (right - left) / bars.length;
+-  // Names too long for one line stand on two levels, every other one lower.
+-  const levels = Math.max(...bars.map((entry) => entry.name.length)) * size * 0.62 + 4 > wide ? 2 : 1;
++  // Names too long for one line stand on two levels or more, each next one lower.
++  const levels = Math.ceil((Math.max(...bars.map((entry) => long(entry.name))) + 4) / wide);
++  // Clear of the 0 beside the axis, whatever the text size.
++  const names = base + Math.max(5, size * 0.4);
++  const middle = (left + right) / 2;
++  const under = titleLines(display.axisLabel, 2 * Math.min(middle, width - middle) - 4, size);
+   const bar = touching ? wide : Math.min(wide * 0.62, 72 * unit);
+   return {
+-    height: base + 16 + size * (1.4 + 1.2 * levels),
++    height: names + 11 + size * (1.4 + 1.2 * levels) + extraLines(under, size),
+     marks: (
+       <>
+-        <g style={INK}><Label x={2} y={size} size={size} anchor="start" bold>{display.valueLabel}</Label></g>
++        <g style={INK}><Title lines={over} x={2} y={size} size={size} anchor="start" /></g>
+         {ticks.map((tick) => (
+           <g key={tick}>
+             {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" data-mm-plane-part="grid" /></g>}
+@@ -148,12 +156,12 @@ function Bars({ display, room }) {
+             <g style={MARK}>
+               {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" data-mm-plane-part="chip" />}
+             </g>
+-            <g style={INK}><Label x={left + wide * (index + 0.5)} y={base + 5 + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
++            <g style={INK}><Label x={left + wide * (index + 0.5)} y={names + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
+           </g>
+         ))}
+         <g style={INK}>
+           <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
+-          <Label x={(left + right) / 2} y={base + 11 + size * (1 + 1.2 * levels)} size={size} bold>{display.axisLabel}</Label>
++          <Title lines={under} x={middle} y={names + 6 + size * (1 + 1.2 * levels)} size={size} />
+         </g>
+       </>
+     ),
+@@ -231,7 +239,7 @@ export function CircleGraph({ display, room }) {
+   };
+ }
+ 
+-const PLOTS = { ...PICTURES, dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
++export const PLOTS = { ...PICTURES, dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
+ 
+ function StemAndLeaf({ display }) {
+   const cell = { padding: '3px 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' };
+diff --git a/src/components/student/displayParts.jsx b/src/components/student/displayParts.jsx
+index 5db6152cb..40137b043 100644
+--- a/src/components/student/displayParts.jsx
++++ b/src/components/student/displayParts.jsx
+@@ -10,6 +10,23 @@ export const Label = ({ x, y, size, anchor = 'middle', bold = false, children })
+   <text x={x} y={y} fontSize={size} textAnchor={anchor} fontWeight={bold ? 700 : 500} fill="currentColor">{children}</text>
+ );
+ 
++/** Words on as many lines as they need to stay inside the width. */
++export const wrap = (words, most) => words.split(' ').reduce((lines, word) => {
++  const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
++  return lines.length && longer.length > most ? [...lines, word] : [...lines.slice(0, -1), longer];
++}, []);
++
++const LETTER = 0.62;
++const LINE = 1.25;
++/** A title in the lines it takes: never cut off, and never smaller than the student's text size. */
++export const titleLines = (words, across, size) => (words ? wrap(words, Math.max(1, Math.floor(across / (size * LETTER)))) : []);
++/** How much taller a title makes the picture, past its first line. */
++export const extraLines = (lines, size) => Math.max(0, lines.length - 1) * size * LINE;
++export const Title = ({ lines, x, y, size, anchor }) => lines.map((line, index) => <Label key={index} x={x} y={y + index * size * LINE} size={size} anchor={anchor} bold>{line}</Label>);
++
++/** The title under a number line, which runs the width of the picture. */
++export const axisTitle = (display, { width, unit }) => titleLines(display.axisLabel, width - 6, 13 * unit);
++
+ /** The number line under a dot plot or box plot. Every step has a mark; a label is left out only where two would touch. */
+ export const NumberAxis = ({ display, at, y, unit, left, right }) => {
+   const ticks = axisTicks(display);
+@@ -26,7 +43,7 @@ export const NumberAxis = ({ display, at, y, unit, left, right }) => {
+           {(display.endsOnly ? index === 0 || index === last : index % every === 0) && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
+         </g>
+       ))}
+-      {display.axisLabel && <Label x={(left + right) / 2} y={y + 12 + size * 2.2} size={size} bold>{display.axisLabel}</Label>}
++      <Title lines={axisTitle(display, { width: left + right, unit })} x={(left + right) / 2} y={y + 12 + size * 2.2} size={size} />
+     </g>
+   );
+ };
+@@ -37,9 +54,3 @@ export const lineUp = (display, { width, unit }) => {
+   const at = (value) => left + ((value - display.min) / (display.max - display.min)) * (right - left);
+   return { left, right, at };
+ };
+-
+-/** Words on as many lines as they need to stay inside the width. */
+-export const wrap = (words, most) => words.split(' ').reduce((lines, word) => {
+-  const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
+-  return lines.length && longer.length > most ? [...lines, word] : [...lines.slice(0, -1), longer];
+-}, []);
+diff --git a/tests/platform/pathPictures.test.mjs b/tests/platform/pathPictures.test.mjs
+index 105fa5fd7..2b34376f7 100644
+--- a/tests/platform/pathPictures.test.mjs
++++ b/tests/platform/pathPictures.test.mjs
+@@ -148,12 +148,67 @@ test('each kind sends its own parts only: a name that another kind uses stays on
+ });
+ 
+ test('two points half a mark apart are drawn, however the computer rounds them', () => {
+-  const line = (...values) => ({ kind: 'numberLine', min: 0, max: 10, step: 1, points: values.map((value, index) => ({ value, label: 'PQR'[index] })) });
++  const line = (max, ...values) => ({ kind: 'numberLine', min: 0, max, step: 1, points: values.map((value, index) => ({ value, label: 'PQR'[index] })) });
+   assert.ok(8.2 - 7.7 < 0.5, 'the computer makes this a hair under a half');
+-  for (let tenth = 0; tenth <= 95; tenth += 1) assert.equal(dataDisplayFault(line(tenth / 10, (tenth + 5) / 10)), null, tenth);
+-  assert.equal(dataDisplayFault(line(7.7, 8.1)), 'points_touch');
++  for (let tenth = 0; tenth <= 45; tenth += 1) assert.equal(dataDisplayFault(line(5, tenth / 10, (tenth + 5) / 10)), null, tenth);
++  assert.equal(dataDisplayFault({ ...line(10, 7.7, 8.2), min: 5 }), null);
++  assert.equal(dataDisplayFault({ ...line(10, 7.7, 8.1), min: 5 }), 'points_touch');
++  // On a longer line the letters would touch on a phone: a tenth of the line is the least.
++  assert.equal(dataDisplayFault(line(20, 7, 8.5)), 'points_touch');
++  assert.equal(dataDisplayFault(line(20, 7, 9)), null);
+ });
+ 
++// --- the same answers, worked out from the table a screen reader is given --------
++/** The picture again, from the table's words alone, so CASES can be put to it. */
++const FROM_TABLE = {
++  setDiagram: (rows) => {
++    const inner = rows.map(([letter, where]) => ({ letter, ...(/^Inside (?<label>.+?)(?:, (?:outside (?<without>.+)|apart from (?<apart>.+)))?$/.exec(where).groups) }));
++    const rings = inner.filter((entry) => !entry.apart);
++    rings.forEach((entry, index) => assert.equal(entry.without, index ? rings[index - 1].label : undefined, 'each box leaves out the next box in, and nothing else'));
++    inner.filter((entry) => entry.apart).forEach((entry) => assert.equal(entry.apart, rings.at(-1).label));
++    const sets = (list) => list.map(({ letter, label }) => ({ region: letter, label }));
++    return { rings: sets(rings), beside: sets(inner.filter((entry) => entry.apart)) };
++  },
++  numberLine: (rows, told) => {
++    const [min, max, parts] = numbers(told);
++    return { points: rows.map(([name, where]) => {
++      const counted = /^At mark (\d+), counting from (-?\d+)$/.exec(where);
++      const between = /^between (-?\d+) and (-?\d+)$/.exec(where);
++      return { label: /^[P-T]$/.test(name) ? name : undefined, between: between?.slice(1).map(Number), value: counted ? Number(counted[2]) + (counted[1] * (max - min)) / parts : between ? NaN : Number(where) };
++    }) };
++  },
++  shadedGrid: (rows) => { const said = Object.fromEntries(rows); return { shaded: said.Shaded, across: said.Shaded + said['Not shaded'], down: 1 }; },
++  chips: (rows) => { const said = Object.fromEntries(rows); return { positive: said.Plus, negative: said.Minus }; },
++  squaresOnTriangle: (rows) => {
++    const place = (name) => TRIANGLE_PLACES[['left leg', 'bottom leg', 'longest side'].indexOf(name)];
++    const mark = (value) => (typeof value === 'number' ? { area: value } : { label: value });
++    const read = (start) => rows.filter(([name]) => name.startsWith(start)).map(([name, value]) => ({ place: place(name.slice(start.length)), ...mark(value) }));
++    return { squares: read('Square on the ').filter((entry) => entry.label !== 'nothing'), sides: read('Length of the ') };
++  },
++};
++/** The served question with its picture read back from the table; the answer it leads to. */
++const answerFromTable = (served, name, table = dataDisplayTable(served.stimulus.display)) => {
++  const { display } = served.stimulus;
++  const back = FROM_TABLE[display.kind](table.rows, dataDisplayWords(display));
++  if (name === '8_2B_number-line-order') {
++    // A point between two marks is told as between them, which is all this question asks.
++    const [, n] = /\\sqrt\{\s*(\d+)\s*\}/.exec(served.prompt);
++    const held = back.points.filter(({ between, value }) => (between ? between[0] < Math.sqrt(n) && Math.sqrt(n) < between[1] : value === Math.sqrt(n)));
++    assert.equal(held.length, 1, 'the table leads to one point');
++    return pick(served, `Point ${held[0].label}`).right;
++  }
++  return CASES[name]({ ...served, stimulus: { display: { kind: display.kind, min: display.min, max: display.max, step: display.step, ...back } } }).right;
++};
++
++for (const question of QUESTIONS) {
++  test(`${short(question)}: the screen reader's table leads to the same answer as the picture`, async () => {
++    for (const { question: drawn } of samplePathInstances(question, 40)) {
++      const { served } = await serve(drawn, ON);
++      assert.deepEqual(answerFromTable(served, short(question)), CASES[short(question)](served).right);
++    }
++  });
++}
++
+ test('the words for the line from 0 to 1 never say where the point is', () => {
+   for (const { question } of samplePathInstances(QUESTIONS.find((entry) => short(entry) === '6_4F_ten-percent'), 40)) {
+     const { display } = question.stimulus;
+@@ -332,6 +387,34 @@ test('the picture shows what was sent, at every width and text size, with its wo
+   }
+ });
+ 
++test('data displays: no word is cut off, dropped or touching another, at every width and text size', async (t) => {
++  const { createServer } = await import('vite');
++  const { createElement } = await import('react');
++  const { renderToStaticMarkup } = await import('react-dom/server');
++  const vite = await createServer({ configFile: false, root: new URL('.', root).pathname, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  t.after(() => vite.close());
++  const { PLOTS } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
++  const drawnBy = [...['6', '7'].flatMap((grade) => readDocuments(`drafts/data-displays/grade${grade}.json`)), ...readDrafts('drawn-pictures')].filter((entry) => PLOTS[entry.stimulus?.display?.kind]);
++  const seen = new Set();
++  for (const question of drawnBy) for (const { question: drawn } of samplePathInstances(question, 6)) {
++    const { display } = (await serve(drawn, ON)).served.stimulus;
++    seen.add(display.kind);
++    for (const width of [222, 262, 292, 420, 620]) for (const unit of [1, 1.25, 1.5, 1.8]) {
++      const { height, marks } = PLOTS[display.kind]({ display, room: { width, unit } });
++      const boxes = texts(renderToStaticMarkup(createElement('svg', {}, marks)));
++      const about = `${question.id} ${width} ${unit}`;
++      boxes.forEach((box, index) => {
++        assert.ok(box.left >= -1 && box.right <= width + 1 && box.top >= -1 && box.bottom <= height + 1, `${about}: "${box.said}" is inside the picture`);
++        boxes.slice(index + 1).forEach((other) => assert.ok(box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top, `${about}: "${box.said}" and "${other.said}"`));
++      });
++      const all = boxes.map(({ said }) => said).join(' ');
++      for (const words of [display.axisLabel, display.valueLabel, ...(display.groups || []).map(({ label }) => label)].filter(Boolean)) assert.ok(all.includes(words) || (display.groups?.length === 1 && words === display.groups[0].label), `${about}: all of "${words}"`);
++      if (display.kind === 'histogram') display.bins.forEach(({ from, to }) => assert.ok(boxes.some(({ said }) => said === (from === to ? `${from}` : `${from}–${to}`)), about));
++    }
++  }
++  assert.deepEqual([...seen].sort(), ['barGraph', 'boxPlot', 'circleGraph', 'dotPlot', 'histogram']);
++});
++
+ test('the checks bite: a picture that shows something else is caught', () => {
+   const svg = '<line x1="0" x2="0" y1="0" y2="9" /><line x1="10" x2="10" y1="0" y2="9" /><line x1="20" x2="20" y1="0" y2="9" /><line x1="0" x2="20" y1="0" y2="0" /><line x1="0" x2="20" y1="9" y2="9" /><rect x="1" y="1" width="8" height="7" />';
+   const strip = { kind: 'shadedGrid', across: 2, down: 1, shaded: 1 };
+-- 
+2.43.0
+
+
+From d31e239a701591c5f83c36ac373588c93ff6de9a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:09:36 +0000
+Subject: [PATCH 7/7] Switch ledger: wrapped titles in the data displays
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../functions/shared/mathPicture.mjs.json          |  2 +-
+ .../src/components/student/DataDisplay.jsx.json    | 14 +++++++++++---
+ .../src/components/student/displayParts.jsx.json   |  2 +-
+ 3 files changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json b/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
+index 6bd851d14..03d0a0c0f 100644
+--- a/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"ac9c570fc6b1e121","at":"+1,125 (added)","box":"b","what":"My Math Path data displays and pictures: checked and cleaned only when PATH_DATA_DISPLAYS is on; no bank question has a display"}
++{"key":"662ee803849ade5d","at":"+1,127 (added)","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+index 4d5060eb6..c7936da55 100644
+--- a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -1,7 +1,15 @@
+ [
+-{"key":"247cafff62a88825","at":"+234","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"043581209224ee50","at":"+147","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"2609751b83b3c206","at":"+159","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
+ {"key":"26e82c2e70e12d12","at":"+162,0","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"27e2b38ce1e2eedb","at":"+144","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"353b98a0c6ef2afd","at":"+242","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
+ {"key":"3e8648a4c6234f28","at":"+1,321 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+-{"key":"6ab7d5f0c1a75cc0","at":"+3,2","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
+-{"key":"d58de1520f7cd514","at":"+44,0","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
++{"key":"493089239d9c7fbe","at":"+127,6","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"7910eae8c07fc61b","at":"+164","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"880bd6db12aa9223","at":"+86","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"8969c0e9e38367e8","at":"+136,6","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"acad6859563c71a7","at":"+3,2","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"d58de1520f7cd514","at":"+44,0","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"fa368dfbe094f6b4","at":"+54","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/displayParts.jsx.json b/docs/plans/switch-ledger/src/components/student/displayParts.jsx.json
+index 9c72ad04e..cb7c15c39 100644
+--- a/docs/plans/switch-ledger/src/components/student/displayParts.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/displayParts.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c83dd4960a108e2a","at":"+1,45 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
++{"key":"0840e6e69545f693","at":"+1,56 (added)","box":"b","what":"My Math Path data displays and pictures: drawn and checked only when PATH_DATA_DISPLAYS is on; no bank question has a display"}
  ]
 -- 
 2.43.0
