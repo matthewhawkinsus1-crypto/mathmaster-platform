@@ -38,6 +38,21 @@ node ci.mjs <your checkout> --base origin/main --report        # exit code, seco
 
 How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turned its check red; a command over its limit is reported so; what passed was not run twice; the checkout stayed clean; with a page block that lets requests on, no step ran; and for a changed file it chose the workflows the repository's planner chose, less one that opens no browser.
 
+### How a lane picks this up
+
+Take a new rig at the START of a run, never in the middle of one. A run under way keeps the rig it started with and counts for what it is.
+
+```
+cd /some/scratch/rig && git fetch origin claude/lane-safari-firefox-walk && git checkout --detach FETCH_HEAD
+RIG_TREE=<your checkout, with node_modules> bash docs/handoffs/lanes/safari-firefox-walk/rig/alarm.sh     # half a minute; the last line must be "the alarm is proved"
+```
+
+If you copied the rig's folder instead, copy the whole folder again: `block.mjs` and `ci-node/node` belong together.
+
+- **An alarm** is a line in the job's `log.txt` that begins `!!! REACHED`, with the address after it. The command's exit code is 9 if it would have been 0. In `commands.tsv` the last column counts such lines, so anything but 0 there is an alarm. Stop, and find out why before anything else.
+- **A failure** has no such line, and 0 in that column. The exit code is the driver's own.
+- **Both can happen at once:** a driver that fails and rang keeps its own exit code. So look at the column, not only at the code.
+
 ### `--still-window`: past the full-screen resize
 
 **Only for work on `main` `c9734b4b6bbe` or earlier.** From `474dd9eef5ed` on the driver does not need it: run it plain.
@@ -156,5 +171,5 @@ The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). T
 - `PRETEND=clickfocus,noidle,oldregex,nofullscreen` makes Chromium copy a documented Safari habit (see `engine.mjs`).
 - **On a 16 GB machine run one thing at a time.** `ONE=1` queues the drivers. With three lanes of drivers and a walk together, memory ran out and sound drivers went red.
 - `ORIGIN=http://127.0.0.1:5430` walks the preview's own build. `NO STAND-IN:` after a step names a server function the page asked for that the build cannot answer: that step shows a screen, not a save. `preview.mjs` shows one screen in both builds and fails if they do not differ.
-- **`!!! REACHED` stops the work until it is explained.** Since 24 December (the rig with `alarm.mjs` in it) an answer that a driver makes up itself with `route.fulfill` no longer rings: it is logged as `standIn`. A real answer rings, one the driver fetched first included, and a CI command that rang cannot end with 0. Known false rings, both on the safe side and in no driver on `main`: a local answer handed on under an outside address, and the first stand-in of a browser opened with `launchPersistentContext`. A request that is let out and never answered does not ring; the sealed network stops it. `drivers.mjs` does not look for the line itself, so read its log. `bash alarm.sh` proves the alarm, needs no running rig, and takes `ENGINE=firefox` too.
+- **`!!! REACHED` stops the work until it is explained.** Since 24 December (the rig with `alarm.mjs` in it) an answer that a driver makes up itself with `route.fulfill` no longer rings: it is logged as `standIn`. A real answer rings, one the driver fetched first included, and a CI command that rang cannot end with 0. Known false rings, both on the safe side and in no driver on `main`: a local answer handed on under an outside address, and the first stand-in of a browser opened with `launchPersistentContext`. The sealed network remains the last line; the alarm is not a seal. `drivers.mjs` does not look for the line itself, so read its log. `bash alarm.sh` proves the alarm, needs no running rig, and takes `ENGINE=firefox` too.
 - The runner does not start the servers CI starts for `secureAccessParity` (5203) and `accommodationReviewQa` (its own Firestore emulator); start those by hand.
