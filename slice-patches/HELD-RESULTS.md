@@ -27,7 +27,9 @@ On the firm base `62ee00308b54` the patch applies unchanged and gives tree `cf55
 
 ## Not done
 
-- The end of the second full suite run, then the audit.
+- The audit (with audit nine).
+- No full suite on the firm base. The full suite on this patch's own base, `c8c7f3daa0b0`: 23,256 tests, 23,254 pass, 0 fail, 2 skipped. On the firm base `62ee00308b54` the patch applies unchanged (tree `cf554b3baf5b`), no file is changed by both, and 657 related tests pass.
+- One test is renamed, from "the seven triggers" to "the eight triggers". None is dropped.
 - No browser look with the switch on.
 
 ## Clashes to join by keeping both lines
