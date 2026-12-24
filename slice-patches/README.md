@@ -6,13 +6,14 @@ This table replaces those under it, which are for older mains. Every tree is mai
 
 | Landing set | sha256 | Tree | Waits for |
 | --- | --- | --- | --- |
-| `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.on-df50a21a8.patch`: two labels of one question name their letter. **Cut again, alone** | `d62fd23b6659e27049e2db869c1689e71d5968266b7c3c04e168cce7b6a05e34` | `955b4156e917` | the owner's yes, its runs. Audit two: **TAKE** |
+| `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.on-df50a21a8.patch`: two labels of one question name their letter. **Cut again, alone** | `d62fd23b6659e27049e2db869c1689e71d5968266b7c3c04e168cce7b6a05e34` | `955b4156e917` | the owner's yes. **Every gate clean, alone, 24 December.** Audit two: **TAKE** |
 | the labels patch, then `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-df50a21a8.patch`, **cut again** on #956. It needs the labels: without them `secureInequalityKeypadLetters.test.mjs` is red | `a5fe6f5cbc20666db5ee5a2d5a8599fadedf8702613938dbbebcfe66a2038679` | `9473ba41d603` | the owner's yes, its runs. Audit two: **TAKE**, this file confirmed. No round or dry run may be open at the deploy (its note has the check) |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, then `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, in one pull request | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`; `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | `9cba4b091c54` | **every gate clean, alone, 24 December.** Audit two: TAKE. The owner's yes to the fixes: Q152 and Q204. The merge is the integrator's, by his word |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` | `0e02b5f95318` | the owner's yes. Every gate clean, alone |
 | `SIMILAR-PROBLEM`, then `PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8.patch` (M47), **cut again**. It marks more strictly: detail with the owner | `050909196caec9ed4d009f9717abe2a74fb284b744098901fa075a19917fad2a` | `8ffd5f404fad` | the owner's yes, its runs. Audit two: **TAKE**; one sentence of the note to put right at the next cut |
 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`; its CI file goes with it | `6c08c163a3b5c33b63c24c4523f30a2662f242cf943669ae5c8dfbd47442146a` | `c6985d5c50bc`; with the CI file `72429599cce4` | the owner's yes, its runs |
 
+- **Main moved to `96734c77e0d3` (#928): every set still applies, ledger exit 0.** The trees there are in the lane's status file.
 - Each set: ledger exit 0, `switchLedger.test.mjs` 14 of 14, its own tests green. All but regression also go on one tree together, ledger exit 0.
 - **Labels and regression both write the bank's release identity.** Whichever lands second is cut again, records and identity only.
 - **WITHDRAWN: `PATH-BANK-KEYS-SENTENCE-LABELS.on-df50a21a8.patch` and `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.on-df50a21a8.patch`,** and every older keys cut. The two ASVAB keys (M90, M91) belong to the whole-bank checker lane, whose ASVAB-1 and ASVAB-5 make the same change to the key and are audited. #959 mended the Grade 7 one (M12).

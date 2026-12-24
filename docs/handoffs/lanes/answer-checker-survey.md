@@ -101,6 +101,25 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 09:43 UTC: the labels patch is clean, alone, as it would land.** Main moved to `96734c77e0d3` (#928); every patch still applies there.
+  - **Labels** `d62fd23b6659e27049e2db869c1689e71d5968266b7c3c04e168cce7b6a05e34`, on main `df50a21a8c9c` (green on its own CI), tree `955b4156e917709e124fb0162da37432f616bd2b`: platform suite 22,899 tests, 0 fail, 2 skipped; tools 2,035 pass; 16 plain checks and lint exit 0; ledger 0, `switchLedger.test.mjs` 14 of 14; `every-question-renders` passes, rig `ea9fbd901`, no alarm.
+  - Its first load against `df50a21a8c9c`: sign-in 137,041 to 137,039 bytes, student Home 707,037 to 707,002, teacher Home 821,741 to 821,706. No server function, rule or index changes, so no emulator suite is owed. Audit two: TAKE. **It waits for the owner's yes and nothing else.**
+  - **Live Challenge** `a5fe6f5c…` on the labels, tree `9473ba41d603`: platform suite 22,907 tests, 0 fail, 2 skipped; tools, plain checks and lint clean; first load 0, -14 and -24 bytes. 28 of 38 emulator suites are in, 0 fail. The run was stopped once by its two-hour limit, during a suite, and goes on from there; that suite was run again whole.
+  - **On main `96734c77e0d3`,** whose own CI is queued. Ledger 0 and `switchLedger.test.mjs` 14 of 14 on each:
+
+    | Set | Tree |
+    | --- | --- |
+    | secure Test pair | `e8b6d7ef8597` |
+    | similar-problem | `a87f8093e752` |
+    | labels | `73a7d0bd3152` |
+    | labels, Live Challenge | `337d2bd24c0c` |
+    | similar-problem, regression | `480350333f84` |
+    | typed words; with its CI file | `fad041935ca4`; `d92e1ce013bd` |
+
+  - Each set's own tests pass there too, but for one file of Live Challenge's: `tests/integration/liveChallengeVersionDraw.test.mjs` runs only inside `npm run test:challenge-finish`, which passed on `9473ba41d603`. It has not run on this main.
+  - #928 and these sets share one file, `scripts/lib/ciAreas.mjs`, with the typed-words CI file. It fits.
+  - **Typed words with its CI file** is under test alone on this main now. **Regression is not:** it must be cut again when the labels land, so its full run comes after that cut.
+
 - **2026-12-24 07:48 UTC: audit two CONFIRMED Live Challenge `a5fe6f5c…`** by diff, tree `9473ba41d603`. It still needs the owner's yes, and no round open at the deploy. Its full run comes after the labels', which is under way.
 
 - **2026-12-24 07:39 UTC: READY, for the lanes lead: the secure Test pair, in one pull request, on main `df50a21a8c9c`** (main's own CI, run 51521541943, has not finished).
