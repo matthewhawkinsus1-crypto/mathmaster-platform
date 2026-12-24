@@ -1168,6 +1168,19 @@ const planThenRun = async (studentIds, options = {}) => {
   return { dry, real };
 };
 
+test('a student deleted while their records still wait to move to a new teacher: the waiting job goes too, planned and counted, and nobody else\'s', async () => {
+  await seedStudents([A, OUTSIDER]);
+  const { accessMoveJob, runAccessMove } = require(path.join(repo, 'functions/lib/accessMoves.js'));
+  for (const id of [A, OUTSIDER]) await db.doc(`accessMoves/${id}`).set(accessMoveJob(id));
+  const { dry, real } = await planThenRun([A]);
+  assert.deepEqual(collectionsOf(real.byCollection, 'accessMoves'), [1, 0]);
+  assert.deepEqual(dry.byCollection, real.byCollection);
+  assert.equal((await db.doc(`accessMoves/${A}`).get()).exists, false);
+  assert.equal((await db.doc(`accessMoves/${OUTSIDER}`).get()).exists, true);
+  // The scheduled job that had already picked the student up finds no job and writes nothing.
+  assert.equal((await runAccessMove(db, A, { rewrite: () => assert.fail('nothing to move') })).outcome, 'none');
+});
+
 test('a rewards job several planned students share: the plan says what the run does, deleted or rewritten', async () => {
   await seedStudents([A, B, C, OUTSIDER]);
   await db.doc(`${JOBS}/only-planned`).set(rewardsJob([award(A), award(B), award(C), award(A, 'podium1')]));

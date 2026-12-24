@@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
 const challengeSampling = require("./lib/challengeSampling");
 const { isTestOnlyQuestion } = require("./lib/testOnlyQuestions");
 const authLib = require("./lib/auth");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const mathPath = require("./lib/mathPath");
 const {
   LIVE_CHALLENGE_INVITES,
@@ -2978,6 +2979,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
   return { serverAt };
 }));
 
+async function gameReportForTeacher(db, { roomId, teacherEmail }) {
+  const snapshot = await db.collection(LIVE_CHALLENGE_REPORTS).doc(roomId).get();
+  if (!snapshot.exists) return null;
+  const stored = snapshot.data() || {};
+  const millis = (value) => (typeof value?.toMillis === "function" ? value.toMillis() : value ?? null);
+  const report = { ...stored, finishedAt: millis(stored.finishedAt), createdAt: millis(stored.createdAt) };
+  if (authLib.isRootAdminEmail(teacherEmail)) return report;
+  const rules = await liveChallengeReportRules();
+  const taught = await studentsTaughtNow(db, teacherEmail, rules.reportStudentIds(report));
+  return { ...report, ...rules.reportRowsWithout(report, (studentId) => !taught.has(studentId)) };
+}
+
 /*
  * THE TEACHER'S ROSTER FOR A ROOM: player key -> student name.
  *
@@ -2993,12 +3006,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
  * and a refresh lost the names for good. The durable match result (server-only,
  * written in the finishing transaction) still knows who played under which
  * key, so the roster is read from it then.
+ *
+ * With `report: true` it answers the finished game's report instead (null until
+ * it is written). One stored report names the whole class, so the rows of a
+ * student who has another teacher now are taken out here. The class's totals
+ * stay, and the stored report is not changed.
  */
 exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallengeHostRoster", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
-  await requireOwnedChallenge(db, request, roomId);
+  const { teacherEmail } = await requireOwnedChallenge(db, request, roomId);
+  if (request.data?.report === true) return { roomId, report: await gameReportForTeacher(db, { roomId, teacherEmail }) };
   let players = await loadPrivateChallengePlayers(db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId));
   if (!players.length) {
     const result = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId).get();
@@ -3013,6 +3032,11 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
   // after a keyless record with the next student's.
   players = players.filter((player) => player.playerKey && player.studentId);
   if (!players.length) return { roomId, players: [] };
+  // A student who has another teacher now stays on the console by their game
+  // name (the screen shows it when there is no other), so its counts are right.
+  const taught = authLib.isRootAdminEmail(teacherEmail)
+    ? null
+    : await studentsTaughtNow(db, teacherEmail, players.map((player) => player.studentId));
   const { experience } = await liveChallengeEngine();
   const identity = await studentIdentity();
   // Names only: the field mask keeps every player's attempt history out of
@@ -3026,7 +3050,7 @@ exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallenge
     players: players
       .map((player, index) => ({
         playerKey: String(player.playerKey),
-        name: experience.displayAliasForStudent({
+        name: taught && !taught.has(String(player.studentId).trim()) ? "" : experience.displayAliasForStudent({
           // With its id, so a name field holding the student's own id is never
           // shown as the student's name.
           student: { ...(grades[index]?.exists ? grades[index].data() || {} : {}), studentId: String(player.studentId || "") },

@@ -226,8 +226,8 @@ const sameEmails = (left, right) => {
  * Authorization is copied from the student's roster row exactly as for the
  * other per-student documents (functions/shared/authorizationContext.mjs): the
  * first save records the class and teacher of record; a later save after a
- * class move keeps that origin teacher and adds the current one, the same rule
- * a class reassignment applies.
+ * class move keeps that origin as history and names only the current teacher as
+ * a reader, the same rule a class reassignment applies.
  *
  * `since` on each goal is when the student first chose it, kept across saves,
  * so "preparing for the ACT since September" stays true after a date change.

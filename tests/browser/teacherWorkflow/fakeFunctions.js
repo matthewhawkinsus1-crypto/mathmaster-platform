@@ -359,6 +359,11 @@ const handlers = {
   // only a teacher the harness is told has connected Google Classroom has one
   // (fakeAdminScreens.js, GOOGLE CLASSROOM, CONNECTED).
   listClassroomCourseMappings: () => ({ mappings: classroomCourseMappings() }),
+  // A finished game's report, as the server hands it over. The console's names are still not simulated.
+  getLiveChallengeHostRoster: ({ roomId, report } = {}) => {
+    if (report !== true) throw unimplementedCallableError('getLiveChallengeHostRoster');
+    return { roomId, report: harnessStore.get(`liveChallengeReports/${roomId}`) || null };
+  },
   advanceSectionRecovery: ({ assignmentId, section, action = 'status', payload = {} } = {}) => {
     const studentId = requireStudent();
     const context = harnessRecoveryContext({ studentId, assignmentId, section, action });

@@ -1,0 +1,3 @@
+[
+{"key":"2ec1893b85d427e5","at":"+96,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A session summary is written for that teacher alone. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+]

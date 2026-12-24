@@ -11,6 +11,8 @@ import ToolShell, { Panel, ToolSplit, ResultPill, TaskCard, HintPanel } from '..
 import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+import ToolExampleLine from '../shared/ToolExampleLine.jsx';
+import { partIsRight, toolBoxExample } from '../shared/toolBoxExample.js';
 import intervalNumberLineGrader from '../../../functions/shared/serverGrading/tools/intervalNumberLine.mjs';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import { clientPointToViewBox } from '../../utils/responsiveCoordinates.js';
@@ -503,6 +505,15 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
     setViewport(initialViewport);
   };
 
+  const exampleIds = useId();
+  const examples = useMemo(() => {
+    const isAnswer = (id, field) => (example) => partIsRight((typed) => gradeToolCheck(intervalNumberLineGrader, questionData, typed), id, { intervals: [], notation: '', inequality: '', [field]: example });
+    return {
+      notation: toolBoxExample(['[-13/8, 13/8)', '(-5/4, 7/2]'], isAnswer('interval', 'notation')),
+      inequality: toolBoxExample([`-3 ≤ ${variable} < 5`, `-7 < ${variable} ≤ 2`], isAnswer('inequality', 'inequality')),
+    };
+  }, [questionData, variable]);
+
   const check = () => {
     // The verdict is the shared grader's — the one the server runs — over the
     // same bounded bytes the server will read.
@@ -994,13 +1005,14 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
           {asksInterval && (
             <div style={{ display: 'block', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)', marginBottom: 12 }}>
               <div style={{ marginBottom: 6 }}>Interval notation</div>
+              <ToolExampleLine id={`${exampleIds}-notation`} example={examples.notation} />
               <MathInput
                 value={notation}
                 onChange={(value) => {
                   setNotation(value);
                   clearFeedback();
                 }}
-                placeholder="[-13/8, 13/8)"
+                ariaDescribedBy={`${exampleIds}-notation`}
                 ariaLabel="Interval notation"
                 toolProfile="interval"
                 showToolsInitially={false}
@@ -1011,13 +1023,14 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
           {asksInequality && (
             <div style={{ display: 'block', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text)', marginBottom: 12 }}>
               <div style={{ marginBottom: 6 }}>Inequality</div>
+              <ToolExampleLine id={`${exampleIds}-inequality`} example={examples.inequality} />
               <MathInput
                 value={inequality}
                 onChange={(value) => {
                   setInequality(value);
                   clearFeedback();
                 }}
-                placeholder={`-3 ≤ ${variable} < 5`}
+                ariaDescribedBy={`${exampleIds}-inequality`}
                 ariaLabel="Inequality"
                 toolProfile="inequality"
                 showToolsInitially={false}

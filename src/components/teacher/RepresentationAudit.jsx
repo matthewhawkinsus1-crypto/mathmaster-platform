@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { saysLeftOut } from '../../platform/contract/leftOutOfTheLesson.js';
 import { REPRESENTATIONS, getQuestionRepresentation } from '../../platform/contract/questionTypeCatalog';
 
 // A JSON file can be perfectly valid and still be the wrong assignment. A lesson
@@ -87,7 +88,7 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
       )}
 
       {warnings.length > 0 && (
-        <details>
+        <details open={warnings.some(saysLeftOut)}>
           <summary style={{ cursor: 'pointer', minHeight: 24, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: palette.text }}>
             {warnings.length} authoring note{warnings.length === 1 ? '' : 's'}
           </summary>

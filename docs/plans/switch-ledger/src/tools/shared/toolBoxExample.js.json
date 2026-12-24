@@ -1,0 +1,3 @@
+[
+{"key":"1ba8591e59087a6a","at":"+1,19 (added)","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
+]

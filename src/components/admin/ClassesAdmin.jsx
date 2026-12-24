@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { describeAuthError, teacherAdmin } from '../../auth/authService';
+import { classTwin, classTwinQuestion } from '../../platform/admin/classTwin.js';
+import { useToast } from '../../ui/Toast.jsx';
 import { compareStudentsByName, formatStudentLabel, formatStudentName, studentIdentityIndexFor } from '../../platform/studentName';
 import {
   COURSES, COURSE_LEVELS, DEFAULT_PERIODS, REMOVAL_KINDS,
   courseLabel, courseLevelLabel, describeRemovalKinds,
 } from '../../../functions/shared/classModel.mjs';
+import { recordAccessVerdict } from '../../platform/admin/recordAccessVerdict.js';
 import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
 import { accountStatusMessage } from './accountStatusMessage.js';
 
@@ -67,6 +70,8 @@ export default function ClassesAdmin() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
+  const { confirm } = useToast();
+
   const run = async (key, action, message) => {
     setBusy(key);
     setError(null);
@@ -120,11 +125,17 @@ export default function ClassesAdmin() {
     teacherOfRecord: record.teacherOfRecord || '',
   });
 
-  const saveDraft = () => run(
-    'save-class',
-    () => teacherAdmin.saveClass(draft),
-    (result) => `${result.name} saved.${result.rostersUpdated ? ` ${result.rostersUpdated} student record${result.rostersUpdated === 1 ? '' : 's'} moved with it.` : ''}`,
-  ).then((result) => { if (result) setDraft(EMPTY_CLASS); });
+  const saveDraft = async () => {
+    // A second class of the same name and period may be meant, so it is asked about, not refused.
+    const twin = classTwin(draft, classes);
+    if (twin && !(await confirm(classTwinQuestion(twin)))) return;
+    const result = await run(
+      'save-class',
+      () => teacherAdmin.saveClass(draft),
+      (saved) => `${saved.name} saved.${saved.rostersUpdated ? ` ${saved.rostersUpdated} student record${saved.rostersUpdated === 1 ? '' : 's'} moved with it.` : ''}`,
+    );
+    if (result) setDraft(EMPTY_CLASS);
+  };
 
   const removalKinds = describeRemovalKinds();
 
@@ -244,9 +255,7 @@ export default function ClassesAdmin() {
             <div>Records {backfill.dryRun ? 'that need updating' : 'updated'}: <strong>{backfill.recordsUpdated}</strong></div>
             <div>Active students whose class has no teacher: <strong>{backfill.studentsWithNoTeacher?.length || 0}</strong></div>
             <p style={{ margin: '10px 0 0', fontWeight: 900, color: backfill.readyForScopedChildRules ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>
-              {backfill.readyForScopedChildRules
-                ? 'Every record can be opened by the right teacher. The scoped evidence and mastery rules are safe to deploy.'
-                : 'Not ready — finish assigning teachers of record, then run this again.'}
+              {recordAccessVerdict(backfill)}
             </p>
           </div>
         )}

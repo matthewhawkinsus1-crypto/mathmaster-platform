@@ -1,6 +1,8 @@
+import { leftOutOfTheLesson } from './leftOutOfTheLesson.js';
 import {
   AUTHORING_INTENT_V5_ACTIONS as CORE_AUTHORING_INTENT_V5_ACTIONS,
   compileAuthoringIntentV5 as compileAuthoringIntentV5Core,
+  refuseOtherForms,
 } from './authoringIntentV5Core.js';
 import { validateToolQuestion } from '../../tools/toolSchemas.js';
 import { allocateAssignmentQuestionValues } from '../../../functions/shared/questionValue.mjs';
@@ -77,6 +79,10 @@ const prepareQuestionForCore = (question = {}) => {
     prepared.toolHint = 'functionGraph';
     prepared.studentActions = ['constructGraph'];
     prepared.function = { family: 'linear', a: 1, h: 0, k: 0 };
+    // Read from the author's question instead (compileFunctionOperationsQuestion).
+    delete prepared.functionSpec;
+    delete prepared.f;
+    delete prepared.g;
   }
 
   return prepared;
@@ -104,10 +110,18 @@ const normalizeOperations = (value) => [...new Set(
     .filter(Boolean),
 )];
 
-const compileFunctionOperationsQuestion = (source = {}, placeholder = {}) => {
+const compileFunctionOperationsQuestion = (source = {}, placeholder = {}, questionIndex = 0) => {
   const intent = isObject(source.functionOperations) ? source.functionOperations : {};
   const f = normalizeFunctionSpec(source.f || source.functions?.f || intent.f);
   const g = normalizeFunctionSpec(source.g || source.functions?.g || intent.g);
+  // This tool works from `coefficients` where it is given them.
+  [f, g].filter((spec) => isObject(spec) && !Array.isArray(spec.coefficients)).forEach((spec) => {
+    try {
+      refuseOtherForms(spec);
+    } catch (error) {
+      throw new Error(`V5 question ${questionIndex + 1}: ${error.message}`);
+    }
+  });
   const operations = normalizeOperations(source.operations || intent.operations || source.operation);
   const composeOrder = source.composeOrder || intent.composeOrder;
   const restrictions = source.restrictions || source.domainRestrictions || intent.restrictions;
@@ -160,7 +174,7 @@ const applyFacadeContracts = (source, compiledResult) => {
       }
 
       if (!isFunctionOperationsIntent(sourceQuestion)) return;
-      compiledSection.questions[questionIndex] = compileFunctionOperationsQuestion(sourceQuestion, compiledQuestion);
+      compiledSection.questions[questionIndex] = compileFunctionOperationsQuestion(sourceQuestion, compiledQuestion, questionIndex);
       functionOperationCount += 1;
 
       const decision = asArray(compiledResult.decisions).find((entry) => (
@@ -207,7 +221,9 @@ const allocateCompiledQuestionValues = (compiledResult) => {
 export const compileAuthoringIntentV5 = (input = {}) => {
   const prepared = prepareInputForCore(input);
   const compiled = compileAuthoringIntentV5Core(prepared);
-  return allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
+  const result = allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
+  const leftOut = leftOutOfTheLesson(input?.sections, result.package?.sections);
+  return leftOut.length ? { ...result, warnings: [...(result.warnings || []), ...leftOut] } : result;
 };
 
 export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([

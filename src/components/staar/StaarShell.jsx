@@ -88,6 +88,15 @@ const DialogButton = ({ children, onClick, primary = false, ...rest }) => (
 
 /* ---------------------------------------------------------- floating panel */
 
+/*
+ * ONE WINDOW AT A TIME WHERE TWO COVER THE QUESTION. References and the
+ * calculator together leave nothing of the question on a screen under 1200px
+ * wide (at 1024 it could not be read at all): opening one closes the other.
+ * What was typed in the calculator is there when it opens again.
+ */
+export const TWO_WINDOWS_MIN_WIDTH = 1200;
+export const roomForOneWindow = (width = window.innerWidth) => width < TWO_WINDOWS_MIN_WIDTH;
+
 // A movable panel the size of the test's (604×604): drag it by its title bar,
 // resize it from its corner. On a phone it is a sheet from the bottom.
 function FloatingPanel({ title, onClose, children, phone, label }) {
@@ -433,7 +442,10 @@ export default function StaarShell({
   const lineStep = Math.round(zoomFontPx(zoom) * 1.4);
   const calculator = hostTools?.calculator || null;
   const tools = [
-    { id: 'references', label: 'References', glyph: <ReferencesGlyph />, pressed: panel === 'references', onClick: () => setPanel((value) => (value === 'references' ? null : 'references')) },
+    { id: 'references', label: 'References', glyph: <ReferencesGlyph />, pressed: panel === 'references', onClick: () => {
+      if (panel !== 'references' && calculator?.open && roomForOneWindow()) hostTools?.toggleCalculator();
+      setPanel((value) => (value === 'references' ? null : 'references'));
+    } },
     {
       id: 'calculator',
       label: 'Calculator',
@@ -443,6 +455,7 @@ export default function StaarShell({
       title: calculator && !calculator.available ? calculator.reason : undefined,
       // Open: it closes. Closed, with two calculators to offer: the chooser, as on the test. Otherwise the one it has.
       onClick: () => {
+        if (panel === 'references' && !calculator?.open && roomForOneWindow()) setPanel(null);
         if (panel === 'calculatorChooser') setPanel(null);
         else if (!calculator?.open && calculator?.choice) setPanel('calculatorChooser');
         else hostTools?.toggleCalculator();

@@ -161,7 +161,7 @@ test('and saving such an old record after the move does not name the student\'s 
   await student(STUDENT_A2, CLASS_A);
   await record(STUDENT_A2, CLASS_A);
   await student(STUDENT, CLASS_B);
-  await fns.teacherTestCycleAction.run(asA({ studentId: STUDENT, action: 'waiveReview' }));
+  await fns.teacherTestCycleAction.run(asB({ studentId: STUDENT, action: 'waiveReview' }));
   const saved = (await db.doc(recordOf(STUDENT)).get()).data();
   assert.ok(saved.stage, 'the action did save the record');
   assert.equal(saved.openedInClassId, undefined);
@@ -172,7 +172,7 @@ test('and saving such an old record after the move does not name the student\'s 
 
 test('a record that already names its class keeps that one through a save after the move', async () => {
   await student(STUDENT, CLASS_B);
-  await fns.teacherTestCycleAction.run(asA({ studentId: STUDENT, action: 'waiveReview' }));
+  await fns.teacherTestCycleAction.run(asB({ studentId: STUDENT, action: 'waiveReview' }));
   assert.equal((await db.doc(recordOf(STUDENT)).get()).data().openedInClassId, CLASS_A);
 });
 

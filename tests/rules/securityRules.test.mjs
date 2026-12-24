@@ -338,13 +338,17 @@ test('a record with no access list is readable by the student\'s current teacher
   await assertSucceeds(getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
 });
 
-test('after a move, the new teacher reads the history and the old teacher keeps theirs', async () => {
-  // What `reauthorizeContext` writes: origin untouched, access list carrying
-  // the teacher who was there plus the teacher who has them now.
-  await seedChildren([TEACHER_A, TEACHER_B]);
+test('after a move, the new teacher reads the history and the old teacher does not', async (t) => {
+  // What `reauthorizeContext` writes: origin untouched, the access list the
+  // teacher who has them now. The roster row moves with it.
+  await seedChildren([TEACHER_B]);
+  const enroll = (classId, assignedTeacherEmail) => env.withSecurityRulesDisabled((context) => (
+    setDoc(doc(context.firestore(), 'grades/STUDENT_A'), { classId, assignedTeacherEmail }, { merge: true })));
+  t.after(() => enroll('class-a', TEACHER_A));
+  await enroll('class-b', TEACHER_B);
   for (const path of CHILD_PATHS) {
     await assertSucceeds(getDoc(doc(teacherB(), path)));
-    await assertSucceeds(getDoc(doc(teacherA(), path)));
+    await assertFails(getDoc(doc(teacherA(), path)));
   }
   // And the record still says where the work actually happened.
   const record = await getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-1'));

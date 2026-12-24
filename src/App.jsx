@@ -364,6 +364,10 @@ import { markStartupStage } from './platform/runtime/startupStages.js';
 // the kit (app/teacher/teacherKit.js).
 const NO_TEACHER_CONTROLS = Object.freeze([]);
 
+// A teacher's, the same on every draw: the raised hand's effect below runs when the tracker changes, and a new
+// empty one each time ran it for ever while a teacher's screen was opening (app/teacher/useScreenOpening.js).
+const NO_TRACKER = {};
+
 function App() {
   const auth = useAuth();
   // Identity is owned entirely by <AuthProvider>. `user` below is the
@@ -1170,7 +1174,7 @@ function App() {
       recoveryAnnouncedRef.current.add(`${user.id}:${opportunity.noticeKey}`);
       markRecoveryNotified(user.id, opportunity);
     });
-    const notice = recoveryNotice(fresh);
+    const notice = recoveryNotice(fresh, { onHome: studentDashboardMode === 'assignments' });
     if (notice) (notice.tone === 'success' ? toastSuccess : toastInfo)(notice.title, notice.message);
   }, [studentRecoveryDiscovery, activeView, studentDashboardMode, user?.role, user?.id, toastInfo, toastSuccess]);
 
@@ -3070,7 +3074,7 @@ function App() {
     ? previewTracker
     : isPracticeMode
       ? practiceTracker[activeAssignmentId] || {}
-      : tracker[activeAssignmentId] || {};
+      : tracker[activeAssignmentId] || (askingStudentId ? {} : NO_TRACKER);
 
   useEffect(() => {
     if (!activeQuestions.length) return;
@@ -3454,7 +3458,7 @@ function App() {
 
   const { studentScreenAnnouncement } = useStudentScreenChange({
     user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,
-    activeTestCycleAssignmentId,
+    activeTestCycleAssignmentId, recoverySession,
   });
 
   useQuestionReveal({ activeView, activeAssignmentId, currentQuestionIndex, assignmentQuestionStageRef });

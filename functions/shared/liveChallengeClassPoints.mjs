@@ -345,7 +345,7 @@ async function deliverClassPointsAward(db, award) {
     const accountSnap = await transaction.get(accountRef);
     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
     const baseAccount = existingAccount || emptyAccount({ studentId, classId });
-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount });
+    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount, studentRecord: roster.gradeData });
 
     const transactionData = {
       schemaVersion: CLASS_POINTS_SCHEMA_VERSION,
@@ -401,7 +401,7 @@ async function deliverGrantAward(db, award, { nowMs = Date.now() } = {}) {
     const roster = await readRosterInTransaction(transaction, db, { classId, studentId });
     if (!roster.valid) return { outcome: AWARD_OUTCOME.SKIPPED, skipReason: roster.reason };
 
-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null });
+    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null, studentRecord: roster.gradeData });
     const awardedAt = new Date(nowMs).toISOString();
     const days = Number(award.expiresInDays);
     const expiresAt = Number.isInteger(days) && days > 0 ? new Date(nowMs + days * 86400000).toISOString() : null;

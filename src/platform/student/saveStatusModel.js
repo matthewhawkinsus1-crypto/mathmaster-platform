@@ -317,6 +317,9 @@ export const describeRuntimeSaveLine = ({
   }
 };
 
+/** The same line where the section has closed: it never says to keep working. */
+export const saveLineWhenClosed = (line) => (typeof line === 'string' ? line.replace(/ You may keep working\.$/, '') : line);
+
 /*
  * A ROUTINE SAVE LINE (the owner, 2026-10-20; the W7-8 integrator's option).
  * On a phone every line under the question takes its height from the work
