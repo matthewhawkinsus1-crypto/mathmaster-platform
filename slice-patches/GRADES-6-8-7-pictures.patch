@@ -1,7 +1,7 @@
 From 918c35ae0baf5498d249f3a0e0f41a2c5f1ee572 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:32:45 +0000
-Subject: [PATCH 1/3] Draw five more pictures behind the data displays' switch,
+Subject: [PATCH 1/5] Draw five more pictures behind the data displays' switch,
  and 24 questions that read one
 
 A set diagram, a number line, a shaded grid, counting chips and the squares on a
@@ -4971,7 +4971,7 @@ index 000000000..99546ac18
 From 40c3b239643b98f4bc69407f48533505198a59e4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:33:03 +0000
-Subject: [PATCH 2/3] Switch ledger: boxes for the five pictures
+Subject: [PATCH 2/5] Switch ledger: boxes for the five pictures
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -5072,7 +5072,7 @@ index 000000000..9c72ad04e
 From 7b8e94b5864a5f1582c5112acfa12f2569188dce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:36:58 +0000
-Subject: [PATCH 3/3] Pictures: the test holds each box inside the next, and
+Subject: [PATCH 3/5] Pictures: the test holds each box inside the next, and
  each shaded part inside the grid
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -5104,6 +5104,255 @@ index 99546ac18..b91f1b32e 100644
      assert.equal(cells.length, display.shaded);
      assert.equal(new Set(cells).size, display.shaded, 'each in a part of its own');
    },
+-- 
+2.43.0
+
+
+From 1dba3735f058b161bcf95b3396c39a6a7991fa64 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:04:19 +0000
+Subject: [PATCH 4/5] Pictures: each kind sends its own parts only; points half
+ a mark apart are drawn
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ functions/lib/mathPath.js            | 52 ++++++++++++++++++--------
+ functions/shared/mathPicture.mjs     |  2 +-
+ tests/helpers/drawnQuestions.mjs     | 19 ++++++++++
+ tests/platform/pathPictures.test.mjs | 56 +++++++++++++++++++++++++++-
+ 4 files changed, 112 insertions(+), 17 deletions(-)
+
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index c9748410a..ddef5c8d8 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -425,26 +425,48 @@ function privateFollowThrough(field) {
+ // the ordered pairs they are classifying, the worked steps in an error-analysis
+ // item. Allowlisted field by field and coerced to primitives, so an authoring
+ // key nobody anticipated cannot ride along.
+-const DISPLAY_NUMBERS = ['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem', 'across', 'down', 'shaded', 'positive', 'negative', 'area'];
+-const DISPLAY_WORDS = ['kind', 'axisLabel', 'valueLabel', 'label', 'region', 'place'];
+-const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'sectors', 'rows', 'rings', 'beside', 'points', 'squares', 'sides'];
+-function sanitizeDisplay(source, depth = 0) {
+-  const clean = {};
+-  DISPLAY_WORDS.forEach((key) => { if (typeof source[key] === 'string') clean[key] = source[key].slice(0, 80); });
++// What each kind sends, and nothing else: a name another kind uses does not pass.
++// A list holds entries, with the names an entry may have.
++const DISPLAY_AXIS = { axisLabel: 'words', min: 'number', max: 'number', step: 'number' };
++const DISPLAY_BARS = { axisLabel: 'words', valueLabel: 'words', max: 'number', step: 'number' };
++const DISPLAY_PART = { label: 'words', value: 'number' };
++const DISPLAY_SET = { label: 'words', region: 'words' };
++const DISPLAY_SHAPES = {
++  dotPlot: { ...DISPLAY_AXIS, groups: [{ label: 'words', counts: [{ value: 'number', count: 'number' }] }] },
++  boxPlot: { ...DISPLAY_AXIS, groups: [{ label: 'words', low: 'number', q1: 'number', median: 'number', q3: 'number', high: 'number' }] },
++  histogram: { ...DISPLAY_BARS, bins: [{ from: 'number', to: 'number', count: 'number' }] },
++  barGraph: { ...DISPLAY_BARS, percent: 'yes', bars: [DISPLAY_PART] },
++  circleGraph: { axisLabel: 'words', valueLabel: 'words', percent: 'yes', sectors: [DISPLAY_PART] },
++  stemAndLeaf: { axisLabel: 'words', rows: [{ stem: 'number', leaves: 'numbers' }] },
++  setDiagram: { axisLabel: 'words', rings: [DISPLAY_SET], beside: [DISPLAY_SET] },
++  numberLine: { min: 'number', max: 'number', step: 'number', endsOnly: 'yes', points: [DISPLAY_PART] },
++  shadedGrid: { across: 'number', down: 'number', shaded: 'number' },
++  chips: { positive: 'number', negative: 'number' },
++  squaresOnTriangle: { squares: [{ place: 'words', area: 'number', label: 'words' }], sides: [{ place: 'words', label: 'words' }] },
++};
++
++function sanitizeDisplayPart(source, shape) {
+   // A template's numbers arrive as the text they were written into.
+   const number = (value) => (value === '' || typeof value === 'boolean' || value === null ? NaN : Number(value));
+-  DISPLAY_NUMBERS.forEach((key) => { if (Number.isFinite(number(source[key]))) clean[key] = number(source[key]); });
+-  if (source.percent === true) clean.percent = true;
+-  if (source.endsOnly === true) clean.endsOnly = true;
+-  if (Array.isArray(source.leaves)) clean.leaves = source.leaves.slice(0, 40).map(number);
+-  if (depth < 2) {
+-    DISPLAY_LISTS.forEach((key) => {
+-      if (Array.isArray(source[key])) clean[key] = source[key].slice(0, 40).filter((entry) => entry && typeof entry === 'object').map((entry) => sanitizeDisplay(entry, depth + 1));
+-    });
+-  }
++  const clean = {};
++  Object.entries(shape).forEach(([key, sort]) => {
++    const value = source[key];
++    if (sort === 'words') { if (typeof value === 'string') clean[key] = value.slice(0, 80); }
++    else if (sort === 'number') { if (Number.isFinite(number(value))) clean[key] = number(value); }
++    else if (sort === 'yes') { if (value === true) clean[key] = true; }
++    else if (!Array.isArray(value)) return;
++    else if (sort === 'numbers') clean[key] = value.slice(0, 40).map(number);
++    else clean[key] = value.slice(0, 40).filter((entry) => entry && typeof entry === 'object').map((entry) => sanitizeDisplayPart(entry, sort[0]));
++  });
+   return clean;
+ }
+ 
++/** An unknown kind keeps its name alone, and is refused for it (dataDisplay.mjs). */
++function sanitizeDisplay(source) {
++  const kind = String(source.kind || '').slice(0, 80);
++  return { kind, ...sanitizeDisplayPart(source, Object.prototype.hasOwnProperty.call(DISPLAY_SHAPES, kind) ? DISPLAY_SHAPES[kind] : {}) };
++}
++
+ function sanitizeStimulus(stimulus, depth = 0) {
+   if (!stimulus || typeof stimulus !== 'object') return null;
+   const clean = {
+diff --git a/functions/shared/mathPicture.mjs b/functions/shared/mathPicture.mjs
+index f4210f0c5..8dd5fed48 100644
+--- a/functions/shared/mathPicture.mjs
++++ b/functions/shared/mathPicture.mjs
+@@ -47,7 +47,7 @@ const FAULTS = {
+     if (named.length && (named.length < held.length || !held.every((point) => LETTER.test(point.label)) || !distinct(held.map((point) => point.label)))) return 'point_labels';
+     // A point with a letter is told by its letter. Any other is read from the marks, so it is on one.
+     if (held.some((point) => !onStep(point.value, min, named.length ? step / 10 : step))) return 'value_cannot_be_read';
+-    if (held.some((point, index) => held.some((other, at) => at > index && Math.abs(point.value - other.value) < step / 2))) return 'points_touch';
++    if (held.some((point, index) => held.some((other, at) => at > index && Math.abs(point.value - other.value) < step / 2 - 1e-9))) return 'points_touch';
+     return endsOnly && named.length ? 'points' : null;
+   },
+   shadedGrid: ({ across, down, shaded }) => {
+diff --git a/tests/helpers/drawnQuestions.mjs b/tests/helpers/drawnQuestions.mjs
+index 308b4cb75..87ab1187c 100644
+--- a/tests/helpers/drawnQuestions.mjs
++++ b/tests/helpers/drawnQuestions.mjs
+@@ -99,3 +99,22 @@ export const holdWords = (question, { choicesOver = 0 } = {}) => {
+   }
+   return sums;
+ };
++
++/** The explanation a student reads ends in the answer that is keyed, on every draw and variant. */
++export const holdExplained = (question) => {
++  const plain = (text) => String(text).replace(/(\d),(?=\d{3})/g, '$1').toLowerCase();
++  const says = (text, phrase) => new RegExp(`(?<![\\w])${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w])`).test(text);
++  // "Yes, a line that goes up": what comes before the comma, when that alone tells the options apart.
++  const names = (choices) => { const leads = choices.map((entry) => plain(entry.label).split(/[,.]/)[0]); return new Set(leads).size === leads.length ? leads : choices.map((entry) => plain(entry.label)); };
++  for (const { question: drawn } of samplePathInstances(question, 60)) {
++    const summary = plain(drawn.solutionReview.answerSummary);
++    for (const field of drawn.responseFields) {
++      const about = `${question.id}: "${drawn.solutionReview.answerSummary}" for ${field.expected}`;
++      if (field.inputProfile !== 'choice') { assert.ok(numbers(summary).includes(Number(field.expected)) || summary.includes(String(field.expected)), about); continue; }
++      const leads = names(drawn.choices);
++      const right = leads[drawn.choices.findIndex((entry) => entry.id === field.expected)];
++      assert.ok(says(summary, right) || summary.includes(right), about);
++      leads.filter((lead) => lead !== right && !right.includes(lead)).forEach((lead) => assert.ok(!says(summary, lead), `${about}, not ${lead}`));
++    }
++  }
++};
+diff --git a/tests/platform/pathPictures.test.mjs b/tests/platform/pathPictures.test.mjs
+index b91f1b32e..105fa5fd7 100644
+--- a/tests/platform/pathPictures.test.mjs
++++ b/tests/platform/pathPictures.test.mjs
+@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
+ import { samplePathInstances } from '../../functions/shared/pathQuestionGeneration.mjs';
+ import { DATA_DISPLAY_KINDS, dataDisplayFault, dataDisplayTable, dataDisplayWords } from '../../functions/shared/dataDisplay.mjs';
+ import { PICTURE_KINDS, TRIANGLE_PLACES } from '../../functions/shared/mathPicture.mjs';
+-import { holdAnswers, holdReplaces, holdWords, number, numbers, pick, readDocuments, readDrafts, serve, short } from '../helpers/drawnQuestions.mjs';
++import { holdAnswers, holdExplained, holdReplaces, holdWords, number, numbers, pick, readDocuments, readDrafts, serve, short } from '../helpers/drawnQuestions.mjs';
+ 
+ /*
+  * FIVE PICTURES THAT ARE NOT DATA (a set diagram, a number line, a shaded
+@@ -88,6 +88,7 @@ for (const question of QUESTIONS) {
+     assert.ok(seen.size >= least, `${seen.size} different answers`);
+   });
+   test(`${short(question)}: short plain sentences, true sums, and it stands alone`, () => { holdWords(question); });
++  test(`${short(question)}: each version's explanation ends in its own answer`, () => { holdExplained(question); });
+ }
+ 
+ test('the answer to a number question is not in its words, and is never sent as a number of its own', async () => {
+@@ -107,6 +108,59 @@ test('the answer to a number question is not in its words, and is never sent as
+ });
+ const lineNumbers = (q) => (q.stimulus.display.points ? [...points(q), q.stimulus.display.min, q.stimulus.display.max] : []);
+ 
++test('the check on explanations bites: one version given another version\'s explanation is caught', () => {
++  const swapped = QUESTIONS.filter((entry) => entry.variants?.length > 1 && entry.variants.every((variant) => variant.solutionReview)).map((entry) => {
++    const copy = structuredClone(entry);
++    copy.variants[0].solutionReview = copy.variants[1].solutionReview;
++    return copy;
++  });
++  assert.ok(swapped.length >= 3);
++  for (const copy of swapped) assert.throws(() => holdExplained(copy), assert.AssertionError, copy.id);
++});
++
++test('each kind sends its own parts only: a name that another kind uses stays on the server', async () => {
++  const STRAYS = Object.fromEntries(['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem', 'across', 'down', 'shaded', 'positive', 'negative', 'area', 'answer'].map((key) => [key, 144]));
++  Object.assign(STRAYS, { axisLabel: 'told 144', valueLabel: 'told 144', region: 'told 144', place: 'told 144', percent: true, endsOnly: true, leaves: [144], points: [{ value: 144 }], bars: [{ label: 'told', value: 144 }], sides: [{ place: 'left', area: 144 }] });
++  const PLAIN = { ...STRAYS, label: 'told 144' };
++  // An entry that may hold a name, and does not here, is refused or shown: those are left out.
++  const MAY = { dotPlot: ['label'], boxPlot: ['label'], squaresOnTriangle: ['area', 'sides', 'label'], barGraph: ['percent'], circleGraph: ['percent'], numberLine: ['endsOnly', 'label'] };
++  const packed = (part, kind) => {
++    if (Array.isArray(part)) return part.map((entry) => packed(entry, kind));
++    if (!part || typeof part !== 'object') return part;
++    const strays = Object.fromEntries(Object.entries(PLAIN).filter(([key]) => !(MAY[kind] || []).includes(key)));
++    return { ...strays, ...Object.fromEntries(Object.entries(part).map(([key, value]) => [key, packed(value, kind)])) };
++  };
++  const kinds = new Set();
++  for (const question of [...QUESTIONS, ...['6', '7'].flatMap((grade) => readDocuments(`drafts/data-displays/grade${grade}.json`))].filter((entry) => entry.stimulus?.display)) {
++    const [{ question: drawn }] = samplePathInstances(question, 1);
++    const plain = await serve(drawn, ON);
++    const loaded = structuredClone(drawn);
++    loaded.stimulus.display = packed(loaded.stimulus.display, loaded.stimulus.display.kind);
++    assert.deepEqual((await serve(loaded, ON)).served.stimulus.display, plain.served.stimulus.display, question.id);
++    kinds.add(drawn.stimulus.display.kind);
++  }
++  assert.deepEqual([...kinds].sort(), [...DATA_DISPLAY_KINDS, ...PICTURE_KINDS].sort(), 'every kind was tried');
++  // The audit's own case: the missing area, beside its question mark.
++  const [{ question: tiles }] = samplePathInstances(QUESTIONS.find((entry) => short(entry) === '8_6C_context-tile-area'), 1);
++  tiles.stimulus.display.squares.find((entry) => entry.label === '?').value = 144;
++  tiles.stimulus.display.median = 144;
++  assert.doesNotMatch(JSON.stringify((await serve(tiles, ON)).served.stimulus), /144|value|median/);
++});
++
++test('two points half a mark apart are drawn, however the computer rounds them', () => {
++  const line = (...values) => ({ kind: 'numberLine', min: 0, max: 10, step: 1, points: values.map((value, index) => ({ value, label: 'PQR'[index] })) });
++  assert.ok(8.2 - 7.7 < 0.5, 'the computer makes this a hair under a half');
++  for (let tenth = 0; tenth <= 95; tenth += 1) assert.equal(dataDisplayFault(line(tenth / 10, (tenth + 5) / 10)), null, tenth);
++  assert.equal(dataDisplayFault(line(7.7, 8.1)), 'points_touch');
++});
++
++test('the words for the line from 0 to 1 never say where the point is', () => {
++  for (const { question } of samplePathInstances(QUESTIONS.find((entry) => short(entry) === '6_4F_ten-percent'), 40)) {
++    const { display } = question.stimulus;
++    assert.deepEqual(numbers(dataDisplayWords(display)), [Number(display.min), Number(display.max), Math.round((display.max - display.min) / display.step)]);
++  }
++});
++
+ test('a picture that could not be read is never issued', async () => {
+   const drawn = (name) => samplePathInstances(QUESTIONS.find((entry) => short(entry) === name), 1)[0].question;
+   const broken = async (name, change) => {
+-- 
+2.43.0
+
+
+From 9099aa6e72a00bfb6a00dd27c0f05f64ed278e61 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:04:19 +0000
+Subject: [PATCH 5/5] Switch ledger: pictures, each kind's own parts
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ docs/plans/switch-ledger/functions/lib/mathPath.js.json      | 5 +++--
+ .../switch-ledger/functions/shared/mathPicture.mjs.json      | 2 +-
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index fc38ca31e..627e8a100 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,10 +1,11 @@
+ [
+ {"key":"1d05fc13cc26e663","at":"+510,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+-{"key":"2a059faa9aa90471","at":"+438","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"25c7f9a30c923f33","at":"+451,10","box":"b","what":"My Math Path data displays and pictures: checked and cleaned only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
++{"key":"284a5183612f7409","at":"+464,6","box":"b","what":"My Math Path data displays and pictures: checked and cleaned only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
+ {"key":"3d9dcfcce83cfbd7","at":"+428,19","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+-{"key":"43ff633c0d558db3","at":"+428,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
+ {"key":"7a1c71fe6ac822f9","at":"+782,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"a77359b51084b421","at":"+58","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"ad78cdc4a83b58b9","at":"+61","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"c36e4a22a5962e45","at":"+428,21","box":"b","what":"My Math Path data displays and pictures: checked and cleaned only when PATH_DATA_DISPLAYS is on; no bank question has a display"},
+ {"key":"c4086afddd4441fa","at":"+69","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json b/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
+index 6c468ea84..6bd851d14 100644
+--- a/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b25e1c8750b013cf","at":"+1,125 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
++{"key":"ac9c570fc6b1e121","at":"+1,125 (added)","box":"b","what":"My Math Path data displays and pictures: checked and cleaned only when PATH_DATA_DISPLAYS is on; no bank question has a display"}
+ ]
 -- 
 2.43.0
 

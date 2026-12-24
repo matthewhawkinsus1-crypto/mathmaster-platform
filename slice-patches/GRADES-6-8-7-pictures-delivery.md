@@ -3,8 +3,8 @@
 Five new kinds of picture, and 24 questions that named one and drew none. **Off as shipped**, behind the switch the data displays have (`PATH_DATA_DISPLAYS`). It adds no switch. The questions are drafts, in neither bank.
 
 - **Base:** patch 6 (`6ce47b5af6f8`). Lands after it.
-- **Head:** `7b8e94b5864a`; **tree:** `abe3b92dc572`. `git am` on the base gives the same tree.
-- **sha256:** `1e732d3dc48547a3faa92607436aee4284eb0899aeed09e01b5c61f65f85e246`.
+- **Head:** `9099aa6e72a0`; **tree:** `33fc093d46cb`. `git am` on the base gives the same tree.
+- **sha256:** `f3cdb07d4a9cf99a3eb84019e4601a916279580ea7a017eadec03753de99d240`.
 
 ## What a student sees, once it is on
 
@@ -22,7 +22,14 @@ The regions and points are P, Q, R and S, not A to D: the app letters the choice
 
 ## What the server refuses
 
-A picture that cannot be read: a point off the line or between two marks, points that touch, more than 21 marks, two sets with one letter, more shaded parts than parts, more than 10 chips of a kind, two unknowns on one triangle, or areas that do not make a right triangle. A key the picture does not use never reaches the browser, and the missing area is not sent.
+A picture that cannot be read: a point off the line or between two marks, points that touch, more than 21 marks, two sets with one letter, more shaded parts than parts, more than 10 chips of a kind, two unknowns on one triangle, or areas that do not make a right triangle. Each kind of picture and data display sends its own parts only, so the missing area cannot ride along under another kind's name.
+
+## Recut after audit ten (24 December)
+
+- **Points half a mark apart** (7.7 and 8.2) were refused because of computer rounding. They are now drawn, and tested at every tenth.
+- **Names by kind.** A name that belongs to another kind could be sent. Now it cannot, for all 11 kinds.
+- **Explanations.** A new check holds each version's explanation to its own keyed answer.
+- Five more planted faults, all caught.
 
 ## What changed in shared code
 

@@ -2,9 +2,9 @@
 
 60 questions for the 12 money standards that had none: five each for 6.14A, B, D, E, F, G, H, 7.13B, C, D and 8.12E, F. Written from the state standard alone (Q363). **Switched off:** each is marked inactive, which the server skips, and no bank holds one. Drafts and one test; no app or server code.
 
-- **Base:** patch 7 (`7b8e94b5864a`). Lands after it: the test uses patch 6's shared checks.
-- **Head:** `cd5a74042269`; **tree:** `23265c9b03c2`. `git am` on the base gives the same tree.
-- **sha256:** `b32a1716a14bd52ed0b6ae3eb12717abaf05d1ff717a891e36527ae19b0fbfbe`.
+- **Base:** patch 7 as recut (`9099aa6e72a0`). Lands after it: the test uses patch 6's shared checks.
+- **Head:** `b2c8518dc621`; **tree:** `1aefcc2a4b06`. `git am` on the base gives the same tree.
+- **sha256:** `13e573d591da025678c19ebddfdcec48a1944c2de07d63ce4f15bd758bef952f`.
 
 ## The questions
 
@@ -22,7 +22,7 @@ Each standard has five, stepping from recall to a harder problem. 44 of the 60 h
 ## What ran
 
 - **Answers:** 30 draws of each (60 for sorting), worked out separately from what the student sees and marked by the My Math Path grader, with wrong answers too.
-- **Words:** short plain sentences, and every sum true.
+- **Words:** short plain sentences, every sum true, and each explanation ends in its own keyed answer.
 - **Planted faults:** 30, all caught.
 - **On screen:** all 60 at 390 wide. That caught two faults the test had missed: "27 {,} 000" for 27,000, and tables too wide for a phone. Both are fixed and the test now holds them. Nine also at 1366, eight at 320 in dark mode with 150% text; there the wide tables scroll sideways. Not tried with a real screen reader.
 - **Lint** and the **switch ledger:** pass. No built file changes, so no build was run.
