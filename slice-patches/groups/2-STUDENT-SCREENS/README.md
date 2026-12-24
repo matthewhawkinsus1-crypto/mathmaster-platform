@@ -19,7 +19,8 @@ The two cuts before it, on #928's merge and on #954's tree, differ from each oth
 | --- | --- |
 | On tree `3641bbfb520f`: ledger, at each commit; test names removed | exit 0; none |
 | On main after set A: ledger, at each commit | exit 0 |
-| On main after set A: accessibility cases, CI job commands, full platform suite, this group alone | 45 of 45; 21 of 21 exit 0; suite running |
+| On main after set A: accessibility cases, CI job commands, full platform suite, this group alone | 45 of 45; 21 of 21 exit 0; suite: 23,248 pass, 0 fail, 2 skipped, in two parts: the tool's two-hour limit stopped the run at `warmupReopenDraftRecovery`, and the files from there to the end were run after it. Every earlier file was seen in the first part |
+| On the firm base: accessibility cases, all four patches on | 65 of 65 |
 | Ledger | exit 0 |
 | First load, CI's check | not run on this group alone; passes with group 3 on top |
 | On #954's tree (the cut before): accessibility cases, CI job commands, full platform suite, this group alone | 45 of 45; 21 of 21 exit 0; 23,000 pass, 1 fail, 2 skipped. The one, `liveChallengeProjectorModal`, ran out of file watchers on this machine (ENOSPC); alone it passes 3 of 3. The second run was stopped when this cut overtook it |

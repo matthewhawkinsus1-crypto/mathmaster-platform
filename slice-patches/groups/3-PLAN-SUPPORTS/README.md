@@ -24,7 +24,8 @@ The two cuts before it, on #928's merge and on #954's tree, differ from each oth
 | --- | --- |
 | On tree `3641bbfb520f`: ledger, at each commit; test names removed | exit 0; none |
 | On main after set A: ledger, at each commit | exit 0 |
-| On main after set A: accessibility cases, CI job commands, full platform suite, groups 2 and 3 | 57 of 57; 21 of 21 exit 0; suite running |
+| On main after set A: accessibility cases, CI job commands, full platform suite, groups 2 and 3 | 57 of 57; 21 of 21 exit 0; suite: 23,252 pass, 0 fail, 2 skipped, in two parts: the tool's two-hour limit stopped the run at `toolDraftPersistenceContract`, and the files from there to the end were run after it. Every earlier file was seen in the first part |
+| On the firm base: accessibility cases, all four patches on | 65 of 65 |
 | On main after set A: first load as written, both groups | sign-in +1,066; a student's Home +3,514; a teacher's Home +3,514. Six more bytes on each Home than before, for the sentence kept in Q. With #928's own, measured on its merge: 1,502 / 3,964 / 4,804, inside the ceilings of 1,520 / 3,983 / 4,824 |
 | On #954: ledger | exit 0 |
 | On main after #954 (`45f9341d7`, same tree): accessibility cases, CI job commands, full platform suite, groups 2 and 3 together | 57 of 57; 21 of 21 exit 0; 23,004 pass, 0 fail, 2 skipped |
