@@ -171,7 +171,7 @@ Polish set A adds seven records to the same ledger page (`PathResponseFields.jsx
 Straight on set A: `TOOLS-CLEAR-OF-FRACTION` `6d64593a4e858790f1be693f2b3de191fb26b50c`; #961 `5b6a1d800cb9b56fc955e30304a5a6af8cf6b639`, then `CORRECTIONS-STEP-CHECK`
 `e621283be33ac68dd1512b42eebc40e4727c8e87`. Ledger 0 at each step, lint 0 at the end. No full suite here. The slice 5 patches are not in this check: they go on the view's own landing set.
 
-## Files 46 and 47, after the places lane's file 45 (gate clean, at audit eight)
+## Files 46 and 47, after the places lane's file 45 (gate clean, audit eight TAKE to both; in the places lane's landing set)
 
 Base: the firm base `0ebb7031917e`, then the places lane's files 21 to 45 at its `2de1ba164`, tree `1a39e4fe77a298ae197d3e197d8442c6fdd98aca`. New student view only, switch off.
 
@@ -188,3 +188,5 @@ Base: the firm base `0ebb7031917e`, then the places lane's files 21 to 45 at its
 - Gate on the tree after 47: `newStudentViewQuestion.mjs` 287 of 287, `newStudentViewFrame.mjs` exit 0. Switched-off build against the firm base's: `diff -r`
   empty, 805 files. First load, sign in / student / teacher: as written 432,652 / 2,172,348 / 2,523,909, as downloaded 137,276 / 707,605 / 823,561, both the base's
   exactly. No full suite (the lead). No test name removed.
+- Audit eight, raised only, there before 46: Enter held down on Calculator can go on into the Scratchpad.
+- The join with the accessibility groups clashes in `newStudentViewBarText.mjs` and two ledger records: whichever lands second is cut again.
