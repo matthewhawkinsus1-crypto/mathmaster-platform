@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 09:38 UTC: `main` is `96734c77e0d3`; both older-iPad patches apply
+
+Unchanged, same sha256 (#928, accessibility): trees `a0a793697ca2`, and with the notice `791d61002792`. The ledger check is clean and the 30 tests pass; they touch none of its 44 files. Nothing else was run on them there, and the first load was not measured again. My Firefox runs under way stay on `df50a21a8c9c`.
+
 ## 2026-12-24, 09:29 UTC: Firefox 155 walks the demo school as Chromium does
 
 Playwright's Firefox 155.0 on Linux, no window, rig `ea9fbd901` with one line of `walk.mjs` changed (below). It is not Firefox on a Chromebook, on Windows or on a phone. The seal was proved in Firefox before each run, and nothing outside answered.
