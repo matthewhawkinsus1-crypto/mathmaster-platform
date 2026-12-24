@@ -269,7 +269,8 @@ Head `ec3dded0d`, read for the integrator beside my own failing cases. **TAKE. #
 - **Run on that join:** `secureExamNavigation` 669 of 669; `showTheStep` all passed; `secureResults` 354 of 354; 1,685 of 1,685 related tests; lint 0. No full suite of mine.
 - **Owed before it merges:** #961 no longer joins main cleanly. #928 added a record to the same ledger page, `PathResponseFields.jsx.json`; keep both sides' records. Joined so, the ledger exits 0.
 - **Worth adding, not owed:** the typed Corrections check from `STEP-BOX-CURSOR-2` (23 lines in `secureResults.mjs`). #961 has no real-key check on Corrections. Two faults of mine in the shared line stay green in its unit tests; the first is held for My Math Path by its browser check.
-- The verdicts below on the two `STEP-BOX-CURSOR` patches stand as a record only.
+- **`CORRECTIONS-STEP-CHECK` (`56feb789156c`, test only, after #961): TAKE.** The lane cut that check as its own file. It is the check I ran on #961 above, line for line; it applies on #961 joined to main, ledger 0, lint 0.
+- The question frame lane has withdrawn both `STEP-BOX-CURSOR` patches. The verdicts below on them stand as a record only.
 
 ### The step box in My Math Path and Corrections (`STEP-BOX-CURSOR-2`, no switch)
 
