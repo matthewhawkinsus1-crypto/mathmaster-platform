@@ -1,5 +1,21 @@
 # Landing everything audited: two files, delivery note
 
+## Now: 24 December, on main `df50a21a8c9c`
+
+File 1 is on main (#956). Files 2 and 3 are recut on top of the demo file, `LC-LANDING-4-DEMO-2-TO-9.patch`. **Order: 4, then 2, then 3.**
+
+| File | Goes on | Commits | Head | Tree after it | sha256 |
+|---|---|---|---|---|---|
+| `LC-LANDING-2-CLOCKS.patch` | landing 4 (tree `4080f298f321`) | 18 | `cd0c069f68bf` | `57bc91d9834a9158df8a80adb4bc45b88a40c4a7` | `8c87ef3b45cf26752aa3e8bae8064ec1b223258e69a41c8a82e3290e06bf1724` |
+| `LC-LANDING-3-TABLE-UPKEEP.patch` | landing 2 | 1 | `78c02cf9f468` | `6327043075319877c68ba227ea408df5a6870b43` | `aeb9eb9de17005240e752179366d0b2f94aabe92c780418b2796e06b6caf35e5` |
+
+- **What changed in file 2:** two new commits. The question-time table is made again after #959 (14 lines of numbers, each time moved by 6 seconds or less), and the ledger is joined. Every other line outside the ledger is the same as in the approved cut.
+- **File 3:** the same change, line for line.
+- **Checks:** ledger and lint pass; 1,371 of 1,371 related tests pass with both on. Full suites: file 2's is running, file 3's is next.
+- **Content PR-8 is not on this main.** If it lands before file 2, the table is made again once more. If it lands after file 3, its own build command makes the table.
+
+## Before: the cut on `c31cb695c453`
+
 Checked on main `c31cb695c453567423cecdfc0fd260ceb12fc8c8`, which has #936, #941 and #948. File 1 is open as #956; its bytes have not changed. File 2 was recut on 23 December: it has two more commits. **These two files replace `LC-LANDING-AFTER-936.patch`.**
 
 | File | What | Commits | Head | Tree after it | sha256 |

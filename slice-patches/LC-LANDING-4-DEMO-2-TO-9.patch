@@ -1,7 +1,7 @@
-From 4868a3260f08fa4a37aec8a6604feb4b217d9a24 Mon Sep 17 00:00:00 2001
+From 047e486c404fbe6837ada095034cec16871d016d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:33 +0000
-Subject: [PATCH 01/28] Live Challenge: a round shows its question's table,
+Subject: [PATCH 01/29] Live Challenge: a round shows its question's table,
  graph, steps or equation
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -282,15 +282,15 @@ index 000000000..d529b4566
 +  assert.equal(roundEquationLatex(null), '');
 +});
 
-base-commit: bbf6e5a73bca89a681b61e5033ff549d9deedfd5
+base-commit: df50a21a8c9c63e1d60e53d56339f216e6e459f3
 -- 
 2.43.0
 
 
-From 4c56578c49a48611b0e9fc0190d4ec36daeb37ef Mon Sep 17 00:00:00 2001
+From cda3d7bbb68dc576e8dc7bd69ddd862ff3a74be1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:34 +0000
-Subject: [PATCH 02/28] Switch ledger: the question material on the three
+Subject: [PATCH 02/29] Switch ledger: the question material on the three
  screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -363,10 +363,10 @@ index 000000000..1220cc511
 2.43.0
 
 
-From 322405929b3e85288b964f68e9e4053084fee990 Mon Sep 17 00:00:00 2001
+From b1821a66e2ff2e512667d3f63bdb92ed602c6b08 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:54:25 +0000
-Subject: [PATCH 03/28] Live Challenge projector: a question's graph stands
+Subject: [PATCH 03/29] Live Challenge projector: a question's graph stands
  beside its words, whole
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -431,10 +431,10 @@ index d529b4566..2d1fdb8fc 100644
 2.43.0
 
 
-From 1f9749f730de4efeb2e739dde275e73aa9f21526 Mon Sep 17 00:00:00 2001
+From 6fc7362b9ad1618399c6c296cb5a711c50b2ab92 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:54:27 +0000
-Subject: [PATCH 04/28] Switch ledger: the graph beside its words
+Subject: [PATCH 04/29] Switch ledger: the graph beside its words
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -458,10 +458,10 @@ index e19b0467e..0aa5f52b7 100644
 2.43.0
 
 
-From 7690638dee73de60c49df87cc1ba4282cb95d1e2 Mon Sep 17 00:00:00 2001
+From a534d2fd063c13cdc95519091cdac9332fce37b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:04:57 +0000
-Subject: [PATCH 05/28] Live Challenge projector: a long equation is drawn
+Subject: [PATCH 05/29] Live Challenge projector: a long equation is drawn
  smaller, not cut off
 
 The fit, its browser check and its CI step are the polish fixes lane's (PROJECTOR-EQUATION), which this replaces.
@@ -763,10 +763,10 @@ index fe0a20b55..1cc2cdab9 100644
 2.43.0
 
 
-From 5d41bd1add2d5efe068e1914c86cd02956e98ef9 Mon Sep 17 00:00:00 2001
+From 7d34cc6d7fa62b1ff3e030f43573fc5ac0ca26cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:05:22 +0000
-Subject: [PATCH 06/28] Switch ledger: the equation fits its box
+Subject: [PATCH 06/29] Switch ledger: the equation fits its box
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -796,10 +796,10 @@ index 1220cc511..e294da132 100644
 2.43.0
 
 
-From 3168af1033e4d8c571481f6d9f8bd6ef4af641cf Mon Sep 17 00:00:00 2001
+From d025fc4dc98b16a856f36881e37e77ac6a60afaa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:36:34 +0000
-Subject: [PATCH 07/28] Live Challenge projector: the equation's width is
+Subject: [PATCH 07/29] Live Challenge projector: the equation's width is
  rounded where it is counted
 
 The font-size rule's scanner read the rounding step in the size as a fixed pixel size. The size is the same.
@@ -839,10 +839,10 @@ index 0d243932f..aa5410b7c 100644
 2.43.0
 
 
-From 868d5103e72933798aebf76edfe1def47dd7b3b2 Mon Sep 17 00:00:00 2001
+From 6b67c26458b12911c997e9ab443dc49092006d2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:36:36 +0000
-Subject: [PATCH 08/28] Switch ledger: the rounding step
+Subject: [PATCH 08/29] Switch ledger: the rounding step
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -872,10 +872,10 @@ index e294da132..880ea82a6 100644
 2.43.0
 
 
-From 439d9244253763a09c69e059266f5e098e7ca4da Mon Sep 17 00:00:00 2001
+From 619a7636a9951cb9cf98e1371ff287929504aca7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:18 +0000
-Subject: [PATCH 09/28] Live Challenge sound: New leader is said of a student
+Subject: [PATCH 09/29] Live Challenge sound: New leader is said of a student
  in the lead
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -976,10 +976,10 @@ index 000000000..cedb19f1a
 2.43.0
 
 
-From d168d4eb5de95ba92bda0bdadc2f8eb8ac8b6298 Mon Sep 17 00:00:00 2001
+From 84af367ec7f6c0da6c76d43592a9c90840b32f34 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:19 +0000
-Subject: [PATCH 10/28] Switch ledger: the leader announcement
+Subject: [PATCH 10/29] Switch ledger: the leader announcement
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1010,10 +1010,10 @@ index 25744770b..6809dc2b6 100644
 2.43.0
 
 
-From 942f1e91c49d5866accf17905a995abf43ff649b Mon Sep 17 00:00:00 2001
+From a39cbd72ac6e04f6237aaf6de2729860ffd708f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 17:27:54 +0000
-Subject: [PATCH 11/28] Live Challenge test: a first row on 0 is no leader,
+Subject: [PATCH 11/29] Live Challenge test: a first row on 0 is no leader,
  even alone on its rank
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1042,10 +1042,10 @@ index cedb19f1a..8c8d1daa5 100644
 2.43.0
 
 
-From 6d3f513cd80a0e17253cd3bbbe5caac3b2a1f5be Mon Sep 17 00:00:00 2001
+From 513003efc399b279b3e45267218f2a310a4cf124 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:27 +0000
-Subject: [PATCH 12/28] Live Challenge projector: the End Game question covers
+Subject: [PATCH 12/29] Live Challenge projector: the End Game question covers
  the screen
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1126,10 +1126,10 @@ index 000000000..f4912e1c3
 2.43.0
 
 
-From 97939dc2dd99167d249298ab54589217622da91c Mon Sep 17 00:00:00 2001
+From 9c242ab903c850d7144eee80a181e5590eb0bb64 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:28 +0000
-Subject: [PATCH 13/28] Switch ledger: dialog
+Subject: [PATCH 13/29] Switch ledger: dialog
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1152,10 +1152,10 @@ index 0aa5f52b7..fac281963 100644
 2.43.0
 
 
-From 432088dd4fa3f914b5fe171e51c445450abdcce6 Mon Sep 17 00:00:00 2001
+From 0d85c506b66e4027bc32365e636e993771bbfa68 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:36 +0000
-Subject: [PATCH 14/28] Live Challenge: a student's results, next round and
+Subject: [PATCH 14/29] Live Challenge: a student's results, next round and
  finish open at their top
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1168,7 +1168,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengeStudentSceneTop.test.mjs
 
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index 099fb1fbb..e09ae7af1 100644
+index d5532ccb3..b2cc673e7 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -28,6 +28,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
@@ -1179,7 +1179,7 @@ index 099fb1fbb..e09ae7af1 100644
  import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
  import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
  import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
-@@ -1171,6 +1172,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1172,6 +1173,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
    // each boundary (a countdown step, the start, the deadline) — not on a timer.
    const stageClock = useChallengeClock(room, clock.offsetMs);
    const stage = stageClock.stage;
@@ -1189,7 +1189,7 @@ index 099fb1fbb..e09ae7af1 100644
    // SOUND: the shared 3 · 2 · 1 and GO, off the round's own start, and this
    // student's own right or wrong (classic below; the rounds that grade on the
    // device report theirs). Nothing a classmate does makes a sound.
-@@ -1472,7 +1476,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1473,7 +1477,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
    const finalLoading = !finalStandings || !summaryFresh || (selfRow?.joined === true && !ownFinal);
  
    return (
@@ -1301,10 +1301,10 @@ index 000000000..2fe7da8f3
 2.43.0
 
 
-From b4aa46ee48683f167b3ce590dac1aca60c61dddc Mon Sep 17 00:00:00 2001
+From 8f2d54330a1d1b8be4cb45d458955619597bbadd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:36:37 +0000
-Subject: [PATCH 15/28] Switch ledger: a new scene opens at its top
+Subject: [PATCH 15/29] Switch ledger: a new scene opens at its top
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1314,17 +1314,19 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/studentSceneTop.js.json
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 9689090cf..ba826f0aa 100644
+index 017d900b7..2adefd7d1 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,19 +1,32 @@
+@@ -1,21 +1,34 @@
  [
  {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
  {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
  {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
@@ -1364,10 +1366,10 @@ index 000000000..eb9ede542
 2.43.0
 
 
-From 91697c3e807093db1036d489d73b6b0313398fcf Mon Sep 17 00:00:00 2001
+From 3bc048e4e996dd79387408a7216517620d7f856b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:33 +0000
-Subject: [PATCH 16/28] Live Challenge: the student's countdown card holds what
+Subject: [PATCH 16/29] Live Challenge: the student's countdown card holds what
  it says
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1379,10 +1381,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengeCountdownCard.test.mjs
 
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index e09ae7af1..ff5f42843 100644
+index b2cc673e7..7c5e6696c 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -697,14 +697,15 @@ export function ChallengeRound({
+@@ -698,14 +698,15 @@ export function ChallengeRound({
          )}
        </section>
  
@@ -1445,10 +1447,10 @@ index 000000000..31f29f816
 2.43.0
 
 
-From c68976902ec01cb8b832be1928d3711d24bd0f2b Mon Sep 17 00:00:00 2001
+From a3399d92c8e8972edcf3821d9b91dc200baa568d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:34 +0000
-Subject: [PATCH 17/28] Switch ledger: countdown
+Subject: [PATCH 17/29] Switch ledger: countdown
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1458,18 +1460,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index ba826f0aa..19fce3cf5 100644
+index 2adefd7d1..172083b96 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -5,6 +5,7 @@
+@@ -6,6 +6,7 @@
  {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
 +{"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
  {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-@@ -18,9 +19,11 @@
+@@ -20,9 +21,11 @@
  {"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
@@ -1494,10 +1496,10 @@ index 000000000..3a13544d2
 2.43.0
 
 
-From 51455fdf98ad4d08c7df0fe613d53bd4154cd5d4 Mon Sep 17 00:00:00 2001
+From 267eba728bc8912afdd0a5805ae6271ca9899661 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:02:44 +0000
-Subject: [PATCH 18/28] Live Challenge: the countdown card's browser check runs
+Subject: [PATCH 18/29] Live Challenge: the countdown card's browser check runs
  in CI
 
 The check and its CI step are the polish fixes lane's (COUNTDOWN-IN-ITS-BOX), which this replaces.
@@ -1675,10 +1677,10 @@ index 1cc2cdab9..1543a2e41 100644
 2.43.0
 
 
-From 895afd0dd08a5351ab7e4c70b93b0f1b2a53241a Mon Sep 17 00:00:00 2001
+From 065f3a2168c68ada6fa780c006eb503dc828f73d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:34:58 +0000
-Subject: [PATCH 19/28] Live Challenge report: a standard is shown as teachers
+Subject: [PATCH 19/29] Live Challenge report: a standard is shown as teachers
  write it
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1760,10 +1762,10 @@ index 000000000..c67d0e818
 2.43.0
 
 
-From 07d269e23bd2ed6dc184b1f4ed0de2b9635422a9 Mon Sep 17 00:00:00 2001
+From 894b2c2902cde420d37417937ccd36b12331d3a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:35:00 +0000
-Subject: [PATCH 20/28] Switch ledger: report
+Subject: [PATCH 20/29] Switch ledger: report
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1791,10 +1793,10 @@ index 0a30f2cec..61459d2b1 100644
 2.43.0
 
 
-From 007f657696ba9b2af2ee2069ffd51a69e3c7ef33 Mon Sep 17 00:00:00 2001
+From aadd86fd6c03740a628e9c25fc56bb74879bb990 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:35:01 +0000
-Subject: [PATCH 21/28] Live Challenge setup: what a class of three sees is
+Subject: [PATCH 21/29] Live Challenge setup: what a class of three sees is
  said
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1849,10 +1851,10 @@ index 000000000..10efdf473
 2.43.0
 
 
-From dcf016755fe8186193fe42e59210fb0370b8d176 Mon Sep 17 00:00:00 2001
+From d6d16741b98295d9c42056a0938a5aa60a57d916 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:35:03 +0000
-Subject: [PATCH 22/28] Switch ledger: words
+Subject: [PATCH 22/29] Switch ledger: words
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1875,10 +1877,10 @@ index 61459d2b1..cf5890031 100644
 2.43.0
 
 
-From f591cbf7c245db1adcb0c86649cd0616f48f5efe Mon Sep 17 00:00:00 2001
+From 8e4954f34c61d32b94dd270ad31aca306bbca691 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:44:12 +0000
-Subject: [PATCH 23/28] Live Challenge setup: speak of the standings only; the
+Subject: [PATCH 23/29] Live Challenge setup: speak of the standings only; the
  podium is the owner's Q180
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1916,10 +1918,10 @@ index 10efdf473..e75aae72c 100644
 2.43.0
 
 
-From 2a81abaa080230e7a0fa1fb4aefca11afc9f306c Mon Sep 17 00:00:00 2001
+From 799b046c41a7ae5133dbda4dfcd131f8f1a4feae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:44:14 +0000
-Subject: [PATCH 24/28] Switch ledger: the setup sentence
+Subject: [PATCH 24/29] Switch ledger: the setup sentence
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -1942,10 +1944,10 @@ index cf5890031..8469d652c 100644
 2.43.0
 
 
-From 834704126ea76863148afed8eaa92928db28096c Mon Sep 17 00:00:00 2001
+From 1cd90618c11aa969b2bae9603c47ef9394d2df13 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:35:04 +0000
-Subject: [PATCH 25/28] Graph the Line projector: a naming round is not told to
+Subject: [PATCH 25/29] Graph the Line projector: a naming round is not told to
  place points
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -2041,10 +2043,10 @@ index 000000000..b70186314
 2.43.0
 
 
-From 5be650e82bfcaf2a32e598811d284810d766919c Mon Sep 17 00:00:00 2001
+From 47d65ceb8d21d8cc52387edbf6df2ec552b56f96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:35:06 +0000
-Subject: [PATCH 26/28] Switch ledger: lines
+Subject: [PATCH 26/29] Switch ledger: lines
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -2070,10 +2072,10 @@ index fac281963..35e93fd81 100644
 2.43.0
 
 
-From 54b4857435d88ac4b974425f81ef708d6e768ce3 Mon Sep 17 00:00:00 2001
+From ef51e1c266145145527ac4cbe2b7e38932d0243e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:35:36 +0000
-Subject: [PATCH 27/28] Graph the Line projector test: read the mode from the
+Subject: [PATCH 27/29] Graph the Line projector test: read the mode from the
  rules
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -2108,30 +2110,57 @@ index b70186314..6abe200ff 100644
 2.43.0
 
 
-From e65247f18ab93c671a4659fd3739b7fbb3b78d26 Mon Sep 17 00:00:00 2001
+From bb29ec40d5ea5c50cb92275b72c6dfb0f74a3541 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 03:03:05 +0000
-Subject: [PATCH 28/28] Switch ledger: demo fixes 2 to 9 joined
+Subject: [PATCH 28/29] Switch ledger: demo fixes 2 to 9 joined
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json   | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 8469d652c..20c18ef4f 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -5,7 +5,6 @@
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+-{"key":"6a94956342bf33ed","at":"+1392","box":"d","what":"Setup: says what the projector shows a class of three"},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-- 
+2.43.0
+
+
+From 15f289647e08f9cd335b945cb85b81a54898fb8c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 05:57:21 +0000
+Subject: [PATCH 29/29] Switch ledger: demo fixes 2 to 9 joined with landing 1
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
  .../liveChallenge/LiveChallengeStudent.jsx.json        | 10 ----------
- .../liveChallenge/LiveChallengeTeacher.jsx.json        |  1 -
- 2 files changed, 11 deletions(-)
+ 1 file changed, 10 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 19fce3cf5..03e0597b8 100644
+index 172083b96..67d510883 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,28 +1,18 @@
+@@ -1,30 +1,20 @@
  [
  {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 -{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
  {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 -{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
  {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
@@ -2152,18 +2181,6 @@ index 19fce3cf5..03e0597b8 100644
  {"key":"dd6156f6e5de84ae","at":"+703","box":"d","what":"Student countdown: the card is as tall as its words"},
  {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 8469d652c..20c18ef4f 100644
---- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -5,7 +5,6 @@
- {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
- {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
- {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
--{"key":"6a94956342bf33ed","at":"+1392","box":"d","what":"Setup: says what the projector shows a class of three"},
- {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
- {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
- {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
 -- 
 2.43.0
 

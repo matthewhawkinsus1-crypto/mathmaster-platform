@@ -1,7 +1,7 @@
-From 5acfce29eb13d56d0816596002b6fb5a21cb6ff3 Mon Sep 17 00:00:00 2001
+From cce2c7d5edbcfd039f1bec2057b9c56da02e5031 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:45:47 +0000
-Subject: [PATCH 01/16] Live Challenge: a round's clock comes from its question
+Subject: [PATCH 01/18] Live Challenge: a round's clock comes from its question
  (switch off)
 
 LC-2 and step 1 of LC-19, accepted by the owner on 2026-12-22. No bank
@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../functions/functionsCommon.js.json         |   3 +
- .../functions/liveChallengeFunctions.js.json  |  11 +
+ .../functions/liveChallengeFunctions.js.json  |  11 +-
  .../functions/shared/liveChallenge.mjs.json   |   3 +
  .../shared/liveChallengeModes.mjs.json        |   5 +
  .../shared/liveChallengeRoundTiming.mjs.json  |   7 +
@@ -50,8 +50,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../liveChallengeTeachingCore.test.mjs        |  11 +-
  .../liveChallengeTimeoutFinalization.test.mjs |   2 +-
  vite.config.js                                |   3 +
- 33 files changed, 955 insertions(+), 45 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+ 33 files changed, 954 insertions(+), 46 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeRoundTiming.mjs.json
@@ -98,22 +97,29 @@ index 1662a9a63..7c5f88020 100644
  {"key":"f8c3b4b995b375de","at":"+1462,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-new file mode 100644
-index 000000000..4c4b76be8
---- /dev/null
+index fb2e8410c..9963f53e9 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-@@ -0,0 +1,11 @@
-+[
+@@ -1,9 +1,18 @@
+ [
 +{"key":"0b6ef923a0f2f58d","at":"+4150","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"27ebd8b7c9ced5f0","at":"+182","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"45519266c200e4a0","at":"+1323,20","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"4f16273d4f18e2e4","at":"+1433,4","box":"c","what":"The swapped round is built through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"5432847f36662010","at":"+216,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"71340ac2cf199c7c","at":"+3822","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"8f739b2e98551a76","at":"+1405,2","box":"c","what":"The dry run builds each round through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"9d6600d95de4a795","at":"+221,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"b9f32663bd863767","at":"+181,11","box":"d","what":"Secure Test questions stay out of practice and live games"},
+-{"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"}
++{"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"ec3e81dd72aa3320","at":"+1644,14","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallenge.mjs.json
 new file mode 100644
 index 000000000..08b7c59a8
@@ -290,20 +296,21 @@ index 000000000..00a8a53a9
 +{"key":"745c4443d3f5e812","at":"+117","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 1e14b4a8c..e2ff2b928 100644
+index 20c18ef4f..82e7fbe88 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -1,7 +1,10 @@
+@@ -1,8 +1,11 @@
  [
 +{"key":"0a68d3129e6a745f","at":"+1346,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
 +{"key":"342767d9e222a6ff","at":"+1520","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
 +{"key":"43f679c56e9d1481","at":"+1189","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
- {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 diff --git a/docs/plans/switch-ledger/src/platform/contract/liveChallengeContract.js.json b/docs/plans/switch-ledger/src/platform/contract/liveChallengeContract.js.json
 new file mode 100644
 index 000000000..06b4bf092
@@ -354,10 +361,10 @@ index 714fe2b1d..4adaee96c 100644
    }
    return liveChallengeEngineModules;
 diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
-index 1f4b0a748..c684067ef 100644
+index 837aa09d1..400de1ed7 100644
 --- a/functions/liveChallengeFunctions.js
 +++ b/functions/liveChallengeFunctions.js
-@@ -181,7 +181,7 @@ const questionStyleLabel = (style) => (
+@@ -193,7 +193,7 @@ async function readChallengeBankQuestion(db, questionId) {
  
  async function loadChallengeCandidates(db, { courseId, standardCode, questionStyle = "any", roundSeconds = null, timingMode = "timed" }) {
    const challenge = await liveChallengeRules();
@@ -366,7 +373,7 @@ index 1f4b0a748..c684067ef 100644
    const normalized = challenge.canonicalChallengeStandard(standardCode);
    const style = challenge.canonicalQuestionStyle(questionStyle);
    // A RANDOM WINDOW, NOT THE FIRST PAGE. Without ordering, Firestore returns
-@@ -215,11 +215,14 @@ async function loadChallengeCandidates(db, { courseId, standardCode, questionSty
+@@ -228,11 +228,14 @@ async function loadChallengeCandidates(db, { courseId, standardCode, questionSty
    // A caller that names no round length (an older dry run) is not filtered.
    // Judged against the length each question's round would actually run
    // (complexityAdjustedRoundSeconds, as prepareLiveChallengeRoundOpening
@@ -383,7 +390,7 @@ index 1f4b0a748..c684067ef 100644
        timingMode,
      }));
  
-@@ -1323,6 +1326,26 @@ async function requireOwnedDryRun(db, request, dryRunId) {
+@@ -1335,6 +1338,26 @@ async function requireOwnedDryRun(db, request, dryRunId) {
    return { teacherEmail, ref, dryRun };
  }
  
@@ -410,7 +417,7 @@ index 1f4b0a748..c684067ef 100644
  exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun", async (request) => {
    await requireTeacher(request);
    const teacherEmail = callerEmail(request);
-@@ -1386,11 +1409,8 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
+@@ -1398,11 +1421,8 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
      updatedAt: FieldValue.serverTimestamp(),
    }));
  
@@ -424,7 +431,7 @@ index 1f4b0a748..c684067ef 100644
    })));
  
    return { dryRunId: ref.id, courseId, standardCode, questionStyle, challengeMode: mode.id, solverRaceFocus, solverRaceDifficulty, roundSeconds, timingMode, roundCount: rounds.length, rounds };
-@@ -1418,12 +1438,10 @@ exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRu
+@@ -1430,12 +1450,10 @@ exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRu
    const districtStamp = await districtStampFor(request.auth);
    await ref.set(districtStamp(ref, patch, { stored: dryRun }), { merge: true });
  
@@ -441,7 +448,7 @@ index 1f4b0a748..c684067ef 100644
  }));
  
  exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallengeDryRunResponse", async (request) => {
-@@ -1631,15 +1649,20 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
+@@ -1643,15 +1661,20 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
    const currentQuestion = await buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion, solutionSink });
    // A multi-step (DOK 3+) question never runs under DOK3_MIN_ROUND_SECONDS in
    // a timed round, whatever the adjustment gave (liveChallengeDifficulty.mjs).
@@ -471,7 +478,7 @@ index 1f4b0a748..c684067ef 100644
    return { roundIndex, questionId, currentQuestion, roundSeconds, solution: solutionSink.record || null };
  }
  
-@@ -3818,7 +3841,7 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
+@@ -3829,7 +3852,7 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
              ? crypto.createHash("sha256").update(normalizedState).digest("hex")
              : "";
            const startsAtMs = toDate(room.startsAt || room.roundStartedAt)?.getTime() || Date.now();
@@ -480,7 +487,7 @@ index 1f4b0a748..c684067ef 100644
            secureMilestone = {
              productiveDepth, expectedDepth, stateHash,
              elapsedMs: Math.min(totalMs, Math.max(0, Date.now() - startsAtMs)), totalMs,
-@@ -4149,9 +4172,7 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
+@@ -4159,9 +4182,7 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
      // their 22.5 s earns what a classmate's at 11 s of 15 s does, never the
      // "time expired" tier of the class's clock.
      const timeMultiplier = engine.accommodations.storedTimeMultiplier(player.timeMultiplier);
@@ -779,10 +786,10 @@ index d6e731f67..6d77bce60 100644
        {rewards.length > 0 && <p style={{ margin: '10px 0 0', color: '#ffd23f', fontWeight: 900 }}>🏆 {rewards.join(' · ')}</p>}
        <div className="mm-gp-tagline" style={{ marginTop: 20, fontSize: 'clamp(calc(13 * var(--mm-px)), calc(3.4vw * var(--mm-text-scale, 1)), calc(17 * var(--mm-px)))' }}>
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index fc6a4bd75..b17aa4078 100644
+index 64d8d5179..483ea2df5 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-@@ -1190,7 +1190,7 @@ export default function LiveChallengeTeacher({
+@@ -1193,7 +1193,7 @@ export default function LiveChallengeTeacher({
          <div style={{ display: 'grid', gap: 18 }}>
            <div>
              <h2 style={{ margin: 0 }}>Live Challenge dry run</h2>
@@ -791,7 +798,7 @@ index fc6a4bd75..b17aa4078 100644
            </div>
            {/* The dry run checks the questions; its points are Accuracy First's. */}
            {classicStrategyId !== 'accuracyFirst' && <p data-mm-dry-run-scoring-note="1" style={{ margin: 0, color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>Your game will be scored by {classicScoringOptions(challengeMode).find((option) => option.id === classicStrategyId)?.label}. This dry run is for checking the questions, so the points it shows are Accuracy First&apos;s.</p>}
-@@ -1347,7 +1347,8 @@ export default function LiveChallengeTeacher({
+@@ -1350,7 +1350,8 @@ export default function LiveChallengeTeacher({
                  >
                    {CLASSIC_SETUP_CHOICES.roundSeconds.map((seconds) => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
                  </select>
@@ -801,7 +808,7 @@ index fc6a4bd75..b17aa4078 100644
                </label>
                <label style={{ fontWeight: 800 }}>Race clock
                  <select value={timingMode} onChange={(event) => setTimingMode(event.target.value)} style={field}>
-@@ -1520,7 +1521,7 @@ export default function LiveChallengeTeacher({
+@@ -1523,7 +1524,7 @@ export default function LiveChallengeTeacher({
                {/* A classic round's time is fitted to its question (a one-step
                    question gets less, a multi-step one more); a rush round is
                    exactly this long. */}
@@ -1504,15 +1511,15 @@ index 16c5e9072..55c1b5288 100644
      build: {
        // dist/.vite/manifest.json: what each chunk loads, for the student
 
-base-commit: e1221451f7fd5f53fcc08eab13778f90faa2411a
+base-commit: 15f289647e08f9cd335b945cb85b81a54898fb8c
 -- 
 2.43.0
 
 
-From 54c71a6d33760c8d830d360c2d3717649cdf8922 Mon Sep 17 00:00:00 2001
+From 1c84b9d3048d3d7d57d3a3898ddf37213064d887 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:23:18 +0000
-Subject: [PATCH 02/16] Live Challenge: guessing does not pay (switch off)
+Subject: [PATCH 02/18] Live Challenge: guessing does not pay (switch off)
 
 LC-4 and step 2 of LC-19, accepted by the owner on 2026-12-22. A student who
 never reads could press one button and beat a careful one: up to 248% of the
@@ -1545,7 +1552,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../InequalityRushSetup.jsx.json              |   4 +
  .../liveChallenge/LineGraphRound.jsx.json     |   5 +-
  .../liveChallenge/LineGraphSetup.jsx.json     |   7 +
- .../LiveChallengeArenaProjector.jsx.json      |   3 +
+ .../LiveChallengeArenaProjector.jsx.json      |   1 +
  .../LiveChallengeStudent.jsx.json             |  11 +
  .../LiveChallengeTeacher.jsx.json             |   1 +
  .../liveChallenge/SystemsRushSetup.jsx.json   |   4 +
@@ -1581,7 +1588,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../liveChallengeFairGuessingScreens.test.mjs |  77 +++
  .../liveChallengeSwitchedOffScreens.test.mjs  |  24 +-
  vite.config.js                                |   3 +-
- 54 files changed, 1350 insertions(+), 48 deletions(-)
+ 54 files changed, 1348 insertions(+), 48 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/graphFeatureRush.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/graphFeatureRushRules.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/lineGraphAttempts.mjs.json
@@ -1593,7 +1600,6 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/lineGraphSetupModel.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/rushSession.js.json
@@ -1633,10 +1639,10 @@ index 7c5f88020..c236c966d 100644
  {"key":"caffd28d14237819","at":"+1034,6","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
  {"key":"f7cc5ffe372937a1","at":"+816","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the engine loads the switch and the round-timing rules; nothing reads them while off but the switch itself. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-index 4c4b76be8..967a94677 100644
+index 9963f53e9..dae2b2171 100644
 --- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-@@ -1,11 +1,24 @@
+@@ -1,18 +1,31 @@
  [
  {"key":"0b6ef923a0f2f58d","at":"+4150","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"20fc3b14385ecdaa","at":"+4610","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
@@ -1647,16 +1653,23 @@ index 4c4b76be8..967a94677 100644
 +{"key":"2b82ab000d6abdde","at":"+4656","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
 +{"key":"3d319a2a1f3e2157","at":"+4622,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
 +{"key":"3dfd3560b1665fff","at":"+4613","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"45519266c200e4a0","at":"+1323,20","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"4f16273d4f18e2e4","at":"+1433,4","box":"c","what":"The swapped round is built through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"5432847f36662010","at":"+216,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"6f07f0054962b2ad","at":"+4635","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"71340ac2cf199c7c","at":"+3822","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"7d14d22d33ac94ff","at":"+4946","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"8f739b2e98551a76","at":"+1405,2","box":"c","what":"The dry run builds each round through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"954247d2dbd3e2e0","at":"+4664,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"9d6600d95de4a795","at":"+221,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"ab5425d8edf0fa42","at":"+943,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"b9f32663bd863767","at":"+181,11","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"e4d8ee1e584c34b3","at":"+4441","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
 +{"key":"e97e75c4b74a1f5e","at":"+4643,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"ec3e81dd72aa3320","at":"+1644,14","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
@@ -1898,19 +1911,20 @@ index 000000000..9567b5bff
 +{"key":"d4af54bf28c5103c","at":"+222,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
-new file mode 100644
-index 000000000..2aecda791
---- /dev/null
+index 35e93fd81..a1124e764 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"12653972071fa70e","at":"+1029","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
-+]
+@@ -1,4 +1,5 @@
+ [
++{"key":"12653972071fa70e","at":"+1029","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"52b80fb64d403efb","at":"+719","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"5ef32cfa12b3ac30","at":"+593,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"b828576327d2e645","at":"+717","box":"d","what":"Graph the Line projector: says what the round asks"},
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 017d900b7..e09e3c28e 100644
+index 67d510883..7bc8e534e 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,17 +1,28 @@
+@@ -1,20 +1,31 @@
  [
  {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
@@ -1920,6 +1934,7 @@ index 017d900b7..e09e3c28e 100644
  {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
  {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
  {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
@@ -1934,23 +1949,25 @@ index 017d900b7..e09e3c28e 100644
 +{"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
 +{"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"d4360da3d620a47f","at":"+695","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"d4ad61c706a1961b","at":"+1471","box":"d","what":"Student game page: a new scene opens at its top"},
  {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
+ {"key":"dd6156f6e5de84ae","at":"+703","box":"d","what":"Student countdown: the card is as tall as its words"},
  {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index e2ff2b928..68fa0dfc9 100644
+index 82e7fbe88..aa3074a3a 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+@@ -8,6 +8,7 @@
  {"key":"43f679c56e9d1481","at":"+1189","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
 +{"key":"63de057f0b58ef56","at":"+667","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
 new file mode 100644
 index 000000000..4a2aefed7
@@ -2024,10 +2041,10 @@ index 4adaee96c..d8e561104 100644
    }
    return liveChallengeEngineModules;
 diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
-index c684067ef..444059018 100644
+index 400de1ed7..23cc00dfd 100644
 --- a/functions/liveChallengeFunctions.js
 +++ b/functions/liveChallengeFunctions.js
-@@ -944,6 +944,8 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+@@ -956,6 +956,8 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
    let modeConfig;
    try {
      modeConfig = engine.modes.normalizeModeConfig(mode, request.data || {});
@@ -2036,7 +2053,7 @@ index c684067ef..444059018 100644
    } catch (error) {
      if (LIVE_CHALLENGE_CONFIG_ERRORS.has(error?.name)) throw new HttpsError("invalid-argument", error.message);
      throw error;
-@@ -4461,7 +4463,7 @@ async function loadGraphFeatureRushContext(db, { studentId, roomId }) {
+@@ -4471,7 +4473,7 @@ async function loadGraphFeatureRushContext(db, { studentId, roomId }) {
    if (!source) {
      throw new HttpsError("failed-precondition", "This Live Challenge is not a Graph Feature Rush.");
    }
@@ -2045,7 +2062,7 @@ index c684067ef..444059018 100644
    const rushState = (privateSnapshot.data() || {})[source.stateKey] || {};
    // A room is graded with the generator it was created under, or not at all:
    // regenerating under different rules would grade a tap on a graph the
-@@ -4631,9 +4633,10 @@ exports.submitGraphFeatureRushAttempts = onCall(withCallerDistrict("submitGraphF
+@@ -4641,9 +4643,10 @@ exports.submitGraphFeatureRushAttempts = onCall(withCallerDistrict("submitGraphF
  exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeatureRush", async (request) => {
    await requireTeacher(request);
    const { generator, config } = await graphFeatureRushRules();
@@ -2057,7 +2074,7 @@ index c684067ef..444059018 100644
    } catch (error) {
      if (error?.name === "GraphFeatureRushConfigError") throw new HttpsError("invalid-argument", error.message);
      throw error;
-@@ -4642,7 +4645,8 @@ exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeature
+@@ -4652,7 +4655,8 @@ exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeature
    // nothing is written anywhere.
    const seed = crypto.randomUUID();
    const count = Math.max(1, Math.min(18, Math.floor(Number(request.data?.count) || 12)));
@@ -2067,7 +2084,7 @@ index c684067ef..444059018 100644
      seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
    })));
    return { config: normalized, questions };
-@@ -4651,9 +4655,10 @@ exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeature
+@@ -4661,9 +4665,10 @@ exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeature
  exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush", async (request) => {
    await requireTeacher(request);
    const { generator } = await inequalityRushRules();
@@ -2079,7 +2096,7 @@ index c684067ef..444059018 100644
    } catch (error) {
      if (error?.name === "InequalityRushConfigError") throw new HttpsError("invalid-argument", error.message);
      throw error;
-@@ -4661,7 +4666,8 @@ exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush
+@@ -4671,7 +4676,8 @@ exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush
    // A fresh seed every time, as for graphs: nothing is written anywhere.
    const seed = crypto.randomUUID();
    const count = Math.max(1, Math.min(18, Math.floor(Number(request.data?.count) || 12)));
@@ -2089,7 +2106,7 @@ index c684067ef..444059018 100644
      seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
    })));
    return { config: normalized, questions };
-@@ -4670,9 +4676,10 @@ exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush
+@@ -4680,9 +4686,10 @@ exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush
  exports.previewSystemsRush = onCall(withCallerDistrict("previewSystemsRush", async (request) => {
    await requireTeacher(request);
    const { rules, generator } = await systemsRushRules();
@@ -2101,7 +2118,7 @@ index c684067ef..444059018 100644
    } catch (error) {
      if (error?.name === "SystemsRushConfigError") throw new HttpsError("invalid-argument", error.message);
      throw error;
-@@ -4680,7 +4687,8 @@ exports.previewSystemsRush = onCall(withCallerDistrict("previewSystemsRush", asy
+@@ -4690,7 +4697,8 @@ exports.previewSystemsRush = onCall(withCallerDistrict("previewSystemsRush", asy
    // A fresh seed every time, as for graphs: nothing is written anywhere.
    const seed = crypto.randomUUID();
    const count = Math.max(1, Math.min(18, Math.floor(Number(request.data?.count) || 12)));
@@ -2111,7 +2128,7 @@ index c684067ef..444059018 100644
      seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
    })));
    return { config: normalized, questions };
-@@ -4957,11 +4965,12 @@ exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAtte
+@@ -4967,11 +4975,12 @@ exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAtte
  exports.previewLineGraph = onCall(withCallerDistrict("previewLineGraph", async (request) => {
    await requireTeacher(request);
    const { generator, config: configRules, rules } = await lineGraphModules();
@@ -2652,10 +2669,10 @@ index 9872e1699..0b83376f1 100644
        </section>
  
 diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
-index 65374d2eb..3b1136aaa 100644
+index e411531d5..63c288410 100644
 --- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 +++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
-@@ -1026,7 +1026,7 @@ export default function LiveChallengeArenaProjector({
+@@ -1043,7 +1043,7 @@ export default function LiveChallengeArenaProjector({
      try { if (document.fullscreenElement) await document.exitFullscreen?.(); } catch { /* CSS viewport remains active */ }
    };
    const stage = room ? clock.stage : null;
@@ -2665,10 +2682,10 @@ index 65374d2eb..3b1136aaa 100644
    const accent = familyAccent(room);
    const title = room?.title || 'MathMaster Live Challenge';
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index d5532ccb3..083894438 100644
+index 7c5e6696c..790acd952 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -1227,7 +1227,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1232,7 +1232,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
    // only. The student's own place is their summary's.
    const standings = useMemo(() => standingsFromProjection(projection, { roomId }), [projection, roomId]);
    const ownFinal = useMemo(() => summaryFinal(ownSummary, { roomId }), [ownSummary, roomId]);
@@ -2678,10 +2695,10 @@ index d5532ccb3..083894438 100644
    // A FINISHED ROOM WITHOUT ITS FINAL SNAPSHOT, OR WITHOUT THIS STUDENT'S OWN
    // FINAL PLACE (it finished before either existed, or its final snapshot
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index b17aa4078..2b50fb452 100644
+index 483ea2df5..18a67e55b 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-@@ -668,7 +668,7 @@ export default function LiveChallengeTeacher({
+@@ -671,7 +671,7 @@ export default function LiveChallengeTeacher({
      : []), [players, roundOpen, roundsEndOnTheClock, questionSetRoom, currentRound]);
    const answeredCount = finishedKeys.size;
    const controlBusy = LIFECYCLE_CONTROLS.includes(busy);
@@ -3786,10 +3803,10 @@ index 55c1b5288..f0bad9560 100644
 2.43.0
 
 
-From 6b7dc861dcd8f66927b7407ba9971c1d5a66675d Mon Sep 17 00:00:00 2001
+From 8dab900d7d0f30bbdc307071e41729c2424444df Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:10:39 +0000
-Subject: [PATCH 03/16] Live Challenge: a pace in place of seconds (switch off)
+Subject: [PATCH 03/18] Live Challenge: a pace in place of seconds (switch off)
 
 LC-2 and step 3 of LC-19. With the clock taken from the question, "45
 seconds" named a time no round ran.
@@ -3804,7 +3821,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
  ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../functions/functionsCommon.js.json         |   3 +
- .../functions/liveChallengeFunctions.js.json  |  17 +-
+ .../functions/liveChallengeFunctions.js.json  |  11 ++
  .../shared/liveChallengeClassMemory.mjs.json  |  10 +
  .../shared/liveChallengeModes.mjs.json        |   4 +-
  .../shared/liveChallengePace.mjs.json         |   3 +
@@ -3814,7 +3831,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../liveChallenge/ChallengeDryRun.jsx.json    |   3 +
  .../ChallengeStudentShell.jsx.json            |   2 +-
  .../liveChallenge/ClassMemoryCard.jsx.json    |   3 +
- .../LiveChallengeTeacher.jsx.json             |  13 +-
+ .../LiveChallengeTeacher.jsx.json             |  11 ++
  .../challengeReplayModel.js.json              |   4 +-
  functions/functionsCommon.js                  |   6 +-
  functions/liveChallengeFunctions.js           |  28 +--
@@ -3832,7 +3849,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  tests/platform/liveChallengePace.test.mjs     | 174 ++++++++++++++++++
  .../liveChallengeSwitchedOffScreens.test.mjs  |  20 +-
  vite.config.js                                |   3 +-
- 30 files changed, 596 insertions(+), 51 deletions(-)
+ 30 files changed, 594 insertions(+), 45 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengePace.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/live-challenge-pace.md
@@ -3874,7 +3891,7 @@ index c236c966d..3fefc1cb1 100644
  {"key":"f8c3b4b995b375de","at":"+1462,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-index 967a94677..866ab2ab3 100644
+index dae2b2171..42dc9e7f8 100644
 --- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 @@ -1,4 +1,5 @@
@@ -3883,36 +3900,42 @@ index 967a94677..866ab2ab3 100644
  {"key":"0b6ef923a0f2f58d","at":"+4150","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"20fc3b14385ecdaa","at":"+4610","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"20fc3b14385ecdaa#2","at":"+4632","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
-@@ -6,19 +7,25 @@
+@@ -6,13 +7,18 @@
  {"key":"20fc3b14385ecdaa#4","at":"+4941","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"27ebd8b7c9ced5f0","at":"+182","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"2b82ab000d6abdde","at":"+4656","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
 +{"key":"2da07e6cc75ee89b","at":"+1441,4","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"3d319a2a1f3e2157","at":"+4622,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"3dfd3560b1665fff","at":"+4613","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
--{"key":"45519266c200e4a0","at":"+1323,20","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
--{"key":"4f16273d4f18e2e4","at":"+1433,4","box":"c","what":"The swapped round is built through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"45519266c200e4a0","at":"+1323,20","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"47c3e97cb42c1811","at":"+1358,0","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"4e018446c118d0d0","at":"+928","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"4f16273d4f18e2e4","at":"+1433,4","box":"c","what":"The swapped round is built through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"5432847f36662010","at":"+216,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"5859bdfd0b0f2236","at":"+1081","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"5859bdfd0b0f2236#2","at":"+1408","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"6f07f0054962b2ad","at":"+4635","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"71340ac2cf199c7c","at":"+3822","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"7d14d22d33ac94ff","at":"+4946","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
--{"key":"8f739b2e98551a76","at":"+1405,2","box":"c","what":"The dry run builds each round through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+@@ -20,12 +26,17 @@
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f739b2e98551a76","at":"+1405,2","box":"c","what":"The dry run builds each round through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
  {"key":"954247d2dbd3e2e0","at":"+4664,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
 +{"key":"9b441ff4ffdbfc02","at":"+930,6","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"9d6600d95de4a795","at":"+221,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"aaab658ed34ad911","at":"+1329,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"ab5425d8edf0fa42","at":"+943,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"b9f32663bd863767","at":"+181,11","box":"d","what":"Secure Test questions stay out of practice and live games"},
 +{"key":"d247e8f6fb3b1c71","at":"+1652,14","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"e4d8ee1e584c34b3","at":"+4441","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
--{"key":"e97e75c4b74a1f5e","at":"+4643,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
--{"key":"ec3e81dd72aa3320","at":"+1644,14","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
 +{"key":"e585ed155d305518","at":"+937","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"e96078da0a86be7d","at":"+1364,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
-+{"key":"e97e75c4b74a1f5e","at":"+4643,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."}
+ {"key":"e97e75c4b74a1f5e","at":"+4643,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"ec3e81dd72aa3320","at":"+1644,14","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
 new file mode 100644
@@ -4046,19 +4069,21 @@ index 000000000..e23af41ff
 +{"key":"ccd2ffb15eadf4dc","at":"+34","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 68fa0dfc9..072367387 100644
+index aa3074a3a..21677440d 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -1,12 +1,23 @@
+@@ -1,18 +1,29 @@
  [
 +{"key":"04d1f64931b0a3ac","at":"+1363,4","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"0a68d3129e6a745f","at":"+1346,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"342767d9e222a6ff","at":"+1520","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"3b3630d226393ed8","at":"+1558","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"43f679c56e9d1481","at":"+1189","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
 +{"key":"4ba727f917f77d72","at":"+1537","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"4f1feec9e59a55be","at":"+896","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
@@ -4069,10 +4094,13 @@ index 68fa0dfc9..072367387 100644
 +{"key":"80e713e9fa315597","at":"+1545","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"83089f49656f4750","at":"+13","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"93b82d155d6be867","at":"+1370","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
-+{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
-+{"key":"d7488c04bd00aa78","at":"+365","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"d7488c04bd00aa78","at":"+365","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"fcec839702161994","at":"+1392","box":"d","what":"Setup: says what the standings show a class of three"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReplayModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeReplayModel.js.json
 index bfefde97b..5e1c3ed57 100644
@@ -4112,10 +4140,10 @@ index d8e561104..79c13205d 100644
    }
    return liveChallengeEngineModules;
 diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
-index 444059018..b659e1a18 100644
+index 23cc00dfd..e101cdfd7 100644
 --- a/functions/liveChallengeFunctions.js
 +++ b/functions/liveChallengeFunctions.js
-@@ -929,13 +929,16 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+@@ -941,13 +941,16 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
      mode,
      request.data?.roundCount || warmupChallengeConfig?.roundCount,
    );
@@ -4137,7 +4165,7 @@ index 444059018..b659e1a18 100644
      : null;
    const secondChanceMode = mode.capabilities.secondChance && request.data?.secondChanceMode === "automatic" ? "automatic" : "off";
    const defaultTitle = `${className || classPeriod || "Class"} Live Challenge`;
-@@ -1081,6 +1084,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+@@ -1093,6 +1096,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
      roundCount: actualRoundCount,
      requestedRoundCount,
      roundSeconds,
@@ -4145,7 +4173,7 @@ index 444059018..b659e1a18 100644
      timingMode,
      roundClosingThreshold,
      secondChanceMode,
-@@ -1333,7 +1337,7 @@ async function requireOwnedDryRun(db, request, dryRunId) {
+@@ -1345,7 +1349,7 @@ async function requireOwnedDryRun(db, request, dryRunId) {
   * seconds its question would run in the game; off, the rehearsal's clock is the
   * teacher's setting for every round, as it was.
   */
@@ -4154,7 +4182,7 @@ index 444059018..b659e1a18 100644
    const { switches, roundTiming } = await liveChallengeEngine();
    const solutionSink = switches.carefulClockOn() ? {} : null;
    const question = await buildLiveChallengePublicQuestion(db, {
-@@ -1343,7 +1347,7 @@ async function buildDryRunRound(db, { ref, roundIndex, questionId, authoredQuest
+@@ -1355,7 +1359,7 @@ async function buildDryRunRound(db, { ref, roundIndex, questionId, authoredQuest
      roundIndex,
      question,
      ...(solutionSink ? {
@@ -4163,7 +4191,7 @@ index 444059018..b659e1a18 100644
      } : {}),
    };
  }
-@@ -1358,12 +1362,13 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
+@@ -1370,12 +1374,13 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
    const courseId = challengeCourseId(request.data?.courseId);
    const standardCode = challenge.canonicalChallengeStandard(request.data?.standardCode || "mixed");
    const requestedRoundCount = challenge.normalizeRoundCount(request.data?.roundCount);
@@ -4178,7 +4206,7 @@ index 444059018..b659e1a18 100644
    const mode = engine.modes.getChallengeMode(request.data?.challengeMode);
    if (!mode.capabilities.dryRun) {
      throw new HttpsError("failed-precondition", `${mode.label} is rehearsed with its own preview, not a dry run.`);
-@@ -1407,12 +1412,13 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
+@@ -1419,12 +1424,13 @@ exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun
      roundSeconds,
      timingMode,
      questionIds,
@@ -4193,7 +4221,7 @@ index 444059018..b659e1a18 100644
    })));
  
    return { dryRunId: ref.id, courseId, standardCode, questionStyle, challengeMode: mode.id, solverRaceFocus, solverRaceDifficulty, roundSeconds, timingMode, roundCount: rounds.length, rounds };
-@@ -1442,7 +1448,7 @@ exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRu
+@@ -1454,7 +1460,7 @@ exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRu
  
    return buildDryRunRound(db, {
      ref, roundIndex, questionId: swapped.questionId, authoredQuestion: swapped.authoredQuestion || null,
@@ -4202,7 +4230,7 @@ index 444059018..b659e1a18 100644
    });
  }));
  
-@@ -1656,7 +1662,7 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
+@@ -1668,7 +1674,7 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
    // While LIVE_CHALLENGE_CAREFUL_CLOCK is on, twice the careful seconds of the
    // version just issued (liveChallengeRoundTiming.mjs).
    const roundSeconds = switches.carefulClockOn()
@@ -4478,18 +4506,18 @@ index 266011ea0..6d45e04dd 100644
      const setup = setupFromMemory(memory.game, settings);
      onUse(setup);
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index 2b50fb452..ebf5bd98e 100644
+index 18a67e55b..6f9d6d31b 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-@@ -10,6 +10,7 @@ import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPan
- import MathText from '../common/MathText.jsx';
+@@ -12,6 +12,7 @@ import MathText from '../common/MathText.jsx';
  import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
  import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
 +import { NO_CLOCK_LABEL, PACE_LABEL, PACE_SETTING_SECONDS, paceLabelOf, paceOfSetting } from '../../../functions/shared/liveChallengePace.mjs';
  import { summarizeCoverage } from '../../../functions/shared/pathCoverage.mjs';
  import { publicLeaderboard } from '../../../functions/shared/liveChallenge.mjs';
  import { buildChallengeExport, challengeExportFileName } from '../../../functions/shared/liveChallengeExport.mjs';
-@@ -311,7 +312,7 @@ function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyI
+@@ -314,7 +315,7 @@ function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyI
        <h3 style={{ margin: '0 0 8px' }}>Scoring &amp; Competition</h3>
        <div style={{ fontWeight: 800 }}>Correctness: up to 1,000 · Speed: up to {preview.maxSpeedBonus} ({preview.speedInfluencePercent}%) · Streak: up to 100 · Comeback after a miss: +150</div>
        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
@@ -4498,7 +4526,7 @@ index 2b50fb452..ebf5bd98e 100644
        </div>
        <p style={{ margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{preview.academicCreditNote} Interactive tools may earn partial correctness points as students work.</p>
      </section>
-@@ -362,7 +363,7 @@ export default function LiveChallengeTeacher({
+@@ -365,7 +366,7 @@ export default function LiveChallengeTeacher({
    const [roundCount, setRoundCount] = useState(10);
    const [roundSeconds, setRoundSeconds] = useState(45);
    const [timingMode, setTimingMode] = useState('timed');
@@ -4507,7 +4535,7 @@ index 2b50fb452..ebf5bd98e 100644
    const [secondChanceMode, setSecondChanceMode] = useState('off');
    const [rushSetup, setRushSetup] = useState(() => defaultRushSetup(courseId));
    const [inequalitySetup, setInequalitySetup] = useState(() => defaultInequalitySetup(courseId));
-@@ -896,6 +897,7 @@ export default function LiveChallengeTeacher({
+@@ -899,6 +900,7 @@ export default function LiveChallengeTeacher({
            solverRaceDifficulty,
            roundCount,
            roundSeconds,
@@ -4515,7 +4543,7 @@ index 2b50fb452..ebf5bd98e 100644
            timingMode,
            roundClosingThreshold,
            // Second Chance belongs to Accuracy First (LC16).
-@@ -1190,7 +1192,7 @@ export default function LiveChallengeTeacher({
+@@ -1193,7 +1195,7 @@ export default function LiveChallengeTeacher({
          <div style={{ display: 'grid', gap: 18 }}>
            <div>
              <h2 style={{ margin: 0 }}>Live Challenge dry run</h2>
@@ -4524,7 +4552,7 @@ index 2b50fb452..ebf5bd98e 100644
            </div>
            {/* The dry run checks the questions; its points are Accuracy First's. */}
            {classicStrategyId !== 'accuracyFirst' && <p data-mm-dry-run-scoring-note="1" style={{ margin: 0, color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>Your game will be scored by {classicScoringOptions(challengeMode).find((option) => option.id === classicStrategyId)?.label}. This dry run is for checking the questions, so the points it shows are Accuracy First&apos;s.</p>}
-@@ -1337,7 +1339,22 @@ export default function LiveChallengeTeacher({
+@@ -1340,7 +1342,22 @@ export default function LiveChallengeTeacher({
                )}
                {!ownSettingsGame && <>
                <label style={{ fontWeight: 800 }}>Rounds<select value={roundCount} onChange={(event) => setRoundCount(Number(event.target.value))} style={field}>{CLASSIC_SETUP_CHOICES.roundCounts.map((count) => <option key={count} value={count}>{count}</option>)}</select></label>
@@ -4548,7 +4576,7 @@ index 2b50fb452..ebf5bd98e 100644
                  <select
                    value={roundSeconds}
                    disabled={timingMode === 'pace'}
-@@ -1349,12 +1366,12 @@ export default function LiveChallengeTeacher({
+@@ -1352,12 +1369,12 @@ export default function LiveChallengeTeacher({
                  </select>
                  {globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && timingMode !== 'pace' ? <span data-mm-careful-clock-help="" style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>MathMaster gives each question the time it needs. 45 is the usual time. 60 gives a third more, and 90 gives half as much again.</span>
                    : timingMode === 'pace' && <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Disabled in Pace Race. Students have unlimited solving time until the closing threshold starts the separate closing countdown.</span>}
@@ -4564,7 +4592,7 @@ index 2b50fb452..ebf5bd98e 100644
                <label style={{ fontWeight: 800 }}>Round closing threshold
                  <select value={roundClosingThreshold ?? 'off'} onChange={(event) => changeClosingThreshold(event.target.value)} style={field}>
                    <option value="off">Off</option>{[60, 70, 80, 90, 100].map((value) => <option key={value} value={value}>{value}%</option>)}
-@@ -1521,7 +1538,7 @@ export default function LiveChallengeTeacher({
+@@ -1524,7 +1541,7 @@ export default function LiveChallengeTeacher({
                {/* A classic round's time is fitted to its question (a one-step
                    question gets less, a multi-step one more); a rush round is
                    exactly this long. */}
@@ -4573,7 +4601,7 @@ index 2b50fb452..ebf5bd98e 100644
                <div><div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Scoring</div><div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000, marginTop: 6 }}>{presentation.placementPoints ? 'Grand Prix' : presentation.strategyId === 'correctCount' ? 'Correct Count' : 'Points'}</div></div>
              </div>
              <div style={{ color: 'var(--mm-primary-text)', lineHeight: 1.5 }}>
-@@ -1529,7 +1546,7 @@ export default function LiveChallengeTeacher({
+@@ -1532,7 +1549,7 @@ export default function LiveChallengeTeacher({
              </div>
              {rushRoom && <div style={{ color: 'var(--mm-text)', fontWeight: 800 }}>{rushGameWords(room).game} · {rushSettingsLine(room)}</div>}
              {lineRoom && <div style={{ color: 'var(--mm-text)', fontWeight: 800 }}>Graph the Line · {lineSettingsLine(room)}</div>}
@@ -4582,7 +4610,7 @@ index 2b50fb452..ebf5bd98e 100644
              {rewardLines.length > 0 && <div style={{ color: 'var(--mm-text)' }}><strong>Rewards:</strong> {rewardLines.join(' · ')}</div>}
              <HostControlBar action={primaryAction} busy={busy} controlBusy={controlBusy} onPrimary={runPrimaryAction} />
            </section>
-@@ -1542,7 +1559,7 @@ export default function LiveChallengeTeacher({
+@@ -1545,7 +1562,7 @@ export default function LiveChallengeTeacher({
          <>
            {!questionSetRoom && stage !== CHALLENGE_STAGE.ROUND_RESULTS && (
              <section style={{ ...panel, padding: 12, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -5040,10 +5068,10 @@ index f0bad9560..1910147fe 100644
 2.43.0
 
 
-From 39941a2666f64aca8c86df1d6074db9dc10bfb63 Mon Sep 17 00:00:00 2001
+From fe723e6b037de995c0f085da3cddf0001524ce66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:33:43 +0000
-Subject: [PATCH 04/16] Live Challenge: the setup says how long the game is
+Subject: [PATCH 04/18] Live Challenge: the setup says how long the game is
  (switch off)
 
 LC-23. Ten questions with the clock from the question run 10 minutes in
@@ -5057,7 +5085,7 @@ seed banks; a test fails if it is stale. Off, as shipped, the build is main's.
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
  .../notes/live-challenge-pace.md              |   2 +
- .../LiveChallengeTeacher.jsx.json             |   4 +-
+ .../LiveChallengeTeacher.jsx.json             |   2 +
  .../liveChallenge/challengeLength.js.json     |   3 +
  .../liveChallenge/challengeLengths.js.json    |   3 +
  scripts/build-live-challenge-lengths.mjs      |  71 +++++++++
@@ -5066,7 +5094,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../liveChallenge/challengeLengths.js         | 140 ++++++++++++++++++
  tests/platform/liveChallengeLength.test.mjs   |  47 ++++++
  .../liveChallengeSwitchedOffScreens.test.mjs  |   2 +-
- 10 files changed, 297 insertions(+), 3 deletions(-)
+ 10 files changed, 296 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/challengeLength.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json
  create mode 100644 scripts/build-live-challenge-lengths.mjs
@@ -5085,7 +5113,7 @@ index 1a48995d7..e94fde332 100644
 +
 +LC-23 added one line to the setup and a table it reads (`challengeLengths.js`, made by `scripts/build-live-challenge-lengths.mjs`). Both are inside the same switch; off, neither is in the build.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 072367387..0ecf71988 100644
+index 21677440d..a279864f0 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 @@ -1,5 +1,6 @@
@@ -5093,15 +5121,15 @@ index 072367387..0ecf71988 100644
  {"key":"04d1f64931b0a3ac","at":"+1363,4","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"071ac06c2cc4b3b5","at":"+13,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
  {"key":"0a68d3129e6a745f","at":"+1346,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
- {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
-@@ -19,5 +20,6 @@
- {"key":"93b82d155d6be867","at":"+1370","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+@@ -24,6 +25,7 @@
  {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"d7488c04bd00aa78","at":"+365","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
-+{"key":"d7488c04bd00aa78","at":"+365","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
-+{"key":"dd7c41b3e6ddd7f6","at":"+1338,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
+ {"key":"d7488c04bd00aa78","at":"+365","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
++{"key":"dd7c41b3e6ddd7f6","at":"+1338,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
+ {"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"fcec839702161994","at":"+1392","box":"d","what":"Setup: says what the standings show a class of three"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLength.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLength.js.json
 new file mode 100644
@@ -5199,18 +5227,18 @@ index 000000000..e4502fb22
 +  }
 +}
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index ebf5bd98e..32d636f8d 100644
+index 6f9d6d31b..2bbccfde7 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-@@ -10,6 +10,7 @@ import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPan
- import MathText from '../common/MathText.jsx';
+@@ -12,6 +12,7 @@ import MathText from '../common/MathText.jsx';
  import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
  import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
 +import { challengeLengthLine } from '../../platform/liveChallenge/challengeLength.js';
  import { NO_CLOCK_LABEL, PACE_LABEL, PACE_SETTING_SECONDS, paceLabelOf, paceOfSetting } from '../../../functions/shared/liveChallengePace.mjs';
  import { summarizeCoverage } from '../../../functions/shared/pathCoverage.mjs';
  import { publicLeaderboard } from '../../../functions/shared/liveChallenge.mjs';
-@@ -1338,7 +1339,10 @@ export default function LiveChallengeTeacher({
+@@ -1341,7 +1342,10 @@ export default function LiveChallengeTeacher({
                  </Suspense>
                )}
                {!ownSettingsGame && <>
@@ -5466,10 +5494,10 @@ index 46122f909..f41173304 100644
 2.43.0
 
 
-From 959e8aff87c86c982d42845838b9bdb91a018bfd Mon Sep 17 00:00:00 2001
+From f162c6ff137775752c6d0e4bf858f7b145a0f756 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:09:00 +0000
-Subject: [PATCH 05/16] Live Challenge: the line race is ranked by its points
+Subject: [PATCH 05/18] Live Challenge: the line race is ranked by its points
  (switch off)
 
 Audit eleven's two changes to step 2 of LC-19. In a Graph the Line room with
@@ -5492,17 +5520,17 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/rushStandingsModel.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-index 866ab2ab3..dac33af05 100644
+index 42dc9e7f8..5f86512a4 100644
 --- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-@@ -21,6 +21,7 @@
+@@ -28,6 +28,7 @@
  {"key":"954247d2dbd3e2e0","at":"+4664,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
  {"key":"9b441ff4ffdbfc02","at":"+930,6","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"9d6600d95de4a795","at":"+221,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
 +{"key":"a69cba3de4adfff5","at":"+4927,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4), off as shipped: a line room that has the rule writes the round's points for its race; a room without it writes no such field. Test: tests/integration/liveChallengeFairGuessing.test.mjs"},
  {"key":"aaab658ed34ad911","at":"+1329,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"ab5425d8edf0fa42","at":"+943,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
- {"key":"d247e8f6fb3b1c71","at":"+1652,14","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"b037b66143d5aed3","at":"+4076,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md b/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md
 index 0c82295f7..0315c0489 100644
 --- a/docs/plans/switch-ledger/notes/live-challenge-fair-guessing.md
@@ -5533,10 +5561,10 @@ index 000000000..23c653531
 +{"key":"65c7be89c002fa30","at":"+12,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4), off as shipped: a line room that has the rule writes the round's points for its race; a room without it writes no such field. Test: tests/integration/liveChallengeFairGuessing.test.mjs"}
 +]
 diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
-index b659e1a18..8beaaf3a4 100644
+index e101cdfd7..b43b38801 100644
 --- a/functions/liveChallengeFunctions.js
 +++ b/functions/liveChallengeFunctions.js
-@@ -4951,6 +4951,9 @@ exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAtte
+@@ -4961,6 +4961,9 @@ exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAtte
            matchAccuracy: totals.matchAccuracy,
            rushRound: roundIndex,
            rushRoundCompleted: applied.raceState.questionsCorrect,
@@ -5600,10 +5628,10 @@ index d8a631dc9..c85c1d375 100644
 2.43.0
 
 
-From c9f96992bb9cf0cb5c9f79f3d463f725343dd9f3 Mon Sep 17 00:00:00 2001
+From 258e355bd0184594ac60a43034273e613abf6c12 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:48:18 +0000
-Subject: [PATCH 06/16] Live Challenge: a test that a switched-off page keeps
+Subject: [PATCH 06/18] Live Challenge: a test that a switched-off page keeps
  no pace in a class's memory
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -5642,10 +5670,10 @@ index d055b9cd2..02db2819c 100644
 2.43.0
 
 
-From 3937d1bdf563db9b689edf42df0ffc5f81566893 Mon Sep 17 00:00:00 2001
+From 198fa454e549bca7b484e60f0a1d4c722349835b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:59:09 +0000
-Subject: [PATCH 07/16] Live Challenge: a No clock round says who it waits for
+Subject: [PATCH 07/18] Live Challenge: a No clock round says who it waits for
  (switch off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -5686,7 +5714,7 @@ index d11db4cc5..6b9afd6fe 100644
  export function HostRoundResultsPanel({ view, presentation, roundNumber, fallbackRows = [] }) {
    // The standings arrive with the round's result. A round closed before
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index 083894438..8ac64e1d2 100644
+index 790acd952..790892dc8 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -9,7 +9,7 @@ import { PROJECTION_KIND, standingsFromProjection } from '../../../functions/sha
@@ -5698,7 +5726,7 @@ index 083894438..8ac64e1d2 100644
  import { countdownCue, createPlayerSound, cueForFeedback, cueForGrading } from '../../platform/liveChallenge/liveChallengePlayerSound.js';
  import { speakAloud, speechAvailable, stopSpeaking } from '../../platform/language/speechText.js';
  import { projectionBoardRows, rewardSummaryLines, roundResultsView, scorePresentation, standingsRows } from '../../platform/liveChallenge/challengeStandingsModel.js';
-@@ -770,11 +770,11 @@ export function ChallengeRound({
+@@ -772,11 +772,11 @@ export function ChallengeRound({
  
        {submitError && <div role="alert" style={{ padding: 11, borderRadius: 9, background: '#4a3708', color: '#ffe9a8', border: '1px solid #f9ab00' }}>{submitError}</div>}
        {pending && !result && <button type="button" onClick={retryPending}>Retry locked answer</button>}
@@ -5713,19 +5741,19 @@ index 083894438..8ac64e1d2 100644
          <section aria-live="polite" style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
            <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`}</div>
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index 32d636f8d..e6e4d48a3 100644
+index 2bbccfde7..eabcfcc76 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-@@ -6,7 +6,7 @@ import { LineGraphHostStatus, LineGraphReport, lineSettingsLine } from './LineGr
- import { GameReportTable } from './GameReportTable.jsx';
+@@ -7,7 +7,7 @@ import { GameReportTable } from './GameReportTable.jsx';
  import LiveChallengeArenaProjector from './LiveChallengeArenaProjector.jsx';
+ import { toDisplayCode } from '../../utils/teksUtils.js';
  import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDialog, StandingsBoard, useLowTime } from './ChallengeShellParts.jsx';
 -import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
 +import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill, StillWorkingLine } from './ChallengeHostConsole.jsx';
  import MathText from '../common/MathText.jsx';
  import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
- import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
-@@ -62,6 +62,7 @@ import {
+ import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
+@@ -64,6 +64,7 @@ import {
    isRushGame,
    questionSetGameOf,
    roundCloseDue,
@@ -5733,7 +5761,7 @@ index 32d636f8d..e6e4d48a3 100644
    rushGameWords,
    roomRoundsEndOnTheClock,
    roomRunsQuestionSets,
-@@ -1586,7 +1587,12 @@ export default function LiveChallengeTeacher({
+@@ -1589,7 +1590,12 @@ export default function LiveChallengeTeacher({
              </>
            )}
            <section style={{ ...panel, padding: 14 }}>
@@ -5850,10 +5878,10 @@ index f41173304..55e97e7c4 100644
 2.43.0
 
 
-From 7b9ddd2ce0460b35fa02fea52976edbd85ac3994 Mon Sep 17 00:00:00 2001
+From f42b82406d189a46835ee04d314988011ac7d3c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:59:44 +0000
-Subject: [PATCH 08/16] Switch ledger: the No clock round
+Subject: [PATCH 08/18] Switch ledger: the No clock round
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -5891,11 +5919,11 @@ index 000000000..d22e8af85
 +{"key":"2ebc5171a66ac700","at":"+178,16","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index e09e3c28e..573c0f275 100644
+index 7bc8e534e..d1dd3f2b2 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -9,6 +9,8 @@
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+@@ -10,6 +10,8 @@
+ {"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
  {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
  {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"673af316fefd1e34","at":"+772","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
@@ -5903,19 +5931,19 @@ index e09e3c28e..573c0f275 100644
  {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-@@ -26,6 +28,7 @@
- {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+@@ -31,6 +33,7 @@
  {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e68e69f915adf441","at":"+1171,3","box":"d","what":"Student game page: a new scene opens at its top"},
  {"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"f23bd781ead7268a","at":"+768","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
  {"key":"f704b2887d358e1c","at":"+983","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"fc8a1f610e6e1411","at":"+1540","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"fc8a1f610e6e1411#2","at":"+1554","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ {"key":"fc8a1f610e6e1411#2","at":"+1554","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 0ecf71988..b381cbf95 100644
+index a279864f0..9fb4256ad 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -5,6 +5,7 @@
+@@ -6,6 +6,7 @@
  {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"342767d9e222a6ff","at":"+1520","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
@@ -5923,7 +5951,7 @@ index 0ecf71988..b381cbf95 100644
  {"key":"3b3630d226393ed8","at":"+1558","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"43f679c56e9d1481","at":"+1189","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
-@@ -15,6 +16,8 @@
+@@ -17,6 +18,8 @@
  {"key":"63de057f0b58ef56","at":"+667","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
  {"key":"6517b6767b7bf758","at":"+1338,16","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
  {"key":"6c42aa82357d2c4b","at":"+1191","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
@@ -5946,10 +5974,10 @@ index 000000000..c9a2dc5a5
 2.43.0
 
 
-From cd41f282c5fa06bd4abc1a396c8819f4141e0318 Mon Sep 17 00:00:00 2001
+From 8471e7b3e12c8f07d925838fd6f72a11d4e93113 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:39:10 +0000
-Subject: [PATCH 09/16] Live Challenge: a No clock round is not in its last ten
+Subject: [PATCH 09/18] Live Challenge: a No clock round is not in its last ten
  seconds (switch off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -5974,10 +6002,10 @@ index 55e97e7c4..0bf7f9c5b 100644
 2.43.0
 
 
-From f38fd3ea8be2f170705d731642926d4122157b13 Mon Sep 17 00:00:00 2001
+From ae832ca4aefc4704b3dcb301eef4ed29e2e576ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:39:12 +0000
-Subject: [PATCH 10/16] Switch ledger: the No clock banner
+Subject: [PATCH 10/18] Switch ledger: the No clock banner
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -5985,7 +6013,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 573c0f275..9cc979eee 100644
+index d1dd3f2b2..39f5ab706 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 @@ -5,6 +5,7 @@
@@ -5995,15 +6023,15 @@ index 573c0f275..9cc979eee 100644
 +{"key":"2e6d0e5d2ebc4744","at":"+284,2","box":"b","what":"LIVE_CHALLENGE_PACE off: with it on, a round with no deadline is not shown as its last ten seconds (red, pulsing). Off, the build is main's. Test: tests/platform/liveChallengeSwitchedOffScreens.test.mjs."},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+ {"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
 -- 
 2.43.0
 
 
-From 0402b2947827cd5e77ff521407fcd703ee0b5662 Mon Sep 17 00:00:00 2001
+From 5f6c740c7a6b92722e045abea08736a3704e4583 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:24 +0000
-Subject: [PATCH 11/16] Live Challenge: the still-working line itself asks
+Subject: [PATCH 11/18] Live Challenge: the still-working line itself asks
  whether the round has a clock (switch off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -6036,10 +6064,10 @@ index 6b9afd6fe..61c8b0c13 100644
    if (!waiting.length) return null;
    const names = waiting.slice(0, 12).map((entry) => (entry.presence.state === PRESENCE.NO_SIGNAL ? `${entry.name} (no signal)` : entry.name));
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index e6e4d48a3..1831e40f1 100644
+index eabcfcc76..c7fc029ac 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-@@ -62,7 +62,6 @@ import {
+@@ -64,7 +64,6 @@ import {
    isRushGame,
    questionSetGameOf,
    roundCloseDue,
@@ -6047,7 +6075,7 @@ index e6e4d48a3..1831e40f1 100644
    rushGameWords,
    roomRoundsEndOnTheClock,
    roomRunsQuestionSets,
-@@ -1589,7 +1588,7 @@ export default function LiveChallengeTeacher({
+@@ -1592,7 +1591,7 @@ export default function LiveChallengeTeacher({
            <section style={{ ...panel, padding: 14 }}>
              {globalThis.__LIVE_CHALLENGE_PACE__ ? (
                <>
@@ -6104,16 +6132,16 @@ index 7e85962d7..42e513170 100644
 2.43.0
 
 
-From 2c50b741862e1d83dd467083c58d045d55c3ad55 Mon Sep 17 00:00:00 2001
+From 4457c3fcf489ee2e13bfff65daaaee170e7dcb0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:36 +0000
-Subject: [PATCH 12/16] Switch ledger: the still-working line
+Subject: [PATCH 12/18] Switch ledger: the still-working line
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
  .../src/components/liveChallenge/ChallengeHostConsole.jsx.json | 3 ++-
- .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json | 3 ++-
- 2 files changed, 4 insertions(+), 2 deletions(-)
+ .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeHostConsole.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeHostConsole.jsx.json
 index d22e8af85..25065858f 100644
@@ -6126,34 +6154,33 @@ index d22e8af85..25065858f 100644
 +{"key":"8796a0fbef4c1ba2","at":"+178,18","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): an open No clock round names who is still working beside End Round Now; a round with a clock does not. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index b381cbf95..07343c65a 100644
+index 9fb4256ad..630024a30 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -24,5 +24,6 @@
- {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+@@ -29,6 +29,7 @@
  {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"d7488c04bd00aa78","at":"+365","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
--{"key":"dd7c41b3e6ddd7f6","at":"+1338,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
-+{"key":"dd7c41b3e6ddd7f6","at":"+1338,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
-+{"key":"e19dfe999fc179c0","at":"+1585,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): an open No clock round names who is still working beside End Round Now; a round with a clock does not. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
+ {"key":"dd7c41b3e6ddd7f6","at":"+1338,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
++{"key":"e19dfe999fc179c0","at":"+1585,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): an open No clock round names who is still working beside End Round Now; a round with a clock does not. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"fcec839702161994","at":"+1392","box":"d","what":"Setup: says what the standings show a class of three"}
  ]
 -- 
 2.43.0
 
 
-From 351de3e1634e22c1612e481fde49f7ab821810e9 Mon Sep 17 00:00:00 2001
+From 49994c4d6cc01103908d32c70a98e4aa187c604b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:55:30 +0000
-Subject: [PATCH 13/16] Live Challenge: the No clock banner rests on the Pace
+Subject: [PATCH 13/18] Live Challenge: the No clock banner rests on the Pace
  Race banner's line; ledger refreshed on main with #936
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
- docs/plans/switch-ledger/functions/functionsCommon.js.json | 6 ------
- .../components/liveChallenge/LiveChallengeStudent.jsx.json | 4 +---
- .../components/liveChallenge/LiveChallengeTeacher.jsx.json | 7 -------
- tests/platform/liveChallengeSwitchedOffScreens.test.mjs    | 2 +-
- 4 files changed, 2 insertions(+), 17 deletions(-)
+ docs/plans/switch-ledger/functions/functionsCommon.js.json  | 6 ------
+ .../components/liveChallenge/LiveChallengeStudent.jsx.json  | 1 +
+ tests/platform/liveChallengeSwitchedOffScreens.test.mjs     | 2 +-
+ 3 files changed, 2 insertions(+), 7 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
 index 3fefc1cb1..df1692a57 100644
@@ -6179,25 +6206,10 @@ index 3fefc1cb1..df1692a57 100644
  {"key":"f8c3b4b995b375de","at":"+1462,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 9cc979eee..5516920fd 100644
+index 39f5ab706..d40feb6cd 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,14 +1,11 @@
- [
--{"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"05914b933f2f49aa","at":"+1225","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
- {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
- {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
--{"key":"2e6d0e5d2ebc4744","at":"+284,2","box":"b","what":"LIVE_CHALLENGE_PACE off: with it on, a round with no deadline is not shown as its last ten seconds (red, pulsing). Off, the build is main's. Test: tests/platform/liveChallengeSwitchedOffScreens.test.mjs."},
- {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
- {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"673af316fefd1e34","at":"+772","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
- {"key":"675c0afb6aa083f2","at":"+12","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
-@@ -16,6 +13,7 @@
+@@ -17,6 +17,7 @@
  {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
@@ -6205,36 +6217,6 @@ index 9cc979eee..5516920fd 100644
  {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
  {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
  {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 07343c65a..436225dea 100644
---- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -1,25 +1,18 @@
- [
- {"key":"04d1f64931b0a3ac","at":"+1363,4","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"071ac06c2cc4b3b5","at":"+13,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
--{"key":"0a68d3129e6a745f","at":"+1346,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
- {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
- {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
--{"key":"342767d9e222a6ff","at":"+1520","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
--{"key":"346f9a91eabf6268","at":"+1586,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
- {"key":"3b3630d226393ed8","at":"+1558","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
--{"key":"43f679c56e9d1481","at":"+1189","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
- {"key":"4ba727f917f77d72","at":"+1537","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"4f1feec9e59a55be","at":"+896","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
- {"key":"5f2064f734d74de0","at":"+314","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"63de057f0b58ef56","at":"+667","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
--{"key":"6517b6767b7bf758","at":"+1338,16","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"6c42aa82357d2c4b","at":"+1191","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
--{"key":"6cd9014b2c187607","at":"+65","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
- {"key":"73d2db98742b0ead","at":"+9","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
- {"key":"80e713e9fa315597","at":"+1545","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
--{"key":"83089f49656f4750","at":"+13","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"93b82d155d6be867","at":"+1370","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
- {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
 diff --git a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
 index 0bf7f9c5b..55e97e7c4 100644
 --- a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
@@ -6252,18 +6234,17 @@ index 0bf7f9c5b..55e97e7c4 100644
 2.43.0
 
 
-From c8cb7da05eb57e5b31a147e6aa14bed96caa6c66 Mon Sep 17 00:00:00 2001
+From 6de21f0d4f9db293ff2741d3d6cb2f501dfbac32 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:13:03 +0000
-Subject: [PATCH 14/16] Switch ledger: refreshed on main with #936 and the two
+Subject: [PATCH 14/18] Switch ledger: refreshed on main with #936 and the two
  Pace Race fixes
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
- .../liveChallenge/GraphFeatureRushRound.jsx.json      |  2 --
- .../components/liveChallenge/LineGraphRound.jsx.json  |  2 --
- .../liveChallenge/LiveChallengeStudent.jsx.json       | 11 -----------
- 3 files changed, 15 deletions(-)
+ .../src/components/liveChallenge/GraphFeatureRushRound.jsx.json | 2 --
+ .../src/components/liveChallenge/LineGraphRound.jsx.json        | 2 --
+ 2 files changed, 4 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
 index 5818db7b2..f59eed096 100644
@@ -6292,48 +6273,14 @@ index 8e11102b7..a314b83c4 100644
  {"key":"a9a4ff385688b072","at":"+735","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"a9b5aaee3df68337","at":"+116","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"ee6febc8c4ece5c0","at":"+18","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 5516920fd..18db06d7c 100644
---- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,29 +1,18 @@
- [
--{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"05914b933f2f49aa","at":"+1225","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
- {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
- {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
--{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"673af316fefd1e34","at":"+772","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
- {"key":"675c0afb6aa083f2","at":"+12","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
- {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
--{"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"91022b61163cc61c","at":"+287,4","box":"d","what":"The Pace Race banner's own condition (endsAtMs > 0) covers a No clock round, so the pace switch adds none here. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
--{"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
--{"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
- {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
--{"key":"b2ab4ecf99e3fa87","at":"+1537","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
--{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
- {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 -- 
 2.43.0
 
 
-From 363e4d3eac740ca66ea737a13f601d222233196e Mon Sep 17 00:00:00 2001
+From 88e065b0ab8a3320b01fcaaa197784379b33b2b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:38:23 +0000
-Subject: [PATCH 15/16] Live Challenge: the question-time table, worked out
+Subject: [PATCH 15/18] Live Challenge: the question-time table, worked out
  again from today's questions
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -6392,10 +6339,10 @@ index 356ec071a..d98667206 100644
 2.43.0
 
 
-From 68fff93590fffff59d310ef0efb8afcbe589a7ea Mon Sep 17 00:00:00 2001
+From 0a5a0fdd5312816771d87da8a7e5b07f2a20f225 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:38:36 +0000
-Subject: [PATCH 16/16] Switch ledger: the refreshed question-time table
+Subject: [PATCH 16/18] Switch ledger: the refreshed question-time table
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -6410,6 +6357,230 @@ index 416a91639..05b0ad86c 100644
  [
 -{"key":"cde29335a9d3458b","at":"+1,140 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
 +{"key":"b51b9b6137722c93","at":"+1,140 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
+ ]
+-- 
+2.43.0
+
+
+From 96b695175ca49581e19e8f088a6a50fd6d905cdf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:00:13 +0000
+Subject: [PATCH 17/18] Live Challenge: the question-time table, worked out
+ from the questions after #959
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/challengeLengths.js         | 28 +++++++++----------
+ 1 file changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/src/platform/liveChallenge/challengeLengths.js b/src/platform/liveChallenge/challengeLengths.js
+index d98667206..aeb2c149a 100644
+--- a/src/platform/liveChallenge/challengeLengths.js
++++ b/src/platform/liveChallenge/challengeLengths.js
+@@ -21,19 +21,19 @@ export const QUESTION_CLOCKS = {
+     "A.12E": [47, 56, 76],
+     "A.2A": [53, 70, 103],
+     "A.2B": [47, 62, 92],
+-    "A.2C": [50, 67, 97],
++    "A.2C": [51, 68, 99],
+     "A.2D": [47, 64, 92],
+     "A.2E": [44, 59, 86],
+     "A.2F": [44, 58, 86],
+     "A.2G": [48, 62, 93],
+     "A.2H": [56, 68, 95],
+-    "A.2I": [64, 86, 127],
++    "A.2I": [65, 87, 129],
+     "A.3A": [36, 46, 69],
+     "A.3B": [34, 45, 68],
+     "A.3C": [45, 60, 90],
+     "A.3E": [36, 50, 72],
+     "A.3F": [39, 51, 75],
+-    "A.4B": [69, 93, 137],
++    "A.4B": [70, 93, 138],
+     "A.5A": [36, 45, 68],
+     "A.5B": [41, 55, 80],
+     "A.5C": [35, 47, 68],
+@@ -50,7 +50,7 @@ export const QUESTION_CLOCKS = {
+   algebra2: {
+     "mixed": [90, 115, 171],
+     "A2.2C": [100, 127, 190],
+-    "A2.2D": [95, 125, 187],
++    "A2.2D": [94, 124, 186],
+     "A2.3A": [87, 109, 162],
+     "A2.3B": [99, 129, 194],
+     "A2.3C": [86, 108, 161],
+@@ -59,17 +59,17 @@ export const QUESTION_CLOCKS = {
+     "A2.4A": [94, 113, 167],
+     "A2.4B": [72, 88, 129],
+     "A2.4C": [95, 126, 187],
+-    "A2.4D": [102, 131, 195],
+-    "A2.4F": [83, 106, 157],
+-    "A2.4G": [98, 128, 189],
+-    "A2.4H": [79, 95, 143],
++    "A2.4D": [102, 132, 196],
++    "A2.4F": [83, 106, 158],
++    "A2.4G": [98, 128, 190],
++    "A2.4H": [79, 96, 144],
+     "A2.5A": [117, 155, 230],
+-    "A2.5B": [94, 123, 185],
++    "A2.5B": [94, 124, 185],
+     "A2.5C": [75, 89, 130],
+-    "A2.5D": [76, 92, 135],
++    "A2.5D": [76, 91, 133],
+     "A2.5E": [90, 118, 178],
+     "A2.6A": [96, 125, 188],
+-    "A2.6B": [80, 96, 145],
++    "A2.6B": [80, 97, 146],
+     "A2.6C": [87, 100, 150],
+     "A2.6D": [77, 85, 123],
+     "A2.6E": [83, 106, 157],
+@@ -80,15 +80,15 @@ export const QUESTION_CLOCKS = {
+     "A2.6J": [97, 126, 187],
+     "A2.6K": [118, 158, 235],
+     "A2.6L": [89, 119, 176],
+-    "A2.7A": [76, 101, 152],
+-    "A2.7B": [93, 124, 186],
++    "A2.7A": [75, 100, 150],
++    "A2.7B": [96, 128, 192],
+     "A2.7C": [91, 121, 181],
+     "A2.7D": [129, 170, 254],
+     "A2.7E": [87, 118, 174],
+     "A2.7F": [100, 130, 195],
+     "A2.7G": [77, 100, 150],
+     "A2.7H": [81, 109, 160],
+-    "A2.7I": [99, 130, 194],
++    "A2.7I": [99, 129, 193],
+     "A2.8A": [85, 110, 165],
+     "A2.8C": [95, 125, 185],
+   },
+-- 
+2.43.0
+
+
+From cd0c069f68bfbd78d4487c1edfbefda046ab0118 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:00:28 +0000
+Subject: [PATCH 18/18] Switch ledger: landing 2 joined on the demo fixes, with
+ the refreshed table
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../functions/liveChallengeFunctions.js.json         |  6 +-----
+ .../liveChallenge/LiveChallengeStudent.jsx.json      | 12 ------------
+ .../liveChallenge/LiveChallengeTeacher.jsx.json      |  7 -------
+ .../platform/liveChallenge/challengeLengths.js.json  |  2 +-
+ 4 files changed, 2 insertions(+), 25 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 5f86512a4..df710d2bf 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -12,10 +12,8 @@
+ {"key":"3dfd3560b1665fff","at":"+4613","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+-{"key":"45519266c200e4a0","at":"+1323,20","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"47c3e97cb42c1811","at":"+1358,0","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"4e018446c118d0d0","at":"+928","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"4f16273d4f18e2e4","at":"+1433,4","box":"c","what":"The swapped round is built through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"5432847f36662010","at":"+216,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"5859bdfd0b0f2236","at":"+1081","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"5859bdfd0b0f2236#2","at":"+1408","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+@@ -24,7 +22,6 @@
+ {"key":"7d14d22d33ac94ff","at":"+4946","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
+-{"key":"8f739b2e98551a76","at":"+1405,2","box":"c","what":"The dry run builds each round through buildDryRunRound; while the switch is off it returns the same two fields. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"954247d2dbd3e2e0","at":"+4664,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"9b441ff4ffdbfc02","at":"+930,6","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"9d6600d95de4a795","at":"+221,3","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+@@ -38,6 +35,5 @@
+ {"key":"e4d8ee1e584c34b3","at":"+4441","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"e585ed155d305518","at":"+937","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"e96078da0a86be7d","at":"+1364,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"e97e75c4b74a1f5e","at":"+4643,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+-{"key":"ec3e81dd72aa3320","at":"+1644,14","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the server asks the switch first and, off, computes main's clock and candidates exactly (every playable bank question). Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++{"key":"e97e75c4b74a1f5e","at":"+4643,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index d40feb6cd..0d3913712 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,13 +1,10 @@
+ [
+ {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"05914b933f2f49aa","at":"+1225","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"2e6d0e5d2ebc4744","at":"+284,2","box":"b","what":"LIVE_CHALLENGE_PACE off: with it on, a round with no deadline is not shown as its last ten seconds (red, pulsing). Off, the build is main's. Test: tests/platform/liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+@@ -16,20 +13,11 @@
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"91022b61163cc61c","at":"+287,4","box":"d","what":"The Pace Race banner's own condition (endsAtMs > 0) covers a No clock round, so the pace switch adds none here. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+-{"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+-{"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+ {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"b2ab4ecf99e3fa87","at":"+1537","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"d4360da3d620a47f","at":"+695","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"d4ad61c706a1961b","at":"+1471","box":"d","what":"Student game page: a new scene opens at its top"},
+ {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
+ {"key":"dd6156f6e5de84ae","at":"+703","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 630024a30..9c1af0d20 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -1,27 +1,20 @@
+ [
+ {"key":"04d1f64931b0a3ac","at":"+1363,4","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"071ac06c2cc4b3b5","at":"+13,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
+-{"key":"0a68d3129e6a745f","at":"+1346,2","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+-{"key":"342767d9e222a6ff","at":"+1520","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+-{"key":"346f9a91eabf6268","at":"+1586,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"3b3630d226393ed8","at":"+1558","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+-{"key":"43f679c56e9d1481","at":"+1189","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: the build folds the branch away, so every file of the build is main's; on, the screen or the authoring words say the time is fitted to the question. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+ {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"4ba727f917f77d72","at":"+1537","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"4f1feec9e59a55be","at":"+896","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"5f2064f734d74de0","at":"+314","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"63de057f0b58ef56","at":"+667","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+-{"key":"6517b6767b7bf758","at":"+1338,16","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"6c42aa82357d2c4b","at":"+1191","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"6cd9014b2c187607","at":"+65","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"73d2db98742b0ead","at":"+9","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+ {"key":"80e713e9fa315597","at":"+1545","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"83089f49656f4750","at":"+13","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"93b82d155d6be867","at":"+1370","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json
+index 05b0ad86c..047a0e25e 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeLengths.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b51b9b6137722c93","at":"+1,140 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
++{"key":"88fbb6374c163207","at":"+1,140 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"}
  ]
 -- 
 2.43.0
