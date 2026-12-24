@@ -11,7 +11,7 @@ import { screenAnnouncement, screenChangeMovesFocus, settleScreenChange, student
 
 export function useStudentScreenChange({
   user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,
-  activeTestCycleAssignmentId,
+  activeTestCycleAssignmentId, recoverySession,
 }) {
   // WCAG 2.4.2: the tab names the screen (./components/common/pageChrome.jsx).
   const documentTitle = pageTitleFor({
@@ -21,6 +21,7 @@ export function useStudentScreenChange({
     studentMode: studentDashboardMode,
     teacherTab,
     assignmentTitle: assignments.find((item) => item.id === activeAssignmentId)?.title || '',
+    recoveryOpen: Boolean(recoverySession) && recoverySession.assignmentId === assignmentResultRoute?.assignmentId,
   });
   useDocumentTitle(documentTitle);
 

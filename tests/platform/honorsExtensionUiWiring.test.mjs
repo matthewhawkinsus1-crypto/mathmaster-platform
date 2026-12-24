@@ -55,7 +55,7 @@ test('the editor save evaluates the final candidate, including a swap\'s appende
   const save = region(app, 'const saveQuestionEditor = async', 'const persistence = canonicalV5PersistencePatch', 'saveQuestionEditor');
   assert.match(save, /appendedSections/);
   assert.match(save, /withAppendedQuestionSections\(questionEditorAssignment,\s*appendedSections\)/);
-  assert.match(save, /buildAssignmentV5PreflightModel\(candidateV5\)/);
+  assert.match(save, /buildAssignmentV5PreflightModel\(candidateV5, \{ modelNamesRequired \}\)/);
   assert.match(save, /if \(!model\.isValid\)/, 'an invalid active question still blocks the save');
   assert.ok(takesFromAuthoringKit(region(teacherWorkspaceSource(), 'const saveQuestionEditor = async', 'const handleDuplicateAssignment', 'saveQuestionEditor'), 'withAppendedQuestionSections', 'src/platform/rigor/honorsExtensionSwap.js'));
 });

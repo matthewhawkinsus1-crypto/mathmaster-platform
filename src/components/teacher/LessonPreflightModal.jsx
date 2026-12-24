@@ -816,7 +816,7 @@ export const LessonPreflightModal = ({
       repairTargetIndex,
       replacement,
     );
-    const candidateModel = buildAssignmentV5PreflightModel(candidate);
+    const candidateModel = buildAssignmentV5PreflightModel(candidate, { modelNamesRequired: newAssignmentRules });
     const afterGroups = groupQuestionPreflightIssues(candidateModel.errors, candidateModel.questions);
     const afterTarget = afterGroups.find((entry) => entry.questionIndex === repairTargetIndex);
     if (afterTarget?.errors?.length) {
@@ -2818,7 +2818,8 @@ export const LessonPreflightModal = ({
           </div>
         )}
         <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
-          <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+          {/* On a phone "Ready to create" waits for the step that creates: on every step it made the bar a fifth of the screen. */}
+          {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
             {readiness.total === 0
               // While the form gate holds Create back, its line, never "Ready to create".
               ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
@@ -2826,7 +2827,7 @@ export const LessonPreflightModal = ({
             {readiness.total === 0 && answerFormGate.retry && (
               <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
             )}
-          </span>
+          </span>}
 
           <div style={{ display: 'flex', gap: 10 }}>
             {isNarrow && currentIndex > 0 && (

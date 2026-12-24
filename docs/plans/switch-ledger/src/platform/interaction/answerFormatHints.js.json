@@ -1,0 +1,6 @@
+[
+{"key":"2be014b494cb7f5e","at":"+17,0","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+{"key":"70160fb3641e5882","at":"+19,3","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+{"key":"b9beaf02a1a01a1e","at":"+253,5","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+{"key":"f1329cc91a19e248","at":"+270","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
+]

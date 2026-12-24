@@ -1,0 +1,9 @@
+[
+{"key":"0aaa42619534e2df","at":"+120","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"0aaa42619534e2df#2","at":"+153","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"0aaa42619534e2df#3","at":"+185","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"0aaa42619534e2df#4","at":"+216","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"0aaa42619534e2df#5","at":"+250","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"0aaa42619534e2df#6","at":"+282","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"6dfe91b43200f47b","at":"+8","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."}
+]

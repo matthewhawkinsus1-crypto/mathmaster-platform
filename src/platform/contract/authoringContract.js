@@ -721,7 +721,7 @@ export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = nu
   '## Live assignment repair boundary',
   '- Assignment V5 is the creation/draft format. It is NOT the bulk-repair artifact for an assignment that is already live or has student history.',
   '- If the teacher says students have already received/worked on the assignment, do not return a full repaired Assignment V5 JSON for import over the live assignment.',
-  '- Use the live Assignment Question Editor → Copy Safe Repair Pack Prompt. That prompt contains the protected before-state and requires kind "mathmasterSafeLiveRepairPack" with replacementQuestions keyed to existing question IDs.',
+  '- Use the live Assignment Question Editor → Copy repair request for AI. That prompt contains the protected before-state and requires kind "mathmasterSafeLiveRepairPack" with replacementQuestions keyed to existing question IDs.',
   '- Safe live packs may change only MathMaster-approved response-entry mechanics. They may not silently rewrite prompts, mathematics, graphs/tables, standards, question IDs/order, weights, or student state.',
   '',
   // Only in the "liveChallenge" slice: an assignment prompt never carries it

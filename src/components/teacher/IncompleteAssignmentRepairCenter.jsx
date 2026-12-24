@@ -95,7 +95,7 @@ export default function IncompleteAssignmentRepairCenter({
   // an overridden finding is not blocking publication while the assignment
   // stays Incomplete forever.
   const preflightModel = useMemo(
-    () => buildAssignmentV5PreflightModel(assignmentV5, { teacherReviewContext }),
+    () => buildAssignmentV5PreflightModel(assignmentV5, { teacherReviewContext, modelNamesRequired: true }),
     [assignmentV5, teacherReviewContext],
   );
   const repairCenterModel = useMemo(

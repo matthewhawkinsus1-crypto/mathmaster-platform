@@ -314,6 +314,11 @@ test('the announcement: one toast for everything new, never for work the student
   const started = discover({ records: { 'asg-recovery': { dol: { section: 'dol', status: 'inProgress', opportunitiesUsed: 1 } } } })
     .find((opportunity) => opportunity.section === 'dol');
   assert.equal(recoveryNotice([started]), null);
+  // On Home each has its own card, marked NEW: no pop-up says "They are listed
+  // on Home" over it (polish walk, row 237). A replaced question is still said.
+  assert.equal(recoveryNotice(discover(), { onHome: true }), null);
+  const replaced = { ...first, replacementIssued: true };
+  assert.match(recoveryNotice([replaced, ...discover()], { onHome: true }).title, /: a new question$/);
   assert.equal(recoveryNotice([]), null);
 });
 
@@ -622,7 +627,7 @@ test('a newly open Recovery is announced once, where the student chooses what to
   assert.match(effect, /if \(isSecureExamActive\(\)\) return;/);
   assert.match(effect, /!recoveryWasNotified\(user\.id, opportunity\)/);
   assert.match(effect, /markRecoveryNotified\(user\.id, opportunity\)/);
-  assert.match(effect, /recoveryNotice\(fresh\)/);
+  assert.match(effect, /recoveryNotice\(fresh, \{ onHome: studentDashboardMode === 'assignments' \}\)/);
   assert.match(effect, /toastSuccess : toastInfo\)\(notice\.title, notice\.message\)/);
   // Declared in app/screenScopes.js since the App split; App imports it.
   assert.match(readFileSync(new URL('../../src/app/screenScopes.js', import.meta.url), 'utf8'), /^export const RECOVERY_ANNOUNCEMENT_MODES = new Set\(\['assignments', 'assignmentsCenter', 'grades'\]\);$/m);

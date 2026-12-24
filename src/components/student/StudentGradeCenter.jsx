@@ -78,7 +78,7 @@ const actionButton = (primary) => ({
  * "No graded work yet" is printed in words rather than as 0%, for the same
  * reason the rows never invent a zero.
  */
-function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidden, onShowMissing = null }) {
+function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidden, onShowMissing = null, belowTeams = false }) {
   const missingWarning = missingGradeWarning(summary);
   const chipStyle = { padding: '6px 10px', borderRadius: 999 };
   return (
@@ -97,7 +97,10 @@ function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidd
           <div style={{ marginTop: 6, fontSize: 'clamp(calc(30 * var(--mm-px)), calc(9vw * var(--mm-text-scale, 1)), calc(44 * var(--mm-px)))', fontWeight: 1000, lineHeight: 1.05, color: 'var(--mm-primary-text)' }}>
             {hidden ? <HiddenGradeMask dots="•••" /> : summary.score === null ? 'No graded work yet' : `${summary.score}%`}
           </div>
-          <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Current MathMaster grade</div>
+          <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+            {/* Under a TEAMS grade there are two numbers: say which is which. */}
+            {belowTeams ? 'MathMaster work only. The grade on your report card is your TEAMS grade, above.' : 'Current MathMaster grade'}
+          </div>
           {/* D4 / NAV-2: the number leaves missing work out, and Classroom may
               post it as 0 — so the caveat sits under the number, not in a
               folded panel. Shown with the grade hidden too: it is a count. */}
@@ -150,11 +153,11 @@ function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidd
                 background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textDecoration: 'underline',
               }}
             >
-              {summary.missing} missing <span aria-hidden="true">→</span>
+              {summary.missing} missing{belowTeams ? ' in MathMaster' : ''} <span aria-hidden="true">→</span>
             </button>
           </li>
         ) : (
-          <li data-missing-count={summary.missing} style={{ ...chipStyle, ...(summary.missing > 0 ? { background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' } : { background: 'var(--mm-surface-control)', color: 'var(--mm-text)' }) }}>{summary.missing} missing</li>
+          <li data-missing-count={summary.missing} style={{ ...chipStyle, ...(summary.missing > 0 ? { background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' } : { background: 'var(--mm-surface-control)', color: 'var(--mm-text)' }) }}>{summary.missing} missing{belowTeams ? ' in MathMaster' : ''}</li>
         )}
         <li style={{ ...chipStyle, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{summary.pending} pending</li>
       </ul>
@@ -647,6 +650,7 @@ export default function StudentGradeCenter({
           summary={currentSummary || { score: null, graded: 0, missing: 0, pending: 0, excused: 0, closed: 0, inProgress: [], notCountedOther: 0 }}
           hidden={hidden}
           onToggleHidden={() => setHidden((current) => !current)}
+          belowTeams={teams?.status === 'ready' && Boolean(teams.grades?.classes?.length)}
           onShowMissing={currentGroup ? () => setMissingRequest((count) => count + 1) : null}
         />
 

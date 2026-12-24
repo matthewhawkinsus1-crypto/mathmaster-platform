@@ -136,5 +136,7 @@ test('a meaning that is not right yet says what that quantity is, under it, and 
   assert.match(render, /\{reasonId \? <p id=\{reasonId\} data-lmr-meaning-reason=\{field\} style=\{muted\}>\{reason\}<\/p> : null\}/);
   // Outside the label, so the field's name is still its question.
   assert.ok(render.indexOf('</label>') < render.indexOf('data-lmr-meaning-reason'), 'the reason follows the label');
-  assert.equal((render.match(/aria-describedby=\{reasonId\}|ariaDescribedBy=\{reasonId\}/g) || []).length, 3, 'every kind of meaning field is described by it');
+  // The domain box has its example outside it too, and is described by both.
+  assert.equal((render.match(/aria-describedby=\{reasonId\}|ariaDescribedBy=\{(?:reasonId|\[exampleId, reasonId\]\.filter\(Boolean\)\.join\(' '\))\}/g) || []).length, 3, 'every kind of meaning field is described by it');
+  assert.match(render, /ariaDescribedBy=\{\[exampleId, reasonId\]\.filter\(Boolean\)\.join\(' '\)\}/, 'the domain field by its example and its reason');
 });
