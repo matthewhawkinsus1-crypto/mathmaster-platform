@@ -131,6 +131,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off; full run clean. The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
+| BLANK-SUBMIT-SPENDS-NO-TRY, joined with late answers `809756063734…`, on main `df50a21a8` | **TAKE**, once the lane's browser drivers are clean. Full run clean. Needs five ledger records joined on main `45f9341d7` (#954), no code. Replaces `425eed29f0d1…`. Owner's yes, students see it. Functions first |
 | BLANK-SUBMIT-SPENDS-NO-TRY, cut again on main `425eed29f0d1…`, alone | **TAKE**. Replaces `c4c01f4a84a8…`; the fixture is inside it. The lane's full run is clean. It and #958 clash in three app files: that join needs its own check. Owner's yes, students see it |
 | BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. Final: my full run is clean (22,139 tests, 22,137 pass, 0 fail, 2 skipped). TEST-REGRADE-BLANK-FIXTURE must land with it. Owner's yes, students see it |
 | BLANK-ATTEMPTS-COUNT `0a49a322739b…`, TEST-BLANK-IS-UNANSWERED `7de843fded3c…`, cut again | **TAKE**, final, after the one above; both were in my clean full run |
@@ -617,6 +618,17 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Planted faults:** 10. 8 red. 2 green: a key with two equals signs cut short, and `solveForLatex` dropped.
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
+
+## BLANK-SUBMIT-SPENDS-NO-TRY, joined with late answers (sha256 `809756063734…`, on main `df50a21a8`, tree `4f386c0aa1c9`): TAKE, once the browser drivers are clean
+
+- **The rules moved and none changed.** I compared the rule of every tool, old file against new. The only difference is an empty default that is no longer written out. Through the server's own code, 3,327 answers to 227 saved questions give exactly the same result as the cut I took before.
+- **Against main** the same 3,327: 929 differ, and 907 of those are now called empty. The other 22 I did not go through again; they are the same as in the cut I took before.
+- **Both points I asked for are in, with tests:** the save line tells waiting work before an empty answer, and an empty answer that arrives after the close is refused as empty.
+- **A late answer is now read before it is held.** I sent 40,000 odd and broken ones through that step: none makes it fail, so none can get stuck there.
+- **Faults of mine, since the lane planted none in the new parts:** nine, eight red. Green: `functionGraph` losing its list of what the screen fills by itself. Raised, not owed.
+- **Gates:** 133 of 133 callables, 2,351 of 2,351 nearby tests, lint 0, ledger 0, the untouched-tool browser check passes with 88 lines. Workflow file: 10 jobs before and after.
+- **Joining.** With main before #954, #961, #970 and HOME-WITHOUT-GRADERS: no conflict. With #954, now on main: five ledger records, no code. With #988: four more. On the whole approved stack (#954, #928, rows 533 to 556, 40, 573 and HOME-WITHOUT-GRADERS): ledger records only, 2,485 of 2,485 nearby tests, no tool left on the old import, and a student's Home is 672,158 bytes of 709,627.
+- **Not run by me:** the full suite (the lane's: 22,913 tests, 0 fail, 2 skipped) and the other 76 browser drivers. The lane had 20 still to end and one, `algebra2RadicalStepAlgebra`, to run again.
 
 ## GREYED-SUBMIT-IS-REACHABLE, cut again (sha256 `bc7efb8922ea…`, on BLANK-SUBMIT `425eed29f0d1…`, tree `91a8e9257d45`): TAKE
 
