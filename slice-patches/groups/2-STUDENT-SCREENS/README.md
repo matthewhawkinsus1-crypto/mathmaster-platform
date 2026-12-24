@@ -1,5 +1,7 @@
 # Group 2: one commit per fix
 
+**Newest main after set A (24 December, 14:30 UTC): tree `62ee00308b54`. This group applies unchanged there and gives `8fe9a47148b899299832d4aff3fb6d5779f0c2cd`; ledger exit 0.** The trees below are for `3641bbfb520f`, the order just before.
+
 Base: main after polish set A in the order of 24 December, 14:00 UTC, tree `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7` (after #988 at `8397800f1`: #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962, then set A). This file is the same, byte for byte, as for the order before, tree `c8c7f3daa0b0`; "main after set A" below is that tree. Apply these in order, one commit each; or `../A11Y-GROUP-2-STUDENT-SCREENS.patch` for all of them at once. Both give tree `fdbfc6a8c428045af7bd1acd7aac86da64968c55`.
 What each one changes, with pictures: `docs/handoffs/lanes/accessibility-fixes/delivery.md`, section by letter.
 

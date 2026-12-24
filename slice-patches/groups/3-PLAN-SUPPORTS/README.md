@@ -1,5 +1,7 @@
 # Group 3: one commit per fix
 
+**Newest main after set A (24 December, 14:30 UTC): tree `62ee00308b54`. This group applies unchanged there and gives `a625bd6f51ccca0940172a3e9e1175b3d9a4eb22`; ledger exit 0.** The trees below are for `3641bbfb520f`, the order just before.
+
 Base: the last tree of group 2 in `../2-STUDENT-SCREENS`, `fdbfc6a8c428045af7bd1acd7aac86da64968c55`, on main tree `3641bbfb520f`. Apply these in order, one commit each; or `../A11Y-GROUP-3-PLAN-SUPPORTS.patch` for all of them at once. Both give tree `a0546c52dff4b2d2c93de0fcaeca99ad682c60cb`.
 What each one changes, with pictures: `docs/handoffs/lanes/accessibility-fixes/delivery.md`, section by letter.
 
