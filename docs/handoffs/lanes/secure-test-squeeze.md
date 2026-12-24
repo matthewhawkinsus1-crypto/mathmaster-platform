@@ -19,7 +19,7 @@ Read at 00:50 UTC: [the eight groups](https://github.com/matthewhawkinsus1-crypt
 | 495 | `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` `865cb9ee3399` | **yes**, named | student-polish: TAKE |
 | with them | `ASSIGNMENT-SHEET-FORMULAS-FIT` `9722ae5fed55` | **yes** (below) | student-polish: TAKE |
 | all four, as they land | `ASSIGNMENT-SHEET-FOUR-JOINED` `3294c5909dba` | **yes** | the same lines, confirmed |
-| 413 | `TEST-SCRATCHPAD-KEEPS-DRAWING` `2d9bd0073882`, cut again 24 December (was `3b2dc93ef8b0`) | **yes**, named | audit two: TAKE on the old cut; asked to confirm the new one |
+| 413 | `TEST-SCRATCHPAD-KEEPS-DRAWING` `2d9bd0073882`, cut again 24 December (was `3b2dc93ef8b0`) | **yes**, named | audit two: **TAKE**, new cut confirmed 24 December (`f1a9270df` on its branch) |
 | none | the strip `8543a60dc9f3`, landing as `c4eeaecd69c3` | **NO, still waits.** On neither page | student-polish: TAKE, once he says yes |
 | 353 | `TEST-TOOLS-ROOM-REMEASURED` `b5e6b8a6ec24` | **NO, still waits.** On neither page | audit three: TAKE |
 | 353 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` `ba0cc3d8e232` | **NO, still waits.** On neither page | TAKE, once he says yes |
