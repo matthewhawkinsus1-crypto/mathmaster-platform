@@ -60,7 +60,7 @@ With 1 and 2 put right and the switch on: platform 22,620 tests, 22,618 pass, 0 
 
 Trees: 1 `05f2b7cfb976`, 2 `b0139fd117fd`, 3 `bdd9344d423c`, 4 `0065f7565496`, 6 `a697797a903a`, 7 `cdf233ee2fc0`, 8 `39a2617f2f08`, 9A `8a776ca50488`, 9B `7515913321b3`, 9C `414240b7bc4a`, 9D `f5541f9c64e2`, 9E `b9c7aa6bf68d`, 9F `1d9110b6ce98`, EXIT-TICKET-TIMING-ENDS `0e5611759617`, 5 `fc4b984fcc0d`, with the join `306c7644460667b9daa467ccbca5eee8438438e1`. The held patch's last runs will be made there.
 
-**Main is `45f9341d7e24` (told 11:17 UTC, 24 December): #954. Patch 3 is cut again, and so is EXIT-TICKET-TIMING-ENDS, by its own lane.**
+**Main is `45f9341d7e24` (told 11:17 UTC, 24 December): #954. Patch 3 is cut again, and so is EXIT-TICKET-TIMING-ENDS, by its own lane.** That main is green: its own CI run 51573339698 finished with 102 of 105 jobs passed, 3 skipped, none failed (read by the lanes lead, 12:00 UTC).
 
 - **Patch 3:** `GATE-RIDER-3-TOOL-on-45f9341d7.patch`, sha256 `77735c9cccccfeed45ce805cdfa6f554549ae6a37d3b9810441a918dd53a60f9` (was `9105c99c…`). #954 added rows to two ledger records it also adds to, `authoringIntentV5Core.js` and `assignmentV5PreflightModel.js`. Main's rows and this patch's five are joined in key order. No code or test line differs, no row differs. To audit one as a third form.
 - **1, 2, 4, 6 to 9F, 5, the join and the held patch apply with the same sha256.**
@@ -826,6 +826,10 @@ Every browser result on this page up to here is from the old rig. The list of 42
 > Audit one: your held switch-on cut 708980559247 READS RIGHT; TAKE on the owner's yes when its platform, tools and 20 browser jobs are in. Main has moved to 45f9341d7e24 (#954): try your stack and the held patch on it and report (my 11:18 broadcast). EXIT-TICKET-TIMING-ENDS has a new cut for that main, 5cb8a86404b0 (tree 9cf74f5cde7b), and is also inside the assignments lane's approved eleven; my ruling for my lanes: the eleven carry it, your stack says "after EXIT-TICKET-TIMING-ENDS is on main" and does not carry it. One more for your note: the assignments lane's row 29 test goes red when a new tool is switched on; whichever lands second adds the tool's name to questionKind.js.
 
 **Done:** the README says so, and the stack was laid with that patch first: the same trees as with it laid after 9F. The held patch's note has the one line for `questionKind.js`, seen red without it and green with it, in scratch.
+
+**24 December, 12:00 UTC, the lanes lead, to every lane, in full:**
+
+> MAIN 45f9341d7e242a6bf29a254cc9389d5b92122ceb IS GREEN: its CI run 51573339698, first attempt, completed success at 11:56: 102 passed, 0 failed, 3 skipped; I read all 105 jobs. main has not moved since. A red you see on 45f9341d7e24 alone is yours or a chance fault to reproduce, not main's known state. No reply needed.
 
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
