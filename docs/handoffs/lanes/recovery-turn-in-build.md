@@ -2,6 +2,15 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 02:45 UTC: main is now `60a4f37aa616`: every patch applies, same sha256; the 48 browser jobs are done
+
+`60a4f37aa6169f4d318b66ae6d9a402c39324525` (#965, #966). `498674247c56` finished green, says the lead (run 51477178190: 102 passed, 0 failed, 3 skipped). None of my patches is on main, and no file of mine moved.
+
+- **Trees on `60a4f37aa616`:** cut 6 alone `ec4f3b870115`; the joined cut 1 on top of it `9fb3122d7a06`; cut 3 alone `3a8be9d4e26b` (held); cuts 2 and 4 `62a2cb585ecd`, `0f056359e018`; cut 1, 1C, 1D and the test `8847f323aa93`, `33e9fc859e53`, `df45ec15957d`, `554c034c6a69`; the whole stack `3f40bce9d785`; **the stack without cut 3 `8af2a4833322`**. Ledger 0 for each patch on the one before it.
+- **Browser, teacher and server list on `5083a3cd6aac`, complete: 44 of 48 pass,** four red by the forced-colours row. `work-view-opener-cover` passed.
+- **Cut 6 alone on `498674247c56`, tree `71e24956ef3e`: 4 of its 5 browser jobs pass so far** (`teacher`, `teacher-case-review`, `app-urls`, `teacher-new-view`). `pass3-student-journeys` is running; the suites follow.
+- **The run under way is not stopped.** The Recovery page draws questions, and a question can open `CalculatorPanel.jsx`, which #965 changed. So by the lead's rule, after this run, on `60a4f37aa616`: my own tests again, and the three jobs that open a student's Recovery (`teacher`, `teacher-case-review`, `pass3-student-journeys`).
+
 ## 2026-12-24, 02:01 UTC: audit one CONFIRMS cuts 1, 1C and 1D on top of cut 6
 
 On `498674247c56`: `3e77011d…`, tree `e336f6819c84`, ledger 0, and 0 for it and cut 6 together against main. Cut 6 alone `62f8c791…` still applies, tree `71e24956ef3e`. Cut 3 is on hold on its page too, for the same red. Its page: `claude/lane-rostering-designs` `c478ad5c2`.
