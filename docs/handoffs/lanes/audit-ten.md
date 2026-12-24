@@ -51,7 +51,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off. Final: the lane's full run on tree `efe880429a42` is clean, 22,835 tests, 0 failed, 2 skipped |
 | GRADES-6-8-6-drawn-pictures `b9c68b8ad7f2…`, 18 drafts | **TAKE** (keys and server), once its full run is clean |
 | GRADES-6-8-7-pictures, third cut `0a67ab4b7f89…` (first cut `1e732d3dc485…`), 24 drafts and five kinds of picture | **TAKE** (keys and server), once its full run is clean. Both points owed on the first cut are fixed |
-| GRADES-6-8-8-money `9acba2b9af9b…`, 60 drafts, all inactive | **TAKE WITH CHANGES**: one question's key can be argued with. The other 59 are right, and an inactive question is not served |
+| GRADES-6-8-8-money, fourth cut `f74ba7afb5df…`, 60 drafts, all inactive | **TAKE** (keys and server), once its full run is clean and a person has checked its facts. The one question owed is rewritten |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -1348,7 +1348,9 @@ Built with `git am` on patch 6: trees `33fc093d46cb` and `1aefcc2a4b06`, as stat
 
 **Not run by me yet:** the full suite (going now), the emulator suites, any screen.
 
-**Cut once more for audit eight's points** (7: `0a67ab4b7f89…`, tree `f502911ad4b8`; 8: `9acba2b9af9b…`, tree `07f3dc0ae31a`; both as stated). The money questions and their test are the same, so the one point owed stands. In 7, two lettered points must now also be a tenth of the line apart, and titles wrap. Nothing that marks an answer changed. My checks again: 22,000 draws, none refused, nothing extra sent; both solvers agree on every key; 389 of 389 tests of the files touched; lint 0; ledger 0 for each; the switched-off build is still patch 5's. The full run going now is on the cut before this one.
+**Cut once more for audit eight's points** (7: `0a67ab4b7f89…`, tree `f502911ad4b8`; 8: `9acba2b9af9b…`, tree `07f3dc0ae31a`; both as stated). The money questions and their test are the same, so the one point owed stands. In 7, two lettered points must now also be a tenth of the line apart, and titles wrap. Nothing that marks an answer changed. My checks again: 22,000 draws, none refused, nothing extra sent; both solvers agree on every key; 389 of 389 tests of the files touched; lint 0; ledger 0 for each; the switched-off build is still patch 5's. I stopped my full run, which was on the cut before this one.
+
+**8, fourth cut (`f74ba7afb5df…`, tree `3dce3ba9c847`, as stated): TAKE.** The bank question now gives the money kept and the number of ATM visits, and asks for the bank with the lowest fees and what they are. My solver totals all three banks: 600 different draws, every key the same. One bank is always barred and always the cheapest, the other two never tie, and paying the fees never takes the student under what the bank asks. The other 49 worked questions and 36,000 explanations agree as before. 185 of 185, lint 0, ledger 0. My faults: opening the barred bank and keying its fees are red. Loosening the rule against ties stays green, because the test's draws met no tie. A new full run of 6, 7 and 8 at their last cuts is going.
 
 ## HONORS-CHECKS-ON-A-PHONE (`b6160d809124…`): TAKE
 
