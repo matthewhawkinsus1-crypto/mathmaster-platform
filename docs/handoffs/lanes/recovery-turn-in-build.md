@@ -2,6 +2,19 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 14:49 UTC: the review heading, a HELD draft that nobody may land yet
+
+`slice-patches/held/HELD-NEEDS-THE-INTEGRATORS-WORD-recovery-review-heading-ON-8397800f1.patch`, sha256 `20ab1f32800f4dfa47c5e2ab5cd1fd49a8f96d887fedcdcb0236e1df6e69a8c9`, base `8397800f19fe`, tree `32b81d003c33`. It stands on none of my other patches.
+
+- **It waits for two things:** the integrator's written word for `src/MultiAnswerGrader.jsx` and `src/QuestionEngine.jsx`, and the owner's yes to O79.
+- **What it does.** In a Recovery turned in as a whole, "Review all parts, then submit" becomes "Review all parts, then save your answer", on the screen and for a screen reader. An exit ticket, a Test and practice say what they said.
+- **What it touches in the two files:** the heading (`MultiAnswerGrader.jsx:404`, with a comment above it), the value handed over (`QuestionEngine.jsx:2969`), and `MultiAnswerGrader.jsx:214`, the list of what the component is given, where the new value must be named. No marking line.
+- **Tests.** `recoveryReviewHeading.test.mjs`: red with the heading as on main, with the value not handed over, and with a Test getting it too. Every platform test that names `MultiAnswerGrader`, its marking function or the Recovery page, with the ledger's own: 115 files, 1,507 of 1,507. Ledger exit 0.
+- **On a screen,** rig `ea9fbd901`, 1366 and 390: the new heading above "Save answer", no page errors. The warning is as before. Pictures: `review-then-submit/held-draft-1366.jpg`, `…-390.jpg`.
+- **First load:** no file's content changes; 0 bytes uncompressed on all three pages.
+- **Not done:** the full list, CI's browser jobs.
+- The secure Test's same heading over "Save answer" is a row in Polish notes.
+
 ## 2026-12-24, 14:28 UTC: where else "Review all parts, then submit" stands above "Save answer"; the draft is STOPPED for a file
 
 From the code on main `8397800f19fe`; only the Recovery was reproduced on a screen. **#954 renamed the button in one place only: the Recovery** (`src/components/student/SectionRecoveryRunner.jsx:920`).
@@ -1759,6 +1772,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Student, a secure Test, a question with more than one part answered in a tool, after the last part | "Review all parts, then submit" above a button that says "Save answer". Nothing is lost: by the code the Test saves as the student types, before every move and before its own Submit. From before #954. Read in the code, not watched | no | student | heading `src/MultiAnswerGrader.jsx`:404, button `src/components/question/RichQuestionRuntime.jsx`:705 | none |
 | Student, a Recovery turned in as a whole, a question with more than one part, after the last part | "Review all parts, then submit" just above a button that says "Save answer". Pressing the Recovery's own Submit there, then "Submit anyway", turns it in without the answer on the screen. On main `8397800f19fe` alone (`recovery-turn-in-build/pictures/submit-or-save/question-2-saved-1366-main-alone.jpg`) | yes | student | `src/MultiAnswerGrader.jsx`:404 and `src/components/question/RichQuestionRuntime.jsx`:324, `reviewHeading` | demo-school test page, a made-up student, rig `ea9fbd901` |
 | Student, a Recovery on a phone (390 x 844), just after saving an answer, not scrolled | "Answer saved… you can change it until you submit", but no Submit button: it is 434 px below the edge, and "Save answer" is out of sight too. On main `45f9341d7e24` alone (`recovery-turn-in-build/pictures/submit-or-save/side-by-side-one-saved-390.jpg`, left) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the last row of `AssessmentRunner` | demo-school test page, a made-up student, rig `ea9fbd901` |
 | Home and a class page, when the teacher's connection drops for more than 75 seconds, or is slow just after opening | The last known answers age: students who are working turn into "not signed in" or "Disconnected", and nothing says the connection is gone. Seen in the assignment panel over the class page; for Home itself read in the code, not watched | yes | teacher, visitor | `src/app/teacher/useTeacherPresence.js` | nine made-up students on the emulators |
