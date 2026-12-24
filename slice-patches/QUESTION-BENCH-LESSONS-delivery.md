@@ -4,7 +4,7 @@ Patch: `QUESTION-BENCH-LESSONS.patch`, sha256 `4c9d2f359a59d9cb32a9472d353f5717a
 Base: after row 480, `f340908c7f6e`. Result tree: `9c719b9497275d88282deaf54ef7b3312bf05e5f`.
 It needs the owner's own yes.
 
-Audit eleven took the cut before (`d2342c3c`) **with changes**, all made here: two kinds of secure question could still reach the bench.
+Audit eleven took the cut before (`d2342c3c`) **with changes**, all made here: two kinds of secure question could still reach the bench. **On this cut: take, when the full suite on its tree is clean, with the owner's yes.**
 
 ## What a teacher sees
 
