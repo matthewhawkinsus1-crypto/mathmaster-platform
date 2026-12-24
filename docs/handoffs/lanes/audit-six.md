@@ -21,6 +21,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## OWN-LESSON-EXAMPLES, after OWN-LESSON-QUESTIONS
+
+**`15dbd5c054fe`: TAKE, nothing owed.** Its merge needs the owner's own yes, with the first.
+
+- **Trees:** `01f337f3fda0` on `4db7302ec45f`, as the lane says. On the firm base `0ebb7031917e`, after OWN-LESSON-QUESTIONS, `a345f571bbfa`.
+- **What runs:** 13 of the 15 `src/` and `functions/` files are the same code once comments are removed. The other two change text only: one line of the honors backlog, and the examples in three messages of `toolSchemas.js`. The check that prints those messages accepts all three new examples.
+- **The two new questions:** every key is right by hand and by machine, and so are the hints, back-up step and review lines. I planted three wrong keys, one at a time; each turned a lesson test red.
+- **The sweep's 54 texts:** the same shapes and the same exponents, with no duplicates (1,672 and 3,338 shapes, as before). The full sweep, `SIMPLIFY_SWEEP=full`, passes.
+- **Ran:** 190 tests in the files it changes and the ones beside them, 0 fail. Switch ledger, lint and writing check are clean. Browser: both lesson drivers, `feedbackTeaches`, `afterLastMiss` and `divisionReplay` pass.
+- **Not run:** the full platform suite and all of `tests/tools`. The lane reports both green.
+- **Test names removed:** none.
+
 ## OWN-LESSON-QUESTIONS (`claude/lane-blank-submit` at `bfb8712b4`)
 
 **OWN-LESSON-QUESTIONS `da32f97e0e21`: TAKE, nothing owed.** It replaces `5989db774cd6`, which was TAKE WITH CHANGES. The questions, keys, standards and marking are right. The merge is the owner's own yes. Two lesson files are replaced with our own.
