@@ -1,6 +1,6 @@
 # Larger text (M and N), without groups 2 and 3
 
-`A11Y-M-N-LARGER-TEXT-ALONE.patch`, sha256 `226826bbf6932ad022f6c8cf313cc235f4fc90e56c83b4b591b525ee33e0ed9b`, 46,146 bytes, on the tree of #928's finished merge, `445bad634391742b8f6531410eb36d2df9c73d2a` (commit `6dd58cbca`); tree `c0f9e067a2ff3bc5f25d75ea36e2f67abcb92a9b`.
+`A11Y-M-N-LARGER-TEXT-ALONE.patch`, sha256 `26052c613b56c89445bccf9f005c35f4b2d28fb54f5829cecf4a80b23c3ea61b`, 47,496 bytes, on #954's branch after #928, commit `ae3003d92`, tree `91a552ff0ea13ee37342bb017966aa2f999ae92c` (main is to have this tree when #954 merges); tree `ffed40eb3b7b23cde018d7bfa26788f64c5fcc23`.
 
 **What it is.** `01-A11Y-M-LARGER-TEXT` and `02-A11Y-N-LARGER-TEXT-RECORD` of group 3, so that larger text need not wait for group 2. The changed lines in `src/`, `functions/` and `tests/` are the same as there; only ledger files are joined differently. What a student sees, with pictures: `docs/handoffs/lanes/accessibility-fixes/delivery.md`, sections M and N.
 
@@ -16,7 +16,7 @@
 | Check | Result |
 | --- | --- |
 | Ledger | exit 0 |
-| Accessibility cases | 30 of 30 |
-| The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | every command exits 0 |
-| Full platform suite | running |
+| On #928, before the last cut: accessibility cases | 30 of 30 |
+| On #928: the commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | every command exits 0 |
+| On #954: accessibility cases, CI job commands, full platform suite | running |
 | Audit | audit eight took M, and group 3 with N in it, on 24 December. It has not read this file |

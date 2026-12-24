@@ -4,10 +4,10 @@
 
 | Patches | State |
 | --- | --- |
-| Group 1 and its fix | pushed to #928, waiting for its CI and the integrator's merge |
-| Groups 2 and 3, `slice-patches/groups/` | cut again on #928. Audit eight: TAKE for both. Each patch needs the owner's yes |
+| Group 1 and its fix | **on main** since 24 December (#928, `96734c77e`) |
+| Groups 2 and 3, `slice-patches/groups/` | cut again on #954, runs under way. Audit eight: TAKE for both on #928; the product code is the same. With the owner as Q476 |
 | Larger text alone (M and N), `slice-patches/larger-text-alone/` | the same code as in group 3; its own runs are under way |
-| "Assign to class" (W), `slice-patches/after-group-3/` | new cut, full run clean. Audit nine: TAKE, with the owner's yes, still to be asked |
+| "Assign to class" (W), `slice-patches/after-group-3/` | new cut, full run clean. Audit nine: TAKE, with the owner's yes, with the owner as Q476 |
 
 M and N go in one release. R goes with M, O and Q, or after them.
 The list for the owner's yes: [`accessibility-fixes/owner-list-2026-12-24.md`](accessibility-fixes/owner-list-2026-12-24.md).

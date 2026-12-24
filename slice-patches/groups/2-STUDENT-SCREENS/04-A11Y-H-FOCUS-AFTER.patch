@@ -28,15 +28,18 @@ index d3d9adc70de7f104b4251620fa007995c323b79e..4f8865ae53b4adad706a7f962bfcc5d0
  {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..e225c6124905b3be4cac904e96220f1ac52f6987
---- /dev/null
+index c8f20a9eeb00ae4d886fb15cb04ebeedd64e7cd3..6e7d60ba8e596b3cbe669888599fdf0db97312d8 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
+ {"key":"1052b783f54e4b9c","at":"+458","box":"a","what":"On a narrow STAAR screen, References and the calculator take turns (polish walk row 388); waits for the owner's yes; notes/staar-one-window.md"},
+ {"key":"762257e854aee3e2","at":"+445,4","box":"a","what":"On a narrow STAAR screen, References and the calculator take turns (polish walk row 388); waits for the owner's yes; notes/staar-one-window.md"},
+-{"key":"bca4b31cd4066289","at":"+91,9","box":"a","what":"On a narrow STAAR screen, References and the calculator take turns (polish walk row 388); waits for the owner's yes; notes/staar-one-window.md"}
++{"key":"bca4b31cd4066289","at":"+91,9","box":"a","what":"On a narrow STAAR screen, References and the calculator take turns (polish walk row 388); waits for the owner's yes; notes/staar-one-window.md"},
 +{"key":"dbabfb34fc416a35","at":"+466,5","box":"a","what":"NEEDS THE OWNER'S YES. F25: focus the References button (WCAG 2.4.3)"},
 +{"key":"fd81c5670f130175","at":"+678","box":"a","what":"NEEDS THE OWNER'S YES. F25: closing References does it"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json b/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..7bd12a5c1c5337dc805c9bbedce85b079104ca46
@@ -75,10 +78,10 @@ index b29c70938385d2395328bf34e91c20335be62ca3..7b438aea93403807cb6f474f4ae30f04
            <h1 style={screenTitle}>{summary.title}</h1>
            <p style={{ lineHeight: 1.55 }}>{summary.message}</p>
 diff --git a/src/components/staar/StaarShell.jsx b/src/components/staar/StaarShell.jsx
-index 3edc18decb78fdd182348622d454883d3187397c..751149abc21f28aa985fde5afdacedeb75f2c9c8 100644
+index 8b1dcf4e1a7840aa0a9887329c1fbc36b7a4e969..f238e5a56d267e9286ac0f7eab81e8f0f767fb24 100644
 --- a/src/components/staar/StaarShell.jsx
 +++ b/src/components/staar/StaarShell.jsx
-@@ -463,6 +463,11 @@ export default function StaarShell({
+@@ -476,6 +476,11 @@ export default function StaarShell({
      const button = shell?.querySelector('.staar-tool[data-staar-tool="calculator"]:not([disabled])') || shell?.querySelector('[data-staar-tool="toolsMenu"]');
      button?.focus({ preventScroll: true });
    };
@@ -90,7 +93,7 @@ index 3edc18decb78fdd182348622d454883d3187397c..751149abc21f28aa985fde5afdacedeb
    const toolButton = (tool) => (
      <button
        key={tool.id}
-@@ -670,7 +675,7 @@ export default function StaarShell({
+@@ -683,7 +688,7 @@ export default function StaarShell({
          />
        ) : null}
        {panel === 'references' ? (

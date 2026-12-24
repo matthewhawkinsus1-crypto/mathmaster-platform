@@ -117,22 +117,23 @@ index 0000000000000000000000000000000000000000..d4a3f4bd11f9fc97fb62ff6a7d645925
 +
 +Held by `tests/browser/accessibilityFixes/cases/notice-room.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index 7a1360d547834e3f07289a702a5c840b357d83e8..ed1898d6f04301bb257aa1d8e9411fee8de2b520 100644
+index 48145f34a543bbc074d10278d521db02df988ebb..7ca6823db962edb6e9564b1d5053de7c7a64acca 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
-@@ -1,5 +1,7 @@
+@@ -1,6 +1,8 @@
  [
 +{"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
  {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 +{"key":"6c0f40df297530e8","at":"+363,11","box":"a","what":"NEEDS THE OWNER'S YES. F39: the edges are the theme's strongest colour, not black in both themes (WCAG 1.4.11)"},
  {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
- {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 7ff317b9dab282727b62315063f1d3da3461ec13..149f38588b4bfe9d85a248a874ddd928082b7583 100644
+index eb03153bdd2d45b4800e475b183d20757b00ecf2..67e0cfc7b3605dd2720cde3b559ff5f8840af2bb 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -10,6 +10,7 @@
+@@ -11,6 +11,7 @@
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -140,7 +141,7 @@ index 7ff317b9dab282727b62315063f1d3da3461ec13..149f38588b4bfe9d85a248a874ddd928
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
-@@ -17,6 +18,7 @@
+@@ -19,6 +20,7 @@
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -158,13 +159,14 @@ index 0000000000000000000000000000000000000000..a41013b013ebaf8da86d0dadae879d90
 +{"key":"dce1aa62fe345c2b","at":"+876","box":"a","what":"NEEDS THE OWNER'S YES. The same change as the rest of this file"}
 +]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 8a13955e981bf2e93a45aa078bdc38e450081585..8a6eea190025fd3b55391f6866e38de38c5f12a2 100644
+index 1d2df77cb44edc69490d1ef24d1f0ff3ec2f7995..57a6a8287f3f83b839fbd51feafffcea240ab388 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,16 +1,25 @@
+@@ -1,17 +1,26 @@
  [
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
 +{"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
@@ -188,19 +190,22 @@ index 8a13955e981bf2e93a45aa078bdc38e450081585..8a6eea190025fd3b55391f6866e38de3
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index b7f7192552c273758c15e2b79d16c8d5e38a6d6a..74b6d8965b09b23b6611d59d8342142c8e48b5c9 100644
+index 5ad9fc308d6e9f1992b8d0afd946778beb7b646b..c322934e687caab3114539480f42cc07d4f72006 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,13 +1,18 @@
+@@ -1,16 +1,21 @@
  [
  {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"94106f331e028b39","at":"+1019","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
  {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
  {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
@@ -208,8 +213,8 @@ index b7f7192552c273758c15e2b79d16c8d5e38a6d6a..74b6d8965b09b23b6611d59d8342142c
  {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 +{"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
  {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
- {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"}
- ]
+ {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"},
+ {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
 diff --git a/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json b/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..6d3e85aadbf6f3a713a71da404a4aa6211092fd6
@@ -269,23 +274,26 @@ index 0000000000000000000000000000000000000000..16a52b65c7569817c48e81882318a592
 +{"key":"1784ad4750c7e6a7","at":"+273,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..088fd0c0b30eacf713230fc99981740c0aeb4c32
---- /dev/null
+index 75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a..46c7659779405e019c14da0a89b33e00f0dc146f 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
-+]
+@@ -1,3 +1,4 @@
+ [
++{"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..c20bfd48218d447cad933f0630df716f68f887f9
---- /dev/null
+index 43605c44bde0ddec89843c3248e442752b7539e8..91e75fc2c84b44a59bd4a35f5eaf6d9de9047d02 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
-+]
+@@ -1,6 +1,7 @@
+ [
+ {"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..cb76988980e244a2c300a7aea1e153f1da9a3a0b
@@ -364,7 +372,7 @@ index 0000000000000000000000000000000000000000..ba071b0d6aa44dbedfa651a8271c4b49
 +{"key":"8f4becd7536d0fd2","at":"+45","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
 +]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index 4396d6314bee579ca4c55fdcdcdcfc76b566d5fb..6069ac7a108e79442510d6a018f288ea783711c4 100644
+index 2c0c937b326cb8d035987d1bcd528f0d60df0a95..0d73f7d31d5536212aca8ae6e886605dcaef9cc5 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
 @@ -1,4 +1,5 @@
@@ -436,7 +444,7 @@ index 0000000000000000000000000000000000000000..9358ee7dd176b36d97d01325c27d6b60
 +{"key":"512a398102617f12","at":"+54,7","box":"a","what":"NEEDS THE OWNER'S YES. G5: a long notice scrolls inside itself where it would cover most of the window (WCAG 1.4.4)"}
 +]
 diff --git a/src/App.css b/src/App.css
-index e7cb4a41e0494a2b83f4e9f8bf4ea3e46c0d863b..d5ecf27cf08ebd3ad6b5ef18d9bc4d4d566b884a 100644
+index 35b0b7f6244e4fc74faabb3f6c9de8609b45d3c3..48a7731049701003870edfce8ad88a4ac65a3d6f 100644
 --- a/src/App.css
 +++ b/src/App.css
 @@ -350,17 +350,6 @@
@@ -477,7 +485,7 @@ index e7cb4a41e0494a2b83f4e9f8bf4ea3e46c0d863b..d5ecf27cf08ebd3ad6b5ef18d9bc4d4d
  
  /* ------------------------------------------------- Responsive dashboard pass
 diff --git a/src/App.jsx b/src/App.jsx
-index 990d554516e2d74c7bc7f78666af0aeeb5b01c41..992c88d5f6ca060af982e5f69209f0d7bc40fd5c 100644
+index 3562b5fce9658d0cb9c6611b11e6be037951ca69..58945a64c9c98f2f317bde5c0fbd10ba21e7e07f 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,8 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -513,7 +521,7 @@ index 04e3d2386cf8349c1086ba9f150de2771a2bedbd..ccfeb163d0582e617e20d10f55acaf51
    return (
      <div
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 706dc9f9357367970838e51f7e1d2c4ef5449fea..7ce39c7b5d980124a7858e23aed2049fafa16a88 100644
+index f5217716801a748483d722073a16743d6a112e6e..6c47519b9f0fd746cd4e6887dc272199a90e2736 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -130,6 +130,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
@@ -623,10 +631,10 @@ index 706dc9f9357367970838e51f7e1d2c4ef5449fea..7ce39c7b5d980124a7858e23aed2049f
            grading vocabulary ("records the daily DOL grade during the active
            class window"), louder than the task it sat under. */}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 03b2224b8569f8919301ee647da921d8acc9ae01..a090f345962bb7dacdce0023aa8a7d4daf5d0cc1 100644
+index 30bf4a653151c311c8d9a8437c8943834c988992..f0a0729501474725863b1e972b1408ad8e6e3258 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -892,7 +892,6 @@ export function createAssignmentWorkspaceView(
+@@ -895,7 +895,6 @@ export function createAssignmentWorkspaceView(
            backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
            minHeight: '100vh',
            padding: '20px',
@@ -634,7 +642,7 @@ index 03b2224b8569f8919301ee647da921d8acc9ae01..a090f345962bb7dacdce0023aa8a7d4d
          }}
        >
          {/*
-@@ -1035,9 +1034,9 @@ export function createAssignmentWorkspaceView(
+@@ -1038,9 +1037,9 @@ export function createAssignmentWorkspaceView(
                  )}
                </div>
                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -646,7 +654,7 @@ index 03b2224b8569f8919301ee647da921d8acc9ae01..a090f345962bb7dacdce0023aa8a7d4d
                  {/* Which version a section hands out is the teacher's setting,
                      not something a student acts on (pass 3, RUN-16). */}
                  {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
-@@ -1070,7 +1069,7 @@ export function createAssignmentWorkspaceView(
+@@ -1073,7 +1072,7 @@ export function createAssignmentWorkspaceView(
                )}
              </div>
  
@@ -655,7 +663,7 @@ index 03b2224b8569f8919301ee647da921d8acc9ae01..a090f345962bb7dacdce0023aa8a7d4d
                <div style={{ textAlign: 'right', minWidth: 190 }}>
                  <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textTransform: 'uppercase', fontWeight: 900 }}>
                    {preview
-@@ -1244,7 +1243,7 @@ export function createAssignmentWorkspaceView(
+@@ -1247,7 +1246,7 @@ export function createAssignmentWorkspaceView(
                    </span>
                    <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
                  </div>
@@ -766,7 +774,7 @@ index 1cd8700a86665f033ab6a5bb44d571c26e057a8e..a056cfad76e7e3e5dcc78be8d0573899
      >
        <div style={{ maxWidth: 920, margin: '0 auto' }}>
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index eaf2e33ca68d705779faa0886ab9df7b2ba85341..b4799aca288b295b3702c0b41cd4608e9ae010e4 100644
+index 0af4d14087d85874f48181079bc16ba19716d856..d3241a65ad231d5ee59dbc46dbeb806057a4e542 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
 @@ -458,7 +458,7 @@ export default function StudentDashboardView({
@@ -779,10 +787,10 @@ index eaf2e33ca68d705779faa0886ab9df7b2ba85341..b4799aca288b295b3702c0b41cd4608e
          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 20px) clamp(14px, 3vw, 30px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: saveStatus ? '8px' : '20px', gap: '16px', flexWrap: 'wrap' }}>
            {/* Name and class period only. Nothing about a support plan is ever
 diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
-index 994c99256bf04141bf40e7edd6bb197deeed79d1..16e5df8950b60786bbd75ee716543ed49c0ff8be 100644
+index 019bd1c3b2a18bcb66c6c3e2736501d510a045d8..1fe7ef6f1ab438e23a9d2ac5d63e1cd47b48fe93 100644
 --- a/src/components/student/StudentGradeCenter.jsx
 +++ b/src/components/student/StudentGradeCenter.jsx
-@@ -607,7 +607,6 @@ export default function StudentGradeCenter({
+@@ -610,7 +610,6 @@ export default function StudentGradeCenter({
          fontFamily: '"Segoe UI", sans-serif',
          background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
          minHeight: '100vh', padding: '20px 14px 48px',
@@ -921,7 +929,7 @@ index e73932c2be5d7b6c5f638db3a73f8ff52f13f9b0..da008f14531d797a123e01e9972a696d
                      <td>{support.configured ? 'Yes' : 'No'}</td>
                      <td className="cr-num">{support.measurable.includes('available') ? support.assignmentsAvailable : 'n/a'}</td>
 diff --git a/src/index.css b/src/index.css
-index 0572a1ab4ce2e8245d405994ea2f5647f638b0e3..75d088140b9d943a707e8bb9bea8176293ac6c5f 100644
+index f198583d202eff99803edcd4ab316ba618e38ac2..3dcfbde6f58fcc86a74f32a67aa4c3efdcf9715d 100644
 --- a/src/index.css
 +++ b/src/index.css
 @@ -47,6 +47,38 @@

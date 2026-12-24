@@ -120,7 +120,7 @@ Case F23-page is red without it (all four classes shown) and green with it. Ledg
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
-sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. **New cut, 24 December. Audit nine: TAKE, with the owner's own yes, still to be asked.**
+sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. The same file goes on #954's tree `91a552ff0ea1` too, and gives `7f34995176c9568fdd1d329d8f2ad01ec81130a9`; its full suite there is still to run. **New cut, 24 December. Audit nine: TAKE, with the owner's own yes, still to be asked.**
 
 **New in this cut.** #922 keeps a lesson on the screen while it is assigned with a class selected. On Cancel the lesson leaves the list, and its group with it, so the earlier cut left the keyboard on nothing. Now it goes to the list's heading, "Assignments". New case G6-class: red on the earlier cut's code, green now. All five G6 cases pass, and so does #922's own journey (L, both widths). Ledger exit 0.
 

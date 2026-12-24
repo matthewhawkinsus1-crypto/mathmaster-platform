@@ -1,5 +1,7 @@
 # Accessibility fixes: one list for the owner's yes (24 December 2026)
 
+With the owner as Q476.
+
 Every line is built, has a clean full test run and has been audited. None changes a mark, a grade or points. A yes lets these merge when their checks are green. It releases nothing.
 
 **Recommended: yes to all of them.** The line most people will notice is 1.

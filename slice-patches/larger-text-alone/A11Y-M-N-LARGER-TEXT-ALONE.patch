@@ -41,21 +41,21 @@ index 0000000000000000000000000000000000000000..6c7b26cc7f8a8136d04eff787d05ccf5
 +
 +Held by `tests/browser/accessibilityFixes/cases/larger-text.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index 986124b72c9b60eecd1ab1af8fd49603ef19e55b..64c2f6835c198e0cd8864f88435b36848401d368 100644
+index e0ab3d2c48c05c6ab36d5ad7b3e6484ed38c090b..a84e8471d948ae5940c8be1d106d572aa8761acb 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
  {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
- {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 7ff317b9dab282727b62315063f1d3da3461ec13..84f6ebeeeb83e0c59744acee592be70dae94d737 100644
+index eb03153bdd2d45b4800e475b183d20757b00ecf2..f850adf1ef39772b7a5a3f3c6cbd2847a0691597 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -16,8 +16,10 @@
- {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -18,8 +18,10 @@
+ {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
@@ -67,16 +67,15 @@ index 7ff317b9dab282727b62315063f1d3da3461ec13..84f6ebeeeb83e0c59744acee592be70d
 +{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index c44faf68aaa5862b2d7228a6ff1117f303e952f7..dba6a4673ea44ac77863290f71329738e97db672 100644
+index 789389d2e641905b2efbeeb07846514d9b5ebbcc..fa96d36ad9e6ff33ed667d9c6dc40234ff9dee81 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -3,5 +3,6 @@
- {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+@@ -7,5 +7,6 @@
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
  {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
--{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
-+{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
-+{"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
++{"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 new file mode 100644
@@ -118,23 +117,26 @@ index 0000000000000000000000000000000000000000..16a52b65c7569817c48e81882318a592
 +{"key":"1784ad4750c7e6a7","at":"+273,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..088fd0c0b30eacf713230fc99981740c0aeb4c32
---- /dev/null
+index 75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a..46c7659779405e019c14da0a89b33e00f0dc146f 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
-+]
+@@ -1,3 +1,4 @@
+ [
++{"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..c20bfd48218d447cad933f0630df716f68f887f9
---- /dev/null
+index 43605c44bde0ddec89843c3248e442752b7539e8..91e75fc2c84b44a59bd4a35f5eaf6d9de9047d02 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
-+]
+@@ -1,6 +1,7 @@
+ [
+ {"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
 diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..43f710822b712b0959bb2fd81baff74e4b3fb735
@@ -145,14 +147,14 @@ index 0000000000000000000000000000000000000000..43f710822b712b0959bb2fd81baff74e
 +{"key":"7ed23efeaa557d63","at":"+266,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
 +]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..a6f5ba6aa382a1bda78e8a47be33d35dea7ad108
---- /dev/null
+index e86768122ad8a2f36dd8c325830d9c7c781fd669..71785f70e6ff4da8058638c29e52528bb77dabaa 100644
+--- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"239d3f73841c6dca","at":"+50,18","box":"a","what":"NEEDS THE OWNER'S YES. F37: the root is 120% for a student with larger text, and a button or box with no size of its own follows it"}
-+]
+@@ -1,3 +1,4 @@
+ [
++{"key":"239d3f73841c6dca","at":"+50,18","box":"a","what":"NEEDS THE OWNER'S YES. F37: the root is 120% for a student with larger text, and a button or box with no size of its own follows it"},
+ {"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/layout/largerText.js.json b/docs/plans/switch-ledger/src/platform/layout/largerText.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..d9a883502b334dd5c40feb14d8a2cde5a96a5ef6
@@ -175,7 +177,7 @@ index 0000000000000000000000000000000000000000..d27d5a3e191a465df5da32ad6ee8cfce
 +{"key":"d5c836361580aa08","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"}
 +]
 diff --git a/src/App.css b/src/App.css
-index a0e01d2de944eedcd1ca3b1a9d64eb10c189c76a..ff8c469ffac46be97d2db0d01305ccc9ae5a8407 100644
+index 06e12d2c92943131f23e56db21cb2e06038024e9..0eb8ec96e02b1f9b8e564ea1afd6df2f4586f448 100644
 --- a/src/App.css
 +++ b/src/App.css
 @@ -350,17 +350,6 @@
@@ -197,7 +199,7 @@ index a0e01d2de944eedcd1ca3b1a9d64eb10c189c76a..ff8c469ffac46be97d2db0d01305ccc9
    color: var(--mm-text-strong);
    background: var(--mm-surface) !important;
 diff --git a/src/App.jsx b/src/App.jsx
-index 990d554516e2d74c7bc7f78666af0aeeb5b01c41..574a1e90119908d5855880df83751f5aed55633f 100644
+index 3562b5fce9658d0cb9c6611b11e6be037951ca69..95e4594b1401309b6080a6403ab71c6706f74ada 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -218,10 +220,10 @@ index 990d554516e2d74c7bc7f78666af0aeeb5b01c41..574a1e90119908d5855880df83751f5a
    const [sessionHydrating, setSessionHydrating] = useState(false);
    const [sessionHydrationError, setSessionHydrationError] = useState(null);
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 1d97e7501b011337ba960a08e53424967d16f2fd..e3053fdbf81ccc2960de33b2492b3c409501d47a 100644
+index 438276704926766964619d2e22d015c7fa4b616b..152909493067e41af29ea6e6e2888ede75b19192 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -891,7 +891,6 @@ export function createAssignmentWorkspaceView(
+@@ -894,7 +894,6 @@ export function createAssignmentWorkspaceView(
            backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
            minHeight: '100vh',
            padding: '20px',
@@ -299,7 +301,7 @@ index 1cd8700a86665f033ab6a5bb44d571c26e057a8e..a056cfad76e7e3e5dcc78be8d0573899
      >
        <div style={{ maxWidth: 920, margin: '0 auto' }}>
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index eaf2e33ca68d705779faa0886ab9df7b2ba85341..b4799aca288b295b3702c0b41cd4608e9ae010e4 100644
+index 0af4d14087d85874f48181079bc16ba19716d856..d3241a65ad231d5ee59dbc46dbeb806057a4e542 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
 @@ -458,7 +458,7 @@ export default function StudentDashboardView({
@@ -312,10 +314,10 @@ index eaf2e33ca68d705779faa0886ab9df7b2ba85341..b4799aca288b295b3702c0b41cd4608e
          <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 20px) clamp(14px, 3vw, 30px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: saveStatus ? '8px' : '20px', gap: '16px', flexWrap: 'wrap' }}>
            {/* Name and class period only. Nothing about a support plan is ever
 diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
-index 994c99256bf04141bf40e7edd6bb197deeed79d1..16e5df8950b60786bbd75ee716543ed49c0ff8be 100644
+index 019bd1c3b2a18bcb66c6c3e2736501d510a045d8..1fe7ef6f1ab438e23a9d2ac5d63e1cd47b48fe93 100644
 --- a/src/components/student/StudentGradeCenter.jsx
 +++ b/src/components/student/StudentGradeCenter.jsx
-@@ -607,7 +607,6 @@ export default function StudentGradeCenter({
+@@ -610,7 +610,6 @@ export default function StudentGradeCenter({
          fontFamily: '"Segoe UI", sans-serif',
          background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
          minHeight: '100vh', padding: '20px 14px 48px',
@@ -336,7 +338,7 @@ index 42890218c0b05e7455c05e5b5cedcb5bec8d347b..70f855d097cf74ba62f7d0ea3b1704f2
        <div className="rw-page__inner">
          <header className="rw-header">
 diff --git a/src/index.css b/src/index.css
-index 50fc460a4f877e4cd1cd752b6bccf914ce9d8e95..46b652e29fdb508a8f2319b4bfa41c73132bf5d1 100644
+index 5493f3ffa5eeb0ec9f2680854ffa0f50caaec099..b1c095ba135d5f75eb66ce9c51058eb38a4042aa 100644
 --- a/src/index.css
 +++ b/src/index.css
 @@ -47,6 +47,24 @@

@@ -15,7 +15,7 @@ index 0000000000000000000000000000000000000000..b721e8b670e327369a58baa877130505
 +
 +Held by `tests/browser/accessibilityFixes/cases/your-turn.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..00365348bf33adb229eb27e18e790c8747d6f23b 100644
+index 0b3f3b8993551f7cccb82555983f2f52090c893a..6de7e2ca1c0955eb1181d0979148312b39271c87 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 @@ -1,5 +1,7 @@
@@ -24,8 +24,8 @@ index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..00365348bf33adb229eb27e18e790c87
 +{"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
 +{"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
  {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"},
  {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
- {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..176c58b80ebe68e482775d174b1908c9a297c27f
@@ -38,7 +38,7 @@ index 0000000000000000000000000000000000000000..176c58b80ebe68e482775d174b1908c9
 +{"key":"d289af40793c2f1f","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 127205622d30a6ab412ca3eecd1771bde95d28f1..8cc6c791cc1aef04d8f8c6d8fc97e8034a558cc2 100644
+index 8608c16b950c11611c767d12d9f4dc28bf524182..9215b311e4683b1056cffbbf9633491b4d7299bb 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
 @@ -2741,14 +2741,14 @@ export default function StepByStepAlgebra({

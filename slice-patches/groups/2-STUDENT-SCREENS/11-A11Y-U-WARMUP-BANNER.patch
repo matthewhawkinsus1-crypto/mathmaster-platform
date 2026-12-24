@@ -14,7 +14,7 @@ index 0000000000000000000000000000000000000000..62c8aff1bdf7ae21bb79ffc1a127536f
 +
 +Held by `tests/browser/accessibilityFixes/cases/warmup-banner.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index b41f69dee38bd0ba26381a8b083e0d821dc2f1cc..4396d6314bee579ca4c55fdcdcdcfc76b566d5fb 100644
+index c0d4b7183f256593281121846ac8cb8c3963031a..2c0c937b326cb8d035987d1bcd528f0d60df0a95 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
 @@ -1,7 +1,7 @@
@@ -25,12 +25,12 @@ index b41f69dee38bd0ba26381a8b083e0d821dc2f1cc..4396d6314bee579ca4c55fdcdcdcfc76
 +{"key":"a8a142a9d90c060a","at":"+592,8","box":"a","what":"NEEDS THE OWNER'S YES. G4: the Warm-Up banner scrolls away where it would cover most of the window (WCAG 1.4.4)"},
  {"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
  {"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
- {"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
+ {"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 diff --git a/src/index.css b/src/index.css
-index 1b14c733626daaeff54c30d133723fa760099161..0572a1ab4ce2e8245d405994ea2f5647f638b0e3 100644
+index c2bfa7fb2f54155509aee2ac6becad1e645decb0..f198583d202eff99803edcd4ab316ba618e38ac2 100644
 --- a/src/index.css
 +++ b/src/index.css
-@@ -559,6 +559,12 @@ body :is(
+@@ -568,6 +568,12 @@ body :is(
  .mm-assignment-card__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
  .mm-assignment-card__above,
  .mm-assignment-card :is(a, button, summary, select, input):not(.mm-assignment-card__open) { position: relative; z-index: 1; }

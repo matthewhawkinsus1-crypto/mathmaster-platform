@@ -14,16 +14,17 @@ index 0000000000000000000000000000000000000000..2c5161dbe72da3da6dbd588d93a40672
 +
 +Held by `tests/browser/accessibilityFixes/cases/box-edges.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index 50df5e3061b776767d09ffd5052d0c6c94a3a260..41cfd37db4cb84ac59c944523a070066372238fc 100644
+index 7019121c7d7c0c782858b52fd0a31330fe55bdb9..f54a94ed3b3d9b6816a3ccddc50f3d74c62f29bf 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
-@@ -1,4 +1,7 @@
+@@ -1,5 +1,8 @@
  [
  {"key":"5582a67f04901d77","at":"+275","box":"a","what":"NEEDS THE OWNER'S YES. F1: the math box's ring at full strength (WCAG 1.4.11)"},
--{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"}
-+{"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
+ {"key":"6c3b7ea942f738af","at":"+279,8","box":"a","what":"NEEDS THE OWNER'S YES. F1: the ring of the math box and its keys button is drawn inside the edge, where their wrapper does not cut it off (WCAG 2.4.7)"},
+-{"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
 +{"key":"bb405ab411289e30","at":"+147,8","box":"a","what":"NEEDS THE OWNER'S YES. F2: box edges use the control-edge colour, those with a faint inline edge too (WCAG 1.4.11)"},
 +{"key":"bc393526859a7e37","at":"+207","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"},
++{"key":"cccbacc34e392d91","at":"+267,9","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"dc451a2b001e1943","at":"+355","box":"a","what":"NEEDS THE OWNER'S YES. F2: the same colour"}
  ]
 diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
@@ -37,7 +38,7 @@ index 21e163e214930e077bbbf15edb4d1ab213d0b9f8..a81d7d68d1a83c9169073f8e01996933
  {"key":"e80232db40bef38c","at":"+61,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
  ]
 diff --git a/src/index.css b/src/index.css
-index cf4b08b98c03311adccf1c5680f053635072364d..981254be53948f68413014e43be01fd34efa2f03 100644
+index 14a4e82b1546fcc3387fc8adab89b688a3375919..92102eeaabc75064d148456c24ee47398cc21473 100644
 --- a/src/index.css
 +++ b/src/index.css
 @@ -144,7 +144,14 @@ code {
@@ -65,7 +66,7 @@ index cf4b08b98c03311adccf1c5680f053635072364d..981254be53948f68413014e43be01fd3
  }
  
  /* A MATH BOX'S PLACEHOLDER ("Type your answer", an example) IS READABLE (AX17).
-@@ -345,7 +352,7 @@ body :is(
+@@ -354,7 +361,7 @@ body :is(
    background: var(--mm-input-bg) !important;
    color: var(--mm-input-text) !important;
    -webkit-text-fill-color: var(--mm-input-text) !important;

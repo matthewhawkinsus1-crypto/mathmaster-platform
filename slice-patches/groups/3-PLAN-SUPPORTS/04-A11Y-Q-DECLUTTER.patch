@@ -24,10 +24,10 @@ index 0000000000000000000000000000000000000000..abec7e69eae556cdbe56be9baea9f569
 +
 +Held by `tests/browser/accessibilityFixes/cases/declutter.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 84f6ebeeeb83e0c59744acee592be70dae94d737..149f38588b4bfe9d85a248a874ddd928082b7583 100644
+index f850adf1ef39772b7a5a3f3c6cbd2847a0691597..67e0cfc7b3605dd2720cde3b559ff5f8840af2bb 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -10,16 +10,16 @@
+@@ -11,6 +11,7 @@
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -35,7 +35,8 @@ index 84f6ebeeeb83e0c59744acee592be70dae94d737..149f38588b4bfe9d85a248a874ddd928
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
- {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -18,10 +19,9 @@
+ {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 -{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
@@ -48,13 +49,14 @@ index 84f6ebeeeb83e0c59744acee592be70dae94d737..149f38588b4bfe9d85a248a874ddd928
 +{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 8a13955e981bf2e93a45aa078bdc38e450081585..8a6eea190025fd3b55391f6866e38de38c5f12a2 100644
+index 1d2df77cb44edc69490d1ef24d1f0ff3ec2f7995..57a6a8287f3f83b839fbd51feafffcea240ab388 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,16 +1,25 @@
+@@ -1,17 +1,26 @@
  [
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
 +{"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
 +{"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
@@ -78,22 +80,24 @@ index 8a13955e981bf2e93a45aa078bdc38e450081585..8a6eea190025fd3b55391f6866e38de3
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 399ef2304989ed664b4f8062c1f56e29c104bc4a..74b6d8965b09b23b6611d59d8342142c8e48b5c9 100644
+index 5781229a1f0db22e3d03bf7c67d4e4afde756840..c322934e687caab3114539480f42cc07d4f72006 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,8 +1,12 @@
+@@ -1,10 +1,14 @@
  [
  {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 +{"key":"94106f331e028b39","at":"+1019","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
  {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
- {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
 diff --git a/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json b/docs/plans/switch-ledger/src/components/student/AssignmentGroup.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..6d3e85aadbf6f3a713a71da404a4aa6211092fd6
@@ -153,7 +157,7 @@ index 2e01127fe6bcfe592d283b20e536af7031a76e0f..4baabc51bcdfa4e93a7f4646e8f68363
  {"key":"d0ce288ea01b884f","at":"+140","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
  {"key":"dbaf0c70ca5f547b","at":"+294","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index 3db5602a510c6062d91606fd57ece3a1a5da83fb..6069ac7a108e79442510d6a018f288ea783711c4 100644
+index 36487d8b3ecc5ad53b1776c3f07e0deeeaa85597..0d73f7d31d5536212aca8ae6e886605dcaef9cc5 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
 @@ -1,5 +1,5 @@
@@ -188,7 +192,7 @@ index d27d5a3e191a465df5da32ad6ee8cfceb5eb1c56..da0ac253735de84242fb317bbeb40541
 +{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index 574a1e90119908d5855880df83751f5aed55633f..992c88d5f6ca060af982e5f69209f0d7bc40fd5c 100644
+index 95e4594b1401309b6080a6403ab71c6706f74ada..58945a64c9c98f2f317bde5c0fbd10ba21e7e07f 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -208,7 +212,7 @@ index 574a1e90119908d5855880df83751f5aed55633f..992c88d5f6ca060af982e5f69209f0d7
    const [sessionHydrating, setSessionHydrating] = useState(false);
    const [sessionHydrationError, setSessionHydrationError] = useState(null);
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 706dc9f9357367970838e51f7e1d2c4ef5449fea..7ce39c7b5d980124a7858e23aed2049fafa16a88 100644
+index f5217716801a748483d722073a16743d6a112e6e..6c47519b9f0fd746cd4e6887dc272199a90e2736 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -130,6 +130,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
@@ -318,10 +322,10 @@ index 706dc9f9357367970838e51f7e1d2c4ef5449fea..7ce39c7b5d980124a7858e23aed2049f
            grading vocabulary ("records the daily DOL grade during the active
            class window"), louder than the task it sat under. */}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 1ab094dc7d091652b0f3202f0c820d5850d32d1c..a090f345962bb7dacdce0023aa8a7d4daf5d0cc1 100644
+index f5e8dd60ddf8101ac69f4523b74813eefb3e0595..f0a0729501474725863b1e972b1408ad8e6e3258 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -1034,9 +1034,9 @@ export function createAssignmentWorkspaceView(
+@@ -1037,9 +1037,9 @@ export function createAssignmentWorkspaceView(
                  )}
                </div>
                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -333,7 +337,7 @@ index 1ab094dc7d091652b0f3202f0c820d5850d32d1c..a090f345962bb7dacdce0023aa8a7d4d
                  {/* Which version a section hands out is the teacher's setting,
                      not something a student acts on (pass 3, RUN-16). */}
                  {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
-@@ -1069,7 +1069,7 @@ export function createAssignmentWorkspaceView(
+@@ -1072,7 +1072,7 @@ export function createAssignmentWorkspaceView(
                )}
              </div>
  
@@ -342,7 +346,7 @@ index 1ab094dc7d091652b0f3202f0c820d5850d32d1c..a090f345962bb7dacdce0023aa8a7d4d
                <div style={{ textAlign: 'right', minWidth: 190 }}>
                  <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textTransform: 'uppercase', fontWeight: 900 }}>
                    {preview
-@@ -1243,7 +1243,7 @@ export function createAssignmentWorkspaceView(
+@@ -1246,7 +1246,7 @@ export function createAssignmentWorkspaceView(
                    </span>
                    <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
                  </div>
@@ -455,7 +459,7 @@ index 5d59fceb1529548df3f3d01b1ce953a1e5f00c47..5c2b1ba672400b90457d4a4c3e245a1e
              )}
            </div>
 diff --git a/src/index.css b/src/index.css
-index 5eff4e9952e32ce9472d79b49144080e2b8164f2..75d088140b9d943a707e8bb9bea8176293ac6c5f 100644
+index 779e6e90baf21860ebbc4add044701e57a744e7a..3dcfbde6f58fcc86a74f32a67aa4c3efdcf9715d 100644
 --- a/src/index.css
 +++ b/src/index.css
 @@ -65,6 +65,20 @@
