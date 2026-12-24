@@ -4,7 +4,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 ## 2026-12-24, 14:55 UTC: this lane has stopped building
 
-By the lead's rules of today. The printed worksheet has no line of its own on the priority list, so nothing new is built, cut or run here until the lead asks by name. Nothing was running. Every patch is audited, and waits.
+By the lead's rules of today. The integrator has since put printed worksheets on line 2 of the priority list. For 1, 2, 2B and 3 the next step is the cheap check on the firm base, tree `62ee00308b54`, when the lead names its ref; everything after 3 stays as it is. Until then nothing is built, cut or run here. Nothing was running. Every patch is audited, and waits.
 
 `main` is `0949942742b6` (#990 to #993). Cheap check only: every patch file applies with the same sha256, ledger 0 with each of the seven joins and for 4B, 4C and 22 each on its parent, the ledger-order test passes, the sheet's own tests 139 of 139 (tree `b81f3a710a62`), no shared file. The trees in `slice-patches/README.md` stay those of `8397800f19fe`; the firm base is still to come. Of the open pull requests, only #871, #872 and #989 share a file with this lane: `vite.config.js`, with P.
 
