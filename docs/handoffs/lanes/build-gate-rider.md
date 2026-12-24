@@ -4,6 +4,13 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (24 December 2026)
 
+**Audit one took 9G (14:44 UTC, 24 December).** In full:
+
+> From audit one: 9G, e217c4b8c27d: TAKE, after 9F. It is better than the second try. Four breaks of mine (wheel, finger, key not noticed; the page always following) each turn their own checks red. Under heavy load your old check failed 1 of 2 here, on "a last miss, by finger: scrolled while the cart was rolling"; 9G passed 2 of 2.
+> One number to put right on your page if it is there: on main 8397800f19fe the tree after 9G is 3c7f24e0df3b. 09c0e28bc7bb is after EXIT-TICKET-TIMING-ENDS. The other two are as you give them.
+
+Both trees are right and the README now gives both: `09c0e28bc7bb…` with EXIT-TICKET-TIMING-ENDS under the stack, as it will land, `3c7f24e0df3b…` without it (made again here).
+
 **9G is cut, a test only, for audit one to read; main is `8397800f19fe` and every patch applies there (14:00 UTC, 24 December).** `slice-patches/gate-rider/GATE-RIDER-9G-SCROLL-TEST.patch`, sha256 `e217c4b8c27d96d8a62d4cfe99e131d8ceff3d67a4ee9247d1f15eb50b6cbea4`; it goes after 9F. What it does, its runs and all trees are at the top of `slice-patches/gate-rider/README.md`. In short: the ride waits for the scroll, so no second try is needed; 10 of 10 under load, red 10 of 10 with the fault planted beside it; the whole file 341 of 341.
 
 - **Main `8397800f19fe` (#988):** every patch, and the held one, applies with the same sha256; no new cut. Whole stack with 9G `271c525d73c5…`, with the held patch `0f51b5fbebf1…`. Ledger 0; order test 14 of 14 after each; 178 and 291 nearby tests. No file is changed by both sides, so no suite was started again.
