@@ -14,6 +14,8 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
 | 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
+| 7 | 18 questions that named a picture, now drawn with what My Math Path already has | Written, in neither bank; lands after patch 5; with audits eight and ten | `slice-patches/GRADES-6-8-6-drawn-pictures-delivery.md` |
+| 8 | Five new kinds of picture (set diagram, number line, shaded grid, chips, squares on a right triangle), and 24 questions | Built, off (`PATH_DATA_DISPLAYS`); lands after patch 6; with audits eight and ten | `slice-patches/GRADES-6-8-7-pictures-delivery.md` |
 
 ## Five teacher faults
 
@@ -51,7 +53,7 @@ The first five are on `main` since 23 December (#944). `delete-sees-moved-studen
 The two are separate. Do one or both. I tried these steps in a scratch copy with both on: every question graded right, and only the pinned tests in step 5 failed.
 
 1. Flip the switch: `PATH_DATA_DISPLAYS` in `functions/shared/dataDisplaySwitch.mjs`, or `PLACE_A_POINT` in `functions/shared/placePointSwitch.mjs`.
-2. Move the drafts into the bank. Each question in `drafts/data-displays/` or `drafts/place-a-point/` replaces the question with the same id, or is added if there is none. Do it in three places: `drafts/grade*.json`, `seed/pathQuestionBank/` and `functions/seeds/pathQuestionBank/`. The version numbers are already raised.
+2. Move the drafts into the bank. Each question in `drafts/data-displays/`, `drafts/drawn-pictures/`, `drafts/pictures/` or `drafts/place-a-point/` replaces the question with the same id, or is added if there is none. Do it in three places: `drafts/grade*.json`, `seed/pathQuestionBank/` and `functions/seeds/pathQuestionBank/`. The version numbers are already raised.
 3. Run `node scripts/rebuild-path-manifest.mjs` and copy the coverage manifest to `functions/seeds/pathQuestionBank/`. Then run `npm run release:path:build`.
 4. For place a point, run `node scripts/report-server-grading-coverage.mjs --write`.
 5. Update the tests that pin today's state: the counts (`pathSeedMirrorSync`, `pathBuiltInBankValidation`, `siteClaimsStandards`), and the "off as shipped" tests of the piece. `placePointOnTheLine` has a helper that turns the switch on; it is no longer needed.
@@ -114,6 +116,8 @@ Things I passed that fall short of a commercial product. I changed none of them.
 16. **A saved lesson whose questions fail today's checks cannot be opened in "Review / Edit Setup".** A message says so, and Dates & Classes still moves its dates. The integrator ruled to leave it as it is for now.
 17. **The delete dialog does not see a moved student's work on an ordinary lesson.** Now built: `delete-sees-moved-students`.
 18. **With two TEAMS sections linked, removing one and saving unlinks that one without a question.** Finding 58 asks only when the class would be left with none. Raised by audit nine.
-19. **54 questions name a picture that is never drawn.** The list and the worst five are in `grades-6-8-pictures-check.md`. 13 have a drawn version waiting in patches 2, 3 and 5.
+19. **54 questions name a picture that is never drawn.** The list and the worst five are in `grades-6-8-pictures-check.md`. All now have a drawn version waiting, in patches 2, 3, 5, 6 and 7.
 20. **8.9 `workspace-intersection` says "Graph" two lines that are already drawn.** The student only reads where they cross.
 21. **The word "generated" reaches students in grade 8.** Examples: "Plot the generated point" (8.5A) and "has generated y-intercept 4" (8.5I).
+22. **On a phone, a graph's "y" touches the top number on its side.** Seen at 390 and 320 wide on every graph question. The numbers there are also very small.
+23. **In dark mode the choices get letters A to D; in light mode they do not.** Seen on My Math Path choice questions in the practice screen. A question whose own labels are A to D then reads "B: Point C".

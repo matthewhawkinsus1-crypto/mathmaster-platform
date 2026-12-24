@@ -1,0 +1,5109 @@
+From 918c35ae0baf5498d249f3a0e0f41a2c5f1ee572 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:32:45 +0000
+Subject: [PATCH 1/3] Draw five more pictures behind the data displays' switch,
+ and 24 questions that read one
+
+A set diagram, a number line, a shaded grid, counting chips and the squares on a
+right triangle. The questions are drafts, in neither bank.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/pictures/grade6.json             | 1419 ++++++++++++++++
+ drafts/pictures/grade7.json             |  646 +++++++
+ drafts/pictures/grade8.json             | 2065 +++++++++++++++++++++++
+ functions/lib/mathPath.js               |    7 +-
+ functions/shared/dataDisplay.mjs        |    8 +
+ functions/shared/mathPicture.mjs        |  125 ++
+ src/components/student/DataDisplay.jsx  |   45 +-
+ src/components/student/MathPicture.jsx  |  167 ++
+ src/components/student/displayParts.jsx |   45 +
+ tests/platform/pathPictures.test.mjs    |  285 ++++
+ 10 files changed, 4767 insertions(+), 45 deletions(-)
+ create mode 100644 drafts/pictures/grade6.json
+ create mode 100644 drafts/pictures/grade7.json
+ create mode 100644 drafts/pictures/grade8.json
+ create mode 100644 functions/shared/mathPicture.mjs
+ create mode 100644 src/components/student/MathPicture.jsx
+ create mode 100644 src/components/student/displayParts.jsx
+ create mode 100644 tests/platform/pathPictures.test.mjs
+
+diff --git a/drafts/pictures/grade6.json b/drafts/pictures/grade6.json
+new file mode 100644
+index 000000000..785ed2fea
+--- /dev/null
++++ b/drafts/pictures/grade6.json
+@@ -0,0 +1,1419 @@
++{
++  "courseId": "grade6",
++  "documents": [
++    {
++      "id": "mm_gen_6_6_2A_whole-number",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2A:gen-whole-number",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2A",
++      "taskType": "conceptual",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Which region of the diagram does ${{n}}$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Sets of numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "R"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionQ"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A whole number goes in the innermost box.",
++        "reasoning": [
++          "${{n}}$ is a whole number. It has no part left over and no minus sign.",
++          "That is region Q."
++        ],
++        "answerSummary": "Region Q"
++      },
++      "attemptFeedback": [
++        "It is an integer too. Choose the smallest set that holds it."
++      ],
++      "supportHints": [
++        "Is ${{n}}$ a whole number? Then use the smallest box that fits."
++      ],
++      "generator": {
++        "parameters": {
++          "n": {
++            "type": "int",
++            "min": 0,
++            "max": 60
++          }
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "R"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A whole number goes in the innermost box.",
++            "reasoning": [
++              "${{n}}$ is a whole number. It has no part left over and no minus sign.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A whole number goes in the innermost box.",
++            "reasoning": [
++              "${{n}}$ is a whole number. It has no part left over and no minus sign.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "P"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A whole number goes in the innermost box.",
++            "reasoning": [
++              "${{n}}$ is a whole number. It has no part left over and no minus sign.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_6_6_2A_negative-integer",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2A:gen-negative-integer",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2A",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Which region of the diagram does ${{n}}$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Sets of numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "R"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionR"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A negative integer is not a whole number.",
++        "reasoning": [
++          "${{n}}$ is an integer, but whole numbers are never below $0$.",
++          "That is region R."
++        ],
++        "answerSummary": "Region R"
++      },
++      "attemptFeedback": [
++        "Whole numbers start at $0$ and go up."
++      ],
++      "supportHints": [
++        "Start inside the smallest box. If the number does not fit there, move out one box."
++      ],
++      "generator": {
++        "parameters": {
++          "n": {
++            "type": "int",
++            "min": -60,
++            "max": -1
++          }
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "R"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "${{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "${{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "P"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "${{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_6_6_2A_proper-fraction",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2A:gen-proper-fraction",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2A",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Which region of the diagram does $\\frac{ {{a}} }{ {{b}} }$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Sets of numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "R"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionP"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A fraction between $0$ and $1$ is not an integer.",
++        "reasoning": [
++          "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++          "That is region P."
++        ],
++        "answerSummary": "Region P"
++      },
++      "attemptFeedback": [
++        "It is between $0$ and $1$. Is there an integer there?"
++      ],
++      "supportHints": [
++        "Start inside the smallest box. If the number does not fit there, move out one box."
++      ],
++      "generator": {
++        "parameters": {
++          "a": {
++            "type": "int",
++            "min": 1,
++            "max": 8
++          },
++          "b": {
++            "type": "int",
++            "min": 9,
++            "max": 15
++          }
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "R"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A fraction between $0$ and $1$ is not an integer.",
++            "reasoning": [
++              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A fraction between $0$ and $1$ is not an integer.",
++            "reasoning": [
++              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "P"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A fraction between $0$ and $1$ is not an integer.",
++            "reasoning": [
++              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_6_6_2C_compare-integers",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2C:gen-compare-integers",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2C",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Two numbers are marked on the number line. What is the greater number?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "numberLine",
++          "min": -10,
++          "max": 10,
++          "step": 1,
++          "points": [
++            {
++              "value": "{{a}}"
++            },
++            {
++              "value": "{{b}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Greater number",
++          "inputProfile": "number",
++          "expected": "{{g}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "On a number line, the number farther right is greater.",
++        "reasoning": [
++          "The points are at ${{l}}$ and ${{g}}$.",
++          "${{g}}$ is farther right."
++        ],
++        "answerSummary": "${{g}}$"
++      },
++      "attemptFeedback": [
++        "Being farther from $0$ does not make a negative number greater."
++      ],
++      "supportHints": [
++        "Which point is farther to the right?"
++      ],
++      "generator": {
++        "parameters": {
++          "a": {
++            "type": "int",
++            "min": -10,
++            "max": 2
++          },
++          "b": {
++            "type": "int",
++            "min": -10,
++            "max": 2
++          }
++        },
++        "derived": {
++          "g": "max(a,b)",
++          "l": "min(a,b)"
++        },
++        "constraints": [
++          "a != b",
++          "a+b != 0"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_2C_distance-between",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2C:gen-distance-between",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2C",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "What is the distance between the two points on the number line?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "numberLine",
++          "min": -10,
++          "max": 10,
++          "step": 1,
++          "points": [
++            {
++              "value": "{{a}}"
++            },
++            {
++              "value": "{{b}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Distance",
++          "inputProfile": "number",
++          "expected": "{{dist}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Add how far each point is from $0$.",
++        "reasoning": [
++          "The points are at ${{a}}$ and ${{b}}$.",
++          "${{m}}+{{b}}={{dist}}$."
++        ],
++        "answerSummary": "${{dist}}$"
++      },
++      "attemptFeedback": [
++        "A distance is never negative. Count the spaces, not the marks."
++      ],
++      "supportHints": [
++        "How far is it from the left point to $0$? Then how far to the right point?"
++      ],
++      "generator": {
++        "parameters": {
++          "m": {
++            "type": "int",
++            "min": 2,
++            "max": 10
++          },
++          "b": {
++            "type": "int",
++            "min": 1,
++            "max": 10
++          }
++        },
++        "derived": {
++          "a": "-m",
++          "dist": "m+b"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_6_6_3D_add-integers",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.3D"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.3D:gen-add-integers",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.3D",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Start at the point on the number line and add ${{b|paren}}$. What number do you land on?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "numberLine",
++          "min": -10,
++          "max": 10,
++          "step": 1,
++          "points": [
++            {
++              "value": "{{a}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Number",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Add a positive to go right. Add a negative to go left.",
++        "reasoning": [
++          "The point is at ${{a}}$.",
++          "${{a}}+{{b|paren}}={{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$"
++      },
++      "attemptFeedback": [
++        "Start at the point, not at $0$."
++      ],
++      "supportHints": [
++        "Read where the point is. Which way do you move to add ${{b}}$?"
++      ],
++      "generator": {
++        "parameters": {
++          "a": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0
++            ]
++          },
++          "b": {
++            "type": "int",
++            "min": -12,
++            "max": 12,
++            "exclude": [
++              0
++            ]
++          }
++        },
++        "derived": {
++          "ans": "a+b"
++        },
++        "constraints": [
++          "abs(ans) <= 10"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_4F_ten-percent",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.4F"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.4F:gen-ten-percent",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.4F",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "What percent of the way from $0$ to $1$ is the point?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "numberLine",
++          "min": 0,
++          "max": 1,
++          "step": "{{step}}",
++          "endsOnly": true,
++          "points": [
++            {
++              "value": "{{v}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent",
++          "inputProfile": "number",
++          "expected": "{{pct}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Find what percent one part is.",
++        "reasoning": [
++          "There are ${{den}}$ equal parts, and $100\\div{{den}}={{one}}$.",
++          "From $0$ to the point is ${{n}}\\times{{one}}={{pct}}$ percent."
++        ],
++        "answerSummary": "${{pct}}$ percent"
++      },
++      "attemptFeedback": [
++        "Count the equal parts, not the marks."
++      ],
++      "supportHints": [
++        "How many equal parts are there from $0$ to $1$? What percent is each one?"
++      ],
++      "generator": {
++        "parameters": {
++          "den": {
++            "type": "choice",
++            "values": [
++              4,
++              5,
++              10,
++              20
++            ]
++          },
++          "n": {
++            "type": "int",
++            "min": 1,
++            "max": 19
++          }
++        },
++        "derived": {
++          "step": "1/den",
++          "v": "n/den",
++          "one": "100/den",
++          "pct": "n*100/den"
++        },
++        "constraints": [
++          "n < den",
++          "n != pct"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_4E_ratio-to-percent",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.4E"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.4E:gen-ratio-to-percent",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.4E",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The large square is cut into $100$ equal squares. What percent is shaded?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "shadedGrid",
++          "across": 10,
++          "down": 10,
++          "shaded": "{{p}}"
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent",
++          "inputProfile": "number",
++          "expected": "{{p}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Percent means how many out of $100$.",
++        "reasoning": [
++          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
++          "${{p}}$ out of $100$ is ${{p}}$ percent."
++        ],
++        "answerSummary": "${{p}}$ percent"
++      },
++      "attemptFeedback": [
++        "Count the shaded squares, not the white ones."
++      ],
++      "supportHints": [
++        "A full row is $10$ squares. How many are shaded in all?"
++      ],
++      "generator": {
++        "parameters": {
++          "p": {
++            "type": "int",
++            "min": 2,
++            "max": 99,
++            "exclude": [
++              10,
++              50
++            ]
++          }
++        },
++        "derived": {
++          "dec": "p/100",
++          "rest": "100-p"
++        },
++        "constraints": [
++          "p%10 != 0"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_4E_ratio-to-decimal",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.4E"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.4E:gen-ratio-to-decimal",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.4E",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The large square is cut into $100$ equal squares. What decimal shows how much is shaded?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "shadedGrid",
++          "across": 10,
++          "down": 10,
++          "shaded": "{{p}}"
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Decimal",
++          "inputProfile": "number",
++          "expected": "{{dec}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Each small square is one hundredth.",
++        "reasoning": [
++          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
++          "${{p}}\\div100={{dec}}$."
++        ],
++        "answerSummary": "${{dec}}$"
++      },
++      "attemptFeedback": [
++        "The large square is $1$, so the decimal is less than $1$."
++      ],
++      "supportHints": [
++        "How many hundredths are shaded?"
++      ],
++      "generator": {
++        "parameters": {
++          "p": {
++            "type": "int",
++            "min": 2,
++            "max": 99,
++            "exclude": [
++              10,
++              50
++            ]
++          }
++        },
++        "derived": {
++          "dec": "p/100",
++          "rest": "100-p"
++        },
++        "constraints": [
++          "p%10 != 0"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_4F_one-percent",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.4F"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.4F:gen-one-percent",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.4F",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each small square is $1$ percent of the large square. What percent is shaded?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "shadedGrid",
++          "across": 10,
++          "down": 10,
++          "shaded": "{{p}}"
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent",
++          "inputProfile": "number",
++          "expected": "{{p}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Count one percent for each shaded square.",
++        "reasoning": [
++          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
++          "Each one is $1$ percent, so ${{p}}$ percent is shaded."
++        ],
++        "answerSummary": "${{p}}$ percent"
++      },
++      "attemptFeedback": [
++        "Count the shaded squares, not the white ones."
++      ],
++      "supportHints": [
++        "A full row is $10$ squares, so what percent is a full row?"
++      ],
++      "generator": {
++        "parameters": {
++          "p": {
++            "type": "int",
++            "min": 2,
++            "max": 99,
++            "exclude": [
++              10,
++              50
++            ]
++          }
++        },
++        "derived": {
++          "dec": "p/100",
++          "rest": "100-p"
++        },
++        "constraints": [
++          "p%10 != 0"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_5C_equal-part-count",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.5C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.5C:gen-equal-part-count",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.5C",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The large square is $1$ whole. Write the shaded part as a decimal.",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "shadedGrid",
++          "across": 10,
++          "down": 10,
++          "shaded": "{{p}}"
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Decimal",
++          "inputProfile": "number",
++          "expected": "{{dec}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The whole has $100$ equal parts, so each one is a hundredth.",
++        "reasoning": [
++          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
++          "${{p}}\\div100={{dec}}$."
++        ],
++        "answerSummary": "${{dec}}$"
++      },
++      "attemptFeedback": [
++        "Count hundredths, not tenths. There are $100$ small squares."
++      ],
++      "supportHints": [
++        "How many small squares make the whole? How many of them are shaded?"
++      ],
++      "generator": {
++        "parameters": {
++          "p": {
++            "type": "int",
++            "min": 2,
++            "max": 99,
++            "exclude": [
++              10,
++              50
++            ]
++          }
++        },
++        "derived": {
++          "dec": "p/100",
++          "rest": "100-p"
++        },
++        "constraints": [
++          "p%10 != 0"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_4F_seventy-five-percent",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.4F"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.4F:gen-seventy-five-percent",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.4F",
++      "taskType": "comparison",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The strip is cut into equal parts. What percent of the strip is shaded?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "shadedGrid",
++          "across": "{{parts}}",
++          "down": 1,
++          "shaded": "{{shaded}}"
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent",
++          "inputProfile": "number",
++          "expected": "{{pct}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Find what percent one part is.",
++        "reasoning": [
++          "There are ${{parts}}$ equal parts, and $100\\div{{parts}}={{one}}$.",
++          "The shaded part is ${{shaded}}\\times{{one}}={{pct}}$ percent."
++        ],
++        "answerSummary": "${{pct}}$ percent"
++      },
++      "attemptFeedback": [
++        "The number of shaded parts is not the percent."
++      ],
++      "supportHints": [
++        "How many equal parts are there? What percent is each one?"
++      ],
++      "generator": {
++        "parameters": {
++          "parts": {
++            "type": "choice",
++            "values": [
++              2,
++              4,
++              5,
++              10
++            ]
++          },
++          "shaded": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          }
++        },
++        "derived": {
++          "one": "100/parts",
++          "pct": "shaded*100/parts"
++        },
++        "constraints": [
++          "shaded < parts"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_3C_zero-pairs",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.3C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.3C:gen-zero-pairs",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.3C",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each $+$ chip is $1$ and each $-$ chip is $-1$. What integer do the chips show?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "chips",
++          "positive": "{{pos}}",
++          "negative": "{{neg}}"
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Integer",
++          "inputProfile": "number",
++          "expected": "{{net}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "One $+$ chip and one $-$ chip make $0$.",
++        "reasoning": [
++          "There are ${{pos}}$ of $+$ and ${{neg}}$ of $-$.",
++          "${{pos}}-{{neg}}={{net}}$."
++        ],
++        "answerSummary": "${{net}}$"
++      },
++      "attemptFeedback": [
++        "Do not count all the chips. Take away the pairs that make $0$ first."
++      ],
++      "supportHints": [
++        "Cross out one $+$ with one $-$. What is left?"
++      ],
++      "generator": {
++        "parameters": {
++          "pos": {
++            "type": "int",
++            "min": 1,
++            "max": 10
++          },
++          "neg": {
++            "type": "int",
++            "min": 1,
++            "max": 10
++          }
++        },
++        "derived": {
++          "net": "pos-neg"
++        },
++        "constraints": [
++          "pos != neg"
++        ]
++      }
++    }
++  ]
++}
+diff --git a/drafts/pictures/grade7.json b/drafts/pictures/grade7.json
+new file mode 100644
+index 000000000..9fcad7e54
+--- /dev/null
++++ b/drafts/pictures/grade7.json
+@@ -0,0 +1,646 @@
++{
++  "courseId": "grade7",
++  "documents": [
++    {
++      "id": "mm_gen_7_7_2_integer-region",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.2"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.2:gen-integer-region",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.2",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Which region of the diagram does ${{n}}$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Sets of numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "R"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionR"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A negative integer is not a whole number.",
++        "reasoning": [
++          "${{n}}$ is an integer, but whole numbers are never below $0$.",
++          "That is region R."
++        ],
++        "answerSummary": "Region R"
++      },
++      "attemptFeedback": [
++        "Whole numbers start at $0$ and go up."
++      ],
++      "supportHints": [
++        "Start inside the smallest box. If the number does not fit there, move out one box."
++      ],
++      "generator": {
++        "parameters": {
++          "n": {
++            "type": "int",
++            "min": -80,
++            "max": -1
++          }
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "R"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "${{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "${{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "P"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "${{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_7_7_2_fraction-region",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.2"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.2:gen-fraction-region",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.2",
++      "taskType": "conceptual",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Which region of the diagram does $\\frac{ {{a}} }{ {{b}} }$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Sets of numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "R"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionP"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A fraction between $0$ and $1$ is not an integer.",
++        "reasoning": [
++          "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++          "That is region P."
++        ],
++        "answerSummary": "Region P"
++      },
++      "attemptFeedback": [
++        "It is between $0$ and $1$. Is there an integer there?"
++      ],
++      "supportHints": [
++        "Start inside the smallest box. If the number does not fit there, move out one box."
++      ],
++      "generator": {
++        "parameters": {
++          "a": {
++            "type": "int",
++            "min": 1,
++            "max": 8
++          },
++          "b": {
++            "type": "int",
++            "min": 9,
++            "max": 18
++          }
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "R"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A fraction between $0$ and $1$ is not an integer.",
++            "reasoning": [
++              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A fraction between $0$ and $1$ is not an integer.",
++            "reasoning": [
++              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "P"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A fraction between $0$ and $1$ is not an integer.",
++            "reasoning": [
++              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_7_7_2_terminating-decimal",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.2"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.2:gen-terminating-decimal",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.2",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Which region of the diagram does $-{{w}}.{{t}}$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Sets of numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "R"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionP"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A decimal that stops is rational.",
++        "reasoning": [
++          "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
++          "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
++          "That is region P."
++        ],
++        "answerSummary": "Region P"
++      },
++      "attemptFeedback": [
++        "It has a part after the decimal point. Is it an integer?"
++      ],
++      "supportHints": [
++        "Start inside the smallest box. If the number does not fit there, move out one box."
++      ],
++      "generator": {
++        "parameters": {
++          "w": {
++            "type": "int",
++            "min": 1,
++            "max": 30
++          },
++          "t": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          }
++        },
++        "derived": {
++          "x": "10*w+t"
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "R"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A decimal that stops is rational.",
++            "reasoning": [
++              "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
++              "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A decimal that stops is rational.",
++            "reasoning": [
++              "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
++              "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Sets of numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "P"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A decimal that stops is rational.",
++            "reasoning": [
++              "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
++              "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        }
++      ]
++    }
++  ]
++}
+diff --git a/drafts/pictures/grade8.json b/drafts/pictures/grade8.json
+new file mode 100644
+index 000000000..475abcb3c
+--- /dev/null
++++ b/drafts/pictures/grade8.json
+@@ -0,0 +1,2065 @@
++{
++  "courseId": "grade8",
++  "documents": [
++    {
++      "id": "mm_gen_8_8_2A_irrational-region",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.2A"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.2A:gen-irrational-region",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.2A",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Which region of the diagram does $\\sqrt{ {{n}} }$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Real numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "S"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ],
++          "beside": [
++            {
++              "label": "Irrational numbers",
++              "region": "R"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        },
++        {
++          "id": "regionS",
++          "label": "Region S"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionR"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The square root is not a whole number, so it is irrational.",
++        "reasoning": [
++          "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
++          "That is region R."
++        ],
++        "answerSummary": "Region R"
++      },
++      "attemptFeedback": [
++        "No whole number times itself makes ${{n}}$."
++      ],
++      "supportHints": [
++        "Is ${{n}}$ a perfect square? If it is not, its root never ends or repeats."
++      ],
++      "generator": {
++        "parameters": {
++          "k": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "d": {
++            "type": "int",
++            "min": 1,
++            "max": 4
++          }
++        },
++        "derived": {
++          "n": "k*k+d",
++          "k1": "k+1",
++          "s": "k*k",
++          "s1": "(k+1)*(k+1)"
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "S"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The square root is not a whole number, so it is irrational.",
++            "reasoning": [
++              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "S"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The square root is not a whole number, so it is irrational.",
++            "reasoning": [
++              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "S"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The square root is not a whole number, so it is irrational.",
++            "reasoning": [
++              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$, so ${{n}}$ is not a perfect square.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_8_8_2A_integer-subset",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.2A"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.2A:gen-integer-subset",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.2A",
++      "taskType": "conceptual",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Which region of the diagram does $-{{n}}$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Real numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "S"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ],
++          "beside": [
++            {
++              "label": "Irrational numbers",
++              "region": "R"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        },
++        {
++          "id": "regionS",
++          "label": "Region S"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionS"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A negative integer is not a whole number.",
++        "reasoning": [
++          "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
++          "That is region S."
++        ],
++        "answerSummary": "Region S"
++      },
++      "attemptFeedback": [
++        "Whole numbers start at $0$ and go up."
++      ],
++      "supportHints": [
++        "Does $-{{n}}$ fit in the smallest box? If not, move out one box."
++      ],
++      "generator": {
++        "parameters": {
++          "n": {
++            "type": "int",
++            "min": 1,
++            "max": 90
++          }
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "S"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionS"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region S."
++            ],
++            "answerSummary": "Region S"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "S"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "S"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A negative integer is not a whole number.",
++            "reasoning": [
++              "$-{{n}}$ is an integer, but whole numbers are never below $0$.",
++              "That is region Q."
++            ],
++            "answerSummary": "Region Q"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_8_8_2A_rational-decimal",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.2A"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.2A:gen-rational-decimal",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.2A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Which region of the diagram does ${{w}}.{{t}}$ belong in?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "setDiagram",
++          "axisLabel": "Real numbers",
++          "rings": [
++            {
++              "label": "Whole numbers",
++              "region": "Q"
++            },
++            {
++              "label": "Integers",
++              "region": "S"
++            },
++            {
++              "label": "Rational numbers",
++              "region": "P"
++            }
++          ],
++          "beside": [
++            {
++              "label": "Irrational numbers",
++              "region": "R"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "regionP",
++          "label": "Region P"
++        },
++        {
++          "id": "regionQ",
++          "label": "Region Q"
++        },
++        {
++          "id": "regionR",
++          "label": "Region R"
++        },
++        {
++          "id": "regionS",
++          "label": "Region S"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Region",
++          "inputProfile": "choice",
++          "expected": "regionP"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A decimal that stops is rational.",
++        "reasoning": [
++          "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
++          "That is region P."
++        ],
++        "answerSummary": "Region P"
++      },
++      "attemptFeedback": [
++        "It can be written as a fraction. Is it an integer?"
++      ],
++      "supportHints": [
++        "The decimal stops. Can you write it as a fraction?"
++      ],
++      "generator": {
++        "parameters": {
++          "w": {
++            "type": "int",
++            "min": 1,
++            "max": 40
++          },
++          "t": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          }
++        },
++        "derived": {
++          "x": "10*w+t"
++        }
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Integers",
++                  "region": "S"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "P"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A decimal that stops is rational.",
++            "reasoning": [
++              "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
++              "That is region P."
++            ],
++            "answerSummary": "Region P"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "S"
++                },
++                {
++                  "label": "Integers",
++                  "region": "P"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "R"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "Q"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A decimal that stops is rational.",
++            "reasoning": [
++              "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
++              "That is region R."
++            ],
++            "answerSummary": "Region R"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "setDiagram",
++              "axisLabel": "Real numbers",
++              "rings": [
++                {
++                  "label": "Whole numbers",
++                  "region": "R"
++                },
++                {
++                  "label": "Integers",
++                  "region": "Q"
++                },
++                {
++                  "label": "Rational numbers",
++                  "region": "S"
++                }
++              ],
++              "beside": [
++                {
++                  "label": "Irrational numbers",
++                  "region": "P"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Region",
++              "inputProfile": "choice",
++              "expected": "regionS"
++            }
++          ],
++          "solutionReview": {
++            "headline": "A decimal that stops is rational.",
++            "reasoning": [
++              "${{w}}.{{t}}=\\frac{ {{x}} }{10}$, a ratio of two integers.",
++              "That is region S."
++            ],
++            "answerSummary": "Region S"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_8_8_2B_number-line-order",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.2B"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.2B:gen-number-line-order",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.2B",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Which point on the number line is at $\\sqrt{ {{n}} }$?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "numberLine",
++          "min": "{{lo}}",
++          "max": "{{hi}}",
++          "step": 1,
++          "points": [
++            {
++              "value": "{{r}}",
++              "label": "P"
++            },
++            {
++              "value": "{{p1}}",
++              "label": "Q"
++            },
++            {
++              "value": "{{p2}}",
++              "label": "R"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "pointP",
++          "label": "Point P"
++        },
++        {
++          "id": "pointQ",
++          "label": "Point Q"
++        },
++        {
++          "id": "pointR",
++          "label": "Point R"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Point",
++          "inputProfile": "choice",
++          "expected": "pointP"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Find the two whole numbers it lies between.",
++        "reasoning": [
++          "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
++          "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point P is there."
++        ],
++        "answerSummary": "Point P"
++      },
++      "attemptFeedback": [
++        "A square root is not half of the number. Try squaring the whole numbers."
++      ],
++      "supportHints": [
++        "Which whole number squared is just below ${{n}}$? Which is just above?"
++      ],
++      "generator": {
++        "parameters": {
++          "k": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "d": {
++            "type": "int",
++            "min": 1,
++            "max": 20
++          },
++          "t1": {
++            "type": "int",
++            "min": 3,
++            "max": 7
++          },
++          "t2": {
++            "type": "int",
++            "min": 3,
++            "max": 7
++          }
++        },
++        "derived": {
++          "n": "k*k+d",
++          "r": "round(10*sqrt(k*k+d))/10",
++          "lo": "k-0",
++          "hi": "lo+3",
++          "k1": "k+1",
++          "s": "k*k",
++          "s1": "(k+1)*(k+1)",
++          "p1": "lo+1+t1/10",
++          "p2": "lo+2+t2/10"
++        },
++        "constraints": [
++          "r >= k+0.2",
++          "r <= k+0.8"
++        ]
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "numberLine",
++              "min": "{{lo}}",
++              "max": "{{hi}}",
++              "step": 1,
++              "points": [
++                {
++                  "value": "{{r}}",
++                  "label": "P"
++                },
++                {
++                  "value": "{{p1}}",
++                  "label": "Q"
++                },
++                {
++                  "value": "{{p2}}",
++                  "label": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "inputProfile": "choice",
++              "expected": "pointP"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Find the two whole numbers it lies between.",
++            "reasoning": [
++              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
++              "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point P is there."
++            ],
++            "answerSummary": "Point P"
++          },
++          "generator": {
++            "parameters": {
++              "k": {
++                "type": "int",
++                "min": 2,
++                "max": 12
++              },
++              "d": {
++                "type": "int",
++                "min": 1,
++                "max": 20
++              },
++              "t1": {
++                "type": "int",
++                "min": 3,
++                "max": 7
++              },
++              "t2": {
++                "type": "int",
++                "min": 3,
++                "max": 7
++              }
++            },
++            "derived": {
++              "n": "k*k+d",
++              "r": "round(10*sqrt(k*k+d))/10",
++              "lo": "k-0",
++              "hi": "lo+3",
++              "k1": "k+1",
++              "s": "k*k",
++              "s1": "(k+1)*(k+1)",
++              "p1": "lo+1+t1/10",
++              "p2": "lo+2+t2/10"
++            },
++            "constraints": [
++              "r >= k+0.2",
++              "r <= k+0.8"
++            ]
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "numberLine",
++              "min": "{{lo}}",
++              "max": "{{hi}}",
++              "step": 1,
++              "points": [
++                {
++                  "value": "{{p0}}",
++                  "label": "P"
++                },
++                {
++                  "value": "{{r}}",
++                  "label": "Q"
++                },
++                {
++                  "value": "{{p2}}",
++                  "label": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "inputProfile": "choice",
++              "expected": "pointQ"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Find the two whole numbers it lies between.",
++            "reasoning": [
++              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
++              "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point Q is there."
++            ],
++            "answerSummary": "Point Q"
++          },
++          "generator": {
++            "parameters": {
++              "k": {
++                "type": "int",
++                "min": 2,
++                "max": 12
++              },
++              "d": {
++                "type": "int",
++                "min": 1,
++                "max": 20
++              },
++              "t0": {
++                "type": "int",
++                "min": 3,
++                "max": 7
++              },
++              "t2": {
++                "type": "int",
++                "min": 3,
++                "max": 7
++              }
++            },
++            "derived": {
++              "n": "k*k+d",
++              "r": "round(10*sqrt(k*k+d))/10",
++              "lo": "k-1",
++              "hi": "lo+3",
++              "k1": "k+1",
++              "s": "k*k",
++              "s1": "(k+1)*(k+1)",
++              "p0": "lo+0+t0/10",
++              "p2": "lo+2+t2/10"
++            },
++            "constraints": [
++              "r >= k+0.2",
++              "r <= k+0.8"
++            ]
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "numberLine",
++              "min": "{{lo}}",
++              "max": "{{hi}}",
++              "step": 1,
++              "points": [
++                {
++                  "value": "{{p0}}",
++                  "label": "P"
++                },
++                {
++                  "value": "{{p1}}",
++                  "label": "Q"
++                },
++                {
++                  "value": "{{r}}",
++                  "label": "R"
++                }
++              ]
++            }
++          },
++          "responseFields": [
++            {
++              "id": "answer",
++              "label": "Point",
++              "inputProfile": "choice",
++              "expected": "pointR"
++            }
++          ],
++          "solutionReview": {
++            "headline": "Find the two whole numbers it lies between.",
++            "reasoning": [
++              "${{k}}^2={{s}}$ and ${{k1}}^2={{s1}}$.",
++              "So $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$. Point R is there."
++            ],
++            "answerSummary": "Point R"
++          },
++          "generator": {
++            "parameters": {
++              "k": {
++                "type": "int",
++                "min": 2,
++                "max": 12
++              },
++              "d": {
++                "type": "int",
++                "min": 1,
++                "max": 20
++              },
++              "t0": {
++                "type": "int",
++                "min": 3,
++                "max": 7
++              },
++              "t1": {
++                "type": "int",
++                "min": 3,
++                "max": 7
++              }
++            },
++            "derived": {
++              "n": "k*k+d",
++              "r": "round(10*sqrt(k*k+d))/10",
++              "lo": "k-2",
++              "hi": "lo+3",
++              "k1": "k+1",
++              "s": "k*k",
++              "s1": "(k+1)*(k+1)",
++              "p0": "lo+0+t0/10",
++              "p1": "lo+1+t1/10"
++            },
++            "constraints": [
++              "r >= k+0.2",
++              "r <= k+0.8"
++            ]
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_8_8_6C_square-area-model",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.6C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.6C:gen-square-area-model",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.6C",
++      "taskType": "conceptual",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Each letter is the area of its square. Which equation is true for every right triangle?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "squaresOnTriangle",
++          "squares": [
++            {
++              "place": "left",
++              "label": "K"
++            },
++            {
++              "place": "bottom",
++              "label": "M"
++            },
++            {
++              "place": "slanted",
++              "label": "N"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "longest",
++          "label": "$K+M=N$"
++        },
++        {
++          "id": "firstLeg",
++          "label": "$M+N=K$"
++        },
++        {
++          "id": "secondLeg",
++          "label": "$K+N=M$"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Equation",
++          "inputProfile": "choice",
++          "expected": "longest"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The two smaller squares together match the largest one.",
++        "reasoning": [
++          "The square on the longest side is N.",
++          "The squares on the legs are K and M."
++        ],
++        "answerSummary": "$K+M=N$"
++      },
++      "attemptFeedback": [
++        "Find the longest side first. It is across from the right angle."
++      ],
++      "supportHints": [
++        "Which square is the largest? The other two together match it."
++      ],
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "K"
++                },
++                {
++                  "place": "bottom",
++                  "label": "M"
++                },
++                {
++                  "place": "slanted",
++                  "label": "N"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$K+M=N$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$M+N=K$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$K+N=M$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is N.",
++              "The squares on the legs are K and M."
++            ],
++            "answerSummary": "$K+M=N$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "K"
++                },
++                {
++                  "place": "bottom",
++                  "label": "N"
++                },
++                {
++                  "place": "slanted",
++                  "label": "M"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$K+N=M$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$M+N=K$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$K+M=N$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is M.",
++              "The squares on the legs are K and N."
++            ],
++            "answerSummary": "$K+N=M$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "M"
++                },
++                {
++                  "place": "bottom",
++                  "label": "K"
++                },
++                {
++                  "place": "slanted",
++                  "label": "N"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$K+M=N$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$M+N=K$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$K+N=M$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is N.",
++              "The squares on the legs are K and M."
++            ],
++            "answerSummary": "$K+M=N$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "M"
++                },
++                {
++                  "place": "bottom",
++                  "label": "N"
++                },
++                {
++                  "place": "slanted",
++                  "label": "K"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$M+N=K$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$K+N=M$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$K+M=N$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is K.",
++              "The squares on the legs are M and N."
++            ],
++            "answerSummary": "$M+N=K$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "N"
++                },
++                {
++                  "place": "bottom",
++                  "label": "K"
++                },
++                {
++                  "place": "slanted",
++                  "label": "M"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$K+N=M$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$M+N=K$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$K+M=N$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is M.",
++              "The squares on the legs are K and N."
++            ],
++            "answerSummary": "$K+N=M$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "N"
++                },
++                {
++                  "place": "bottom",
++                  "label": "M"
++                },
++                {
++                  "place": "slanted",
++                  "label": "K"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$M+N=K$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$K+N=M$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$K+M=N$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is K.",
++              "The squares on the legs are M and N."
++            ],
++            "answerSummary": "$M+N=K$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "R"
++                },
++                {
++                  "place": "bottom",
++                  "label": "S"
++                },
++                {
++                  "place": "slanted",
++                  "label": "T"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$R+S=T$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$S+T=R$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$R+T=S$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is T.",
++              "The squares on the legs are R and S."
++            ],
++            "answerSummary": "$R+S=T$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "R"
++                },
++                {
++                  "place": "bottom",
++                  "label": "T"
++                },
++                {
++                  "place": "slanted",
++                  "label": "S"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$R+T=S$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$S+T=R$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$R+S=T$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is S.",
++              "The squares on the legs are R and T."
++            ],
++            "answerSummary": "$R+T=S$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "S"
++                },
++                {
++                  "place": "bottom",
++                  "label": "R"
++                },
++                {
++                  "place": "slanted",
++                  "label": "T"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$R+S=T$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$S+T=R$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$R+T=S$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is T.",
++              "The squares on the legs are R and S."
++            ],
++            "answerSummary": "$R+S=T$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "S"
++                },
++                {
++                  "place": "bottom",
++                  "label": "T"
++                },
++                {
++                  "place": "slanted",
++                  "label": "R"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$S+T=R$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$R+T=S$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$R+S=T$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is R.",
++              "The squares on the legs are S and T."
++            ],
++            "answerSummary": "$S+T=R$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "T"
++                },
++                {
++                  "place": "bottom",
++                  "label": "R"
++                },
++                {
++                  "place": "slanted",
++                  "label": "S"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$R+T=S$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$S+T=R$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$R+S=T$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is S.",
++              "The squares on the legs are R and T."
++            ],
++            "answerSummary": "$R+T=S$"
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "label": "T"
++                },
++                {
++                  "place": "bottom",
++                  "label": "S"
++                },
++                {
++                  "place": "slanted",
++                  "label": "R"
++                }
++              ]
++            }
++          },
++          "choices": [
++            {
++              "id": "longest",
++              "label": "$S+T=R$"
++            },
++            {
++              "id": "firstLeg",
++              "label": "$R+T=S$"
++            },
++            {
++              "id": "secondLeg",
++              "label": "$R+S=T$"
++            }
++          ],
++          "solutionReview": {
++            "headline": "The two smaller squares together match the largest one.",
++            "reasoning": [
++              "The square on the longest side is R.",
++              "The squares on the legs are S and T."
++            ],
++            "answerSummary": "$S+T=R$"
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_8_8_6C_missing-square-area",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.6C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.6C:gen-missing-square-area",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.6C",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Two of the squares show their areas. What is the area of the third square?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "squaresOnTriangle",
++          "squares": [
++            {
++              "place": "left",
++              "area": "{{x2}}"
++            },
++            {
++              "place": "bottom",
++              "area": "{{y2}}"
++            },
++            {
++              "place": "slanted",
++              "label": "?"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Area",
++          "inputProfile": "number",
++          "expected": "{{c2}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The square on the longest side is the other two together.",
++        "reasoning": [
++          "The squares on the legs are ${{x2}}$ and ${{y2}}$.",
++          "${{x2}}+{{y2}}={{c2}}$."
++        ],
++        "answerSummary": "${{c2}}$"
++      },
++      "attemptFeedback": [
++        "The numbers are already areas. Do not square them again."
++      ],
++      "supportHints": [
++        "Where is the missing square, on a leg or on the longest side?"
++      ],
++      "generator": {
++        "parameters": {
++          "x": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "y": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          }
++        },
++        "derived": {
++          "x2": "x*x",
++          "y2": "y*y",
++          "c2": "x*x+y*y"
++        },
++        "constraints": [
++          "x != y"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_6C_context-tile-area",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.6C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.6C:gen-context-tile-area",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.6C",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Three square gardens meet at a right triangle. Two show their areas in square feet. What is the area of the third garden?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "squaresOnTriangle",
++          "squares": [
++            {
++              "place": "bottom",
++              "area": "{{x2}}"
++            },
++            {
++              "place": "slanted",
++              "area": "{{c2}}"
++            },
++            {
++              "place": "left",
++              "label": "?"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Area, in square feet",
++          "inputProfile": "number",
++          "expected": "{{y2}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Take the leg square away from the largest square.",
++        "reasoning": [
++          "${{c2}}-{{x2}}={{y2}}$.",
++          "The missing garden is on a leg, so it is smaller than ${{c2}}$."
++        ],
++        "answerSummary": "${{y2}}$ square feet"
++      },
++      "attemptFeedback": [
++        "Do not add. The missing garden is not the largest one."
++      ],
++      "supportHints": [
++        "Is the missing garden on a leg or on the longest side?"
++      ],
++      "generator": {
++        "parameters": {
++          "x": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "y": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          }
++        },
++        "derived": {
++          "x2": "x*x",
++          "y2": "y*y",
++          "c2": "x*x+y*y"
++        },
++        "constraints": [
++          "x != y",
++          "y >= 2"
++        ]
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "bottom",
++                  "area": "{{x2}}"
++                },
++                {
++                  "place": "slanted",
++                  "area": "{{c2}}"
++                },
++                {
++                  "place": "left",
++                  "label": "?"
++                }
++              ]
++            }
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "area": "{{x2}}"
++                },
++                {
++                  "place": "slanted",
++                  "area": "{{c2}}"
++                },
++                {
++                  "place": "bottom",
++                  "label": "?"
++                }
++              ]
++            }
++          }
++        }
++      ]
++    },
++    {
++      "id": "mm_gen_8_8_6C_reverse-leg",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.6C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.6C:gen-reverse-leg",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.6C",
++      "taskType": "reverseReasoning",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 3
++      },
++      "prompt": "Two of the squares show their areas. What is the length of the side with the question mark?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "squaresOnTriangle",
++          "squares": [
++            {
++              "place": "bottom",
++              "area": "{{x2}}"
++            },
++            {
++              "place": "slanted",
++              "area": "{{c2}}"
++            }
++          ],
++          "sides": [
++            {
++              "place": "left",
++              "label": "?"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Length",
++          "inputProfile": "number",
++          "expected": "{{y}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Take the leg square away from the largest square.",
++        "reasoning": [
++          "${{c2}}-{{x2}}={{y2}}$.",
++          "${{y}}\\times{{y}}={{y2}}$, so the side is ${{y}}$."
++        ],
++        "answerSummary": "${{y}}$"
++      },
++      "attemptFeedback": [
++        "An area is not a length. What number times itself makes the area?"
++      ],
++      "supportHints": [
++        "First find the area of the square on that side."
++      ],
++      "generator": {
++        "parameters": {
++          "x": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "y": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          }
++        },
++        "derived": {
++          "x2": "x*x",
++          "y2": "y*y",
++          "c2": "x*x+y*y"
++        },
++        "constraints": [
++          "x != y",
++          "y >= 2"
++        ]
++      },
++      "variants": [
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "bottom",
++                  "area": "{{x2}}"
++                },
++                {
++                  "place": "slanted",
++                  "area": "{{c2}}"
++                }
++              ],
++              "sides": [
++                {
++                  "place": "left",
++                  "label": "?"
++                }
++              ]
++            }
++          }
++        },
++        {
++          "stimulus": {
++            "kind": "display",
++            "display": {
++              "kind": "squaresOnTriangle",
++              "squares": [
++                {
++                  "place": "left",
++                  "area": "{{x2}}"
++                },
++                {
++                  "place": "slanted",
++                  "area": "{{c2}}"
++                }
++              ],
++              "sides": [
++                {
++                  "place": "bottom",
++                  "label": "?"
++                }
++              ]
++            }
++          }
++        }
++      ]
++    }
++  ]
++}
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index bef503065..c9748410a 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -425,9 +425,9 @@ function privateFollowThrough(field) {
+ // the ordered pairs they are classifying, the worked steps in an error-analysis
+ // item. Allowlisted field by field and coerced to primitives, so an authoring
+ // key nobody anticipated cannot ride along.
+-const DISPLAY_NUMBERS = ['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem'];
+-const DISPLAY_WORDS = ['kind', 'axisLabel', 'valueLabel', 'label'];
+-const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'sectors', 'rows'];
++const DISPLAY_NUMBERS = ['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem', 'across', 'down', 'shaded', 'positive', 'negative', 'area'];
++const DISPLAY_WORDS = ['kind', 'axisLabel', 'valueLabel', 'label', 'region', 'place'];
++const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'sectors', 'rows', 'rings', 'beside', 'points', 'squares', 'sides'];
+ function sanitizeDisplay(source, depth = 0) {
+   const clean = {};
+   DISPLAY_WORDS.forEach((key) => { if (typeof source[key] === 'string') clean[key] = source[key].slice(0, 80); });
+@@ -435,6 +435,7 @@ function sanitizeDisplay(source, depth = 0) {
+   const number = (value) => (value === '' || typeof value === 'boolean' || value === null ? NaN : Number(value));
+   DISPLAY_NUMBERS.forEach((key) => { if (Number.isFinite(number(source[key]))) clean[key] = number(source[key]); });
+   if (source.percent === true) clean.percent = true;
++  if (source.endsOnly === true) clean.endsOnly = true;
+   if (Array.isArray(source.leaves)) clean.leaves = source.leaves.slice(0, 40).map(number);
+   if (depth < 2) {
+     DISPLAY_LISTS.forEach((key) => {
+diff --git a/functions/shared/dataDisplay.mjs b/functions/shared/dataDisplay.mjs
+index b708e3672..6adfd2f1d 100644
+--- a/functions/shared/dataDisplay.mjs
++++ b/functions/shared/dataDisplay.mjs
+@@ -13,7 +13,12 @@
+  *   barGraph     { axisLabel, valueLabel, max, step, percent, bars: [{ label, value }] }
+  *   circleGraph  { axisLabel, valueLabel, percent, sectors: [{ label, value }] }
+  *   stemAndLeaf  { axisLabel, rows: [{ stem, leaves: [n] }] }
++ *
++ * The other pictures (a set diagram, a number line, a grid) are in
++ * mathPicture.mjs, and are checked and told through the same three functions.
+  */
++import { PICTURE_KINDS, pictureFault, pictureTable, pictureWords } from './mathPicture.mjs';
++
+ export const DATA_DISPLAY_KINDS = Object.freeze(['dotPlot', 'boxPlot', 'histogram', 'barGraph', 'circleGraph', 'stemAndLeaf']);
+ 
+ export const DATA_DISPLAY_NAMES = Object.freeze({
+@@ -115,6 +120,7 @@ const FAULTS = {
+ /** Why this display cannot be given to a student, in one word; null when it can. */
+ export const dataDisplayFault = (display) => {
+   if (!display || typeof display !== 'object') return 'missing';
++  if (PICTURE_KINDS.includes(display.kind)) return pictureFault(display);
+   if (!DATA_DISPLAY_KINDS.includes(display.kind)) return 'kind';
+   if (!words(display.axisLabel)) return 'axis_label';
+   if (['histogram', 'barGraph', 'circleGraph'].includes(display.kind) && !words(display.valueLabel)) return 'value_label';
+@@ -141,6 +147,7 @@ export const stemAndLeafKey = ({ rows }) => { const { stem, leaf, value } = leaf
+ 
+ /** What the picture is, in one or two sentences, for someone who cannot see it. */
+ export const dataDisplayWords = (display) => {
++  if (PICTURE_KINDS.includes(display.kind)) return pictureWords(display);
+   const name = DATA_DISPLAY_NAMES[display.kind];
+   const groups = list(display.groups).map((group) => group.label).filter(Boolean);
+   const of = groups.length > 1 ? ` for ${groups.join(' and ')}` : '';
+@@ -152,6 +159,7 @@ export const dataDisplayWords = (display) => {
+ 
+ /** The same numbers as a table: { headers, rows }. The first cell of a row names the row. */
+ export const dataDisplayTable = (display) => {
++  if (PICTURE_KINDS.includes(display.kind)) return pictureTable(display);
+   const groups = list(display.groups);
+   const label = (group) => group.label || display.axisLabel;
+   switch (display.kind) {
+diff --git a/functions/shared/mathPicture.mjs b/functions/shared/mathPicture.mjs
+new file mode 100644
+index 000000000..f4210f0c5
+--- /dev/null
++++ b/functions/shared/mathPicture.mjs
+@@ -0,0 +1,125 @@
++/*
++ * A PICTURE A QUESTION GIVES THE STUDENT TO READ, beside the data displays
++ * (dataDisplay.mjs) and by the same road: `stimulus.display`, checked before
++ * the server issues it, drawn in the browser from the same numbers, and told
++ * to a screen reader in words and a table made here. It says what is drawn and
++ * never works out an answer.
++ *
++ *   setDiagram         { axisLabel, rings: [{ label, region }], beside: [{ label, region }] }   rings run from the inside out
++ *   numberLine         { min, max, step, endsOnly, points: [{ value, label }] }
++ *   shadedGrid         { across, down, shaded }
++ *   chips              { positive, negative }
++ *   squaresOnTriangle  { squares: [{ place, area or label }], sides: [{ place, label }] }
++ */
++export const PICTURE_KINDS = Object.freeze(['setDiagram', 'numberLine', 'shadedGrid', 'chips', 'squaresOnTriangle']);
++export const TRIANGLE_PLACES = Object.freeze(['left', 'bottom', 'slanted']);
++
++const PLACE_NAMES = Object.freeze({ left: 'left leg', bottom: 'bottom leg', slanted: 'longest side' });
++// What still reads, and can still be counted, on a 390-pixel phone.
++const MOST = Object.freeze({ rings: 3, marks: 21, points: 3, across: 10, down: 10, chips: 10, setLabel: 18, squareLabel: 4 });
++
++// Regions and points are P to T: the app may letter the options A to E.
++const LETTER = /^[P-T]$/;
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const words = (value, most) => typeof value === 'string' && value.trim() !== '' && !value.includes('{{') && value.length <= most;
++const finite = (value) => typeof value === 'number' && Number.isFinite(value);
++const from = (least, most) => (value) => Number.isInteger(value) && value >= least && value <= most;
++const onStep = (value, start, step) => Math.abs((value - start) / step - Math.round((value - start) / step)) < 1e-9;
++const distinct = (values) => new Set(values).size === values.length;
++
++const FAULTS = {
++  setDiagram: ({ axisLabel, rings, beside }) => {
++    const sets = [...list(rings), ...list(beside)];
++    if (list(rings).length < 2 || list(rings).length > MOST.rings || list(beside).length > 1) return 'sets';
++    if (!sets.every((set) => words(set?.label, MOST.setLabel) && LETTER.test(set?.region))) return 'set_labels';
++    if (!distinct(sets.map((set) => set.label)) || !distinct(sets.map((set) => set.region))) return 'set_twice';
++    return words(axisLabel, 30) ? null : 'axis_label';
++  },
++  numberLine: ({ min, max, step, endsOnly, points }) => {
++    if (![min, max, step].every(finite) || step <= 0 || max <= min) return 'axis';
++    if (!onStep(max, min, step)) return 'axis_does_not_end_on_a_step';
++    if ((max - min) / step + 1 > MOST.marks) return 'axis_too_crowded';
++    const held = list(points);
++    if (held.length < 1 || held.length > MOST.points || !held.every((point) => finite(point?.value))) return 'points';
++    if (held.some((point) => point.value < min || point.value > max)) return 'value_off_the_axis';
++    const named = held.filter((point) => point.label !== undefined);
++    if (named.length && (named.length < held.length || !held.every((point) => LETTER.test(point.label)) || !distinct(held.map((point) => point.label)))) return 'point_labels';
++    // A point with a letter is told by its letter. Any other is read from the marks, so it is on one.
++    if (held.some((point) => !onStep(point.value, min, named.length ? step / 10 : step))) return 'value_cannot_be_read';
++    if (held.some((point, index) => held.some((other, at) => at > index && Math.abs(point.value - other.value) < step / 2))) return 'points_touch';
++    return endsOnly && named.length ? 'points' : null;
++  },
++  shadedGrid: ({ across, down, shaded }) => {
++    if (!from(2, MOST.across)(across) || !from(1, MOST.down)(down)) return 'grid';
++    return from(0, across * down)(shaded) ? null : 'shaded';
++  },
++  chips: ({ positive, negative }) => (from(0, MOST.chips)(positive) && from(0, MOST.chips)(negative) && positive + negative > 0 ? null : 'chips'),
++  squaresOnTriangle: ({ squares, sides }) => {
++    const [areas, lengths] = [list(squares), list(sides)];
++    const all = [...areas, ...lengths];
++    if (areas.length < 2 || areas.length > 3 || lengths.length > 1) return 'squares';
++    const marked = (entry) => (entry.area === undefined ? words(entry.label, MOST.squareLabel) : entry.label === undefined && from(1, 9999)(entry.area));
++    if (!all.every((entry) => TRIANGLE_PLACES.includes(entry?.place) && marked(entry)) || !distinct(areas.map((entry) => entry.place))) return 'square_labels';
++    if (all.filter((entry) => entry.label === '?').length > 1) return 'two_unknowns';
++    const at = Object.fromEntries(areas.map((entry) => [entry.place, entry.area]));
++    if (TRIANGLE_PLACES.every((place) => finite(at[place])) && Math.abs(at.left + at.bottom - at.slanted) > 1e-9) return 'not_a_right_triangle';
++    if ([at.left, at.bottom].some((leg) => leg >= at.slanted)) return 'not_a_right_triangle';
++    // Only a leg has room for a mark beside it.
++    return lengths.some((entry) => entry.place === 'slanted' || entry.area !== undefined) ? 'square_labels' : null;
++  },
++};
++
++/** Why this picture cannot be given to a student, in one word; null when it can. */
++export const pictureFault = (picture) => FAULTS[picture.kind](picture);
++
++/** What is written in a square: its area, or a letter or question mark. */
++export const squareMark = (entry) => (entry ? entry.area ?? entry.label : '');
++const marksOf = ({ min, max, step }) => Math.round((max - min) / step);
++/** Where a point is, as the marks show it: at a number, or between two. */
++const whereabouts = ({ min, step }, value) => {
++  if (onStep(value, min, step)) return String(value);
++  const before = min + Math.floor((value - min) / step) * step;
++  return `between ${before} and ${before + step}`;
++};
++
++/** What the picture is, for someone who cannot see it. */
++export const pictureWords = (picture) => {
++  switch (picture.kind) {
++    case 'setDiagram': return `Set diagram: ${picture.axisLabel}. Each set is a box with a name. Each region has a letter.`;
++    case 'numberLine': return picture.endsOnly
++      ? `Number line from ${picture.min} to ${picture.max}, cut into ${marksOf(picture)} equal parts. Only the ends have numbers.`
++      : `Number line from ${picture.min} to ${picture.max}.`;
++    case 'shadedGrid': return `A whole cut into ${picture.across * picture.down} equal parts. Some parts are shaded.`;
++    case 'chips': return 'Chips. Each plus chip is 1. Each minus chip is negative 1.';
++    default: return 'A right triangle with a square on each side. The number or letter in a square is its area. Not to scale.';
++  }
++};
++
++/** The same picture as a table: { headers, rows }. */
++export const pictureTable = (picture) => {
++  switch (picture.kind) {
++    case 'setDiagram': return {
++      headers: ['Region', 'Where it is'],
++      rows: [
++        ...picture.rings.map((ring, index) => [ring.region, index ? `Inside ${ring.label}, outside ${picture.rings[index - 1].label}` : `Inside ${ring.label}`]),
++        ...list(picture.beside).map((set) => [set.region, `Inside ${set.label}, apart from ${picture.rings.at(-1).label}`]),
++      ],
++    };
++    case 'numberLine': return {
++      headers: ['Point', 'Where it is'],
++      rows: picture.points.map((point, index) => [point.label || (picture.points.length > 1 ? `Point ${index + 1}` : 'Point'), picture.endsOnly
++        ? `At mark ${Math.round((point.value - picture.min) / picture.step)}, counting from ${picture.min}`
++        : whereabouts(picture, point.value)]),
++    };
++    case 'shadedGrid': return { headers: ['Parts', 'How many'], rows: [['Shaded', picture.shaded], ['Not shaded', picture.across * picture.down - picture.shaded]] };
++    case 'chips': return { headers: ['Chips', 'How many'], rows: [['Plus', picture.positive], ['Minus', picture.negative]] };
++    default: return {
++      headers: ['Part', 'What it shows'],
++      rows: [
++        ...TRIANGLE_PLACES.map((place) => [`Square on the ${PLACE_NAMES[place]}`, squareMark(picture.squares.find((entry) => entry.place === place)) || 'nothing']),
++        ...list(picture.sides).map((entry) => [`Length of the ${PLACE_NAMES[entry.place]}`, entry.label]),
++      ],
++    };
++  }
++};
+diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
+index be3a274a5..3e99d894a 100644
+--- a/src/components/student/DataDisplay.jsx
++++ b/src/components/student/DataDisplay.jsx
+@@ -1,5 +1,7 @@
+ import React, { useLayoutEffect, useRef, useState } from 'react';
+ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '../../../functions/shared/dataDisplay.mjs';
++import { FAINT, INK, Label, MARK, NumberAxis, lineUp, wrap } from './displayParts.jsx';
++import { PICTURES } from './MathPicture.jsx';
+ 
+ /*
+  * THE DATA A QUESTION IS READ FROM, DRAWN: a dot plot, box plot, histogram,
+@@ -40,41 +42,6 @@ const useRoom = () => {
+   return [ref, room];
+ };
+ 
+-const INK = { color: 'var(--mm-text-strong)' };
+-const MARK = { color: 'var(--mm-primary-text)' };
+-const FAINT = { color: 'var(--mm-border-strong)' };
+-
+-const Label = ({ x, y, size, anchor = 'middle', bold = false, children }) => (
+-  <text x={x} y={y} fontSize={size} textAnchor={anchor} fontWeight={bold ? 700 : 500} fill="currentColor">{children}</text>
+-);
+-
+-/** The number line under a dot plot or box plot. Every step has a mark; a label is left out only where two would touch. */
+-const NumberAxis = ({ display, at, y, unit, left, right }) => {
+-  const ticks = axisTicks(display);
+-  const size = 13 * unit;
+-  const longest = Math.max(...ticks.map((tick) => String(tick).length)) * size * 0.6 + 6;
+-  const every = Math.max(1, Math.ceil(longest / (at(ticks[1]) - at(ticks[0]))));
+-  return (
+-    <g style={INK}>
+-      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
+-      {ticks.map((tick, index) => (
+-        <g key={tick}>
+-          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
+-          {index % every === 0 && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
+-        </g>
+-      ))}
+-      <Label x={(left + right) / 2} y={y + 12 + size * 2.2} size={size} bold>{display.axisLabel}</Label>
+-    </g>
+-  );
+-};
+-
+-const lineUp = (display, { width, unit }) => {
+-  const left = 20 * unit;
+-  const right = width - 20 * unit;
+-  const at = (value) => left + ((value - display.min) / (display.max - display.min)) * (right - left);
+-  return { left, right, at };
+-};
+-
+ function DotPlot({ display, room }) {
+   const { unit } = room;
+   const { left, right, at } = lineUp(display, room);
+@@ -193,12 +160,6 @@ function Bars({ display, room }) {
+   };
+ }
+ 
+-/** Words on as many lines as they need to stay inside the width. */
+-const wrap = (words, most) => words.split(' ').reduce((lines, word) => {
+-  const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
+-  return lines.length && longer.length > most ? [...lines, word] : [...lines.slice(0, -1), longer];
+-}, []);
+-
+ /**
+  * Clockwise from the top, in the order written. Each part's name and number
+  * stand just outside it. Where that leaves too little circle (a phone, or
+@@ -270,7 +231,7 @@ export function CircleGraph({ display, room }) {
+   };
+ }
+ 
+-const PLOTS = { dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
++const PLOTS = { ...PICTURES, dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
+ 
+ function StemAndLeaf({ display }) {
+   const cell = { padding: '3px 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' };
+diff --git a/src/components/student/MathPicture.jsx b/src/components/student/MathPicture.jsx
+new file mode 100644
+index 000000000..981f8fe58
+--- /dev/null
++++ b/src/components/student/MathPicture.jsx
+@@ -0,0 +1,167 @@
++import React from 'react';
++import { squareMark } from '../../../functions/shared/mathPicture.mjs';
++import { INK, Label, MARK, NumberAxis, lineUp, wrap } from './displayParts.jsx';
++
++/*
++ * THE PICTURES THAT ARE NOT DATA (functions/shared/mathPicture.mjs): a set
++ * diagram, a number line, a shaded grid, counting chips, and the squares on a
++ * right triangle. DataDisplay.jsx gives each its width, text size, words and
++ * table. As there: one color, drawn at the size it has on the screen, and
++ * nothing told by color alone.
++ */
++
++/** Boxes inside boxes. Each set's name is at its top; each region has a letter in a circle. */
++function SetDiagram({ display, room }) {
++  const { unit } = room;
++  const size = 14 * unit;
++  const badge = 13 * unit;
++  const gap = 10;
++  const width = Math.min(room.width, 560 * unit);
++  const offset = (room.width - width) / 2;
++  const [apart] = display.beside || [];
++  /** The room left beside a set's name and letter, in a box `w` wide. */
++  const spare = (set, w) => w - badge * 2 - 30 - set.label.length * size * 0.62;
++  // Side by side where both names fit; one under the other on a phone.
++  const across = apart && spare(apart, width * 0.38 - gap - 2) >= 0;
++  const title = wrap(display.axisLabel, Math.floor(width / (size * 0.62)));
++  const top = size * (0.7 + 1.3 * title.length);
++  const wide = across ? width * 0.62 : width - 2;
++  const outsideIn = [...display.rings].reverse();
++  // A name with no room beside its letter (a small phone, large text) takes two lines; it is never made smaller.
++  const stacked = outsideIn.some((ring, index) => spare(ring, wide - index * gap * 2) < 0) || (apart && !across && spare(apart, wide) < 0);
++  const strip = stacked ? size * 2.5 + 10 : badge * 2 + 14;
++  const name = (set, x, y) => {
++    const lines = stacked ? set.label.split(' ') : [set.label];
++    return lines.map((line, index) => <Label key={line} x={x} y={y + size * (0.35 + 1.15 * (index - (lines.length - 1) / 2))} size={size} anchor="start" bold>{line}</Label>);
++  };
++  const tall = outsideIn.length * strip + (outsideIn.length - 1) * gap;
++  const box = (set, x, y, w, h) => (
++    <g key={set.label} data-mm-set={set.label}>
++      <g style={MARK}><rect x={x} y={y} width={w} height={h} rx="10" fill="currentColor" fillOpacity=".08" stroke="currentColor" strokeWidth="2" data-mm-plane-part="chip" /></g>
++      <g style={INK}>
++        {name(set, x + 12, y + strip / 2)}
++        <circle cx={x + w - badge - 10} cy={y + strip / 2} r={badge} fill="none" stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="ring" />
++        <Label x={x + w - badge - 10} y={y + strip / 2 + size * 0.35} size={size} bold>{set.region}</Label>
++      </g>
++    </g>
++  );
++  const under = top + tall + gap;
++  return {
++    height: (apart && !across ? under + strip : top + tall) + 4,
++    marks: (
++      <>
++        <g style={INK}>{title.map((line, index) => <Label key={line} x={room.width / 2} y={size * (1.1 + 1.3 * index)} size={size} bold>{line}</Label>)}</g>
++        {outsideIn.map((ring, index) => box(ring, offset + 1 + index * gap, top + index * strip, wide - index * gap * 2, tall - index * (strip + gap)))}
++        {apart && (across
++          ? box(apart, offset + wide + gap, top, width - wide - gap - 2, tall)
++          : box(apart, offset + 1, under, wide, strip))}
++      </>
++    ),
++  };
++}
++
++function NumberLine({ display, room }) {
++  const { unit } = room;
++  const { left, right, at } = lineUp(display, room);
++  const size = 14 * unit;
++  const named = display.points.some((point) => point.label);
++  const base = (named ? size * 1.8 : 6) + 10 * unit;
++  return {
++    height: base + size * 2.2,
++    marks: (
++      <>
++        <NumberAxis display={display} at={at} y={base} unit={unit} left={left} right={right} />
++        {display.points.map((point) => (
++          <g key={point.value}>
++            <g style={MARK}><circle data-mm-point={point.label || ''} cx={at(point.value)} cy={base} r={6.5 * unit} fill="currentColor" data-mm-plane-part="point" /></g>
++            {point.label && <g style={INK}><Label x={at(point.value)} y={base - 11 * unit} size={size} bold>{point.label}</Label></g>}
++          </g>
++        ))}
++      </>
++    ),
++  };
++}
++
++/** Equal parts, shaded row by row from the top. A shaded part is filled in and stands clear of its edges, so it can be counted. */
++function ShadedGrid({ display, room }) {
++  const { across, down, shaded } = display;
++  const strip = down === 1;
++  const side = Math.min((room.width - 4) / across, strip ? 52 : 25);
++  const tall = strip ? 52 : side;
++  const left = (room.width - side * across) / 2;
++  const parts = Array.from({ length: across * down }, (_, index) => ({ index, x: left + (index % across) * side, y: 2 + Math.floor(index / across) * tall }));
++  return {
++    height: tall * down + 4,
++    marks: (
++      <>
++        <g style={MARK}>
++          {parts.slice(0, shaded).map(({ index, x, y }) => <rect key={index} data-mm-shaded="" x={x + 2.5} y={y + 2.5} width={side - 5} height={tall - 5} fill="currentColor" data-mm-plane-part="point" />)}
++        </g>
++        <g style={INK}>
++          {Array.from({ length: across + 1 }, (_, index) => <line key={`d${index}`} x1={left + index * side} x2={left + index * side} y1="2" y2={2 + tall * down} stroke="currentColor" strokeWidth={index % across ? 1 : 2} data-mm-plane-part="axis" />)}
++          {Array.from({ length: down + 1 }, (_, index) => <line key={`a${index}`} x1={left} x2={left + across * side} y1={2 + index * tall} y2={2 + index * tall} stroke="currentColor" strokeWidth={index % down ? 1 : 2} data-mm-plane-part="axis" />)}
++        </g>
++      </>
++    ),
++  };
++}
++
++/** Plus chips in one row and minus chips in the row under it, so a pair stands one above the other. */
++function Chips({ display, room }) {
++  const { positive, negative } = display;
++  const most = Math.max(positive, negative);
++  const across = Math.min(room.width / 10, 46);
++  const round = across * 0.4;
++  const left = (room.width - most * across) / 2;
++  const row = (many, y, sign) => Array.from({ length: many }, (_, index) => {
++    const x = left + (index + 0.5) * across;
++    const arm = round * 0.5;
++    return (
++      <g key={`${sign}${index}`} data-mm-chip={sign}>
++        <circle cx={x} cy={y} r={round} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray={sign === '-' ? '4 3' : undefined} data-mm-plane-part="ring" />
++        <path d={`M ${x - arm} ${y} H ${x + arm}${sign === '+' ? ` M ${x} ${y - arm} V ${y + arm}` : ''}`} fill="none" stroke="currentColor" strokeWidth="3" data-mm-plane-part="line" />
++      </g>
++    );
++  });
++  return {
++    height: across * 2 + 4,
++    marks: <><g style={MARK}>{row(positive, across / 2 + 2, '+')}</g><g style={INK}>{row(negative, across * 1.5 + 2, '-')}</g></>,
++  };
++}
++
++/** Always the same 3 by 4 by 5 triangle, so nothing can be measured off it: the words under it say so. */
++function SquaresOnTriangle({ display, room }) {
++  const { unit } = room;
++  const size = 15 * unit;
++  const one = Math.min((room.width - 8) / 11, 22 * unit);
++  const left = (room.width - one * 11) / 2;
++  // The right angle, 4 in from the left and 7 down. Up is 4, across is 3.
++  const at = (x, y) => [left + (4 + x) * one, 2 + (7 - y) * one];
++  const SQUARES = {
++    left: [[0, 0], [0, 4], [-4, 4], [-4, 0]],
++    bottom: [[0, 0], [3, 0], [3, -3], [0, -3]],
++    slanted: [[3, 0], [0, 4], [4, 7], [7, 3]],
++  };
++  const middle = (corners) => at(corners.reduce((sum, [x]) => sum + x, 0) / 4, corners.reduce((sum, [, y]) => sum + y, 0) / 4);
++  const corner = 0.45;
++  const path = (corners) => `${corners.map((point, index) => `${index ? 'L' : 'M'} ${at(...point).join(' ')}`).join(' ')} Z`;
++  const beside = { left: [0.55, 1.6], bottom: [1.35, 0.35] };
++  return {
++    height: one * 10 + 6 + size * 1.5,
++    marks: (
++      <>
++        <g style={MARK}>
++          {Object.entries(SQUARES).map(([place, corners]) => <path key={place} d={path(corners)} data-mm-square={place} fill="currentColor" fillOpacity=".12" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" data-mm-plane-part="chip" />)}
++        </g>
++        <g style={INK}>
++          <path d={`${path([[0, 0], [3, 0], [0, 4]])} M ${at(0, corner).join(' ')} L ${at(corner, corner).join(' ')} L ${at(corner, 0).join(' ')}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" data-mm-plane-part="line" />
++          {display.squares.map((entry) => { const [x, y] = middle(SQUARES[entry.place]); return <Label key={entry.place} x={x} y={y + size * 0.35} size={size} bold>{squareMark(entry)}</Label>; })}
++          {(display.sides || []).map((entry) => { const [x, y] = at(...beside[entry.place]); return <Label key={entry.place} x={x} y={y} size={size} bold>{entry.label}</Label>; })}
++          <Label x={room.width / 2} y={one * 10 + 4 + size * 1.1} size={13 * unit}>Not to scale</Label>
++        </g>
++      </>
++    ),
++  };
++}
++
++export const PICTURES = { setDiagram: SetDiagram, numberLine: NumberLine, shadedGrid: ShadedGrid, chips: Chips, squaresOnTriangle: SquaresOnTriangle };
+diff --git a/src/components/student/displayParts.jsx b/src/components/student/displayParts.jsx
+new file mode 100644
+index 000000000..5db6152cb
+--- /dev/null
++++ b/src/components/student/displayParts.jsx
+@@ -0,0 +1,45 @@
++import React from 'react';
++import { axisTicks } from '../../../functions/shared/dataDisplay.mjs';
++
++/* What every drawing of question material shares (DataDisplay.jsx, MathPicture.jsx). */
++export const INK = { color: 'var(--mm-text-strong)' };
++export const MARK = { color: 'var(--mm-primary-text)' };
++export const FAINT = { color: 'var(--mm-border-strong)' };
++
++export const Label = ({ x, y, size, anchor = 'middle', bold = false, children }) => (
++  <text x={x} y={y} fontSize={size} textAnchor={anchor} fontWeight={bold ? 700 : 500} fill="currentColor">{children}</text>
++);
++
++/** The number line under a dot plot or box plot. Every step has a mark; a label is left out only where two would touch. */
++export const NumberAxis = ({ display, at, y, unit, left, right }) => {
++  const ticks = axisTicks(display);
++  const last = ticks.length - 1;
++  const size = 13 * unit;
++  const longest = Math.max(...ticks.map((tick) => String(tick).length)) * size * 0.6 + 6;
++  const every = Math.max(1, Math.ceil(longest / (at(ticks[1]) - at(ticks[0]))));
++  return (
++    <g style={INK}>
++      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
++      {ticks.map((tick, index) => (
++        <g key={tick}>
++          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
++          {(display.endsOnly ? index === 0 || index === last : index % every === 0) && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
++        </g>
++      ))}
++      {display.axisLabel && <Label x={(left + right) / 2} y={y + 12 + size * 2.2} size={size} bold>{display.axisLabel}</Label>}
++    </g>
++  );
++};
++
++export const lineUp = (display, { width, unit }) => {
++  const left = 20 * unit;
++  const right = width - 20 * unit;
++  const at = (value) => left + ((value - display.min) / (display.max - display.min)) * (right - left);
++  return { left, right, at };
++};
++
++/** Words on as many lines as they need to stay inside the width. */
++export const wrap = (words, most) => words.split(' ').reduce((lines, word) => {
++  const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
++  return lines.length && longer.length > most ? [...lines, word] : [...lines.slice(0, -1), longer];
++}, []);
+diff --git a/tests/platform/pathPictures.test.mjs b/tests/platform/pathPictures.test.mjs
+new file mode 100644
+index 000000000..99546ac18
+--- /dev/null
++++ b/tests/platform/pathPictures.test.mjs
+@@ -0,0 +1,285 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { samplePathInstances } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { DATA_DISPLAY_KINDS, dataDisplayFault, dataDisplayTable, dataDisplayWords } from '../../functions/shared/dataDisplay.mjs';
++import { PICTURE_KINDS, TRIANGLE_PLACES } from '../../functions/shared/mathPicture.mjs';
++import { holdAnswers, holdReplaces, holdWords, number, numbers, pick, readDocuments, readDrafts, serve, short } from '../helpers/drawnQuestions.mjs';
++
++/*
++ * FIVE PICTURES THAT ARE NOT DATA (a set diagram, a number line, a shaded
++ * grid, counting chips, the squares on a right triangle), and the 24 questions
++ * that named one and drew none. Off as shipped, by the data displays' switch:
++ * no bank holds one, and the server refuses to issue one.
++ */
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const root = new URL('../../', import.meta.url);
++const QUESTIONS = readDrafts('pictures');
++const ON = { dataDisplays: true };
++
++// --- answers, worked out from the picture the student is sent -----------------
++const near = (a, b) => Math.abs(a - b) < 1e-9;
++/** The number a set question asks about, read from its words. */
++const asked = (prompt) => {
++  const [, body] = /\$([^$]+)\$/.exec(prompt);
++  const fraction = /^\\frac\{\s*(\d+)\s*\}\{\s*(\d+)\s*\}$/.exec(body);
++  const rootOf = /^\\sqrt\{\s*(\d+)\s*\}$/.exec(body);
++  return fraction ? fraction[1] / fraction[2] : rootOf ? Math.sqrt(rootOf[1]) : Number(body);
++};
++const rational = (value) => Array.from({ length: 20 }, (_, index) => index + 1).some((bottom) => near(value * bottom, Math.round(value * bottom)));
++const SETS = { 'Whole numbers': (value) => Number.isInteger(value) && value >= 0, Integers: Number.isInteger, 'Rational numbers': rational, 'Irrational numbers': (value) => !rational(value) };
++const region = (q) => {
++  const { rings, beside = [] } = q.stimulus.display;
++  const value = asked(q.prompt);
++  assert.ok(Number.isFinite(value));
++  return pick(q, `Region ${[...rings, ...beside].find((set) => SETS[set.label](value)).region}`);
++};
++const points = (q) => q.stimulus.display.points.map((point) => point.value).sort((a, b) => a - b);
++const share = (q) => { const { shaded, across, down } = q.stimulus.display; return { shaded, whole: across * down, percent: (shaded * 100) / (across * down) }; };
++const percentOf = (q) => { const { shaded, whole, percent } = share(q); return number(percent, whole - shaded, ...(shaded === percent ? [percent / 100, 100 - percent] : [shaded, percent / 100])); };
++const decimalOf = (q) => { const { shaded, whole } = share(q); return { right: { answer: shaded / whole }, wrong: [shaded, `0.${String(shaded).padStart(2, '0').split('').reverse().join('')}`, shaded / 10, (whole - shaded) / whole, ''].map((answer) => ({ answer })) }; };
++const areas = (q) => Object.fromEntries(q.stimulus.display.squares.map((entry) => [entry.place, entry.area ?? entry.label]));
++const missingLeg = (q) => { const { left, bottom, slanted } = areas(q); return slanted - (Number.isFinite(left) ? left : bottom); };
++
++const CASES = {
++  '6_2A_whole-number': region, '6_2A_negative-integer': region, '6_2A_proper-fraction': region,
++  '7_2_integer-region': region, '7_2_fraction-region': region, '7_2_terminating-decimal': region,
++  '8_2A_irrational-region': region, '8_2A_integer-subset': region, '8_2A_rational-decimal': region,
++  '6_2C_compare-integers': (q) => { const [least, most] = points(q); return number(most, least, Math.abs(most) > Math.abs(least) ? least : -most, most - least); },
++  '6_2C_distance-between': (q) => { const [left, right] = points(q); assert.ok(left < 0 && right > 0); return number(right - left, left + right, right, -left); },
++  '6_3D_add-integers': (q) => { const [start] = points(q); const [add] = numbers(q.prompt); const { min, max } = q.stimulus.display; assert.ok(start + add >= min && start + add <= max, 'lands on the line'); return number(start + add, start - add, add, start); },
++  '6_4F_ten-percent': (q) => { const [at] = points(q); const { step } = q.stimulus.display; const parts = Math.round(at / step); assert.ok(near(parts * step, at)); return number(Math.round(at * 100), parts, parts + 1, at); },
++  '6_4E_ratio-to-percent': percentOf, '6_4F_one-percent': percentOf, '6_4F_seventy-five-percent': percentOf,
++  '6_4E_ratio-to-decimal': decimalOf, '6_5C_equal-part-count': decimalOf,
++  '6_3C_zero-pairs': (q) => { const { positive, negative } = q.stimulus.display; return number(positive - negative, positive + negative, negative - positive); },
++  '8_2B_number-line-order': (q) => {
++    const [, n] = /\\sqrt\{\s*(\d+)\s*\}/.exec(q.prompt);
++    const inside = q.stimulus.display.points.filter((point) => Math.floor(point.value) === Math.floor(Math.sqrt(n)));
++    assert.equal(inside.length, 1, 'one point between those whole numbers');
++    assert.ok(Math.abs(inside[0].value - Math.sqrt(n)) <= 0.0501, 'and it is where the root is');
++    return pick(q, `Point ${inside[0].label}`);
++  },
++  '8_6C_square-area-model': (q) => { const { left, bottom, slanted } = areas(q); return pick(q, `$${[left, bottom].sort().join('+')}=${slanted}$`); },
++  '8_6C_missing-square-area': (q) => { const { left, bottom, slanted } = areas(q); assert.equal(slanted, '?'); return number(left + bottom, left * left + bottom * bottom, Math.abs(left - bottom), Math.sqrt(left) + Math.sqrt(bottom)); },
++  '8_6C_context-tile-area': (q) => { const leg = missingLeg(q); return number(leg, areas(q).slanted * 2 - leg, leg === 1 ? 2 : Math.sqrt(leg)); },
++  '8_6C_reverse-leg': (q) => { const [{ place, label }] = q.stimulus.display.sides; assert.equal(label, '?'); assert.equal(areas(q)[place], undefined); return number(Math.sqrt(missingLeg(q)), missingLeg(q), areas(q).slanted); },
++};
++
++test('off as shipped: no bank holds a picture, and the server issues none', async () => {
++  for (const folder of ['seed/pathQuestionBank/', 'functions/seeds/pathQuestionBank/']) {
++    for (const file of readdirSync(new URL(folder, root)).filter((name) => /^grade\d.*seed\.json$/.test(name))) assert.deepEqual(readDocuments(folder + file).filter((entry) => PICTURE_KINDS.includes(entry.stimulus?.display?.kind)), [], file);
++  }
++  for (const question of QUESTIONS) assert.equal((await mathPath.buildTemplateIssuePlan(question)).issuable, false, question.id);
++});
++
++test('24 questions, each in the place of one that drew nothing, using all five kinds', () => {
++  assert.deepEqual(QUESTIONS.map(short).sort(), Object.keys(CASES).sort());
++  holdReplaces(QUESTIONS);
++  assert.deepEqual([...new Set(QUESTIONS.map((question) => question.stimulus.display.kind))].sort(), [...PICTURE_KINDS].sort());
++  assert.deepEqual(PICTURE_KINDS.filter((kind) => DATA_DISPLAY_KINDS.includes(kind)), []);
++});
++
++for (const question of QUESTIONS) {
++  test(`${short(question)}: read from the picture sent, the right answer is right and the rest are wrong`, async () => {
++    const seen = await holdAnswers(question, CASES[short(question)], { on: ON, draws: 40, leastWrong: question.choices ? 2 : 3 });
++    // No letter is always right, so the picture has to be read.
++    const least = short(question) === '8_6C_square-area-model' ? 4 : question.choices ? 3 : 6;
++    assert.ok(seen.size >= least, `${seen.size} different answers`);
++  });
++  test(`${short(question)}: short plain sentences, true sums, and it stands alone`, () => { holdWords(question); });
++}
++
++test('the answer to a number question is not in its words, and is never sent as a number of its own', async () => {
++  for (const question of QUESTIONS.filter((entry) => !entry.choices)) {
++    for (const { question: drawn } of samplePathInstances(question, 40)) {
++      const { served } = await serve(drawn, ON);
++      const expected = Number(drawn.responseFields[0].expected);
++      assert.ok(!numbers(served.prompt).includes(expected) || short(question) === '6_3D_add-integers' || short(question) === '6_3C_zero-pairs' || expected === 1, `${question.id}: ${served.prompt}`);
++      // Where the answer has to be worked out, the picture's words and table do not say it.
++      if (/^(8_6C|6_2C_distance)/.test(short(question))) {
++        const told = [dataDisplayWords(served.stimulus.display), ...dataDisplayTable(served.stimulus.display).rows.flat()].join(' ');
++        const others = [...lineNumbers(served), ...Object.values(served.stimulus.display.squares ? areas(served) : {})].map(Number);
++        if (!others.includes(expected)) assert.doesNotMatch(told, new RegExp(`(?<![\\d-])${expected}(?!\\d)(?! is| and)`), `${question.id}: ${told}`);
++      }
++    }
++  }
++});
++const lineNumbers = (q) => (q.stimulus.display.points ? [...points(q), q.stimulus.display.min, q.stimulus.display.max] : []);
++
++test('a picture that could not be read is never issued', async () => {
++  const drawn = (name) => samplePathInstances(QUESTIONS.find((entry) => short(entry) === name), 1)[0].question;
++  const broken = async (name, change) => {
++    const question = structuredClone(drawn(name));
++    change(question.stimulus.display);
++    const plan = await mathPath.buildIssuePlan(question, ON);
++    assert.equal(plan.issuable, false, `${name} ${change}`);
++    return plan.reason.replace('data_display_', '');
++  };
++  const SET = '8_2A_irrational-region'; const LINE = '6_2C_compare-integers'; const ROOT = '8_2B_number-line-order'; const GRID = '6_4E_ratio-to-percent'; const TRI = '8_6C_context-tile-area'; const LEG = '8_6C_reverse-leg';
++  assert.equal(await broken(SET, (d) => { d.rings.length = 1; }), 'sets');
++  assert.equal(await broken(SET, (d) => { d.rings[0].region = 'A'; }), 'set_labels', 'the options may be lettered A to E');
++  assert.equal(await broken(SET, (d) => { d.rings[0].region = d.rings[1].region; }), 'set_twice');
++  assert.equal(await broken(SET, (d) => { d.rings[0].label = 'A name too long to fit'; }), 'set_labels');
++  assert.equal(await broken(SET, (d) => { delete d.axisLabel; }), 'axis_label');
++  assert.equal(await broken(LINE, (d) => { d.points[0].value = 11; }), 'value_off_the_axis');
++  assert.equal(await broken(LINE, (d) => { d.points[0].value = 0.5; }), 'value_cannot_be_read');
++  assert.equal(await broken(LINE, (d) => { d.points[0].value = d.points[1].value; }), 'points_touch');
++  assert.equal(await broken(LINE, (d) => { d.points[0].label = 'P'; }), 'point_labels');
++  assert.equal(await broken(LINE, (d) => { d.points = []; }), 'points');
++  assert.equal(await broken(LINE, (d) => { d.min = -20; }), 'axis_too_crowded');
++  assert.equal(await broken(LINE, (d) => { d.step = 3; }), 'axis_does_not_end_on_a_step');
++  assert.equal(await broken(LINE, (d) => { d.step = 0; }), 'axis');
++  assert.equal(await broken(ROOT, (d) => { d.points[0].label = 'A'; }), 'point_labels');
++  assert.equal(await broken(ROOT, (d) => { d.endsOnly = true; }), 'points');
++  assert.equal(await broken(GRID, (d) => { d.shaded = 101; }), 'shaded');
++  assert.equal(await broken(GRID, (d) => { d.shaded = 2.5; }), 'shaded');
++  assert.equal(await broken(GRID, (d) => { d.across = 11; }), 'grid');
++  assert.equal(await broken('6_3C_zero-pairs', (d) => { d.negative = 11; }), 'chips');
++  assert.equal(await broken('6_3C_zero-pairs', (d) => { d.positive = 0; d.negative = 0; }), 'chips');
++  assert.equal(await broken(TRI, (d) => { d.squares.pop(); d.squares.pop(); }), 'squares');
++  assert.equal(await broken(TRI, (d) => { d.squares[0].label = '?'; }), 'square_labels', 'an area or a mark, not both');
++  assert.equal(await broken(TRI, (d) => { d.squares[0].place = d.squares[1].place; }), 'square_labels');
++  assert.equal(await broken(TRI, (d) => { delete d.squares[0].area; d.squares[0].label = '?'; }), 'two_unknowns');
++  assert.equal(await broken(TRI, (d) => { d.squares[0].area = d.squares[1].area; }), 'not_a_right_triangle');
++  assert.equal(await broken('8_6C_missing-square-area', (d) => { d.squares[2] = { place: 'slanted', area: d.squares[0].area + d.squares[1].area + 1 }; }), 'not_a_right_triangle');
++  assert.equal(await broken(LEG, (d) => { d.sides[0].place = 'slanted'; }), 'square_labels');
++});
++
++test('nothing but the picture reaches the browser with it', async () => {
++  for (const name of ['8_2A_irrational-region', '8_6C_context-tile-area', '6_4F_ten-percent']) {
++    const question = structuredClone(samplePathInstances(QUESTIONS.find((entry) => short(entry) === name), 1)[0].question);
++    const clean = (await serve(question, ON)).served.stimulus.display;
++    Object.assign(question.stimulus.display, { answer: 5, missing: 9, authorNote: 'it is Q' });
++    for (const key of ['rings', 'squares', 'points']) question.stimulus.display[key]?.forEach((entry) => { entry.isAnswer = true; });
++    assert.deepEqual((await serve(question, ON)).served.stimulus.display, clean, name);
++  }
++});
++
++// --- what the picture shows, measured off the drawing --------------------------
++const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
++const tags = (html, name, having = '') => [...html.matchAll(new RegExp(`<${name} [^>]*>`, 'g'))].filter(([tag]) => tag.includes(having)).map(([tag]) => attributes(tag));
++const texts = (html) => [...html.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, said]) => {
++  const { x, y, 'font-size': size, 'text-anchor': anchor } = attributes(tag);
++  const wide = said.length * size * 0.6;
++  const left = anchor === 'start' ? Number(x) : x - wide / 2;
++  return { said, x: Number(x), y: Number(y), left, right: left + wide, top: y - size * 0.8, bottom: Number(y) + size * 0.2 };
++});
++const inside = (box, { x, y }) => x > box.left && x < box.right && y > box.top && y < box.bottom;
++const HOLD = {
++  setDiagram: (html, display) => {
++    const boxes = [...html.matchAll(/data-mm-set="([^"]+)"(.*?)<\/circle>/gs)].map(([, label, body]) => { const { x, y, width, height } = tags(body, 'rect')[0]; return { label, left: Number(x), top: Number(y), right: Number(x) + Number(width), bottom: Number(y) + Number(height) }; });
++    const inmost = (place) => boxes.filter((box) => inside(box, place)).sort((a, b) => (a.right - a.left) * (a.bottom - a.top) - (b.right - b.left) * (b.bottom - b.top)).map((box) => box.label);
++    const sets = [...display.rings, ...(display.beside || [])];
++    assert.equal(boxes.length, sets.length);
++    display.rings.forEach((ring, index) => {
++      const letter = texts(html).find(({ said }) => said === ring.region);
++      assert.deepEqual(inmost(letter), display.rings.slice(index).map((set) => set.label), 'the letter is in its set and every set around it, and no other');
++      // The name may take two lines ("Rational", "numbers"); its first word is one of a kind.
++      const [first] = ring.label.split(' ');
++      const { left, y } = texts(html).find(({ said }) => said === ring.label || said === first);
++      assert.equal(inmost({ x: left + 1, y })[0], ring.label, 'and so is the name');
++    });
++    (display.beside || []).forEach((set) => assert.deepEqual(inmost(texts(html).find(({ said }) => said === set.region)), [set.label]));
++  },
++  numberLine: (html, display) => {
++    const printed = texts(html).filter(({ said }) => /^-?\d+$/.test(said));
++    const [first, last] = [printed[0], printed.at(-1)];
++    const read = (x) => Number(first.said) + ((x - first.x) * (last.said - first.said)) / (last.x - first.x);
++    printed.forEach((mark) => assert.ok(Math.abs(read(mark.x) - mark.said) < 1e-6));
++    if (display.endsOnly) assert.deepEqual(printed.map(({ said }) => Number(said)), [display.min, display.max]);
++    const marks = tags(html, 'line').filter((line) => line.x1 === line.x2).map((line) => read(line.x1));
++    assert.equal(marks.length, Math.round((display.max - display.min) / display.step) + 1);
++    marks.forEach((mark, index) => assert.ok(Math.abs(mark - (display.min + index * display.step)) < 1e-6));
++    const seen = tags(html, 'circle').map((dot) => ({ label: dot['data-mm-point'], value: read(dot.cx) }));
++    assert.equal(seen.length, display.points.length);
++    display.points.forEach((point, index) => { assert.ok(Math.abs(seen[index].value - point.value) < 1e-6); if (point.label) assert.ok(Math.abs(read(texts(html).find(({ said }) => said === point.label).x) - point.value) < 1e-6); });
++  },
++  shadedGrid: (html, display) => {
++    const lines = tags(html, 'line');
++    const down = [...new Set(lines.filter((line) => line.x1 === line.x2).map((line) => Number(line.x1)))].sort((a, b) => a - b);
++    const across = [...new Set(lines.filter((line) => line.y1 === line.y2).map((line) => Number(line.y1)))].sort((a, b) => a - b);
++    assert.deepEqual([down.length - 1, across.length - 1], [display.across, display.down]);
++    for (const edges of [down, across]) edges.slice(2).forEach((edge, index) => assert.ok(Math.abs(edge - 2 * edges[index + 1] + edges[index]) < 1e-6, 'the parts are equal'));
++    const cells = tags(html, 'rect').map(({ x, y, width, height }) => { const middle = [Number(x) + width / 2, Number(y) + height / 2]; return [down, across].map((edges, axis) => edges.findIndex((edge) => edge > middle[axis])).join(' '); });
++    assert.equal(cells.length, display.shaded);
++    assert.equal(new Set(cells).size, display.shaded, 'each in a part of its own');
++  },
++  chips: (html, display) => {
++    const row = (sign) => [...html.matchAll(new RegExp(`<g data-mm-chip="\\${sign}">(.*?)</g>`, 'gs'))].map(([, body]) => ({ ...tags(body, 'circle')[0], arms: (tags(body, 'path')[0].d.match(/M/g) || []).length }));
++    const [plus, minus] = [row('+'), row('-')];
++    assert.deepEqual([plus.length, minus.length], [display.positive, display.negative]);
++    assert.ok(plus.every((chip) => chip.arms === 2) && minus.every((chip) => chip.arms === 1), 'told by the sign, not by color');
++    for (let index = 0; index < Math.min(plus.length, minus.length); index += 1) assert.equal(plus[index].cx, minus[index].cx, 'a pair is one above the other');
++  },
++  squaresOnTriangle: (html, display) => {
++    const corners = (path) => [...path.d.matchAll(/[ML] ([\d.-]+) ([\d.-]+)/g)].map(([, x, y]) => ({ x: Number(x), y: Number(y) }));
++    const squares = tags(html, 'path', 'data-mm-square').map((path) => ({ place: path['data-mm-square'], at: corners(path) }));
++    assert.deepEqual(squares.map(({ place }) => place).sort(), [...TRIANGLE_PLACES].sort());
++    const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
++    const side = {};
++    for (const { place, at } of squares) {
++      const lengths = at.map((corner, index) => far(corner, at[(index + 1) % 4]));
++      lengths.forEach((length) => assert.ok(Math.abs(length - lengths[0]) < 1e-6));
++      assert.ok(Math.abs(far(at[0], at[2]) - lengths[0] * Math.SQRT2) < 1e-6, 'square corners');
++      side[place] = lengths[0];
++      const entry = display.squares.find((square) => square.place === place);
++      if (!entry) continue;
++      const middle = { x: (at[0].x + at[2].x) / 2, y: (at[0].y + at[2].y) / 2 };
++      const label = texts(html).filter(({ said }) => said === String(entry.area ?? entry.label)).sort((a, b) => far(a, middle) - far(b, middle))[0];
++      assert.ok(far({ x: label.x, y: (label.top + label.bottom) / 2 }, middle) < lengths[0] / 6, 'the area is in the middle of its square');
++    }
++    assert.ok(Math.abs(side.left ** 2 + side.bottom ** 2 - side.slanted ** 2) < 1e-6, 'a right triangle');
++    assert.ok(texts(html).some(({ said }) => said === 'Not to scale'));
++  },
++};
++
++test('the picture shows what was sent, at every width and text size, with its words inside and apart', async (t) => {
++  const { createServer } = await import('vite');
++  const { createElement } = await import('react');
++  const { renderToStaticMarkup } = await import('react-dom/server');
++  const vite = await createServer({ configFile: false, root: new URL('.', root).pathname, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  t.after(() => vite.close());
++  const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
++  const { PICTURES } = await vite.ssrLoadModule('/src/components/student/MathPicture.jsx');
++  const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
++  assert.deepEqual(Object.keys(PICTURES).sort(), [...PICTURE_KINDS].sort());
++  const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
++  for (const question of QUESTIONS) {
++    for (const { question: drawn } of samplePathInstances(question, 8)) {
++      const { stimulus } = (await serve(drawn, ON)).served;
++      const { display } = stimulus;
++      for (const width of [222, 292, 420, 620]) for (const unit of [1, 1.25, 1.5, 1.8]) {
++        const { height, marks } = PICTURES[display.kind]({ display, room: { width, unit } });
++        const html = renderToStaticMarkup(createElement('svg', {}, marks));
++        assert.doesNotMatch(html, /NaN|undefined|Infinity/);
++        HOLD[display.kind](html, display);
++        const boxes = texts(html);
++        boxes.forEach((box, index) => {
++          assert.ok(box.left >= -1 && box.right <= width + 1 && box.top >= -1 && box.bottom <= height + 1, `${question.id} ${width} ${unit}: ${box.said} is inside the picture`);
++          boxes.slice(index + 1).forEach((other) => assert.ok(box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top, `${question.id} ${width} ${unit}: ${box.said} and ${other.said}`));
++        });
++        for (const mark of html.match(/<(?:line|rect|circle|path)\b[^>]*>/g)) {
++          const part = /data-mm-plane-part="([a-z-]+)"/.exec(mark)?.[1];
++          assert.ok(part && contrast.includes(`[data-mm-plane-part="${part}"] {`), mark);
++        }
++      }
++      const whole = renderToStaticMarkup(createElement(DataDisplay, { display }));
++      assert.match(whole, /<svg [^>]*data-mm-drawing=""/);
++      const { headers, rows } = dataDisplayTable(display);
++      assert.ok(rows.every((row) => row.length === headers.length && row.every((cell) => whole.includes(`>${cell}</`))));
++      assert.doesNotMatch(dataDisplayWords(display) + rows.flat().join(' '), /undefined|NaN/);
++      assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
++    }
++  }
++});
++
++test('the checks bite: a picture that shows something else is caught', () => {
++  const svg = '<line x1="0" x2="0" y1="0" y2="9" /><line x1="10" x2="10" y1="0" y2="9" /><line x1="20" x2="20" y1="0" y2="9" /><line x1="0" x2="20" y1="0" y2="0" /><line x1="0" x2="20" y1="9" y2="9" /><rect x="1" y="1" width="8" height="7" />';
++  const strip = { kind: 'shadedGrid', across: 2, down: 1, shaded: 1 };
++  assert.equal(dataDisplayFault(strip), null);
++  HOLD.shadedGrid(svg, strip);
++  assert.throws(() => HOLD.shadedGrid(svg, { ...strip, shaded: 2 }));
++  assert.throws(() => HOLD.shadedGrid(svg, { ...strip, across: 3 }));
++  assert.throws(() => HOLD.shadedGrid(svg.replaceAll('x1="10" x2="10"', 'x1="13" x2="13"'), strip));
++});
+-- 
+2.43.0
+
+
+From 40c3b239643b98f4bc69407f48533505198a59e4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:33:03 +0000
+Subject: [PATCH 2/3] Switch ledger: boxes for the five pictures
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ docs/plans/switch-ledger/functions/lib/mathPath.js.json     | 2 ++
+ .../switch-ledger/functions/shared/dataDisplay.mjs.json     | 5 +++++
+ .../switch-ledger/functions/shared/mathPicture.mjs.json     | 3 +++
+ docs/plans/switch-ledger/notes/grades-6-8-tools.md          | 4 ++++
+ .../src/components/student/DataDisplay.jsx.json             | 6 +++++-
+ .../src/components/student/MathPicture.jsx.json             | 3 +++
+ .../src/components/student/displayParts.jsx.json            | 3 +++
+ 7 files changed, 25 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/MathPicture.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/displayParts.jsx.json
+
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index 9904983af..fc38ca31e 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"1d05fc13cc26e663","at":"+510,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"2a059faa9aa90471","at":"+438","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
+ {"key":"3d9dcfcce83cfbd7","at":"+428,19","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"43ff633c0d558db3","at":"+428,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
+ {"key":"7a1c71fe6ac822f9","at":"+782,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"a77359b51084b421","at":"+58","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"ad78cdc4a83b58b9","at":"+61","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+index db57d610b..2118675aa 100644
+--- a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"1aae3a08c4f9955a","at":"+20,2","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"1ba36bf046e4755a","at":"+123","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"24355f5051103de2","at":"+16,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"929773c45de623f8","at":"+150","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"d7f728e4bfdbb1fd","at":"+162","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
+ {"key":"e8b74d7d419477a4","at":"+1,174 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json b/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
+new file mode 100644
+index 000000000..6c468ea84
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/mathPicture.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b25e1c8750b013cf","at":"+1,125 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+index 504c11673..66ef4cdf8 100644
+--- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
++++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+@@ -11,3 +11,7 @@
+ # GRADES-6-8-PLACE-A-POINT: the boxes
+ 
+ - **All of it: box (b), behind `PLACE_A_POINT`, which is false.** The mode is not declared, has no contract and no grader while it is off, so a question that asks for it is refused; the interval modes are graded as before. In the browser the switch is written in at build time (`vite.config.js`), so the new screen is not built at all. `tests/platform/placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs` check both sides. The six questions wait in `drafts/place-a-point/`.
++
++# GRADES-6-8-PICTURES: the boxes
++
++- **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** Five more kinds of picture travel as `stimulus.display`, so the refusal, the clean copy for the browser and the build switch are the ones the data displays have. What the older drawings shared (colors, a label, the number line) moved to `displayParts.jsx`, unchanged for them. `tests/platform/pathPictures.test.mjs` checks both sides. The 24 questions wait in `drafts/pictures/`; the 18 of the patch before it wait in `drafts/drawn-pictures/` and change no code.
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+index 308e0e793..4d5060eb6 100644
+--- a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"3e8648a4c6234f28","at":"+1,321 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"247cafff62a88825","at":"+234","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"26e82c2e70e12d12","at":"+162,0","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"3e8648a4c6234f28","at":"+1,321 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"6ab7d5f0c1a75cc0","at":"+3,2","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."},
++{"key":"d58de1520f7cd514","at":"+44,0","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MathPicture.jsx.json b/docs/plans/switch-ledger/src/components/student/MathPicture.jsx.json
+new file mode 100644
+index 000000000..f390145aa
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MathPicture.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"35a16910aae49117","at":"+1,167 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/displayParts.jsx.json b/docs/plans/switch-ledger/src/components/student/displayParts.jsx.json
+new file mode 100644
+index 000000000..9c72ad04e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/displayParts.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c83dd4960a108e2a","at":"+1,45 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: five more kinds of picture for stimulus.display (set diagram, number line, shaded grid, chips, squares on a right triangle). Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathPictures.test.mjs."}
++]
+-- 
+2.43.0
+
+
+From 7b8e94b5864a5f1582c5112acfa12f2569188dce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:36:58 +0000
+Subject: [PATCH 3/3] Pictures: the test holds each box inside the next, and
+ each shaded part inside the grid
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ tests/platform/pathPictures.test.mjs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/tests/platform/pathPictures.test.mjs b/tests/platform/pathPictures.test.mjs
+index 99546ac18..b91f1b32e 100644
+--- a/tests/platform/pathPictures.test.mjs
++++ b/tests/platform/pathPictures.test.mjs
+@@ -172,6 +172,10 @@ const HOLD = {
+     const inmost = (place) => boxes.filter((box) => inside(box, place)).sort((a, b) => (a.right - a.left) * (a.bottom - a.top) - (b.right - b.left) * (b.bottom - b.top)).map((box) => box.label);
+     const sets = [...display.rings, ...(display.beside || [])];
+     assert.equal(boxes.length, sets.length);
++    display.rings.slice(1).forEach((ring, index) => {
++      const [inner, outer] = [display.rings[index], ring].map((set) => boxes.find((box) => box.label === set.label));
++      assert.ok(inner.left > outer.left && inner.right < outer.right && inner.top > outer.top && inner.bottom < outer.bottom, `${inner.label} are all inside ${outer.label}`);
++    });
+     display.rings.forEach((ring, index) => {
+       const letter = texts(html).find(({ said }) => said === ring.region);
+       assert.deepEqual(inmost(letter), display.rings.slice(index).map((set) => set.label), 'the letter is in its set and every set around it, and no other');
+@@ -201,7 +205,7 @@ const HOLD = {
+     const across = [...new Set(lines.filter((line) => line.y1 === line.y2).map((line) => Number(line.y1)))].sort((a, b) => a - b);
+     assert.deepEqual([down.length - 1, across.length - 1], [display.across, display.down]);
+     for (const edges of [down, across]) edges.slice(2).forEach((edge, index) => assert.ok(Math.abs(edge - 2 * edges[index + 1] + edges[index]) < 1e-6, 'the parts are equal'));
+-    const cells = tags(html, 'rect').map(({ x, y, width, height }) => { const middle = [Number(x) + width / 2, Number(y) + height / 2]; return [down, across].map((edges, axis) => edges.findIndex((edge) => edge > middle[axis])).join(' '); });
++    const cells = tags(html, 'rect').map(({ x, y, width, height }) => { const middle = [Number(x) + width / 2, Number(y) + height / 2]; const at = [down, across].map((edges, axis) => edges.findIndex((edge) => edge > middle[axis])); assert.ok(at.every((place) => place > 0), 'inside the grid'); return at.join(' '); });
+     assert.equal(cells.length, display.shaded);
+     assert.equal(new Set(cells).size, display.shaded, 'each in a part of its own');
+   },
+-- 
+2.43.0
+
