@@ -2,6 +2,23 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 04:25 UTC: the full suite on main `60a4f37aa616`: clean
+
+Whole stack, all fifteen patches, tree `ee1ba43b05ec`, alone on the machine:
+
+| What | Result |
+| --- | --- |
+| Platform suite, four shards | **22,585 tests, 22,583 pass, 0 fail, 2 skipped;** exit 0 four times. The two skipped need an emulator, as on main |
+| `tests/tools` | 2,031 of 2,031, exit 0 |
+| Plain checks of audits-and-builds, both builds, lint, ledger | exit 0 |
+| First load, by content, names still, main to stack | sign-in 135,433 to 135,480; student home 696,349 to 696,396; teacher home 807,318 to 807,365: 47 more on each, all of it row 473's `google-sign-in-blocked`. Budget exit 0 |
+
+That tree lacks the last two additions to row 162 (five lines of its own test, one paragraph of its note). The shard that holds that test runs again on the exact tree, `7607c5cf74ad`.
+
+**RUNNING on that tree:** that shard, then ten browser jobs: `teacher-new-view`, the three `math-tools-lab` jobs, `browser-accessibility-new-teacher-view`, `-ratchet`, `-keyboard-and-names`, `work-view-opener-cover` (row 162), `district-id` and `browser-readability` (row 471). No job of CI's opens the sign-in page itself, so row 473 rests on its own test and check.
+
+**The emulator suites: NOT RUN.** No patch changes server functions, rules, indexes or scripts, and no file under `tests/integration`, `tests/rules` or `functions` names a file the patches change. The lead is asked whether to run them all the same.
+
 ## 2026-12-24, 04:05 UTC: audit three on row 162: TAKE WITH ONE CHANGE, made and CONFIRMED
 
 **Row 162, `third-set/math-tools-opens-on-its-list`:** sha256 `e5ecbe14ac0e0ae9866c4f39eda47e5f174e5f9973b9ea6f46b0bd7672367090` (was `a5ed6c6f9618`), base main `60a4f37aa616`, tree after `acccf500f4ff202d9b34de5ef099a9870ffaba66`. Five lines are added to this patch's own test, `mathToolsOpensOnItsList.test.mjs`, and to its note, as the lead asked, a proposal for the integrator: two sentences in #926's file that are no longer true once this lands. (`947ed74bae33`, pushed minutes before, lacks only the proposal.)
