@@ -1,0 +1,2 @@
+import {readFileSync} from 'node:fs'; const A=JSON.parse(readFileSync('ev/c.main.json')),B=JSON.parse(readFileSync('ev/c.top.json'));
+export const rows=[]; const st=x=>x.filter(y=>y.outputMode==='student'); st(A).forEach((x,n)=>{ const raw=B.find(y=>y.f===x.f&&y.raw).raw; x.questions.forEach((q,i)=>{ const r=raw.find((z,k)=>k===(q.sourceIndex??0))??raw[i]; rows.push({f:x.f,n:q.number,i,main:q,top:st(B)[n].questions[i],raw:r}); }); });

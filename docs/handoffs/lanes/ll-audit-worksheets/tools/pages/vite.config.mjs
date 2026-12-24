@@ -1,0 +1,2 @@
+import path from 'node:path'; import react from '@vitejs/plugin-react'; const S='/tmp/claude-0/s/849138938132/scratchpad'; const T=process.env.TREE;
+export default { root:`${S}/pages`, base:'./', plugins:[react()], publicDir:`${S}/${T}/public`, resolve:{ alias:{'@tree':`${S}/${T}`}, preserveSymlinks:true }, build:{ outDir:`${S}/built/${T}`, emptyOutDir:true, minify:false, chunkSizeWarningLimit:1e5 } };

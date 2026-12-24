@@ -1,0 +1,5 @@
+import {rows} from './cnt2.mjs'; import {read} from './cnt4.mjs'; import {readFileSync} from 'node:fs';
+export const G=/^transformationsLab/; export const cls=rows.map(r=>{ const x=read(r); const ch=x.topC>0, cd=x.topCards>0||x.t==='figureMatch/'; const g=G.test(x.t); const more=!ch&&!cd&&!g&&(x.t==='multiAnswer/'?x.labelsOff.length>0:false); return {r,x,k:cd?'cards':ch?'choices':g?'graph':more?'more':''}; });
+const tot={}; cls.forEach(c=>tot[c.k]=(tot[c.k]||0)+1); console.log(tot);
+const lane=readFileSync('ev/lanetable.md','utf8').split('\n').filter(l=>/^\| .*\d/.test(l)).map(l=>l.split('|').slice(1,-1).map(s=>s.trim())); const nm=f=>f.split('/').pop().replace('.json','').replace(/_/g,' ');
+const by={}; cls.forEach(c=>{ const b=by[nm(c.r.f)]??={n:0,choices:0,cards:0,graph:0,more:0,'':0}; b.n++; b[c.k]++; }); let same=0; for(const [n,q,c,k,g,m] of lane){ const b=by[n]; if(!b){console.log('no',n);continue} const L=[+q,+c,+k,+g,+m].map(v=>v||0), M=[b.n,b.choices,b.cards,b.graph,b.more]; if(L.slice(0,4).join()===M.slice(0,4).join()) same++; else console.log(n,'lane',L.join(),'mine',M.join()); } console.log('lessons same in the first three',same,'of',lane.length);

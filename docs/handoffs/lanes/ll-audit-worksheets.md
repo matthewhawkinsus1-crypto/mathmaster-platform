@@ -4,7 +4,32 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## 24 December (read this first)
+## 24 December, second round: the count, and patch 22 (read this first)
+
+Read at the worksheet lane's commit `7acdca37`, on `main` `df50a21a8c9c`. All 43 trees are the README's; 17, 13, 4D, 4B and 4C as laid on 22 are the code and tests I passed.
+
+**22-ON-SCREEN-ONLY: NOT YET.** Its two sentences are the owner's to choose; nothing here is about them.
+
+- Right: a question about three planes prints what it asks and its choices, in order, with the line on the student's and the teacher's copy and not on the key. Read on paper, both 3x3 lessons, six exports, in CI's fonts.
+- **Not right: "a question prints whole, or the sheet says so".** 14 kinds of question on its "prints whole" list are whole only if the prompt repeats what the tool holds. With one short prompt they go through the app's importer and print nothing of what is given, and no line: the system in numbers ("Solve and classify the system."), a system of inequalities, long and synthetic division, adding, factoring, the radical, both sequence kinds, three graphing kinds, both radical-equation kinds. No built-in lesson is hit. It is no worse than without 22.
+- Two smaller holes, tried on the function only: a question with `choices` is called whole before its kind is looked at; a multi-part question with a picture kind the sheet does not draw gets no line.
+- 12 faults planted: 11 red. Green: a mode nobody has read, added to the "prints whole" list.
+
+**The count on `main`, made again by my own method, from the resolved questions and not the lane's script:**
+
+| | Lane | Mine |
+| --- | --- | --- |
+| Print without their choices, cards or tiles | 584 | 587 |
+| Print without a graph they use | 57 | 55 to 63, by how one counts |
+| Left after 15, and after 4C | 0 | 0 |
+
+- Which patch cures what: confirmed. It drops at 4, 5, 7, 8 and 15; 1 to 3 cure none. After 4C every option, card and label of the raw questions is on the sheet.
+- **"Cannot be answered from the paper at all" is too strong.** It is a count of what is missing. I read 60 of the 587, evenly spaced: 29 cannot be answered, 8 in part, 23 can be answered whole in the student's own words. So about half, some 210 to 350 of them. 352 of the 430 multi-part questions with choices also ask parts that are not choices. Of the graphs, 13 are not needed for an answer.
+- Of the lane's "asks more than is printed", 151 ask one thing and lose only a word such as "Simplified".
+
+**Not in yet:** the platform suite, first load and any browser job on 22; the lane's own neither. They are run on the next cut, not on this one.
+
+## 24 December, first round
 
 Read at the worksheet lane's commit `9435a9404` and later. On `main` `df50a21a8c9c` every patch and join applies strictly, with the README's sha256 and trees.
 

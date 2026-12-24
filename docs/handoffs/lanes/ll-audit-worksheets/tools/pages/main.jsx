@@ -1,0 +1,10 @@
+import '@tree/src/index.css'; import '@tree/src/App.css'; import { installMathMasterTheme } from '@tree/src/theme/mathMasterTheme.js'; installMathMasterTheme();
+const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(blob); }); let seen = null;
+const measure = (host) => [...host.children].map((page) => { const box = page.getBoundingClientRect(); const foot = page.querySelector('[data-worksheet-footer]'); const content = foot.previousElementSibling; const c = content.getBoundingClientRect();
+  const wide = [...content.querySelectorAll('*')].filter((n) => { const r = n.getBoundingClientRect(); return r.width && (r.right > box.right - 40 || r.left < box.left + 40) && !n.closest('svg'); }).slice(0, 2).map((n) => n.textContent.slice(0, 60));
+  return { bottom: Math.round(c.bottom - box.top), footTop: Math.round(foot.getBoundingClientRect().top - box.top), wide, endsWithHeading: content.lastElementChild?.tagName === 'H2', text: content.innerText, errors: content.querySelectorAll('.ML__error').length }; });
+const remove = Element.prototype.remove; Element.prototype.remove = function (...a) { if (this.querySelector?.(':scope [data-worksheet-footer]')) seen = measure(this); return remove.apply(this, a); };
+window.makePdf = async (model, real) => { const pdf = await import('@tree/src/platform/resources/assignmentWorksheetPdf.js'); seen = null;
+  if (!real) { const make = document.createElement; document.createElement = function (tag, ...a) { if (/^iframe$/i.test(tag)) throw new Error('LAYOUT ONLY'); return make.call(this, tag, ...a); }; try { await pdf.generateAssignmentWorksheetPdfBlob(model); } catch (e) { if (!/LAYOUT ONLY/.test(e.message)) throw e; } finally { document.createElement = make; } return { b64: '', pages: seen.length, seen }; }
+  const { blob, pageCount } = await pdf.generateAssignmentWorksheetPdfBlob(model); return { b64: await b64(blob), pages: pageCount, seen }; };
+window.ready = true;
