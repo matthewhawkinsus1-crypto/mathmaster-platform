@@ -22,6 +22,8 @@ Base: tree `c8c7f3daa0b0b8f90c34019446260c81ce04a128`, rebuilt here from main `8
 | 5 | `e594b8eb0800236f2c4de440c164ffab3967a224` |
 | 6 | `042e06a9839d0f158d9bca4b1fb2a66941185158` |
 
+LATE-ANSWERS-ON-RESULTS was then cut again, so main after set A will be tree `e583a335b045`. That changes one row of the district list-query inventory and two test files; none of these six touches them.
+
 The checks and sizes below are on the base before, `c8c7f3daa0b0`.
 
 **What differs from the cuts audit ten took.** The program and test lines are the same, line for line. Only the ledger record `answerEquivalence.mjs.json` is joined, in 4 and 5: every row of both sides is kept.
@@ -36,7 +38,7 @@ The checks and sizes below are on the base before, `c8c7f3daa0b0`.
 | Lint, on 6 | 0 |
 | The 1,947 platform tests nearest to them, on 6 | all pass |
 | Build, on 1 and on 5 | builds |
-| Full platform suite, on 5 | running |
+| Full platform suite, on 5 (tree `65603fd420c9`) | 23,300 tests: 23,298 pass, 0 fail, 2 skipped |
 | The four empty-answer patches (`after-polish-set-a/`) on 1 | apply with no clash; not run |
 
 | First load, bytes downloaded | Base | With 1 | With 1 to 5 |
@@ -44,5 +46,7 @@ The checks and sizes below are on the base before, `c8c7f3daa0b0`.
 | Sign in | 137,279 | 137,223 (-56) | 137,218 (-61) |
 | Student Home | 707,587 | 672,875 (-34,712) | 672,895 (-34,692) |
 | Teacher Home | 823,547 | 789,159 (-34,388) | 789,221 (-34,326) |
+
+6 adds 2, 30 and 42 bytes to these. As written its files are the same length; only file names, which carry a fingerprint, compress differently.
 
 If ROW-549 is on main first, 4 has a one-line clash in `sameValueAsProducts`: keep both lines, ROW-549's `sameAbsoluteValues` first.
