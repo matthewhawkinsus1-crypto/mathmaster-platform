@@ -23,7 +23,14 @@
 | 1 + 2C, recommended | `1ff2c000f49f9b743332786bfe73627636a2a79d7df5b92d6e16a88aa7ed60e8` | `05b4de48d6f4` | `9ca5cedeee870a4750de2a4a1feb4f58be0b47c5` | exit 0 | exit 0, 14 of 14 | exit 0, 42 of 42 |
 | 1 + 2C-MIN | `fb2e04cd8c2ec123772c73cf8b771473a0d667c78ba9994b2b0bc5fae74d83ca` | `255da690e49c` | `bfd7f8a5336545ded1fea5f48850e7a864fd6d91` | exit 0 | exit 0, 14 of 14 | exit 0, 42 of 42 |
 
-**Not run yet on this main:** build, first load, browser jobs. The patches stay held.
+**First load by content on this main,** compressed bytes with hash names held still (uncompressed in brackets):
+
+| | sign-in | student Home | teacher Home | Build, budget |
+| --- | --- | --- | --- | --- |
+| 1 + 2C | 0 (0) | -4 (-1) | -4 (-1) | exit 0, exit 0 |
+| 1 + 2C-MIN | 0 (0) | +1 (+13) | +1 (+13) | exit 0, exit 0 |
+
+**Running:** three browser jobs on 1 + 2C, for the screens where main and this lane meet (`student`, `every-question-renders`, `student-representations`), rig `ea9fbd901`, its alarm proved here first. **Not repeated on this main:** the platform suite, emulator suites, `tests/tools`, plain checks and lint, which passed on `498674247c56`. The patches stay held.
 
 ### 2026-12-24 08:35 UTC: the 12 browser jobs pass on main `df50a21a8c9c`; audit one confirms the new cut
 
