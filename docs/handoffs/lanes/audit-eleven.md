@@ -4806,6 +4806,13 @@ that step on this base.
 
 **Not checked on this base:** bytes, the browser, a full suite.
 
+### Added to the seventy-fourth round: the mismatch is explained
+
+The lane says no patch file made `886d5fc06fa9`: it had cherry-picked only the step's last commit. With the
+real file it gets my trees, and its README (branch at `d44621323`) now gives them. **Joining-date step 1,
+second cut, on main after #928: `14218f5f2241` alone and `6ee71367496f` after patch 8, both confirmed**, ledger
+0 on the base alone by me, on both by the lane. The patch file is unchanged.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
