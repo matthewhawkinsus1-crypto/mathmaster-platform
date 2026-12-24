@@ -2,7 +2,7 @@
 
 **The owner's yes (Q347, 24 December 2026) covers 1, 2, 2B and 3, and nothing else here.** Each may merge once its checks are clean. Every other patch **waits for the owner's yes**, and 4 and all after it wait for 20 as well.
 
-**Still owed:** CI's own run on each pull request; on the newest `main`, the platform suite and the emulator commands on the top of the order; P's word from the integrator; the audit's word on 20 and 21, and on 17, 13, 4D, 4B and 4C as cut again (records only, same code).
+**The worksheet audit's word on every patch and join here is TAKE.** **Still owed:** CI's own run on each pull request; CI's browser list on the tree after 13 (the audit's machine); P's word from the integrator.
 
 Laid in this order on `main` `df50a21a8c9c`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
 

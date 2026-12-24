@@ -13,7 +13,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **Emulators on the same tree after 4C:** all 39 node-side commands exit 0.
 - **On `df50a21a8c9c`, each patch from 1 to 4D and each join:** ledger and `switchLedger.test.mjs` exit 0.
 - **The suite after 4D, with 20.R2, on `df50a21a8c9c`,** tree `4de66f3d0501`: 23,013 tests, 0 fail, 2 skipped (they need the emulator); `tests/tools` 2,035 pass; plain checks and ledger exit 0.
-- **The audit could not break 20.R2:** all 171 sheets on paper and 19 made-up long questions. Its TAKE waits for its own suites.
+- **The audit: TAKE on 20.R2 and 21.R2,** and its word stands on all the others, joins included. Its own suite after 13 with the join, tree `5412cdf3c559`: 23,004 tests, 0 fail, 2 skipped; first load 0 bytes. It could not break 20.R2 on all 171 sheets nor on 19 made-up long questions.
 
 ## 2026-12-24 (UTC): 1 to 3, what has run
 
