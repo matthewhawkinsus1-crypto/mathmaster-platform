@@ -265,6 +265,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
 
   // THE MERGE.
   const done = await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal((await db.collection('accessMoves').doc(RETIRE).get()).exists, true, 'a job was written with the merge, so its records leave their old teacher even if the call stopped there');
   assert.equal(done.combined, true);
   assert.equal(done.afterCommit.failures.length, 0, done.afterCommit.failures.join('\n'));
 

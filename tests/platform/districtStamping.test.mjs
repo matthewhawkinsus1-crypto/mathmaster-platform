@@ -207,6 +207,7 @@ const WIRED = Object.freeze({
   // Rewards and Late Passes. The three shared modules are not asynchronous to load, so they import the
   // stamp (districtStamper) where the others fetch it.
   'functions/rewardsFunctions.js': ['classPointAccounts', 'classPointTransactions'],
+  'functions/lib/accessMoves.js': ['accessMoves', 'grades'],
   'functions/lib/classRewardStore.js': ['classRewardCatalogs', 'classRewardRequests'],
   'functions/lib/growthRewards.js': ['rewardGrants'],
   'functions/shared/rewardActionStore.mjs': ['rewardGrants'],

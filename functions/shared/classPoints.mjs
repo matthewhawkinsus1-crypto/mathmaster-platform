@@ -413,15 +413,17 @@ export const classPointsAuthorizationContext = ({ classRecord = null, existingRe
  * class's teacher of record changes, or `null` when nothing should change.
  *
  * Class Points are scoped to studentId + classId and must never migrate
- * between classes: a record belonging to a DIFFERENT class than
- * `classRecord` (e.g. a wallet the student earned before moving classes) is
- * left completely untouched, never re-pointed at the student's new class.
- * A record for the SAME class changes to the new teacher alone, and the
- * classId itself is never part of the returned change.
+ * between classes: neither classId nor a balance is ever part of the returned
+ * change. Who may read the record does follow the student. `classRecord` is
+ * the class they are in now (null for none), and its teacher alone is listed,
+ * on a wallet from an earlier class too.
  */
 export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null } = {}) => {
-  if (!classRecord?.classId) return null;
-  if (String(record?.classId || '') !== String(classRecord.classId)) return null;
+  if (!classRecord?.classId || String(record?.classId || '') !== String(classRecord.classId)) {
+    const authorizedTeacherEmails = currentTeacherList({ classRecord });
+    return Array.isArray(record?.authorizedTeacherEmails) && sameEmailList(record.authorizedTeacherEmails, authorizedTeacherEmails)
+      ? null : { authorizedTeacherEmails };
+  }
 
   const context = classPointsAuthorizationContext({ classRecord, existingRecord: record });
   const unchanged = cleanEmail(record.originTeacherEmail) === context.originTeacherEmail

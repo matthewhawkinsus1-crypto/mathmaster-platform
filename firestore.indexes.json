@@ -584,6 +584,20 @@
       ]
     },
     {
+      "collectionGroup": "accessMoves",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "district",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nextAtMs",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "liveSpotlightFrames",
       "queryScope": "COLLECTION",
       "fields": [

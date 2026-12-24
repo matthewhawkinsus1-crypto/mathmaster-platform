@@ -363,30 +363,27 @@ async function resolveClassRewardRequest(db, {
 }
 
 /**
- * A class changed hands (or a student joined it): give the class's current
- * teacher of record access to this student's reward requests FOR THAT CLASS,
- * exactly as the wallet and ledger rows are re-pointed (reauthorizeClassPointsRecord:
- * same class only, origin frozen, the list becomes the new teacher). Without this the new
- * teacher's pending panel — a query on authorizedTeacherEmails — never shows
- * the request, and the old teacher can no longer resolve it, so the student's
- * points stay locked. Called from reauthorizeStudentRecords in functions/index.js.
+ * A student's teacher changed: that teacher alone may read the student's reward
+ * requests, from any class, exactly as the wallet and ledger rows are
+ * re-pointed (reauthorizeClassPointsRecord: class and origin stay). Without this
+ * the new teacher's pending panel, a query on authorizedTeacherEmails, never
+ * shows the request. `classRecord` is the student's class now, or null.
+ * Called from reauthorizeStudentRecords in functions/accountsFunctions.js.
  */
 async function reauthorizeClassRewardRequests(db, studentId, classRecord) {
-  if (!studentId || !classRecord?.classId) return 0;
+  if (!studentId) return 0;
   const { catalog: rules, classPoints } = await classRewardModules();
   const snapshot = await db.collection(rules.CLASS_REWARD_REQUESTS_COLLECTION)
     .where("studentId", "==", String(studentId))
-    .where("classId", "==", String(classRecord.classId))
     .get();
   let updated = 0;
-  const stamp = await districtStampFor();
   for (let index = 0; index < snapshot.docs.length; index += 400) {
     const batch = db.batch();
     let queued = 0;
     snapshot.docs.slice(index, index + 400).forEach((entry) => {
       const change = classPoints.reauthorizeClassPointsRecord(entry.data() || {}, { classRecord });
       if (!change) return;
-      batch.set(entry.ref, stamp(entry.ref, change, { stored: entry }), { merge: true });
+      batch.update(entry.ref, change);
       queued += 1;
     });
     if (queued) {

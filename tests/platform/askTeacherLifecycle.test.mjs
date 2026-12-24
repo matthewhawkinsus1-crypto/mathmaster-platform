@@ -33,9 +33,7 @@ test('the handover runs wherever a student\'s teacher of record changes', () => 
   const handover = region(index, 'async function handOverOpenTeacherQuestions(', '\n}\n', 'the handover');
   assert.match(handover, /\.where\("studentId", "==", studentId\)\s*\.where\("status", "==", "open"\)/);
   assert.match(handover, /lifecycle\.openQuestionHandover\(entry\.data\(\) \|\| \{\}, classRecord\)/);
-  // The older one-student path that sets a teacher without a class.
-  const legacy = region(index, '{ assignedTeacherEmail, classPeriod, updatedAt', 'student_teacher_assignment_changed', 'the legacy assignment');
-  assert.match(legacy, /await handOverOpenTeacherQuestions\(db, studentId, \{\s*teacherOfRecord: assignedTeacherEmail,/);
+  // The older one-student path runs the same rewrite: tests/integration/accessMoves.test.mjs.
 });
 
 test('a question and its answer are kept one school year after their last change', () => {

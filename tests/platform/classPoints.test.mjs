@@ -441,24 +441,22 @@ test('already-authorized access reauthorizes to a no-op', () => {
   assert.equal(change, null);
 });
 
-test('a student moving to a DIFFERENT class leaves the old class\'s wallet and history completely untouched', () => {
-  // The record below is class-a's wallet, worth 6 points. The student has
-  // moved to class-b, so `setStudentClass` calls reauthorization with class-b
-  // as `classRecord`. Class Points must not migrate: this must return null,
-  // meaning nothing about the class-a record is written — not its classId,
-  // not its balance, not its access list.
+test('a student moving to a DIFFERENT class: the old wallet stays in its class with its balance, and is their new teacher\'s to read', () => {
   const classAWallet = {
     schemaVersion: 1, studentId: 'S1', classId: 'class-a', balance: 6, lifetimeEarned: 6, lifetimeSpent: 0,
     originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A],
   };
   const change = reauthorizeClassPointsRecord(classAWallet, { classRecord: classB({ teacherOfRecord: TEACHER_B }) });
-  assert.equal(change, null, 'a different class\'s wallet must never be rewritten toward the student\'s new class');
+  assert.deepEqual(change, { authorizedTeacherEmails: [TEACHER_B] }, 'the readers, and no other field');
+  assert.equal(reauthorizeClassPointsRecord({ ...classAWallet, ...change }, { classRecord: classB({ teacherOfRecord: TEACHER_B }) }), null, 'a second pass writes nothing');
 });
 
-test('removing a student from all classes (classRecord null) never touches Class Points records', () => {
+test('removing a student from all classes (classRecord null): nobody but an administrator reads the wallet, and it is otherwise untouched', () => {
   const record = { classId: 'class-a', originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] };
-  assert.equal(reauthorizeClassPointsRecord(record, { classRecord: null }), null);
-  assert.equal(reauthorizeClassPointsRecord(record, {}), null);
+  for (const none of [{ classRecord: null }, {}]) {
+    assert.deepEqual(reauthorizeClassPointsRecord(record, none), { authorizedTeacherEmails: [] });
+    assert.equal(reauthorizeClassPointsRecord({ ...record, authorizedTeacherEmails: [] }, none), null);
+  }
 });
 
 test('balances never transfer between classes: reauthorization output never carries an account\'s balance fields', () => {
@@ -591,10 +589,10 @@ test('remove-from-class and account-disable preserve historical Class Points (ne
     classId: 'class-a', balance: 8, originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A],
   };
   // "Removed from class" is modeled as classRecord: null.
-  assert.equal(reauthorizeClassPointsRecord(wallet, { classRecord: null }), null);
+  assert.deepEqual(reauthorizeClassPointsRecord(wallet, { classRecord: null }), { authorizedTeacherEmails: [] }, 'who may read it, never what it holds');
   // An account-disable action does not call reauthorization at all, and
   // certainly not with a class change; simulating "no class involved" is the
-  // same null-classRecord case, so the wallet is provably untouched either way.
+  // same null-classRecord case, so the balance is provably untouched either way.
 });
 
 test('a caller who is not the teacher of record gets one permission-denied, before any archived, membership, roster or student refusal', () => {
