@@ -11,8 +11,8 @@ The one-file patch: sha256 `9558944855532711b79286b5d795816a43cfe81b1f4b5b12060f
 | --- | --- |
 | Ledger | exit 0 |
 | First load, CI's check | not run on this group alone; passes with group 3 on top |
-| Full platform suite, this group alone | running |
-| A fresh audit of this cut | not yet asked for |
+| Full platform suite, this group alone | 22,895 pass, 0 fail, 2 skipped |
+| A fresh audit of this cut | asked for on 24 December |
 
 | | Commit message | File | sha256 | Bytes | Tree after it |
 | --- | --- | --- | --- | --- | --- |

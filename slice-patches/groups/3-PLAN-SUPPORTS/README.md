@@ -12,8 +12,9 @@ The one-file patch: sha256 `09f4b59864949cf626b631274dc59da1fec1f02a0fd02d62429b
 | Ledger, lint, build | exit 0 |
 | `accessibilityFixes.mjs` | all 57 pass: 54 in one run, and F13, F37-tools and F40 in a second one. In the first run those three were sent to a server that does not serve their pages |
 | First load, CI's check | within its baseline. A student's Home has 1,218 compressed bytes left (494 over on main `44403d0d1`) |
-| CI job commands and full platform suite | running |
-| A fresh audit of this cut | not yet asked for |
+| The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | every command exits 0 |
+| Full platform suite | 22,899 pass, 0 fail, 2 skipped |
+| A fresh audit of this cut | asked for on 24 December |
 
 First load as written, added by groups 1, 2 and 3 with group 1's fix, over main `df50a21a8`:
 
