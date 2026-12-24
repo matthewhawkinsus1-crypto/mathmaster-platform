@@ -62,7 +62,7 @@ Every patch changes the same lines as its cut in `after-988/`, outside the ledge
 
 **Row 480's full suite is clean on the final order** (`421576eee47c`: 23,082 tests, 23,080 pass, 0 fail, 2 skipped, 24 December, 11:23 to 12:20 UTC). It counts for the standards' wording, rows 236 and 233 and row 480 together; the tree also holds row 405. If row 405 waits for its functions deploy and the others do not, they need a new cut and a new run. 
 
-**The Question bench's full suite is clean** (`53f2ca690c80`: 23,088 tests, 23,086 pass, 0 fail, 2 skipped, 12:20 to 13:10 UTC). The skill cards' and "Your school"'s is running on `bc4cb31c1d09`, with both in. #988 is on main: tree `e27e20318380`, as above.
+**The Question bench's full suite is clean** (`53f2ca690c80`: 23,088 tests, 23,086 pass, 0 fail, 2 skipped, 12:20 to 13:10 UTC). The skill cards' and "Your school"'s is running on `bc4cb31c1d09`, with both in. #988 is on main: `8397800f1`, tree `e27e20318380`, as above.
 
 ## First load, in bytes as downloaded
 
