@@ -44,3 +44,7 @@ One browser check follows #960's words: `publishedComesFirstJourneys.mjs`. The o
 ## If the owner says no to `HOME-SAYS-LATE-ANSWERS-WAIT`
 
 Main is then tree `0f7be71e27d07814895e4fc5bca54792e5da2abd`, and `if-home-line-is-refused/A-FILES-1-TO-4.patch` lands in place of the file above: sha256 `87c952e4fd9aa05a0b65a0526a855ecaa30c23751c56c1fdd408660a5d09274b`, tree after it `0bb41a1a240abd7840345475c0ad6806a577bd48`. B, 8 and 9 go on top as they are: `83391452c8ff`, `59201a6ef3ff`, `b3ee4b4e176d`. The ledger is clean and 19 browser checks pass on it. It has had no finished full run.
+
+## Audit nine, 24 December 2026
+
+Set A (`52e2d22c9925`): TAKE, nothing owed. Its full platform run on A, B, 8, 9 and the accessibility patch W together, tree `07b80a7735ff`: 23,258 tests, 0 fail, 2 skipped. 17 browser journeys and 29 of 29 accessibility cases pass there too. B, 8 and 9 have nothing owed in the code. They wait for the owner's yes.
