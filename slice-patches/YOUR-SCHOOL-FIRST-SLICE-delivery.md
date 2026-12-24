@@ -1,6 +1,6 @@
 # "Your school", first slice, behind a switch that is off
 
-Owner's yes to build it: Q343, 23 December. Its merge and its switch are their own questions.
+Owner's yes to build it: Q343, 23 December. Owner's yes to merge it, switch off, when green, behind the skill cards: Q406, 24 December. Turning it on is its own question.
 
 - Patch: `YOUR-SCHOOL-FIRST-SLICE.patch`, sha256 `f35e11dbb74874951ee0a3bdb2d1826601ea05af7295e3a18436f50847486610`
 - Base: after the Question bench and the skill cards, tree `a198ffbee4dbc82688d4979565e8497ead6df820`. Tree: `eb78a4835a08ba847e20f29cf7d9a350aa5084b2`
