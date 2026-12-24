@@ -39,6 +39,8 @@ The steps and files of `slice-patches/joins-91a552ff/README.md`, with `JOIN-PR96
 
 **The clean suite on `7af5218d1f9b` does not count for this main. The full suite is clean on `2ce0d630789f`** (23,064 tests, 23,062 pass, 0 fail, 2 skipped, 24 December, 10:32 to 11:23 UTC). The ten browser drivers pass (11:24 to 11:49 UTC) on `fe80a054c4ce`, the same tree with #988's one more line.
 
+**The owner said yes to HOME-SAYS-LATE-ANSWERS-WAIT (Q484, 24 December), so the next lines are kept only as a record.** The two late-answer patches are pull request #991.
+
 **If the owner refuses HOME-SAYS-LATE-ANSWERS-WAIT:** main before the joins is `3ba4f7794bd6`, and the three joins on it give `0f7be71e27d07814895e4fc5bca54792e5da2abd`. No full suite has run on that tree. It differs from `7af5218d1f9b` in 20 product files, so that clean run does not count for it.
 
 ## The waiting patches, in order
