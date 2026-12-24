@@ -138,7 +138,11 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
-### 24 December, first load by content on `60a4f37aa616`: nothing added
+### 24 December, 04:26 UTC: the two views, part way; my own script was wrong about the review
+
+The first run is still going, so no verdict yet. "View as Student" at 1366 wide, light: the pictures of the classic and the new view are alike, both new sentences show, `7x+5y=2,768` is marked correct. **The review half failed in both views alike and says nothing about a patch:** the harness's ready-made lesson does not open "Review / Edit Setup" by its menu, so the script waited for a dialog that never came. The house's own journeys open the review through the creator's file button; `both-views-review.mjs` now does the same, on a lesson whose first two questions are the A1 and B2 ones. It runs next, then the nine browser jobs.
+
+### 24 December, 04:16 UTC: first load by content on `60a4f37aa616`: nothing added
 
 Main `60a4f37aa616` against the same with all ten patches and the join, tree `47751a763eb4`. Both built with one fixed commit and build time, file names held still (`first-load-measure/compare.mjs`).
 
@@ -150,7 +154,7 @@ Main `60a4f37aa616` against the same with all ten patches and the join, tree `47
 
 `check-first-load-budget.mjs` exit 0 on both. The baseline is untouched. A first pair of builds, without the fixed commit and time, showed sign-in 4 bytes more; the only files that differed there were the build stamp and one that names it, so that pair is not used.
 
-### 24 December, 04:17 UTC: every check with no browser is green on `60a4f37aa616`
+### 24 December, 04:16 UTC: every check with no browser is green on `60a4f37aa616`
 
 The exact cut: `60a4f37aa616` with all ten patches and the join A1-TO-B6, tree `47751a763eb4`. `git ls-remote` still gives that main at 04:15.
 
