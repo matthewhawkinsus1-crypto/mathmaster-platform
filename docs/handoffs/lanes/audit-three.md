@@ -2,6 +2,30 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 13:40 UTC: row 147's ten lines alone: TAKE; the rig refuses a name that matches nothing: TAKE
+
+### Row 147, the ten lines
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` at `cfdbb5978`, `TEST-CHECKS-TEN-LINES.patch`, sha256 `2c47f15292cf`, on main `8397800f19fe`. My tree is the lane's, `74ef37a7cfbe`. It replaces `8e60c3ccabf3` and `c59aa1e82dce`. **TAKE.** It needs a server release.
+
+- **The words** are my table's of 24 December, 01:33 UTC, to the letter: 1 to 3 and 6 to 9 as I wrote them, 4 and 5 out, 10 kept as it was.
+- **The approval.** The owner's record says "Q389: the ten truer readiness sentences of row 147, on both screens; they need a server release." Its three new records and its test comment name Q389 and nothing else. The fourth record it writes is main's own, unchanged, as it stands on main.
+- **The note is true.** The headings on both screens, and the message that quotes one, are main's and stay; what decides them does not change. They wait for O28 with the second patch, and so does "kind of question" or "question pattern" in lines 1, 6 and 7.
+- **What is checked** is the same, for the eight lines that stay. Nothing on main reads the two that go.
+- **Tests:** ledger 0; order test and its own, 34, pass; the edited emulator test 8 of 8, behind the block. Both edited tests ask for the new words as exactly as they asked for the old. Four breaks of mine, each red.
+
+**Not run:** the full suite, browser jobs, the other emulator suites. First load does not apply: nothing under `src/`.
+
+### The rig's `--only`
+
+**Covers:** `claude/lane-safari-firefox-walk`, `rig-only-NOT-IN-USE.patch`, sha256 `34ef8bc690bd`, on the rig at `c9c920b3c9`. Two files, `ci.mjs` and a line of its README. No line of the block or the alarm. **TAKE.**
+
+Tried by me on main `8397800f19fe`. Without the patch a wrong name ends with 0. With it: a wrong name, a right one beside a wrong one, an empty name, a bar at the end, and a wrong name with `--report` or `--nightly`: nothing is run, exit 2 and a reason. `--only` with nothing after it stops with a program error, exit 1, nothing run. `--list` answers as before.
+
+**Small, not conditions:** a name in brackets is taken whole, so "(right|wrong)" still runs only the right one, as the lane says. And a short name may match more jobs than meant, so the number of jobs that ran is still to be said.
+
+**Not run by me:** a whole job through the patched runner. The lane did that.
+
 ## 24 December 2026, 13:39 UTC: the late answers list keeps the keyboard and names the student (P62, P63): TAKE WITH CHANGES
 
 **Covers:** `claude/lane-review-accessibility` at `189d9c332e`, `LATE-ANSWERS-KEYBOARD-AND-NAMES-AFTER-DOUBLE-PRESS.patch`, sha256 `633e6ffa8271`, on `LATE-ANSWERS-DOUBLE-PRESS` `6677932225af` (`6805ea1b1cf9`) on main `8397800f19fe`. My tree is the lane's, `d4f798d59989`.
