@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Ruling: `lessonImport.test.mjs` (twenty requests, a budget for seven) red beside the approved nine and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red too, and by granting too few, never too many. CI's own job on the merge must still be green |
 | Row 6, take-off-the-follow-up-list, third cut `cfeab1826ad4…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, once the owner says yes and CI's browser jobs are in. The only cut to use |
 | Row 10, gradebook-keeps-its-lesson `e97be90828d1…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes to a fuller question and CI's browser jobs are in |
 | Ruling: `newStudentViewSecureTest.mjs` red beside COMBINED-APPROVED-NINE and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red as often. It no longer holds them back; CI's own job on the merge must still be green |
@@ -131,6 +132,21 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The lesson-import budget check that goes red by itself: a ruling (24 December)
+
+**Covers.** `tests/integration/lessonImport/lessonImport.test.mjs`, line 63, on main `df50a21a8c9c` and with the four patches of the ruling on the secure Test check below, tree `8414ae023d92`. The runs are the lane's (`claude/lane-polish-fixes-question-screen`), by its message of 09:30 UTC; I did not repeat them.
+
+**Ruling: the red is main's own and not a fault of the four patches.**
+
+- **The counts.** Six runs a side, in turn. Main alone: 1 red; 3 were let through, and all 17 refusals were the emulator's "Transaction lock timeout". With the four: 0 red; 7 let through and 13 refused as the budget being used up, every time.
+- **The code.** The four change only files under `src/`. This test reads none of them. Each request reserves its place in one transaction, with the library's default number of tries. Twenty at once on one record can wait too long and give up.
+- **It fails on the safe side.** In both reds too few were let through, so no budget was passed.
+- **Not proved:** the first red (6 of 7, on `e073e44cb816`) did not print its reasons. That it had the same cause is a fair guess, no more.
+
+**What still stands.** The check stays as it is: no number moved, no request taken out. CI's own job on the merge must be green. If it goes red there, read how many were let through before running it again: more than seven is a real fault and comes to me and the lead at once.
+
+**For whoever owns the check.** To print the refusal reasons before the count is compared would make the next red explain itself, and loosens nothing.
 
 ## Row 6, third cut: both changes are in (24 December)
 
