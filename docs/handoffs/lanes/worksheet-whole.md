@@ -2,6 +2,19 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24, 15:15 UTC: the firm base, checked for 1, 2, 2B and 3
+
+Commit `0ebb7031917e`, tree `62ee00308b54`. The cheap check only; nothing was cut.
+
+| Patch | On the firm base |
+| --- | --- |
+| 1 | **Already in it,** whole, inside polish set A. Not to be applied again |
+| 2 | Applies, same sha256. Tree `a2111a9db49b`; ledger 0, order test 0, own tests 57 of 57 |
+| 2B | Applies on 2, same sha256. Tree `79af3f75457a`; ledger 0, order test 0, own tests 58 of 58 |
+| 3 | **Needs a new cut when its turn comes.** One ledger record clashes: `assignmentWorksheetPdf.js.json`, which set A brings for its one line there (a sheet printed from the dark theme is dark ink on white). 3's code and tests apply as they are; own tests 63 of 63. Held for the owner |
+
+The joins 1 to 2B and 1 to 3 do not fit there, as 1 is in the base. If 2 and 2B land as one pull request they need a new records-only join; one after the other they need none.
+
 ## 2026-12-24, 14:55 UTC: this lane has stopped building
 
 By the lead's rules of today. The integrator has since put printed worksheets on line 2 of the priority list. For 1, 2, 2B and 3 the next step is the cheap check on the firm base, tree `62ee00308b54`, when the lead names its ref; everything after 3 stays as it is. Until then nothing is built, cut or run here. Nothing was running. Every patch is audited, and waits.
