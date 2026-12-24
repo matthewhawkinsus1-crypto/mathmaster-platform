@@ -1,13 +1,13 @@
 # Polish row 665: the student's card stays beside the pressed name
 
-**Second cut on the firm base, after audit eleven's one change. Not merged.**
+**Third cut on the firm base: audit eleven's ledger record, and the integrator's ask that CI runs the browser check. Not merged.**
 
 | | |
 |---|---|
 | File | `slice-patches/ROW-665-CARD-STAYS-IN-VIEW.patch` |
-| sha256 | `7955b54bf067f566c1652600f4a468159e392c9d4eb1ecba90cb313d4d5c1e2b` |
+| sha256 | `4365dd68cbe94ea2687b4aa29211296774c20bab679da7cd39a1126182385184` |
 | Base | commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce` on `claude/lane-blank-submit`, tree `62ee00308b54` (the firm base the integrator named: `main` after polish set A, with #993) |
-| Tree after | `4254663e0dd83ecd7db0114b7ada0a00571522a3` |
+| Tree after | `47a266ad53c25a8256339742e159a90aa03801e0` |
 | Files | `src/TexasStandardsDashboard.jsx` (one opening tag and a comment), and four new: `tests/platform/matrixStudentPanelStaysInView.test.mjs`, `tests/browser/matrixStudentPanel.html`, `.mjs` and `Main.jsx`; the ledger record in `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json` and its note `docs/plans/switch-ledger/notes/matrix-card-stays-in-view.md` |
 
 It was written and first checked on `main` at `094994274`, then applied unchanged to the base.
@@ -43,6 +43,14 @@ First cut (sha256 `631a6df4ea18…`, tree `2cb88c15cbcf`): **TAKE WITH ONE CHANG
 Second cut: the record is added (box a: seen with every switch off, waits for the owner's yes) with its note. `node scripts/switch-ledger.mjs --base 0ebb7031917e --head HEAD` now exits 0. The code and tests are unchanged from the first cut.
 
 Audit eleven also confirmed on the first cut: the browser check 33 of 33 and 29 of 33 without the fix; the unit test; 125 of 125 in the 14 files that read the dashboard; first load unchanged to the byte; and the real teacher page in the classic and the new view at 1366 by 768, by keyboard.
+
+Third cut (the integrator's ask, sent while the second was being cut): something must run the browser check. Three existing files changed for it, and nothing else:
+
+- `.github/workflows/student-teacher-journeys.yml`: one step in the `app-urls` job, after "Too few questions", pointed at the teacher harness that job already starts.
+- `tests/platform/pass3BrowserDriversInCi.test.mjs`: one row holding that step to that job.
+- `scripts/lib/ciAreas.mjs`: `tests/browser/matrixStudentPanel*` in the workflow's area, so a pull request that changes only the check still runs it.
+
+Checked for the third cut, on the base with the patch: the browser check against the teacher harness's own server (port 5188), 33 of 33; the tests that read the workflow and the areas, with my unit test, the ledger and writing tests, 252 of 252; the ledger against the firm base exits 0. **The workflow itself has not run**: nothing here runs GitHub's workflows.
 
 Its note, not a condition: the browser check's page has no card taller than the screen, so there it goes red only if the card is not sticky. The maximum height and inner scroll are held by the unit test alone. Not changed in this cut.
 
