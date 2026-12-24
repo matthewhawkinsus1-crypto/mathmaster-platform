@@ -1,6 +1,6 @@
 # Escape closes the graphing calculator from the button that opened it
 
-`GRAPHING-CALCULATOR-ESCAPE-FROM-ITS-BUTTON.patch`: sha256 `85092c2c0569f6436fa4c993ded313ca44dfe29da0905a0c5cfa4b1eacd6f1ac`, on `5083a3cd6`, tree `33be7111e1e610adfb5f9865466911cf4ae1a512`. It also applies to main `498674247`, tree `5382b2d6fa309d255f4dadaf7e4082985069d7b1`. And to main `53bbd182c`, tree `d39260c8fc2afdaf65ebfbad47f0529b76760cf5`. WCAG 2.1.1. **It changes the product. The owner said yes (Q370), and audit eight: TAKE** (ledger: two rows (a), one (c)).
+`GRAPHING-CALCULATOR-ESCAPE-FROM-ITS-BUTTON.patch`: sha256 `85092c2c0569f6436fa4c993ded313ca44dfe29da0905a0c5cfa4b1eacd6f1ac`, on `5083a3cd6`, tree `33be7111e1e610adfb5f9865466911cf4ae1a512`. It also applies to main `498674247`, tree `5382b2d6fa309d255f4dadaf7e4082985069d7b1`. And to main `53bbd182c`, tree `d39260c8fc2afdaf65ebfbad47f0529b76760cf5`. And to main `60a4f37aa`, which has the keypad calculator's fix, tree `03e07ea409faec4e304bc2d765eec098f41120ee`. WCAG 2.1.1. **It changes the product. The owner said yes (Q370), and audit eight: TAKE** (ledger: two rows (a), one (c)).
 
 **Before:** on a question, an Escape pressed straight after opening the graphing calculator did nothing (`before-escape-at-once.png`).
 
@@ -17,6 +17,6 @@
 | CI's "Tool tests, audits, builds and lint" job, except `npm ci` | every command exits 0 |
 | First load | unchanged: 133.8, 689.9, 801.8 KB |
 
-On `498674247`: the ledger, `assignmentGraphingCalculator.mjs` and the secure Test's calculator journey pass. The full suite was not run there. On `53bbd182c`: the ledger and `assignmentGraphingCalculator.mjs` pass.
+On `498674247`: the ledger, `assignmentGraphingCalculator.mjs` and the secure Test's calculator journey pass. The full suite was not run there. On `53bbd182c` and `60a4f37aa`: the ledger and `assignmentGraphingCalculator.mjs` pass.
 
 **Not checked:** an Escape while the calculator's own code is still downloading.

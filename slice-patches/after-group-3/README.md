@@ -1,22 +1,22 @@
 # A fix for group 1, group 1 on top of #926, and patch W
 
-## 0. The finished merge of #928, for main `53bbd182c`
+## 0. The finished merge of #928, for main `60a4f37aa`
 
-`FINISHED-MERGE-928-ON-MAIN-53bbd182c.patch`, sha256 `855e701f4c4ae83722448da6071d0da23c0e1d998fa4e6e17588b6948e4b2a39`. Put it on main `53bbd182c0922e29fd13f9cacd68f9dfe6523de5`: tree `6f27f0a6d610f375b171f947b1033e66e96989c2`. **Good for that main only.** It is the same file, byte for byte, as the one audit nine took on main `498674247` (tree `c2a032c0dfef`); #966, the one merge between the two, shares no file with it.
+`FINISHED-MERGE-928-ON-MAIN-60a4f37aa.patch`, sha256 `855e701f4c4ae83722448da6071d0da23c0e1d998fa4e6e17588b6948e4b2a39`. Put it on main `60a4f37aa6169f4d318b66ae6d9a402c39324525`: tree `25922faa61f269ce4fa8338e7e4c51c5e59ea2b3`. **Good for that main only.** It is the same file, byte for byte, as the one audit nine took on main `498674247` (tree `c2a032c0dfef`); #966 and #965, merged since, share no file with it. (On `53bbd182c`, between them, the tree was `6f27f0a6d610`.)
 
 It holds group 1, its fix (1), and the two test changes (2a, 2a-2). It does not hold 2b, which waits for the owner. The fix's 14 and 114 bytes also wait for the owner (Q390).
 
-To make the merge commit on #928's branch: parents `14ba2d47c` and `53bbd182c`, with that tree.
+To make the merge commit on #928's branch: parents `14ba2d47c` and `60a4f37aa`, with that tree. With the graphing calculator's patch on that main too, in either order, the tree is `2400a86c91def67dc37ebe09b51cdb27caf7dd85`.
 
 **Against the join that audits read (2):** the product code adds and removes the same lines, but for `preflightSteps.js`, joined as the table below says. The title line has its fourth argument; without it F15b failed here. Every ledger row of main is kept as it was.
 
-| Check | On `498674247` | On `53bbd182c` |
+| Check | On `498674247` | On `60a4f37aa` |
 | --- | --- | --- |
 | Ledger, lint, build and first load | exit 0 | exit 0 |
 | `accessibilityFixes.mjs` | 24 of 24 | 24 of 24 |
 | Held Recovery, setup guard, plain district walk, new teacher view parity, inner-screen Back | all pass | not run |
 | The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | all exit 0 | not run whole |
-| Full platform suite, audit nine's run | 22,547 pass, 0 fail, 2 skipped | not run |
+| Full platform suite, audit nine's run and ours | 22,547 pass, 0 fail, 2 skipped, both | not run |
 
 ## 1. `A11Y-GROUP-1-FIX.patch`: #928 must not merge without it
 
