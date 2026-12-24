@@ -1,0 +1,189 @@
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index 80dc78178..572960ccd 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"64c9d7fda9a11184","at":"+426,3","box":"a","what":"NEEDS THE OWNER'S YES, with the Escape change below. On a question the graphing calculator opens in the same drawing as the press on its button, not a moment later, so an Escape pressed next finds it open. The secure exam passes no open state, so this does nothing there. No switch."},
++{"key":"776947f77dcc49c4","at":"+1239","box":"c","what":"The panel's own Escape handler, moved unchanged into closeOnEscape above so the button can share it."},
++{"key":"afa212cfee090b39","at":"+1101,22","box":"a","what":"NEEDS THE OWNER'S YES. On a question, while the graphing calculator is open, Escape pressed on the button that opened it closes it; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). The secure exam's toolbar button is as it was. No switch."},
+ {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
+ ]
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 908ee3672..51f9cd562 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -423,8 +423,9 @@ export default function GraphingCalculatorPanel({
+     if (next && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EXAM_TOOL_OPEN_EVENT, { detail: { tool: TOOL } }));
+   }, []);
+ 
+-  // A host that owns the open state opens and closes the panel.
+-  useEffect(() => {
++  // A host that owns the open state opens and closes the panel, in the same
++  // drawing as the press that asked: a key pressed next finds it open.
++  useLayoutEffect(() => {
+     if (typeof openProp === 'boolean') setOpen(openProp);
+   }, [openProp, setOpen]);
+ 
+@@ -1097,6 +1098,28 @@ export default function GraphingCalculatorPanel({
+     window.requestAnimationFrame?.(() => returnTo?.focus?.({ preventScroll: true }));
+   };
+ 
++  const closeOnEscape = (event) => {
++    if (event.key !== 'Escape') return;
++    event.preventDefault();
++    event.stopPropagation();
++    // Escape closes what is open on top first: the graph's settings.
++    if (settingsOpen) setSettingsOpen(false);
++    else close();
++  };
++  // On a question, focus goes in a frame after opening, later on a slow
++  // device: until then Escape lands on the button that opened the panel, and
++  // closes it as well. In the secure exam (showLauncher) the toolbar's button
++  // keeps the exam's own Escape (SecureExamContainer.jsx closeToolSheetOnEscape).
++  const closeOnEscapeRef = useRef(closeOnEscape);
++  closeOnEscapeRef.current = closeOnEscape;
++  useLayoutEffect(() => {
++    const opener = returnFocusRef.current;
++    if (!open || showLauncher || !opener?.matches?.('button')) return undefined;
++    const onKeyDown = (event) => closeOnEscapeRef.current(event);
++    opener.addEventListener('keydown', onKeyDown);
++    return () => opener.removeEventListener('keydown', onKeyDown);
++  }, [open, showLauncher]);
++
+   // The exam asks its open tools to close, as Close does: Escape pressed
+   // anywhere in the test while a phone's sheet is open (EXAM_TOOL_CLOSE_EVENT).
+   // When the question list takes a phone's screen it asks without the way
+@@ -1214,14 +1237,7 @@ export default function GraphingCalculatorPanel({
+           // as it does the keypad drawer. Not in the secure exam: there no
+           // dialog of the exam's lets focus out to the calculator.
+           data-work-view-floating-tool={showLauncher ? undefined : 'graphing-calculator'}
+-          onKeyDown={(event) => {
+-            if (event.key !== 'Escape') return;
+-            event.preventDefault();
+-            event.stopPropagation();
+-            // Escape closes what is open on top first: the graph's settings.
+-            if (settingsOpen) setSettingsOpen(false);
+-            else close();
+-          }}
++          onKeyDown={closeOnEscape}
+           style={{
+             position: 'fixed',
+             zIndex: EXAM_TOOL_LAYERS[TOOL],
+diff --git a/tests/browser/assignmentGraphingCalculator.mjs b/tests/browser/assignmentGraphingCalculator.mjs
+index bee08371d..f91a7239f 100644
+--- a/tests/browser/assignmentGraphingCalculator.mjs
++++ b/tests/browser/assignmentGraphingCalculator.mjs
+@@ -10,7 +10,7 @@
+  * calculator" (what the prompt names), opens a calculator a student can type
+  * f(x) into, which graphs it and gives the zeros, minimum and maximum and a
+  * trace; Enter there never submits the question; Escape closes it and gives
+- * focus back; on a wide screen the question moves clear of the drawer; the
++ * focus back, also when it is pressed before focus is in the calculator; on a wide screen the question moves clear of the drawer; the
+  * submission records calculatorUsed. Over Work View it is on top and Escape
+  * closes only it. Without the setting the keypad drawer opens as before, and
+  * the graphing code is never downloaded. Inside an assessment context (a
+@@ -547,5 +547,65 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
+   console.log('exit ticket: assignment setting with the stricter rule, ok');
+ }
+ 
++// AN ESCAPE BEFORE FOCUS IS IN THE CALCULATOR (WCAG 2.1.1). Focus goes into Line 1 a frame after it opens; an
++// Escape before that lands on the button that opened it, and closes the calculator, nothing behind it. Shown with
++// that frame held back, on a question and over Work View.
++{
++  const { page, errors } = await open({ width: 1366, height: 768 }, 'calc=graphing&tool=graphing2');
++  const modals = () => page.locator('[aria-modal="true"]').count();
++  await page.evaluate(() => { window.__heard = 0; document.addEventListener('keydown', (event) => { if (event.key === 'Escape') window.__heard += 1; }); });
++  const escapeEarly = async (opener, where) => {
++    await opener.focus();
++    await page.evaluate(() => {
++      const request = window.requestAnimationFrame;
++      const held = [];
++      window.requestAnimationFrame = (callback) => held.push(callback);
++      window.__releaseFrames = () => { window.requestAnimationFrame = request; held.forEach((callback) => request.call(window, callback)); };
++    });
++    await page.keyboard.press('Enter');
++    await page.locator(PANEL).waitFor({ state: 'attached' });
++    assert.ok(await opener.evaluate((button) => button === document.activeElement), `${where}: focus is still on the button`);
++    const before = [await modals(), await page.evaluate(() => window.__heard)];
++    await page.keyboard.press('Escape');
++    assert.equal(await page.locator(PANEL).count(), 0, `${where}: an Escape before focus is in the calculator closes it`);
++    await page.evaluate(() => window.__releaseFrames());
++    await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
++    assert.ok(await opener.evaluate((button) => button === document.activeElement), `${where}: focus stays on the button that opened it`);
++    assert.deepEqual([await modals(), await page.evaluate(() => window.__heard)], before, `${where}: nothing behind it closes or hears that Escape`);
++  };
++  await escapeEarly(page.locator(`${BAR}[aria-label="Graphing calculator"]`), 'on a question');
++  const none = await modals();
++  await page.locator('button:has-text("Open Work View")').first().focus();
++  await page.keyboard.press('Enter');
++  await page.waitForFunction((n) => document.querySelectorAll('[aria-modal="true"]').length > n, none);
++  await page.waitForTimeout(200);
++  await escapeEarly(page.locator('[aria-modal="true"] button:visible', { hasText: /calculator/i }).first(), 'over Work View');
++  // The calculator closed, Escape is Work View's again.
++  await page.keyboard.press('Escape');
++  await page.waitForFunction((n) => document.querySelectorAll('[aria-modal="true"]').length === n, none);
++  // With nothing held back and nothing waited for: Enter, then Escape 0 to 900 ms later, the page slowed 12 times.
++  // (The calculator once opened a moment after its button was pressed: an Escape between the two was lost.)
++  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 12 });
++  const opener = page.locator(`${BAR}[aria-label="Graphing calculator"]`);
++  const stayedOpen = [];
++  for (const after of [0, 0, 0, 10, 20, 40, 80, 150, 450, 900]) {
++    await opener.focus();
++    await page.keyboard.press('Enter');
++    if (after) await page.waitForTimeout(after);
++    await page.keyboard.press('Escape');
++    await page.waitForTimeout(1500);
++    if (await page.locator(PANEL).count()) {
++      stayedOpen.push(after);
++      await page.locator(PANEL).getByRole('button', { name: 'Close graphing calculator' }).click();
++      await page.waitForFunction((s) => !document.querySelector(s), PANEL);
++    } else assert.ok(await opener.evaluate((button) => button === document.activeElement), `Escape ${after} ms after opening: focus is on the button`);
++    await page.waitForTimeout(300);
++  }
++  assert.deepEqual(stayedOpen, [], 'ms after opening at which one Escape left the calculator open, page slowed 12 times');
++  assert.deepEqual(errors, []);
++  await page.close();
++  console.log('Escape before focus is in the calculator: ok');
++}
++
+ await browser.close();
+ console.log('assignmentGraphingCalculator: all checks passed');
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index 9d38b4d2f..081f2eea3 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -752,6 +752,33 @@ const toolGoneJourney = async (context, device) => {
+   await openTool(page, 'graphingCalculator');
+   let state = await toolState(page);
+   check(state.panels.includes('graphingCalculator') && state.inert === Boolean(device.mobile), label('the calculator is open on the graphing item'), JSON.stringify(state));
++  // An Escape the page receives, on the calculator's own toolbar button or inside it, neither leaves nor pauses the
++  // Test. On the button it closes a phone's sheet; a laptop's drawer, beside the question, stays.
++  // NOT SHOWN HERE: in full screen the browser keeps a student's Escape for itself. It leaves full screen, which the
++  // Test counts, and the page never gets the key. This walk has no full screen, and its keys go straight to the page.
++  const testState = () => page.evaluate(async () => {
++    const session = await window.__secureHarness.session();
++    return JSON.stringify({ screen: document.querySelector('[data-secure-exam-status]')?.getAttribute('data-secure-exam-status'), server: session.status, violations: session.violationCount || 0, notice: Boolean(document.querySelector('[data-secure-integrity-warning]')), dialogs: document.querySelectorAll('[role="alertdialog"]').length, at: document.querySelector('[data-secure-navigator-toggle]')?.textContent });
++  });
++  const running = await testState();
++  check(/"screen":"in_progress","server":"in_progress","violations":0,"notice":false,"dialogs":0/.test(running), label('(set-up) the Test is running'), running);
++  const calculatorButton = page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]');
++  await calculatorButton.focus();
++  await page.keyboard.press('Escape');
++  await page.waitForTimeout(300);
++  state = await toolState(page);
++  check(state.panels.includes('graphingCalculator') === !device.mobile, label('Escape on the calculator\'s button closes a phone\'s sheet, and leaves a laptop\'s drawer'), JSON.stringify(state));
++  check(await testState() === running, label('Escape on the calculator\'s button: the Test runs on'), await testState());
++  if (device.mobile) await openTool(page, 'graphingCalculator');
++  await page.locator('[data-exam-tool-panel="graphingCalculator"] input').first().focus();
++  await page.keyboard.press('Escape');
++  await page.waitForTimeout(300);
++  state = await toolState(page);
++  check(!state.panels.length && await calculatorButton.evaluate((button) => button === document.activeElement), label('Escape inside the calculator closes it, focus back on its button'), JSON.stringify(state));
++  check(await testState() === running, label('Escape inside the calculator: the Test runs on'), await testState());
++  await page.keyboard.press('Escape');
++  check(await testState() === running, label('a second Escape: the Test runs on'), await testState());
++  await openTool(page, 'graphingCalculator');
+   if (!device.mobile) {
+     await next(page);
+     await at(page, 2);
