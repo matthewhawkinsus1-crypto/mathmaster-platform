@@ -124,6 +124,20 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, 01:05 UTC: main moved to `498674247c56` (#964, #925, #926), and no patch clashes
+
+The browser list was not stopped. It stays on `5083a3cd6aac`, tree `6c7196092922`: **45 of 70 jobs passed, none red,** at 00:59.
+
+| On `498674247c56` | Result |
+|---|---|
+| All ten patches and both joins | apply, the same files; none touches a file main changed (245 files) or its record |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| The 32 platform test files main changed and these patches' own test files, on the whole stack with join A1 to B6 | 412 pass, 0 fail |
+
+Trees there: A1 `8086489c1ef3`, A2 `90af5269883f`, A3 `2a42d0c2f02e`, A4 `6fb000b85658`, B1 `b6bbf9ae196a`, B2 `7bf619129068`, B3 `a859e615dde6`, B4 `801c572f3658`, B5 `f228a5d8fd33`, B6 `6c7da4a024a7`. Join A1 to B6 `30d20c998713`, without A4 `b7fd259691c1`. Join B1 to B6 `fd3758d69999`, without A4 `2ea54044a380`.
+
+**Not run there yet, owed when the list ends (ruling of 19:43):** the browser jobs this move reaches, the platform and emulator suites once, and first load. The move changes the teacher screens widely, the calculator and a few student screens, and adds a CI job, `teacher-new-view`, so the list of reached jobs will not be short. The move changes nothing under `functions/`.
+
 ### 23 December, 20:59 UTC: every check with no browser is green on `5083a3cd6aac`
 
 Main was still `5083a3cd6aac` at 20:58. All on tree `6c7196092922`: the ten patches and join A1 to B6.
