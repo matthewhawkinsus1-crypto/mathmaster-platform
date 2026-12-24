@@ -48,6 +48,8 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 
    `browser-keyboard-sweep/chromebook-2` and `phone-2` are red for the same parts and no other. With the fix, this tool's own page passes 828 of 828 and the real app 340 of 341 on a busy machine; the one, "scrolled while the cart was rolling" by finger, is the check audit one named as able to go red on a busy machine, and its part passes three times out of three when run again (23 checks each).
 
+4. **The two Math Tools Lab contrast jobs, light and dark (05:41 UTC), red for this tool's picture only:** the review takes the worst pixel in each label's box. A peg's number hung just below its peg, and the track ran through the box of a gate's label. The colours themselves are not at fault. CI's list of what the review leaves out is not widened; the drawing changes: the pegs are 4 units deeper, and each label stands on a plate of the paper's colour, so the track passes behind the words. Not yet proved in a browser.
+
 With 1 and 2 put right and the switch on: platform 22,620 tests, 22,618 pass, 0 fail, 2 skipped; tools 2,062; 17 of the 18 plain checks exit 0. The other, `ledger:switches`, measures against main, where the stack under this patch is not yet; the patch's own record passes.
 
 **Audit one: TAKE, the whole stack, switched off (24 December, 03:42 UTC).** In full:
