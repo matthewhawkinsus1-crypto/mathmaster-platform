@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-24, 06:57 UTC: the teacher browser jobs pass on the new main; the quiet box is grey in both views
+
+All on main `df50a21a8c9c`, all twenty-one joined, tree `29124fdd6918`, CI's fonts.
+
+- **Browser jobs: 6 of 6 pass:** teacher, teacher-new-view, teacher-case-review, question-editor, honors-ccmr, browser-accessibility-new-teacher-view.
+- **REVIEW-FIRST-BOX-QUIET is seen, in both teacher views, 1366 by 768** (the app itself, sealed: Library, Assign to class, a class ticked, Save Dates, step 4; a made-up practice of four equations): the box is grey, `rgb(248, 249, 250)`, with the same words in both. My first try showed it yellow, and rightly: that made-up lesson was four multiple-choice items, which bring eight authoring notes, and the patch keeps yellow for notes.
+- **How often it matters:** of the 57 lesson files in `teacher-import-jsons`, read by a script, 17 would show the grey box, 10 stay yellow for their notes, 29 are green, and one Test Cycle file cannot be reused this way.
+- **Both teacher views are now done for every patch.** The one difference stays the one reported: "Grade Export" in row 53's message, "TEAMS" in the new view's menu.
+- **Nothing is running here.** Not run on this main: the full platform suite, the emulator suites, first load, the rest of the browser list.
+
 ## 2026-12-24, 06:23 UTC: main is `df50a21a8c9c`; every patch applies with the same hash
 
 **The lead, 05:56 UTC, in short:** main is `df50a21a8c9c` (tree `1219022437d2`) after #958, #959, #963, #945, #967, #969, #956, #957, #968; its CI was not finished then. Try every patch there: apply, ledger, the ledger-order test, own tests; say what applies, what does not, what meets a merged change. A run under way on an earlier green main stays and counts; one not started runs once, on the new main; no second full pass of something clean. A patch that no longer applies is cut again and goes back to its audit. Forms cut "after #959" or "after #967" are now the ones to use. **The lead, 05:06 UTC:** no checkout folder may have "asvab" in its name (none of mine has); no question of ours is answered on the decisions page, read through Q429.
