@@ -951,4 +951,11 @@ S07 (Business and Commerce Code chapter 521) was opened again on 2026-12-23 for 
 - Words relied on:
   - "any individual can access digital versions of Bluebonnet Learning instructional materials for free"
 
+### S109. 17 U.S.C. §106
+
+- Opened: 2026-12-24, <https://www.law.cornell.edu/uscode/text/17/106>
+- Version: Cornell Law School copy of the United States Code, not the official server, which is blocked here.
+- Words relied on:
+  - "to prepare derivative works based upon the copyrighted work"
+
 **Looked for and could not open, page 22:** `bluebonnet.tea.texas.gov` and `accessbluebonnet.tea.texas.gov` (the lessons and their notices), `creativecommons.org` (the licence text), and a district's posted copy of the Algebra I year plan. The state's Bluebonnet FAQ (<https://tea.texas.gov/curriculum-and-instruction/instructional-materials/house-bill-1605/oer-imra-faqs-6.pdf>) was read and does not mention a licence.

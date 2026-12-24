@@ -40,6 +40,8 @@
 | [21](21-public-statements-check.md) | Are our own public statements true? (added 23 December) | Mostly. The page lists the ones to fix, with new words, and the lesson import text for the services page. | High on the code; the live site was not checked |
 | [22](22-bluebonnet-licence.md) | What does the Bluebonnet Learning licence allow? (added 24 December) | Classroom use, yes. Selling, not without written permission. Credit is always needed. | Medium-high; the notice in the lessons themselves could not be opened |
 | [23](23-bluebonnet-credit-lines.md) | What credit line would each Bluebonnet lesson carry, and what should LICENSE say? (added 24 December) | Draft words for 10 source lessons and one LICENSE exception. Nothing has been changed. | Medium; the real notice must be read first |
+| [24](24-removing-two-lessons.md) | What would removing two Algebra II lessons touch? (added 24 December) | 31 test files, 6 browser test files and three lists. The website does not load them. | High on the tests run; browser tests were not run |
+| [25](25-writing-our-own-lessons.md) | How do we write a lesson of our own? (added 24 December) | One paragraph for every lane: start from the state standard and a blank page. | High on the law quoted; medium on the rest |
 
 **Drafts made from these pages** (exhibits, security self-assessment, incident plan, and the owner's eight things) are in the [signing pack](../signing-pack/README.md).
 
