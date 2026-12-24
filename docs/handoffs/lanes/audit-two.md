@@ -4,15 +4,17 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| The three contact-form patches, cut again on the firm base, tree `62ee00308b54`: `6eb84675e965…`, `220321e2bc94…`, `0095829a2357…` | **CONFIRMED: TAKE**, each, in that order, once the lane's platform suite and CI's browser jobs are in; **the third also waits for the owner's yes (O76)**. The only cuts to use |
+| Rows 437 `60d4868a6cd9…` and 417 `201bfb1fadaf…`, cut again on the firm base, tree `62ee00308b54` | **CONFIRMED: TAKE**, each, once CI's checks are in; 437 first. The owner's yes is Q347 and Q388. They replace `55ed974b8c05` and `cc3e8a2cb0be` |
 | The audited patches that wait, once on the firm base, tree `62ee00308b54` | Most apply as they are, some need their ledger records cut again, six need code or a test cut again, and many are **already in it**. One thing in it goes past the owner's yes: Curriculum Pacing's longer words |
 | The audited patches that wait, cheap check on main `0949942742b6` | All apply with the same hash, ledger and own tests clean. **No open pull request mends the same fault on the same screen as any of them** |
-| CONTACT-FORM-EMPTIES-AT-THE-PRESS, second cut `cbd7033ae560…`, on the two contact patches, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes and the lane's platform suite and CI's browser jobs are in. The only cut to use |
+| CONTACT-FORM-EMPTIES-AT-THE-PRESS, second cut `cbd7033ae560…`, on the two contact patches, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes and the lane's platform suite and CI's browser jobs are in. Replaced by the cut on the firm base |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `9a361e8b0cd4…`, on the labels patch `cbe85810d648`, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes by number; deploy only with no round open. The only cut to use |
 | PATH-BANK-DOMAIN-RANGE-LABELS `cbe85810d648…`; SIMILAR-PROBLEM `5b9519c8546e…`; both on `8397800f19fe` | **CONFIRMED: TAKE**, each, once the owner says yes by number. They replace `d62fd23b6659` and `11dff8c75780` |
 | REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, on `8397800f19fe` | **CONFIRMED: TAKE.** The only cut to use; replaces `0e2a3ef21070` |
 | Every re-cut confirmed today as records only, its records read again by reason | 26 compared: no reason or box changed in any. **One reason is wrong, and was before its re-cut:** LIVE-CHALLENGE-LEVEL claims the owner's yes; there is none |
 | Everything standing, tried on the newest main `8397800f19fe` (#988) | **New cuts needed:** LIVE-CHALLENGE-LEVEL (records only) and REPORT-SAVED-PATH-SETTINGS (one test file), and one of the repair pair as before. All others apply with the same hash |
-| CONTACT-FORM-KEEPS-THE-NEXT-WORDS, second cut `46450bfe11c0…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in, after SAVE-CONTACT-ONCE has merged. The only cut to use |
+| CONTACT-FORM-KEEPS-THE-NEXT-WORDS, second cut `46450bfe11c0…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in, after SAVE-CONTACT-ONCE has merged. Replaced by the cut on the firm base |
 | NUMBER-BOX-KEEPS-TYPED-WORDS `6c08c163a3b5…`, on `45f9341d7e24` | **The change audit three asked for is in: TAKE**, once the owner says yes. Audit three had already said so of this same file |
 | SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE `7dd52be29e40…`, on LETTER-ALONE-FINISHES `7dcef7d59c60`, `45f9341d7e24` | **CONFIRMED**, records only; the pair still waits for the owner's yes to the wider rule. Replaces `6cda862d4f9a` |
 | EXAMPLE-ABOVE-IS-HEARD `048ac7e23ac1…`, on `45f9341d7e24` | **TAKE**, once the owner says yes to what is heard and the lane's platform suite and CI's browser jobs are in. It replaces ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97` |
@@ -21,7 +23,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | APPROVED-ELEVEN-AFTER-954 `c18d77790cea…`, on `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. The approved ten, then row 156 cut down |
 | CCMR-COUNTS `8ad88ecd6b0a…`, cut again on `45f9341d7e24` | **CONFIRMED**, records only; the conditions of its earlier verdict still stand. Replaces `a101f1a5db14` |
 | Everything standing, tried on the newest main `45f9341d7e24` (#954) | **New cuts needed:** code in two (the approved nine; ANSWER-BOX), ledger records only in the rest named below. All others apply with the same hash |
-| SAVE-CONTACT-ONCE, second cut `e0ddd0c62c34…`, on `96734c77e0d3` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. The only cut to use |
+| SAVE-CONTACT-ONCE, second cut `e0ddd0c62c34…`, on `96734c77e0d3` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. Replaced by the cut on the firm base |
 | SUPPORT-CARDS-ONE-PRESS `f280d896f381…`, on MARK-CONTACTED-ONCE, `96734c77e0d3` | **TAKE**, once the lane's platform suite and CI's browser jobs are in. In a pull request of its own, after MARK-CONTACTED-ONCE has merged |
 | REVIEW-ASKS-FIRST `a156648b6d44…` and APPROVED-TEN-TOGETHER `8580a06b29d2…`, cut again on `96734c77e0d3` | **CONFIRMED: TAKE**, each, once the lane's platform suite and CI's browser jobs are in. They replace `213087a69938` and `f0f5f3fb4e6b` |
 | Everything standing, tried on the newest main `96734c77e0d3` (#928) | All apply with the same hash, but **three need a new cut**: REVIEW-ASKS-FIRST, APPROVED-TEN-TOGETHER (one clash, the same) and row 10 (records only) |
@@ -151,6 +153,41 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The three contact-form patches, cut again on the firm base: CONFIRMED
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `16215194a`, folder `slice-patches/polish-top-twenty/first-hour/firm-base`, applied from scratch, one over the other, on commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54f8d055a51159b085b55af858cb23`. All three trees are the lane's.
+
+| Patch | sha256 | Tree | Replaces |
+| --- | --- | --- | --- |
+| save-contact-once | `6eb84675e9657f0b2776bc83419cbeaf6c48b428194c570d8ca2465dc39c1bd7` | `f489bc0dc864` | `e0ddd0c62c34` |
+| contact-form-keeps-the-next-words | `220321e2bc945ab27f9ae069a6b5f3a6823cc36c2265cfa742ab072fd7613f2a` | `6c6357bbc058` | `46450bfe11c0` |
+| contact-form-empties-at-the-press | `0095829a2357b9b8f3ff8e3910748abda1b85b7c59ff5af425620ce97640adae` | `604ac3ef61ce` | `cbd7033ae560` |
+
+- Added and removed lines of code, tests and notes are the same as in the cuts already taken: 70, 65 and 158. Records: 3, 1 and 6, the same by file, key, box and reason, and none of the base's is lost.
+- The place joined by hand, read as code: the Save button's row is the patch's, and the "Message a family" line under it is the base's, unchanged. The link is `type="button"`, so it does not save the form.
+- Ledger 0 for each on its own parent.
+- On the last tree: the patches' own tests with my three cases (the follow-up question left open, two families mixed, a slow answer), 21 of 21.
+- In a browser at 1366 by 768, every outside address refused, made-up school, classic and new view, Parent Contacts opened from the teacher workspace: the lane's two checks give 0 wrong. The second family's record holds nothing of the first's; a failed save keeps the first family's words beside the form, and "Put it back in the form" returns them; two saves before the first answer are each saved once. A double click on Save contact leaves one contact.
+
+**Verdict: CONFIRMED, TAKE for each, in that order.** The third shows new words and waits for the owner's answer to O76. Not run: the platform suite and CI's browser jobs.
+
+## Rows 437 and 417, Weekly Path, cut again on the firm base: CONFIRMED
+
+**Covers:** branch `claude/lane-goal-setting-build` at `d874447f1`, folder `slice-patches/weekly-path-settings/on-firm-base`, applied from scratch on commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54f8d055a51159b085b55af858cb23`. Both trees are the lane's.
+
+| Patch | sha256 | Tree | Replaces |
+| --- | --- | --- | --- |
+| 1, WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS (row 437) | `60d4868a6cd9656973a4f2a2041d2dddbe7bf2d867b53c5c37ce9fef54c4ae3c` | `e83bf3aa07b2` | `55ed974b8c05` |
+| 2, WEEKLY-PATH-NO-EMPTY-CHOICE (row 417), over the first | `201bfb1fadaf0e65788cb7b88db4f4af4b3131c85a210800fd745a1dc2cfd127` | `2cd5995ab267` | `cc3e8a2cb0be` |
+
+- Added and removed lines of code and tests are the same as in the cuts already taken: 81 of 81, and 62 of 62.
+- Records, by file, key, box and reason: no new key, no box moved (d and a), no record of the base taken out. One reason changed in each, to name the owner's yes.
+- Those reasons are true. Q347 covers row 437 (the eight groups page, line 104). Q388 covers row 417, and the sentence in the patch is the sentence in the answer, word for word. The held half of Q388 (sending the teacher to Curriculum Pacing) is not in the patch and is not claimed.
+- The second note now says a student's app takes only the sessions per week and the day the week starts, not who selects. I read `src/platform/path/weekShapeByClass.js` in the base: that is so, and the new sentence is still true there.
+- Ledger 0 for each on its own parent. Their tests and those that share the file: 18 of 18, and 21 of 21.
+
+**Verdict: CONFIRMED, TAKE for each.** Not run: the platform suite, CI's browser jobs, and a browser of my own on this base (the code lines have not moved since the cuts I took).
 
 ## The firm base, tried once (24 December)
 
