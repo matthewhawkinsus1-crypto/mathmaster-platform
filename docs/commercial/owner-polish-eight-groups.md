@@ -2,7 +2,7 @@
 
 **Answered on 24 December 2026, 00:37 UTC: yes to all eight groups (Q347), and row 476 as option A.** Nothing is merged or released yet. Each fix merges once its checks are clean.
 
-**Five rows are held:** 49, 323, 384, 391 and 460. Each waits for a clean full test run and a finished audit. (Rows 49 and 460 now have the audit.)
+**Five rows are held:** 49, 323, 384, 391 and 460. Each waits for a clean full test run and a finished audit. (Since then: rows 49, 384, 391 and 460 have the audit. Row 323 had both, but on an older version of the app, so it is made again and checked again.)
 
 **Some of these fixes show more than this page says.** You answered the twelve on the [follow-up page](owner-polish-follow-up-2026-12-24.md) (Q356).
 
