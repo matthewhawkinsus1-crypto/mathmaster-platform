@@ -8,6 +8,10 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 ## State, 24 December
 
+**Waiting for:** the question-frame lane's fix for focus after the calculator closes on a phone (claimed with the lead; cut on tree `1a39e4fe77a2`, to go in after file 45; perhaps `05-I` with it). When it is here: add it, then ledger, switched-off build, lint and the student-view browser checks. No full suite until the lead asks for it by name.
+
+**Focus hidden behind the "Your task" card in the new view (raised by the Plane Space lane): already fixed in groups 2 to 4,** by file 31's rule, with file 41 taking the old 72 px padding out. Checked with Plane Space's eight patches on tree `1a39e4fe77a2`, both kinds of question, Tab and Shift+Tab: nothing focused is fully hidden at 1366 x 768, 1024 x 600 or 390 wide. With 72 px put back at the two larger sizes, 26 stops are. Not checked: other tools at their tallest, dark, larger text, controls only partly covered. On the firm base without these groups the fault is still there.
+
 **Groups 2 to 4 of the landing set are cut on the integrator's firm base (tree `62ee00308b54`), 24 December; 5 to 9 are still the cut before.** The set: 27 patches in six pull requests, in `slice-patches/landing/`, with the list, checksums, trees and
 **current status** in its `README.md`. Group 1 has landed (#942). **Groups 2 to 4 are now one pull request:** group 2 alone (#950) fails CI, because with the switch on a phone
 loses its way to Tests until group 4. The cut before this one was gated on its end tree (`86cdc22228d8`: 22,384 pass, 0 fail, 2 skipped) and taken by audit eleven; the browser checks had not been run after each group, which is how this was missed.
