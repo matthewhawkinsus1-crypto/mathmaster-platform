@@ -8,6 +8,12 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 24 December 2026, 01:20 UTC: three lessons leave the made-up school; the check is ready, nothing is changed yet
+
+The owner's order, by the lanes lead, 01:21 UTC: "Solving Linear Equations", "Remainder & Factor Theorems" and the 3×3 systems lesson are not shown in the made-up school or the demo video. **So the demo set as it stands is not to land before the demo lane's changed patches; the verdicts below hold for what each patch does, not for its lessons.**
+
+`ll-audit-demo-school/lessons-out.mjs` looks for the three in the made school and in the built preview: by title, by lesson id, and by their questions' own words, so that a new title on the old questions is found. On the present set it finds all three, in 18 kinds of place. It is to find none. By hand after it: the shot list, and for each replacement the record that it is our own writing.
+
 ### 24 December 2026, 01:09 UTC: one small patch, and `main` `498674247c56`
 
 **`DEMO-BUILD-KEEPS-OUT-TEST` `4580b721a413d2ddf0c594b3071f5a04425416f5ef8e212829263d6b9fd3a20f`: TAKE.** A test that the preview's build keeps what it must out of its page files. Directly after `DEMO-PRACTICE-TESTS`: tree `3ab6e8428e54134682f35ac2c7f0133b3c47f7ae`. Top of the whole set on `770b4fa5a3aa`: `1c0b277a54dde69346f619b33f3ef1cee99021df`.
