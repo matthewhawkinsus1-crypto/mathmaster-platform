@@ -1,9 +1,16 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 02:53 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 06:01 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
-**`main` is `60a4f37aa616`** (tree `65da90c03a85`; #966, #965; from `git ls-remote`). Every patch applies with the same sha256. One file is shared, in another place: `districtDataMapNotes.mjs` (and `data-map.md`, made from it), with
+**`main` is `df50a21a8c9c`** (tree `1219022437d2`; nine merges, #956 to #959, #963, #967 to #969, #945; from `git ls-remote`). Its own CI had only started at 05:56 UTC, so it is not called green here.
+- **Slice 1 is cut again:** `on-df50a21a/LATE-TEST-ANSWERS-1-CALLABLE.patch`, `23ed250f260928021e3d3fa69806648b98a53c5b926b52497796104243ffc7f3`. #958 added a callable beside this one, so a count in one test is 253 to 254 (was 252 to 253) and a name sits on another line in two tests. No other line differs. It goes back to audit three.
+- **Every other patch applies with the same sha256.** Ledger 0 against `main` for each and for all together; `switchLedger.test.mjs` exit 0 on each tree; the platform tests the patches add or change pass on each tree (75 of 75 with everything together).
+- **Trees:** slices 1 to 4 in order `1432ee1282d7`, `5a46b8676d25`, `34e0626dba6a`, `711292d81ff7`; with the on-hold test `3f372eef3988`; own numbers `6a58a5aad1fc`; retry alone, filled in, `f1bcd469e6f2`; Q215 `b8ba8ce4963c`; Warm-Up `279ca8f4447f`; bell `a263037f0793`, with its new test `6a0c19fcece9`; whole stack `99d3463c40a5`, with the Warm-Up and bell words `191505309327`.
+- **`BELL-OFFLINE-ANSWER-WORDS` is WITHDRAWN from ready: its open sentence is no longer true.** It says an answer you pressed Submit for "is sure to count". Since #958 (Q278) a submitted answer that reaches MathMaster more than 10 minutes after the assignment's final close waits for the teacher, unless the server already held the same answer. The closed sentence is still true. New words are with the lead for the owner; the patch is cut again when they are chosen.
+- **The runs not yet started move here** (they were to run on `60a4f37aa616`), once, after the browser list: the `newStudentViewSecureTest` reruns (three on `main`, three with everything), the two teacher views, the bell test, then the plain checks, full suite, emulator suites, 21 browser commands, first load, and each cut's own full suite except the bell's. **Risk:** other browser jobs that open a screen the nine merges changed are not run here; CI on the pull request has the last word.
+
+**`main` was `60a4f37aa616`** (tree `65da90c03a85`; #966, #965; from `git ls-remote`). Every patch applies with the same sha256. One file is shared, in another place: `districtDataMapNotes.mjs` (and `data-map.md`, made from it), with
 slice 1. Ledger 0 against `main` for each and all together. Trees: slices 1 to 4 in order `79461a22cf44`, `13b60276a169`, `f4ec40587471`, `ec1709d35669`; own numbers `5f0c2da1ae57`; retry alone, filled in, `4cc0dc4922e7`; Q215
 `34d630f460c6`; Warm-Up `b5d597cf0a4d`; bell `4913cccd6780`; whole stack `61188f04a63d`, with the Warm-Up and bell words `aa0615e3fc8a`.
 **`tests/platform/switchLedger.test.mjs`** (it also holds the order of the records): 14 of 14, exit 0, on `60a4f37aa616` for every tree above and on `498674247c56` for each of the four second forms.
