@@ -2,6 +2,18 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 04:12 UTC: the lead rules: 10A must NOT land by itself; one patch for both is cut
+
+**Why not by itself:** with 10A alone, one student who cannot be read takes every live count away without a word, over Home too, where main shows them. It would happen every time for a class with one student whose record names another teacher or none. They land together, after the owner's yes to the two sentences. If the owner says no to the sentences, I go back to the lead first.
+
+| To land | sha256 | On | Tree | Ran |
+|---|---|---|---|---|
+| `slice-patches/held/ONE-PULL-REQUEST-cut-10A-with-10B-ON-60a4f37aa.patch` | `a6b26b2b289504ff0236c0eebe24e3dd1dc55c2dee34b73cc8cb976f9c733268` | main `60a4f37aa616` alone | `6db7f9d6dd96a520ac7c7103ddfd0975781ac6d5` | ledger 0 against main; `switchLedger` and the page's tests 31 of 31 |
+
+- **Against the two in order (`c7850b30aa2d`), one file differs:** the ledger record of `AssignmentHub.jsx`, where the two rows for the counting line became one. All of main's rows are there. Code, tests and notes are the same byte for byte. So the suites run on this tree, the exact one to land, not on `c7850b30aa2d`.
+- **Queued, when cut 6's commands end:** the 12 browser jobs that open the assignment page or walk the teacher's screens (`teacher`, `private-controls`, `pass3-student-journeys`, `teacher-new-view`, `browser-accessibility-keyboard-and-names`, `browser-accessibility-contrast-and-targets`, `browser-teacher-a11y-sweep/1` to `/3`, `browser-teacher-large-text/1` to `/3`), then all 69 commands. Then the same commands on 6, joined 1, joined 10, 2, 4, 5 and the test-only patch together, tree `0140b71f42fd`.
+- **Cut 6 alone:** 46 of 69 commands done, 0 red.
+
 ## 2026-12-24, 04:05 UTC: audit one reads 10A and 10B RIGHT; both should land together
 
 - **10A `55e367aa…` and 10B `57461a93…`: no changes asked.** TAKE when the browser jobs that open the page are in; both also wait for the owner. The audit saw them in the real app, classic and new view, both sizes: true counts over Assignments, never a false one on the way. Six breaks of its own each go red. Its page: `claude/lane-rostering-designs` `924b51e3d`.
