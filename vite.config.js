@@ -10,6 +10,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -65,6 +66,8 @@ export default defineConfig(() => {
       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+      // Grab the Graph (src/tools/transformations/grabTheGraphSwitch.js), OFF as shipped.
+      'globalThis.__GRAB_THE_GRAPH__': JSON.stringify(GRAB_THE_GRAPH),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

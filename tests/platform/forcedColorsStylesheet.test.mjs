@@ -487,6 +487,7 @@ const DRAWINGS = [
   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
+  ['src/tools/transformations/grab/GrabTheGraph.jsx', 'svg', 'aria-label="Handles on your graph"', 'overlay'],
   ['src/GraphScenarioMatch.jsx', 'svg', 'graph-scenario-connector-layer', 'overlay'],
   ['src/StepByStepAlgebraCore.jsx', 'svg', 'zIndex: 5', 'overlay'],
   ['src/MultiRelationAlgebraCore.jsx', 'svg', 'zIndex: 9999', 'overlay'],

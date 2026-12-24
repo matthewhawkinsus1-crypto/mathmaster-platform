@@ -1,0 +1,3 @@
+[
+{"key":"70c7ae0ca050a593","at":"+1,222 (added)","box":"b","what":"The new arithmetic for the handles and the words for the equation. Only the new panel and the fold import it, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
+]
