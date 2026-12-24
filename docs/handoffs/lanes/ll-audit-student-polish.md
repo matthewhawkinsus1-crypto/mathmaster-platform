@@ -4,6 +4,17 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Every re-cut's ledger reasons compared, 2026-12-24, 13:40 UTC: none is wrong
+
+**A gap in how I read re-cuts, now closed.** Until now I compared the code, tests and notes line by line, and ran the ledger and its order test, but I did not compare what each record SAYS. "Records only" was therefore more than I had checked. I have now compared all 28 re-cuts and joined files, old against new, by file, key, box and reason.
+
+- **26 of 28:** the same entries, word for word. No row of main's is taken out or changed.
+- **ROW-24 on the label patch:** one key is new, because its line moved into the label's box, as the lane said; the box and the reason are the same.
+- **FOUR-JOINED:** four patches' records become one patch's, 11 in place of 24, with new reasons that cover all four. They say "waits for the owner's yes", which was true when it was cut, and claim nothing more.
+- **Reasons that name an owner's decision:** none of the current patches names one by number. All say that the change needs, waits for or is for the owner's yes, or call it a fix (TEST-TOOLS). For patches approved since (set one, row 167's three, FOUR-JOINED) the reason is now behind the facts, not ahead of them.
+
+From now on this comparison is part of every re-cut reading here.
+
 ### Every tree on main `8397800f19fe`, 2026-12-24, 13:25 UTC
 
 Main moved by #988, 168 files, mostly server code; its CI has started. **Every current patch applies with the same file, no new cut is needed, and every verdict carries over.** Ledger 0 against the step before, the order test and each patch's own platform tests green at every step. No patch shares an app file with #988; ROW-212 shares one test file, `secureResultsWiring.test.mjs`, and it passes.
