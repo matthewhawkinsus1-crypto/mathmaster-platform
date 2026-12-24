@@ -2,6 +2,10 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 06:30 UTC: cut 10's run stopped by its two-hour limit and started again
+
+Main is still `df50a21a8c9c`. The limit cut off the platform suite part way, so it has no result yet and runs again from its start. Nothing was left running. **First in the new run, with nothing beside it: the one re-run of `test:challenge-finish`** on tree `6db7f9d6dd96`. Then cut 10's other commands, then all commands on the cuts nearest to landing, `df50a21a8c9c`, tree `0f6d842125e3`.
+
 ## 2026-12-24, 06:15 UTC: which cuts meet the nine merges; one server test hung in cut 10's run
 
 **Meets a merged change:** the joined cut 1, in `functions/gradingFunctions.js` (#945), a different function of it. Cut 6 and cut 1 change the Recovery page, which draws questions, and the merges changed tools and `MultiAnswerGrader.jsx` that a question can draw. No other cut shares a file with the merges. **Alone on `df50a21a8c9c`:** cut 6 (`e1631959b3f0`) 2,010 of 2,010 nearest tests; the joined cut 10 (`d7936e00b269`) 2,018 of 2,018.
