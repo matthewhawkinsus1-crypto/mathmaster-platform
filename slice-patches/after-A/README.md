@@ -29,3 +29,27 @@ Since audit nine read 5 to 9: file 7's sentence, file 8's sentence (and its comm
 | 315 related platform tests | Pass; the new ones fail on the old code |
 | Browser checks | Running |
 | Full platform run | Running |
+
+## The order of 14:00 UTC, 24 December 2026: #992 and LATE-ANSWERS-ON-RESULTS go first
+
+Both files apply unchanged, with no hand join. Rebuilt here:
+
+| | Tree |
+|---|---|
+| Main before set A | `b2cea8fbc7a763f5a417ffeab10d1d6dc00f6cc7` |
+| After set A (`52e2d22c9925`) | `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7` |
+| After set B (`ef8d3cc98643`) | `fbc3dc9ba0c5237c93f9ebb5e46815bd19d997dd` |
+
+The ledger is clean for each. The one source file the two new patches share with these sets is `src/App.jsx`, with set A; it merges by itself. No suite was run again for this.
+
+**Test names removed.** Set B: none. Set A: seven, all in the later set, all on purpose. No test file is deleted.
+
+| Test file | Name that is gone | What holds it now |
+|---|---|---|
+| `heldFeedbackNextBar` | "feedback held: a right and a wrong answer read the same" | Rewritten. It draws the screen: with feedback held, right and wrong leave the same button, and no verdict |
+| `heldFeedbackNextBar` | "feedback shown (practice, or released)..." | Rewritten: still one button, the same one |
+| `heldFeedbackNextBar` | "the bar's wording and the held-feedback flag are where the test reads them" | **Dropped.** It checked that the test could find the old card's words in the source; that card is gone |
+| `submitAndFinish` | "one live region per result: the strip, the watermark..." | Rewritten, without the watermark, and longer |
+| `planePointLabels` | "the Correct watermark is not drawn over a math tool" | Rewritten: nothing is drawn over any right answer |
+| `questionNavigationHierarchy` | "...exposes a large next-question action" | Rewritten: exactly one next-question action |
+| `day1V5FinalAssignment` | "PR4 stands alone and DOL2 asks..." | Rewritten for the new DOL2 question |
