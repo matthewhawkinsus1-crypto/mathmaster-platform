@@ -112,15 +112,15 @@ With group 1 the screen before stays shown while the next one opens. The walk to
 
 ## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page of the new view
 
-sha256 `c2e94947adae1d4a58fe2d6506b7250caab980fc2da0ad4a9ca609ffb92f25f3`, 8,354 bytes, on the tree of 2; tree `d83ed845e38fe4280fe47249e39363abb219a101`. Box (a): **it needs the owner's own yes.** Not urgent, and nothing here waits for it.
+sha256 `ac8ee0d2322066c57275cd572e5175697ea2f914d62f154e148953303bbcf580`, 6,291 bytes, on #954's tree `91a552ff0ea1` (commit `ae3003d92`); tree `1807fb63c36566b869ef78674066a2b4c3448a09`. Cut again on 24 December: the same change in the code, its ledger row joined. Box (a): **it needs the owner's own yes.** Not urgent, and nothing here waits for it.
 
 On Points & passes with no class chosen, press TEAMS, then choose a class on the page by keyboard before TEAMS arrives: the top bar named that class and TEAMS showed all of them (audit eight). It now shows the one chosen. One line in `TeacherWorkspace.jsx` hands every screen of the new view the same way to choose a class, so Attendance has it too.
 
-Case F23-page is red without it (all four classes shown) and green with it. Ledger, lint, theme, build and budget exit 0; 1,076 related platform tests pass; its full suite follows W's.
+Case F23-page is red without it (all four classes shown) and green with it. On this cut: all seven F23 cases pass and the ledger exits 0; a full suite, together with W (tree `94bfe4dbb3f8`), is to run. On the first cut: lint, theme, build and budget exit 0, and 1,076 related platform tests pass.
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
-sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. The same file goes on #954's tree `91a552ff0ea1` too, and gives `7f34995176c9568fdd1d329d8f2ad01ec81130a9`; its full suite there is still to run. **New cut, 24 December. Audit nine: TAKE, with the owner's own yes, still to be asked.**
+sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. The same file goes on #954's tree `91a552ff0ea1` too, and gives `7f34995176c9568fdd1d329d8f2ad01ec81130a9`; its own full suite there is still to run. Audit nine's full suite with W on polish files 1 to 7: 23,085 pass, 0 fail, 2 skipped. **New cut, 24 December. Audit nine: TAKE, with the owner's own yes, still to be asked.**
 
 **New in this cut.** #922 keeps a lesson on the screen while it is assigned with a class selected. On Cancel the lesson leaves the list, and its group with it, so the earlier cut left the keyboard on nothing. Now it goes to the list's heading, "Assignments". New case G6-class: red on the earlier cut's code, green now. All five G6 cases pass, and so does #922's own journey (L, both widths). Ledger exit 0.
 

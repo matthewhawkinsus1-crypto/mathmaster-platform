@@ -1,41 +1,20 @@
-From b5798addc3f100b37d66a0bf41c757588860c3a7 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:51:04 +0000
-Subject: [PATCH] New teacher view: a class chosen on a screen while another
- opens is the new screen's class
-
-Claude-Session: https://claude.ai/code/session_01CM3eFiPhKYg7f9JfFLSirY
----
- .../src/app/teacher/TeacherWorkspace.jsx.json |  2 +-
- src/app/teacher/TeacherWorkspace.jsx          |  2 +-
- .../cases/teacher-navigation.mjs              | 24 +++++++++++++++++--
- 3 files changed, 24 insertions(+), 4 deletions(-)
-
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index e597eaafcc73e77cb4aab974b9b4396f5758ae5b..85de5a7758867e36e2d7b7ae9939b4f7ce542a2b 100644
+index c0e4dcfc109e78dca639ec4531e1ad442962475e..014385346672c35abe5e707d3b7f59d36d4562ea 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
- {"key":"2c3c8409200ebfa4","at":"+1018","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
- {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
-+{"key":"4b9e3d4315626442","at":"+750,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3), and a class chosen on one of the new view's screens while another opens is that screen's class. The same line also hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
- {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
- {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
- {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
-@@ -15,7 +16,6 @@
- {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
- {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
- {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
--{"key":"9cf7da314c8b5eaa","at":"+747,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3). The same line also hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
- {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
- {"key":"9e1e845011957f5b","at":"+990","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3). The same lines read the view from the object already made"},
- {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+@@ -47,6 +47,7 @@
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"cb399cdfc53882ae","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen on one of the new view's screens while another opens is that screen's class (WCAG 2.4.3)"},
+ {"key":"d053333662628607","at":"+1448","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index c5aed1403e24ae71c15a49c143d1058f5dbec5d3..589edf13f1b7f4fdab99d963a56bbbeeb6bdbb96 100644
+index d383f91faaae2f3e1cea98146b16fac4cfef83df..fa2daa39514c64b6a9d1631eb67fbecc3096f823 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -747,7 +747,7 @@ export default function TeacherWorkspace({
+@@ -758,7 +758,7 @@ export default function TeacherWorkspace({
    // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
    // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
    const nv = newView.on ? {
@@ -93,6 +72,3 @@ index c4be7f40d359c2c3094a3915c84f1361a1b8ce7a..2d2061023e716b592576195ac45808cc
    // The top bar chooses a class itself for these two, which need one.
    ...[['weekly', 'Weekly Path'], ['pacing', 'Pacing']].map(([id, name]) => ({
      id: `F23-${id}`, wcag: '2.4.3', says: `in the new view, with no class chosen, ${name} opens from the Library`,
--- 
-2.43.0
-
