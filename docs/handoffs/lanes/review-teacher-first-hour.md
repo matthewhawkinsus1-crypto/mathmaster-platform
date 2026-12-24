@@ -36,6 +36,8 @@ The first run on the six had 6 red and the run on main a few more, all in one st
 
 **On the newest main, `60a4f37aa616`:** the sign-in journeys again on a built site, the six there (tree `0b3ab71eb609`), 03:28 UTC: **91 of 91.** The full suite and the emulator suites were not run again there: #965 and #966 meet these patches in one file, `src/auth/authService.js`, in other lines.
 
+**The browser jobs on the newest main, all thirteen patches still held:** 03:51 to 05:07 UTC, 24 December, main `60a4f37aa616`, tree `7ea6418c501d`. Nine of CI's browser jobs, those holding these patches' own checks or opening a screen they change: **9 of 9 pass**, every command exit 0 (`teacher`, `teacher-new-view`, `student-teaching`, `app-urls`, `private-controls`, `pass3-student-journeys`, `pass3-student-screens-2`, `pass3-secure-screens`, `browser-accessibility-ratchet`). The other 71 jobs were not run on this tree. The full unit suite on it is still to come.
+
 **The other nine in the run:** 362 `sign-in-no-firebase-text`, `sign-in-numeric-error-code`, 364 `teacher-form-after-failed-sign-in`, 365 `slow-sign-in-way-on-over-925`, 363 `password-reset-no-connection`, 438 `grades-caught-up`, 451 `bell-schedule-save-words`, `assignment-panel-presence`, `step-keeps-the-cursor-over-926`.
 
 ## Read first
