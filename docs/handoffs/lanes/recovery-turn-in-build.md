@@ -2,6 +2,10 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 02:01 UTC: audit one CONFIRMS cuts 1, 1C and 1D on top of cut 6
+
+On `498674247c56`: `3e77011d…`, tree `e336f6819c84`, ledger 0, and 0 for it and cut 6 together against main. Cut 6 alone `62f8c791…` still applies, tree `71e24956ef3e`. Cut 3 is on hold on its page too, for the same red. Its page: `claude/lane-rostering-designs` `c478ad5c2`.
+
 ## 2026-12-24, 01:55 UTC: 47 of the 48 teacher and server browser jobs have run: 43 pass, four red by one known row
 
 On `5083a3cd6aac`, tree `021d1c3c210f` (cut 3 included), in CI's fonts. Main is still `498674247c56`. The run was stopped by its two-hour limit at 01:46; nothing was left running.
