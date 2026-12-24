@@ -2,6 +2,32 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026: row 508 seen on `main`, and the fix in both teacher views
+
+**The fault is real on `main` `498674247c56`, in both teacher views.** Reached in the made-up school: Students, student 910001 with six answers counted in an older lesson, then the profile in the full record and in the panel the student's name opens.
+
+- **Full record, phones 390 and 360 wide:** every card runs off the right side.
+- **Panel, 360 wide:** 27 pixels past the edge. At 390 wide it fits.
+- **Panel, Chromebook, 1366 by 768, at 200% text, classic view:** 31 pixels past the edge.
+
+**The draft changed after I looked at its first pictures.** It kept the table 640 pixels wide in a scroll box, so on a phone a teacher saw "DOK 1 recall" and no number until they scrolled. Now the table is as narrow as its words allow: accuracy and attempts show as the page opens, and only what is still too wide scrolls. That is a third small change in the same product file. EV-1's re-cut should take it too.
+
+| `learningProfileFitsPhone.mjs`: both views, five sizes, both places | Exit | Checks failed |
+|---|---|---|
+| **The fix** | 0 | 0 of 168 |
+| `main` as it stands | 1 | 35 |
+| The fix without the page grid | 1 | 10 |
+| The fix without the scroll box | 1 | 24 |
+| The fix without the narrow table | 1 | 4 |
+
+- **Between the two views:** the same fault and the same fix. The new view's cards are a little wider, so at 390 the whole table fits there.
+- **Chromebook at the usual text size:** the before and after pictures are the same, pixel for pixel, in both views and both places.
+- **The spoken name** is "Depth of knowledge". The Tab key reaches the box, and the arrow keys reach the last column wherever the table is wider than its card.
+- **Before (left) and after (right),** in `slice-patches/pictures/`: `row-508-classic-phone-before-after.jpg`, `row-508-new-view-phone-before-after.jpg`, `row-508-classic-chromebook-before-after.jpg`. The blue line is the keyboard's focus, left by the check.
+- **CR-1's own check** on `498674247c56`: exit 0.
+
+**Not ready yet.** The full suite, plain checks, first load of this form and CI's teacher jobs are running or queued. An earlier full suite was stopped by me when the draft changed.
+
 ## 24 December 2026, 02:16 UTC: the browser list is done, switches on
 
 **EV-1, EV-1-VITE, EV-1C, CR-1 and CR-1-VITE together, both switches on, in CI's fonts: 74 of 79 jobs pass, 5 are red, each by a known local row and by nothing else.**
@@ -56,7 +82,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | EV-1C | **Does not apply:** it sits on EV-1 | none | not run |
 | CR-1 | Applies, same sha256 | `e151292111b9` | exit 0 |
 | CR-1, then CR-1-VITE | Applies, same sha256 | `529d8c6e32cc` | exit 0 |
-| Row 508, draft | Cut again here: only the ledger file changed. sha256 `130679eb91d72cd47facf987c341c3e05302edcb7cd7c83e25714b460eb5b79e` | `68f382936f85` | exit 0 |
+| Row 508, draft | Cut again here, then changed once after its pictures (top of this page). sha256 `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `42218ea63dcd` | exit 0 |
 
 - **None of my patches is on `main`.**
 - **EV-1 waits.** The ruling of 23 December, 20:16 UTC, is one more cut, after the owner has chosen the words. That cut takes in this move.
@@ -651,6 +677,8 @@ Raised only, nothing fixed. The rows about the new teacher view were seen on 23 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Students, press a student's name: the panel (new view: the student's page) | The cards' text is centered while the lists under it read from the left, and in the Depth of Knowledge table the first column is centered under a left-hand heading. It looks unfinished | a little | teacher | `StudentProfileDrawer.jsx`, text alignment not set on the panel (likely, not traced) | the test school's student 910001, at 1366 by 768 and 390 by 844, on `498674247c56` |
+| Students, a student's Learning Profile | "across 1 standards" | a little | teacher | `StudentLearningProfileView.jsx`, the hint under Course mastery | the same student |
 | Students, Open a student, Learning Profile tab, on a phone | Every card runs off the right side once the student has counted work, because the Depth of Knowledge table is 640 pixels wide. EV-1's third cut fixes it behind its switch; today's screen keeps it | yes, on a phone | teacher | `StudentLearningProfileView.jsx:129` and `:184`, `App.css:389` on `main` | the test school's student 910001, at 390 by 844 |
 | Students, Open a student, Learning Profile tab; also the hover text on the level badge | "19 of 12 usable pieces of evidence", nineteen out of twelve. Common once EV-1 is on; with it off this student reads "0 of 12" | yes | teacher, administrator | `StudentLearningProfileView.jsx:146`, `StudentPerformanceBadge.jsx:90` on `main` | the test school's student 910001 |
 | New teacher view, Grading, Mastery, CCMR Readiness, a class | Names are "Kai Adler" here and "Adler, Kai" on Students, and they sit in the middle of a column whose heading is at the left | no | teacher, visitor | `src/components/teacher/CcmrDashboard.jsx`; `src/platform/teacher/ccmrReadiness.js` (name order) | yes, the demo school |
