@@ -4987,6 +4987,43 @@ computer set to another time zone than the school's (the lane names this); a rec
 lesson started, which read "Not started" before and is calmed now: I did not establish that such a record can
 exist.
 
+## A fault on main read for the integrator, 24 December: the student's results page while late answers wait
+
+Asked by the integrator: a tester reports that, on main `df50a21a8c9c`, while late answers wait for the
+teacher, the student's results page says the work "closed with no recorded work, so it is practice only now",
+"No answer recorded", "the grade above can no longer change", and shows the worked answers. Is it real, and
+can a student change what is counted?
+
+**Real, by the code and by the server; I did not draw the page in a browser.**
+
+- The student's grade model calls an assignment "practice only" when it is closed and no question is recorded
+  (`studentGradeCenterModel.js`), and the results page adds "the grade above can no longer change"
+  (`StudentAssignmentResult.jsx`). Nothing a student's screens read knows that an answer waits: the only
+  student-side files that name a waiting answer are the device's sending queue and its save notice.
+- On the emulator, with the real callables: a student's answer arrived an hour after the close and waited.
+  The student's review (`loadMyReviewWork`) came back with no word that an answer waits.
+
+**A student cannot change what is counted.** A probe of my own (not kept), run with the repository's two
+emulator tests, 20 of 20: a wrong answer waited; the student opened the solutions; then
+
+| The student sends | The server says |
+| --- | --- |
+| The same send again with the right answer swapped in | still the first one waiting; the stored answer stays the wrong one |
+| A second try on that question, right, stamped before the close | refused for good, "solutions-already-opened" |
+| The same, numbered as a first try | refused for good |
+| A right answer to another question, stamped before the close | refused for good |
+
+The teacher then saw one answer waiting, counted it, and the record held the wrong answer the student first
+sent. The second question had no record.
+
+**The harm runs the other way.** The page tells a student whose work is waiting that nothing was recorded and
+nothing can change, and offers the solutions. Opening them is what makes the server refuse, for good, any
+other answer of theirs still on its way (a Chromebook not yet back on the network), and it is also what
+refuses a Late Pass on that work. So the false words can cost a student work the teacher would have counted.
+
+**Not checked:** the page itself at 1366 and 390 (the tester has the picture); the words after "Do not
+count"; a Test (the rule here is for ordinary assignments).
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
