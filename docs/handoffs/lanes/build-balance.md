@@ -121,6 +121,14 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **The risk, in one line:** the browser jobs that do not open this tool's screens are not run again here on `498674247c56`, so a clash with those screens would show first in CI on the pull request.
 
+### Both teacher views (the lead's rule, 24 December, 01:16 UTC)
+
+#926 put a new teacher view on main, whose styles can win over a classic screen's. Every patch that changes what a teacher sees must say which view was checked; the other is checked on `498674247c56` before READY; no file of the new view is edited; only differences go to the lead.
+
+**Patch 3 is the only one of the five a teacher sees, and only with the switch on. Checked so far: neither view by eye on this main.** Every earlier check drove the classic view. A walk of the teacher's screens in both views is written (`build-balance-checks/two-views/`): the Math Tools Lab, Pre-Flight, its refusal of an Exit Ticket, its student preview, the question editor, View as Student, a student's work, and the response inspector. It runs when one of the two browser places is free.
+
+Read in the code, not yet seen: the new view restyles bare buttons, but only on its Tests and Mastery screens, and The Balance is on neither. In the new view the Math Tools Lab opens on its list, so The Balance has to be chosen there.
+
 **Known local red, switch off and on, `7ce89961f5ce`:** teams-family-emails, two steps exit 9 (`teamsEmailPage.mjs`, `teamsReportCardPage.mjs`), exactly the row in `KNOWN-LOCAL-RESULTS.md`: every check of theirs "ok", and the drivers answer the outside address themselves. The job's other two steps 0.
 
 ## CI's browser checks (23 December 2026, being run)
