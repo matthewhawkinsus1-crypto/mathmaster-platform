@@ -2,6 +2,49 @@
 
 Newest first.
 
+## 2026-12-24, 15:11 UTC: on the firm base: set A already has most of this lane's work; the rest is one small cut
+
+**Firm base, lanes lead, 15:03 UTC:** commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54`, main `0949942742b6` with polish set A on top. Not main, and no CI run on it is known. This lane is named for two things: row 147 patch A (apply check) and the screen looks without rows 169, 379 and the old-view part of 401.
+
+**Row 147, A: applies with the same sha256** `2c47f15292cf`, tree `c30e6e8f7afe`, ledger 0, order test and own tests pass.
+
+**The landing set, row by row, against the firm base:**
+
+| Row | In set A? |
+| --- | --- |
+| 4 and 372, 38, 42, 47 and 155, 150, 154, 158 | **Already there.** Their product lines are the same, or main has moved on in the same place |
+| 169, 379 (old view only) | Already there too, through set A |
+| 147, the passed checks fold into one line | Not there |
+| 401, a teacher's own retests | Not there |
+| Two tests: the pathway test, and the check that no style makes the TEKS buttons too small | Not there |
+
+**Cut once: `slice-patches/landing-looks/02-WHAT-SET-A-LEAVES.patch`**, sha256 `4742643ce7ab0498f5772e0c901b199359a95258ecc6678caf8c98a7b82e4ecd`, on the firm base alone, tree `251cd946ba07a4e3c7a4d0667c2c60bfa944d206`. With A on it: `5a357975b3d2`, ledger 0.
+
+- **Product files:** `TestCycleControls.jsx`; `teacherKit.js`; new, `testRecordsRead.js`.
+- **The fold:** as audited, joined with #960's "on hold" words. A Test on hold is blocked, so its list stays open.
+- **A teacher's own retests:** a Test the server refuses gives no rows and leaves the others alone; every other error is still an error. New test, `toReviewOwnRetests.test.mjs`, by To review's own rule.
+- **Ran:** ledger 0, order test 14 of 14, its four test files 40 of 40, 518 tests of 53 files that name what it touches. Red with main's code and with six planted faults. No server function changes.
+- **Owner's yes:** the fold, group 4; the retests, Q347 (row 401).
+
+**The same fault remains in one place of the new view, the integrator's file, not touched:** `src/platform/teacher/nextView/retestRead.js:22-25`. Home's Grading card asks the same question, and one refused Test makes the whole read fail.
+
+**`teacherNext.css:439-441` now matters to the firm base itself.** Set A brings the product's button classes to TEKS & Mastery and Tests, and the three lines are as they were. By the code, and by this lane's earlier run of the same change, in the new view the chosen tab is then not marked and Submit is not red. Not opened on the firm base.
+
+**The other patches on the firm base:**
+
+| Patch | Result |
+| --- | --- |
+| STUDENT-ASSIGNMENTS-OPENS `7812a5ab86c8` | applies, tree `b6caf6c5a068` |
+| NOT-ENOUGH-WORK-YET-WORDS `0cfa2335fc70` | applies, tree `e3f85838d53e` |
+| CASE-REVIEW-WORDS `f07ff2f95263` | applies, tree `246430af3c4b` |
+| GRADE-EXPORT-OPEN-GRADES-NAMES `5d2b48a6a66c` | applies, tree `d6588013a6a9` |
+| RESPONSE-HISTORY-TIMES `991bfbd534cf` | **already in set A: closed** |
+| GRADE-EXPORT-NEEDS-REVIEW-WORDS `04d7f9cd05b4` | **set A mends the same fault in other words: closed** |
+| FAILURE-NOTICES-NOT-READ `092fae713174` | needs a new cut: `TeamsFailureNotices.jsx`, the same headings, and its record. Not cut |
+| GRADE-EXPORT-REASON-WORDS `d1e626d9b1e3` | needs a new cut: only the record of `GradeTransferCenter.jsx`. Not cut |
+
+**Running, only what proves the two patches:** one picture of each screen and view; builds and first load; for A, the emulator suites `test:challenge-finish` and `test:callable-isolation:emulator` and the two Test Cycle browser jobs; for the cut, `teacher`, `teacher-new-view` and `browser-accessibility-new-teacher-view`. **Not run:** the whole platform suite and the other 36 emulator suites, on either.
+
 ## 2026-12-24, 14:50 UTC: STOPPED until the lead says the base is firm; what is done then
 
 **Lanes lead, 14:50 UTC, in full:** "At the firm base: the set WITHOUT rows 169, 379 and the old-view part of 401, KEEPING the half of 401 that stops a refused shared Test from hiding a teacher's own retests in To review (it reaches the new view), tested by itself. That is by the owner's rule 1. Do not cut it now; when I tell you the base is firm, cut once, send it to audit three as a new read, and run once. Until then you are stopped."

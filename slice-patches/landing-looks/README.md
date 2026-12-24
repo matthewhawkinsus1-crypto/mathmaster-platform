@@ -1,5 +1,7 @@
 # Landing set: the look of six teacher screens
 
+> **`01-SCREEN-LOOKS.patch` (`8b30c9c8d812`): DO NOT USE** (24 December, 15:11 UTC). Polish set A, in the firm base `0ebb7031917e`, already carries ten of its thirteen fixes and the test of an eleventh is all that was missing there. What was left is **`02-WHAT-SET-A-LEAVES.patch`**, `4742643ce7ab0498f5772e0c901b199359a95258ecc6678caf8c98a7b82e4ecd`, cut on that commit, tree `251cd946ba07`. The rest of this page is about the old set.
+
 Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client only: no server function, rule, index or package changes.
 
 **Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** On `d469bdde3d20`, 11:34 UTC: TAKE, the test edit included, after the same three lines. This cut differs from that one only in the ledger record of `TestCycleControls.jsx`, and is confirmed by audit three, 13:23 UTC, all 50 records compared.
