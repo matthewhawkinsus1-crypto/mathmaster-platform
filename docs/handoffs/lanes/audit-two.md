@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| The audited patches that wait, cheap check on main `0949942742b6` | All apply with the same hash, ledger and own tests clean. **No open pull request mends the same fault on the same screen as any of them** |
 | CONTACT-FORM-EMPTIES-AT-THE-PRESS, second cut `cbd7033ae560…`, on the two contact patches, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes and the lane's platform suite and CI's browser jobs are in. The only cut to use |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `9a361e8b0cd4…`, on the labels patch `cbe85810d648`, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes by number; deploy only with no round open. The only cut to use |
 | PATH-BANK-DOMAIN-RANGE-LABELS `cbe85810d648…`; SIMILAR-PROBLEM `5b9519c8546e…`; both on `8397800f19fe` | **CONFIRMED: TAKE**, each, once the owner says yes by number. They replace `d62fd23b6659` and `11dff8c75780` |
@@ -149,6 +150,27 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The cheap check on `0949942742b6`, and the open pull requests (24 December)
+
+**Main** `0949942742b644b9d49d8a0f545cdcea1683df93`, tree `7bbe1e702889`, with #990 to #993. By the lead's new rule: applied, ledger, order test, own tests, and nothing else. All of the patches that wait apply with the same hash and pass. From now on they are tried once more only, on the firm base, tree `62ee00308b54`, when main reaches it.
+
+Withdrawn or held by their lanes or the lead, and no longer read here: the two QUESTION-BENCH patches, the LETTER-ALONE pair, the whole-bank checker, PASTED-QUESTION of the repair pair.
+
+**Open pull requests.** I listed all 42, and set the files each changes against the patches I have said TAKE to. Where they share an app file I read what both do. None mends the same fault on the same screen. The nearest:
+
+| Pull request | Patch here | What each does |
+| --- | --- | --- |
+| #962, a saved drawing is kept | TEST-SCRATCHPAD | The same kind of fault, on different screens: #962 in My Math Path, Corrections and Recovery; the patch in a secure Test |
+| #962, exit ticket timing never set | EXIT-TICKET-TIMING-ENDS, in the approved eleven | One setting, two ways in: #962 stops the review storing "off" where nobody chose; the patch turns timing off when the last exit ticket is taken out in the question editor |
+| #982 to #985, Teacher Home truth | MARK-CONTACTED-ONCE, SUPPORT-CARDS | One file. They change what the cards say when something was not read; the patches change the double click |
+| #970, a typed set and bars | NUMBER-BOX-KEEPS-TYPED-WORDS | One file. Other kinds of answer box |
+| #971, state test words | CCMR-COUNTS | One screen. Words there, counting here |
+| #972, shorter hints | SIMILAR-PROBLEM | One file. Wording there, the choice of a sibling problem here |
+| #960, five screen fixes | the approved eleven | Two files. Other notices |
+| #947, on hold | ONE-SUBMIT, EXAMPLE-ABOVE-IS-HEARD | Words for colours, and a box marked wrong. Neither is the patches' work |
+
+**Not done:** I did not apply the patches on top of the pull requests. The firm base will show that.
 
 ## The contact form empties at the press, second cut (24 December)
 
