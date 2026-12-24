@@ -1742,7 +1742,7 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 | The two of row 510 | `6b7eff81b5ac`, `024987bce24c` | `0d03ee39d889` |
 | The five that land together | as in part 35 | `2d72c21740ec` |
 
-**Cut again from main's files. Each needs audit three once more:**
+**Cut again from main's files. Audit three CONFIRMED all eight, 24 December, 02:06 UTC (its page at `8e1953e92`), with the same trees:**
 
 | Patch | sha256 | Was | Tree | What moved |
 |---|---|---|---|---|
@@ -1764,20 +1764,21 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 
 **F60 is still in the new teacher view on this main** (audit three asked, 01:14 UTC). `ClassAttendance.jsx:214` still switches the mark buttons off while a mark saves, and for every student, not only the one marked; lines 151, 219 and 220 do the same. Read in the code on `498674247c56`, not driven again; F60 was seen on screen on an earlier main. The file is the integrator's, so there is no patch from this lane. The two attendance patches here mend the screens teachers use today.
 
-## Classic view, new view: where each teacher patch shows (01:17 UTC)
+## Classic view, new view: what a teacher sees in each (driven, 24 December, 02:03 to 02:08 UTC)
 
-**From the code on `498674247c56` only. Nothing in this table has been driven in both views yet;** the check is written and runs when the browser list ends. No patch is called ready before its row says "seen".
+Driven on `498674247c56` at 1366 by 768 and 390 by 844, made-up school, behind the rig ("proved"), with pictures, no page error. 469 and N78 on the tree of those two alone (`5d7ffedf5660`); the rest on all fifteen (`888521871cec`), so before row 521's new cut.
 
-| Patch | Classic view | New view | Seen in |
+| Patch | Classic view | New view | Difference |
 |---|---|---|---|
-| ATTENDANCE-FIRST-MARK-WORDS (469) | Attendance History | Class, Attendance: another screen, the same handler and message | not yet |
-| ADD-A-REWARD-NOT-IN-ERROR (N78), REWARD-SUGGESTION | Classes, the class page | Families, Points & passes: the same editor | not yet |
-| The three TEKS patches | TEKS & Mastery | Grading, Mastery: the same screen | not yet |
-| The three Discipline patches | Discipline Tracker | Class, Conduct: the same screen. On a phone the new view gives every button there a least height, the hidden Undo too | not yet |
-| ATTENDANCE-HISTORY-KEEPS-PLACE | Attendance History | **does not reach it:** the new screen has its own buttons and the same fault (F60) | not yet |
-| LIVE-ATTENDANCE-KEEPS-PLACE | Live Classroom | Live room: the same panel | not yet |
-| The two early-press patches (510) | every "Are you sure?" and the Test questions | the same dialog | not yet |
-| The two message patches (521) | attendance messages | the same messages, from its own screen | not yet |
+| ATTENDANCE-FIRST-MARK-WORDS (469) | "Attendance recorded", then "Attendance correction saved" for a second mark | The same words, on Class, Attendance | None |
+| ADD-A-REWARD-NOT-IN-ERROR (N78) | On the class page: the sentence is grey as the form opens, red once the name is left empty | The same, on Families, Points & passes | None |
+| REWARD-SUGGESTION-KEEPS-PLACE | The keyboard goes to the next suggestion | The same | None |
+| The three TEKS patches | All the new words, the chosen course said, the keyboard on the card just chosen | The same, on Grading, Mastery | None. The screen's own heading, "Active Texas course registry", stays in the classic view as on main; it is not one of these patches' words |
+| The three Discipline patches | The press is said, Undo is the next Tab stop and in view, a held key records once, the keyboard's place is kept | The same, on Class, Conduct | On a phone the hidden Undo is 32 px tall in the new view and 1 px in the classic one. It is clipped away in both, so nobody sees it or can touch it |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | The keyboard stays on the button pressed | **Not reached: after each mark the keyboard's place is lost** (`body`) | **Yes.** F60, seen again here; the integrator's file |
+| LIVE-ATTENDANCE-KEEPS-PLACE | The keyboard stays | The same, in the live room | None |
+| Row 521's new cut | not yet | not yet | Runs next |
+| The two early-press patches (510) | not looked at | not looked at | Held, so not checked |
 
 ## The STAAR answer box: which patch owns which line (rows 491 and 226)
 
@@ -1830,7 +1831,7 @@ Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 - **With the other patches:** LIVE-ATTENDANCE-KEEPS-PLACE `8feb607943de` meets it in the code of `LiveAttendancePanel.jsx`, and ATTENDANCE-HISTORY-KEEPS-PLACE `958c4ae38679` in the ledger record. Whichever lands second is cut again.
 - **Not yet:** its browser checks, both teacher views, the platform and emulator suites, and the audit. It is not ready.
 
-**Browser jobs on `5083a3cd6aac`, tree `b0312991a5e5`, at 01:47 UTC: 35 of 40 passed, 4 red for one known reason, 1 not finished** (`work-view-opener-cover`; the two-hour limit stopped it, and it runs again now). The four reds are the four `forced-colours` jobs. Each exits 1 on one case, `math-fixed-colour` in `forcedColorsSelfTest.mjs`, the row already in the rig's `KNOWN-LOCAL-RESULTS.md`, and the real check in each, `forcedColorsCertification.mjs`, passes. They were not run here on this main alone; CI's own browser decides that case.
+**Browser jobs on `5083a3cd6aac`, tree `b0312991a5e5`: the list is finished. 36 of 40 passed, 4 red for one known reason.** The four are the `forced-colours` jobs. Each exits 1 on one case, `math-fixed-colour` in `forcedColorsSelfTest.mjs`, the row already in the rig's `KNOWN-LOCAL-RESULTS.md`, and the real check in each, `forcedColorsCertification.mjs`, passes. They were not run here on this main alone; CI's own browser decides that case.
 
 # Comparison, all parts
 
