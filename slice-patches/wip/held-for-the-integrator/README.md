@@ -4,13 +4,13 @@
 
 **The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `06b166a78146…`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
 
-**State: not ready. Cut on the new main; checks still running.** Base: main `df50a21a8c9c63e1d60e53d56339f216e6e459f3` (24 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
+**State: not ready. Cut on the new main; checks still running.** Base: main `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (24 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
 
-Main has since moved to `96734c77e0d321606b80371dcf2bb1457fea74e2` (#928). All five apply there with the same sha256, ledger 0 after each; whole stack `80a50cef9c7b94f6ef9d98222f054fb5fc67b6a7`. The trees in the table are those on `df50a21a8c9c`, where the checks ran.
+**On this base:** the ledger, 0 after each patch and on the whole; own and near tests, 487, all pass. **EXIT-TICKET-TIMING-ENDS as published (`06b166a78146…`) does not apply here:** one ledger record meets #954's, and its own lane must cut it again. Patch 5's tree was made with that record joined in scratch, so it will be stated again when the new cut is out.
 
-Run on this base, whole stack, switch off: the full platform suite, 22,943 tests, 0 failed, 2 skipped; the plain checks, lint, tools tests and first-load budget, 0; first load by content, 0 bytes; the ledger, 0 after each patch and on the whole. All 38 emulator suites, 0; this tool's own server tests, 6 of 6. Main itself is green there (run 51521541943). Still running: 27 browser jobs that open this tool's screens. The full browser list is complete on `7ce89961f5ce`, with the earlier patch 3 (`7ca4379b3bef`). Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
+Run on `df50a21a8c9c`, two mains earlier, with patch 3 as `1d357c443eca`, whole stack, switch off: the full platform suite, 22,943 tests, 0 failed, 2 skipped; the plain checks, lint, tools tests and first-load budget, 0; first load by content, 0 bytes; the ledger, 0 after each patch and on the whole. All 38 emulator suites, 0; this tool's own server tests, 6 of 6. Main itself is green there (run 51521541943). Still running: 27 browser jobs that open this tool's screens. The full browser list is complete on `7ce89961f5ce`, with the earlier patch 3 (`7ca4379b3bef`). Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
 
-**Patch 3 has audit one's "take with one change"** (23 December, 23:27 UTC), and the change and the two small additions are in these bytes. On this form, `1d357c443eca`, it says: take, when the full browser list is in (24 December). It was sent as `7ca4379b3bef`, cut on `5083a3cd6aac`. Two things have changed since: its ledger record of `MathToolsLab.jsx` is joined with main's (#926; that form was `ab0667eb05cb`), and the tool now stacks by the width of its own box (one wrapper, one CSS rule, one browser check, two ledger keys). The tool's whole browser check passes with that change, 12 of 12, in CI's fonts at 1366 by 768.
+**Patch 3 has audit one's "take with one change"** (23 December, 23:27 UTC), and the change and the two small additions are in these bytes. On the form `1d357c443eca` it says: take, when the full browser list is in (24 December). Since then only two ledger records are joined with #954's; that difference goes back to audit one. It was sent as `7ca4379b3bef`, cut on `5083a3cd6aac`. Two things have changed since: its ledger record of `MathToolsLab.jsx` is joined with main's (#926; that form was `ab0667eb05cb`), and the tool now stacks by the width of its own box (one wrapper, one CSS rule, one browser check, two ledger keys). The tool's whole browser check passes with that change, 12 of 12, in CI's fonts at 1366 by 768.
 
 **What a teacher sees, in each view** (switch on; made-up school; main `498674247c56`; 1366 by 768; CI's fonts; mouse):
 
@@ -27,11 +27,11 @@ No page error in either, and no button of the tool cut off in either. Not checke
 
 | # | File | sha256 | Tree after | Against the cut on `2e9ff54b9927` |
 | --- | --- | --- | --- | --- |
-| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `c445f1abf89c53cef0436512bfb72c1ea92c4f19` | re-placed: the same added lines beside main's in `vite.config.js` and the switch table |
-| 2 | `BALANCE-2-GRADING.patch` | `d5e144a2021ef2bd04f7555a28ffa1c5e27d85ec7fdd9263c01af4fcb02cd8b5` | `b9aeca604cc7608226fdd41f53c6356765d1e537` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
-| 3 | `BALANCE-3-TOOL.patch` | `1d357c443eca86f468e15ce4e2433c15ca20ad1f1fad528130fbcda9f5b36155` | `c7965528d630d262cb8f7c75725b0de77fc9f025` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check, two more tests, and stacking by its own width. **Teacher views checked: both, classic and new** (below) |
-| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `d8381755d92126864f7228a5d53612fa3ef1a773` | re-placed: the same seven added lines |
-| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `309a8e4983c28d070a2427346c2e3c2ffdd1c59a` | same bytes |
+| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `d7621cafb33d1cdcf7b9dd76e20ee8b49bd7e985` | re-placed: the same added lines beside main's in `vite.config.js` and the switch table |
+| 2 | `BALANCE-2-GRADING.patch` | `d5e144a2021ef2bd04f7555a28ffa1c5e27d85ec7fdd9263c01af4fcb02cd8b5` | `e227f75416a33080f00ec370d939ec8af095fec9` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
+| 3 | `BALANCE-3-TOOL.patch` | `49b9ace370bcbf76ece482b98073b56cd6a87ecc6d53fba51d9dec33901dde95` | `f9e3b0ade19a00ce9bb195246fef1293de99226d` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check, two more tests, and stacking by its own width. **Teacher views checked: both, classic and new** (below) |
+| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `f0a0d78d1de6d154af769b11617a96e4d57ec25f` | re-placed: the same seven added lines |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `984b69ec5aa9c508afb3c0bad153b15a03d5d74d` | same bytes |
 
 In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json`: main now has it, so this tool's two records are added beside main's, made by the ledger script.
 
@@ -39,7 +39,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `06b166a78146…`; tree after it `89dbc240c19dd077786baf2824527c64db51ae5a`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (on `df50a21a8c9c`, as cut by its own lane, `06b166a78146…`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 

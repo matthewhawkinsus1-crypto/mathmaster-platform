@@ -111,6 +111,14 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Patch 3 is now `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845`**, with audit one for the difference. On `5083a3cd6aac` the whole stack is `b9a788a4fbe326746667f48310f5b96558fad00d`; ledger 0. Ran on these bytes: the tool's whole browser check, 11 of 11; 126 near tests; lint and the colour audit 0. **By the same ruling,** browser jobs already passed on the tool's own screens with the switch on run again on these bytes.
 
+### A sixteenth time: `45f9341d7e24` (#954)
+
+Patches 1, 2, 4 and 5: the same sha256. **Patch 3 is cut again: `49b9ace370bcbf76ece482b98073b56cd6a87ecc6d53fba51d9dec33901dde95`,** was `1d357c443eca`. Two ledger records are joined with #954's (`authoringIntentV5Core.js`, `assignmentV5PreflightModel.js`); every other added or removed line is the same, compared line by line. It goes back to audit one for that. **EXIT-TICKET-TIMING-ENDS `06b166a78146` no longer applies:** its record of `workspaceAssignmentActions.js` meets #954's; its code applies. Its own lane must cut it; here it is joined in scratch only.
+
+Trees after 1 to 4: `d7621cafb33d1cdcf7b9dd76e20ee8b49bd7e985`, `e227f75416a33080f00ec370d939ec8af095fec9`, `f9e3b0ade19a00ce9bb195246fef1293de99226d`, `f0a0d78d1de6d154af769b11617a96e4d57ec25f`; with the scratch timing patch and patch 5 `984b69ec5aa9c508afb3c0bad153b15a03d5d74d`. Ledger 0 after each and on the whole; `switchLedger.test.mjs` 14 of 14 after 1 to 4 and on the whole. Own and near tests on the whole stack, switch off: 487, all pass. Not run here yet: the full suite, lint, the emulator suites, browsers. Main's own CI had not finished there at 11:18 UTC.
+
+**The lead's rule (24 December, 11:18 UTC):** the same as at the last move; also say so if a patch touches a file #954 changed. This lane's does: the two files above.
+
 ### A fifteenth time: `96734c77e0d3` (#928)
 
 **All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same sha256; no new cut.** Patch 4 lands two lines lower in `scripts/lib/ciAreas.mjs`, the only file both #928 and this lane change. Trees after 1 to 4: `b041fbcbe1a9bb2c888dae8638c49cda3dd75c1e`, `840ec8d8321336d82f78b9f4707de68c907d8bc9`, `05b051ef03f0b298beadc16041327c3eb4709d1e`, `adcc1d4dd77cf5f20b5d603ea2e49b3b4d22bb81`; after EXIT-TICKET-TIMING-ENDS `88e1c78ecd7ca87df176b05b1596ac0559ee9bc4`; after patch 5 `80a50cef9c7b94f6ef9d98222f054fb5fc67b6a7`. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; ledger 0 on the whole. Nothing else has run there. Main is green there: its own CI run 51557320966, first attempt, 102 passed, 0 failed, 3 skipped, as read by the lead (10:44 UTC); not read here. The lead: a red seen only there is this lane's, or a chance fault to reproduce.

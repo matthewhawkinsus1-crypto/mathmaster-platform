@@ -52,17 +52,26 @@ index 85c5daaf5..4e8d62688 100644
 +{"key":"eb0cddacd0ea52a1","at":"+109,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-index b9540a033..c48d53969 100644
+index 849adfc40..a7fb77b5d 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
-@@ -1,4 +1,7 @@
+@@ -1,5 +1,6 @@
  [
+ {"key":"0b4b24999e6e4171","at":"+2218","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
 +{"key":"0d41a178c58e4e09","at":"+2459,8","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
+ {"key":"3876c41e92e2e53d","at":"+419,6","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"3e59d9a8d0febcfd","at":"+1573,27","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"48313a00a6c757f8","at":"+2449","box":"d","what":"the import keeps four marking fields"},
+@@ -8,7 +9,9 @@
  {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"73d3669d548e8691","at":"+1202,35","box":"d","what":"the import keeps four marking fields"},
 +{"key":"7fee194151ab3042","at":"+1205,3","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
+ {"key":"8b12ff7126f0bdc2","at":"+506","box":"d","what":"the import refuses a curve or mode it would lose"},
 +{"key":"9bed7272d43a3f32","at":"+28","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
- {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."}
- ]
+ {"key":"9c982296a0e3e583","at":"+20,3","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"a532e10ad17f8961","at":"+2374","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"a7575bcd11e5d53c","at":"+2332","box":"d","what":"the import keeps four marking fields"},
 diff --git a/docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json b/docs/plans/switch-ledger/src/platform/mobile/mobileToolProfiles.js.json
 new file mode 100644
 index 000000000..031ea1fba
@@ -74,15 +83,18 @@ index 000000000..031ea1fba
 +{"key":"ef37326056d671ff","at":"+2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
-new file mode 100644
-index 000000000..2c99b9c0e
---- /dev/null
+index d5919d50d..71637dda1 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0e74ecb0fae30bc0","at":"+105,3","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"16a80a7ee92aa923","at":"+18","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
 +{"key":"246d8bddb1b36e1a","at":"+35,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
-+{"key":"944f789518026104","at":"+321,3","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
-+]
++{"key":"944f789518026104","at":"+321,3","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
+ {"key":"d853a5e877380e30","at":"+305,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"e92bc3abba177042","at":"+201","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 new file mode 100644
 index 000000000..b755d1f34
@@ -333,10 +345,10 @@ index 5280c4cd3..ca1f6f89c 100644
  
  export default function MathToolsLab() {
 diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
-index 4374e483b..87beae9c1 100644
+index ce516c94f..33ef6bc78 100644
 --- a/src/platform/contract/authoringIntentV5Core.js
 +++ b/src/platform/contract/authoringIntentV5Core.js
-@@ -25,6 +25,7 @@ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js'
+@@ -29,6 +29,7 @@ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js'
  import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
  // Calculator technique items: compiled only with the switch on (functions/shared/learningDesignSwitches.mjs).
  import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
@@ -344,7 +356,7 @@ index 4374e483b..87beae9c1 100644
  
  const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
  const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
-@@ -1228,6 +1229,9 @@ const resolveIntentType = (q, actions) => {
+@@ -1367,6 +1368,9 @@ const resolveIntentType = (q, actions) => {
    // A calculator technique item: the student solves on the question's own graphing calculator, by a
    // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
@@ -354,7 +366,7 @@ index 4374e483b..87beae9c1 100644
    // Matrix work is its own lab. It is decided before the systems rules below,
    // which would otherwise send a system written as A·X = B to the Systems
    // Workspace or to a symbolic answer box.
-@@ -2479,6 +2483,14 @@ const compileOne = (q, index, repairs) => {
+@@ -2663,6 +2667,14 @@ const compileIntent = (q, index, repairs) => {
          out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
          break;
        }
@@ -389,10 +401,10 @@ index cbf36f933..7042a298d 100644
  
  export const MOBILE_WORKFLOW_SURFACES = Object.freeze({
 diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
-index 66d2342a6..391436f5e 100644
+index 8f1c1ef06..5ee2f8b4d 100644
 --- a/src/platform/preflight/assignmentV5PreflightModel.js
 +++ b/src/platform/preflight/assignmentV5PreflightModel.js
-@@ -32,6 +32,8 @@ import { auditNewAssignmentRules } from './newAssignmentRulesPreflight.js';
+@@ -33,6 +33,8 @@ import { auditNewAssignmentRules } from './newAssignmentRulesPreflight.js';
  // Calculator technique items: judged only with the switch on (functions/shared/learningDesignSwitches.mjs).
  import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
  import { auditAssignmentCalculatorTechniques } from './calculatorTechniquePreflight.js';
@@ -401,7 +413,7 @@ index 66d2342a6..391436f5e 100644
  import { buildPreflightDiagnostics } from './preflightDiagnostics.js';
  import { deriveAssignmentAuthoringState } from './assignmentAuthoringState.js';
  import { analyzeClassworkPlannedTime } from '../teacher/classworkPacing.js';
-@@ -316,6 +318,9 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+@@ -322,6 +324,9 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
    // A calculator technique item that cannot be given as it stands (calculatorTechniquePreflight.js):
    // blocking. With the switch off this is not in the build, and the tool schema refuses the item.
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
