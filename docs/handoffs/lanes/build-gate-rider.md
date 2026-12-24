@@ -719,6 +719,12 @@ The contract test goes red with the switch on. The sweep runs with the switch on
 
 **Both are in the held patch's draft (scratch, not cut).** The saved track is shown **in words**, as the polynomial, p(x) = (x + 2)(x − 1)(x − 4), everywhere the inspector shows saved work. It stood as code only for a try kept as its graded parts alone, where the table sets the saved entry named `track` beside the grader's part of the same name; for a try kept whole it stood as "Roots −2, 1, 4" and "Halves 2", which is no better for a teacher and changes with it. The note's sentence is the proposed one until the owner answers. Two new tests, each red without its fix; 22 of 22 with the inspector's own.
 
+**24 December, 05:06 UTC, the lanes lead, to every lane, in full** (nothing in it changes this lane's work: its patches are cut on main, and its open questions are not answered yet):
+
+> 1. Do not put the word "asvab" in the name of a checkout's folder: one of main's tests (ccmrV21ProductionReleaseContent.test.mjs) reads each file's whole path and goes red on it. It is not a fault in any patch.
+> 2. main is still 60a4f37aa6169f4d318b66ae6d9a402c39324525 (green). The preview branch claude/preview-new-student-view moved to c8b6caff9e92; lanes cut on it, try your patches there and tell me what changed.
+> 3. The decisions page is read through Q429 (c06c552eb). None of our open questions is answered there yet. Keep working on what does not wait.
+
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
