@@ -1,10 +1,43 @@
 # Each reading of the colour-alone driver has a time limit of its own
 
-Patch: `slice-patches/colour-alone-reading-has-its-own-time-limit.patch`
-sha256: `d4c2776c3ab9a58ea8aa2c722590f7fafd29333d5adf00decba19ba4de61037a`
+**Second cut. Take this one:** `slice-patches/colour-alone-reading-has-its-own-time-limit-2.patch`
+sha256: `f60cb1fee480b00b5d49439cef599417baadd145ba1f7bb71ffa3a91a679494a`
 Base: main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`
-Tree after: `35125c60228b883501bff1414d615c3ff9d25ddd`
+Tree after: `7a8e1b7065e859352a04f042af265de200d66060`
 Tests only: one browser driver, one new helper, one new platform test.
+
+The first cut (`…-limit.patch`, sha256 `d4c2776c3ab9…037a`, tree 35125c60228b):
+audit four, TAKE WITH CHANGES. Five minutes judged right. Two things were owed,
+and both are in the second cut:
+
+1. **Opening the window was outside the limit.** `browser.newContext`,
+   `context.route` and `context.newPage` have no limit of their own. Audit four
+   held `newPage` at phone, light: six readings, then silence for 552 s. That is
+   what #971 looked like, so its stall may well have been there. They are now
+   inside the reading's limit, under the step "opening the window".
+2. **A close that failed was hidden, which was looser than main.** With
+   `context.close` made to throw after a good reading, main exits 1 and the
+   first cut passed. Now a window or browser that fails to close, or does not
+   close in 30 s, is a failed reading by name ("its window failed to close"),
+   unless that reading has already stalled.
+
+Checks on the second cut:
+- In the browser, unplanted: 13 readings, passed, 67 s.
+- `newPage` held at phone, light, limit shortened to 25 s: "FAIL phone light:
+  phone light did not finish in 25 s (it had begun: opening the window)", run
+  stopped, exit 1, 58 s.
+- `context.close` throwing after a good reading at desktop, dark: "FAIL desktop
+  dark: its window failed to close", the other readings still run, exit 1.
+- Platform test 14 of 14; 67 of 67 with the other tests that read the driver;
+  lint 0.
+- Eight more planted faults on the two changes: 7 of 8 red at first. The green
+  one (a `route` call left un-awaited) showed my test counted the call and not
+  its `await`; the test now holds the `await`, and that fault is red.
+- Worth knowing, from audit four: a stopped driver does not die on SIGTERM,
+  because Playwright takes the signal; only kill -9 ends it.
+
+The rest of this page describes the first cut; what it says still holds, but
+for the two points above.
 
 ## What happened
 
