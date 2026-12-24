@@ -822,6 +822,11 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1366x768,390x844"
         run: node tests/browser/teacherWorkflow/studentScreenChange.mjs
+      - name: The 3-2-1 before a Live Challenge round stays inside its box
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
       # NV14: a Recovery, Corrections, a Test review and a practice test each
       # keep the student's place through Back, Forward and a reload.
       - name: Back and a reload inside Recovery, Corrections, a Test review and Tests & Exams
@@ -835,6 +840,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+      - name: The projector shows every Solver Race equation
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
       # Finding the work: Home's counts (late or missing, due today, second
       # chances) each open Assignments on exactly the rows counted; a row
       # says what it can still earn and until when ("Reopened: earn up to 50

@@ -91,6 +91,19 @@ export const cooldownReady = ({ lastPlayedAt = 0, nowMs = Date.now(), cooldownMs
   !Number(lastPlayedAt) || Number(nowMs) - Number(lastPlayedAt) >= Math.max(0, Number(cooldownMs) || 0)
 );
 
+/**
+ * Who is in the lead, or null when nobody is: the first row, with points, and
+ * nobody sharing its place. Everyone on 0 after an unanswered round is not a
+ * lead, and calling one spent the round's announcement on it, so the student
+ * who then really took the lead was never announced.
+ */
+export const soleLeaderKey = (leaderboard = []) => {
+  const [top, next] = Array.isArray(leaderboard) ? leaderboard : [];
+  if (!top || !(Number(top.liveScore ?? top.score) > 0)) return null;
+  if (next && Number.isFinite(Number(top.rank)) && Number(next.rank) === Number(top.rank)) return null;
+  return top.playerKey || top.alias || null;
+};
+
 export const nextLeaderHoldState = (state = {}, leaderKey = null, nowMs = Date.now(), holdMs = NEW_LEADER_HOLD_MS) => {
   const announcedLeaderKey = state?.announcedLeaderKey || null;
   const incoming = leaderKey || null;
@@ -385,7 +398,7 @@ export class LiveChallengeAudioDirector {
     }
     if (room.status === 'finished' && previousRoom?.status !== 'finished') { this.playSfx('victorySparkle'); this.announce('complete'); }
 
-    const leaderKey = leaderboard?.[0]?.playerKey || leaderboard?.[0]?.alias || null;
+    const leaderKey = soleLeaderKey(leaderboard);
     // Leader changes are evaluated only after solving closes. Announcing a
     // transient lead while classmates are still working is distracting and can
     // produce several announcements in one round.
