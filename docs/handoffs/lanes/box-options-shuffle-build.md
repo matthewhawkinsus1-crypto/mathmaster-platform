@@ -5,6 +5,57 @@
 
 ## Latest, newest first
 
+### 2026-12-24 02:02 UTC: audit one confirms the new cut; all 38 emulator suites pass
+
+**Audit one, 02:00 UTC:** the three new patches are confirmed as second forms, sha256 and trees as in the 01:00 entry. Only ledger records differ from the cut it read, #925's lines do not meet these, and no change is asked. Its page: `claude/lane-rostering-designs` at `c478ad5c2`.
+
+**1 + 2C, main `498674247c56`, tree `c787cf9f67aaab911234dfdf310f379e293a04c6`:**
+
+- **The 38 emulator commands of `full-platform-suite.yml`:** exit 0 each, 1,695 tests, 0 failed, 0 skipped. One at a time, with the network closed off except this machine itself.
+- **`npm run lint`:** exit 0. **`node --test tests/tools/*.test.mjs`:** exit 0, 2,031 of 2,031.
+- **Running:** the 16 plain checks, then the whole platform suite in four parts. **Not run yet:** the 18 browser jobs.
+
+| Emulator command | Exit | Tests passed |
+| --- | --- | --- |
+| `test:live-challenge-launch:emulator` | 0 | 11 of 11 |
+| `test:challenge-finish` | 0 | 710 of 710 |
+| `test:demo-people-writer:emulator` | 0 | 21 of 21 |
+| `test:rules` | 0 | 481 of 481 |
+| `test:path-release:emulator` | 0 | 4 of 4 |
+| `test:identity-repair:emulator` | 0 | 4 of 4 |
+| `test:account-merge:emulator` | 0 | 14 of 14 |
+| `test:district-export-purge:emulator` | 0 | 6 of 6 |
+| `test:district-messaging-switches:emulator` | 0 | 17 of 17 |
+| `test:district-backfill:emulator` | 0 | 11 of 11 |
+| `test:district-settings-copy:emulator` | 0 | 9 of 9 |
+| `test:district-backfill-undo:emulator` | 0 | 3 of 3 |
+| `test:district-settings-read:emulator` | 0 | 8 of 8 |
+| `test:district-readiness:emulator` | 0 | 9 of 9 |
+| `test:unverified-teacher-sign-ins:emulator` | 0 | 4 of 4 |
+| `test:callable-isolation:emulator` | 0 | 5 of 5 |
+| `test:student-purge:emulator` | 0 | 36 of 36 |
+| `test:two-district-rehearsal:emulator` | 0 | 28 of 28 |
+| `test:district-jobs:emulator` | 0 | 15 of 15 |
+| `test:record-district:emulator` | 0 | 13 of 13 |
+| `test:district-records:emulator` | 0 | 6 of 6 |
+| `test:lesson-import:emulator` | 0 | 6 of 6 |
+| `test:storage-rules:emulator` | 0 | 8 of 8 |
+| `test:outside-ids:emulator` | 0 | 11 of 11 |
+| `test:schools:emulator` | 0 | 6 of 6 |
+| `test:teacher-tokens:emulator` | 0 | 4 of 4 |
+| `test:district-end-mark:emulator` | 0 | 7 of 7 |
+| `test:my-path-journey:emulator` | 0 | 12 of 12 |
+| `test:district-guard:emulator` | 0 | 11 of 11 |
+| `test:student-deletion:emulator` | 0 | 48 of 48 |
+| `test:roster-link-deleted-student:emulator` | 0 | 20 of 20 |
+| `test:classroom-push-drain:emulator` | 0 | 6 of 6 |
+| `test:path-choice-report:emulator` | 0 | 5 of 5 |
+| `test:classroom-regrade-report:emulator` | 0 | 7 of 7 |
+| `test:line-graph-launch:emulator` | 0 | 4 of 4 |
+| `test:warmup-reopen:emulator` | 0 | 1 of 1 |
+| `test:secure-exam-auto-finalize` | 0 | 11 of 11 |
+| `test:callable-boundaries:emulator` | 0 | 113 of 113 |
+
 ### 2026-12-24 01:25 UTC: what a teacher sees, in the classic view and the new one
 
 **One teacher screen changes: an assignment opened as a student preview.** For an assignment made on or after the set date, its choices take the even order. With `EVEN_CHOICES_PER` at `student`, the preview has an order of its own; at `class`, it shows the order every student sees.
