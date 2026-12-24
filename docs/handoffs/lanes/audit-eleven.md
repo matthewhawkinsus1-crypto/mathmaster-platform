@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Polish 48-settling-in, cut after row 639 (teacher view lane, at `91497fb77`) | `d8c6e687226f0980…` | `3fb9e92f5e11`: the firm base, the screens ten, LIVE-TILE-MATH, rows 638 and 639, then polish 22 and 46 (rebuilt here) | `62e141cce964` (matches) | **TAKE, with the owner's yes** for what a teacher sees with no switch. Both reasons for my NOT YET are gone: it applies in the landing order and has no clock of its own. Eight of nine faults red, the two that were green before among them. First load smaller: student Home -342 bytes, teacher Home -138. No full suite by anyone. Replaces `cd1049222b12045c`. Test names removed: 0 (ninety-eighth round) |
 | LC-ROW-639-ANOTHER-LESSON, rows 639 and 94 (Live Challenge lane, at `189f36908`) | `433116dbe14106b401ff08e9734631a7219753f92c8d08492791eaf2f38db657` | row 638's second cut | `2a5a9fee2179` (matches) | **TAKE, with the owner's yes** for new words ("· 1 on another lesson") and **teacher Home +29 bytes** on the first load. Ledger 0. Both faults red; its journey 4 of 4, and 0 of 4 without its fix. Test names removed: 0 (ninety-seventh round) |
 | LC-ROW-638-ONE-ROOM-COUNT, second cut | `eaa70b016aa0e77794aa3507a05e38975cf4f23dac02625d41c9bb6796d36b54` | `95e41eec9c42`: the firm base, the screens lane's ten, then the polish lane's LIVE-TILE-MATH (rebuilt here) | `7ce0d2a6cfe3` (matches) | **TAKE, with the owner's yes** for the classic Live Class's changed numbers and **teacher Home +211 bytes** on the first load (sign-in 0, student Home 0). All three of my points are answered. Eight faults red, the "all periods" one among them. No full suite on this cut by anyone; CI is the run. Replaces `f023c9be478a` |
 | new-view-names-and-buttons, rows N1 and N3, Q503 (teacher view lane, at `621f0d68f`) | `c74485d738fe95db…` | the firm base `0ebb7031917e` | `a4806d9a4a15`; after Home 1 to 8 `a9f0f967b893` (both match) | **TAKE, after the owner has seen the pictures**, as the lane's README says he will. Ledger 0, lint 0. The rule that hides a classic title hides exactly two headings in the whole new view, and nothing in the classic view. Four faults red in the lane's journey. First load 0, 0, 0 bytes. Test names removed: 0 (ninety-sixth round) |
@@ -6581,6 +6582,62 @@ gives the same five quiet minutes by another rule (ninety-sixth round).
 
 **Not checked:** `LIVE-TILE-MATH` itself; the Test-in-class and left-the-lesson walks on this tree (the lane
 reports they pass); a full suite, which nobody ran on this cut.
+
+## Ninety-eighth round, 24 December: polish row 48, cut on row 638's rule
+
+Teacher view lane at `91497fb77`; the earlier cut is withdrawn. On row 639's tree (`2a5a9fee2179`) polish 22
+and 46, unchanged files, give `7e285e21d429` and `3fb9e92f5e11`; then `d8c6e687226f0980…` gives
+`62e141cce964`. The last two as the lane states. Ledger 0, lint 0.
+
+### Read
+
+- **No clock of its own.** `settleRows` in `liveAttendance.js` asks row 638's `liveRowGroup` who is only "not
+  started" in a class's first five minutes, and gives those a calm card. The header's numbers are counted
+  before this, from the rows as they were, so row 638's counts, its line and its tests are untouched.
+- The card: "Not started" once, the chips and the suggestion's headline not repeated, the follow-up buttons
+  behind "More…".
+- The line under the name is drawn for a student who left a lesson, or when nothing is open; "No assignment
+  open" is gone.
+- The same 91 lines of unused styles removed from `App.css` as in the earlier cut.
+
+### Faults, 463 tests in 37 files, clean 463 of 463
+
+| Fault | Result |
+| --- | --- |
+| No settling | red, 2 |
+| Settled before the bell | red, 2 |
+| One who left a lesson settled too (green in the earlier cut) | red |
+| "No assignment open" drawn again (green in the earlier cut) | red, 5 |
+| Counts taken after settling | red, 6 |
+| The left-lesson line gone | red |
+| Chips shown again for "not started" | red |
+| Buttons not folded | red |
+| Settled by the flag alone, not by row 638's rule | green |
+
+The green one changes nothing I could reach: a student with no lesson open is never flagged as asking for
+help, so the two rules pick the same rows.
+
+### The two journeys the lane changed
+
+Both counted the card's second "Has not started", which this patch removes. They now ask for "not started"
+exactly once on a card, and exactly eight times for eight students. That is stricter than before, not looser.
+On my harness:
+
+| Tree | settling, counts, elsewhere | leftTheLesson | morningAfter |
+| --- | --- | --- | --- |
+| The patch | 12 of 12, twice | 12 of 12 | 56 of 56 |
+| The base's program files | settling 0 of 4 | 2 red | 2 red |
+
+### Bytes
+
+First load against its base, names normalised: sign-in 0, **student Home -342, teacher Home -138** (the
+unused styles). Budget within baseline. Test names removed: 0; added 8.
+
+**TAKE, with the owner's yes** for the calm cards and the shorter "not started" card, which a teacher sees in
+both views with no switch.
+
+**Not checked:** the card by my own hand at 390; that each removed style is unused, beyond a search of `src`,
+`functions` and `tests`; polish 22 and 46 beyond their trees; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
