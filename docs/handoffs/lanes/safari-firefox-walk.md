@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 05:14 UTC: the alarm's last cases, and a second patch for its two older gaps
+
+The alarm says `REACHED` when a real answer from outside comes back in a browser run. Both patches are for the rig only, and neither is in use.
+
+- **`alarm-NOT-IN-USE.patch`, sha256 `2f96d59deb0adf6864cdaf113692f0cb8edb2abdcfca99d1b70ec085e31da322`.** The alarm itself, `block.mjs`, is unchanged since the second cut; the proofs grew. New, let on by the driver and ringing: a worker, a frame, a new window, a beacon, a second context, two redirects, a rule that falls back, another address, an answer the browser kept, the block taken off, a service worker. New, with nothing set, refused, logged and quiet: a worker, a frame, a new window, a beacon, a websocket, a service worker. Node's own `fetch` is refused and logged by the Node guard, not by the alarm.
+- **`alarm-gaps-NOT-IN-USE.patch`, sha256 `c6bf7207b5870022e2775e9754500b9ae6c35c55e792c2358fc673d058e59608`, on top of the first.** A shared worker is now refused and logged; before, its request went round the page block and only the sealed network stopped it. A websocket that a driver itself connects to its server now rings. No file in `src`, `tests`, `scripts` or `public` uses either.
+- **Proofs, `alarm.sh`:** first patch 45 of 45 in Chromium, 43 of 43 in Firefox 155. With the second, 50 of 50 and 48 of 48. The second patch's three proofs of the gaps go red on the block without it.
+- **Not run:** `teams-family-emails` on the new alarm, which waits for the browser jobs under way; the two service worker cases in Firefox; WebKit; any other CI job on either patch.
+- **Older iPads, tree `4e2dc712ea52`:** 15 of 48 browser jobs finished, all passed.
+
 ## 2026-12-23, 19:42 UTC: `main` alone starts whole on `5083a3cd6aac`
 
 - **All 85 browser jobs now run on `5083a3cd6aac`,** two at a time, and stay there if `main` moves again. By a search of each job's drivers, helpers and pages, 77 of the 85 name the step solver, multi-relation algebra, linear intercepts, a radical or a worked example, so splitting the list was not worth it.
