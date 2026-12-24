@@ -52,6 +52,13 @@ emulator suites passed, 0 failed (integration 710, rules 481, boundaries 132 amo
 test's list were put right; no server code has changed since. First load the same as file 1, byte for byte in size, for all three screens.
 They follow #974, and are moved again once that `main` is real. Each needs the owner's own yes to merge and to release.
 
+**At the next cut of file 2** (what the audit found by joining it with the approved stack; git gives no conflict for any of these):
+1. Fold in `NEXT-CUT-no-server-file-names-the-old-constant.patch` (sha256 `5181b591eaf45ff0ea56f9a4c689c5bd2ebcb9808982ae409d74d068cbd64c57`, applies on `xadm-3`): a test that
+   fails when a server file names the old constant. Two planted faults, one in each functions codebase, both caught.
+2. `functions/gradingFunctions.js` (`reviewLateAnswers`) still passes the old constant: take it out.
+3. Five newer test files take the made-up administrator instead: `accessMoves`, `studentMovedTest`, `studentsTaughtNow`,
+   `studentAccountMerge/periodMigrationMoves` and `callableBoundaries/lateArrivals`.
+
 ## Next for pull request #974: after the former-teacher files
 
 #974 joins `main` after #928, #954 and the eleven files in `../former-teacher/`; `main`'s tree is then `e27e203183803cd03c9e0d183449ab699053570f`.

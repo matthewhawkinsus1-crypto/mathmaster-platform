@@ -1,0 +1,21 @@
+diff --git a/tests/platform/adminAuthority.test.mjs b/tests/platform/adminAuthority.test.mjs
+index 07bbb55ce77f4511022f64e7e37c974913a0d83d..56a63e33da372609e3c47bd0c513659ae67e69c2 100644
+--- a/tests/platform/adminAuthority.test.mjs
++++ b/tests/platform/adminAuthority.test.mjs
+@@ -89,6 +89,16 @@ test('no file in the repository writes the administrator\'s address', () => {
+   assert.deepEqual(holders, []);
+ });
+ 
++// The address is gone from the server code, so the old name reads as undefined there: `email !== undefined`
++// shuts the administrator out, and `email === undefined` lets in a caller with no address. A branch cut
++// before this still carries the name and merges without a conflict.
++test('NEVER LOCKED OUT, NOBODY ELSE: no server file names the old address constant', () => {
++  const files = execFileSync('git', ['ls-files', '-z', '--', 'functions', 'functions-path-admin'], { cwd: new URL('../../', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 26 })
++    .split('\0').filter((file) => /\.(?:js|mjs|cjs)$/.test(file));
++  assert.ok(files.length > 100);
++  assert.deepEqual(files.filter((file) => /ROOT_?ADMIN_?EMAIL\b/i.test(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').replace(/isRootAdminEmail/g, ''))), []);
++});
++
+ test('a refused administrative call names the account the person is on, not the administrator\'s', async () => {
+   // A person signed in on a second account must be able to read the error and
+   // see which account they are on, instead of being told to refresh a token
