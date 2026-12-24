@@ -1,0 +1,889 @@
+From b01e352e976546e7a8cb10db8e9f9f945aeffd44 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:27:59 +0000
+Subject: [PATCH 1/3] Home loads no grader: what the answer-saving code needs
+ is in a file of its own
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerUtils.mjs              |   2 +
+ functions/shared/ordinaryResponse.mjs         | 162 ++++++++++++++++++
+ functions/shared/ordinaryResponseGrading.mjs  | 148 ++--------------
+ functions/shared/pairKeyReader.mjs            |   6 +
+ functions/shared/questionFamilyGrading.mjs    |   1 +
+ .../declarations/types/literalWorkspace.mjs   |   2 +-
+ .../shared/serverGrading/gradingSupport.mjs   |   2 +-
+ .../serverGrading/serverMarkedSections.mjs    |   1 +
+ .../toolMath/workflow/workflowStageWork.mjs   |   8 +-
+ .../performance/responseCheckpoint.js         |   2 +-
+ .../platform/firstLoadStudentScreens.test.mjs |   3 +-
+ tests/platform/homeWithoutGraders.test.mjs    | 106 ++++++++++++
+ 12 files changed, 302 insertions(+), 141 deletions(-)
+ create mode 100644 functions/shared/ordinaryResponse.mjs
+ create mode 100644 functions/shared/pairKeyReader.mjs
+ create mode 100644 tests/platform/homeWithoutGraders.test.mjs
+
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index d0347ee4b..1d91a7623 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -27,6 +27,7 @@ import { exactConstantValue } from './exactConstantValue.mjs';
+ import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
+ import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { answerWithoutFieldUnit } from './fieldUnits.mjs';
++import { pairKeyReader } from './pairKeyReader.mjs';
+ 
+ export const normalizeMathAnswer = normalizeAnswer;
+ export const parseNumericAnswer = asNumber;
+@@ -526,6 +527,7 @@ export const orderedPairKey = (value) => {
+   const coordinates = parts.map(readableCoordinate);
+   return coordinates.every((coordinate) => coordinate !== null) ? coordinates : null;
+ };
++pairKeyReader.read = orderedPairKey;
+ 
+ /** Is a student's response written as two coordinates in brackets? (Not whether they are right.) */
+ export const looksLikeOrderedPair = (value) => {
+diff --git a/functions/shared/ordinaryResponse.mjs b/functions/shared/ordinaryResponse.mjs
+new file mode 100644
+index 000000000..992e21b4b
+--- /dev/null
++++ b/functions/shared/ordinaryResponse.mjs
+@@ -0,0 +1,162 @@
++/*
++ * WHAT A STUDENT'S RESPONSE IS, AND WHETHER THE SERVER CAN MARK IT.
++ *
++ * No grader is imported here, nor by anything this imports. The code that saves
++ * a student's answer (responseCheckpoint.js) is in the first load, before Home,
++ * and needs these; the graders (ordinaryResponseGrading.mjs, which gives out the
++ * same names) come with the question.
++ */
++import { pairKeyReader } from './pairKeyReader.mjs';
++import { stepFieldsFromAnswers } from './showTheStepFields.mjs';
++import { TYPED_ANSWER_WIRE_LENGTH } from './typedEntryGuard.mjs';
++
++const text = (value) => String(value ?? '');
++const filled = (value) => text(value).trim() !== '';
++const list = (value) => (Array.isArray(value) ? value : []);
++
++/** Does the reader of pair keys (answerUtils.orderedPairKey) read this one? */
++const PLAIN_NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
++const isPairKey = (key) => {
++  if (Array.isArray(key)) {
++    if (key.length !== 2 || !key.every((entry) => (typeof entry === 'number' ? Number.isFinite(entry) : typeof entry === 'string'))) return false;
++    if (key.every((entry) => typeof entry === 'number' || PLAIN_NUMBER.test(entry.trim()))) return true;
++  } else if (typeof key !== 'string') return false;
++  // Text, or a coordinate such as `1/2`: the graders' own reader decides. Every
++  // question on a screen, and every grader, has loaded it. Before it has, the
++  // work is saved: the server asks again before it marks anything.
++  return pairKeyReader.read ? Boolean(pairKeyReader.read(key)) : true;
++};
++
++/** A system's key as authored, `solution` before `answer`; an { x, y } record as a pair. */
++export const systemKeyCandidates = (question = {}) => [question.solution, question.answer].map((key) => (
++  key && typeof key === 'object' && !Array.isArray(key) && key.x !== undefined && key.y !== undefined
++    ? [key.x, key.y]
++    : key
++));
++
++/** Is every one of a table's boxes filled? (gradeTableResponse's `isComplete`.) */
++export const tableIsFilled = (keys, responsesByKey = {}) => keys.length > 0 && keys.every((key) => filled(responsesByKey?.[key]));
++
++/*
++ * WHICH QUESTIONS THE SERVER CAN MARK WITHOUT THE BROWSER.
++ *
++ * A deadline finalizer has the STORED question, not the question the student
++ * actually saw. Those are the same document only while delivery is an identity
++ * transform. They stop being the same as soon as the question is generated,
++ * has variants to choose between, or carries auto-differentiation band
++ * profiles that can replace the answer key — so those are excluded rather than
++ * guessed at. See docs/handoffs/RESPONSE_CHECKPOINT_COMPATIBILITY.md.
++ */
++export const SERVER_GRADEABLE_QUESTION_TYPES = Object.freeze([
++  'literal',
++  'multiAnswer',
++  'orderedPair',
++  'system',
++  'table',
++]);
++
++/** Types this module can mark at all, including ones only the browser uses. */
++export const ORDINARY_GRADEABLE_QUESTION_TYPES = Object.freeze([
++  ...SERVER_GRADEABLE_QUESTION_TYPES,
++  'fraction',
++  'numberLine',
++]);
++
++const hasAnswerKey = (question = {}) => {
++  switch (question?.type) {
++    case 'literal':
++      return list(question.acceptedAnswers).length > 0;
++    case 'multiAnswer':
++      return list(question.answerFields).some((field) => field?.id);
++    case 'orderedPair': {
++      // A key stored as pair text, '(2,3)', is a key too (orderedPairKey,
++      // student pass 3 wave 7): without this the server never marked it.
++      const pair = question.answer || question.solution;
++      return Array.isArray(pair) || isPairKey(pair);
++    }
++    case 'system':
++      return systemKeyCandidates(question).some(isPairKey);
++    case 'table':
++      return Object.keys(question?.table?.answers || {}).length > 0;
++    default:
++      return false;
++  }
++};
++
++/**
++ * Can the deadline finalizer mark this authored question on the server?
++ *
++ * Fails closed with a machine-readable reason, which the checkpoint writer
++ * records and the compatibility matrix documents.
++ */
++export const serverGradingSupport = (question) => {
++  if (!question || typeof question !== 'object') return { supported: false, reason: 'missing-question' };
++  if (question.secure === true) return { supported: false, reason: 'secure-question' };
++  if (question.teacherExcluded === true) return { supported: false, reason: 'teacher-excluded' };
++  const type = text(question.type);
++  if (!SERVER_GRADEABLE_QUESTION_TYPES.includes(type)) return { supported: false, reason: `unsupported-type:${type || 'unknown'}` };
++  // A generated question is instantiated per student from a seed the server
++  // does not re-run. Marking the template against an instance answer is worse
++  // than not marking it at all.
++  if (question.generator && typeof question.generator === 'object') return { supported: false, reason: 'generated-question' };
++  // A Question Family slot is a template too: what the student answered is
++  // the instance rebuilt from their delivery pin (questionFamilyGrading.mjs),
++  // never whatever key the template itself may carry.
++  if (question.questionFamily && typeof question.questionFamily === 'object') return { supported: false, reason: 'family-template' };
++  if (list(question.variants).length > 0) return { supported: false, reason: 'variant-selection' };
++  // `auto` differentiation swaps in a band profile that may carry its own
++  // answer key, so the stored question is not the delivered question.
++  if (text(question?.differentiation?.mode) === 'auto') return { supported: false, reason: 'adaptive-band-profile' };
++  if (!hasAnswerKey(question)) return { supported: false, reason: 'no-answer-key' };
++  return { supported: true, reason: null };
++};
++
++/* ---------------------------------------------------------------------------
++ * The normalized checkpoint response.
++ *
++ * This is what crosses the durable boundary. It is the student's raw work and
++ * the structure needed to reproduce marking — never an answer key, never a
++ * verdict. `fields` keeps the part identity multipart questions need; it holds
++ * the response only.
++ * ------------------------------------------------------------------------- */
++
++const SCALAR_TYPES = new Set(['literal', 'fraction', 'orderedPair', 'system', 'numberLine']);
++const FIELD_TYPES = new Set(['multiAnswer', 'table']);
++
++export const normalizeOrdinaryResponse = ({ question, answerState } = {}) => {
++  const type = text(question?.type);
++  const parts = list(answerState?.parts);
++  if (FIELD_TYPES.has(type)) {
++    return {
++      kind: 'fields',
++      type,
++      value: '',
++      fields: [
++        ...parts.map((part, index) => ({
++          id: text(part?.id ?? `part-${index + 1}`),
++          // One past the limit, so that the server can refuse an over-long box
++          // (typedEntryGuard.mjs TYPED_ANSWER_WIRE_LENGTH).
++          value: text(part?.response).slice(0, TYPED_ANSWER_WIRE_LENGTH),
++          isComplete: part?.isComplete === true,
++        })),
++        // SP-4: the step a part's checkpoint asked for, as the student left
++        // it. Work for a teacher to see; no grader reads it
++        // (showTheStepFields.mjs).
++        ...(type === 'multiAnswer' ? stepFieldsFromAnswers(question, answerState?.responseKey) : []),
++      ],
++    };
++  }
++  return {
++    kind: SCALAR_TYPES.has(type) ? 'scalar' : 'opaque',
++    type,
++    value: text(answerState?.responseKey).slice(0, 2000),
++    fields: [],
++  };
++};
++
++/** True when a normalized response carries no student work at all. */
++export const responseIsBlank = (response) => {
++  if (!response || typeof response !== 'object') return true;
++  if (response.kind === 'fields') return !list(response.fields).some((field) => filled(field?.value));
++  return !filled(response.value);
++};
+diff --git a/functions/shared/ordinaryResponseGrading.mjs b/functions/shared/ordinaryResponseGrading.mjs
+index 6697096ce..d1f6d13c3 100644
+--- a/functions/shared/ordinaryResponseGrading.mjs
++++ b/functions/shared/ordinaryResponseGrading.mjs
+@@ -42,87 +42,22 @@ import {
+ import { numericSetCredit } from './numericSetCredit.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
+-import { TYPED_ANSWER_WIRE_LENGTH, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+-import { stepFieldsFromAnswers } from './showTheStepFields.mjs';
++import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
++import { responseIsBlank, serverGradingSupport, systemKeyCandidates, tableIsFilled } from './ordinaryResponse.mjs';
++
++// What a response is, and whether the server can mark it, are in a file with no
++// grader in it: a student's Home saves answers with them.
++export {
++  ORDINARY_GRADEABLE_QUESTION_TYPES,
++  SERVER_GRADEABLE_QUESTION_TYPES,
++  normalizeOrdinaryResponse,
++  responseIsBlank,
++  serverGradingSupport,
++} from './ordinaryResponse.mjs';
+ 
+ const text = (value) => String(value ?? '');
+-const filled = (value) => text(value).trim() !== '';
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+-/*
+- * WHICH QUESTIONS THE SERVER CAN MARK WITHOUT THE BROWSER.
+- *
+- * A deadline finalizer has the STORED question, not the question the student
+- * actually saw. Those are the same document only while delivery is an identity
+- * transform. They stop being the same as soon as the question is generated,
+- * has variants to choose between, or carries auto-differentiation band
+- * profiles that can replace the answer key — so those are excluded rather than
+- * guessed at. See docs/handoffs/RESPONSE_CHECKPOINT_COMPATIBILITY.md.
+- */
+-export const SERVER_GRADEABLE_QUESTION_TYPES = Object.freeze([
+-  'literal',
+-  'multiAnswer',
+-  'orderedPair',
+-  'system',
+-  'table',
+-]);
+-
+-/** Types this module can mark at all, including ones only the browser uses. */
+-export const ORDINARY_GRADEABLE_QUESTION_TYPES = Object.freeze([
+-  ...SERVER_GRADEABLE_QUESTION_TYPES,
+-  'fraction',
+-  'numberLine',
+-]);
+-
+-const hasAnswerKey = (question = {}) => {
+-  switch (question?.type) {
+-    case 'literal':
+-      return list(question.acceptedAnswers).length > 0;
+-    case 'multiAnswer':
+-      return list(question.answerFields).some((field) => field?.id);
+-    case 'orderedPair': {
+-      // A key stored as pair text, '(2,3)', is a key too (orderedPairKey,
+-      // student pass 3 wave 7): without this the server never marked it.
+-      const pair = question.answer || question.solution;
+-      return Array.isArray(pair) || Boolean(orderedPairKey(pair));
+-    }
+-    case 'system':
+-      return Boolean(systemSolutionKey(question));
+-    case 'table':
+-      return Object.keys(question?.table?.answers || {}).length > 0;
+-    default:
+-      return false;
+-  }
+-};
+-
+-/**
+- * Can the deadline finalizer mark this authored question on the server?
+- *
+- * Fails closed with a machine-readable reason, which the checkpoint writer
+- * records and the compatibility matrix documents.
+- */
+-export const serverGradingSupport = (question) => {
+-  if (!question || typeof question !== 'object') return { supported: false, reason: 'missing-question' };
+-  if (question.secure === true) return { supported: false, reason: 'secure-question' };
+-  if (question.teacherExcluded === true) return { supported: false, reason: 'teacher-excluded' };
+-  const type = text(question.type);
+-  if (!SERVER_GRADEABLE_QUESTION_TYPES.includes(type)) return { supported: false, reason: `unsupported-type:${type || 'unknown'}` };
+-  // A generated question is instantiated per student from a seed the server
+-  // does not re-run. Marking the template against an instance answer is worse
+-  // than not marking it at all.
+-  if (question.generator && typeof question.generator === 'object') return { supported: false, reason: 'generated-question' };
+-  // A Question Family slot is a template too: what the student answered is
+-  // the instance rebuilt from their delivery pin (questionFamilyGrading.mjs),
+-  // never whatever key the template itself may carry.
+-  if (question.questionFamily && typeof question.questionFamily === 'object') return { supported: false, reason: 'family-template' };
+-  if (list(question.variants).length > 0) return { supported: false, reason: 'variant-selection' };
+-  // `auto` differentiation swaps in a band profile that may carry its own
+-  // answer key, so the stored question is not the delivered question.
+-  if (text(question?.differentiation?.mode) === 'auto') return { supported: false, reason: 'adaptive-band-profile' };
+-  if (!hasAnswerKey(question)) return { supported: false, reason: 'no-answer-key' };
+-  return { supported: true, reason: null };
+-};
+-
+ /* ---------------------------------------------------------------------------
+  * Per-type contracts. Each takes the authored question and the raw response,
+  * and returns the same shape the runtime answer state uses.
+@@ -239,11 +174,8 @@ export const gradeOrderedPairResponse = (question = {}, rawAnswer) => {
+  * array, an { x, y } record or pair text.
+  */
+ export const systemSolutionKey = (question = {}) => {
+-  for (const key of [question.solution, question.answer]) {
+-    const pairOf = key && typeof key === 'object' && !Array.isArray(key) && key.x !== undefined && key.y !== undefined
+-      ? [key.x, key.y]
+-      : key;
+-    const pair = orderedPairKey(pairOf);
++  for (const candidate of systemKeyCandidates(question)) {
++    const pair = orderedPairKey(candidate);
+     if (pair) return pair;
+   }
+   return null;
+@@ -363,7 +295,7 @@ export const gradeTableResponse = (question = {}, responsesByKey = {}) => {
+     };
+   });
+   const gradedParts = parts.filter((part) => part.graded);
+-  const isComplete = parts.length > 0 && parts.every((part) => part.isComplete);
++  const isComplete = tableIsFilled(parts.map((part) => part.id), responsesByKey);
+   // Correctness is claimed only for the cells this contract holds a key for.
+   // A table with no keys reports itself complete and stays silent about
+   // correct, rather than reporting a filled-in table as wrong.
+@@ -375,60 +307,10 @@ export const gradeTableResponse = (question = {}, responsesByKey = {}) => {
+   };
+ };
+ 
+-/* ---------------------------------------------------------------------------
+- * The normalized checkpoint response.
+- *
+- * This is what crosses the durable boundary. It is the student's raw work and
+- * the structure needed to reproduce marking — never an answer key, never a
+- * verdict. `fields` keeps the part identity multipart questions need; it holds
+- * the response only.
+- * ------------------------------------------------------------------------- */
+-
+-const SCALAR_TYPES = new Set(['literal', 'fraction', 'orderedPair', 'system', 'numberLine']);
+-const FIELD_TYPES = new Set(['multiAnswer', 'table']);
+-
+-export const normalizeOrdinaryResponse = ({ question, answerState } = {}) => {
+-  const type = text(question?.type);
+-  const parts = list(answerState?.parts);
+-  if (FIELD_TYPES.has(type)) {
+-    return {
+-      kind: 'fields',
+-      type,
+-      value: '',
+-      fields: [
+-        ...parts.map((part, index) => ({
+-          id: text(part?.id ?? `part-${index + 1}`),
+-          // One past the limit, so that the server can refuse an over-long box
+-          // (typedEntryGuard.mjs TYPED_ANSWER_WIRE_LENGTH).
+-          value: text(part?.response).slice(0, TYPED_ANSWER_WIRE_LENGTH),
+-          isComplete: part?.isComplete === true,
+-        })),
+-        // SP-4: the step a part's checkpoint asked for, as the student left
+-        // it. Work for a teacher to see; no grader reads it
+-        // (showTheStepFields.mjs).
+-        ...(type === 'multiAnswer' ? stepFieldsFromAnswers(question, answerState?.responseKey) : []),
+-      ],
+-    };
+-  }
+-  return {
+-    kind: SCALAR_TYPES.has(type) ? 'scalar' : 'opaque',
+-    type,
+-    value: text(answerState?.responseKey).slice(0, 2000),
+-    fields: [],
+-  };
+-};
+-
+ const responsesFromFields = (response = {}) => Object.fromEntries(
+   list(response.fields).map((field) => [text(field?.id), text(field?.value)]),
+ );
+ 
+-/** True when a normalized response carries no student work at all. */
+-export const responseIsBlank = (response) => {
+-  if (!response || typeof response !== 'object') return true;
+-  if (response.kind === 'fields') return !list(response.fields).some((field) => filled(field?.value));
+-  return !filled(response.value);
+-};
+-
+ /**
+  * Mark a checkpointed response against the AUTHORITATIVE question.
+  *
+diff --git a/functions/shared/pairKeyReader.mjs b/functions/shared/pairKeyReader.mjs
+new file mode 100644
+index 000000000..a29bc9434
+--- /dev/null
++++ b/functions/shared/pairKeyReader.mjs
+@@ -0,0 +1,6 @@
++/*
++ * The reader of an ordered pair's key, answerUtils.orderedPairKey, for
++ * ordinaryResponse.mjs, which a student's Home loads and so may not import it.
++ * answerUtils.mjs puts it here as it loads.
++ */
++export const pairKeyReader = { read: null };
+diff --git a/functions/shared/questionFamilyGrading.mjs b/functions/shared/questionFamilyGrading.mjs
+index d8af94b66..5e98d5e55 100644
+--- a/functions/shared/questionFamilyGrading.mjs
++++ b/functions/shared/questionFamilyGrading.mjs
+@@ -36,6 +36,7 @@ import {
+ // The graders themselves are in serverGrading/serverResponseGrading.mjs,
+ // which this module must not import — the student app imports this file.
+ import { serverResponseGradingSupport } from './serverGrading/gradingSupport.mjs';
++import './answerUtils.mjs'; // the reader of a pair's key, which gradingSupport.mjs asks (pairKeyReader.mjs)
+ import { getPlatformQuestionFamily } from './questionFamilyRegistry.mjs';
+ import { deliveredQuestionForGrading, runtimeRepairedQuestion } from './serverGrading/deliveredQuestion.mjs';
+ import { gradeStepAlgebraFinalAnswer } from './serverGrading/stepAlgebraFinalAnswer.mjs';
+diff --git a/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs b/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs
+index ae78a7629..7246705d2 100644
+--- a/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs
++++ b/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs
+@@ -25,7 +25,7 @@
+  *
+  * Light: declarations only. The grader is ../../questionGraders/literalWorkspace.mjs.
+  */
+-import { serverGradingSupport as ordinaryServerGradingSupport } from '../../../ordinaryResponseGrading.mjs';
++import { serverGradingSupport as ordinaryServerGradingSupport } from '../../../ordinaryResponse.mjs';
+ import { declareQuestionGrader } from '../../surfaceDeclarations.mjs';
+ import { literalWorkspaceLooksBuildable } from '../../stepAlgebraRouting.mjs';
+ 
+diff --git a/functions/shared/serverGrading/gradingSupport.mjs b/functions/shared/serverGrading/gradingSupport.mjs
+index 42d230090..8ed8ca5d1 100644
+--- a/functions/shared/serverGrading/gradingSupport.mjs
++++ b/functions/shared/serverGrading/gradingSupport.mjs
+@@ -11,7 +11,7 @@
+  *
+  * Pure.
+  */
+-import { serverGradingSupport as ordinaryServerGradingSupport } from '../ordinaryResponseGrading.mjs';
++import { serverGradingSupport as ordinaryServerGradingSupport } from '../ordinaryResponse.mjs';
+ import { isFamilyBackedQuestion } from '../questionFamilySlot.mjs';
+ import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
+ import { GRADING_MANIFEST, resolveGradingSurfaceId } from './gradingManifest.mjs';
+diff --git a/functions/shared/serverGrading/serverMarkedSections.mjs b/functions/shared/serverGrading/serverMarkedSections.mjs
+index 273aba5d0..dd38d9a4b 100644
+--- a/functions/shared/serverGrading/serverMarkedSections.mjs
++++ b/functions/shared/serverGrading/serverMarkedSections.mjs
+@@ -12,6 +12,7 @@
+  */
+ import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
+ import { serverResponseGradingSupport } from './gradingSupport.mjs';
++import '../answerUtils.mjs'; // the reader of a pair's key, which gradingSupport.mjs asks (pairKeyReader.mjs)
+ import { deliveredQuestionForGrading } from './deliveredQuestion.mjs';
+ 
+ const clean = (value) => String(value ?? '').trim();
+diff --git a/functions/shared/toolMath/workflow/workflowStageWork.mjs b/functions/shared/toolMath/workflow/workflowStageWork.mjs
+index b3ec47262..2a2ad89b2 100644
+--- a/functions/shared/toolMath/workflow/workflowStageWork.mjs
++++ b/functions/shared/toolMath/workflow/workflowStageWork.mjs
+@@ -7,7 +7,7 @@
+  *
+  * Light and pure: no mathjs, no React.
+  */
+-import { gradeTableResponse } from '../../ordinaryResponseGrading.mjs';
++import { tableIsFilled } from '../../ordinaryResponse.mjs';
+ import { isFigureMatchComplete } from './figureMatch.mjs';
+ 
+ /** The key a delegated stage's structured response carries its kind under. */
+@@ -54,8 +54,8 @@ export const workflowTableLayout = (stage = {}) => {
+  * determines completeness, the claim must agree with it — through the SAME
+  * function the component uses, so an honest response is never re-judged:
+  *
+- *   table        every editable cell is filled (gradeTableResponse, which is
+- *                what TableGrader reports as its `isComplete`)
++ *   table        every editable cell is filled (tableIsFilled, which is what
++ *                TableGrader reports as its `isComplete`)
+  *   figureMatch  every figure is placed (isFigureMatchComplete, which is what
+  *                FigureMatchStage reports)
+  *
+@@ -81,7 +81,7 @@ const tableCellsOf = (response) => {
+ export const stageWorkIsComplete = (stage, response) => {
+   if (stage?.kind === 'tableInput') {
+     const { blanks } = workflowTableLayout(stage);
+-    return gradeTableResponse({ table: { answers: {}, blanks } }, tableCellsOf(response)).isComplete;
++    return tableIsFilled(blanks, tableCellsOf(response));
+   }
+   if (stage?.kind === 'figureMatch') return isFigureMatchComplete(stage, response);
+   return true;
+diff --git a/src/platform/performance/responseCheckpoint.js b/src/platform/performance/responseCheckpoint.js
+index 8abf6a18c..f7d1edcbb 100644
+--- a/src/platform/performance/responseCheckpoint.js
++++ b/src/platform/performance/responseCheckpoint.js
+@@ -20,7 +20,7 @@ import {
+ import {
+   normalizeOrdinaryResponse,
+   responseIsBlank,
+-} from '../../../functions/shared/ordinaryResponseGrading.mjs';
++} from '../../../functions/shared/ordinaryResponse.mjs';
+ // The LIGHT half of the shared grading registry: declarations only, so the
+ // main bundle can ask "can the server mark this?" without loading graders.
+ import { serverResponseGradingSupport } from '../../../functions/shared/serverGrading/gradingSupport.mjs';
+diff --git a/tests/platform/firstLoadStudentScreens.test.mjs b/tests/platform/firstLoadStudentScreens.test.mjs
+index fa658306d..02a1e250e 100644
+--- a/tests/platform/firstLoadStudentScreens.test.mjs
++++ b/tests/platform/firstLoadStudentScreens.test.mjs
+@@ -10,7 +10,8 @@
+ // them from src/app/lazyScreens.js: each loads on demand, is fetched while
+ // Home is idle (studentScreenPrefetch.test.mjs) and has its own way through
+ // code that cannot load (lazyStudentScreens.test.mjs). The response
+-// checkpoint's grading imports stay where they are: that code saves an answer.
++// checkpoint stays where it is: that code saves an answer. The graders it
++// brought with it do not (homeWithoutGraders.test.mjs).
+ //
+ // Same walk as tests/platform/initialBundleBoundary.test.mjs (static imports
+ // from main.jsx, then App.jsx), through tests/platform/helpers/firstLoadGraph.mjs.
+diff --git a/tests/platform/homeWithoutGraders.test.mjs b/tests/platform/homeWithoutGraders.test.mjs
+new file mode 100644
+index 000000000..12a6a908b
+--- /dev/null
++++ b/tests/platform/homeWithoutGraders.test.mjs
+@@ -0,0 +1,106 @@
++// THE GRADERS ARE NOT IN A STUDENT'S FIRST LOAD, AND THE CODE THAT SAVES AN ANSWER IS.
++//
++// Home carried 34 KB of marking code for three small helpers the response checkpoint
++// uses. They are now in functions/shared/ordinaryResponse.mjs, and the graders come with
++// the question. The one thing the helpers asked a grader, whether a pair's key can be
++// read, they ask through pairKeyReader.mjs, which answerUtils.mjs fills in as it loads.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
++
++const home = firstLoadGraph();
++const at = (file) => path.join(repo, file);
++
++test('Home holds the code that saves an answer, and no grader', () => {
++  for (const file of ['src/platform/performance/responseCheckpoint.js', 'functions/shared/ordinaryResponse.mjs', 'functions/shared/serverGrading/gradingSupport.mjs', 'functions/shared/responseCheckpointSchema.mjs']) {
++    assert.ok(home.has(at(file)), `${file} left the first load: saving an answer may not wait for code`);
++  }
++  for (const name of ['ordinaryResponseGrading', 'answerUtils', 'answerEquivalence', 'algebraicForm', 'equivalentExpression', 'literalFormulaEquivalence', 'numericSetCredit', 'lineFormPolicy', 'improperFractionPolicy']) {
++    const file = at(`functions/shared/${name}.mjs`);
++    assert.ok(readFileSync(file, 'utf8'), name);
++    assert.ok(!home.has(file), `${name}.mjs is on Home again: ${home.has(file) ? chainTo(home, file) : ''}`);
++  }
++});
++
++/** Every module a file reaches by static imports. */
++const reached = (entry) => {
++  const seen = new Set([entry]);
++  const queue = [entry];
++  while (queue.length) {
++    const file = queue.pop();
++    if (!/\.m?jsx?$/.test(file)) continue;
++    const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
++    for (const [, from] of code.matchAll(/^\s*(?:import|export)\s(?:[^'";]*?from\s*)?['"](\.[^'"]+)['"]/gm)) {
++      const base = path.resolve(path.dirname(file), from);
++      const found = ['', '.js', '.jsx', '.mjs'].map((end) => `${base}${end}`).find((name) => /\.\w+$/.test(name) && !seen.has(name) && isFile(name));
++      if (found) { seen.add(found); queue.push(found); }
++    }
++  }
++  return seen;
++};
++const isFile = (name) => { try { readFileSync(name); return true; } catch { return false; } };
++
++test('whatever asks if a question can be marked has the reader of pair keys, but for Home', () => {
++  const asks = /from '[^']*\/(?:gradingSupport|ordinaryResponse)\.mjs'/;
++  const files = readdirSync(at('functions/shared'), { recursive: true }).map(String)
++    .filter((name) => name.endsWith('.mjs')).map((name) => at(`functions/shared/${name}`))
++    .filter((file) => asks.test(readFileSync(file, 'utf8')) && !home.has(file));
++  assert.ok(files.length >= 5, `only ${files.length} found`);
++  for (const file of files) assert.ok(reached(file).has(at('functions/shared/answerUtils.mjs')), `${path.relative(repo, file)} asks without the reader: import answerUtils.mjs there`);
++  assert.ok(reached(at('src/QuestionEngine.jsx')).has(at('functions/shared/answerUtils.mjs')), 'a question on the screen has loaded the reader');
++});
++
++const KEYS = [
++  [[2, 5], true], [['2', ' -5 '], true], [['.5', 3], true], ['(2,3)', true], [['1/2', 3], true], ['(1-\\sqrt{2}, 5)', true], [['−4', 1], true],
++  [[2, NaN], false], [[2, null], false], [[2], false], [[1, 2, 3], false], ['words', false], [['x', 2], false], ['', false], [undefined, false], [7, false], [{ x: 2 }, false],
++];
++/** What a file with no grader in it says of each key: its own process, so nothing else has loaded one. */
++const beforeAnyGrader = () => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  const { serverGradingSupport } = await import('./functions/shared/ordinaryResponse.mjs');
++  const { pairKeyReader } = await import('./functions/shared/pairKeyReader.mjs');
++  const keys = ${JSON.stringify(KEYS.map(([key]) => (Array.isArray(key) ? key.map((entry) => (Number.isNaN(entry) ? 'NaN' : entry)) : key ?? null)))};
++  console.log(JSON.stringify({ empty: pairKeyReader.read === null, said: keys.map((solution) => serverGradingSupport({ type: 'system', solution }).supported) }));
++`], { cwd: repo, encoding: 'utf8' }));
++
++test('a pair\'s key: the same answer as the graders\' reader, and never "no" before it has loaded', async () => {
++  const early = beforeAnyGrader();
++  assert.equal(early.empty, true, 'ordinaryResponse.mjs loaded a grader');
++  KEYS.forEach(([key, readable], index) => { if (readable) assert.equal(early.said[index], true, `${JSON.stringify(key)} before the graders`); });
++  // A shape no reader takes is refused at once, too.
++  KEYS.forEach(([key], index) => { if (Array.isArray(key) && (key.length !== 2 || key[1] === null)) assert.equal(early.said[index], false, `${JSON.stringify(key)} before the graders`); });
++
++  const { serverGradingSupport, systemSolutionKey } = await import('../../functions/shared/ordinaryResponseGrading.mjs');
++  const { orderedPairKey } = await import('../../functions/shared/answerUtils.mjs');
++  const { pairKeyReader } = await import('../../functions/shared/pairKeyReader.mjs');
++  assert.equal(pairKeyReader.read, orderedPairKey);
++  for (const [key, readable] of KEYS) {
++    const where = JSON.stringify(key) ?? 'none';
++    assert.equal(Boolean(orderedPairKey(key)), readable, where);
++    for (const question of [{ type: 'system', solution: key }, { type: 'system', answer: key }]) {
++      assert.equal(serverGradingSupport(question).supported, readable, where);
++      assert.equal(Boolean(systemSolutionKey(question)), readable, where);
++    }
++    // An ordered pair's list has always counted as a key, whatever is in it.
++    assert.equal(serverGradingSupport({ type: 'orderedPair', answer: key }).supported, Array.isArray(key) || readable, where);
++  }
++  assert.equal(serverGradingSupport({ type: 'system', answer: { x: 2, y: 5 } }).supported, true);
++  assert.deepEqual(systemSolutionKey({ solution: 'words', answer: { x: 2, y: 5 } }), [2, 5]);
++});
++
++test('the grading file gives out the very same helpers, and a table is finished when they say', async () => {
++  const light = await import('../../functions/shared/ordinaryResponse.mjs');
++  const full = await import('../../functions/shared/ordinaryResponseGrading.mjs');
++  for (const name of ['SERVER_GRADEABLE_QUESTION_TYPES', 'ORDINARY_GRADEABLE_QUESTION_TYPES', 'serverGradingSupport', 'normalizeOrdinaryResponse', 'responseIsBlank']) assert.equal(full[name], light[name], name);
++  const { stageWorkIsComplete } = await import('../../functions/shared/toolMath/workflow/workflowStageWork.mjs');
++  const stage = { kind: 'tableInput', xValues: [1, 2] };
++  for (const [cells, done] of [[{ '0:y': '3', '1:y': '4' }, true], [{ '0:y': '3', '1:y': ' ' }, false], [{ '0:y': '3' }, false], [{ '0:y': 0, '1:y': 0 }, true], [{}, false]]) {
++    assert.equal(stageWorkIsComplete(stage, cells), done, JSON.stringify(cells));
++    assert.equal(full.gradeTableResponse({ table: { answers: {}, blanks: ['0:y', '1:y'] } }, cells).isComplete, done, JSON.stringify(cells));
++  }
++  assert.equal(full.gradeTableResponse({ table: {} }, {}).isComplete, false, 'a table with no box');
++  assert.equal(stageWorkIsComplete({ kind: 'tableInput' }, {}), false);
++});
+
+base-commit: df50a21a8c9c63e1d60e53d56339f216e6e459f3
+-- 
+2.43.0
+
+
+From 5bebf04541b51fbe2f2abe542cb79a8244ab52ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:28:17 +0000
+Subject: [PATCH 2/3] Switch ledger: Home loads no grader
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/functions/shared/answerUtils.mjs.json  | 4 +++-
+ .../functions/shared/ordinaryResponse.mjs.json           | 3 +++
+ .../functions/shared/ordinaryResponseGrading.mjs.json    | 9 ++++++++-
+ .../functions/shared/pairKeyReader.mjs.json              | 3 +++
+ .../functions/shared/questionFamilyGrading.mjs.json      | 3 +++
+ .../declarations/types/literalWorkspace.mjs.json         | 3 +++
+ .../shared/serverGrading/gradingSupport.mjs.json         | 3 +++
+ .../shared/serverGrading/serverMarkedSections.mjs.json   | 1 +
+ .../shared/toolMath/workflow/workflowStageWork.mjs.json  | 5 +++++
+ .../notes/new-courses-home-without-graders.md            | 7 +++++++
+ .../src/platform/performance/responseCheckpoint.js.json  | 3 +++
+ 11 files changed, 42 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/ordinaryResponse.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pairKeyReader.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/questionFamilyGrading.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/gradingSupport.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowStageWork.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/new-courses-home-without-graders.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+index 4e9252ecf..c01a2f72c 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -3,5 +3,7 @@
+ {"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
++{"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponse.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponse.mjs.json
+new file mode 100644
+index 000000000..2ff1e0ae7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponse.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a75bfc8dca1eee5c","at":"+1,162 (added)","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+index 069a276cd..85969655c 100644
+--- a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+@@ -1,4 +1,11 @@
+ [
++{"key":"09337386d97a189b","at":"+309,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"32c4ca8d8d894078","at":"+58,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"50701889a6a1de2f","at":"+177,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
+-{"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"}
++{"key":"770beb0a3f76141e","at":"+313,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"998896106426ffe4","at":"+298","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"},
++{"key":"e19e74e00dadf972","at":"+60,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pairKeyReader.mjs.json b/docs/plans/switch-ledger/functions/shared/pairKeyReader.mjs.json
+new file mode 100644
+index 000000000..445268485
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pairKeyReader.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8a9d7c75f9a20bcf","at":"+1,6 (added)","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/questionFamilyGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/questionFamilyGrading.mjs.json
+new file mode 100644
+index 000000000..65ef81400
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/questionFamilyGrading.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d5e1d35b9d55866e","at":"+39","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs.json
+new file mode 100644
+index 000000000..75281248e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/types/literalWorkspace.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b582f0bebe5be4c4","at":"+28","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingSupport.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingSupport.mjs.json
+new file mode 100644
+index 000000000..b026e4ac2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingSupport.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2c9978a69bbecbe6","at":"+14","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+index 47ac9deee..07e2e9748 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"01a1d32ddcf81d79","at":"+15","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowStageWork.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowStageWork.mjs.json
+new file mode 100644
+index 000000000..bacfc1c9b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowStageWork.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0a4b4ec5cc377620","at":"+10","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"6c55bc311515f57a","at":"+57,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"d476a967254188e4","at":"+84","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++]
+diff --git a/docs/plans/switch-ledger/notes/new-courses-home-without-graders.md b/docs/plans/switch-ledger/notes/new-courses-home-without-graders.md
+new file mode 100644
+index 000000000..147e0fbb7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-courses-home-without-graders.md
+@@ -0,0 +1,7 @@
++# HOME-WITHOUT-GRADERS
++
++All in box c: no behaviour change. The marking code leaves the first load; what each question is marked, and what is saved, is as it was.
++
++- `ordinaryResponse.mjs` holds `serverGradingSupport`, `normalizeOrdinaryResponse` and `responseIsBlank`, moved from `ordinaryResponseGrading.mjs`, which gives out the same names.
++- `pairKeyReader.mjs` is where `answerUtils.mjs` puts `orderedPairKey`, for the one question those helpers asked a grader.
++- One difference, before any question has loaded the graders: a `system` or `orderedPair` key that nobody can read, such as `(1, x)`, is not refused yet. The browser asks only with a question open, when they have loaded; and the server asks again before it marks.
+diff --git a/docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json b/docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json
+new file mode 100644
+index 000000000..3083c3a32
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5e70fb23f493ce7d","at":"+23","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++]
+-- 
+2.43.0
+
+
+From 23ff6fc2ac507030935bcc8656a34537f5335a9f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:02:10 +0000
+Subject: [PATCH 3/3] The guards that read the grading files by name read the
+ two new ones too
+
+showTheStep's rule follows the response builder to ordinaryResponse.mjs, and
+the graders' own file may no longer name a step at all.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/answerFormRules.test.mjs          |  2 +-
+ tests/platform/attemptSignalsNeverGrade.test.mjs |  1 +
+ tests/platform/followThroughParts.test.mjs       |  3 ++-
+ tests/platform/showTheStep.test.mjs              | 15 +++++++++------
+ 4 files changed, 13 insertions(+), 8 deletions(-)
+
+diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
+index 28f949ea6..a2c8c0967 100644
+--- a/tests/platform/answerFormRules.test.mjs
++++ b/tests/platform/answerFormRules.test.mjs
+@@ -216,7 +216,7 @@ test('the form is applied where a lesson answer is marked, and only to a part no
+   assert.match(screenSource, /const answerForms = useAnswerFormRules\(safeFields\);/);
+   const serverSource = fs.readFileSync(new URL('../../functions/shared/serverGrading/questionResponseGrading.mjs', import.meta.url), 'utf8');
+   assert.match(serverSource, /withAnswerForms\(question, gradeOrdinaryResponse\(\{ question, response, followThrough \}\)\)/);
+-  for (const file of ['../../functions/shared/answerUtils.mjs', '../../functions/shared/ordinaryResponseGrading.mjs']) {
++  for (const file of ['../../functions/shared/answerUtils.mjs', '../../functions/shared/ordinaryResponseGrading.mjs', '../../functions/shared/ordinaryResponse.mjs', '../../functions/shared/pairKeyReader.mjs']) {
+     assert.doesNotMatch(fs.readFileSync(new URL(file, import.meta.url), 'utf8'), /answerForm(Rules|Grading)/, file);
+   }
+   // Nothing under src/ imports the rule statically: it arrives by a dynamic
+diff --git a/tests/platform/attemptSignalsNeverGrade.test.mjs b/tests/platform/attemptSignalsNeverGrade.test.mjs
+index 62b466070..04ba09698 100644
+--- a/tests/platform/attemptSignalsNeverGrade.test.mjs
++++ b/tests/platform/attemptSignalsNeverGrade.test.mjs
+@@ -111,6 +111,7 @@ const GRADE_PATHS = [
+   // Marking, on the device and shared with the server.
+   'src/MultiAnswerGrader.jsx', 'src/grading', 'src/platform/grading', 'src/platform/grades',
+   'functions/shared/attemptPolicy.mjs', 'functions/shared/ordinaryResponseGrading.mjs',
++  'functions/shared/ordinaryResponse.mjs', 'functions/shared/pairKeyReader.mjs',
+   'functions/shared/answerEquivalence.mjs', 'functions/shared/legacyFieldGrading.mjs',
+   'functions/shared/responseCheckpointSchema.mjs', 'functions/shared/attemptEvidenceEvent.mjs',
+   'functions/shared/gradeEntryStorage.mjs', 'functions/shared/gradeDocumentAuthority.mjs',
+diff --git a/tests/platform/followThroughParts.test.mjs b/tests/platform/followThroughParts.test.mjs
+index 924309125..25020c3e7 100644
+--- a/tests/platform/followThroughParts.test.mjs
++++ b/tests/platform/followThroughParts.test.mjs
+@@ -263,7 +263,8 @@ test('before the rules arrive a label says "your slope …", never a raw {slope}
+ 
+ // The screens a student meets, and the light graders and readers on their way.
+ const CLIENT_SOURCES = [
+-  'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/followThroughNames.mjs', 'functions/shared/legacyFieldGrading.mjs',
++  'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/ordinaryResponse.mjs', 'functions/shared/pairKeyReader.mjs',
++  'functions/shared/followThroughNames.mjs', 'functions/shared/legacyFieldGrading.mjs',
+   'src/MultiAnswerGrader.jsx', 'src/QuestionEngine.jsx', 'src/components/question/RichQuestionRuntime.jsx',
+   'src/components/student/PathResponseFields.jsx', 'src/components/assessment/SecureExamReview.jsx',
+   'src/components/liveChallenge/LiveChallengeFieldQuestion.jsx',
+diff --git a/tests/platform/showTheStep.test.mjs b/tests/platform/showTheStep.test.mjs
+index bae5d3f95..4a5c82b1a 100644
+--- a/tests/platform/showTheStep.test.mjs
++++ b/tests/platform/showTheStep.test.mjs
+@@ -418,7 +418,8 @@ test('the answer-key split leaves a checkpoint public, of included, and the key-
+ const GRADE_PATHS = [
+   'src/app/student/gradingControls.js', 'src/app/student/studentOutbox.js', 'src/attemptPolicy.js',
+   'src/grading', 'src/platform/grading', 'src/platform/grades',
+-  'functions/shared/attemptPolicy.mjs', 'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/answerEquivalence.mjs',
++  'functions/shared/attemptPolicy.mjs', 'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/ordinaryResponse.mjs',
++  'functions/shared/pairKeyReader.mjs', 'functions/shared/answerEquivalence.mjs',
+   'functions/shared/legacyFieldGrading.mjs', 'functions/shared/followThrough.mjs', 'functions/shared/attemptEvidenceEvent.mjs',
+   'functions/shared/gradeEntryStorage.mjs', 'functions/shared/gradeDocumentAuthority.mjs', 'functions/shared/submissionIngestion.mjs',
+   'functions/shared/serverGrading', 'functions/gradingFunctions.js', 'functions/classroomFunctions.js', 'functions/testCycleFunctions.js',
+@@ -442,18 +443,20 @@ test('no grade, attempt or mastery path reads a checkpoint or its step: one norm
+     for (const file of files) {
+       read += 1;
+       const source = executableSource(readFileSync(path.join(ROOT, file), 'utf8'));
+-      if (file === 'functions/shared/ordinaryResponseGrading.mjs' || file === 'functions/lib/mathPath.js') continue;
++      if (file === 'functions/shared/ordinaryResponse.mjs' || file === 'functions/lib/mathPath.js') continue;
+       assert.doesNotMatch(source, /showTheStep|ShowTheStep|stepFieldsFromAnswers|checkCheckpoint|\.checkpoint\b|::step/, `${file} is a grade path and reads a checkpoint or its step`);
+     }
+   }
+   assert.ok(read > 60, `only ${read} grade-path files were read`);
+-  // The one grade-path file that names the step: it carries the line in the
+-  // response it builds, and its graders do not see it.
+-  const ordinary = executableSource(readFileSync(path.join(ROOT, 'functions/shared/ordinaryResponseGrading.mjs'), 'utf8'));
++  // The one shared file that names the step carries the line in the response it
++  // builds, and holds no grader. The graders' own file names it nowhere.
++  const ordinary = executableSource(readFileSync(path.join(ROOT, 'functions/shared/ordinaryResponse.mjs'), 'utf8'));
++  assert.doesNotMatch(ordinary, /export const grade|isCorrect/, 'the file that carries the step marks nothing');
++  const graders = executableSource(readFileSync(path.join(ROOT, 'functions/shared/ordinaryResponseGrading.mjs'), 'utf8'));
+   assert.equal(ordinary.split('stepFieldsFromAnswers').length - 1, 2, 'imported once, used once');
+   assert.match(region(ordinary, 'export const normalizeOrdinaryResponse', '\n};', 'the response builder'), /stepFieldsFromAnswers\(question, answerState\?\.responseKey\)/);
+   for (const grader of ['export const gradeMultiAnswerResponse', 'export const gradeOrdinaryResponse']) {
+-    assert.doesNotMatch(region(ordinary, grader, '\n};', grader), STEP_WORDS, `${grader} does not read a step`);
++    assert.doesNotMatch(region(graders, grader, '\n};', grader), STEP_WORDS, `${grader} does not read a step`);
+   }
+   // The secure and Path item builder names the checkpoint once, to issue it
+   // with the field's public copy (SP-4b), and no grader there reads it.
+-- 
+2.43.0
+
