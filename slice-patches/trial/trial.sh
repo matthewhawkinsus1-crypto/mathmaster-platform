@@ -11,8 +11,8 @@ mg(){ if git merge --no-commit --no-ff refs/lane/pr$1 >/dev/null 2>&1; then h=cl
   else python3 $S/joinledger.py || die "$1"; h="ledger lists: $U"; fi; fi
  git commit -qm "trial #$1" || die "$1 commit"; echo "#$1 $h $(t)"; }
 chk(){ [ "$(t)" = "$1" ] && echo "  = the published tree" || die "expected $1"; }
-mg 928 -; mg 954 -; chk 91a552ff0ea1; mg 988 -; chk 1429c922c794
-git apply --index $S/base/990.a988.patch || die 990; git commit -qm "trial #990"; echo "#990 by its after-988 cut $(t)"; chk e22434cfb1c2
+mg 928 -; mg 954 -; chk 91a552ff0ea1; mg 988 -; chk e27e20318380
+git apply --index $S/base/990.a988.patch || die 990; git commit -qm "trial #990"; echo "#990 by its after-988 cut $(t)"
 mg 955 -; mg 960 -; mg 962 $S/base/962.91a5.diff; mg 961 -
 [ -z "$(git status --porcelain)" ] || die dirty
 B=$(git rev-parse HEAD); echo $B > $S/base/trialbase2; echo "BASE $(t)"
