@@ -41,6 +41,10 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 05:28 UTC: row 417 passes all 61 commands
+
+`WEEKLY-PATH-NO-EMPTY-CHOICE-after-437.patch` `cc3e8a2cb0be` on row 437's patch, main `60a4f37aa616` (still the newest), tree `3b41dbabdc31`: all 61 commands of `full-platform-suite.yml` exit 0, ended 05:28 UTC. tests/platform: 22,564 tests, 22,562 pass, 0 fail, 2 skipped. So row 437 has now also run in full under it on the newest main. Its 12 browser jobs started 05:28.
+
 ## 2026-12-24 05:06 UTC: the preview has this lane's three landed patches; its preview forms are retired
 
 - **Preview `c8b6caff9e92`** holds main with #964: a teacher sees the given week, is not greeted as the student, and "Planned from today's evidence" is there. The two forms in `slice-patches/given-week/on-preview/` are not needed any more and no longer apply.
