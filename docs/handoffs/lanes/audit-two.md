@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| NUMBER-BOX-KEEPS-TYPED-WORDS `6c08c163a3b5…`, on `45f9341d7e24` | **The change audit three asked for is in: TAKE**, once the owner says yes. Audit three had already said so of this same file |
 | SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE `7dd52be29e40…`, on LETTER-ALONE-FINISHES `7dcef7d59c60`, `45f9341d7e24` | **CONFIRMED**, records only; the pair still waits for the owner's yes to the wider rule. Replaces `6cda862d4f9a` |
 | EXAMPLE-ABOVE-IS-HEARD `048ac7e23ac1…`, on `45f9341d7e24` | **TAKE**, once the owner says yes to what is heard and the lane's platform suite and CI's browser jobs are in. It replaces ANSWER-BOX-EMPTY-UNDER-EXAMPLE `5fcf3a5b0d97` |
 | COMBINED-APPROVED-NINE `d77224b31055…`, and all four `fbcf20095369`, on `45f9341d7e24` | **CONFIRMED: my TAKE carries**, once the lane's suite and browser jobs are in. The nine replace `63685c42bde3` |
@@ -144,6 +145,24 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## NUMBER-BOX-KEEPS-TYPED-WORDS: is the change in? (24 December)
+
+**Covers.** Branch `claude/lane-answer-checker-survey` at `047a8e1ad`, sha256 `6c08c163a3b5c33b63c24c4523f30a2662f242cf943669ae5c8dfbd47442146a`. Base main `45f9341d7e24`: my tree is `23bb58b53883` for the patch alone, and with its CI file the lane's `61c9fbbebb9f` (on `96734c77e0d3`, `d92e1ce013bd`). Ledger clean. The CI file is the integrator's, and I do not rule on it.
+
+**Whose verdict.** "Take with one change" on the cut before, `01cc006ff6fe`, was audit three's, not mine. Audit three has since read this cut, on older mains, and says TAKE. I read it at the lead's word, on the newest main, for that one change.
+
+**Is it in? Yes.** "times" makes the × sign again in a number box, between numbers, roots, π, logs and the sine family, with and without spaces, and after π or θ. "sometimes" and "timesheets" stay words.
+
+- **My own list,** typed on a real keyboard into the real box, on main and with the patch: 315 products joined by "times", in three spacings. **All 315 send exactly what main sends,** so no mark on them can change.
+- 60 more, each of 30 words after 12, with and without a space: all stay as typed but "12 logs", which the note admits, and "12 times", which ends in × as on main.
+- Marked by the lesson's grader and the server's, against the number each is worth: none that was right becomes wrong.
+- **The lane's browser check** passes on this main: 622 typed, every other kind of box included.
+- **Broken on purpose:** "times" taken out, × not made after a letter, π times lost, and the rule for the next factor taken out. Each red.
+
+**The owner's question is as audit three has it:** in a number box "40 visitors" stays as typed instead of turning into 40visit∨s, which narrows the decision of 18 December, for number boxes only.
+
+**Not run by me:** the whole platform suite, first load, CI's other browser jobs, a phone.
 
 ## The words of LETTER-ALONE, cut again after #954 (24 December)
 
