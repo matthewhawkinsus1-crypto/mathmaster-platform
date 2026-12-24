@@ -1,0 +1,184 @@
+From 4939174c54cfc004088f4a10f0f97e6730adb66c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 23:55:26 +0000
+Subject: [PATCH 1/2] Piecewise graphs: the x named has two heights, and the
+ keyboard keeps its place
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/toolMath/pieceGraph/pieceMath.mjs    | 15 ++++++++++++---
+ src/tools/pieceGraph/PieceGraph.jsx             |  9 ++++++---
+ tests/browser/pieceGraph.mjs                    | 17 ++++++++++++++++-
+ tests/platform/pieceGraph.test.mjs              | 16 +++++++++++++++-
+ 4 files changed, 49 insertions(+), 8 deletions(-)
+
+diff --git a/functions/shared/toolMath/pieceGraph/pieceMath.mjs b/functions/shared/toolMath/pieceGraph/pieceMath.mjs
+index f3295c130..6960312a0 100644
+--- a/functions/shared/toolMath/pieceGraph/pieceMath.mjs
++++ b/functions/shared/toolMath/pieceGraph/pieceMath.mjs
+@@ -90,13 +90,22 @@ export const graphOf = (spans) => {
+   }));
+ };
+ 
+-/** An x at which the graph has two heights, so that it is no function; or null. Any such x is as good as another. */
++/**
++ * An x at which the graph has two heights, so that it is no function; or null. The student is
++ * told this x, so both pieces are on the graph there: never an open dot, nor where they cross.
++ * A whole step if there is one.
++ */
+ export const twoHeightsAt = (graph) => {
++  // In quarters of a step, so that a place between two crossings of the grid is exact too.
++  const heightNear = ({ slope, rise }, x) => plus(times(slope, ratio(x * 4, 4)), rise);
++  const isOn = (span, x) => (x > from(span.lo) || (x === span.lo && span.loFilled)) && (x < upTo(span.hi) || (x === span.hi && span.hiFilled));
+   for (const [index, a] of graph.entries()) {
+     for (const b of graph.slice(index + 1)) {
+       const [start, stop] = [Math.max(from(a.lo), from(b.lo)), Math.min(upTo(a.hi), upTo(b.hi))];
+-      if (start < stop) return Number.isFinite(start) ? start : Number.isFinite(stop) ? stop : 0;
+-      if (start === stop && covers(a, start, heightOf(a, start)) && covers(b, start, heightOf(b, start)) && !same(heightOf(a, start), heightOf(b, start))) return start;
++      // Two lines cross once at most, so of two places inside both pieces one will do.
++      const [near, way] = Number.isFinite(start) ? [start, 1] : [Number.isFinite(stop) ? stop : 0, -1];
++      const found = [0, 1, 2, 0.5, 0.25].map((far) => near + way * far).find((x) => isOn(a, x) && isOn(b, x) && !same(heightNear(a, x), heightNear(b, x)));
++      if (found !== undefined) return found;
+     }
+   }
+   return null;
+diff --git a/src/tools/pieceGraph/PieceGraph.jsx b/src/tools/pieceGraph/PieceGraph.jsx
+index 438dbab03..7e374baf9 100644
+--- a/src/tools/pieceGraph/PieceGraph.jsx
++++ b/src/tools/pieceGraph/PieceGraph.jsx
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react';
++import React, { useRef, useState } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
+@@ -48,6 +48,7 @@ function DrawPieces({ questionData, read, onAction }) {
+   const [holding, setHolding] = useState({ piece: 0, end: 'a' });
+   const [nextKind, setNextKind] = useState('closed');
+   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  const gridRef = useRef(null);
+   const work = { pieces };
+   useReportToolWork(work);
+   useFieldUndoHistory({ questionData, fields: { pieces: [pieces, setPieces] }, onRestore: clearFeedback });
+@@ -86,8 +87,9 @@ function DrawPieces({ questionData, read, onAction }) {
+     event.stopPropagation();
+   };
+   const setKind = (as) => (held ? put(held.x, held.y, as) : setNextKind(as));
+-  const add = () => { change([...pieces, EMPTY]); hold(pieces.length, 'a'); };
+-  const remove = () => { change(pieces.length > 1 ? pieces.filter((_, at) => at !== index) : [EMPTY]); hold(Math.max(0, index - 1), 'a'); };
++  // Both buttons can switch themselves off, which would drop the keyboard's place; the grid is where the work goes on.
++  const add = () => { change([...pieces, EMPTY]); hold(pieces.length, 'a'); gridRef.current?.focus(); };
++  const remove = () => { change(pieces.length > 1 ? pieces.filter((_, at) => at !== index) : [EMPTY]); hold(Math.max(0, index - 1), 'a'); gridRef.current?.focus(); };
+ 
+   const check = () => {
+     const result = gradeToolCheck(pieceGraphGrader(), questionData, work);
+@@ -125,6 +127,7 @@ function DrawPieces({ questionData, read, onAction }) {
+         <div data-piece-frame="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
+           {grid.yLabel ? <p style={{ margin: '0 0 4px', textAlign: 'left', fontWeight: 700 }}>{grid.yLabel}</p> : null}
+           <svg
++            ref={gridRef}
+             role="application"
+             tabIndex={0}
+             aria-label={`Grid. The arrow keys move the ${END_NAMES[end]} of piece ${index + 1}. It is ${says(held)}.`}
+diff --git a/tests/browser/pieceGraph.mjs b/tests/browser/pieceGraph.mjs
+index a21a9a264..123777d4d 100644
+--- a/tests/browser/pieceGraph.mjs
++++ b/tests/browser/pieceGraph.mjs
+@@ -139,6 +139,19 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+       assert.ok(box.height <= room, `${where}: the grid (${Math.round(box.height)}px) fits between the task and the work bar (${Math.round(room)}px)`);
+     }
+     const back = async (selector) => { await page.evaluate(() => { document.activeElement?.blur(); }); await tabTo(page, selector); };
++    /** The keyboard's place is the grid, and all of the grid can be seen: no part of it is under the task card or the work bar. */
++    const onGrid = async (after) => {
++      assert.equal(await page.evaluate((grid) => Boolean(document.activeElement?.matches(grid)), GRID), true, `${where}: after ${after} the keyboard is on the grid`);
++      const hidden = await page.locator(GRID).evaluate((svg) => { const { left, right, top, bottom } = svg.getBoundingClientRect(); return [[left + 20, top + 8], [right - 20, top + 8], [left + 20, bottom - 8], [right - 20, bottom - 8]].filter(([x, y]) => !svg.contains(document.elementFromPoint(x, y))); });
++      assert.deepEqual(hidden, [], `${where}: after ${after} the whole grid can be seen`);
++    };
++    // Taking away the only piece switches the button off; the keyboard goes back to the grid.
++    await tabTo(page, GRID);
++    await page.keyboard.press('Space');
++    await tabTo(page, '[data-piece-remove]');
++    await page.keyboard.press('Enter');
++    await onGrid('Remove piece 1');
++    await page.evaluate(() => { document.activeElement?.blur(); });
+     assert.deepEqual(await words(page), ['Piece 1, first end: not placed yet.'], where);
+     assert.equal(await page.locator('[data-piece-add]').isDisabled(), true, `${where}: no second piece before the first is drawn`);
+     await tabTo(page, GRID);
+@@ -160,8 +173,10 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     assert.deepEqual(await words(page), ['Piece 1, first end: (−2, 0) arrow.'], where);
+     assert.deepEqual(await shown(page), { lines: [[[-8, -6], [1, 3]]], dots: [[1, 3, 'filled']], heads: [[-8, -6]] }, `${where}: an arrow reaches the edge of the grid`);
+     await back('[data-piece-add]');
++    // The page scrolled so that the grid's top is under the task card.
++    await page.locator(GRID).evaluate((svg) => window.scrollBy(0, svg.getBoundingClientRect().top - 60));
+     await page.keyboard.press('Enter');
+-    await back(GRID);
++    await onGrid('Add a piece');
+     await page.keyboard.press('ArrowRight');
+     await page.keyboard.press('ArrowDown');
+     await page.keyboard.press('Enter');
+diff --git a/tests/platform/pieceGraph.test.mjs b/tests/platform/pieceGraph.test.mjs
+index bd92477e2..b726c2660 100644
+--- a/tests/platform/pieceGraph.test.mjs
++++ b/tests/platform/pieceGraph.test.mjs
+@@ -165,8 +165,22 @@ test('a graph with two heights at one x is found, so the student can be told', (
+   Object.values(RIGHT).forEach((work) => assert.equal(twoHeightsAt(graphOf(work.pieces.map(spanOf))), null));
+   assert.equal(at([[-2, 0, '→'], [1, 3, '●']], [[1, -1, '●'], [4, -1, '→']]), 1);
+   assert.equal(at([[0, 0, '●'], [3, 0, '●']], [[2, 1, '●'], [5, 1, '●']]), 2, 'one piece over another');
+-  assert.equal(at([[-1, 0, '→'], [3, 0, '●']], [[-1, 1, '→'], [2, 1, '○']]), 2);
++  assert.equal(at([[-1, 0, '→'], [3, 0, '●']], [[-1, 1, '→'], [2, 1, '○']]), 1, 'not 2, which the second leaves out');
+   assert.equal(at([[0, 0, '●'], [3, 0, '●']], [[2, 0, '●'], [5, 0, '●']]), null, 'the same line twice is one graph');
++  // The x named is where the student has two heights, not an open dot beside it or a place where the pieces cross.
++  assert.equal(at([[1, 3, '○'], [2, 4, '→']], [[1, -1, '●'], [2, -1, '→']]), 2);
++  assert.equal(at([[0, 0, '●'], [2, 2, '●']], [[0, 2, '○'], [2, 0, '○']]), 0.5, 'they cross at the only whole step');
++  const rng = createRng('two heights');
++  let twice = 0;
++  for (let round = 0; round < 4000; round += 1) {
++    const one = () => ({ x: rng.int(-4, 4), y: rng.int(-3, 3), end: rng.pick(['closed', 'open', 'arrow']) });
++    const pieces = Array.from({ length: rng.int(2, 4) }, () => ({ a: one(), b: one() })).filter(({ a, b }) => a.x !== b.x);
++    const seen = drawn({ pieces });
++    const named = twoHeightsAt(graphOf(pieces.map(spanOf)));
++    if (named === null) LOOKED_AT.forEach((x) => assert.equal(seen(x).includes(','), false, `${JSON.stringify(pieces)} has two heights at ${x}`));
++    else { twice += 1; assert.ok(seen(named).includes(','), `${JSON.stringify(pieces)} has not two heights at ${named}`); }
++  }
++  assert.ok(twice > 1000 && twice < 3900, `${twice} graphs had two heights`);
+ });
+ 
+ test('numbers and rules are written as a book writes them, and a rule means its graph', () => {
+
+base-commit: c3b16ab31eee44940f52de23addaf39e4440dd1e
+-- 
+2.43.0
+
+
+From 3c9df3e4e0f7264a7233dfb613502953500e9212 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 23:55:38 +0000
+Subject: [PATCH 2/2] Switch ledger: piecewise fixes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/toolMath/pieceGraph/pieceMath.mjs.json     | 2 +-
+ .../switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json      | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+index f4dfdcaa5..85415e45d 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"0e916115e2cf4882","at":"+1,194 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
++{"key":"9d382ef8583d168b","at":"+1,203 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+index 84ae86cdb..558b5b98a 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"34d20c55d4a0f79f","at":"+1,192 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
++{"key":"ffbae7993559a616","at":"+1,195 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
+ ]
+-- 
+2.43.0
+
