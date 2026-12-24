@@ -21,6 +21,21 @@ All thirteen, the alternative records and both letter files apply as they are, l
 
 `tests/platform/switchLedger.test.mjs`, 14 of 14 on the tree after each re-cut (4, 5C, 5D, 5E), after 1B and 5F, after each letter patch on main and on the thirteen, and on the alternative form; 4, 5C, 5D and the thirteen on `498674247c56` too. Main `498674247c56` has its own CI green (lead, 02:38 UTC).
 
+## THE THIRTEEN ARE DONE on `60a4f37aa616`, 24 December 05:23 UTC: nothing red
+
+Tree `413c16435e7e`, the exact cut.
+
+| Run | Result |
+|---|---|
+| Platform suite | 22,695 tests: 22,693 pass, 0 fail, 2 skipped, exit 0. The two are main's own `real callable` tests, skipped in every earlier run of this lane; no patch of ours skips a test |
+| Emulator suites | 38 of 38 exit 0 |
+| Browser jobs of the list below | 5 of 5 pass |
+| CI's tool-test job with the plain checks | 21 of 21 commands exit 0 |
+| First load against `60a4f37aa616` | 0 files differ in content |
+| Our own page check; both teacher views | exit 0 |
+
+The whole list of 76 browser jobs ran on `5083a3cd6aac` only: 72 pass, 4 are the known local forced-colours row. The letter pair on this main: tool job 21 of 21, first load 0 files differ; its browser jobs, emulators, platform suite and click-through are still to finish.
+
 ## What runs (the lead's rule, 00:55 UTC: only what had not started, once)
 
 Near tests, CI's tool-test job, first load, our own check, all 38 emulator suites and the platform suite, for the thirteen and for the letter pair. Browser jobs:

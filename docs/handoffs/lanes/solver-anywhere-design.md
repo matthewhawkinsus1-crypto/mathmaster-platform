@@ -14,6 +14,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 ## NEWEST MAIN: `60a4f37aa616` (#966, #965; 24 Dec, 02:39 UTC)
 
 - Every patch applies as the same file (`slice-patches/restack-49867424/`, `letter-alone/`), ledger 0. Trees: thirteen `413c16435e7e`, alternative `c15a0288808b`, letter pair `fd8f0ee429db`.
+- **THE THIRTEEN ARE DONE HERE (05:23): nothing red.** Platform suite 22,693 pass, 0 fail, 2 skipped (main's own two); emulators 38 of 38; browser jobs 5 of 5; tool job 21 of 21; first load 0 files differ. Next: the letter pair's 38 browser jobs, emulators, platform suite, click-through.
 - **The queue is `$S/ci/chain14.sh`, log `$S/ci/chain14.progress`** (it replaced `chain13.sh`, of which only our page check and the two-view check had finished). Run it again to resume. `$S/n9a` thirteen, `$S/n9b` letter pair, `$S/n9m` main; `emu20A`, `emu20B`, `$S/light16`, `out/m20`.
 
 ## BEFORE THAT: `498674247c56` (#964, #925, #926; 24 Dec). The chain to use: `slice-patches/restack-49867424/`
