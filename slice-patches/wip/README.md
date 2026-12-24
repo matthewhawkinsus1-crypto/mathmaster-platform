@@ -19,7 +19,9 @@
 | B5 | the same file | `e0c52d6e22d04440f03ae43ad9b2bd4f933439a0` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
 | B6 | the same file | `caad5addd312a65251b67165afdea26ce2ee2f9d` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
-## A patch of its own: REVIEW-CLEAR-OF-SUBMIT (polish walk row 577)
+## REVIEW-CLEAR-OF-SUBMIT (polish walk row 577): a duplicate of Q441's patch; do not take both
+
+**Take the other one:** `20-TEACHER-REVIEW-CLEARS-SUBMIT.patch` on `claude/lane-polish-fixes`, sha256 `737d3970b0e339258277bad1b94ef4af605d9f23f897aa9c3df31cc2a22cc56a`. It was audited first, the owner has answered it (Q441), and it also clears the number keypad, which this one does not. This draft is kept for its browser check only. Its full suites were stopped and never finished. What follows was written before that was known.
 
 Asked for by the lanes lead, 24 December, 05:38 UTC. It stands alone on main `60a4f37aa616`, needs none of the ten, and also applies on top of them.
 
