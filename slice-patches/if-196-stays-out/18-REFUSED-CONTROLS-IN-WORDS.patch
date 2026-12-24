@@ -1,0 +1,436 @@
+From a1accdf194252a69f06e6754a27cf7ef9943beca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:06:39 +0000
+Subject: [PATCH 1/2] A class control that is refused says so in words
+
+Pop-ups under the Warm-Up, Classwork, Practice and DOL controls, the feedback
+release and bulk edits said "Missing or insufficient permissions." They now
+use the app's own sentence, as the Live Challenge screens do. The harness's
+refusals carry the SDK's own error name.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/refused-controls-in-words.md        |  11 ++
+ .../controls/assignmentLibraryControls.js     |   3 +-
+ src/app/teacher/controls/dolClassControls.js  |  11 +-
+ .../teacher/controls/warmupSectionControls.js |   5 +-
+ src/app/teacher/refusedInWords.js             |  10 ++
+ .../browser/teacherWorkflow/fakeFirestore.js  |   4 +-
+ .../refusedControlsInWordsJourneys.mjs        | 121 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ tests/platform/refusedInWords.test.mjs        |  19 +++
+ 10 files changed, 181 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/refused-controls-in-words.md
+ create mode 100644 src/app/teacher/refusedInWords.js
+ create mode 100644 tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+ create mode 100644 tests/platform/refusedInWords.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index eb9ba3b9f..abbb30bce 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -837,6 +837,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A class control that is refused says so in words
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+       - name: A question opens on its work, however late its tool arrives
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/refused-controls-in-words.md b/docs/plans/switch-ledger/notes/refused-controls-in-words.md
+new file mode 100644
+index 000000000..a2042b800
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/refused-controls-in-words.md
+@@ -0,0 +1,11 @@
++# A class control that is refused says so in words (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** when a change did not save, some of a teacher's pop-ups gave the database's own words. "Could not close Classwork" had under it "Missing or insufficient permissions."
++
++**What changes:** it says "Something went wrong on our side. Try again in a moment.", the sentence the Live Challenge screens already use. With no internet: "Can't reach MathMaster right now. Check the Wi-Fi and try again." This is for the Warm-Up, Classwork, Practice and DOL controls, "Release Feedback to Students", and changing several lessons at once.
++
++**What does not:** the pop-up's title, when a control is refused, and any sentence MathMaster itself wrote about why.
++
++Held by `tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs`.
+diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
+index 69d5bde35..1ee51478d 100644
+--- a/src/app/teacher/controls/assignmentLibraryControls.js
++++ b/src/app/teacher/controls/assignmentLibraryControls.js
+@@ -11,6 +11,7 @@ import { manageAssignmentLifecycle } from '../../../services/assessmentLifecycle
+ import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
+ import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
+ import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
++import { refusedInWords } from '../refusedInWords.js';
+ 
+ export function createAssignmentLibraryControls(
+   confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+@@ -141,7 +142,7 @@ export function createAssignmentLibraryControls(
+       return true;
+     } catch (error) {
+       console.error(error);
+-      toastError('Bulk update failed', error.message);
++      toastError('Bulk update failed', refusedInWords(error));
+       return false;
+     } finally {
+       setBulkBusy(false);
+diff --git a/src/app/teacher/controls/dolClassControls.js b/src/app/teacher/controls/dolClassControls.js
+index 094e55c7b..d3ef6a6f2 100644
+--- a/src/app/teacher/controls/dolClassControls.js
++++ b/src/app/teacher/controls/dolClassControls.js
+@@ -10,6 +10,7 @@ import { resolveTeacherGrantedExtraAttempts } from '../../../attemptPolicy';
+ import { getDOLState, localDateKey } from '../../../assignmentLifecycle';
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy } from '../../student/assignmentRuntimeHelpers.js';
+ import { formatStudentName } from '../../../platform/studentName';
++import { refusedInWords } from '../refusedInWords.js';
+ 
+ export function createDolClassControls(
+   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
+@@ -48,7 +49,7 @@ export function createDolClassControls(
+       toastSuccess('Feedback released', `Students in ${assignment.title} can now see their results.`);
+     } catch (error) {
+       console.error(error);
+-      toastError('Could not release assessment feedback', error.message);
++      toastError('Could not release assessment feedback', refusedInWords(error));
+     } finally {
+       setFeedbackReleaseBusyId(null);
+     }
+@@ -167,7 +168,7 @@ export function createDolClassControls(
+       }
+     } catch (error) {
+       console.error(error);
+-      toastError('Could not open DOL', error.message);
++      toastError('Could not open DOL', refusedInWords(error));
+     } finally {
+       setDolUnlockBusyKey(null);
+     }
+@@ -204,7 +205,7 @@ export function createDolClassControls(
+       toastSuccess('Extra DOL attempt granted', `${classLabel} now has ${Math.min(20, currentBonus + 1)} teacher-granted extra DOL attempt${Math.min(20, currentBonus + 1) === 1 ? '' : 's'}.`);
+     } catch (error) {
+       console.error(error);
+-      toastError('Could not grant DOL attempt', error.message);
++      toastError('Could not grant DOL attempt', refusedInWords(error));
+     } finally {
+       setDolAttemptGrantBusyKey(null);
+     }
+@@ -256,7 +257,7 @@ export function createDolClassControls(
+       }
+     } catch (error) {
+       console.error(error);
+-      toastError('Could not grant DOL attempt', error.message);
++      toastError('Could not grant DOL attempt', refusedInWords(error));
+     } finally {
+       setDolAttemptGrantBusyKey(null);
+     }
+@@ -372,7 +373,7 @@ export function createDolClassControls(
+       toastSuccess(success[0], success[1]);
+     } catch (error) {
+       console.error(error);
+-      toastError('Could not change the DOL', error.message);
++      toastError('Could not change the DOL', refusedInWords(error));
+     } finally {
+       setDolControlBusyKey(null);
+     }
+diff --git a/src/app/teacher/controls/warmupSectionControls.js b/src/app/teacher/controls/warmupSectionControls.js
+index e37554fa8..ce3762852 100644
+--- a/src/app/teacher/controls/warmupSectionControls.js
++++ b/src/app/teacher/controls/warmupSectionControls.js
+@@ -10,6 +10,7 @@ import {
+   earlySectionAccessState, getWarmupState, getSectionAccessState as getSectionAccessStateForAnyone, localDateKey,
+   opensEarlyByPrerequisite,
+ } from '../../../assignmentLifecycle';
++import { refusedInWords } from '../refusedInWords.js';
+ 
+ export function createWarmupSectionControls(
+   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classSchedule, setWarmupControlBusyKey,
+@@ -149,7 +150,7 @@ export function createWarmupSectionControls(
+       console.error(error);
+       toastError(
+         action === 'timer' ? 'Could not set Warm-Up timer' : `Could not ${action} Warm-Up`,
+-        error.message,
++        refusedInWords(error),
+       );
+     } finally {
+       setWarmupControlBusyKey(null);
+@@ -210,7 +211,7 @@ export function createWarmupSectionControls(
+       toastSuccess(`${label} ${nextState}`, `${assignment.title} · ${classLabel}`);
+     } catch (error) {
+       console.error(error);
+-      toastError(`Could not ${nextState === 'open' ? 'open' : 'close'} ${label}`, error.message);
++      toastError(`Could not ${nextState === 'open' ? 'open' : 'close'} ${label}`, refusedInWords(error));
+     } finally {
+       setSectionAccessBusyKey(null);
+     }
+diff --git a/src/app/teacher/refusedInWords.js b/src/app/teacher/refusedInWords.js
+new file mode 100644
+index 000000000..5ded87041
+--- /dev/null
++++ b/src/app/teacher/refusedInWords.js
+@@ -0,0 +1,10 @@
++/*
++ * What a control's pop-up says when a change was refused: MathMaster's own
++ * sentence if it wrote one, else the app's, never the database's "Missing or
++ * insufficient permissions." The same as teacherErrorSentence
++ * (../../platform/teacher/teacherErrorWords.js), whose import here would make
++ * a chunk of its own, named in every student's first load.
++ */
++import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
++
++export const refusedInWords = (error) => studentErrorSentence(error, 'Something went wrong on our side. Try again in a moment.');
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index ae313ca6b..126bc2f86 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -608,7 +608,7 @@ export const setDoc = async (ref, data, options) => { recordClientWrite('set', r
+ // harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
+ let refuseUpdate = false;
+ export const updateDoc = async (ref, ...args) => {
+-  if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }); }
++  if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
+   recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
+ };
+ export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
+@@ -690,7 +690,7 @@ export const harnessStore = {
+   resetStats: () => { Object.values(stats).forEach((map) => map.clear()); clientWrites.length = 0; },
+   refuseNextUpdate: () => { refuseUpdate = true; },
+   failNextBatchCommit: (message = 'The harness rejected this batch.', code = 'unavailable') => {
+-    failingBatchCommits.push(Object.assign(new Error(message), { code }));
++    failingBatchCommits.push(Object.assign(new Error(message), { name: 'FirebaseError', code }));
+     return failingBatchCommits.length;
+   },
+   // One document as stored, and back: how the draft journeys carry what one
+diff --git a/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs b/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+new file mode 100644
+index 000000000..f1b9b8b8d
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+@@ -0,0 +1,121 @@
++// A CLASS CONTROL THAT IS REFUSED SAYS SO IN WORDS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher closed Classwork in the middle of class, the change did not save,
++// and the pop-up under "Could not close Classwork" was the database's own
++// "Missing or insufficient permissions." Here each control on Home, the
++// feedback release in Grades and a bulk move in Assignments is refused once:
++// the pop-up has the app's own sentence. Then the control works.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const RAW = 'Missing or insufficient permissions.';
++const SAID = 'Something went wrong on our side. Try again in a moment.';
++const KEY = 'mm-teacher-workflow-harness-db-v1';
++
++for (const [label, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  const home = async (query) => {
++    await page.goto(`${PAGE}?${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++    await page.waitForTimeout(2000);
++  };
++  const go = async (name) => {
++    const place = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await place.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await place.click();
++    await page.waitForTimeout(1500);
++  };
++  const refuse = () => page.evaluate(() => window.__mmHarnessStore.refuseNextUpdate());
++  const refused = async (title, what) => {
++    const toast = page.locator('.mm-toast', { hasText: title }).first();
++    await toast.waitFor({ timeout: 15000 }).catch(() => {});
++    const said = (await toast.count()) ? await toast.innerText() : 'no pop-up';
++    check(said.includes(SAID) && !said.includes(RAW), `${label}: ${what} refused, says so in words`, JSON.stringify(said));
++    return toast;
++  };
++  const clear = async () => { for (const close of await page.locator('.mm-toast button').all()) await close.click().catch(() => {}); };
++  const press = async (name) => {
++    await page.locator('main').getByRole('button', { name, exact: true }).first().click();
++    // "Not today" asks for the other day first.
++    if (name === 'Not today…') await page.getByRole('button', { name: 'Move DOL', exact: true }).click();
++    const dialog = page.getByRole('alertdialog').or(page.getByRole('dialog')).last();
++    await dialog.waitFor({ timeout: 10000 });
++    return dialog;
++  };
++
++  await home('reset=1');
++  for (const [name, title] of [['Close', 'Could not close Warm-Up'], ['Close Classwork', 'Could not close Classwork'], ['Open now', 'Could not open DOL'], ['Not today…', 'Could not change the DOL'], ['+1 attempt', 'Could not grant DOL attempt']]) {
++    const dialog = await press(name);
++    await refuse();
++    await dialog.getByRole('button').last().click();
++    const toast = await refused(title, name);
++    if (SHOTS && name === 'Close Classwork') { await toast.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `refused-${label}.png`) }); }
++    await clear();
++  }
++  await (await press('Close Classwork')).getByRole('button', { name: 'Close Classwork' }).click();
++  await page.locator('.mm-toast', { hasText: 'Classwork closed' }).waitFor({ timeout: 15000 }).catch(() => {});
++  check(await page.locator('.mm-toast', { hasText: 'Classwork closed' }).count() === 1, `${label}: the next try closes Classwork`);
++
++  if (label === 'laptop') {
++    await go(/Assignments/);
++    await page.locator('[data-assignment-card] input[aria-label^="Select "]').first().check();
++    await page.evaluate((raw) => window.__mmHarnessStore.failNextBatchCommit(raw, 'permission-denied'), RAW);
++    const folders = page.locator('.mm-bulkbar select').first();
++    const names = await folders.locator('option').allInnerTexts();
++    await folders.selectOption({ index: names.length - 1 });
++    await refused('Bulk update failed', 'a bulk move');
++    await clear();
++
++    // A Quiz whose feedback waits for the teacher.
++    await home('reset=1&colleague=1');
++    await page.evaluate((key) => {
++      const db = JSON.parse(localStorage.getItem(key));
++      const lesson = db.find(([where]) => where === 'assignments/a-shared')[1];
++      lesson.sections = lesson.sections.map((section) => ({ ...section, role: 'quiz', type: 'quiz', activityRole: 'quiz', questions: (section.questions || []).map((question) => ({ ...question, activityRole: 'quiz' })) }));
++      localStorage.setItem(key, JSON.stringify(db));
++    }, KEY);
++    await home('colleague=1');
++    await go(/Grades$/);
++    const release = page.getByRole('button', { name: 'Release Feedback to Students' });
++    const pick = page.locator('main select').filter({ hasText: 'Choose an assignment' }).first();
++    await pick.waitFor({ timeout: 20000 });
++    if (await pick.isDisabled()) await page.getByRole('button', { name: /Algebra I — Period 1/ }).first().click();
++    await page.waitForTimeout(1000);
++    await pick.selectOption('a-shared');
++    await release.click();
++    const dialog = page.getByRole('alertdialog').or(page.getByRole('dialog')).last();
++    await dialog.waitFor({ timeout: 10000 });
++    await refuse();
++    await dialog.getByRole('button').last().click();
++    await refused('Could not release assessment feedback', 'the feedback release');
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA refused control says so in words.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 30e10b395..411b0f551 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -215,6 +215,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradebookTableJourneys']],
+   // Where the built-in AI cannot run, a teacher reads who to ask.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/aiNotSetUpJourneys']],
++  // The database's own sentence under "Could not close Classwork".
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/refusedControlsInWordsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+diff --git a/tests/platform/refusedInWords.test.mjs b/tests/platform/refusedInWords.test.mjs
+new file mode 100644
+index 000000000..9648ac8ef
+--- /dev/null
++++ b/tests/platform/refusedInWords.test.mjs
+@@ -0,0 +1,19 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { refusedInWords } from '../../src/app/teacher/refusedInWords.js';
++import { TEACHER_ERROR_GENERIC, teacherErrorSentence } from '../../src/platform/teacher/teacherErrorWords.js';
++
++const raised = (name, code, message) => Object.assign(new Error(message), { name, code });
++
++test('a refused control says what the other teacher screens say', () => {
++  const refused = raised('FirebaseError', 'permission-denied', 'Missing or insufficient permissions.');
++  assert.equal(refusedInWords(refused), TEACHER_ERROR_GENERIC);
++  const dropped = raised('FirebaseError', 'unavailable', 'The connection was lost.');
++  assert.equal(refusedInWords(dropped), teacherErrorSentence(dropped));
++  assert.match(refusedInWords(dropped), /Check the Wi-Fi/);
++  assert.equal(refusedInWords(new TypeError('x.map is not a function')), TEACHER_ERROR_GENERIC);
++});
++
++test('a sentence MathMaster wrote is kept', () => {
++  assert.equal(refusedInWords(new Error('This class has no meeting on that day.')), 'This class has no meeting on that day.');
++});
+
+From 16aad598cee4bd68fd3ac3a555a3b2a1aca87ad4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:06:39 +0000
+Subject: [PATCH 2/2] Ledger: A refused control says so in words, not the
+ database's, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../teacher/controls/assignmentLibraryControls.js.json    | 2 ++
+ .../src/app/teacher/controls/dolClassControls.js.json     | 8 +++++++-
+ .../app/teacher/controls/warmupSectionControls.js.json    | 5 +++++
+ .../switch-ledger/src/app/teacher/refusedInWords.js.json  | 3 +++
+ 4 files changed, 17 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/refusedInWords.js.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+index 8f98691fa..977627b9d 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"56d20d0804d3793e","at":"+145","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+index c72fb15a5..435ff6a55 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+@@ -1,4 +1,10 @@
+ [
++{"key":"4d9f0be23db40f66","at":"+171","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"61024bffd66e2fb7","at":"+32","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+-{"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"}
++{"key":"6dc1243ceb6ce421","at":"+52","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"792e0d6c5659d365","at":"+208","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"792e0d6c5659d365#2","at":"+260","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
++{"key":"db507a5cc80b4b06","at":"+376","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"fc17f9cf64253afc","at":"+13","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
+new file mode 100644
+index 000000000..3853b92e2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"081421d151e037d4","at":"+153","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"8f4e30d07d645efa","at":"+214","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"ac3f0ff7bd27a206","at":"+13","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/refusedInWords.js.json b/docs/plans/switch-ledger/src/app/teacher/refusedInWords.js.json
+new file mode 100644
+index 000000000..3b05d491f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/refusedInWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"65e15d8ea4de6f52","at":"+1,10 (added)","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
++]

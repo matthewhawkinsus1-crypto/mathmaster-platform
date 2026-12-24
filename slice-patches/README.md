@@ -19,7 +19,8 @@
 ![The pop-up after Close Classwork is refused, before and after](pictures/refused-controls-in-words.jpg)
 
 - It covers Warm-Up, Classwork, Practice and DOL controls, "Release Feedback to Students", and changing several lessons at once. The app already uses both sentences elsewhere. A sentence MathMaster's own server wrote about why still shows.
-- **sha256** `f751a5931a4cac2a3ca9222189fac5fb30893bdef24399eb16a9ac16bddc6978`. **Base:** the end of the twelve landing files, tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`. **It gives:** `1cf2950534518cc1a71c2ef7fd8cf97e670ab56f`.
+- **sha256** `f751a5931a4cac2a3ca9222189fac5fb30893bdef24399eb16a9ac16bddc6978`. **Base:** the tree the twelve landing files start from, `70fba0babe18086961f92151c84ba7f0f1833600`. **It gives:** `1cf2950534518cc1a71c2ef7fd8cf97e670ab56f`.
+- **To land after the whole set,** use `if-196-stays-out/18-REFUSED-CONTROLS-IN-WORDS.patch` instead: the same change, with the list of browser checks joined.
 - **Full run:** 22,700 tests, 22,698 pass, 0 fail, 2 skipped; tool tests 2,047 of 2,047; 21 plain checks exit 0. No emulator suite was run.
 - **Browser check:** `refusedControlsInWordsJourneys.mjs`, laptop and phone, in GitHub's fonts: 14 pass. On the old code 12 fail.
 - **First load,** as written: teacher +47 bytes, student 0.

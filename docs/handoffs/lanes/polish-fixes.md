@@ -274,3 +274,5 @@ Seen while fixing, and not fixed here. New ones go to the polish walk lane.
 | --- | --- |
 | After a student is permanently deleted, the sentence saying so is above the window | Reproduced: about 5,000 pixels up at 1366x768. Already cured by `ADMIN-ANSWER-IN-SIGHT` in `landing-approved/04-BATCH-EIGHT.patch`; the deletion is now in its browser check (`if-196-stays-out/17`) |
 | Teacher accounts says each listed teacher gets "the full roster, every grade and every student's work" | Not true of what the code grants: a teacher reads the students assigned to them. Facts sent to the lead; the words are the owner's |
+
+Row 241's next part, `REFUSED-CONTROLS-IN-WORDS` (batch nineteen), is published: with audit nine, and it waits for the owner. Row 576, the Teacher accounts words (Q421), is stopped: "Each teacher listed here can sign in" is untrue of a revoked teacher, who stays in the list. The lead has it.
