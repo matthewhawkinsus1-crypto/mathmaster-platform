@@ -901,7 +901,9 @@ All three together: tree `77c4ad9a546a`, ledger 0. **"To show"** in row 37 is on
 - **Old, prerequisites:** "From MathMaster's authored prerequisite map (teacher-reviewable; not a TEA claim) and prerequisite standards authored on the questions."
 - **New:** "What each standard builds on, from MathMaster's own list and from the questions. The list is not from the state (TEA)."
 
-**Under way on all three together:** the full suite, and six browser jobs on rig `ea9fbd901`.
+**The full suite on all three together,** main `df50a21a8c9c`, tree `77c4ad9a546a`, 09:40 to 10:52 UTC: **22,907 unit tests: 22,905 pass, 0 fail, 2 skipped** (emulator only). Lint, build, the 22 plain checks and `tests/tools` exit 0.
+
+**Six browser jobs on it,** rig `ea9fbd901`: **6 of 6 pass**, no alarm (`browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `teacher`, `teacher-case-review`, `pass3-student-journeys`, `teacher-new-view`). Not run: the other browser jobs, the 38 emulator suites, and any of these on `96734c77e0d3`, where the code is the same.
 
 ## Second versions of the two late-answer drafts (P82, P81)
 
