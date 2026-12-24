@@ -1,4 +1,6 @@
 [
+{"key":"11d567bd08086670","at":"+19","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 {"key":"ba0ce675522ea3e4","at":"+79","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
-{"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+{"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+{"key":"ffcccc63ef1e8cf1","at":"+83","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"}
 ]

@@ -426,7 +426,11 @@ const handlers = {
       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
     };
   },
-  resolveSignedInRole: () => ({ role: 'teacher' }),
+  // ?serverAdmin=1: the server names the administrator while the sign-in's labels do not show it yet.
+  resolveSignedInRole: () => ({
+    role: 'teacher',
+    ...(new URLSearchParams(window.location.search).get('serverAdmin') === '1' ? { rootAdmin: true } : {}),
+  }),
   // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
   applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
     const cls = requireClassTeacher(classId);

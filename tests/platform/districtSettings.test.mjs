@@ -141,7 +141,7 @@ test('a read is getDoc of the same document; a listener onSnapshot of it with th
 /** toSession as src/auth/AuthProvider.jsx has it, run on its own (its display name helper stubbed). */
 const toSession = (() => {
   const source = read('src/auth/AuthProvider.jsx');
-  const start = source.indexOf('function toSession(firebaseUser, claims) {');
+  const start = source.indexOf('function toSession(firebaseUser, claims, resolution) {');
   assert.ok(start >= 0, 'AuthProvider.jsx turns the claims into the session in toSession');
   const end = source.indexOf('\n}\n', start);
   return new Function('sessionDisplayName', `${source.slice(start, end + 2)}\nreturn toSession;`)(() => 'A Name');
@@ -161,7 +161,7 @@ test('no claim, today\'s every sign-in, is no district: the session says null an
     assert.equal(callerDistrict(session), null, JSON.stringify(claims));
   }
   // Every other field of the session is what it was.
-  assert.deepEqual(Object.keys(toSession(user, { role: 'teacher' })), ['uid', 'role', 'studentId', 'district', 'email', 'displayName', 'photoURL', 'classPeriod', 'accessLevel', 'isRootAdmin', 'assignmentRepairer']);
+  assert.deepEqual(Object.keys(toSession(user, { role: 'teacher' })), ['uid', 'role', 'studentId', 'district', 'email', 'displayName', 'photoURL', 'classPeriod', 'accessLevel', 'isRootAdmin', 'serverSaysAdmin', 'assignmentRepairer']);
 });
 
 test('a malformed claim, or no session at all, answers no district and never throws', () => {

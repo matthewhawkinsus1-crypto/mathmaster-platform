@@ -29,20 +29,12 @@ test('the root administrator is one fixed account, in any letter case, and nobod
 // Three modules have to name the administrator, and two of them cannot import
 // the third: `functions/lib/auth.js` is CommonJS and needs the address while it
 // is still initialising, so it reads the .cjs mirror. If those two files ever
-// drift, the server and the browser would enforce different administrators —
-// the browser would offer Admin Mode to an account the callables refuse, which
-// is exactly the loop this test exists to prevent.
+// drift, two parts of the server would enforce different administrators.
 test('every declaration of the administrator identity agrees', () => {
   const cjs = require('../../functions/shared/rolePolicyIdentity.cjs');
   assert.equal(cjs.ROOT_ADMIN_EMAIL, rolePolicy.ROOT_ADMIN_EMAIL);
   assert.equal(auth.ROOT_ADMIN_EMAIL, rolePolicy.ROOT_ADMIN_EMAIL);
-  // ...and nobody re-declares it as a literal of their own.
-  const appSource = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
-  assert.equal(
-    appSource.includes(`'${rolePolicy.ROOT_ADMIN_EMAIL}'`),
-    false,
-    'src/App.jsx must import ROOT_ADMIN_EMAIL rather than hard-coding it',
-  );
+  // The browser holds no address at all (administratorFromServer.test.mjs).
 });
 
 test('a refused administrative call names the account it requires', () => {
@@ -68,7 +60,7 @@ test('the Path audit no longer tells the wrong account to refresh its token', ()
     auditSource.indexOf('export default function PathCoverageAudit'),
   );
   assert.equal(friendly.includes('Sign out and back in as Root Admin'), false);
-  assert.match(friendly, /ROOT_ADMIN_EMAIL/);
+  assert.match(friendly, /restricted to the MathMaster root administrator\. Sign in with that account/);
 });
 
 test('permanent student deletion requires an exact typed confirmation', () => {

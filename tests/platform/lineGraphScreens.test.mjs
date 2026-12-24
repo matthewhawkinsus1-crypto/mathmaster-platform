@@ -292,11 +292,11 @@ test('the canvas resets its cursor, held point and announcement before a key can
 test('the console offers Graph the Line to every teacher once its modes are launched, and to the administrator alone in a preview', () => {
   const teacher = read('../../src/components/liveChallenge/LiveChallengeTeacher.jsx');
   assert.match(teacher, /const LINE_GRAPH_LAUNCHED = LINE_GRAPH_MODE_IDS\.every\(\(id\) => getChallengeMode\(id\)\.teacherSelectable\);/);
-  assert.match(teacher, /const lineGraphOffered = LINE_GRAPH_LAUNCHED \|\| isRootAdminEmail\(signedInEmail\);/);
+  assert.match(teacher, /const lineGraphOffered = LINE_GRAPH_LAUNCHED \|\| canAdminister;/);
   assert.match(teacher, /\{lineGraphOffered && <option value=\{LINE_GRAPH_GAME\}>\{LINE_GRAPH_LAUNCHED \? 'Graph the Line' : 'Graph the Line \(preview\)'\}<\/option>\}/);
   assert.match(teacher, /\{LINE_GRAPH_LAUNCHED \? '' : ' In preview: only you can launch it\.'\}/);
   assert.match(teacher, /const lineMode = lineGraphOffered && challengeMode === LINE_GRAPH_GAME;/);
-  assert.match(teacher, /import \{ isRootAdminEmail \} from '\.\.\/\.\.\/\.\.\/functions\/shared\/rolePolicy\.mjs';/);
+  assert.match(read('../../src/app/teacher/TeacherWorkspace.jsx'), /<LiveChallengeTeacher[^>]*canAdminister=\{rootAdminUiEligible\}/);
   LINE_GRAPH_MODE_IDS.forEach((id) => assert.equal(getChallengeMode(id).teacherSelectable, true, `${id} is launched`));
   // The server's gate stays for any mode that is not offered yet.
   const server = executableSource(functionsBackendSource());

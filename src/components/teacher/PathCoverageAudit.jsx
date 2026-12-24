@@ -14,7 +14,6 @@ import { PATH_WEB_RELEASE } from '../../platform/path/pathRelease.js';
 import { COMPAT, COMPAT_LABEL, buildToolSupportMatrix } from '../../platform/supports/toolSupportMatrix.js';
 import { PATH_TOOL_IDS } from '../../../functions/shared/pathToolContracts.mjs';
 import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../../functions/shared/rolePolicy.mjs';
 import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH } from '../../platform/ccmr/assessmentCoverageAudit.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
 
@@ -106,7 +105,7 @@ const friendlyPathError = (caught, fallback) => {
   }
   if (code === 'permission-denied') {
     if (detail && detail.includes('@')) return `${fallback} ${detail}`;
-    return `${fallback} This action is restricted to the MathMaster root administrator (${ROOT_ADMIN_EMAIL}).`;
+    return `${fallback} This action is restricted to the MathMaster root administrator. Sign in with that account to use it.`;
   }
   return `${detail || fallback}${suffix}`;
 };

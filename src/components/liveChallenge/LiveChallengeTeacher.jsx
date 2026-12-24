@@ -18,7 +18,6 @@ import { acceptChallengeSnapshot, calibrateChallengeClock } from '../../../funct
 import { leaderboardOptionsFor } from '../../../functions/shared/liveChallengeScoring.mjs';
 import { rushConfigProblem } from '../../../functions/shared/graphFeatureRushConfig.mjs';
 import { INEQUALITY_RUSH_MODE_ID, RUSH_MODE_ID, SYSTEMS_RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mjs';
-import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { CLASSIC_SETUP_CHOICES, getChallengeMode } from '../../../functions/shared/liveChallengeModes.mjs';
 import { solverRaceFocusCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
 import { LINE_GRAPH_MODE_IDS } from '../../../functions/shared/lineGraphRules.mjs';
@@ -342,6 +341,7 @@ export default function LiveChallengeTeacher({
   classes = [],
   courseProfiles = {},
   signedInEmail = '',
+  canAdminister = false,
   assignments = [],
   onLinkWarmupChallenge = null,
 }) {
@@ -605,7 +605,7 @@ export default function LiveChallengeTeacher({
   // teacher-selectable — the server's own switch. A mode that is not is a
   // preview, which createLiveChallenge launches for the platform administrator
   // only, so then the create panel offers it to the administrator alone.
-  const lineGraphOffered = LINE_GRAPH_LAUNCHED || isRootAdminEmail(signedInEmail);
+  const lineGraphOffered = LINE_GRAPH_LAUNCHED || canAdminister;
   const lineMode = lineGraphOffered && challengeMode === LINE_GRAPH_GAME;
   // A game with its own settings: no Warm-Up link, no bank question style,
   // no speed setting — and its own setup panel.
