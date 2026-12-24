@@ -11,7 +11,7 @@ By the lead's order: reported first, then cut. Main `96734c77e0d3`, rig `ea9fbd9
 | `support-cards-one-press`, on top of `mark-contacted-once` | `f280d896f38185b9cd26dbc2bd39b7a3d13daf79c395f7d2752d4922bce3cad9` | `2c4e72a989a2` | a double click on the seven other card buttons; three of them also acted on the next student |
 | `save-contact-once` | `76b731996c833f5a2e9138e5ade74de2fe76c5e2e6eff94a7a7a703ac643263b` | `10b9b3772c53` | two contacts saved for one |
 
-Browser check, both views: main 7 and 5 wrong, patched 0. First load 0, 0, 0 each. Ledger exit 0. With audit three.
+Browser check, both views: main 7 and 5 wrong, patched 0. First load 0, 0, 0 each. Ledger exit 0. **With audit two,** by the lead's word. Landing order, and the pairs that turn the ledger red in one pull request: the first-hour README.
 
 **The full platform suite** is running on all six first-hour patches together on this main, tree `2660b7125bd3`. A first start was stopped within minutes: its joined ledger record was not joined.
 

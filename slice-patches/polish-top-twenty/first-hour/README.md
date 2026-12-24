@@ -79,7 +79,27 @@ Nothing on the page says so.
 - **With both:** all eight buttons act once, both views; 0 wrong. Before: 7 wrong in classic, 5 of 5 tried in the new view.
 - Own tests: 5 and 3; on main 2 and 1 red; each break red. Ledger exit 0. First load 0, 0, 0 for each.
 - **What it costs a teacher:** two quick single presses in one place, one for each of two students, count as one double click, so the second is not taken. They press again.
-- **Landing order:** 1, then 1a. 1b is free. When 1a is on main, row 6 needs its ledger record cut again (`StudentSupportDashboard.jsx.json`); when 1b is, the contact patch does (`ParentContactCenter.jsx.json`). Their code goes on as it is.
+- **Landing order:** see the next section.
+
+## Landing order, and what cannot share a pull request
+
+1. `mark-contacted-once`.
+2. `support-cards-one-press`, after 1 is on main.
+3. `take-off-the-follow-up-list` (row 6), after 1 is on main and with the owner's yes. If 2 is on main too, its ledger record must be cut again first.
+
+`save-contact-once`, `gradebook-keeps-its-lesson` and `contact-closes-its-follow-up` need none of these. Tried on main `96734c77e0d3`, the ledger run against main:
+
+| In one pull request | |
+| --- | --- |
+| `mark-contacted-once` and `support-cards-one-press` | **ledger red** |
+| `mark-contacted-once` and `take-off-the-follow-up-list` | **ledger red** |
+| those three together | **do not go on together:** `StudentSupportDashboard.jsx.json` |
+| `save-contact-once` and `contact-closes-its-follow-up` | **do not go on together:** `ParentContactCenter.jsx.json`. Whichever is second needs its record cut again |
+| `mark-contacted-once` with `save-contact-once`, row 10 or the contact patch; row 10 with the contact patch | ledger exit 0 |
+
+It is always the record, never the code: all six together, with the records joined, are what the full suite is running on. If two of a red pair are wanted in one pull request, a joined record must be cut and audited.
+
+Nothing stored is repaired or looked at by any of them.
 
 ## Row 13: mended by #928
 
