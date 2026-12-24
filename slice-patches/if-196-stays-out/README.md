@@ -44,13 +44,13 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | Plain checks with files 16 to 19, file 18 at its first cut (tree `dada1564dfa0`) | 20 of 21 exit 0. The ledger, run against the end of the twelve, is exit 1: see below |
 | Full platform run with files 16 to 19, what lands (tree `48d89e105e52`) | Waiting its turn |
 | Full platform run with files 16 to 20 (tree `c425f8d51dc5`) | After that |
-| Full platform run with file 16 | Waiting its turn |
+| Full platform run with file 16 (tree `1cca690d1291`) | 22,866 of 22,868 pass, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
 
 First load for file 16, against file 15: no change as written on any page.
 
 ## The audit
 
-Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. **Take** files 17 and 19. **Take** file 18 at its second cut. File 20 is with them.
+Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, and so has file 16; the run with 17 to 19 in is to come. **Take** files 17 and 19. **Take** file 18 at its second cut. File 20 is with them.
 
 **How it lands (the lead, 24 December):** the files go in as **one pull request** after the twelve, cut on the main of the day, with a ledger-only commit at the end. **File 18 is in** (Q430). **File 20 stays out until the owner answers it.** The set with 13 and 15 to 19 ends at tree `48d89e105e524eea5c8f4df6ac682583a741b7e3`.
 
