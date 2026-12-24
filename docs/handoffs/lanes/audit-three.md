@@ -2,6 +2,31 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 05:24 UTC: row 147 on both screens: TAKE once the owner says yes to O28
+
+**Covers:** `TEST-CHECKS-WORDS-BOTH-SCREENS.patch` `b89200a11094`, `claude/lane-polish-fixes-teacher-data`, alone on main `60a4f37aa616`. Tree `fedc128aac0f`, the lane's; ledger 0. It replaces `e139bd15dec2`, which I took. By diff: four sentences on the two screens, one new test, the note, three records. 826 tests pass, the ledger order test and every platform test that names the changed files among them.
+
+**My miss.** I had proposed "The Test's checks passed" for the second screen's heading. It is not true: a line can be crossed and nothing be blocked. The lane found it.
+
+| Sentence | What the code does there | Verdict |
+| --- | --- | --- |
+| Nothing in this list stops publishing | Shown when the server's list of errors is empty | **True**, and no more. It speaks of the list only |
+| Not ready to publish yet | Shown while something blocks; the button is off | **True** |
+| Checking the Test… | The server is being asked | **True** |
+| Not available until this Test is ready to assign. See the list above. | The two buttons are off while something blocks | **True** |
+
+**The first, against the cases that broke the earlier wordings:**
+
+- **A line crossed, nothing blocked.** I ran three such plans: a kind the bank does not hold, with enough others left; a retired kind; a lesson with no Review where the policy asks for none. Each crosses one line and blocks nothing. The sentence is true of all three.
+- **The Test is fine, the review around it is not.** The button waits for the rest of the review too (`LessonPreflightModal.jsx:1189`). The sentence does not speak of it. Read in the code.
+- **If the check cannot be completed,** the screen says "Not ready to publish yet" with the reason under it.
+
+**The note's release order is right:** functions first, then the site, together. In between, a heading of one age stands over lines of the other, and neither is false.
+
+**For the owner (O28):** may these four sentences be used?
+
+**Not run:** the second screen in a browser, the full suite, emulators, first load, CI's browser jobs. The lane has them queued.
+
 ## 24 December 2026, 04:00 UTC: row 162 with my change in: TAKE
 
 **Covers:** `math-tools-opens-on-its-list` `947ed74bae33` (was `a5ed6c6f9618`), `claude/lane-polish-top-twenty`, alone on main `60a4f37aa616`. Tree `e36023aa79a3`, the lane's; ledger 0; order test passes. By diff, my five test lines and nothing else. Green on the patch, red on a Lab that opens a tool only when first opened in the classic view. The `teacher-new-view` job of the entry below stands: no line it runs has changed. The full suite, and CI's other jobs that open the Lab, are the lane's.
