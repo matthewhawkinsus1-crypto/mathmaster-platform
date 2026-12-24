@@ -2,6 +2,18 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 13:19 UTC: the solver set on main 8397800f19fe: CONFIRMED
+
+**Covers:** `claude/lane-solver-anywhere-design` at `e6d4f1822`, `slice-patches/restack-8397800f`, on main `8397800f19fe` (its CI not green when I read this). All thirteen trees and the alternative are the lane's: 3B `ca283dec792d`, last `ce0ba8716d6a`, alternative `e4183b493b93`. Ledger 0 at each step.
+
+**One new cut,** `SOLVER-SUPPORT-3B-CALLER` `4aad1eedc309` (was `b83b483a3edc`): every added and removed line is the same, one ledger record moved. The other twelve and the alternative are the same files.
+
+#988 changes `functions/gradingFunctions.js` as well. I read both: they meet in one function, `reviewLateAnswers`, in different halves. #988 changes what its list gives; 3B passes the district's switch to the marking when an answer is counted. Nothing 3B reads or passes was changed. What each patch waited for, it still waits for.
+
+**Run by me:** 616 tests in 40 files, the set's own and those about the server functions 3B changes: all pass, none skipped.
+
+**Not run on this main:** the emulator suites, the browser, first load, the full suite. The lane has them under way.
+
 ## 24 December 2026, 11:58 UTC: the student record and the case skills, second cuts: TAKE once the owner says yes; accessibility's four together: CONFIRMED
 
 **Covers:** main `45f9341d7e24`; every tree is the lane's.
