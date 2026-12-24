@@ -59,7 +59,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 **Proof so far.** Ledger 0 after every patch. Lint 0, build 0. 8 of 8 new planted faults fail a test. The cards' and Pre-Flight's tests pass after each of the four changed patches. **Full run on the end tree `1b302c7b075a`: clean.** 22,834 tests, 22,832 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 132 of 132. **Audit ten: take on all seventeen, switches off.** It did not build `43c7d5b23dbb` itself.
 
-**#954 has one more commit since** (`d7198e8d83ab`): two test files, neither of them in these patches. All seventeen go on unchanged with it; the full run did not have it.
+**#954 has two more commits since** (head `19680aa779e2`): four test files, none of them in these patches. All seventeen go on unchanged. The base is then `8ef5a4170dd5`, the fifteen end at `0c0ef0849de6` and the seventeen at `52762b7228a7`. The full run did not have those two commits. The trees in the table above are without them.
 
 **Before `AUTHORING_CARDS` goes on.** Audit ten found that `exponentialLogBridge` takes any decimal within 0.01 of the value, however small it is. For 5⁻³ = 0.008, "0" and "0.01" are both marked right. That is on `main` today. The card now says the exponent can be below 0, so the next part must add "Keep the value at 1/10 or more", or the marking must be mended first.
 
@@ -69,7 +69,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 Not one of the seventeen the owner answered about. With the switch off, nothing changes. The card for `exponentialLogBridge` now also says "Keep the value at 1/10 or more", because the marking takes "0" for 0.008. A new test marks 10⁻¹: 1/10 and 0.1 are right; 0, 0.01, 1 and −0.1 are wrong. `AUTHORING_CARDS` still waits for the marking fix.
 
-Tree `5d9fe1b68507` on `1b302c7b075a`. Ledger 0, lint 0, 2 of 2 planted faults red. Full run going; audit ten has it now. **Not taken yet.**
+Tree `5d9fe1b68507` on `1b302c7b075a`. Ledger 0, lint 0, 2 of 2 planted faults red. Full run going. **Audit ten: take**, once that run is clean.
 
 ## The recut
 
