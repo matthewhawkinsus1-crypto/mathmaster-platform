@@ -13,9 +13,9 @@ For the integrator's order of 24 December, 14:00 UTC: #990, #991, #992, LATE-ANS
 | `QUESTION-BENCH-LESSONS` | `481b337319441562cae173c3e5ebc4335565f1c268865ee0a634e32d618386b4` | `6fef06c1eb25597ef7e5516d035f24cec17675f7` | none by hand; git places it (neighbouring lines moved) |
 | `EXAM-SKILL-CARDS-FIT` | `3bcfaccea1650dad07d6c8d65b0fa18624a1575127532584136d6ced415512e3` | `86c0fc7abcb615b7032f434432a1b18c85304a4a` | none |
 | `YOUR-SCHOOL-FIRST-SLICE` | `9d0e68d012f7263710e753a72c5167490f2351b5c6232c5d626b02f806a73801` | `69115526205c4f4df52a9e770e50ebd04d919942` | **by hand: test files only** |
-| `ROW-459-morning-after-a-lesson` | `cdea2a9edf04a469e8f95e5d622e9b7f297a8cebb9202d7401bff3d4fe2c06f3` | `88aea8b8f0719cfb8e794c12bbad41ce7040ac32` | **by hand: source** |
-| `TEST-IN-CLASS-TILES` | `a2a111385e4ad2d7c67b1f46c2f1369bafc73e083cb0d6a44f451584c3b4aa29` | `812617803a5a430e480b346c5565edff51238c94` | **by hand: source, and one new rule** |
-| `ROWS-663-664-STANDARDS-PAGE` | `180545f00aa039b80a9ae9109e2e12c5b9c8bc28644283ac5f20d71d398eb7b1` | `43569fa8e9c2bf9c68f8020cd21796b2d3e44c70` | ledger records only (2) |
+| `ROW-459-morning-after-a-lesson` | `df5d26a7192fd4e7089cea5045e260fa1b395361d1c6c68b44c6ed2387eff2e8` | `895ae0ef174a175e52af9e4d456b6d712872110f` | **by hand: source** |
+| `TEST-IN-CLASS-TILES` | `4c10f187a03bb072d672920dbd1bfb02f155901c8de2d0e8e490e14beb2f8614` | `7efdb5bcad52bd2da234570d304aca2e0aa8cd94` | **by hand: source, and one new rule** |
+| `ROWS-663-664-STANDARDS-PAGE` | `180545f00aa039b80a9ae9109e2e12c5b9c8bc28644283ac5f20d71d398eb7b1` | `254b8acfee7ed0e25edd7f93fa799551a926228a` | ledger records only (2) |
 
 Row 480's file looks different from the last cut only in where its lines stand; the old file applies too. Use the files here.
 
@@ -32,9 +32,9 @@ LATE-ANSWERS-ON-RESULTS was cut again (`770f174d30e3`: inventory, a plan's words
 | `QUESTION-BENCH-LESSONS` | `6fef06c1eb25` | `73bb39d4e64daa7664c84cbd04a37aa3e84e7390` |
 | `EXAM-SKILL-CARDS-FIT` | `86c0fc7abcb6` | `aca1ed427e104cf936be65315fc73b44d256afe7` |
 | `YOUR-SCHOOL-FIRST-SLICE` | `69115526205c` | `77c2fbfcbec9884502cb5e3688807f2ea74d40bf` |
-| `ROW-459-morning-after-a-lesson` | `88aea8b8f071` | `a913d329d080e8b3137419e9ab7aaa523875d9b1` |
-| `TEST-IN-CLASS-TILES` | `812617803a5a` | `12aa4395217d07bc0835932122b43887d79c6578` |
-| `ROWS-663-664-STANDARDS-PAGE` | `43569fa8e9c2` | `4f98159482a24cea3057289b8eaa60bd7715a3b5` |
+| `ROW-459-morning-after-a-lesson` | `895ae0ef174a` | `ec8351a7c0565640f225f881a00bcbbf46806bce` |
+| `TEST-IN-CLASS-TILES` | `7efdb5bcad52` | `66627a2bbb715ca4276552360ae614d15bb159a1` |
+| `ROWS-663-664-STANDARDS-PAGE` | `254b8acfee7e` | `1ce4eaa2e80f5f78dba692f8c8c69d2837512bb4` |
 
 ## The three joined by hand
 
@@ -46,15 +46,17 @@ LATE-ANSWERS-ON-RESULTS was cut again (`770f174d30e3`: inventory, a plan's words
 
 A new test in `nothingOpen.test.mjs` holds the three together.
 
-## Checks, at the top (`43569fa8e9c2`)
+**Audit eleven read these three:** "Your school" TAKE; row 459 and Test tiles TAKE WITH ONE CHANGE each, both tests only, both made. Row 459's walk now has a student with yesterday's record on file who worked today and left: with the two steps the other way round it is red in each Home. `nothingOpen.test.mjs` now holds that such a student stays amber when the class simply has nothing open.
+
+## Checks, at the top (`254b8acfee7e`)
 
 - Each file applied to the tree above it gives its own tree. Ledger 0 at each step, lint 0.
 - 2,484 related platform tests pass.
-- Walks pass: row 459 44, Test tiles 72, standards page 20, "Your school" 104, and set A's `accountsTabNamed`, `leftTheLesson` and `publishedComesFirst`. The new view's parity driver: 27 of 27 at 1366 in light.
+- Walks pass: row 459 52, Test tiles 72, standards page 20, "Your school" 104, and set A's `accountsTabNamed`, `leftTheLesson` and `publishedComesFirst`. The new view's parity driver: 27 of 27 at 1366 in light.
 - **Test names removed: 0** in every patch and in the three joins. One test in the standards' wording is rewritten under its own name. No test file is deleted.
 - Not run in a browser: a student who did the Warm-Up, during a Test. A platform test holds it.
 
-**Full suites:** the clean runs on the older trees are for the standards' wording, rows 236/233, row 480, the Question bench, the skill cards and "Your school" (`slice-patches/after-990/README.md`; "Your school": `bc4cb31c1d09`, 23,097 tests, 23,095 pass, 0 fail, 2 skipped, 13:11 to 14:01 UTC). None ran on the trees above. Row 459's is running on `88aea8b8f071`.
+**Full suites:** the clean runs on the older trees are for the standards' wording, rows 236/233, row 480, the Question bench, the skill cards and "Your school" (`slice-patches/after-990/README.md`; "Your school": `bc4cb31c1d09`, 23,097 tests, 23,095 pass, 0 fail, 2 skipped, 13:11 to 14:01 UTC). None ran on the trees above. Row 459's is running on `88aea8b8f071`: the same program lines as the file here, before the two test changes audit eleven asked for.
 
 ## First load on Teacher Home, in bytes
 

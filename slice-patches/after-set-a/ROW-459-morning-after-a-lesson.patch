@@ -380,10 +380,10 @@ index 54e235e592a6013bdb743cebcd73c0da897574f2..6539134aad9304263a6818ab19fe2530
        name: row.name,
 diff --git a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d462c79d0af64c17be4071162c23b793664d7862
+index 0000000000000000000000000000000000000000..578c82257a73b690332c35889465a7ec6223440c
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,133 @@
 +// THE MORNING AFTER A LESSON (polish walk row 459).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -399,6 +399,7 @@ index 0000000000000000000000000000000000000000..d462c79d0af64c17be4071162c23b793
 +//
 +// Exit code 1 on any finding.
 +import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
 +import path from 'node:path';
 +import { newSchoolContext } from './schoolClock.mjs';
 +
@@ -416,6 +417,7 @@ index 0000000000000000000000000000000000000000..d462c79d0af64c17be4071162c23b793
 +  if (!ok) failures.push(label);
 +};
 +const flat = (text) => text.replace(/\s+/g, ' ');
++const { buildMergedSessionSummary } = createRequire(import.meta.url)('../../../functions/lib/studentSessionSummary.js');
 +
 +// Every lesson closed yesterday; every live record last heard from yesterday.
 +const yesterday = () => {
@@ -449,6 +451,11 @@ index 0000000000000000000000000000000000000000..d462c79d0af64c17be4071162c23b793
 +    await room.waitFor({ timeout: 60_000 });
 +    await page.waitForFunction(() => Boolean(window.__mmHarnessStore?.get?.('assignments/a-today')));
 +    await page.waitForTimeout(1500);
++    // One who will also have worked today and left: their visit, as the server keeps it (used at the end).
++    const db = await page.evaluate(() => Object.fromEntries(JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1'))));
++    const [where, live] = Object.entries(db).find(([key, data]) => key.startsWith('presence/') && data.answeredCount === 2 && !data.currentAttempts && db[`grades/${key.split('/')[1]}`]?.classId === 'c-alg2-p3');
++    const id = where.split('/')[1];
++    const visit = { ...buildMergedSessionSummary({ live, gradeData: db[`grades/${id}`], studentId: id, observedAt: live.updatedAt }), authorizedTeacherEmails: Object.values(db).map((data) => data?.teacherOfRecord).filter(Boolean).slice(0, 1) };
 +    await page.evaluate(yesterday);
 +    await page.waitForTimeout(1500);
 +    const count = async (name) => Number(await room.locator('.tn-count').filter({ hasText: name }).locator('.tn-count__value').innerText());
@@ -491,6 +498,19 @@ index 0000000000000000000000000000000000000000..d462c79d0af64c17be4071162c23b793
 +      // Home counts a student who has not started in both boxes, once the first minutes are over.
 +      check(await count('need you') === 8 && await count('not started') === 8, `${label}: a lesson opens, and the eight have not started`, flat(await room.innerText()).slice(0, 300));
 +    }
++    // Yesterday's record is still on file, and the student has worked today and left.
++    await page.evaluate((summary) => window.__mmHarnessStore.set('studentSessionSummaries/today', summary), visit);
++    await page.waitForTimeout(1500);
++    if (view === 'usual') {
++      const tile = flat(await room.locator(`[data-live-tile="${id}"]`).innerText());
++      check(/No assignment open/.test(tile) && /2 answered/.test(tile) && !/Not started/.test(tile), `${label}: one who worked today and left says so, with yesterday's record still on file`, tile);
++      check(/7 need a look/.test(flat(await room.innerText())), `${label}: and is not somebody to see`);
++    } else {
++      check(await count('need you') === 7 && await count('working') === 0, `${label}: one who worked today and left does not need you, with yesterday's record still on file`, flat(await room.innerText()).slice(0, 300));
++      await room.locator('.tn-count').filter({ hasText: 'all here' }).click();
++      const all = flat(await room.innerText());
++      check((all.match(/No assignment open · 2 answered/g) || []).length === 1, `${label}: and "all here" says what they did`, all.slice(0, 300));
++    }
 +    await context.close();
 +  }
 +}
@@ -499,10 +519,10 @@ index 0000000000000000000000000000000000000000..d462c79d0af64c17be4071162c23b793
 +console.log('\nThe morning after a lesson, Home is calm until there is a lesson to open.');
 diff --git a/tests/platform/nothingOpen.test.mjs b/tests/platform/nothingOpen.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..56be679fa8fbd83660ae1b19afafe8b431a9f7a6
+index 0000000000000000000000000000000000000000..231f23901c1c3ceb05d39cb1e760a7ffbdf3bf2c
 --- /dev/null
 +++ b/tests/platform/nothingOpen.test.mjs
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,78 @@
 +// The morning after a lesson (src/platform/teacher/liveAttendance.js): polish walk row 459.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -577,6 +597,7 @@ index 0000000000000000000000000000000000000000..56be679fa8fbd83660ae1b19afafe8b4
 +  const words = (shown) => Object.fromEntries(roomRowsFor(shown, ROOM_FILTER.ALL).map((row) => [row.id, row.status]));
 +  assert.deepEqual(words(room(true)), { 1: 'No assignment open · 3 answered', 2: 'No assignment open' });
 +  assert.deepEqual([room(true).counts.needsYou, room(true).counts.working], [0, 0]);
++  assert.deepEqual(roomRowsFor(room(true), ROOM_FILTER.ALL).map((row) => [row.id, row.tone]).sort(), [['1', 'warning'], ['2', 'ok']], 'amber for the one who worked and left, plain for the other');
 +  assert.deepEqual(words(room(false)), { 1: 'No assignment open · 3 answered', 2: 'Not started' });
 +  assert.equal(room(false).counts.needsYou, 1, 'only the one who has not started');
 +});

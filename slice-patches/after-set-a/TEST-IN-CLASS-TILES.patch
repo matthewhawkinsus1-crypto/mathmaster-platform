@@ -336,11 +336,11 @@ index 0000000000000000000000000000000000000000..d65c86d19758ac854a909ac869b1d356
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nDuring a Test, Home is calm and says why.');
 diff --git a/tests/platform/nothingOpen.test.mjs b/tests/platform/nothingOpen.test.mjs
-index 56be679fa8fbd83660ae1b19afafe8b431a9f7a6..bb711451cdf465972831bcfe388aed8d8002690b 100644
+index 231f23901c1c3ceb05d39cb1e760a7ffbdf3bf2c..a59bb938fee233483311f584de22173ec2a43252 100644
 --- a/tests/platform/nothingOpen.test.mjs
 +++ b/tests/platform/nothingOpen.test.mjs
-@@ -74,4 +74,5 @@ test('with yesterday\'s record dropped first, a student who worked today and lef
-   assert.deepEqual([room(true).counts.needsYou, room(true).counts.working], [0, 0]);
+@@ -75,4 +75,5 @@ test('with yesterday\'s record dropped first, a student who worked today and lef
+   assert.deepEqual(roomRowsFor(room(true), ROOM_FILTER.ALL).map((row) => [row.id, row.tone]).sort(), [['1', 'warning'], ['2', 'ok']], 'amber for the one who worked and left, plain for the other');
    assert.deepEqual(words(room(false)), { 1: 'No assignment open · 3 answered', 2: 'Not started' });
    assert.equal(room(false).counts.needsYou, 1, 'only the one who has not started');
 +  assert.deepEqual(roomRowsFor(room('test'), ROOM_FILTER.ALL).map((row) => [row.id, row.status, row.tone]).sort(), [['1', 'Not in a lesson · 3 answered', 'ok'], ['2', 'Not in a lesson', 'ok']], 'in a Test both read the same, and plain');
