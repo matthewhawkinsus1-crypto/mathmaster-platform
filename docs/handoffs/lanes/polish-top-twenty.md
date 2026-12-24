@@ -2,6 +2,25 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 12:07 UTC: the first-hour six: full suite clean, and checked on main `45f9341d7e24`
+
+**Full platform suite,** main `96734c77e0d3`, all six together, tree `2660b7125bd3`: **22,926 tests, 22,924 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; every other step exit 0. `save-contact-once` was in it in its first cut only.
+
+**On main `45f9341d7e24`** (its own CI green), rig `ea9fbd901`: all six apply unchanged; their browser checks, together, both views, 0 wrong; no first load grows. Trees and bytes are in the first-hour README.
+
+| Patch | Audit | Waits for |
+| --- | --- | --- |
+| `mark-contacted-once` `3ca14b47114b` | two: TAKE | CI's browser jobs |
+| `support-cards-one-press` `f280d896f381`, after it | two: TAKE | CI's browser jobs |
+| `save-contact-once` `e0ddd0c62c34` | two: CONFIRMED | CI's browser jobs |
+| row 6, `fb8a449a61f5`, after the first | two: CONFIRMED | the owner's yes |
+| row 10, `26b0d27b17d4` | three: CONFIRMED | the owner's yes |
+| contact, `d0a0b423989b` | three: TAKE | the owner's yes |
+
+**Rows 159 and 374,** new cuts `6d8cbf8fd7ad` and `24e3a52fd64f`: audit three CONFIRMED both on `45f9341d7e24`.
+
+**Main's own, no patch:** in Parent Contacts, words typed for the next family are wiped when the answer to an earlier contact comes. Seen on main with a slow connection.
+
 ## 2026-12-24, 11:23 UTC: main is now `45f9341d7e24` (#954): two patches cut again, for the ledger record only
 
 Tree `91a552ff0ea1`; its own CI had not finished. Each patch: `git apply`, ledger, `switchLedger.test.mjs`, own tests. No browser and no build on this main yet.

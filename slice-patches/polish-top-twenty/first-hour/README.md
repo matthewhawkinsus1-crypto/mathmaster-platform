@@ -1,6 +1,6 @@
 # The coordinator's first hour: rows 10, 13 and 6
 
-Base: main `96734c77e0d3` (tree `445bad634391`, its own CI green). Rows are those of `docs/handoffs/lanes/coordinator-first-hour-walk/WALK.md`. Made-up people only. Browser results: rig `ea9fbd901`, proved sealed at each start, CI's fonts.
+Base: main `96734c77e0d3` (tree `445bad634391`, its own CI green). **All apply unchanged on main `45f9341d7e24`** (#954, its own CI green); trees there are in "On main `45f9341d7e24`". Rows are those of `docs/handoffs/lanes/coordinator-first-hour-walk/WALK.md`. Made-up people only. Browser results: rig `ea9fbd901`, proved sealed at each start, CI's fonts.
 
 | Order | Patch | sha256 | Tree, alone on main | Waits for |
 | --- | --- | --- | --- | --- |
@@ -77,10 +77,14 @@ Nothing on the page says so.
 - **`support-cards-one-press.patch`:** one guard on the section that holds the cards takes the first of a run of quick clicks. One file, `StudentSupportDashboard.jsx`. So that the first load does not grow, the note form and "Save group" below say the same things shorter; tests hold what each saves, the same on main and here.
 - **`save-contact-once.patch`, second cut:** while a contact is being saved, pressing Save for the same one does nothing; another contact is saved as on main; a failed save can be pressed again. Take not the first cut, `76b731996c83`: with no connection it threw another contact away without a word (audit two). One file, `ParentContactCenter.jsx`.
 - **With both:** all eight buttons act once, both views; 0 wrong. Before: 7 wrong in classic, 5 of 5 tried in the new view.
-- **Audit two, 24 December: `support-cards-one-press` TAKE.** Of `save-contact-once`, TAKE WITH CHANGES; they are in this cut.
+- **Audit two, 24 December: `support-cards-one-press` TAKE.** `save-contact-once`: its changes are in, and this cut is CONFIRMED.
 - Own tests: 5 and 4; on main 2 and 2 red; each break red. Ledger exit 0. First load 0, 0, 0 for each.
 - **What it costs a teacher:** two quick single presses in one place, one for each of two students, count as one double click, so the second is not taken. They press again.
 - **Landing order:** see the next section.
+
+**A slow connection,** the first contact without an answer for four seconds, classic: a contact for a second family, saved meanwhile, is kept, on main and with the patch.
+
+**Main's own, seen in the same run, no patch:** words typed for the next family and not yet saved are wiped when the answer to an earlier contact comes. The form empties itself after every save, whatever it holds by then. The same on main and with the patch.
 
 ## Landing order, and what cannot share a pull request
 
@@ -118,7 +122,20 @@ Position of the student's name in the window, on main `df50a21a8c9c` and on `967
 | First load by content, names still: sign-in, student home, teacher home | `96734c77e0d3` | once 0, 0, 0 (on `df50a21a8c9c`); row 6 on it 0, 0, -14; row 10 0, 0, 0; contact 0, 0, 0; all four 0, 0, -14 |
 | **Full platform suite, four shards** | `df50a21a8c9c`, all four together, tree `a9a181a3c50d` | **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint, ledger exit 0 |
 
-**What the full suite does not cover:** the contact patch as it is now. It ran with the earlier cut, `f7fbff3d1e21`. The new one: 1,081 tests of the teacher screens it touches, all green. **Running since 11:00 UTC on `96734c77e0d3`:** the full suite on all six patches together (`save-contact-once` in its first cut), ledger joined, tree `2660b7125bd3c705235ed69aed69b807554fc96f`.
+**The full suite again, on main `96734c77e0d3`, all six together, records joined, tree `2660b7125bd3`: 22,926 tests, 22,924 pass, 0 fail, 2 skipped;** `tests/tools` 2,035 of 2,035; the other 23 steps exit 0. It had `save-contact-once` in its first cut. The second cut has its own 4 tests and 52 of the contact form's, not the full suite. The full suite was not run on `45f9341d7e24`.
+
+### On main `45f9341d7e24`
+
+| Patch | Tree | First load, names still |
+| --- | --- | --- |
+| `mark-contacted-once` | `1986f4d6c0b1` | 0, 0, -1 |
+| `support-cards-one-press`, on it | `931ff802dce9` | 0, 0, -1 |
+| `take-off-the-follow-up-list`, on it | `d4170e77bc4b` | 0, 0, -17 |
+| `save-contact-once` | `ac3a0d3f615a` | 0, 0, 0 |
+| `gradebook-keeps-its-lesson` | `2429971e7f74` | 0, 0, 0 |
+| `contact-closes-its-follow-up` | `11a405f79fc4` | 0, 0, 0 |
+
+Each: ledger exit 0, own tests and `switchLedger.test.mjs` green, budget exit 0. The code of all six together, rig `ea9fbd901`: `firstHour`, `doubleClick`, `contactCloses` and `doubleClickOthers` (both views), **0 wrong**. This main alone: `doubleClickOthers` 7 wrong in classic.
 
 **Existing checks edited: none.** Not run: CI's browser jobs on these patches; the emulator suites.
 
