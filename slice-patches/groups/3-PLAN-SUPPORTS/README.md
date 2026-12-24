@@ -17,8 +17,8 @@ The two cuts before it, on #928's merge and on #954's tree, differ from each oth
 | Check, with groups 1, 2 and 3 on | Result |
 | --- | --- |
 | On main after set A: ledger, at each commit | exit 0 |
-| On main after set A: accessibility cases, CI job commands, full platform suite, groups 2 and 3 | running |
-| On main after set A: first load as written | to measure |
+| On main after set A: accessibility cases, CI job commands, full platform suite, groups 2 and 3 | 57 of 57; 21 of 21 exit 0; suite running |
+| On main after set A: first load as written, both groups | sign-in +1,066; a student's Home +3,514; a teacher's Home +3,514. Six more bytes on each Home than before, for the sentence kept in Q. With #928's own, measured on its merge: 1,502 / 3,964 / 4,804, inside the ceilings of 1,520 / 3,983 / 4,824 |
 | On #954: ledger | exit 0 |
 | On main after #954 (`45f9341d7`, same tree): accessibility cases, CI job commands, full platform suite, groups 2 and 3 together | 57 of 57; 21 of 21 exit 0; 23,004 pass, 0 fail, 2 skipped |
 | On #928: ledger, lint, build | exit 0 |
@@ -26,6 +26,7 @@ The two cuts before it, on #928's merge and on #954's tree, differ from each oth
 | On #928: first load, CI's check | within its baseline. A student's Home has 1,218 compressed bytes left (494 over on main `44403d0d1`) |
 | On #928: the commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | every command exits 0 |
 | On #928: full platform suite | 22,899 pass, 0 fail, 2 skipped |
+| Audit of this cut | audit eight: TAKE, once the full suite is clean. It agrees with the join in Q and ran 57 of 57 cases. When Q is next cut, add the reason line to F41's "hidden" list (raised, not owed); read Q again when #934 moves |
 | Audit of the cut on #954's tree | audit eight: TAKE, with the owner's yes (given, Q476); M alone too. M and N in one release |
 
 First load as written, added by groups 1, 2 and 3 with group 1's fix, over main `df50a21a8`:

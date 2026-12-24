@@ -14,11 +14,12 @@ The two cuts before it, on #928's merge and on #954's tree, differ from each oth
 | Check | Result |
 | --- | --- |
 | On main after set A: ledger, at each commit | exit 0 |
-| On main after set A: accessibility cases, CI job commands, full platform suite, this group alone | running |
+| On main after set A: accessibility cases, CI job commands, full platform suite, this group alone | 45 of 45; 21 of 21 exit 0; suite running |
 | Ledger | exit 0 |
 | First load, CI's check | not run on this group alone; passes with group 3 on top |
 | On #954's tree (the cut before): accessibility cases, CI job commands, full platform suite, this group alone | 45 of 45; 21 of 21 exit 0; 23,000 pass, 1 fail, 2 skipped. The one, `liveChallengeProjectorModal`, ran out of file watchers on this machine (ENOSPC); alone it passes 3 of 3. The second run was stopped when this cut overtook it |
 | On #928: full platform suite, this group alone | 22,895 pass, 0 fail, 2 skipped |
+| Audit of this cut | audit eight: TAKE, once the full suite is clean |
 | Audit of the cut on #954's tree | audit eight: TAKE, with the owner's yes (given, Q476) |
 
 | | Commit message | File | sha256 | Bytes | Tree after it |
