@@ -68,7 +68,7 @@ Then I open the Firebase console, project SCRATCH, Authentication, and press Get
 One record may hold 40,000 index entries. In LIVE, indexing is turned off for eleven large fields of the students' records; an export does not carry that, so without this step the largest records could be refused. This is a setting, not a deploy.
 
 ```
-. ./names.sh && for F in gradesByAssignment classroomSectionSyncStatusByAssignment assignmentActivity classroomReleaseSignals sectionRecoveryByAssignment dolGradesByAssignment classworkGradesByAssignment supportUsageByAssignment classroomSyncStatusByAssignment teacherGradeOverridesByAssignment testCycleGrades; do gcloud firestore indexes fields update "$F" --collection-group=grades --database='(default)' --disable-indexes --project "$SCRATCH" --quiet || break; done
+. ./names.sh && for F in gradesByAssignment classroomSectionSyncStatusByAssignment assignmentActivity classroomReleaseSignals sectionRecoveryByAssignment dolGradesByAssignment classworkGradesByAssignment supportUsageByAssignment classroomSyncStatusByAssignment teacherGradeOverridesByAssignment testCycleGrades; do gcloud firestore indexes fields update "$F" --collection-group=grades --database='(default)' --disable-indexes --project "$SCRATCH" --quiet || { echo "STOP: $F was not set"; break; }; done
 ```
 
 Now compare the two (reads only):
@@ -127,7 +127,7 @@ If the import ends in anything but SUCCESSFUL, stop.
 
 It must print a page titled `404 Page not found`. Anything else: stop.
 
-**b.** The counts. The tool signs in with `gcloud auth application-default login`, which is a sign-in of its own, not the one step 1 shows; I do that login if it asks. CHECKOUT is a clean checkout of main: `git -C CHECKOUT status --porcelain` prints nothing. Run `npm ci` in CHECKOUT and again in `CHECKOUT/functions`. DISTRICT is the district's id we used last time.
+**b.** The counts. The tool signs in with `gcloud auth application-default login`, which is a sign-in of its own, not the one step 1 shows; I do that login if it asks. CHECKOUT is a clean checkout of main: `git -C CHECKOUT status --porcelain` prints nothing. Run `npm ci` in CHECKOUT and again in `CHECKOUT/functions`. DISTRICT is the district's id we used last time. Run all three from WORK: `names.sh` and the reports are found by where the shell is.
 
 ```
 node CHECKOUT/scripts/backfill-district.mjs --count-all --project mathmaster-aleks --district DISTRICT --out "$PWD/live.json" > live.txt
