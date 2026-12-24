@@ -2,6 +2,28 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 11:26 UTC: GATE RIDER's switch-on patch, new cut: READ RIGHT. THREE SMALL DRAFTS: rows 21 and 29 TAKE on the owner's yes; row 16 one sentence to change
+
+All on main 96734c77e0d3. Browser work on my own sealed rig with CI's fonts; nothing left the machine.
+
+**1. HELD-GATE-RIDER-SWITCH-ON,** claude/lane-build-gate-rider at f5bb443e9, sha256 708980559247ee6fa82171ccd36fa636d74a0edcbefa3f3c2e926bc52032fb87, over the whole stack (ea6e9f56687e): tree 3126d0f423b9, ledger 0. **READ RIGHT; my NOT YET is lifted. TAKE on the owner's yes when the lane's platform, tools and 20 browser jobs are in.**
+- Only one line of gateRider.css, its record and note, and the new check SHORT differ from e3802c7dcc22.
+- Classic Math Tools Lab, 1366 by 490: the result is 169 pixels wide, where it was 0. Both teacher views at eight sizes, in and out of the Work View: nothing cut off.
+- The page part, 831 of 831. SHORT is red with the limit at 100%, 75% and 66%. 132 of 132 tests that name the tool, 17 of 17 plain checks. The real-app part I did not repeat on this cut.
+
+**2. THREE HELD DRAFTS,** claude/lane-polish-fixes-assignments-library at 61b1b3f66. Trees rebuilt alone and together (4efd07f97cf3), ledger 0 each and whole, 17 of 17 plain checks, 909 of 909 nearest tests. No file under functions/ is touched. No existing test is edited.
+| row | patch | sha256 | tree | verdict |
+|---|---|---|---|---|
+| 16 | HELD-INSPECTOR-SAYS-WHAT-IT-COMPARES | 8c38a48fdd464096e6ccb631f709dfae3064ec90794f594e4ca30be40c24ffb2 | f995de7954fb | ONE CHANGE |
+| 21 | HELD-PLANNED-SKILLS-ARE-NAMED | 3b98df9b178bc1668e93e9ef00a61b3338ce143e0dbe43cd43c6491b2f427eb7 | 96ecc583290d | TAKE on the owner's yes |
+| 29 | HELD-CASE-REVIEW-QUESTION-KINDS | 9567a2139ddd56c8bb9c05869522d49cc619f3673ec337168fb83fc232d97612 | db4e25f1ec73 | TAKE on the owner's yes |
+- **Row 16: no grade and no grading code changes,** one paragraph only. But one sentence is not always true: "Then you see what was recorded when it was marked". Some older answers have no copy and nothing recorded either (legacyRecordedResponse gives nothing without marked parts), and then the window shows nothing. The lane's own "after" picture is such an answer. "If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote." would be true every time. The other sentences are true to responseInspector.mjs. The existing inspector journeys pass at 1366 and 390.
+- **Row 21:** the names are My Math Path's own: the same for all 237 skills of the five courses that have a skill list, and none lacks one. With row 508 the code joins by itself, one ledger record by hand, and 508's own check passes on the two together, 168 of 168.
+- **Row 29:** seen in both teacher views at 1366 and 390, the list and one question's details, which the lane had not opened: "Typed answer" in both, no stored name on screen. The downloads keep the stored name, by reading: their file is untouched. No test holds that; mine that changed it turned nothing red.
+- **Row 29 and new tools:** its test asks a name for every tool the app lists, so it goes red when a new tool is switched on, Gate Rider or The Balance. That is the test doing its work, but whichever lands second must carry the name.
+- Seven breaks of mine: six red, the seventh is the download above.
+- Not run by me: the whole platform suite, CI's browser list. The lane's runs are under way.
+
 ## 2026-12-24 10:47 UTC: GATE RIDER, the held switch-on patch e3802c7dcc22: NOT YET, one change. RECOVERY CUTS 2, 4 and 5, new forms: CONFIRMED
 
 **1. HELD-GATE-RIDER-SWITCH-ON,** claude/lane-build-gate-rider at ca8bc292d, sha256 e3802c7dcc221ddc26e02a739ef809c5cf34533bbe90f62d53089f32dfa2b6f2, on main df50a21a8c9c over the whole stack (306c76444606): tree 7c5e058ed4fa, ledger 0, switchLedger passes. **NOT YET.** It is also held for the owner.
