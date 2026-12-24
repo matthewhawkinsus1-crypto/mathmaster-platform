@@ -4729,6 +4729,46 @@ there. The 63 test files that read these screens, with the Administration test: 
 
 **Not checked:** a full suite (the lane's is running); a browser; the lane's rows re-cut on this join.
 
+## A proposal read, 24 December: My Math Path as a teacher sees it (teacher view lane)
+
+Asked by the integrator before the four questions go to the owner. Not a patch and not a verdict:
+`slice-patches/my-path-teacher-words/PROPOSAL.md` at `21d414b06`. Nothing is built. I used main `df50a21a8c9c`,
+the made-up school in the teacher harness, 1366 by 768, Students, Open on a student, My Math Path.
+
+**Fault 1, a Start button that is refused out of sight: reproduced, in both views.** With the school as it
+comes, one Start button shows, "Start quick practice · 5 questions" under the skills map. Focused and pressed
+with Enter, nothing visible happens and focus stays on the button. The sentence "Teacher view is read-only…"
+is then on the page with its bottom edge **174px above the visible page in the new view and 285px above in
+Classic**. It has `role="status"`, so a screen reader may hear it; a sighted teacher does not see it. The lane's
+other buttons ("Start session 1 of 4", "Start Level 1") need the week made readable by script, as the proposal
+says; I did not do that, so its 91, 778 and 2,000 pixel figures are the lane's.
+
+**Fault 2, words that speak to the student: holds.** All thirteen "now" sentences of table B are in the code
+of this panel, each once or in the file named. On the screen I also read one the table leaves out.
+
+**The word table, read for a teacher:**
+
+- **Missing:** the skills map's heading "Topics on your wheel" is on the teacher's screen in both views and is
+  not in the table.
+- **Unclear:** "How the student's skills have grown, and the weeks they hit." Hit what? Better: "…and the
+  weeks they met their goal."
+- **Check it is true in the new view:** the new line says "use Path Simulator". Classic has that button in its
+  menu. The new view has it as a place a teacher can find but not in its eight menu buttons, so the line should
+  be a link or say where.
+- The rest read true and plain. "What the student reads" is already the app's label for the same idea in two
+  other places, which is a reason for it here.
+- Not verified: "about 35" card reasons. I did not count them.
+
+**Would I recommend the same four answers?**
+
+1. No Start buttons for a teacher, one line instead: **yes.** A control that is always refused should not be
+   drawn.
+2. Table B: **yes, with the three edits above.**
+3. Card reasons in the student's words under "What the student reads": **yes.**
+4. Classic too: **yes.** Same panel, and the fault measured worse there.
+
+Not checked: the weekly card and skill cards on a screen; a phone width; a screen reader.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
