@@ -57,6 +57,7 @@ File 3: none.
 | File 4's browser check | Passes; 4 findings on the old code |
 | The two mended checks and file 3's, on file 4's tree | Pass |
 | `assignmentChromeJourneys.mjs` with its second server, on file 4's tree | Passes |
-| Full platform run | Not yet: it waits for #928 to land |
+| Full platform run on these trees | Not yet. Audit nine runs one on file 7's tree, `e1edfef2ee49`, which holds all seven files |
+| Full platform run of files 1 and 2 as first cut for main `df50a21a8`, without #928 (tree `1f1fe818c867`) | Clean: 23,075 run, 23,073 pass, 0 fail, 2 skipped. Tool tests 2,035 of 2,035 |
 
 **First load, as downloaded, against #928's tree.** All four files: teacher Home 405 more, student Home 172 fewer, sign-in 8 more. Files 1 to 3: teacher Home 425 more, student Home 181 fewer, sign-in 4 more. With files 1 and 2 only: teacher Home 399 more, student Home 198 fewer, sign-in 1 more.
