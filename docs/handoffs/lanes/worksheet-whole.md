@@ -2,6 +2,31 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): the owner's yes (Q347), set against this lane's order
+
+Read from `docs/commercial/owner-polish-eight-groups.md`, group G. Counts: all 57 built-in lessons, 171 sheets, laid out on `main` `5083a3cd6aac`.
+
+| Patch | In the yes? | Row | Does it show anything the page does not say? |
+| --- | --- | --- | --- |
+| 1 | yes, earlier (group 8) | 359 | no |
+| 2.R2 with 2B | yes | 358 | no: 0 of 1,729 questions without an answer on the key. 2 was cut again after the page named it (`13b236a0` is now `3acdf64e`), three tests only |
+| 3 | yes | 193 (part), 386 | **one thing, for the better:** the page says two student sheets, Systems of Linear Inequalities and its honors version, still will not print. With 3 they print. Question 13 of each goes on to a next page without its four graphs |
+| 4, 6, 4E | **no, each waits** | | every part and choice; the first PDF; the title in the dark theme |
+| 5, 5B, 7, 7G, 8, 9, 10, 11, 12, 16 | **no, each waits** | parts of 360, 361, 456, 506 | |
+| 14, 15, 18 | **no, each waits** | 14 and 15: parts of 506 | |
+| 13, 17 | **no: still the owner's choices** | 13: the rest of 361 | |
+| 4D, 4B, 4C | **no, each waits** | | |
+| P | no; no reader sees it. Waits for the word on `vite.config.js` | | |
+| 4T, PT, 19 | tests only | | |
+
+**506 is this lane's own fault, and is being mended.** `main` never parts a question over two pages, so none loses its picture there. Student questions that go on without a picture they began with:
+
+| `main` | after 3 | after 4 to 4E | after 7G | after 16 |
+| --- | --- | --- | --- | --- |
+| 0 (two sheets do not print) | 2 | 23 | 4 | 15 |
+
+Questions with only a table left behind are not in these figures. The older figure of 22 is a wider list, agreed with the audit. 1 to 3 can stand without the mend; 4 and all after it should wait for it.
+
 ## 2026-12-23 (UTC): `main` is `5083a3cd6aac`; the last full browser pass
 
 - #901 changed teacher screens. It shares no file and no ledger record with this stack. Every patch file applies there strictly, unchanged; whole-stack ledger 0 with each of the five joins; every built-in key line is the same.
