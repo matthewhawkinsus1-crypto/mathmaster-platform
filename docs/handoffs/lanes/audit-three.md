@@ -8,7 +8,7 @@ Verdicts in full, newest first. The integrator reads this page.
 
 **This replaces my earlier "TAKE once the owner says yes" for this patch.** I had looked for sentences that went further than the old ones, not for sentences that went further than the code. The owner asks the second question, and it is the right one.
 
-**How I read it.** The code from `functions/shared/testCyclePreflight.mjs:435` and everything it calls. Then I ran the patched check on fourteen made-up plans and wrote down which lines it ticked.
+**How I read it.** The code from `functions/shared/testCyclePreflight.mjs:435` and everything it calls. Then I ran the patched check on fifteen made-up plans and wrote down which lines it ticked.
 
 | # | New sentence | What the check tests | Verdict | Truest sentence the check supports |
 | --- | --- | --- | --- | --- |
