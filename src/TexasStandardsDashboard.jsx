@@ -339,7 +339,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
         <div>
           <h2 style={{ margin: 0 }}>Texas Math TEKS & Mastery</h2>
           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
-            Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official STAAR scores.
+            Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official state test scores.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
@@ -355,7 +355,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
         <CourseTabs selectedCourseId={selectedCourseId} onSelect={handleCourseSelect} />
         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>
           {selectedCourse?.label}: {selectedRegistry.length} TEKS{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : ' expectations loaded'}
-          {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
+          {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : selectedCourseId === 'algebra1' ? ' · readiness and supporting labels shown' : ' · readiness and supporting labels not shown for this course'}
         </div>
       </div>
 
