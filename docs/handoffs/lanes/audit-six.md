@@ -21,6 +21,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## PLATFORM-WORDS, cut again on main (`claude/lane-design-moving-explanations` at `58273ddf6`)
+
+**PLATFORM-WORDS `19af8422392b`: TAKE.** On main `498674247c56`, tree `d972b8e9da66`, matches. It replaces `5f4f338bed78`, dead. It has no switch: every student sees the new words. The owner approved the wording on 24 December (Q354); the merge is still a separate question for the owner. The full platform suite is running and is not in this verdict yet.
+
+- **The four places the owner kept are word for word as on main, in English and in Spanish.** I dealt hints on both trees. In 2,481 groups of texts from the lesson files, all 93 showings of the four are the same and no group has more or fewer. In 5,066 other questions (stored, and drawn from the families) the systems, turning-point and absolute-value hints are the same in all of theirs. The story hint is in the lesson files only, 3 showings.
+- **No hint in those 5,066 questions is worded in a way that is on neither main nor the cut the owner's table was made from.** No hint or tip, there or in the lesson files, is less translated than it is on main.
+- **One claim is not exact: some questions do have one hint fewer, and that is a repair.** 16 My Math Path questions in Algebra 1 and Grade 8 (43,092 filled-in questions dealt) can show, on main today, a hint that says only "." or "Work from the graph of f(x) = x - 4: .". This patch drops it. Nothing else explains any difference in count. Nothing owed.
+- **The new test holds.** Nine planted faults go red: each of the four shortened, the systems hint cut or made longer in front of its closing sentence, a fifth long hint. The systems pattern reads only the closing sentence, so for that hint it is the list of long texts beside it that catches the front.
+  A tenth stayed green: a long fallback line in the systems family that no surveyed question reaches. The test measures what is dealt, not every line in the code. Raised, not owed.
+- `long-explanations.txt` only loses lines (1,374). The three saved copies differ from main in "hints" alone. `supportFamily_systems.test.mjs` is main's. Ledger, lint and the writing check are clean, and 2,275 related tests pass.
+- Not checked: this cut together with the moving and notes patches. No Spanish speaker has read the new Spanish.
+
 ## Teacher-boundary re-cuts at `91b29156a734`: replaced by the current cuts above
 
 | # | Patch | sha256 | Tree | Verdict | Owed |
@@ -226,7 +238,7 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
   - Closed work that is practice only never opens on notes: the check on closed work still comes first.
   - Browser driver, 23 of 23 with the switch on. Build with it off: the notes are not in it, no app file but the example player (the moving patches) differs by more than 25 bytes, first load within baseline.
 - **NOTES-TESTS `01fab9a47e0a`:** nothing owed, TAKE with NOTES-CLOZE.
-- **PLATFORM-WORDS, new cut `5f4f338bed78`** (tree `1a2f6c089cc6` after NOTES-TESTS, matches; replaces `60b7e5f1a66e`, dead): **TAKE, with the owner's own yes, as before.** One tip changed, and its ledger record; I compared the two patches line by line.
+- **PLATFORM-WORDS `5f4f338bed78`, dead, replaced by `19af8422392b` above** (tree `1a2f6c089cc6` after NOTES-TESTS, matches; replaces `60b7e5f1a66e`, dead): **TAKE, with the owner's own yes, as before.** One tip changed, and its ledger record; I compared the two patches line by line.
   On a sort board, "Create a mathematical sorting rule. Choose a property you can check on every card. Say what each group shares." is now "Use one rule for each group. Say what the cards in a group share. Check that on every card." That is right on a board that names its groups and on one that does not. 837 tests that read the tips or the board pass, with ledger, lint and the writing check. I did not run the full suite again for one line.
 - **PLATFORM-WORDS `60b7e5f1a66e`, the cut before** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): **TAKE, with the owner's own yes.** It has no switch: every student sees the new words. The full platform suite passes with it and the three mastery patches on the moving stack (`ebeb1991597a`): 22,148 tests, 0 fail. The lane's run of it alone there (`ecd05385f4b7`): 22,115, 0 fail. It also applies without the notes, straight after MOVING-BACK (tree `ec68cc953b4f`). No Spanish speaker has read its new Spanish. The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
   One of those tests asked for at least three lines naming log_0.5 and there are now two, because the shortened opening hint no longer repeats the function. It now requires exactly those two, word for word, and still checks how each is drawn: not weaker.
