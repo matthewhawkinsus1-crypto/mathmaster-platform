@@ -1,0 +1,221 @@
+/*
+ * A STUDENT WHO CHANGES TEACHER WITH A TEST UNFINISHED OR NOT RELEASED.
+ *
+ * Their teacher now may open and change that student's Test, and only that
+ * student's. The teacher they had no longer sees it, names them or changes it,
+ * and can still release the Test to the whole class. The proctor monitor and a
+ * Live Challenge's names follow the same rule. Real callables; made-up people.
+ */
+import test, { after, afterEach, before, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+import { certAssignment, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
+import {
+  db, fns, refusal, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
+} from './testCycleCertificationHarness.mjs';
+
+const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
+const CLASS_A = 'movedtest-class-a';
+const CLASS_B = 'movedtest-class-b';
+const CLASSES = { [CLASS_A]: TEACHER_EMAIL, [CLASS_B]: OTHER_TEACHER_EMAIL };
+const STAYS = 'MOVEDTEST_STAYS';
+const MOVED = 'MOVEDTEST_MOVED';
+const OF_B = 'MOVEDTEST_OF_B';
+const STUDENTS = [STAYS, MOVED, OF_B];
+const TEST = 'movedtest-test';
+const ROOM = 'movedtest-room';
+// This suite's own copy of the made-up question families: the suites share one emulator.
+const PREFIX = 'movedtest_';
+const recordPath = (id) => `testCycleRecords/${TEST}__${id}`;
+const sessionId = (id) => `movedtest-session-${id}`;
+const practiceId = (id) => `movedtest-practice-${id}`;
+const asA = (data) => teacherRequest({ assignmentId: TEST, ...data });
+const asB = (data) => teacherRequest({ assignmentId: TEST, ...data }, OTHER_TEACHER_EMAIL);
+const asAdmin = (data) => {
+  const request = teacherRequest({ assignmentId: TEST, ...data }, ROOT_ADMIN_EMAIL);
+  request.auth.token.rootAdmin = true;
+  return request;
+};
+const refused = async (call, pattern = /another teacher now/) => {
+  const error = await refusal(call);
+  assert.equal(error?.code, 'permission-denied', error?.message || 'it was allowed');
+  assert.match(error.message, pattern);
+};
+const read = async (id) => (await db.doc(recordPath(id)).get()).data();
+const roster = (id, classId) => db.doc(`grades/${id}`).set({
+  firstName: 'Made', lastName: `Up ${id}`, classId, classPeriod: 'Period 1', assignedTeacherEmail: CLASSES[classId], status: 'active', gradesByAssignment: {},
+});
+const record = (id, classId, extra = {}) => db.doc(recordPath(id)).set({
+  assignmentId: TEST, studentId: id, classId, openedInClassId: classId,
+  test: { examSessionId: sessionId(id), state: 'submitted', attempt: 1, answeredQuestions: 1, totalQuestions: 1, submittedAt: Date.now() }, ...extra,
+});
+const session = (id, extra = {}) => db.doc(`examSessions/${sessionId(id)}`).set({
+  examSessionId: sessionId(id), studentId: id, classId: CLASS_A, classPeriod: 'Period 1', examType: 'courseTest', title: 'Made-up Test',
+  status: 'submitted', requiredQuestions: 1, timeLimitSeconds: null, addedTimeSeconds: 0, feedbackReleased: false, violationCount: 0,
+  summary: { completedQuestions: 1, correctQuestions: 0 }, responses: {}, usedQuestionIds: [], createdBy: `uid-${TEACHER_EMAIL}`, submittedAt: Date.now(),
+  courseTest: { assignmentId: TEST, cycleStage: 'test', attempt: 1, recordId: `${TEST}__${id}` }, issuancePlan: { entries: [] }, ...extra,
+});
+const practice = (id) => db.doc(`examSessions/${practiceId(id)}`).set({
+  examSessionId: practiceId(id), studentId: id, classPeriod: 'Period 1', examType: 'act', title: 'Made-up practice', status: 'in_progress', startedAt: Date.now(),
+  requiredQuestions: 2, timeLimitSeconds: 3600, addedTimeSeconds: 0, feedbackReleased: false, violationCount: 0, summary: {}, responses: {},
+  usedQuestionIds: [], createdBy: `uid-${TEACHER_EMAIL}`,
+});
+const listed = async (request) => new Set((await fns.listProctorExamSessions.run(request)).sessions.map((row) => row.examSessionId));
+
+before(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc(`pathQuestionBank/${family.id}`).set(family))));
+after(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc(`pathQuestionBank/${family.id}`).delete())));
+beforeEach(async () => {
+  for (const [id, teacherOfRecord] of Object.entries(CLASSES)) {
+    await db.doc(`classes/${id}`).set({ name: id, period: 'Period 1', course: 'algebra1', teacherOfRecord, status: 'active' });
+  }
+  await db.doc(`assignments/${TEST}`).set(certAssignment({ classIds: [CLASS_A], prefix: PREFIX, assignmentId: TEST }));
+  await roster(STAYS, CLASS_A);
+  await roster(MOVED, CLASS_B);
+  await roster(OF_B, CLASS_B);
+  for (const id of [STAYS, MOVED]) { await record(id, CLASS_A); await session(id); }
+});
+afterEach(async () => {
+  const operations = await db.collection('testCycleOperations').where('assignmentId', '==', TEST).get();
+  const sessions = await db.collection('examSessions').where('studentId', 'in', STUDENTS).get();
+  await Promise.all([
+    ...sessions.docs.map((doc) => doc.ref.path),
+    ...Object.keys(CLASSES).map((id) => `classes/${id}`), `assignments/${TEST}`, `liveChallengeRooms/${ROOM}`,
+    ...STUDENTS.flatMap((id) => [`grades/${id}`, recordPath(id), `examSessions/${sessionId(id)}`, `examSessions/${practiceId(id)}`, `liveChallengePrivate/${ROOM}/players/${id}`]),
+    ...operations.docs.map((doc) => doc.ref.path),
+  ].map((where) => db.recursiveDelete(db.doc(where))));
+});
+
+const ONE_STUDENT = {
+  getTeacherTestCyclePlans: {},
+  teacherTestCycleAction: { action: 'waiveReview' },
+  adjustTestCycleGrade: { clear: true },
+  setTestCycleReducedItems: { excusedSlotIds: [] },
+  updateTestCycleAvailability: { action: 'setStudentFollowUpClose', closesAt: null },
+};
+
+test('one student\'s Test: their teacher now, never the one they had', async () => {
+  for (const [name, data] of Object.entries(ONE_STUDENT)) {
+    const before = JSON.stringify(await read(MOVED));
+    await refused(fns[name].run(asA({ studentId: MOVED, ...data })));
+    assert.equal(JSON.stringify(await read(MOVED)), before, `${name} changed something for the former teacher`);
+    const answers = [await refusal(fns[name].run(asB({ studentId: MOVED, ...data }))), await refusal(fns[name].run(asA({ studentId: STAYS, ...data }))), await refusal(fns[name].run(asAdmin({ studentId: MOVED, ...data })))];
+    answers.forEach((error) => assert.notEqual(error?.code, 'permission-denied', `${name}: ${error?.message}`));
+  }
+  assert.equal((await read(MOVED)).teacherControls.reviewWaived, true, 'the action really ran for the teacher they have now');
+});
+
+test('that opens one student to the new teacher, and nothing else of the Test', async () => {
+  const theirs = /teacher of record|do not teach/;
+  for (const [name, data] of Object.entries(ONE_STUDENT)) await refused(fns[name].run(asB({ studentId: STAYS, ...data })), theirs);
+  // Their own student with no record on this Test is not on it.
+  await refused(fns.teacherTestCycleAction.run(asB({ studentId: OF_B, action: 'waiveReview' })), theirs);
+  assert.equal(await read(OF_B), undefined);
+  await refused(fns.updateTestCycleAvailability.run(asB({ studentId: MOVED, action: 'setTestPolicy', policy: 'anytime' })), theirs);
+  await refused(fns.releaseTestCycleResults.run(asB({ studentIds: [MOVED] })), theirs);
+  await refused(fns.listTeacherTestCycleRecords.run(asB()), theirs);
+  await refused(fns.releaseTestCycleAnswers.run(asB({ stage: 'test' })), theirs);
+});
+
+test('releasing to the class reaches the student who moved and does not name them', async () => {
+  await refused(fns.releaseTestCycleResults.run(asA({ studentIds: [MOVED] })));
+  assert.equal((await db.doc(`examSessions/${sessionId(MOVED)}`).get()).data().feedbackReleased, false);
+  const answer = await fns.releaseTestCycleResults.run(asA({}));
+  assert.equal(answer.released, 2, JSON.stringify(answer));
+  assert.deepEqual(answer.releasedStudentIds, [STAYS]);
+  assert.doesNotMatch(JSON.stringify(answer), new RegExp(MOVED));
+  assert.equal((await read(MOVED)).test.state, 'released');
+});
+
+test('nor is a student who moved named when their release does not go through', async () => {
+  await db.doc(`examSessions/${sessionId(MOVED)}`).delete();
+  const answer = await fns.releaseTestCycleResults.run(asA({}));
+  assert.deepEqual(answer.releasedStudentIds, [STAYS]);
+  assert.deepEqual(answer.skipped, []);
+});
+
+test('the proctor monitor lists and acts for the teacher a student has now, whatever class the Test names and whoever set it', async () => {
+  await session(MOVED, { status: 'in_progress', startedAt: Date.now(), timeLimitSeconds: 3600 });
+  await practice(MOVED);
+  await practice(STAYS);
+  const [a, b, admin] = [await listed(asA()), await listed(asB()), await listed(asAdmin())];
+  for (const id of [sessionId(MOVED), practiceId(MOVED)]) {
+    assert.equal(a.has(id), false, `the former teacher still sees ${id}`);
+    assert.equal(b.has(id), true, `the teacher now does not see ${id}`);
+    assert.equal(admin.has(id), true);
+    await refused(fns.proctorExamAction.run(asA({ examSessionId: id, action: 'lock' })), /teacher now/);
+    const answer = await fns.proctorExamAction.run(asB({ examSessionId: id, action: 'extendTime', minutes: 5 }));
+    assert.equal(answer.session.addedTimeSeconds ?? 300, 300);
+    assert.equal((await db.doc(`examSessions/${id}`).get()).data().addedTimeSeconds, 300);
+  }
+  assert.equal(a.has(sessionId(STAYS)) && a.has(practiceId(STAYS)), true);
+  assert.equal(b.has(sessionId(STAYS)) || b.has(practiceId(STAYS)), false);
+});
+
+test('an unreleased Test of a student who moved is listed for their teacher now beyond the monitor\'s first 200', async () => {
+  const batch = db.batch();
+  const ids = Array.from({ length: 205 }, (_, index) => `AA-movedtest-fill-${String(index).padStart(3, '0')}`);
+  ids.forEach((id) => batch.set(db.doc(`examSessions/${id}`), { examSessionId: id, studentId: 'nobody', examType: 'courseTest', classId: 'none' }));
+  await batch.commit();
+  try {
+    assert.equal((await listed(asB({ examType: 'courseTest' }))).has(sessionId(MOVED)), true);
+    await db.doc(`examSessions/${sessionId(MOVED)}`).update({ feedbackReleased: true });
+    assert.equal((await listed(asA({ examType: 'courseTest' }))).has(sessionId(MOVED)), false, 'found by the class, still not the former teacher\'s');
+  } finally {
+    const clear = db.batch();
+    ids.forEach((id) => clear.delete(db.doc(`examSessions/${id}`)));
+    await clear.commit();
+  }
+});
+
+test('a class-wide action leaves a student who moved as they are, and its account does not name them', async () => {
+  await db.doc(recordPath(MOVED)).update({ audience: { individual: true, withClassId: CLASS_A, addedBy: TEACHER_EMAIL } });
+  const everyone = await fns.runTestCycleBulkAction.run(asA({ action: 'waiveReview', operationId: 'movedtest-everyone', scope: { kind: 'all' } }));
+  assert.deepEqual(everyone.results.map((entry) => entry.studentId), [STAYS]);
+  assert.equal(everyone.counts.total, 1);
+  const picked = await fns.runTestCycleBulkAction.run(asA({ action: 'waiveReview', operationId: 'movedtest-picked', scope: { kind: 'students', studentIds: [MOVED, STAYS, 'MOVEDTEST_NOBODY'] } }));
+  assert.equal(picked.counts.notEligible, 2);
+  assert.deepEqual(picked.notEligible.map((entry) => entry.studentId), ['MOVEDTEST_NOBODY'], 'an id that was never on the Test is still accounted for');
+  assert.notEqual((await read(MOVED)).teacherControls?.reviewWaived, true);
+  const stored = await fns.getTestCycleOperation.run(asA({ operationId: 'movedtest-picked' }));
+  const [listedOperation] = (await fns.listTeacherTestCycleRecords.run(asA())).operations;
+  for (const view of [picked, stored, listedOperation]) assert.doesNotMatch(JSON.stringify(view), new RegExp(MOVED));
+  assert.match(JSON.stringify(await fns.getTestCycleOperation.run(asAdmin({ operationId: 'movedtest-picked' }))), new RegExp(MOVED));
+});
+
+test('a teacher who added a student to their Test does not keep them when they move; the administrator\'s choice stands', async () => {
+  const added = (addedBy, classId) => record(MOVED, classId, { audience: { individual: true, withClassId: CLASS_A, addedBy } });
+  const act = () => fns.teacherTestCycleAction.run(asA({ studentId: MOVED, action: 'waiveReview' }));
+  await added(TEACHER_EMAIL, CLASS_A);
+  await refused(act());
+  await added(TEACHER_EMAIL, CLASS_B);
+  await refused(act());
+  await added(ROOT_ADMIN_EMAIL, CLASS_A);
+  await refused(act());
+  await added(ROOT_ADMIN_EMAIL, CLASS_B);
+  assert.equal((await act()).success, true);
+});
+
+test('opening Test sessions for named students leaves out one who moved', async () => {
+  await db.doc(recordPath(MOVED)).set({ assignmentId: TEST, studentId: MOVED, classId: CLASS_A, audience: { individual: true, addedBy: TEACHER_EMAIL } });
+  await db.doc(`grades/${MOVED}`).update({ [`testCycleGrades.${TEST}`]: { individuallyAssigned: true } });
+  await db.doc(recordPath(STAYS)).delete();
+  assert.equal((await fns.assignTestCycleSessions.run(asA({ studentIds: [STAYS, MOVED] }))).createdSessions, 1);
+  assert.equal((await read(MOVED)).test?.examSessionId, undefined);
+  const error = await refusal(fns.assignTestCycleSessions.run(asA({ studentIds: [MOVED] })));
+  assert.equal(error?.code, 'failed-precondition');
+  assert.match(error.message, /No eligible students/);
+});
+
+test('a Live Challenge\'s host is given real names only of students they teach now', async () => {
+  await db.doc(`liveChallengeRooms/${ROOM}`).set({ teacherEmail: TEACHER_EMAIL, classId: CLASS_A, status: 'running' });
+  for (const id of [STAYS, MOVED]) {
+    await db.doc(`liveChallengePrivate/${ROOM}/players/${id}`).set({ studentId: id, playerKey: `key-${id}`, alias: `Hawk ${id === STAYS ? 1 : 2}`, joined: true });
+  }
+  const names = async (request) => Object.fromEntries((await fns.getLiveChallengeHostRoster.run(request)).players.map((player) => [player.playerKey, [player.name, player.alias]]));
+  const a = await names(asA({ roomId: ROOM }));
+  assert.match(a[`key-${STAYS}`][0], /Made/);
+  assert.deepEqual(a[`key-${MOVED}`], ['', 'Hawk 2']);
+  assert.match((await names(asAdmin({ roomId: ROOM })))[`key-${MOVED}`][0], /Made/);
+});

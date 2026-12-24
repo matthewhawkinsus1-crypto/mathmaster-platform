@@ -215,8 +215,7 @@ test("a practice test is set only by the student's own teachers, and their exten
   // A teacher who does not teach the student cannot set them a practice test.
   const notTheirs = await refusal(fns.createSecureExamSession.run(teacherRequest({ studentId: EXTRA_TIME_STUDENT, examType: 'act', questionCount: 2 }, OTHER_TEACHER_EMAIL)));
   assert.equal(notTheirs?.code, 'permission-denied', 'only the student\'s own teacher sets them a practice test');
-  // One set before that rule (made here by the student's teacher, then recorded as OTHER_TEACHER's) is still
-  // proctored by the teacher who set it, without the student's accommodation.
+  // One recorded as OTHER_TEACHER's (set while they taught the student) is not theirs now that they do not.
   const byOther = await createSimulation(EXTRA_TIME_STUDENT, 'act', 2);
   await db.collection('examSessions').doc(byOther.examSessionId).update({ createdBy: `uid-${OTHER_TEACHER_EMAIL}` });
   await fns.startSecureExamSession.run(student(EXTRA_TIME_STUDENT, { examSessionId: byOther.examSessionId }));
@@ -226,24 +225,19 @@ test("a practice test is set only by the student's own teachers, and their exten
 
   const other = await fns.listProctorExamSessions.run(teacherRequest({}, OTHER_TEACHER_EMAIL));
   assert.equal(other.sessions.some((row) => row.examSessionId === theirs.examSessionId), false, "another teacher does not see this student's practice test");
-  const createdRow = other.sessions.find((row) => row.examSessionId === byOther.examSessionId);
-  assert.ok(createdRow, 'a teacher still sees a practice test they created');
-  assert.equal('extendedTimeMultiplier' in createdRow, false, "but not the student's accommodation");
-  assert.equal('baseTimeLimitSeconds' in createdRow, false);
+  assert.equal(other.sessions.some((row) => row.examSessionId === byOther.examSessionId), false, 'nor one recorded as set by them');
 
-  // Proctoring follows the same line. OTHER_TEACHER neither set `theirs` nor teaches its student.
-  for (const action of ['lock', 'extendTime', 'forceSubmit']) {
+  // Proctoring follows the same line, for both.
+  for (const { examSessionId } of [theirs, byOther]) {
+    for (const action of ['lock', 'extendTime', 'forceSubmit']) {
+      // eslint-disable-next-line no-await-in-loop
+      const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
+      assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
+    }
     // eslint-disable-next-line no-await-in-loop
-    const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId: theirs.examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
-    assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
+    assert.equal((await readSession(examSessionId)).status, 'in_progress', 'nothing changed');
   }
-  assert.equal((await readSession(theirs.examSessionId)).status, 'in_progress', 'nothing changed');
-  // The teacher who set `byOther` proctors it, and gets back the time a proctor needs, not the accommodation.
-  const locked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }, OTHER_TEACHER_EMAIL));
-  assert.equal(locked.session.status, 'locked_proctor');
-  assert.equal('extendedTimeMultiplier' in locked.session, false, "the creator's proctor response carries no accommodation");
-  assert.equal('baseTimeLimitSeconds' in locked.session, false);
-  assert.ok(Number(locked.session.timeLimitSeconds) > 0 && Number(locked.session.expiresAt) > 0, 'the time limit and deadline stay');
+  await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }));
   const unlocked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'unlock' }));
   assert.equal(unlocked.session.extendedTimeMultiplier, 1.5, "the student's own teacher gets it");
 });

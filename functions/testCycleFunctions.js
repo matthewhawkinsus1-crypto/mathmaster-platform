@@ -32,6 +32,8 @@ const testCycleLib = require("./lib/testCycle");
 // where the 30-second re-check (courseAnswersHeld, below) asks it about one
 // student at a time.
 const testCycleAnswersHold = require("./lib/testCycleAnswersHold");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
+const { testStudentsFor } = require("./lib/testCycleStudents");
 const {
   CLASS_COLLECTION,
   TEST_CYCLE_ANSWER_RELEASES,
@@ -1302,72 +1304,54 @@ exports.finalizeAbandonedSecureExams = onSchedule({
 
 /** Teacher-only live monitor summaries. No answer payloads are returned. */
 exports.listProctorExamSessions = onCall(withCallerDistrict("listProctorExamSessions", async (request) => {
-  const teacherUid = await requireTeacher(request);
+  await requireTeacher(request);
   const examType = String(request.data?.examType || "").trim();
   const db = getFirestore();
   let query = db.collection("examSessions");
   if (examType && secureExam.supportsExamType(examType)) query = query.where("examType", "==", examType);
   const snapshot = await query.limit(200).get();
-  // Course-test sessions are scoped to the teacher of record for the student's
-  // class; practice tests to the student's own teachers (below).
   const ownedClassIds = await teacherOwnedClassIds(db, request);
-  const byId = new Map();
-  snapshot.docs
-    .map((docSnapshot) => docSnapshot.data())
-    .filter((session) => !secureExam.isCourseTestSession(session)
-      || ownedClassIds === null
-      || ownedClassIds.has(String(session.classId || "")))
-    .forEach((session) => byId.set(String(session.examSessionId || ""), session));
+  const byId = new Map(snapshot.docs.map((docSnapshot) => [docSnapshot.id, docSnapshot.data()]));
   /*
-   * A TEACHER'S OWN COURSE TESTS ARE FETCHED BY THEIR OWN CLASSES.
+   * A TEACHER'S OWN COURSE TESTS ARE FETCHED BY THEIR OWN CLASSES AND STUDENTS.
    *
    * The 200-document limit above is applied to the WHOLE collection before the
-   * class filter, so in a school with more than 200 sessions a teacher could
+   * filter below, so in a school with more than 200 sessions a teacher could
    * open the monitor and find their own students' Tests simply absent. Their
    * classes' course-test sessions are therefore queried directly.
+   *
+   * A session names the class its student was in when it was made. A student
+   * who has joined since, with a Test unfinished or not released, is found by
+   * their own id: this is where their teacher now goes on with it.
    */
   if (ownedClassIds !== null && (!examType || examType === secureExam.COURSE_TEST_EXAM_TYPE)) {
+    const courseTests = (field, values) => db.collection("examSessions")
+      .where(field, "in", values)
+      .where("examType", "==", secureExam.COURSE_TEST_EXAM_TYPE);
+    const add = (found) => found.docs.forEach((docSnapshot) => byId.set(docSnapshot.id, docSnapshot.data()));
     const owned = [...ownedClassIds];
     for (let index = 0; index < owned.length; index += 30) {
       // eslint-disable-next-line no-await-in-loop
-      const classSnapshot = await db.collection("examSessions")
-        .where("classId", "in", owned.slice(index, index + 30))
-        .where("examType", "==", secureExam.COURSE_TEST_EXAM_TYPE)
-        .limit(300)
-        .get();
-      classSnapshot.docs.forEach((docSnapshot) => byId.set(docSnapshot.id, docSnapshot.data()));
+      add(await courseTests("classId", owned.slice(index, index + 30)).limit(300).get());
+    }
+    const { studentsOfClassFilter } = await import("./shared/rosterMembership.mjs");
+    const rosters = await Promise.all(owned.map((classId) => db.collection("grades").where(...studentsOfClassFilter(classId)).select().get()));
+    const studentIds = [...new Set(rosters.flatMap((roster) => roster.docs.map((docSnapshot) => docSnapshot.id)))];
+    for (let index = 0; index < studentIds.length; index += 30) {
+      // eslint-disable-next-line no-await-in-loop
+      add(await courseTests("studentId", studentIds.slice(index, index + 30)).where("feedbackReleased", "==", false).limit(300).get());
     }
   }
+  // Whatever class a session names, and whoever set it, it is listed for the
+  // teacher the student has now. The root administrator (null) sees all.
   const sessions = [...byId.values()];
-  /*
-   * A PRACTICE TEST GOES TO THE STUDENT'S OWN TEACHERS, AND SO DOES THEIR
-   * EXTENDED TIME.
-   *
-   * A practice-test session names a student, not a class, so its class is the
-   * student's: a teacher sees those for students in their own classes, and the
-   * ones they created. Extended time (the multiplier and the base limit it
-   * multiplied) is accommodation data and goes only to a teacher of the
-   * student's class. The root administrator (ownedClassIds null) sees all.
-   */
-  const practiceStudentIds = [...new Set(sessions
-    .filter((session) => !secureExam.isCourseTestSession(session))
-    .map((session) => String(session.studentId || ""))
-    .filter(Boolean))];
-  const studentClassIds = new Map();
-  if (ownedClassIds !== null && practiceStudentIds.length) {
-    const snapshots = await db.getAll(...practiceStudentIds.map((id) => db.collection("grades").doc(id)));
-    snapshots.forEach((snapshot) => studentClassIds.set(snapshot.id, String(snapshot.data()?.classId || "")));
-  }
-  const teachesStudent = (session) => ownedClassIds === null || ownedClassIds.has(secureExam.isCourseTestSession(session)
-    ? String(session.classId || "")
-    : (studentClassIds.get(String(session.studentId || "")) || ""));
+  const taught = ownedClassIds === null
+    ? null
+    : await studentsTaughtNow(db, callerEmail(request), sessions.map((session) => session.studentId));
   return {
     sessions: sessions
-      .filter((session) => teachesStudent(session) || String(session.createdBy || "") === String(teacherUid))
-      .map((session) => {
-        const row = secureExam.publicSession(session, { teacher: true });
-        return teachesStudent(session) ? row : withoutExtendedTime(row);
-      }),
+      .filter((session) => taught === null || taught.has(String(session.studentId || "").trim()))
+      .map((session) => secureExam.publicSession(session, { teacher: true })),
   };
 }));
 
@@ -1437,7 +1421,7 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
   const proctorSnapshot = await ref.get();
   if (!proctorSnapshot.exists) throw new HttpsError("not-found", "Exam session not found.");
   const proctorSession = proctorSnapshot.data() || {};
-  const scope = await secureExamProctorScope(db, request, proctorSession, teacherUid);
+  await assertTeacherMayProctor(db, request, proctorSession);
   if (
     action === "releaseFeedback"
     && secureExam.isCourseTestSession(proctorSession)
@@ -1502,8 +1486,7 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
   else await syncTestCycleSessionState(db, next);
   // A practice test a proctor submitted is released like one the student did.
   const settled = action === "forceSubmit" ? (await autoReleaseSecureSession(db, next)) || next : next;
-  const row = secureExam.publicSession(settled, { teacher: true });
-  return { success: true, session: scope.teachesStudent ? row : withoutExtendedTime(row) };
+  return { success: true, session: secureExam.publicSession(settled, { teacher: true }) };
 }));
 const TEST_CYCLE_MAX_BATCH_STUDENTS = 200;
 
@@ -2016,42 +1999,23 @@ async function teacherOwnedClassIds(db, request) {
 }
 
 /**
- * May this teacher proctor this session, and do they teach its student?
+ * May this teacher proctor this session? Only the student's teacher now, and
+ * the root administrator.
  *
  * `proctorExamAction` used to accept any authenticated teacher. Releasing a
  * COURSE test writes a student's recorded assessment grade and pushes it to
- * Google Classroom, so it needs the teacher of record for that student's
- * class. A practice test is the student's own teachers' and its creator's.
+ * Google Classroom. The class a session names is the one the student was in
+ * when it was made, and a practice test names whoever set it: neither says who
+ * teaches the student today, so neither is asked.
  */
-async function secureExamProctorScope(db, request, session, teacherUid) {
-  const ownedClassIds = await teacherOwnedClassIds(db, request);
-  if (ownedClassIds === null) return { teachesStudent: true };
-  if (secureExam.isCourseTestSession(session)) {
-    const classId = String(session.classId || "");
-    if (!classId || !ownedClassIds.has(classId)) {
-      throw new HttpsError("permission-denied", "Only the teacher of record for this student's class can proctor their course test.");
-    }
-    return { teachesStudent: true };
+async function assertTeacherMayProctor(db, request, session) {
+  const email = callerEmail(request);
+  if (!email) throw new HttpsError("permission-denied", "A verified teacher email is required.");
+  if (authLib.isRootAdminEmail(email)) return;
+  const studentId = String(session.studentId || "").trim();
+  if (!(await studentsTaughtNow(db, email, [studentId])).has(studentId)) {
+    throw new HttpsError("permission-denied", "Only this student's teacher now can proctor their test.");
   }
-  /*
-   * A PRACTICE TEST: the teacher who set it, or a teacher of the student's
-   * class — the same teachers the live monitor lists it for. Another teacher
-   * holding its id could otherwise unlock, extend or submit it. A creator who
-   * does not teach the student proctors it without their extended time.
-   */
-  const studentId = String(session.studentId || "");
-  const studentClassId = studentId ? String((await db.collection("grades").doc(studentId).get()).data()?.classId || "") : "";
-  const teachesStudent = Boolean(studentClassId) && ownedClassIds.has(studentClassId);
-  if (!teachesStudent && String(session.createdBy || "") !== String(teacherUid)) {
-    throw new HttpsError("permission-denied", "Only the teacher who set this practice test, or a teacher of this student's class, can proctor it.");
-  }
-  return { teachesStudent };
-}
-
-/** Extended time is accommodation data: a session row without it, for a teacher who does not teach the student. */
-function withoutExtendedTime(row) {
-  const { extendedTimeMultiplier: _multiplier, baseTimeLimitSeconds: _baseLimit, ...rest } = row;
-  return rest;
 }
 
 /**
@@ -2081,28 +2045,51 @@ function recordStageSessionIsCurrent(shared, record, session) {
   return Boolean(currentSessionId) && String(currentSessionId) === String(session?.examSessionId || "");
 }
 
+const STUDENT_HAS_ANOTHER_TEACHER = "This student has another teacher now. Only that teacher, or an administrator, can open or change their Test.";
+
 /**
- * Is `studentId` someone this assignment is actually for?
+ * ONE STUDENT'S TEST: who may open or change it, and is the student on it?
  *
- * A record already existing is proof enough (named-student assignment); so is
- * the student's rostered class being in the assignment's audience. A bare id a
- * teacher typed is neither, and a teacher action must not mint a record — which
- * is itself what grants access — for a student the assignment was never given.
+ * The student has to be one this assignment is FOR. A record already existing
+ * is proof enough (named-student assignment); so is the student's rostered
+ * class being in the assignment's audience. A bare id a teacher typed is
+ * neither, and a teacher action must not mint a record — which is itself what
+ * grants access — for a student the assignment was never given.
+ *
+ * Two teachers may be let in, and never a former one:
+ *   - the student's teacher now, when the student has a record on this Test,
+ *     whoever's Test it is. A student who moves with a Test unfinished needs
+ *     their new teacher to be able to finish it. This opens that student only:
+ *     nothing of the Test's classes, rules or other students.
+ *   - a teacher who manages the Test, for a student who is theirs on it
+ *     (lib/testCycleStudents.js).
  */
-async function assertStudentInTestCycleAudience(db, { assignment, assignmentId, studentId }) {
+async function teacherForStudentTest(db, request, { assignmentSnapshot, studentId }) {
+  const teacherUid = await requireTeacher(request);
+  const teacherEmail = callerEmail(request);
   const id = String(studentId || "").trim();
-  if (!id || id.length > 180) throw new HttpsError("invalid-argument", "A valid studentId is required.");
-  const [recordSnapshot, gradeSnapshot] = await Promise.all([
-    db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(assignmentId, id)).get(),
-    db.collection("grades").doc(id).get(),
-  ]);
-  if (recordSnapshot.exists) return { studentId: id, gradeData: gradeSnapshot.data() || {} };
-  if (gradeSnapshot.exists && studentMatchesAssignmentAudience({
-    assignment, classId: gradeSnapshot.data()?.classId || null, gradeData: gradeSnapshot.data(), assignmentId,
-  })) {
-    return { studentId: id, gradeData: gradeSnapshot.data() || {} };
+  const usable = id.length <= 180 && validDocumentId(id);
+  const [recordSnapshot, gradeSnapshot, taught] = usable
+    ? await Promise.all([
+      db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(assignmentSnapshot.id, id)).get(),
+      db.collection("grades").doc(id).get(),
+      studentsTaughtNow(db, teacherEmail, [id]),
+    ])
+    : [null, null, new Set()];
+  const found = { teacherUid, teacherEmail, studentId: id, gradeData: gradeSnapshot?.data() || {} };
+  if (recordSnapshot?.exists && taught.has(id)) return found;
+
+  await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  if (!usable) throw new HttpsError("invalid-argument", "A valid studentId is required.");
+  if (!recordSnapshot.exists && !(gradeSnapshot.exists && studentMatchesAssignmentAudience({
+    assignment: assignmentSnapshot.data() || {}, classId: found.gradeData.classId || null, gradeData: found.gradeData, assignmentId: assignmentSnapshot.id,
+  }))) {
+    throw new HttpsError("permission-denied", "That student is not assigned this Test Cycle.");
   }
-  throw new HttpsError("permission-denied", "That student is not assigned this Test Cycle.");
+  if (!(await testStudentsFor(db, { teacherEmail, assignmentId: assignmentSnapshot.id, studentIds: [id] })).has(id)) {
+    throw new HttpsError("permission-denied", STUDENT_HAS_ANOTHER_TEACHER);
+  }
+  return found;
 }
 
 /**
@@ -2322,7 +2309,7 @@ async function ensureMissedTestRetestIfDue(db, {
 exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("assignTestCycleSessions", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
   const { assignmentId, assignment, policy, blueprint, secureReferenceResolved, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
 
   // Sessions can be opened ahead of a scheduled release (the release time still
@@ -2388,9 +2375,14 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
       snapshot.docs.forEach((doc) => studentDocs.set(doc.id, doc.data() || {}));
     }
   }
+  // A class's students are its teacher's. One named on their own may have moved since.
+  const theirs = requestedStudentIds.length
+    ? await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: [...studentDocs.keys()] })
+    : null;
   const eligible = [...studentDocs.entries()]
     .filter(([studentId, data]) => studentId !== "test_connection"
       && data?.status !== "inactive"
+      && (theirs === null || theirs.has(studentId))
       // Named students are checked here rather than trusted: a grade document
       // id is not proof that this assignment was ever assigned to them. Their
       // class being assigned is proof, and so is having been added on their own.
@@ -3307,7 +3299,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
 exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("teacherTestCycleAction", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const { teacherUid, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
   const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
   const action = String(request.data?.action || "").trim();
   if (policy.externalAssessment && (["requireCorrections", "waiveCorrections"].includes(action)
@@ -3317,11 +3309,6 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
   if (!shared.policy.TEACHER_CONTROL_ACTIONS.includes(action)) {
     throw new HttpsError("invalid-argument", "Choose a supported Test Cycle teacher action.");
   }
-  // The student has to be one this assignment is FOR. A record is what grants
-  // access, so an action must not create one for a typed-in id.
-  const { studentId, gradeData } = await assertStudentInTestCycleAudience(db, {
-    assignment, assignmentId, studentId: request.data?.studentId,
-  });
   const resetStage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
   // A new Test or Retest for a student is the Test given again.
   if (["resetSecureSession", "unlockRetest"].includes(action)) await assertTestIsNotOnHold(db, blueprint);
@@ -3936,7 +3923,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
     },
     // Class-wide operations on this cycle, newest first: an interrupted one
     // is here to be finished, and a finished one keeps its per-student account.
-    operations: await recentTestCycleOperations(db, shared, assignmentId),
+    operations: await recentTestCycleOperations(db, shared, { assignmentId, teacherEmail: callerEmail(request) }),
     readyToRelease: {
       test: rows.filter((row) => row.test.state === "submitted").length,
       retest: rows.filter((row) => row.retest.state === "submitted").length,
@@ -4079,10 +4066,8 @@ async function retestMistakesFor(db, { studentId, assignmentId, policy, blueprin
 exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getTeacherTestCyclePlans", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const { studentId } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
   const { assignmentId, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
-  const studentId = String(request.data?.studentId || "").trim();
-  if (!studentId) throw new HttpsError("invalid-argument", "A studentId is required.");
   const recordId = testCycleRecordKey(assignmentId, studentId);
 
   const [correctionSnapshot, retestSnapshot, recordSnapshot] = await Promise.all([
@@ -4488,7 +4473,7 @@ async function buildCourseTestExamItem(db, { session, runtimeMode = "secureTest"
 exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("releaseTestCycleResults", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
   const { assignmentId, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
   const stage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
   const onlyStudentIds = new Set((Array.isArray(request.data?.studentIds) ? request.data.studentIds : [])
@@ -4499,6 +4484,19 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
     .map((doc) => shared.record.normalizeTestCycleRecord(doc.data()))
     .filter((record) => !onlyStudentIds.size || onlyStudentIds.has(record.studentId))
     .filter((record) => record[stage].state === shared.record.SESSION_STATE.SUBMITTED && record[stage].examSessionId);
+
+  /*
+   * Releasing to the class reaches everyone who sat the Test with it, a
+   * student who has moved since included: their results wait on nobody else.
+   * But the answer names only students who are this teacher's, and one who is
+   * not cannot be named in the request.
+   */
+  const theirs = await testStudentsFor(db, {
+    teacherEmail, assignmentId, studentIds: [...onlyStudentIds, ...candidates.map((record) => record.studentId)],
+  });
+  if ([...onlyStudentIds].some((studentId) => !theirs.has(studentId))) {
+    throw new HttpsError("permission-denied", STUDENT_HAS_ANOTHER_TEACHER);
+  }
 
   const released = [];
   const skipped = [];
@@ -4522,7 +4520,14 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
       skipped.push({ studentId: record.studentId, reason: error?.message || String(error) });
     }
   }
-  return { success: true, assignmentId, stage, released: released.length, releasedStudentIds: released, skipped };
+  return {
+    success: true,
+    assignmentId,
+    stage,
+    released: released.length,
+    releasedStudentIds: released.filter((studentId) => theirs.has(studentId)),
+    skipped: skipped.filter((entry) => theirs.has(entry.studentId)),
+  };
 }));
 
 /*
@@ -4947,14 +4952,33 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
 // many students at once, and set a grade by hand. Each is a server decision
 // made for the teacher of record, and each leaves a record of who did it.
 
+/**
+ * Class-wide operations as this teacher sees them. The counts are everyone's; a
+ * student with a record on this Test who is not theirs now is not named. An id
+ * the teacher picked that was never on the Test stays, with why it did nothing.
+ */
+async function bulkOperationViews(db, shared, { assignmentId, teacherEmail, operations }) {
+  const views = operations.map((operation) => shared.bulk.bulkOperationView(operation));
+  const studentIds = [...new Set(views.flatMap((view) => view.results.map((entry) => entry.studentId)))];
+  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds });
+  const records = studentIds.filter((id) => !theirs.has(id) && validDocumentId(id))
+    .map((id) => db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(assignmentId, id)));
+  const found = records.length ? await db.getAll(...records, { fieldMask: ["studentId"] }) : [];
+  const moved = new Set(found.filter((entry) => entry.exists).map((entry) => entry.id));
+  const named = (list) => list.filter((entry) => !moved.has(testCycleRecordKey(assignmentId, entry.studentId)));
+  return views.map((view) => ({
+    ...view, results: named(view.results), failures: named(view.failures), notEligible: named(view.notEligible),
+  }));
+}
+
 /** The newest class-wide operations on a cycle; an unfinished one is always among them. */
-async function recentTestCycleOperations(db, shared, assignmentId) {
+async function recentTestCycleOperations(db, shared, { assignmentId, teacherEmail }) {
   const snapshot = await db.collection(TEST_CYCLE_OPERATIONS).where("assignmentId", "==", assignmentId).limit(60).get();
   const operations = snapshot.docs.map((doc) => doc.data() || {})
     .sort((left, right) => Number(right.createdAt || 0) - Number(left.createdAt || 0));
   const running = operations.filter((operation) => shared.bulk.bulkStatus(operation) === shared.bulk.BULK_STATUS.RUNNING);
   const chosen = [...new Set([...running, ...operations.slice(0, 3)])].slice(0, 5);
-  return chosen.map((operation) => shared.bulk.bulkOperationView(operation));
+  return bulkOperationViews(db, shared, { assignmentId, teacherEmail, operations: chosen });
 }
 
 const cleanIdList = (value, limit) => [...new Set((Array.isArray(value) ? value : [])
@@ -5168,12 +5192,16 @@ const OPENS_THE_TEST = ["setClassTestDay", "setTestDayForClasses", "reopenClassW
 exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAvailability", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const action = String(request.data?.action || "").trim();
+  // One student's own window is their teacher's; every other change is the Test's teacher's.
+  const oneStudent = ["reopenStudentTest", "setStudentFollowUpClose"].includes(action);
+  const { teacherUid, teacherEmail, studentId } = oneStudent
+    ? await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId })
+    : await assertTeacherMayManageAssignment(request, assignmentSnapshot);
   const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
   if (policy.externalAssessment) {
     throw new HttpsError("failed-precondition", "An external-original assessment has no class-time Test window: its one secure session is the retest.");
   }
-  const action = String(request.data?.action || "").trim();
   const actor = teacherEmail || teacherUid;
   const now = Date.now();
   const timeZone = shared.timeZone;
@@ -5208,8 +5236,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
   };
 
   // --- one student ---------------------------------------------------------
-  if (action === "reopenStudentTest" || action === "setStudentFollowUpClose") {
-    const { studentId } = await assertStudentInTestCycleAudience(db, { assignment, assignmentId, studentId: request.data?.studentId });
+  if (oneStudent) {
     const reason = String(request.data?.reason || "").trim().slice(0, 200);
     const window = action === "reopenStudentTest" ? windowOf() : null;
     const closesAt = action === "setStudentFollowUpClose" && request.data?.closesAt !== null && request.data?.closesAt !== undefined
@@ -5460,11 +5487,8 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
 exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("adjustTestCycleGrade", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const { teacherUid, teacherEmail, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
   const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
-  const { studentId, gradeData } = await assertStudentInTestCycleAudience(db, {
-    assignment, assignmentId, studentId: request.data?.studentId,
-  });
   const actor = teacherEmail || teacherUid;
   const now = Date.now();
   const SOURCE = shared.record.GRADE_ADJUSTMENT_SOURCE;
@@ -5551,11 +5575,8 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistr
 exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("setTestCycleReducedItems", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const { teacherUid, teacherEmail, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
   const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
-  const { studentId, gradeData } = await assertStudentInTestCycleAudience(db, {
-    assignment, assignmentId, studentId: request.data?.studentId,
-  });
   const rules = shared.reducedItems;
   if (!Array.isArray(request.data?.excusedSlotIds)) {
     throw new HttpsError("invalid-argument", "Choose the questions this student does not answer, or none to give back the whole Test.");
@@ -5689,7 +5710,7 @@ exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerD
  * reason — one student's error never stops, or hides, the rest.
  */
 async function runTestCycleBulkStep(db, context, action, studentId) {
-  const { assignmentId, assignment, policy, blueprint, shared, teacherUid } = context;
+  const { assignmentId, assignment, policy, blueprint, shared, teacherUid, teacherEmail } = context;
   const { BULK_ACTION, BULK_OUTCOME } = shared.bulk;
   try {
     if (!validDocumentId(studentId)) return { outcome: BULK_OUTCOME.FAILED, detail: "That is not a valid student ID." };
@@ -5707,6 +5728,9 @@ async function runTestCycleBulkStep(db, context, action, studentId) {
     // class, or having been added on their own.
     if (!recordSnapshot.exists && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null, gradeData, assignmentId })) {
       return { outcome: BULK_OUTCOME.NOT_ELIGIBLE, detail: "This student is not assigned this Test Cycle." };
+    }
+    if (!(await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: [studentId] })).has(studentId)) {
+      return { outcome: BULK_OUTCOME.NOT_ELIGIBLE, detail: "This student has another teacher now." };
     }
     if (gradeData.status === "inactive") return { outcome: BULK_OUTCOME.NOT_ELIGIBLE, detail: "This student is inactive." };
     const record = shared.record.normalizeTestCycleRecord(recordSnapshot.exists ? recordSnapshot.data() : { assignmentId, studentId });
@@ -5757,7 +5781,7 @@ async function runTestCycleBulkStep(db, context, action, studentId) {
 }
 
 /** Who a class-wide operation applies to, resolved once, on the server. */
-async function resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, scope }) {
+async function resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, teacherEmail, scope }) {
   const kind = String(scope?.kind || "").trim();
   const audienceClassIds = assignmentAudience(assignment).classIds;
   let ids;
@@ -5783,6 +5807,9 @@ async function resolveTestCycleBulkTargets(db, shared, { assignment, assignmentI
   } else {
     throw new HttpsError("invalid-argument", "Choose everyone, a class, or selected students.");
   }
+  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: ids });
+  // "Everyone" is everyone who is theirs. A student picked by name who has moved is left as they are (runTestCycleBulkStep).
+  if (kind === "all") ids = ids.filter((id) => theirs.has(id));
   if (ids.length > shared.bulk.BULK_MAX_TARGETS) {
     throw new HttpsError("failed-precondition", `That is ${ids.length} students. Run it for one class at a time (at most ${shared.bulk.BULK_MAX_TARGETS} per operation).`);
   }
@@ -5831,7 +5858,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
   const existing = await operationRef.get();
   const targets = existing.exists
     ? null
-    : await resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, scope: request.data?.scope });
+    : await resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, teacherEmail, scope: request.data?.scope });
   const districtStamp = await districtStampFor(request.auth);
 
   // Create the operation, or take over an unfinished one, under a lease.
@@ -5862,12 +5889,13 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
     transaction.update(operationRef, { lease: { id: leaseId, until: now + BULK_LEASE_MS }, updatedAt: now });
     return { operation: { ...stored, lease: { id: leaseId, until: now + BULK_LEASE_MS } }, mine: true };
   });
-  if (!claim.mine) return { success: true, busy: claim.busy === true, ...bulk.bulkOperationView(claim.operation) };
+  const viewOf = async (operation) => (await bulkOperationViews(db, shared, { assignmentId, teacherEmail, operations: [operation] }))[0];
+  if (!claim.mine) return { success: true, busy: claim.busy === true, ...await viewOf(claim.operation) };
 
   let operation = claim.operation;
   const release = () => operationRef.update({ lease: FieldValue.delete() }).catch(() => null);
   try {
-    const context = { assignmentId, assignment, policy, blueprint, shared, teacherUid, families: [] };
+    const context = { assignmentId, assignment, policy, blueprint, shared, teacherUid, teacherEmail, families: [] };
     if (action === bulk.BULK_ACTION.OPEN_TEST_SESSIONS) {
       // Once per call, never once per student: a Test Cycle that cannot issue
       // equivalent secure coverage is refused before any session exists.
@@ -5905,7 +5933,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
   } finally {
     await release();
   }
-  return { success: true, busy: false, ...bulk.bulkOperationView(operation) };
+  return { success: true, busy: false, ...await viewOf(operation) };
 }));
 
 /** A class-wide operation's progress and per-student account, for its teacher. */
@@ -5919,10 +5947,13 @@ exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
   const snapshot = await db.collection(TEST_CYCLE_OPERATIONS).doc(`${assignmentSnapshot.id}__${operationId}`).get();
   if (!snapshot.exists) throw new HttpsError("not-found", "That operation was not found.");
   const operation = snapshot.data() || {};
+  const [view] = await bulkOperationViews(db, shared, {
+    assignmentId: assignmentSnapshot.id, teacherEmail: callerEmail(request), operations: [operation],
+  });
   return {
     success: true,
     busy: Number(operation.lease?.until) > Date.now(),
-    ...shared.bulk.bulkOperationView(operation),
+    ...view,
   };
 }));
 
