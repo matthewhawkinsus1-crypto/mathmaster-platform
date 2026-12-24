@@ -109,15 +109,16 @@ Apply in order with `git apply --index`; `git write-tree` then gives the resulti
 
 ### The follow-up: `SECURE-ONE-SLIP-2.patch`
 
-sha256 `62ff6d40b65a50982a1ccd172e3e12a4601b491b9e45e7e94b96237e52c704e8`, on `SECURE-ONE-SLIP`'s tree, resulting tree `217d5f1a1e6ecc752bff190d0fe547aacae64111`. **GATED**, at audit eight.
-**It needs its own yes from the owner**: on no switch, and it changes what a student sees.
+sha256 `0fedc7699972744c2bd3d06e13db0bf11c9d14cf5ef75d2c844450c8918080b2`, on `SECURE-ONE-SLIP`. **The owner's yes: Q447. Audit eight: TAKE.** Lands after #978.
+On main df50a21a8 both patches apply; #978's gives tree `7f862a2fa08235437d1f1502a8b2ee42bb6967fa`, this one on top `30825102b2a8a6612e4788f0aea3d94e1eb74a16`. Ledger 0, lint 0.
+Only the ledger's words and one line of the note changed since the audited 62ff6d40b65a (they now name Q447); the code and tests are the same.
 
 - When a teacher resumes a paused Test while the student is in another window, the way back could count as a new slip. The logger now reads, as it
   starts, whether the student is away. With real keys, warnings after coming back: 2 without it, 1 with it.
 - One more test: copy and paste from the menu, close to a slip, still count. The code already did this.
-- Full suite 22,564 tests, 22,562 passed, 0 failed, 2 skipped, exit 0. Ledger 0, lint 0. First load as written the same.
-- `secureExamNavigation.mjs`: the first run was 636 of 637, the second 637 of 637. The one failure (phone, step journey: a rise typed as -2 was
-  recorded as -1) did not come back in six runs of that journey with the patch and six on main. Its cause is not found.
+- On main 60a4f37aa: full suite 22,564 tests, 22,562 passed, 0 failed, 2 skipped. First load as written the same. Not run in full on df50a21a8.
+- `secureExamNavigation.mjs`: 636 of 637, then 637 of 637. The one failure is explained: it is the fault below, on main, not this patch.
 
-Found on the way, on main, not touched here: in a question with a step (rise and run), the cursor jumps to the answer box after the first digit
-that completes the step. Typed at a person's speed, a run of 10 is kept as 1 and the 0 goes into the answer. Seen on a laptop and a phone.
+## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits (being gated)
+
+In a secure Test, an answer box that a step opens takes the cursor while the student is still typing the step.

@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/secure-one-slip.md b/docs/plans/switch-ledger/notes/secure-one-slip.md
-index 507e448ea..e31feecb9 100644
+index 507e448ea..a7c649d4d 100644
 --- a/docs/plans/switch-ledger/notes/secure-one-slip.md
 +++ b/docs/plans/switch-ledger/notes/secure-one-slip.md
 @@ -12,3 +12,9 @@ it already joined a hidden tab to a lost focus, but only in that order.
@@ -11,16 +11,16 @@ index 507e448ea..e31feecb9 100644
 +
 +When a teacher resumes a paused Test while the student is in another window, the logger starts again with the student away and did
 +not know it, so the flicker of focus on the way back counted, and at the limit paused the Test again. It now reads, as it starts,
-+whether the student is away. The 750 ms rule is the same. It changes what a student sees, so it waits for the owner's own yes.
++whether the student is away. The 750 ms rule is the same. It changes what a student sees; the owner's yes is Q447.
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
-index 7ba27402f..736277118 100644
+index 7ba27402f..4e6644cb7 100644
 --- a/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
 +++ b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
 @@ -4,6 +4,7 @@
  {"key":"3ed1e380f0b1dbc2","at":"+96","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
  {"key":"3f2f82aadb5f7e67","at":"+92,2","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
  {"key":"5c430fc423d86e49","at":"+32","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
-+{"key":"89d29e218fbb47c1","at":"+48,2","box":"a","what":"PROPOSED, needs the owner's yes: a Test the teacher resumes while the student is in another window does not count the way back as a new slip (notes/secure-one-slip.md)"},
++{"key":"89d29e218fbb47c1","at":"+48,2","box":"a","what":"The owner's yes to Q447, 24 December: a Test the teacher resumes while the student is in another window does not count the way back as a new slip (notes/secure-one-slip.md)"},
  {"key":"8c3e1e5a0cda10ce","at":"+73,13","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
  {"key":"a0a9b89475c4a813","at":"+12,11","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
  {"key":"ad21a8381cda57e3","at":"+64","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
