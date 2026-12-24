@@ -1,0 +1,243 @@
+From 5fb48ea6c0899080220229a4223df7d8b9d1b2c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:03:57 +0000
+Subject: [PATCH] What a student was given counts each question once
+
+It counted every try: "All 9 questions" stood over six (row 647).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/given-questions-counted-once.md     | 11 +++++
+ .../src/app/teacher/gradebookTabView.jsx.json |  1 +
+ .../platform/teacher/deliveredRigor.js.json   |  3 ++
+ .../platform/teacher/gradeEvidence.js.json    |  3 ++
+ src/app/teacher/gradebookTabView.jsx          |  3 +-
+ src/platform/teacher/deliveredRigor.js        | 43 +++++++++++++++++++
+ src/platform/teacher/gradeEvidence.js         | 34 ---------------
+ .../gradebookTableJourneys.mjs                | 15 ++++++-
+ tests/platform/gradeEvidence.test.mjs         | 14 +++++-
+ 9 files changed, 90 insertions(+), 37 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/given-questions-counted-once.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+ create mode 100644 src/platform/teacher/deliveredRigor.js
+
+diff --git a/docs/plans/switch-ledger/notes/given-questions-counted-once.md b/docs/plans/switch-ledger/notes/given-questions-counted-once.md
+new file mode 100644
+index 000000000..020ceea74
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/given-questions-counted-once.md
+@@ -0,0 +1,11 @@
++# "What this student was given" counts questions, not tries (lane: polish fixes)
++
++Box **a**, a visible change with no switch. Row 647 of the polish walk. For the owner's yes.
++
++**What was wrong.** In the Gradebook, a student's Details said "All 9 questions were delivered exactly as authored" above six questions. It counted every try: a question tried three times was three.
++
++**What changes.** Each question is counted once: "All 6 questions...". The line about adapted questions, "2 of 6 questions were adapted", counts the same way. The words are as they were.
++
++**What does not change.** No grade, and nothing a student sees. The line still counts only questions the student has answered.
++
++Held by `tests/platform/gradeEvidence.test.mjs` and `tests/browser/teacherWorkflow/gradebookTableJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index aef320f6e..baf129ab9 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"74890a09fe809297","at":"+225","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
++{"key":"8afc3732d9b0abe7","at":"+25,2","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
+ {"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
+ {"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
+ {"key":"9fcd09dec89e715f","at":"+198","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json b/docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json
+new file mode 100644
+index 000000000..b4f70c406
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"54eeabf4c357a651","at":"+1,43 (added)","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+new file mode 100644
+index 000000000..6a24a4b68
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f3c534f147439f36","at":"+338,0","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"}
++]
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 4d2a2bb2e..0f87f165b 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -22,7 +22,8 @@ import { normalizeQuestionRecord, getQuestionCredit } from '../../attemptPolicy'
+ import { CLASS_PERIODS, questionIsIncluded, studentRequiredQuestions } from '../../assignmentLifecycle';
+ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
+ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+-import { splitGrade, splitGradesBySection, COMPARABILITY, describeDeliveredRigor, explainGrade } from '../../platform/teacher/gradeEvidence.js';
++import { splitGrade, splitGradesBySection, COMPARABILITY, explainGrade } from '../../platform/teacher/gradeEvidence.js';
++import { describeDeliveredRigor } from '../../platform/teacher/deliveredRigor.js';
+ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
+ import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
+diff --git a/src/platform/teacher/deliveredRigor.js b/src/platform/teacher/deliveredRigor.js
+new file mode 100644
+index 000000000..72a52b8aa
+--- /dev/null
++++ b/src/platform/teacher/deliveredRigor.js
+@@ -0,0 +1,43 @@
++// Apart from gradeEvidence.js, which every student's first load carries: only the Gradebook reads this.
++/**
++ * What one student was given, in the words a teacher would use.
++ *
++ * The per-student half of the same question. Returns null when the evidence
++ * says nothing was adapted, because "you got what was assigned" needs no
++ * explanation.
++ *
++ * Each try is an event of its own, so questions are counted, not events: nine
++ * tries at six questions were "All 9 questions", over six.
++ */
++const countQuestions = (events) => new Set(events.map((event) => (
++  event?.source?.questionIndex ?? event?.questionSnapshot?.questionId ?? event
++))).size;
++
++export const describeDeliveredRigor = (events = [], assignmentId = null) => {
++  const relevant = (Array.isArray(events) ? events : []).filter((event) => (
++    !assignmentId || String(event?.source?.assignmentId || '') === String(assignmentId)
++  ));
++  const adapted = relevant.filter((event) => event?.questionSnapshot?.adapted);
++  if (!relevant.length) return null;
++  const total = countQuestions(relevant);
++  if (!adapted.length) {
++    return {
++      adaptedCount: 0,
++      total,
++      summary: `All ${total} question${total === 1 ? '' : 's'} were delivered exactly as authored.`,
++      reasons: [],
++    };
++  }
++  // Reasons are deduplicated: five questions moved for the same reason is one
++  // thing a teacher needs to read, not five.
++  const reasons = [...new Set(adapted
++    .map((event) => event?.adaptation?.reason)
++    .filter(Boolean))];
++  const adaptedCount = countQuestions(adapted);
++  return {
++    adaptedCount,
++    total,
++    summary: `${adaptedCount} of ${total} questions were adapted for this student. The assigned standard was preserved every time.`,
++    reasons,
++  };
++};
+diff --git a/src/platform/teacher/gradeEvidence.js b/src/platform/teacher/gradeEvidence.js
+index 0b79d4afa..07b9059d3 100644
+--- a/src/platform/teacher/gradeEvidence.js
++++ b/src/platform/teacher/gradeEvidence.js
+@@ -336,38 +336,4 @@ export const rigorComparability = ({ evidenceByStudentId = {}, assignmentId = nu
+   };
+ };
+ 
+-/**
+- * What one student was given, in the words a teacher would use.
+- *
+- * The per-student half of the same question. Returns null when the evidence
+- * says nothing was adapted, because "you got what was assigned" needs no
+- * explanation.
+- */
+-export const describeDeliveredRigor = (events = [], assignmentId = null) => {
+-  const relevant = list(events).filter((event) => (
+-    !assignmentId || String(event?.source?.assignmentId || '') === String(assignmentId)
+-  ));
+-  const adapted = relevant.filter((event) => event?.questionSnapshot?.adapted);
+-  if (!relevant.length) return null;
+-  if (!adapted.length) {
+-    return {
+-      adaptedCount: 0,
+-      total: relevant.length,
+-      summary: `All ${relevant.length} question${relevant.length === 1 ? '' : 's'} were delivered exactly as authored.`,
+-      reasons: [],
+-    };
+-  }
+-  // Reasons are deduplicated: five questions moved for the same reason is one
+-  // thing a teacher needs to read, not five.
+-  const reasons = [...new Set(adapted
+-    .map((event) => event?.adaptation?.reason)
+-    .filter(Boolean))];
+-  return {
+-    adaptedCount: adapted.length,
+-    total: relevant.length,
+-    summary: `${adapted.length} of ${relevant.length} questions were adapted for this student. The assigned standard was preserved every time.`,
+-    reasons,
+-  };
+-};
+-
+ export default splitGrade;
+diff --git a/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
+index 913a66864..c182d981f 100644
+--- a/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
++++ b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
+@@ -11,7 +11,8 @@
+ // three lines saying so. On a laptop and a phone: every two heads have a gap
+ // between their words, no pill breaks, a student with nothing recorded has
+ // one dash, and on a laptop "Details" is still within the table's frame.
+-// The scores are read too: they are the same.
++// The scores are read too: they are the same. And a student's Details counts
++// the questions they were given, not their tries at them.
+ //
+ // Exit code 1 on any finding.
+ import { mkdirSync } from 'node:fs';
+@@ -66,6 +67,18 @@ for (const device of [{ name: 'laptop', width: 1366, height: 900 }, { name: 'pho
+   if (device.name === 'laptop') check(read.inside, 'laptop: Details is within the table\'s frame');
+   await frame.scrollIntoViewIfNeeded();
+   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `gradebook-${device.name}.png`) });
++
++  // Details: nine tries at six questions are six questions, as many as the cards under the line.
++  await pick.selectOption({ label: await pick.locator('option').filter({ hasText: 'Linear Functions — Review' }).first().innerText() });
++  await page.getByRole('button', { name: 'Check delivered rigor' }).click();
++  await page.getByText('Reading delivery history…').waitFor({ state: 'detached', timeout: 30000 });
++  await frame.getByRole('button', { name: 'Details for Garza, Oakley' }).click();
++  const given = page.getByText('What this student was given', { exact: true });
++  await given.waitFor({ timeout: 30000 });
++  const said = await given.locator('xpath=following-sibling::*[1]').innerText();
++  const cards = await page.getByText(/^Question \d+ · /).count();
++  check(cards > 0 && said === `All ${cards} questions were delivered exactly as authored.`, `${device.name}: a question tried more than once is counted once`, `"${said}" over ${cards} cards`);
++  if (SHOTS) { await given.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `given-${device.name}.png`) }); }
+   await context.close();
+ }
+ await browser.close();
+diff --git a/tests/platform/gradeEvidence.test.mjs b/tests/platform/gradeEvidence.test.mjs
+index c9391a502..b42a31062 100644
+--- a/tests/platform/gradeEvidence.test.mjs
++++ b/tests/platform/gradeEvidence.test.mjs
+@@ -13,8 +13,9 @@ import assert from 'node:assert/strict';
+ 
+ import {
+   GRADE_SHAPE, COMPARABILITY,
+-  splitGrade, explainGrade, rigorComparability, describeDeliveredRigor,
++  splitGrade, explainGrade, rigorComparability,
+ } from '../../src/platform/teacher/gradeEvidence.js';
++import { describeDeliveredRigor } from '../../src/platform/teacher/deliveredRigor.js';
+ 
+ const assignment = (count = 10) => ({
+   id: 'asn-1',
+@@ -204,6 +205,17 @@ test('adapted delivery reports the reason, deduplicated', () => {
+   assert.match(described.summary, /assigned standard was preserved/);
+ });
+ 
++test('a question tried more than once is one question', () => {
++  const tried = (questionIndex, extra = {}) => { const event = eventFor('asn-1', { band: 3, dok: 2, ...extra }); return { ...event, source: { ...event.source, questionIndex } }; };
++  const asGiven = describeDeliveredRigor([0, 1, 2, 2, 2, 3, 3, 4, 5].map((index) => tried(index)), 'asn-1');
++  assert.equal(asGiven.total, 6);
++  assert.equal(asGiven.summary, 'All 6 questions were delivered exactly as authored.');
++  // Adapted on one try is an adapted question, counted once, and no reason is lost.
++  const moved = describeDeliveredRigor([tried(0), tried(1, { adapted: true, reason: 'First.' }), tried(1, { adapted: true, reason: 'Second.' }), tried(1), tried(2)], 'asn-1');
++  assert.deepEqual([moved.adaptedCount, moved.total, moved.reasons], [1, 3, ['First.', 'Second.']]);
++  assert.match(moved.summary, /^1 of 3 questions /);
++});
++
+ 
+ test('assignment grade honors explicit question weights while unweighted questions remain weight 1', () => {
+   const weighted = assignment(3);

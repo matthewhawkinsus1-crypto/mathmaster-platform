@@ -1,0 +1,347 @@
+From 275f5045d06787670dbbca34fc8def2ed2beff5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:05:01 +0000
+Subject: [PATCH] Every printed page of a case review says whose it is
+
+Pages 2 to 10 had no name, no title and no number (row 668).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../notes/case-review-pages-say-whose.md      | 13 +++
+ .../teacher/caseReview/CasePrintView.jsx.json |  4 +
+ .../caseReview/StudentCaseReviewView.jsx.json |  6 ++
+ .../teacher/caseReview/caseReview.css.json    |  1 +
+ .../platform/caseReview/casePrintPage.js.json |  3 +
+ .../teacher/caseReview/CasePrintView.jsx      |  3 +-
+ .../caseReview/StudentCaseReviewView.jsx      |  8 +-
+ .../teacher/caseReview/caseReview.css         |  2 +-
+ src/platform/caseReview/casePrintPage.js      | 23 +++++
+ .../caseReviewPrintJourneys.mjs               | 96 +++++++++++++++++++
+ tests/platform/casePrintPage.test.mjs         | 20 ++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  1 +
+ 13 files changed, 182 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-pages-say-whose.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json
+ create mode 100644 src/platform/caseReview/casePrintPage.js
+ create mode 100644 tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+ create mode 100644 tests/platform/casePrintPage.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index a83ec16b6..6240835f9 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -396,6 +396,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
++      - name: Every printed page of a case review says whose it is
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+       - name: Create and Assign speaks to a teacher
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/case-review-pages-say-whose.md b/docs/plans/switch-ledger/notes/case-review-pages-say-whose.md
+new file mode 100644
+index 000000000..bbeaf5e5b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-pages-say-whose.md
+@@ -0,0 +1,13 @@
++# Every printed page of a case review says whose it is (lane: polish fixes)
++
++Box **a**, a visible change with no switch. Row 668 of the polish walk. For the owner's yes.
++
++**What was wrong.** "Print / Save PDF" made about ten pages. Pages 2 to 10 had no name, no title and no page number, so a dropped page belonged to nobody.
++
++**What changes.** Each page has the title and the student's name and ID at the top, and "Page 2 of 10" at the foot. Page 1 already has the title and the name, so it gets only its number. The paper's margins are now set by the page, so a long case review can run to a different number of pages.
++
++**What does not change.** Nothing on the screen, no words in the case review itself, and no other printed page.
++
++**Where it shows.** In Chrome and Edge from version 131, Chromebooks included. A browser that cannot do this prints the case review without these lines, as before.
++
++Held by `tests/platform/casePrintPage.test.mjs` and `tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs`, which reads the PDF.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+new file mode 100644
+index 000000000..cc407be61
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"164ebc9d603b051e","at":"+51","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+new file mode 100644
+index 000000000..9029862d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"459e61f5bdaeb0aa","at":"+199","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+index 4f02c642c..5da88d6c8 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"373c62e7b24408ed","at":"+213","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json b/docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json
+new file mode 100644
+index 000000000..62181ea5e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"26704d7fdcc83f16","at":"+1,23 (added)","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++]
+diff --git a/src/components/teacher/caseReview/CasePrintView.jsx b/src/components/teacher/caseReview/CasePrintView.jsx
+index 3df51752c..041a9ede3 100644
+--- a/src/components/teacher/caseReview/CasePrintView.jsx
++++ b/src/components/teacher/caseReview/CasePrintView.jsx
+@@ -13,6 +13,7 @@ import { day, pct, when } from './CaseReviewParts.jsx';
+  * twelve keep their numbers).
+  */
+ 
++export const CASE_PRINT_TITLE = 'Student Case Review — Academic Evidence';
+ const SECTION_ORDER = ['warmup', 'classwork', 'practice', 'dol', 'assessment'];
+ const title = (key) => PRINT_SECTIONS.find((section) => section.key === key)?.title || key;
+ const label = (level) => CASE_PROVENANCE_LABEL[level] || level || '';
+@@ -47,7 +48,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
+   return (
+     <article className="cr-print-doc" data-case-print={meta.studentId}>
+       <section>
+-        <h1>Student Case Review — Academic Evidence</h1>
++        <h1>{CASE_PRINT_TITLE}</h1>
+         <h2>{title('overview')}</h2>
+         <p>
+           <strong>{meta.studentName}</strong> (ID {meta.studentId}) · {meta.className || 'No class'} · {meta.gradingPeriodLabel} · {meta.fromDateKey} to {meta.toDateKey}
+diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+index b308deb01..09bec7efd 100644
+--- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
++++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+@@ -4,6 +4,7 @@ import { db, functions } from '../../../firebase.js';
+ import { courseLabel } from '../../../../functions/shared/classModel.mjs';
+ import { normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
+ import { selectReportAssignments } from '../../../platform/supportEvidence/supportEvidenceReport.js';
++import { casePrintPageCss } from '../../../platform/caseReview/casePrintPage.js';
+ import { buildStudentCaseReview } from '../../../platform/caseReview/studentCaseReview.js';
+ import { loadStudentCaseRecords, saveSisSnapshot } from '../../../platform/caseReview/caseReviewStore.js';
+ import {
+@@ -26,7 +27,7 @@ import CaseTimelineTab from './CaseTimelineTab.jsx';
+ import CaseGradebookTab from './CaseGradebookTab.jsx';
+ import CaseNarrativeTab from './CaseNarrativeTab.jsx';
+ import CaseAttentionTab from './CaseAttentionTab.jsx';
+-import CasePrintView from './CasePrintView.jsx';
++import CasePrintView, { CASE_PRINT_TITLE } from './CasePrintView.jsx';
+ import { day, when } from './CaseReviewParts.jsx';
+ import { keepTableCellsLabelled } from './tableCellLabels.js';
+ import { acceptStudentName, formatStudentName } from '../../../platform/studentName.js';
+@@ -184,6 +185,10 @@ export default function StudentCaseReviewView({
+   useEffect(() => {
+     if (!printing) return undefined;
+     document.body.classList.add('cr-printing');
++    // Every page's margins say whose it is, while this prints and no longer.
++    const margins = document.createElement('style');
++    margins.textContent = model ? casePrintPageCss({ title: CASE_PRINT_TITLE, ...model.meta }) : '';
++    document.head.append(margins);
+     const done = () => setPrinting(false);
+     window.addEventListener('afterprint', done);
+     const timer = setTimeout(() => window.print(), 120);
+@@ -191,6 +196,7 @@ export default function StudentCaseReviewView({
+       clearTimeout(timer);
+       window.removeEventListener('afterprint', done);
+       document.body.classList.remove('cr-printing');
++      margins.remove();
+     };
+   }, [printing]);
+ 
+diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
+index d16694a20..5174f209b 100644
+--- a/src/components/teacher/caseReview/caseReview.css
++++ b/src/components/teacher/caseReview/caseReview.css
+@@ -210,5 +210,5 @@
+   .cr-print-root { font-size: 11.5px; } /* px-to-rem-ignore: paper, like the PDFs */
+   .cr-print-root section { break-inside: auto; margin-bottom: 8px; }
+   .cr-print-root tr { break-inside: avoid; }
+-  .cr-print-root, .cr-print-root * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
++  html:has(> body.cr-printing), .cr-print-root, .cr-print-root * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+ }
+diff --git a/src/platform/caseReview/casePrintPage.js b/src/platform/caseReview/casePrintPage.js
+new file mode 100644
+index 000000000..dda63d60d
+--- /dev/null
++++ b/src/platform/caseReview/casePrintPage.js
+@@ -0,0 +1,23 @@
++/*
++ * The margins of the printed case review. A page can leave the pile it was
++ * printed in, so each one carries the title, the student and its number.
++ * Page 1 has the title and the student at its head already.
++ *
++ * CSS margin boxes: a browser without them prints as before. Their colour is
++ * the root element's, which caseReview.css makes black while this prints.
++ */
++const cssText = (value) => `"${String(value ?? '').replace(/[^\p{L}\p{N} ,.()'-]/gu, (mark) => `\\${mark.codePointAt(0).toString(16)} `)}"`;
++
++export const casePrintPageCss = ({ title, studentName, studentId }) => {
++  const box = 'font: 9pt Arial, sans-serif;';
++  return `@page {
++  margin: 0.7in 0.5in 0.6in;
++  @top-left { content: ${cssText(title)}; ${box} }
++  @top-right { content: ${cssText(`${studentName} (ID ${studentId})`)}; ${box} }
++  @bottom-right { content: "Page " counter(page) " of " counter(pages); ${box} }
++}
++@page :first {
++  @top-left { content: none; }
++  @top-right { content: none; }
++}`;
++};
+diff --git a/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+new file mode 100644
+index 000000000..0910d1900
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+@@ -0,0 +1,96 @@
++// EVERY PRINTED PAGE OF A CASE REVIEW SAYS WHOSE IT IS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the PDF. Reads it with functions/'s pdfjs-dist.)
++//
++// Ten pages were printed, and pages 2 to 10 had no name, no title and no page
++// number. The real button is pressed, the page is saved as a PDF as the print
++// dialog saves it, and each sheet is read: the student and "Page 2 of 10" on
++// every one, the title on every one and only once on the first, no sheet
++// blank, and nothing of the app behind it. The class list, printed after the
++// case review is closed, has none of it.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const functionsRequire = createRequire(new URL('../../../functions/index.js', import.meta.url));
++const { getDocument } = await import(functionsRequire.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++  return ok;
++};
++// A PDF places letters, not words: a reader may put a space inside one. Compared with none.
++const squash = (text) => text.replace(/\s+/g, '').toLowerCase();
++const has = (paper, words) => paper.includes(squash(words));
++
++// The page as the print dialog saves it: each sheet's text.
++const printed = async (page, name) => {
++  const bytes = await page.pdf({ format: 'Letter' });
++  if (SHOTS) writeFileSync(path.join(SHOTS, `${name}.pdf`), bytes);
++  const task = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
++  const document = await task.promise;
++  const sheets = [];
++  for (let number = 1; number <= document.numPages; number += 1) {
++    const { items } = await (await document.getPage(number)).getTextContent();
++    sheets.push(squash(items.map((item) => item.str).join('')));
++  }
++  await task.destroy();
++  return sheets;
++};
++
++
++const NAME = 'Garza, Oakley'; // 910002 (fixture.js), invented
++const TITLE = 'Student Case Review — Academic Evidence';
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++await page.locator('nav, aside').getByRole('button', { name: /Students(\s*\(\d+\))?$/ }).first().click({ timeout: 60000 });
++await page.getByRole('button', { name: NAME, exact: true }).first().click();
++await page.locator('[data-case-review-entry]').getByRole('button', { name: 'Open case review' }).click();
++const review = page.locator('[data-case-review]');
++await review.getByLabel('Marking period').selectOption('all');
++await review.getByRole('button', { name: 'Build case review' }).click();
++await review.getByRole('tab', { name: 'Print & export' }).click({ timeout: 30000 });
++await page.evaluate(() => { window.printAsked = 0; window.print = () => { window.printAsked += 1; }; });
++await review.getByRole('button', { name: 'Print / Save PDF' }).click();
++await page.waitForFunction(() => window.printAsked === 1);
++// The margins take the root's colour: black on white, whatever theme the screen is in.
++await page.emulateMedia({ media: 'print' });
++await page.evaluate(() => { document.documentElement.style.color = 'white'; });
++check(await page.evaluate(() => getComputedStyle(document.documentElement).color) === 'rgb(0, 0, 0)', 'the margins are printed in black');
++const sheets = await printed(page, 'case-review');
++const lacking = (words) => sheets.map((text, index) => (has(text, words(index + 1)) ? 0 : index + 1)).filter(Boolean).join(', ');
++check(sheets.length > 1, 'the case review is more than one page', String(sheets.length));
++check(!lacking(() => `${NAME} (ID 910002)`), 'every page has the student\'s name and ID', `not pages ${lacking(() => `${NAME} (ID 910002)`)}`);
++check(!lacking(() => TITLE), 'every page has the title', `not pages ${lacking(() => TITLE)}`);
++check(!lacking((number) => `Page ${number} of ${sheets.length}`), 'every page has its number', `not pages ${lacking((number) => `Page ${number} of ${sheets.length}`)}`);
++check(sheets[0].split(squash(TITLE)).length === 2, 'page 1 says the title once');
++check(has(sheets.join(''), '1. Student and case overview') || has(sheets.join(''), 'Assigned'), 'the case review itself is on paper');
++check(!sheets.some((text) => has(text, 'Skip to main content') || has(text, 'Change selection')), 'nothing of the app is on it');
++
++await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
++await page.locator('.cr-print-root').waitFor({ state: 'detached' });
++const after = (await printed(page, 'after')).join('');
++check(!/page1of\d/.test(after), 'once it is printed, no other page carries its margins');
++await context.close();
++await browser.close();
++console.log(failures.length ? `\n${failures.length} finding(s)` : '\nEvery printed page of a case review says whose it is.');
++process.exitCode = failures.length ? 1 : 0;
+diff --git a/tests/platform/casePrintPage.test.mjs b/tests/platform/casePrintPage.test.mjs
+new file mode 100644
+index 000000000..36e6e9a36
+--- /dev/null
++++ b/tests/platform/casePrintPage.test.mjs
+@@ -0,0 +1,20 @@
++// Every printed page of a case review says whose it is (row 668).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { casePrintPageCss } from '../../src/platform/caseReview/casePrintPage.js';
++
++const css = (studentName) => casePrintPageCss({ title: 'Student Case Review — Academic Evidence', studentName, studentId: '910002' });
++
++test('the margins carry the title, the student and the page number', () => {
++  const text = css('Garza, Oakley');
++  assert.match(text, /@top-left \{ content: "Student Case Review \\2014 {2}Academic Evidence";/);
++  assert.match(text, /@top-right \{ content: "Garza, Oakley \(ID 910002\)";/);
++  assert.match(text, /@bottom-right \{ content: "Page " counter\(page\) " of " counter\(pages\);/);
++  assert.match(text, /@page :first \{\s+@top-left \{ content: none; \}\s+@top-right \{ content: none; \}/, 'page 1 has them at its head');
++});
++
++test('a name cannot end the text it is in, and letters of any alphabet are kept', () => {
++  assert.match(css('Núñez-O\'Hara, Zoë'), /content: "Núñez-O'Hara, Zoë \(ID/);
++  const text = css('A"; } body { display: none } \\ </style>\n');
++  assert.match(text, /content: "A\\22 \\3b  \\7d  body \\7b  display\\3a  none \\7d  \\5c  \\3c \\2f style\\3e \\a  \(ID 910002\)";/);
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 2e86ad93f..f06ee9334 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -89,6 +89,7 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+   // The support evidence report, read from the PDF it prints.
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
++  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/caseReviewPrintJourneys']],
+   // Create and Assign speaks to a teacher, first try included.
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // The Google Classroom page counts its steps in order.
