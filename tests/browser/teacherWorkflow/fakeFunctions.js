@@ -1330,9 +1330,21 @@ const handlers = {
       auditHistory,
     });
   },
-  getTeacherWeeklyPathCompletions: () => {
+  // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
+  // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
+  getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
-    return { byStudentId: {}, goalsByStudentId: {}, truncated: false };
+    const byStudentId = {};
+    const goalsByStudentId = {};
+    const sessions = harnessStore.paths('pathSessions/').map((path) => ({ id: path.split('/').pop(), data: harnessStore.get(path) }));
+    harnessStore.paths('grades/').filter((path) => path.split('/').length === 2 && harnessStore.get(path)?.classId === classId).forEach((path) => {
+      const studentId = path.split('/').pop();
+      const own = sessions.filter((entry) => entry.data?.studentId === studentId);
+      if (own.length) byStudentId[studentId] = collectWeeklyPathSessions({ sessions: own, weekKey }).completions;
+      const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
+      if (goal) goalsByStudentId[studentId] = goal;
+    });
+    return { byStudentId, goalsByStudentId, truncated: false };
   },
   // A class's weekly Path auto-publish setting (functions/index.js
   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's
