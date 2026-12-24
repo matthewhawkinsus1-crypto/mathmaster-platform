@@ -213,3 +213,20 @@ Raised, not changed. Seen in the new view at 1366 and 390 wide, light and dark, 
 
 1. "Open full student record" only closes the panel: true on main `5e709c6d28ac`, mended by #925. No patch.
 2. A teacher reads the student's own words in My Math Path: true on main. One held patch, `slice-patches/teacher-reads-the-week/`, on top of the goals lane's given-week and greeting patches. **Needs the owner's yes.**
+
+## Polish row N1: the old pages still inside Grading, Families and Plan
+
+**This lane takes it** (24 December 2026). The [polish walk](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-polish-walk/docs/handoffs/lanes/polish-walk/remainders-2026-12-24.md) asked. Nothing is built yet. Seen in the browser harness on the code that #964, #925, #926 and #958 give together, 1366 × 768, light, one class chosen. Phone and dark were not looked at.
+
+| Screen | What is still old | Size |
+|---|---|---|
+| Grading → Readiness | Every heading and paragraph is centred, and so are the first column of the table and its numbers | Worst |
+| Families → Contact | Under the new "Families to contact" the whole old page follows: "Parent Contact Center", centred headings and labels, "canonical student ID", bare date box wider than its card, and a second row of buttons that repeats the tabs above | Worst |
+| Grading → Gradebook | The heading "Gradebook and Evidence" under a tab named Gradebook; an alarm-clock emoji; a solid blue "Details" on every row | Small |
+| Grading → Mastery | "Texas Math TEKS & Mastery" under a tab named Mastery; four export buttons before anything else, one of them "Full JSON"; its own class chooser says "All classes" while the top bar has a class | Medium |
+| Families → Points & passes | Emoji in a heading and a line; purple buttons of another size | Small |
+| Plan → Assignments | "Select all 40" stands in the middle of the page; an emoji in the search box | Small |
+| Plan → Library, Weekly Path, Pacing; Grading → Tests; Families → Failure notices | Buttons of the older kind, but level and in place | Look again, perhaps nothing |
+| Grading → Class grid, To review | Already new | None |
+
+**Order:** Readiness and Contact first, then the small ones together, then Mastery. Built on main once #926 and #958 are there, because both change these files. Seen in the new view only, wherever the page is shared with Classic. Each patch is box (a) and needs the owner's yes.
