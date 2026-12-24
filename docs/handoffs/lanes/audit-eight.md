@@ -295,6 +295,19 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### New courses: the grid's numbers on a phone (`PRECALCULUS-F4B-GRID-ON-A-PHONE`, behind `NEW_COURSES`, off)
+
+sha256 `b8c6e0b7818a`, on PRECALCULUS-F4-WAVES (tree `cb3c5e562299`), tree `94e07d079bbe`, 5 commits. **TAKE. One test is owed before the courses are turned on.** It settles both things I raised on F4.
+
+- **Off:** the build is the same as the base's, 784 files.
+- **Numbers, measured by me** at 1366, 768, 390, 360 and 320 wide, on seven questions, two of them mine with numbers in the thousands: 11.9 or 12.0 px on every phone width, none touching another, none outside the drawing. Turned sideways, the same. On a crowded axis fewer numbers stand, counted from zero.
+- **Pressing the grid:** the drawing's frame now moves to make room for wide numbers, so I pressed 72 places on each question at each width. All 2,520 landed on the right point.
+- **Owed: a browser question with numbers in the thousands.** Leave the new room out of the press in `WaveGraph.jsx` and, on such a graph at 320 wide, 64 of 72 presses land a whole square off. A student would be marked on that point. The code is right today; every test and both browser checks stay green when it is broken, because no stock question has numbers that wide. The same goes for `PieceGraph.jsx`.
+- **Ten faults of mine:** six red. The four green ones are the room in each tool's press, the wave's frame, and the foot in the wave's press.
+- **Run:** `waveGraph` and `pieceGraph`, five sizes each, in GitHub's font; the 38 printed questions; 329 tests in 34 related files, 0 fail; lint 0; ledger 0 against main's merge base; the same 99 jobs. The full suite is the lane's: 22,351 of 22,353 pass, 0 fail, 2 skipped.
+- **Test names removed:** 0; added: 3. The two entries that left the list in `pxFontSizeRatchet.test.mjs` make that test stricter.
+- **Not checked:** the join with today's main, a real phone, Safari, a screen reader. The numbers do not grow with larger text, as on the platform's other graphs.
+
 ### The accessibility groups on main after set A, `e583a335b045`
 
 `3641bbfb520f` is dead: LATE-ANSWERS-ON-RESULTS was cut again (`770f174d30e3`). I built the new main and got the stated tree. It differs from the old one in four files, one plan page and three test files, and my two cuts touch none of them.
