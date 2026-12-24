@@ -1,7 +1,7 @@
 From f952359a1986c3aca473081970b1199ac43ae6ed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:11:59 +0000
-Subject: [PATCH 1/5] Wave and piecewise grids: the numbers are 12 px or more
+Subject: [PATCH 1/6] Wave and piecewise grids: the numbers are 12 px or more
  on a phone
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -421,7 +421,7 @@ base-commit: 8e3a5c541682f4219ffa534dd4cbc9c081865646
 From a9ee5507625403286a740f7c54d99307d048895f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:12:20 +0000
-Subject: [PATCH 2/5] Switch ledger: the numbers on a phone's grid
+Subject: [PATCH 2/6] Switch ledger: the numbers on a phone's grid
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
 ---
@@ -475,7 +475,7 @@ index 207e73697..98fcbaea7 100644
 From 9278d7c83b84ca125c0bd7cc44c132a8f9f01450 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:14:59 +0000
-Subject: [PATCH 3/5] The size of the grid's numbers is the screen's alone: the
+Subject: [PATCH 3/6] The size of the grid's numbers is the screen's alone: the
  printed sheet's file is as it was
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -594,7 +594,7 @@ index 93ef88606..1eebea1d9 100644
 From 841e8385276a62fe7bf89621aea556c72a9e8536 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:20:06 +0000
-Subject: [PATCH 4/5] Switch ledger: the grid's numbers, moved
+Subject: [PATCH 4/6] Switch ledger: the grid's numbers, moved
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
 ---
@@ -627,7 +627,7 @@ index 0f56ccf9c..22976768a 100644
 From 07ca2155499ca8c4292c15593fe75023b4790e9f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 12:45:11 +0000
-Subject: [PATCH 5/5] Phone grid numbers: the font-size list drops the two
+Subject: [PATCH 5/6] Phone grid numbers: the font-size list drops the two
  exceptions that are gone
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -648,6 +648,155 @@ index efa7b7717..3b23a20de 100644
    'src/tools/unitCircle/UnitCircle.jsx': { skipped: 1, why: 'SVG <text> labels around the circle: SVG text scales with its drawing, not the text setting' },
    'src/components/assessment/GraphingCalculatorPanel.jsx': { pragma: 1, why: 'JSXGraph tick labels: JSXGraph appends its own px unit to fontSize, so calc() would be invalid; the labels are part of the graph' },
    'src/components/teacher/caseReview/caseReview.css': { pragma: 1, why: 'the case-review print sheet (@media print): paper, like the PDF generators, not the screen' },
+-- 
+2.43.0
+
+
+From ae648a4d2eac797451c57aa021521616e4e48b83 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:39:14 +0000
+Subject: [PATCH 6/6] Test: a press on a grid with thousands beside it lands on
+ its own point
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/pieceGraph.mjs                  | 10 ++++++++++
+ tests/browser/pieceGraphItems.mjs             |  2 ++
+ tests/browser/waveGraph.mjs                   | 10 ++++++++++
+ tests/browser/waveGraphItems.mjs              |  2 ++
+ .../platform/fixtures/capturedPieceGraph.json | 19 +++++++++++++++++++
+ .../platform/fixtures/capturedWaveGraph.json  | 13 +++++++++++++
+ tests/platform/pieceGraph.test.mjs            |  1 +
+ 7 files changed, 57 insertions(+)
+
+diff --git a/tests/browser/pieceGraph.mjs b/tests/browser/pieceGraph.mjs
+index 3ad84d505..57287346b 100644
+--- a/tests/browser/pieceGraph.mjs
++++ b/tests/browser/pieceGraph.mjs
+@@ -293,6 +293,16 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await view.shot('corner-right');
+     await close(view, 'corner');
+   }
++  // A press beside thousands lands on its own point: the drawing is wider and taller there, and the press is read in it.
++  {
++    const view = await open('thousands'); const { page } = view;
++    await place(page, -7, -5000);
++    await place(page, -2, -4700); // a finger a little above the point
++    assert.deepEqual((await shown(page)).lines, [[[-7, -5000], [-2, -5000]]], where);
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('thousands-right');
++    await close(view, 'thousands');
++  }
+   console.log(`${where}: pieces by keyboard, press, finger and buttons: pass`);
+ }
+ await browser.close();
+diff --git a/tests/browser/pieceGraphItems.mjs b/tests/browser/pieceGraphItems.mjs
+index 2f7d31b8e..c9f00ae90 100644
+--- a/tests/browser/pieceGraphItems.mjs
++++ b/tests/browser/pieceGraphItems.mjs
+@@ -15,4 +15,6 @@ export const PIECE_ITEMS = {
+   },
+   // y = |x − 1| − 3: two rays that meet in one point.
+   corner: { ...base, questionId: 'pg-corner', pieces: [{ slope: -1, intercept: -2, to: 1 }, { slope: 1, intercept: -4, from: 1, open: 'from' }], prompt: 'Graph the function: y = −x − 2 when x ≤ 1, and y = x − 4 when x > 1.' },
++  // Thousands up the side: on a phone the drawing needs the most room beside its grid.
++  thousands: { ...base, questionId: 'pg-thousands', pieces: [{ intercept: -5000, from: -7, to: -2 }], grid: { yStep: 1000 }, prompt: 'Graph the function: y = −5000 when −7 ≤ x ≤ −2.' },
+ };
+diff --git a/tests/browser/waveGraph.mjs b/tests/browser/waveGraph.mjs
+index abfd3b6e9..ee70487f7 100644
+--- a/tests/browser/waveGraph.mjs
++++ b/tests/browser/waveGraph.mjs
+@@ -222,6 +222,16 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await view.shot('ferris-right');
+     await close(view, 'ferris');
+   }
++  // A press beside thousands lands on its own point: the drawing is wider and taller there, and the press is read in it.
++  {
++    const view = await open('thousands'); const { page } = view;
++    await press(page, 1, -3);
++    await press(page, 3, -4.7); // a little above the point
++    assert.deepEqual(await words(page), ['Midline point: (1, −3000).', 'High or low point: (3, −5000).'], where);
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('thousands-right');
++    await close(view, 'thousands');
++  }
+   console.log(`${where}: waves by keyboard, press, finger and buttons: pass`);
+ }
+ await browser.close();
+diff --git a/tests/browser/waveGraphItems.mjs b/tests/browser/waveGraphItems.mjs
+index 72a16c76d..2972d6c72 100644
+--- a/tests/browser/waveGraphItems.mjs
++++ b/tests/browser/waveGraphItems.mjs
+@@ -10,4 +10,6 @@ export const WAVE_ITEMS = {
+     ...base, questionId: 'wv-ferris', wave: { fn: 'cos', amplitude: -25, period: 12, midline: 30 }, grid: { yStep: 5, yFrom: 0, xLabel: 'Minutes', yLabel: 'Height (feet)' },
+     prompt: 'A Ferris wheel is 50 feet across and turns once every 12 minutes. You get on at the lowest point, 5 feet above the ground. Graph your height over time.',
+   },
++  // Thousands up the side: on a phone the drawing needs the most room beside its grid.
++  thousands: { ...base, questionId: 'wv-thousands', wave: { fn: 'sin', amplitude: -2000, period: 8, shift: 1, midline: -3000 }, grid: { yStep: 1000 }, prompt: 'Graph y = −2000 sin(π(x − 1)/4) − 3000.' },
+ };
+diff --git a/tests/platform/fixtures/capturedPieceGraph.json b/tests/platform/fixtures/capturedPieceGraph.json
+index e39809085..452813789 100644
+--- a/tests/platform/fixtures/capturedPieceGraph.json
++++ b/tests/platform/fixtures/capturedPieceGraph.json
+@@ -146,5 +146,24 @@
+         }
+       ]
+     }
++  },
++  "thousands": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "pieces": [
++        {
++          "a": {
++            "x": -7,
++            "y": -5,
++            "end": "closed"
++          },
++          "b": {
++            "x": -2,
++            "y": -5,
++            "end": "closed"
++          }
++        }
++      ]
++    }
+   }
+ }
+diff --git a/tests/platform/fixtures/capturedWaveGraph.json b/tests/platform/fixtures/capturedWaveGraph.json
+index d9f1aad7f..005e0912e 100644
+--- a/tests/platform/fixtures/capturedWaveGraph.json
++++ b/tests/platform/fixtures/capturedWaveGraph.json
+@@ -50,5 +50,18 @@
+         "y": 11
+       }
+     }
++  },
++  "thousands": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "middle": {
++        "x": 1,
++        "y": -3
++      },
++      "turn": {
++        "x": 3,
++        "y": -5
++      }
++    }
+   }
+ }
+diff --git a/tests/platform/pieceGraph.test.mjs b/tests/platform/pieceGraph.test.mjs
+index c393a5f82..d6c41d79a 100644
+--- a/tests/platform/pieceGraph.test.mjs
++++ b/tests/platform/pieceGraph.test.mjs
+@@ -88,6 +88,7 @@ const RIGHT = {
+   three: draw([[-5, 5, '●'], [-2, -1, '○']], [[-2, 1, '●'], [4, 4, '●']], [[4, 4, '○'], [8, 0, '○']]),
+   parking: draw([[0, 4, '○'], [1, 4, '●']], [[1, 6, '○'], [2, 6, '●']], [[2, 8, '○'], [3, 8, '●']]),
+   corner: draw([[1, -3, '●'], [0, -2, '→']], [[1, -3, '○'], [2, -2, '→']]),
++  thousands: draw([[-7, -5, '●'], [-2, -5, '●']]),
+ };
+ 
+ test('the verdict is right exactly when the two graphs have the same heights everywhere, whatever is drawn', () => {
 -- 
 2.43.0
 

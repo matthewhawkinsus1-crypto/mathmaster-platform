@@ -3,9 +3,9 @@
 What audits eight and ten raised on PRECALCULUS-F4-WAVES, in one patch on top of it. Behind `NEW_COURSES`, which ships **off**.
 
 - **Base:** `8e3a5c541682f4219ffa534dd4cbc9c081865646` (the head of PRECALCULUS-F4), tree `cb3c5e562299fac2f527bc3fa6dc0fee1460b834`.
-- **Patch:** `slice-patches/PRECALCULUS-F4B-GRID-ON-A-PHONE.patch` (5 commits). `git am` on the base gives the same tree.
-- **Head commit:** `07ca2155499ca8c4292c15593fe75023b4790e9f`; **tree:** `94e07d079bbeb3ac852861fcb75ab7005bcce227`.
-- **sha256:** `b8c6e0b7818a868c6ed62e5f7d7f617b800fcc82a71a5675093e36d52ba5bc14`.
+- **Patch:** `slice-patches/PRECALCULUS-F4B-GRID-ON-A-PHONE.patch` (6 commits). `git am` on the base gives the same tree.
+- **Head commit:** `ae648a4d2eac797451c57aa021521616e4e48b83`; **tree:** `47a6247cc8091e860c2619026fb43abc20670be2`.
+- **sha256:** `2393a480533ee802bc3884a91575b76b8d5c1179d9a5cc4b8bd96e9b9036a9e8`.
 
 | Raised | What it was | Now |
 |---|---|---|
@@ -19,9 +19,11 @@ What audits eight and ten raised on PRECALCULUS-F4-WAVES, in one patch on top of
 | Check | Result |
 |---|---|
 | Off build | every file byte for byte the base's |
-| Full platform suite | 22353 tests: 22351 pass, 0 fail, 2 skipped, at the head commit above |
+| Full platform suite | 22353 tests: 22351 pass, 0 fail, 2 skipped, on tree `94e07d079bbe`, one commit before the head |
 | Switch ledger, lint | exit 0, exit 0 |
-| Planted faults | 15 of 15 red |
+| Planted faults | 19 of 19 red |
 | Browser (`tests/browser/waveGraph.mjs`, `pieceGraph.mjs`) | pass at five sizes each, 320x640 the smallest, with a check of the numbers' size |
 
 **One list got shorter.** `pxFontSizeRatchet.test.mjs` held an exception for each graph's fixed 14 px numbers. The fixed sizes are gone, so the test asked for the two exceptions to be removed, and they are. The first full run failed on this; the numbers above are from a new full run on the head.
+
+**Added after audit ten's take, tests only.** Nothing held the line that reads a press in the wider drawing. Both browser drivers now have a question with thousands beside its grid, pressed at the left and a little above a low point. Four faults (across and down, in each tool) are red at 320x640. The full suite was run on the commit before; the tools' own platform tests and both drivers were run again on the head.
