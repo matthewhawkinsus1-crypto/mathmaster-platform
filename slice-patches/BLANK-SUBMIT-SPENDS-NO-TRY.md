@@ -6,45 +6,50 @@ before it merges.**
 
 | | |
 | --- | --- |
-| Base | main `60a4f37aa616` |
-| Tree after it | `6c4353a9bfcdad64009a764558f4be068e8bf880` |
-| sha256 | `425eed29f0d16b19d6ae81f336ff06312d8824e06bfefdb601fcfa74b17a1e6a` |
-| Files | 164 |
+| Base | main `df50a21a8c9c`, tree `1219022437d2` |
+| Tree after it | `4f386c0aa1c95b752b22cbb730ced56e83e4f150` |
+| sha256 | `809756063734b8ce32b9baac32d80b86ec2121205487cc41d07a786bcbb22b93` |
+| Files | 167 |
 
-It replaces every earlier cut. Cut again on 24 December 2026 for the owner's Q375 ("goes first"). Its merge is
-a later question to the owner. The patch file is byte for byte the one first cut on `498674247c56`.
+It replaces every earlier cut. Its merge is the owner's, by number.
 
 ## What changed in this cut
 
-- **It stands alone.** The cut before followed the Geometry tool and TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE. Neither
-  is on main, so the Geometry tool's blank rule and its name in one test are left out. `declareTool` refuses a
-  tool without a rule, so that tool must bring its own when it lands.
-- The one-line fixture that was `TEST-REGRADE-BLANK-FIXTURE.patch` is inside it.
-- No app or server line was written by hand for this cut: only two CI lists and the ledger's records conflicted.
+- **Joined with late answers (#958, on main).** Main holds an answer that arrives after the close until the teacher
+  decides. An empty one is refused as empty instead, so no teacher is asked to decide on nothing
+  (`refuseEmptyLate` in `functions/gradingFunctions.js`, with a server test). In the save line waiting work is told
+  before an empty answer, with a test that has both.
+- **Both Homes now load less than main, not more.** The rules for what an empty answer is sat in the tools'
+  declarations, which Home loads. They have a file of their own (`functions/shared/serverGrading/blankRules.mjs`),
+  and so has the code that binds a tool's graders (`toolGraderBinding.mjs`). Both load with a question. A test keeps
+  them out of the first load, and another fails for a tool without a rule.
+- No rule changed: each moved as it was. The declarations are main's again.
+- A tool that is new after this must add its rule in `blankRules.mjs`.
 
-`GREYED-SUBMIT-IS-REACHABLE`, `BLANK-ATTEMPTS-COUNT` and `TEST-BLANK-IS-UNANSWERED` are cut again on top, in that order.
-
-## Checks on this cut
-
-- Full platform suite: 22,573 tests, 22,571 pass, 2 skipped, 0 failed. `tests/tools`: 2,031 of 2,031.
-- Lint 0, the build passes, the switch ledger is clean.
-- Emulator, no failure: 139 of 139 for the submission files, 113 of 113 for the callable boundaries, 152 of 152
-  for Path, Live Challenge, Corrections and secure Tests, and 5 of 5 for the Path choice report, run by its own
-  script.
-- Browser: 74 drivers of the student gate and its neighbours, `blankSubmit.mjs` among them, two secure Test drivers,
-  and 16 journey and check files where a student presses Submit. All pass. One driver ran out of time while the
-  machine was shared and passes by itself. `secureAccessParity` passed on the base before and was not run again.
-- Audit ten: TAKE, nothing owed.
-
-## First load (bytes as written / as downloaded, fixed build stamp)
+## First load (bytes as written / as downloaded, on main `df50a21a8`)
 
 | | Main | This patch | Change, downloaded |
 | --- | --- | --- | --- |
-| Sign in | 431,838 / 137,019 | 431,838 / 137,023 | +4 |
-| Student home | 2,169,887 / 706,569 | 2,173,268 / 708,224 | +1,655 |
-| Teacher home | 2,518,584 / 821,140 | 2,521,965 / 822,791 | +1,651 |
+| Sign in | 431,876 / 137,063 | 431,876 / 137,075 | +12 |
+| Student home | 2,170,790 / 707,080 | 2,168,553 / 706,245 | -835 |
+| Teacher home | 2,519,860 / 821,799 | 2,517,625 / 820,949 | -850 |
 
-The budget check passes with no baseline raised.
+The cut before added 1,655 to student Home and 1,651 to teacher Home.
+
+## Checks on this cut
+
+- Full platform suite: 22,913 tests, 22,911 pass, 2 skipped, 0 failed. `tests/tools`: 2,035 of 2,035.
+- Lint 0, the build passes, the switch ledger is clean.
+- Emulator, no failure: 139 of 139 for the submission files, 133 of 133 for the callable boundaries.
+- Browser: under way; the counts go here when it ends.
+
+## With the other patches
+
+- **HOME-WITHOUT-GRADERS** (new-courses lane, `1048ef8f899b`, not final): this patch goes on top with no clash and gives
+  tree `6b6a558d4f70` on main `df50a21a8`. The two patches' own tests, 65 of 65. Student Home is 808 bytes less with
+  this patch there, teacher Home 796 less. Neither patch needs the other.
+- `GREYED-SUBMIT-IS-REACHABLE`, `BLANK-ATTEMPTS-COUNT` and `TEST-BLANK-IS-UNANSWERED` are cut again on this one, in that
+  order, after its audit.
 
 ## What is new since `0002`
 
@@ -61,7 +66,7 @@ The budget check passes with no baseline raised.
 > entered, still read that the assignment is no longer available. It is. No try was used and no work was
 > lost. Reloading the page puts the right words there.
 
-## Checks on the cut before
+## Checks on the first cut
 
 - Full platform suite at this head: 22,135 tests, 22,133 pass, 2 skipped, 0 failed.
 - `tests/tools`: 2,032 of 2,032. Lint 0. The build passes.
@@ -93,8 +98,3 @@ Audit eight: `useBlankSubmitRef` removes `aria-disabled` when the work stops bei
 itself in the same step. No tool does today. Shapes on the Plane will: Submit is then faded and does nothing, but a
 screen reader is not told. The clean-up should put back what the tool asked for.
 
-## When #958 lands
-
-It meets this patch in `App.jsx`, `durableActionOutbox.js`, `saveStatusModel.js` and `submitAndFinish.test.mjs`. Keep
-both sides. In the save line, waiting work is told first: `held` wins over `blank` when one tally has both. The
-join goes back to audit ten.
