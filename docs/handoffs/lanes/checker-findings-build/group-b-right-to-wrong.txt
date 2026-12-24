@@ -132,18 +132,14 @@ B2 | mm_A2_3E_v2_budget-minimum-system.min-y | y>=3 | 2y\ge 6 | wrong | path
 B2 | mm_A2_3E_v2_budget-minimum-system.min-y | y>=3 | y-3\ge 0 | wrong | path
 B2 | mm_A2_3E_v2_budget-minimum-system.min-y | y>=6 | 2y\ge 12 | wrong | path
 B2 | mm_A2_3E_v2_budget-minimum-system.min-y | y>=6 | y-6\ge 0 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.horizontal | y>-1 | 2y>-2 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.horizontal | y>-1 | y+1>0 | wrong | path
+B2 | mm_A2_3E_v2_region-description-system.horizontal | y>0 | 2y>0 | wrong | path
 B2 | mm_A2_3E_v2_region-description-system.horizontal | y>-4 | 2y>-8 | wrong | path
 B2 | mm_A2_3E_v2_region-description-system.horizontal | y>-4 | y+4>0 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.horizontal | y>1 | 2y>2 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.horizontal | y>1 | y-1>0 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-1 | 2x\ge -2 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-1 | x+1\ge 0 | wrong | path
+B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-4 | 2x\ge -8 | wrong | path
+B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-4 | x+4\ge 0 | wrong | path
+B2 | mm_A2_3E_v2_region-description-system.vertical | x>=0 | 2x\ge 0 | wrong | path
 B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-2 | 2x\ge -4 | wrong | path
 B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-2 | x+2\ge 0 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-3 | 2x\ge -6 | wrong | path
-B2 | mm_A2_3E_v2_region-description-system.vertical | x>=-3 | x+3\ge 0 | wrong | path
 B2 | mm_A2_3E_v2_strict-boundary-error-repair.ineq2 | y<4 | 2y<8 | wrong | path
 B2 | mm_A2_3E_v2_strict-boundary-error-repair.ineq2 | y<4 | y-4<0 | wrong | path
 B2 | mm_A2_3E_v2_strict-boundary-error-repair.ineq2 | y<5 | 2y<10 | wrong | path
@@ -322,7 +318,9 @@ B2 | mm_A_5B_v2_error-negative-division.answer | x>=6 | x-6\ge 0 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=-4 | -2x\le8 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=-4 | 2x\ge -8 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=-4 | x+4\ge 0 | wrong | path
-B2 | mm_A_5B_v2_error-negative-division.solution | x>=0 | -2x+3\le 3 | wrong | path
+B2 | mm_A_5B_v2_error-negative-division.solution | x>=0 | -2x+ 3\le 3 | wrong | path
+B2 | mm_A_5B_v2_error-negative-division.solution | x>=7 | -7x+ 6\le -43 | wrong | path
+B2 | mm_A_5B_v2_error-negative-division.solution | x>=8 | -2x- 5\le -21 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=0 | -2x<=0 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=0 | 2x\ge 0 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=2 | -2x\le-4 | wrong | path
@@ -331,11 +329,9 @@ B2 | mm_A_5B_v2_error-negative-division.solution | x>=2 | x-2\ge 0 | wrong | pat
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=4 | -6x\le-24 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=4 | 2x\ge 8 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=4 | x-4\ge 0 | wrong | path
-B2 | mm_A_5B_v2_error-negative-division.solution | x>=7 | -7x+6\le -43 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=7 | -7x<=-49 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=7 | 2x\ge 14 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=7 | x-7\ge 0 | wrong | path
-B2 | mm_A_5B_v2_error-negative-division.solution | x>=8 | -2x-5\le -21 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=8 | -2x<=-16 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=8 | 2x\ge 16 | wrong | path
 B2 | mm_A_5B_v2_error-negative-division.solution | x>=8 | x-8\ge 0 | wrong | path
@@ -348,14 +344,14 @@ B2 | mm_A_5B_v2_variables-both-sides.answer | x<=-6 | x+6\le 0 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x<=-8 | 2x\le -16 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x<=-8 | 5x+ 5 \le 4x- 3 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x<=-8 | x+8\le 0 | wrong | path
-B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-1 | -3x- 3<=0 | wrong | path
-B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-1 | -3x<=3 | wrong | path
-B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-1 | 0x- 3\le 3x+ 0 | wrong | path
-B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-1 | 2x\ge -2 | wrong | path
-B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-1 | x+1\ge 0 | wrong | path
+B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-4 | -4x- 8\le -2x | wrong | path
+B2 | mm_A_5B_v2_variables-both-sides.answer | x>=3 | -2x- 4<=-10 | wrong | path
+B2 | mm_A_5B_v2_variables-both-sides.answer | x>=3 | -2x<=-6 | wrong | path
+B2 | mm_A_5B_v2_variables-both-sides.answer | x>=3 | -4x- 4\le -2x- 10 | wrong | path
+B2 | mm_A_5B_v2_variables-both-sides.answer | x>=3 | 2x\ge 6 | wrong | path
+B2 | mm_A_5B_v2_variables-both-sides.answer | x>=3 | x-3\ge 0 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-4 | -2x- 8<=0 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-4 | -2x<=8 | wrong | path
-B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-4 | -4x- 8\le -2x+ 0 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-4 | 2x\ge -8 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-4 | x+4\ge 0 | wrong | path
 B2 | mm_A_5B_v2_variables-both-sides.answer | x>=-6 | -2x+ 4<=16 | wrong | path
@@ -402,14 +398,14 @@ B2 | mm_gen_6_6_9A_at-most-inequality.answer | x<=75 | 2x\le 150 | wrong | path
 B2 | mm_gen_6_6_9A_at-most-inequality.answer | x<=75 | x-75\le 0 | wrong | path
 B2 | mm_gen_6_6_9A_at-most-inequality.answer | x<=95 | 2x\le 190 | wrong | path
 B2 | mm_gen_6_6_9A_at-most-inequality.answer | x<=95 | x-95\le 0 | wrong | path
-B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-1 | 10x+8\ge-2 | wrong | path
+B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-1 | 10x+ 8\ge-2 | wrong | path
+B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-5 | 8x+ 20\ge-20 | wrong | path
+B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=15 | 3x+ 16\ge61 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-1 | 2x\ge -2 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-1 | x+1\ge 0 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-5 | 2x\ge -10 | wrong | path
-B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-5 | 8x+20\ge-20 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=-5 | x+5\ge 0 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=15 | 2x\ge 30 | wrong | path
-B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=15 | 3x+16\ge61 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-least.answer | x>=15 | x-15\ge 0 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-most.answer | x<=-5 | 2x\le -10 | wrong | path
 B2 | mm_gen_7_7_11A_solve-at-most.answer | x<=-5 | 8x-15\le-55 | wrong | path
