@@ -2,6 +2,40 @@
 
 Newest first.
 
+## 2026-12-24, 06:03 UTC: every patch tried on main `df50a21a8c9c`; none newly breaks
+
+**Ruling, lanes lead, 05:56 UTC, in short:** main is `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, after #958, #959, #963, #945, #967, #969, #956, #957 and #968, not yet known green. Try every patch; a run under way on `60a4f37a` or `498674247c56` stays and counts; a run not started runs once on the new main; rerun only your own tests and the browser jobs for screens the nine touched; a patch that no longer applies is cut again and audited.
+
+**No product or test file of this lane's patches is changed by the nine merges** (539 files against this lane's 156). Main changed one screen this lane walked: "To review" in the new view now lists late answers.
+
+Each row: same sha256, ledger exit 0, `switchLedger.test.mjs` 14 of 14, its own tests pass.
+
+| Patch | sha256 | Tree on `df50a21a` | Own tests |
+| --- | --- | --- | --- |
+| The landing set | `2fa89781c472` | `2f21e062b53d` | 95 |
+| The set, then 407, 468, 97, 47, 227 | as before | `f981cd5ae56a` | 156 |
+| The set, then 407 and 468 | as before | `556c0b191fd5` | 9 |
+| `TEST-CHECKS-WORDS-BOTH-SCREENS` | `b89200a11094` | `a75ba3f58771` | 56 |
+| `STUDENT-ASSIGNMENTS-OPENS` | `7812a5ab86c8` | `3d71c2e5296d` | 3 |
+| `FAILURE-NOTICES-NOT-READ` | `092fae713174` | `3ab5bfc26194` | 6 |
+| `RESPONSE-HISTORY-TIMES` | `991bfbd534cf` | `75a059282d1f` | 3 |
+| `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc70` | `dbe3178afa68` | 134 |
+| `CASE-REVIEW-WORDS` | `f07ff2f95263` | `ceb0dfcfb991` | 10 |
+| `GRADE-EXPORT-REASON-WORDS` | `d1e626d9b1e3` | `2041b5940554` | 29 |
+| `GRADE-EXPORT-OPEN-GRADES-NAMES` | `5d2b48a6a66c` | `35729714f47a` | 2 |
+| `GRADE-EXPORT-NEEDS-REVIEW-WORDS` | `04d7f9cd05b4` | `2223106ff151` | 3 |
+| `ACTION-CENTER-WORDS` | `7b20df2d3c81` | `eb66f58463a9` | 3 |
+| `ANALYTICS-WORDS` | `2153a90419a6` | `37155fb77f89` | 3 |
+| `GRADES-DETAILS-WORDS` | `83d96966317b` | `39c4343e8e82` | 8 |
+| `PARENT-CONTACTS-WORDS` | `3ae5370f92a2` | `5c79e8e2be93` | 1 |
+| `PROCTOR-MONITOR-WORDS` | `5e68de11cd2f` | `8e7d57e5ece6` | 1 |
+
+- **21 files do not apply alone, the same 21 as on `60a4f37a`.** They are superseded by the set, need another patch under them, or wait for the one words cut after the set (`TEKS-WORDS`, `STUDENT-PROFILE-WORDS`, `STUDENTS-INTRO-WORDS`, `PRACTICE-TEST-MESSAGE-WORDS`).
+- **`PROCTOR-MONITOR-WORDS-AFTER-SECURE-EXAMS-BUTTONS` (row 195) needs its record cut again before it lands:** on the set it applies, but the ledger exits 1, because it leaves two records of lines the set wrote and it rewrites. It waits for the owner in any case.
+- **No patch of this lane has a form "after #959" or "after #967".**
+- **Clashes in code with open pull requests:** the set with #960 (`TestCycleControls.jsx`), #954 (`ProctorLiveMonitor.jsx`) and #928 (`gradebookTabView.jsx`); row 147 with #960 (`TestCycleControls.jsx`). #928 is also behind main in two files that are not this lane's.
+- **Runs:** the set's 22 browser jobs on `498674247c56` go on, 5 passed so far. After them, on `df50a21a`: row 147 on both screens, three browser jobs of the set for the teacher screens (`teacher`, `teacher-new-view`, `browser-accessibility-new-teacher-view`), then all of row 147's runs. A new emulator script on main, `test:real-rules-browser:emulator`, is not in this lane's list.
+
 ## 2026-12-24, 05:25 UTC: row 147, audit three on the new cut: TAKE, once the owner says yes to O28
 
 **Verdict, audit three, 05:25 UTC, in full:** "From audit three: row 147, TEST-CHECKS-WORDS-BOTH-SCREENS b89200a11094: TAKE once the owner says yes to O28. Tree fedc128aac0f, the same as yours; 826 tests pass, order test among them. "Nothing in this list stops publishing" holds in both your cases, and in two more plans I ran (a retired kind; no Review where the policy asks for none). You were right about my "The Test's checks passed": it was not true. That test run was on this exact cut, so the related tests you did not repeat after rewording are covered as far as they name the changed files. Still yours: the second screen in both views with case b on screen, full suite, emulators, first load, browser jobs. Page: docs/handoffs/lanes/audit-three.md on claude/lane-audit-three, top entry."
