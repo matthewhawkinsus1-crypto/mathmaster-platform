@@ -4,13 +4,14 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL `beb6662cdcdd…`, on ASVAB-WATER-LEVEL and the secure Test pair | **CONFIRMED: TAKE**, in that order only. The cut to use |
+| TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED `679743dd0540…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes and CI's browser jobs are in |
 | APPROVED-ELEVEN-TOGETHER `40cd9ac99504…` and EDITOR-TWO-TOGETHER `bdf9e138bb0c…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, each, once the lane's platform suite, first load and CI's browser jobs are in. It is exactly the eleven audited files. Two of the eleven say or do more than the page the owner said yes to |
 | PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8 `050909196cae…`, on SIMILAR-PROBLEM | **TAKE**, once the owner says yes (stricter marking). One paragraph of its note must be put right |
 | PATH-BANK-DOMAIN-RANGE-LABELS.on-df50a21a8 `d62fd23b6659…` | **TAKE**, once the owner says yes to the two labels |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-df50a21a8 `09f6da0e96bd…`, on the labels patch | **TAKE**, once the owner says yes. One paragraph of its note must be put right; deploy only with no round open |
 | ASVAB-WATER-LEVEL `44d725914052…` | **TAKE**, once the owner says yes to the words |
 | ASVAB-2, 3, 5 and 6 AFTER-959 (`bcfeaf10e2fd…`, `fae0d470b3e6…`, `0a7d24806d8b…`, `8db7c0394dbc…`), in order on ASVAB-1 `81a3d17c6556…` | **CONFIRMED**, each; the owner's yes as before |
-| WHOLE-BANK-CHECKER-AFTER-959 `b318da299906…` | **CONFIRMED**, but **not to land yet**: its own test is red until ASVAB-WATER-LEVEL is in and one answer is recorded again |
 | The worked-example patch `088595b2b55e…` | **DO NOT TAKE.** The reasons are with the lead |
 | SECURE-TEST-FACTOR-BOX-KEY, form for main with #959, `619a18daa34b…` | **CONFIRMED: TAKE**, with #959. Both changed expectations hold; the second is stricter |
 | WEEKLY-PATH-NO-EMPTY-CHOICE-after-437 `cc3e8a2cb0be…`, records only, on `60a4f37aa616` over WEEKLY-PATH-SETTINGS | **CONFIRMED** |
@@ -125,6 +126,44 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The whole-bank checker, cut again after the water level (24 December)
+
+**Covers.** WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL, sha256 `beb6662cdcddf3eca62ed4433881b2b8de917c9168114592f0da2c56ac7d15e2`. Base main `df50a21a8c9c`, then ASVAB-WATER-LEVEL `44d725914052`, FACTORED-FORM-ACCEPTED `ddd534692132` and SECURE-TEST-FACTOR-BOX-KEY `619a18daa34b`. My trees are the lane's: `094504a6c268` before it, `409a7d90bcb3` with it. Ledger clean.
+
+**Verdict: CONFIRMED, take it**, after those three. It replaces `b318da299906`, which was not to land.
+
+- **One line differs from that cut:** the recorded answer of `mm_asvab_mk_7_3A_balance_after_weekly_falls`. I worked the new question myself: 25 above, falling 5 a week for 9 weeks, is 25 − 45 = **−20**, the answer recorded.
+- **The full check** ends at 0: 9 known faults, 0 new. The tests the four patches add or change, with the ledger's: 96 pass, 0 fail.
+- **Put the old record back,** and the check names that one question and asks for its answer to be read.
+- **With the patches that wait:** the labels patch or ASVAB-1 put under it leaves the check clean, with nothing to record again. I did not try ASVAB-2, 3, 5 and 6 or the regression patch under it.
+- Nothing under `src/` or `functions/` changes. **Not run by me:** the whole platform suite.
+
+## A teacher sees no weekly count for a student the server does not count (24 December)
+
+**Covers.** Branch `claude/lane-goal-setting-build`, TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED, sha256 `679743dd05403eac3d4eeef7d62699c672b4f71184ecdc935714d8f46b124dec`. Base main `df50a21a8c9c`. My tree is the lane's, `39de20d5244a`; ledger clean.
+
+**Verdict: TAKE**, once the owner says yes (a visible change with no switch) and CI's browser jobs are in.
+
+**The question for the owner.** When a teacher opens the My Math Path of a student whose account is turned off, the page says "0 of 4 sessions complete, grade so far 0", though the server does not count that student at all. May that box be left out for them? Nothing else changes, and no words are new.
+
+**The server does what the patch relies on.** I read `getTeacherWeeklyPathCompletions`: every student of the class whose account is not disabled gets a list, empty or not; a disabled one gets no entry. The browser harness's stand-in did not do that. Now it does, so the change to it makes it truer and loosens nothing.
+
+**On the screen, in both teacher views (classic and new), 1366 by 768.** Students, Open on a made-up student, My Math Path, then its Path tab:
+
+| The student | Main | With the patch |
+| --- | --- | --- |
+| Account on, nothing done | 0 of 4, grade 0 | the same |
+| Account off | 0 of 4, grade 0 | **no box, on either tab** |
+| The server refuses | no box on the overview; the Path tab offers to try again | the same |
+
+The student detail journey passes at both its sizes, the student's own page included. My sealed rig, CI's text fonts, nothing tried a real host.
+
+**Broken on purpose.** Its tests go red for six of my seven faults: everyone not counted, an empty list taken as not counted, the mark ignored, the tab hidden after a refusal, the box hidden for the student too, the tab not asked. **One stays green:** hiding the week on the Path tab *while the answer loads*. The note says that does not happen, and the code is right, but no test holds it. One more line would. I do not ask for a new cut for it.
+
+**First load:** no file's content changes, for sign-in, student home or teacher home.
+
+**Not run by me:** the whole platform suite, and CI's other browser jobs. The stand-in is shared by every teacher journey, so those jobs matter here.
 
 ## The approved eleven in one file, and the editor's two (24 December)
 
