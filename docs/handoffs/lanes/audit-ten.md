@@ -113,6 +113,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-READER-KNOWS-FUNCTIONS and its TESTS | Replaced by the next row. **My TAKE was wrong:** I did not try a function's name in capitals |
 | GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
 | GRADER-POWER-BASE-IS-ONE-NUMBER `3b0aaf0e4ec6…` (row 573), on row 40's pair | **TAKE**, final; the lane's full run is clean. Owner's yes. Watch the first load beside BLANK-SUBMIT |
+| GRADER-NEGATIVE-IN-BRACKETS `b07a39ace061…`, on row 573 | **DO NOT TAKE** as cut: right answers with a square root turn wrong. The idea is sound; a second cut is owed |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
 | GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE**; full run clean |
@@ -213,6 +214,26 @@ Raised only; none of these holds a patch unless its row says so.
 - **Planted faults:** 12. 8 red. 4 green: two are harmless or change nothing, one lets a power be written twice (`\sin^2(x)^3`), and one lets the stand-in letter clash with a letter already in the answer. The patch is right on both; no test holds it.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
+
+## GRADER-NEGATIVE-IN-BRACKETS (sha256 `b07a39ace061…`, on row 573, tree `b76a71e1b972`): DO NOT TAKE as cut
+
+- **What it is for, it does.** `-2^n` for `(-2)^n`, `x(-5)` for `x-5` and `-5^2-4(1)(-6)` for `(-5)^2-4(1)(-6)` turn wrong, as they should.
+- **The fault: the same square root in two spellings.** Right on main and on the base, wrong with the patch, whichever of the two is the key:
+
+| Key | Typed |
+|---|---|
+| `sqrt((-3)^2+4^2)` | `\sqrt{(-3)^2+4^2}` |
+| `d=sqrt((-3)^2+4^2)` | `d=\sqrt{(-3)^2+4^2}` |
+| `(-(-5)+sqrt((-5)^2-4(2)(-3)))/(2(2))` | the same as a fraction with a root sign |
+| `sqrt((-2)^n)`, `3sqrt((-2)^4)` | the same with a root sign |
+
+- **Why.** `sqrt( … )` is turned into the root sign only when no bracket stands inside it (`[^()]*`, line 456). The brackets round the negative used to be gone by then; now they stay. The distance formula and the quadratic formula are where a student would meet it.
+- **No saved key I searched for is written so.** A teacher's own key can be: typed plain, and answered with the editor's root key.
+- **Two smaller losses, also owed:** an odd negative power, `-2^{-1}` for `(-2)^{-1}`, the same number; and a short word before the number, `x is (-5)` for `x is -5` or `3 to (-1)` for `3 to -1`, because one to three letters are read as a factor. Only "or" and "and" are left out.
+- **The note's "every loss has a different value" does not hold,** by the cases above. Its 120,000 pairs held neither a root nor a word.
+- **Raised, not owed:** in the boxes that ask for a factored form or a simplest root, `f*(-2)` is now right for `f(-2)`. Before, `f-2` was, which is worse.
+- **45,000 random pairs of mine, plain box:** 3,708 lost. 3,112 have a different value, 26 come out equal (odd negative powers, chance equals, and one sum in another order: `x+x_1(-1)x`), and 570 I could not read by value and did not go through.
+- **Not run, as it will be cut again:** faults, lint, the ledger, the merge with main, the full suite.
 
 ## GRADER-POWER-BASE-IS-ONE-NUMBER (row 573, sha256 `3b0aaf0e4ec6…`, on row 40's third cut, tree `51005fd43e47`): TAKE
 
