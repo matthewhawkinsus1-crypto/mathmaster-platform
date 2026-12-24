@@ -1061,6 +1061,8 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 
 It is #945, line for line outside docs. It applies. 319 of 319 Pre-Flight and repair tests; build 0. Two built files differ, both the teacher's review of an assignment, by about 0.2 KB each, gzip. No file only a student loads changes. The title of #945 says the quiz takes its marks from the server only. The patch does not do that: it stops a teacher from publishing a question the server cannot mark.
 
+Merged with that main (head `18796061c21a`, tree `0f4a90d524e3`), every check has finished: 87 passed, 8 skipped, none failed. Nothing is left.
+
 ## DOL-QUIZ third cut with AUDIT: the full run
 
 Both patches together, tree `c2d7f0e20949`: 22,109 tests, 22,107 pass, 0 fail, 2 skipped, exit 0. Both are final.
