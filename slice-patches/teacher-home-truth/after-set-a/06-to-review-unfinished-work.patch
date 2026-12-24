@@ -13,7 +13,7 @@ index 000000000..7cc225cb8
 +- Nobody in a class is named until the grade records, the students' excusals and extensions, and the class's Practice Passes have all been read. When excused work or Practice Passes cannot be read, the class names nobody and the section says "Not checked: excused work could not be read."
 +- The count runs in short turns, when the screen opens, when its class or an excusal changes, and every ten minutes.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index fc4769afc..8813f1039 100644
+index b9a6b5b2a..f83bf9830 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -4,6 +4,7 @@
@@ -21,9 +21,9 @@ index fc4769afc..8813f1039 100644
  {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
  {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
 +{"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 index c3622d149..535156658 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
@@ -106,7 +106,7 @@ index 000000000..78b7280ff
 +{"key":"cf11fd778dd627d0","at":"+1,104 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index ac89e3a27..897b407ea 100644
+index 3e015c5fc..4e48a25f4 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -4227,6 +4227,7 @@ function App() {

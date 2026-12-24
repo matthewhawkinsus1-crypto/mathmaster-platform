@@ -1,11 +1,11 @@
 # The joining-date patches on the main they land on: after polish set A
 
-**Use these.** Base: tree `c8c7f3daa0b0`. No code differs from the files already read; one ledger record was joined.
+**Use these.** Base: tree `3641bbfb520f` (after #992 and LATE-ANSWERS-ON-RESULTS; see [the Home page](../../teacher-home-truth/after-set-a/README.md)). The files are unchanged from the base before it, `c8c7f3daa0b0`. No code differs from the files already read; one ledger record was joined.
 
-| File | sha256 (first 16) | Tree after, on the base with Home 1 to 8 (`115d11c809a5`) | Tree after, on the base alone |
+| File | sha256 (first 16) | Tree after, on the base with Home 1 to 8 (`866efcc42d87`) | Tree after, on the base alone |
 |---|---|---|---|
-| `steps-1-and-2a.patch` | `2cbfc54dbff14091` | `17f2739f617c` | `094f3b060d20` |
-| `../step-2b-screen-leaves-out-earlier-lessons.patch` | `0f5b79bf343be6d7` | `7fe2294e8746` | needs Home 6 |
-| `../rules-only-the-server-writes-past-classes.patch` | `69f179ab919c2726` | | `800d0ceabd19` |
+| `steps-1-and-2a.patch` | `2cbfc54dbff14091` | `020d346c92a2` | `911f15c967f8` |
+| `../step-2b-screen-leaves-out-earlier-lessons.patch` | `0f5b79bf343be6d7` | `8e4a7a4fb309` | needs Home 6 |
+| `../rules-only-the-server-writes-past-classes.patch` | `69f179ab919c2726` | | `a2f022f3f6c5` |
 
-Ledger 0 after each. The full suite of everything together is queued.
+Ledger 0 after each. No patch removes a test. The full suite of everything together is queued, on the older base (`ddd3909d7de5`). On this base the whole stack is `ffebee553cc8`: lint 0, and 3,170 tests that name the files both sides touch passed.
