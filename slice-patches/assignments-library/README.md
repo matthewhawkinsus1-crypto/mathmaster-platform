@@ -4,6 +4,8 @@
 
 **The form to land, 24 December:** `APPROVED-TEN-TOGETHER.patch` (`8580a06b29d2`, base `96734c77e0d3`, tree `8993e3e06992`), cut again after #928 with REVIEW-ASKS-FIRST `a156648b6d44`; its runs are queued. The cut before it (`f0f5f3fb4e6b`, base `df50a21a8c9c`, tree `f3a60ee99bc3`) was run in full there, all green, and is in this branch's history. **Do not land** `APPROVED-ELEVEN-TOGETHER`, `APPROVED-NINE-TOGETHER` or `PACING-PLAIN-WORDS`. `PACING-THREE-PHRASES.patch` (`2bce98107427`) goes on top of the ten. See the top of the lane's page.
 
+**Three HELD drafts from the coordinator's walk, 24 December,** base `96734c77e0d3`, none has the owner's yes, no audit has read them: `HELD-INSPECTOR-SAYS-WHAT-IT-COMPARES` (`8c38a48fdd46`, row 16), `HELD-PLANNED-SKILLS-ARE-NAMED` (`3b98df9b178b`, row 21), `HELD-CASE-REVIEW-QUESTION-KINDS` (`9567a2139ddd`, row 29).
+
 **Every patch here changes what a teacher sees today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger; there is no switch). None touches a rule or an index, and only `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` touches a server function. Each stands alone on its base, but `EXIT-TICKET-BACK-UNTIMED` goes on top of `EXIT-TICKET-TIMING-ENDS`; apply with `git am`.
 
 | Patch | Walk row | What a teacher sees change | Kind |

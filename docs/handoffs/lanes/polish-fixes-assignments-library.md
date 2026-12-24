@@ -2,6 +2,45 @@
 
 Newest first.
 
+## 2026-12-24, 11:14 UTC: three rows of the coordinator's walk, three HELD drafts
+
+**The lead, 10:50 and 10:52 UTC, in short:** while #954 is awaited, take up to three embarrassing rows of `coordinator-first-hour-walk/WALK.md` that no lane covers; reproduce on main `96734c77e0d3` in both views; HELD drafts, a check red on main, the owner's question, first-load bytes. "Go on rows 16, 21 and 29": try row 21 with the coordinator reports lane's row 508 both ways; row 16 with old and new sentences side by side, no grading code; row 29 to stand alone on main, and say how it sits on GRADES-DETAILS-WORDS. Stop and cut the eleven when main moves.
+
+All three were seen on main first, in both teacher views, 1366 by 768 and 390 by 844 (row 16 on main in the usual view only; its new-view route was found after). The repository's teacher test school, made-up data, rig `ea9fbd901`. After: the three together, tree `4efd07f97cf3`, both views, both widths.
+
+| Row | Patch, HELD | sha256 | Tree alone | File |
+| --- | --- | --- | --- | --- |
+| 16 | HELD-INSPECTOR-SAYS-WHAT-IT-COMPARES | `8c38a48fdd464096e6ccb631f709dfae3064ec90794f594e4ca30be40c24ffb2` | `f995de7954fb` | `StudentResponseInspector.jsx`, one paragraph |
+| 21 | HELD-PLANNED-SKILLS-ARE-NAMED | `3b98df9b178bc1668e93e9ef00a61b3338ce143e0dbe43cd43c6491b2f427eb7` | `96ecc583290d` | `StudentLearningProfileView.jsx`, two places |
+| 29 | HELD-CASE-REVIEW-QUESTION-KINDS | `9567a2139ddd56c8bb9c05869522d49cc619f3673ec337168fb83fc232d97612` | `db4e25f1ec73` | `CaseQuestionsTab.jsx`, two places, and a new `questionKind.js` beside it |
+
+- **Tests:** 3, 3 and 4 new. Red on main: 3 of 3, 2 of 3 (the third holds a skill with no name, red under a breakage) and the whole of row 29's, whose new file main lacks. Each breakage tried is red. 726 of 726 related platform tests on the three together. Ledger 0, ledger-order test green, alone and together.
+- **First load of the three together: 0 bytes on all three pages.** Row 29's first form imported the app's own lists of names and added 18 bytes to student Home and 31 to teacher Home, so it carries its own small list; a test holds that.
+- Row 29's second place, the details of one question, is held by the test and was not read on a screen.
+- No server function, rule or index. **Running, no result yet:** four teacher browser jobs, then the platform suite and lint, on the three together. **No audit has read them.**
+
+**How they join:** all three go on the approved ten and PACING-THREE-PHRASES by plain `git am` (tree `a6f7d7132b19`, ledger 0).
+
+- Row 21 with row 508, LEARNING-PROFILE-FITS-A-PHONE `22f8627507e3`: both ways, the code joins by itself; one ledger record is joined by hand.
+- Row 21 with the top-twenty lane's this-week-for-a-teacher: a code clash both ways, beside each other in the same component, and the record. Whichever lands second is cut again.
+- Row 16 with the top-twenty lane's inspector-question: a code clash both ways, on neighboring lines. The two change different sentences.
+- Row 29 with GRADES-DETAILS-WORDS: no file shared. The names are that patch's own, word for word, so the two screens will agree; once it is on main, row 29's list can give way to it.
+
+**The questions for the owner**
+
+1. **Row 16. In the window where a teacher changes a grade, may the lines over the comparison be said in plain words?** Nothing about a grade changes.
+   - Today: "Saved Workspace is the latest server-backed graded-session workspace. Submitted Snapshot is immutable when available. Legacy values are historical grader-recorded fields and are not claimed as exact snapshots."
+   - New: "Saved Workspace is the work MathMaster last saved for this student on this question. It can be newer or older than what was marked. Submitted Snapshot is the answer as it was turned in, and it does not change. An older answer may have no such copy. Then you see what was recorded when it was marked, which may not be exactly what the student wrote."
+   - Recommend yes. ![before](../../../slice-patches/assignments-library/pictures/walk-row-16-before.jpg) ![after](../../../slice-patches/assignments-library/pictures/walk-row-16-after.jpg)
+2. **Row 21. May a student's Learning Profile show each planned skill's name beside its code?**
+   - Today: "A2.5A". New: "A2.5A · Transformations of exponential and logarithmic graphs", the name My Math Path already uses. The same for skills held back this week.
+   - Recommend yes. ![before](../../../slice-patches/assignments-library/pictures/walk-row-21-before.jpg) ![after](../../../slice-patches/assignments-library/pictures/walk-row-21-after.jpg)
+3. **Row 29. May the case review name each kind of question in words?**
+   - Today: "freeResponse", "multiAnswer". New: "Typed answer", "Several answers". The downloaded data files keep the stored name.
+   - Recommend yes. ![before](../../../slice-patches/assignments-library/pictures/walk-row-29-before.jpg) ![after](../../../slice-patches/assignments-library/pictures/walk-row-29-after.jpg)
+
+**Left, for the lead:** the same window still says "No server-backed graded workspace is available. Work held only on a disconnected device cannot be inspected yet." Those words come from the server (`functions/shared/responseInspector.mjs:219`), so they need the integrator and a server update.
+
 ## 2026-12-24, 10:47 UTC: the short runs on the new ten are all green
 
 On main `96734c77e0d3`, the ten `8580a06b29d2`, tree `8993e3e06992`, rig `ea9fbd901`:
