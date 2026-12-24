@@ -10,6 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Joining date step 2a, the server keeps the class a student left (teacher view lane, at `0a35dc4a2`) | `6e07e59183dd24ed…` (first 16, as the lane gives it) | main `df50a21a8c9c` with step 1's second cut, tree `0a75f311ef30` | `b56afc440c20` (matches) | **TAKE when the lane's related tests and full suite are clean.** Nine faults red; my same-period case is held. No file of the app changes. Goes out in the same functions release as step 1 (eighty-second round) |
+| The same, steps 1 and 2a in one, for #988 | `16be996060f3da43…` | #988's head `36cde31e2180` | `c1f8f828ebd7` (matches) | **Confirmed on #988's own head. NOT YET for the main the integrator expects:** on main after #928, #954 and #988 (tree `1429c922c794`) it does not apply; one ledger record clashes. It needs a cut for that main (eighty-second round) |
+| The rules line, only the server writes `pastClasses` | `69f179ab919c2726…` | main `df50a21a8c9c` | `53aad7303c47` (matches) | **TAKE when the lane's whole rules suite is clean.** Its test 4 of 4 on the emulator; both faults red. Live before step 2b (eighty-second round) |
 | LC-ROW-600-WINNERS-NAMES second cut on main `df50a21a8c9c`, the lane's full suite | `d778ae8626f7…` | landing file 3 | `346597f52cbb` | **TAKE.** The lane's run: 22,983 tests, 22,981 pass, 0 fail, 2 skipped; 0 bytes (seventy-sixth round) |
 | ROWS-663-664-STANDARDS-PAGE, the standards page shows the chosen class, whole (screens lane, at `ce31a1804`) | `5acf177c9f122f4a88d938e67050af0d1dbb8bef7c719cf71ce38afb36413458` | row 480, tree `475cbe368ab9` | `fb8c09d04dfe` (matches) | **TAKE WITH TWO CHANGES**: (1) decide "one class" from the class the teacher chose, not from the students' class ids: where no student has a class id, every unanswered lesson is dropped with every class chosen; (2) a test for the Full JSON export, which nothing holds. Then TAKE when the lane's full suite is clean, with the owner's yes. The edited test is a fair change, not a loosened one. 0 bytes. Six of seven faults red (eighty-first round) |
 | LC-LANDING-3-TABLE-UPKEEP on main `df50a21a8c9c`, the lane's full suite | `aeb9eb9de170…` | the clocks file | `632704307531` | **TAKE, with the owner's yes (Q452).** The lane's run: 22,980 tests, 22,978 pass, 0 fail, 2 skipped (sixty-eighth round) |
@@ -5363,6 +5366,81 @@ The Live Challenge lane reports its full suite on tree `346597f52cbb` (LC-ROW-60
 the tree I confirmed: 22,983 tests, 22,981 pass, 0 fail, 2 skipped. The lane's run, not mine. **TAKE.** This
 is for main `df50a21a8c9c`; on main after #928, #954 and #988 it applies unchanged (tree `96adc3fd69ed`) and
 no full suite has run there.
+
+## Eighty-second round, 24 December: joining date step 2a and its rules line
+
+Teacher view lane, `slice-patches/joining-date/` at `0a35dc4a2`. The lane says its wider related tests and the
+whole rules suite are still running and the full suite has not run; it offered these cuts for audit as they
+are.
+
+| Patch | Goes on | Tree | Ledger, lint |
+| --- | --- | --- | --- |
+| `step-2a-server-keeps-the-class-left.patch`, `6e07e59183dd24ed` | main with step 1 (`0a75f311ef30`) | `b56afc440c20`, as stated | 0, 0 |
+| `after-988-steps-1-and-2a.patch`, `16be996060f3da43` | #988's head `36cde31e2180` | `c1f8f828ebd7`, as stated | not run on that base |
+| the same file | main after #928, #954, #988 (`1429c922c794`) | **does not apply** | |
+| `rules-only-the-server-writes-past-classes.patch`, `69f179ab919c2726` | main | `53aad7303c47`, as stated | 0, 0 |
+
+**The #988 cut and the order.** The integrator's order is #928, #954, #988. On that main the file stops at
+one ledger record, `functions/shared/classModel.mjs.json`; every other part applies. It needs a cut for that
+main.
+
+### Read
+
+No file of the app changes: server code, rules, tests, the data map and the deletion seed only.
+
+- **`classMoveFields`** (new, `classModel.mjs`). The class left is the row's own class, or for a student with
+  a period and no class, the one active class of that period. Nothing is saved when the class is the same, or
+  when a student with no class is given a class of their own period. Otherwise the joining time is saved and
+  the class left is added to `pastClasses` as class id, the joining time it replaces and the time of leaving;
+  the newest 20 are kept. A removal adds the class left and saves no new date.
+- **`setStudentClass`** now reads and writes the row in one transaction, with one time taken from the
+  server's clock for both the leaving and the joining.
+- **The #988 cut:** `commitRosterMove` may be given a function; it then reads the row, writes it and queues
+  the job for the student's records in one transaction, and gives back the row it read, or nothing when there
+  is no row. The queueing only writes, so it is allowed after the row's write. The older form is untouched.
+- **The rules:** `pastClasses` is held unchanged on every browser update and kept out of every browser
+  create, in both rules files.
+
+**My point from the design read is in:** no date only when the class given has the student's own period.
+
+### The place the lane asked me to look hardest
+
+- **`commitRosterMove`:** as above; I found nothing wrong in it. 216 of 216 platform tests that name the moved
+  code pass on the #988 cut.
+- **Step 1's changed test:** fair. The expected joining time is now the server's clock, because the code's
+  time source changed on purpose so that the two times are one; the test still holds it exactly. Its third
+  made-up student gains an explicit "Unassigned" period, which is what the code read before anyway.
+
+### Faults put back
+
+On main with step 1, the lane's two platform test files (clean: 0 failures; 226 of 226 with their
+neighbours):
+
+| Fault | Tests |
+| --- | --- |
+| A class of the same period still saves a date | red |
+| A class of another period saves no date | red |
+| The class left is not kept | red, 7 |
+| The list grows without end | red |
+| `from` is not the old joining time | red, 2 |
+| The leaving and the joining come from two clocks | red, 6 |
+| The period's class is not looked up | red |
+| An archived class counts as the period's | red |
+| The move reads the row outside the transaction | red |
+
+The rules test on the emulator: 4 of 4. With the update line made always true: red. With the create line
+back to the joining date alone: red.
+
+### Verdicts
+
+- **Step 2a on main with step 1: TAKE when the lane's related tests and full suite are clean.** In the same
+  functions release as step 1.
+- **The #988 cut: confirmed on #988's own head; NOT YET for the order fixed**, until there is a cut that
+  applies on main after #928, #954 and #988.
+- **The rules line: TAKE when the whole rules suite is clean**, live before step 2b.
+
+**Not checked:** the account-merge and deletion suites on the emulator (the lane ran them); two moves at once
+on a real database; the district-draft rules under test; the demo-people writer; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
