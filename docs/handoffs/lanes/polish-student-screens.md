@@ -20,6 +20,8 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 | 416, part | PATH-MENU-AT-THE-LEFT | Yes | |
 | 435 | INTERVAL-KEEPS-BOTH-ENDS | Yes | Teachers see it too: one shared maths display |
 
+**Answered, Q356 item 3 (24 December, about 01:06 UTC): yes** to "You finished the Warm-Up question.", to "Type your answer", and to "My Math Path could not…". Read on `owner-polish-follow-up-2026-12-24.md`. Rows 23 and 24 have all their words. **Row 235 has one ending that page does not show:** with no number to give, "If it keeps happening, tell your teacher." It is asked of the lanes lead whether the yes covers it.
+
 **Not covered: 17 of the 26.**
 
 | Patches | Why |
