@@ -2,6 +2,17 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 02:55 UTC: one real red, and it is row 162's
+
+**`student-teacher-journeys/teacher-new-view`: exit 1 with the stack** on main `498674247c56` (tree `7fc1e433a66d`, rig `5b720c821`, CI's fonts). **On main alone it is green** (main's own CI, run 51477178190, read here). The job is new on main since #926.
+
+- `newTeacherViewParityJourneys.mjs`: 92 journeys pass, 4 findings, all one thing: `switchOpen`, at 1366 and 390, light and dark: "Math Tools, switched to classic: the other view's words stay". `plainDistrictWalk.mjs`: exit 0.
+- **Why:** the journey leaves Math Tools open, goes back to the classic view, and waits for a tool to have opened by itself (`.mm-tools-lab-tool`). Row 162 makes the classic view open on the list, as the new view does. So the check asks for the very thing the owner's yes to row 162 changes. It is not a chance red, and no other patch is in it.
+- **Nothing is edited.** The one line, if the lead allows it (line 118, the classic half): from waiting for `.mm-tools-lab-tool` to waiting for "Choose a tool from the list to try it.", as the new half does. The other way is to leave the classic view's opening alone, and row 162 is then only the fold.
+- **Row 162 is not ready until the lead rules,** and it is held for the owner's answer as well.
+
+**The ledger order of the cuts of today:** `tests/platform/switchLedger.test.mjs` on the tree after each of rows 162, 321 and 471, and on both whole stacks: 14 of 14, five times.
+
 ## 2026-12-24, 02:45 UTC: main is now `60a4f37aa616`: fourteen patches unchanged, row 471 cut again
 
 Main took #966 and #965. None of these patches is on main. **Fourteen apply with the same sha256;** each alone: ledger exit 0, its own platform tests exit 0.
