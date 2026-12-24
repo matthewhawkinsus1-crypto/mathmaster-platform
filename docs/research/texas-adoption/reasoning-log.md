@@ -169,6 +169,23 @@
 - **Unsure of:** Some of the "No" answers are cases a teacher may think too small to matter, such as dividing degree one by degree one. The state lists them as separate parts, so I did too.
 - **Confidence:** high that the questions named exist and say what I describe; medium on each "Yes", until a specialist reads it.
 
+## 21. Algebra II, part by part
+
+- **What I did.** The same method as entry 20: I read each question's wording and matched it to the state's words, not to our tag. A script checked that all 195 parts are there and every question named exists.
+- **Lessons.** For Algebra I, I left the Honors copies out. Most Algebra II lessons are Honors, so here I used them.
+- **Bases 10 and *e*.** The state names the base in each part. Our questions on moving these graphs use bases 2 to 5. A teacher could say the skill is the same. I still marked them "No", because the state's words name the base.
+- **One close call.** A2.8C(vii) asks for a critical judgment from data. Our question gives the model and the range of the data, not the data. I marked it "Partly".
+
+## 22. Grades 6 to 8, part by part
+
+- **What I did.** I read all 676 question families for the three grades, with the range of numbers each can draw.
+- **The hard choice: pictures.** Many standards here name a number line, a plot, a model or a diagram. Our questions often say "a dot plot shows..." and give no plot. I marked these "Partly" when the picture is the point of the part. I marked them "Yes" when the standard names no picture.
+- **The second choice: "write" and "make".** When the state says write, make or give, and the student only picks or reads, I marked "Partly". When it says describe or explain, picking the right reason counts as "Yes".
+- **The third choice: rational numbers.** When the state's words say rational numbers and every number we use is whole or an integer, I marked "Partly". I checked the number ranges to be sure.
+- **What could change the count.** A kinder reader could move many "Partly" parts to "Yes". A stricter one could move some "Yes" parts down, because one question may use only part of the range. The "No" parts are the firmest.
+- **What I am not sure of.** I read the files, not the running site. If the site adds pictures I did not find, some "Partly" parts become "Yes".
+- **Counting reasons.** Some parts fall short in two ways. The table of reasons counts each part once, under the reason I judged the main one.
+
 ---
 
 ## What was not found or not opened
