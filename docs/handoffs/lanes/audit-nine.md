@@ -48,16 +48,16 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 | File | sha256 | Tree with it | Verdict |
 | --- | --- | --- | --- |
-| `18-REFUSED-CONTROLS-IN-WORDS` | `0a0095035233` | `91293afa303e` | TAKE WITH CHANGES, and the owner's yes |
-| `19-TEACHER-ACCOUNTS-WORDS` | `4e0b914f4023` | `013d58ef38be`; after file 18, `dada1564dfa0` | TAKE |
+| `18-REFUSED-CONTROLS-IN-WORDS`, second cut | `61b7c7da6907` | `f81d3d09795a` | TAKE, with the owner's yes |
+| `19-TEACHER-ACCOUNTS-WORDS` | `4e0b914f4023` | `013d58ef38be`; after file 18, `48d89e105e52` | TAKE |
 
-**File 18, owed, one thing.** `refusedInWords.js` says it is "the same as `teacherErrorSentence`". For a server failure with no message it is not: it says "Can't reach MathMaster right now. Check the Wi-Fi and try again.", where the other says "Something went wrong on our side. Try again in a moment." I ran both. No control changed here reaches that case today, but the next one to use it could send a teacher to check Wi-Fi that works. Add the early return and a test for it.
+**File 18, second cut.** The first cut (`0a0095035233`) told a teacher to check the Wi-Fi when the server failed without a message. The second makes the one change I asked for, with a test, and nothing else. Taking the change out turns that test red. Nothing is owed.
 
 **Raised, not owed:** one more attempt for a single student can still show the server's bare word, from `dolAttemptGrantClient.js:108`. So can archiving, pausing, marking periods, attendance and course settings, which this file does not claim to cover.
 
 **File 19:** the words are the owner's. They are true today. "Only the root administrator sees every student" will need another look when a district administrator is first named: the rules already let one read every student of the district.
 
-**Ran, with both in:** ledger, lint, colour check and build exit 0; first load within baseline; no workflow job lost; three browser journeys pass. With four of the changed lines put back to the old words, both files' checks fail as they should.
+**Ran, with both in:** ledger, lint, colour check and build exit 0; first load within baseline; no workflow job lost; three browser journeys pass on the first cut, and file 18's again on the second. With four of the changed lines put back to the old words, both files' checks fail as they should.
 
 **Not run by me:** the full platform suite with both in. The lane's is to come.
 
