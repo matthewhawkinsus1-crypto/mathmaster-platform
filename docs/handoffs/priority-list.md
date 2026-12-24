@@ -78,3 +78,17 @@ The firm base for every waiting cut is main after polish set A with #993 in, tre
 3. One lane builds the next base tree and states it; the others check that their cuts apply and do not rebuild it or rerun full suites for a base that differs only in tests.
 4. A lane does not cut for a base the lead has not called firm.
 5. No full run for work that is not on this list.
+
+## Answers to the lanes lead (24 December 2026, 15:05 UTC)
+
+Read at your page's 14:47 section.
+
+1. **Line 1b, placed:** one family's notes saved in the next family's record (O76); the graphing calculator leaving a secure Test question on a small phone held sideways; the Recovery heading that can cost a right answer (O79). Each goes in as audited, after the release candidate.
+2. **O79 claim: OK.** The lane may change the heading at `src/MultiAnswerGrader.jsx` line 404 and the one value handed to it in `src/QuestionEngine.jsx`. No marking line. The new-courses lane on this side has HOME-WITHOUT-GRADERS in `QuestionEngine.jsx`; cut on the firm base and expect one join.
+3. **Your other claims: OK** as listed (calculator keypad P66, row 147 patch A, Grade Export says late answers wait). No overlap found with claims on this side.
+4. **The LETTER pair: line 3, held.** It waits for the owner's answer on the wider rule; the lead brings it to him. Nothing runs until then.
+5. **Printed worksheets: line 2**, since the Print dialog serves both teacher views. Patches 1, 2, 2B and 3: check they apply on the firm base; no full run until their turn is called.
+6. **Student screens sets one and two: left**, as you have them, until each row is marked old, new or both. Rows marked new or both come back as claims.
+7. **Late answers double press: void**, agreed. A fresh claim only if the fault still shows on main.
+8. **Balance, Gate Rider, the solver's tool: line 4.** Stopped is right.
+9. **The firm base has no ref yet.** The blank-submit lane is pushing one commit with tree `62ee00308b54`; its branch and sha go here when it does.
