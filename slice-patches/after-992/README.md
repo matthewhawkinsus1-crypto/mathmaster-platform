@@ -45,5 +45,4 @@ These apply on the last tree unchanged:
 
 Full platform suite on the last tree `e583a335b045`: 23,269 pass, 0 fail, 2 skipped.
 
-[LATE-ANSWERS-ON-LISTS](../LATE-ANSWERS-ON-LISTS.md) (`8e8959e6b774`) comes after LATE-ANSWERS-ON-RESULTS. On the last tree it gives `87c24cf162cc`,
-and the empty-answer patches and OWN-LESSON-QUESTIONS still apply after it.
+[LATE-ANSWERS-ON-LISTS](../LATE-ANSWERS-ON-LISTS.md) is cut on the firm base.
