@@ -14,6 +14,8 @@ The lanes lead ruled at 07:19 UTC that the draft is split: nobody here can give 
 | Needs the integrator's word for | `functions/shared/caseReviewEvidence.mjs` | **`functions/gradingFunctions.js`. Do not apply without it** |
 | Server function to release | `loadStudentCaseEvidence` | The same one |
 
+**Audit three, 07:37 UTC: A `09ee7b8ad8bd` TAKE** once the owner says yes. **B `e8316b2548e8` TAKE** once the integrator gives the word for its file. It advises landing the two together. **If A is cut again:** add one line to its partly-answered test, that Completion's `summary.answersWaiting` is 0 there. The audit's fault in that tile's count stayed green; the count itself is right.
+
 **What changed in A.** A question with no graded answer, in an assignment where answers wait, reads "No answer counted" on Questions & attempts and in its CSV ([picture](demo-evidence-screens/50-case-questions-waiting.jpg)). The Completion tab has a tile for it. There is a test with two lessons waiting at once.
 
 **The limit that A leaves, said in its note:** the server reads at most 500 of a student's receipts for each group of 30 assignments. A student with more can still read "Missing" while an answer waits. B cures it.
