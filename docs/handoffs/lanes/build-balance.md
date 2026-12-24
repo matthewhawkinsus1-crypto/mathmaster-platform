@@ -111,7 +111,17 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Patch 3 is now `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845`**, with audit one for the difference. On `5083a3cd6aac` the whole stack is `b9a788a4fbe326746667f48310f5b96558fad00d`; ledger 0. Ran on these bytes: the tool's whole browser check, 11 of 11; 126 near tests; lint and the colour audit 0. **By the same ruling,** browser jobs already passed on the tool's own screens with the switch on run again on these bytes.
 
-**Known local red, switch off, `7ce89961f5ce`:** teams-family-emails, two steps exit 9 (`teamsEmailPage.mjs`, `teamsReportCardPage.mjs`), exactly the row in `KNOWN-LOCAL-RESULTS.md`: every check of theirs "ok", and the drivers answer the outside address themselves. The job's other two steps 0.
+### A twelfth time: `498674247c56` (#964, #925, #926)
+
+**The lead's rule (24 December, 00:55 UTC):** try every patch now; a running list stays on its main; anything not started runs once on `498674247c56`: the platform suite, tools and plain checks, the 38 emulator suites, first-load bytes, and only the browser jobs that hold this tool's own check, open a screen the patches change, or are one of the six new checks and open such a screen. CI on the pull request is the last word for the rest. No READY on a tree whose suite did not run on the exact cut.
+
+**Patches 1, 2, 4 and 5: same bytes. Patch 3 no longer applied, and is cut again:** `ab0667eb05cb18ee61b44b5c6a1aecad4c4368112976e9745d6a97220a3f9551`. Main now has its own ledger record of `src/dev/MathToolsLab.jsx` (#926), so this tool's two records are joined with main's; every other added line is identical to `7ca4379b3bef`. It goes back to audit one as a second form. None of the five is on main. Trees after 1 to 4: `7a3327ff328dddfc2d2128896ba63c942f2f1e3f`, `980a6c547691f762c4c6bb23d5c8affe006baf5f`, `694c985329e61c4c08efe0a3e16e58a73ac99133`, `59ce8d12feab69ee5c7bd92f22bb3475175a53eb`; the whole stack `c4cc705882058fcffbfabded6ecec7f24b1865cc`. Ledger 0 after each and on the whole stack. EXIT-TICKET-TIMING-ENDS (`06b166a78146`) applies unchanged.
+
+**Files shared with the three moves:** `MathToolsLab.jsx` (in the new teacher view the Lab now opens on its list of tools) and `forcedColorsStylesheet.test.mjs` (one row each). `.github/workflows/student-teacher-journeys.yml` moved; patch 4 does not touch it.
+
+**The risk, in one line:** the browser jobs that do not open this tool's screens are not run again here on `498674247c56`, so a clash with those screens would show first in CI on the pull request.
+
+**Known local red, switch off and on, `7ce89961f5ce`:** teams-family-emails, two steps exit 9 (`teamsEmailPage.mjs`, `teamsReportCardPage.mjs`), exactly the row in `KNOWN-LOCAL-RESULTS.md`: every check of theirs "ok", and the drivers answer the outside address themselves. The job's other two steps 0.
 
 ## CI's browser checks (23 December 2026, being run)
 

@@ -38,15 +38,19 @@ index 000000000..b2413a632
 +{"key":"e3e75ccb20ff4479","at":"+55,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-new file mode 100644
-index 000000000..b95e44ad6
---- /dev/null
+index 85c5daaf5..4e8d62688 100644
+--- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,6 +1,8 @@
+ [
+ {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
+ {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
 +{"key":"0ce207ac62927f0e","at":"+5,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
+ {"key":"5156fe1925711dd5","at":"+136","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
+-{"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"}
++{"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
 +{"key":"eb0cddacd0ea52a1","at":"+109,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
 index b9540a033..c48d53969 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
@@ -307,7 +311,7 @@ index 83c9a8d4a..a986d5a5d 100644
    const commit = async () => {
      try {
 diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
-index 43244db0d..07bb67697 100644
+index 5280c4cd3..ca1f6f89c 100644
 --- a/src/dev/MathToolsLab.jsx
 +++ b/src/dev/MathToolsLab.jsx
 @@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
@@ -2578,7 +2582,7 @@ index 3f03ef730..fae886854 100644
  
  /*
 diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
-index 4ac9bbb61..4f0121a49 100644
+index e71a2da6a..ccb817bf3 100644
 --- a/tests/platform/forcedColorsStylesheet.test.mjs
 +++ b/tests/platform/forcedColorsStylesheet.test.mjs
 @@ -485,6 +485,7 @@ const DRAWINGS = [
