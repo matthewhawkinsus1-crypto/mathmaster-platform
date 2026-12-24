@@ -34,4 +34,6 @@ First load for file 16, against file 15: no change as written on any page.
 
 ## The audit
 
-Audit nine, 24 December: **take** files 13 and 16; **take** file 15 once `studentShellLargeText.mjs` passes, which that lane is running. All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. File 17 was sent after this answer.
+Audit nine, 24 December: **take** files 13 and 16; **take** file 15 once `studentShellLargeText.mjs` passes, which that lane is running. All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. **Take** file 17.
+
+**At landing:** main now holds #966, and #958 is waiting. The product code joins by itself with both. Three ledger records need a join (`SignInAccess.jsx`, `TeacherHome.jsx`, `saveStatusModel.js`), so the set is cut again on the main of the day, and audit nine reads the joins.
