@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 05:37 UTC: the worked-example patch `088595b2…`, WITHDRAWN: it mends a fault no student can meet.** Counted again by me on main `60a4f37aa616`, with the marker that marks Classwork and Practice: 300 questions, 1,455 examples, 0 faults. Counted by program, not looked at on a Classwork screen.
+  - **Trees that held it:** `bc35513a37fc`, `8753c47f1111`, `8596f7d28ff8`, `e1f547b727ab`, `edeeb7de0caf` and the older stacks, all finished; and `164e5152fdc8`, on main with #959, **stopped before it gave any result.** No ready row rests on any of them.
+  - **Running now, without it:** the landing sets, each alone: `f94ea37b9760`, then `b2e1b95bc671`, then `7f2f14ba27da`.
+
 - **2026-12-24 05:35 UTC: the worked-example patch `088595b2…` is WITHDRAWN.** Audit two's verdict: do not take. I checked its reason in the code, screen by screen, and it is right. The mistake was mine; detail with the lanes lead. Main needs no mend here. The earlier entries that call it needed, or waiting only for an audit, are out of date. No other patch needs it. The full runs of `bc35513a37fc` and `164e5152fdc8` hold it, so no ready row may rest on them; the landing sets now queued do not hold it.
 
 - **2026-12-24 05:11 UTC: the lanes lead's ruling: each landing set is tested alone, as it would land.** No ready row before that. The runs are queued one after another.
