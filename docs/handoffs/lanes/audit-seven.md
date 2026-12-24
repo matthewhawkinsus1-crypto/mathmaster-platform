@@ -299,9 +299,19 @@ Ninth cut of `PURGE-DELETION-LEFTOVERS.patch` at `cdabf7693058`, sha256 `60a7cf7
 
 `0-test-addresses.bundle`, commit `17712424926b`, tree `c0ff45386f5b`, on main `5083a3cd6`. 55 files, tests and two certification scripts, no program code: made-up people get `example.com` addresses. Every hunk checked. Run by me: 433 platform tests, 136 rules tests and 144 integration tests around the changed files, all passed; a changed administrator still turns the tests red. The full platform suite and the browser files were not run by me on it.
 
-## The administrator's address out of the browser: cut again
+## The administrator's address out of the browser: take it
 
-`1-browser-uses-the-servers-answer.bundle`, commit `bb81129ec6b2`, tree `5a5f7627d1cf`. The change is right: the address is in no file of a production build, and in a browser the way in opens on the server's answer alone, on the sign-in's labels alone, and is absent for an ordinary teacher. Owed: a cut for main after #925 and #926, which it conflicts with, and a test for an administrator whose labels are out of date, a case no test caught when I broke it. The lane is making both. I have not run the full suite on this cut.
+Files 0 and 1, joined to main `60a4f37aa616` (after #965 and #966): tree `e33eb1b3ddb4`. Take it. It shares no file with either pull request.
+
+| Check | Result |
+| --- | --- |
+| Full platform suite, joined to `53bbd182c092` (tree `5e26faef43ce`) | 22,561 tests, 22,559 pass, 0 fail, 2 skipped |
+| On `60a4f37aa616`: the tests this change and #965 touch | 420 pass, 0 fail |
+| Lint, switch ledger, on both | 0, 0 |
+| Production build on `60a4f37aa616` | 788 files, the address in none |
+| My planted faults | 10 of 10 caught, the lock-out one included |
+
+The browser check was on the cut before this one: the way in opens on the server's answer alone, on the sign-in's labels alone, and is absent for an ordinary teacher. I did not repeat it in a browser; tests now hold all three. If another pull request that touches these files merges first, this needs comparing again.
 
 ## Not run
 
