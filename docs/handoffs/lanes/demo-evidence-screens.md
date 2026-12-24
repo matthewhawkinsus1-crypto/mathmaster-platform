@@ -2,9 +2,9 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 24 December 2026, 05:10 UTC: row 37 by itself on `main` `60a4f37aa616`
+## 24 December 2026, 05:04 UTC: row 37 by itself on `main` `60a4f37aa616`
 
-The lanes lead asked for this at 05:04 UTC: row 37 has the owner's yes and lands alone. Row 53 stays held.
+The lanes lead asked for this at 05:03 UTC: row 37 has the owner's yes and lands alone. Row 53 stays held.
 
 | | |
 | --- | --- |
@@ -15,7 +15,7 @@ The lanes lead asked for this at 05:04 UTC: row 37 has the owner's yes and lands
 | Server functions touched | None |
 | Ledger | Exit 0, every hunk has a box |
 
-**Runs on this exact tree started at 05:10 UTC and are not finished:** CI's plain checks, tool tests, the ledger's own test, its own tests, first load by content, the full platform suite, its screen in both teacher views, and the 9 browser jobs that open its screen.
+**Runs on this exact tree started at 05:04 UTC and are not finished:** CI's plain checks, tool tests, the ledger's own test, its own tests, first load by content, the full platform suite, its screen in both teacher views, and the 9 browser jobs that open its screen.
 
 **Every earlier run in the section below (tree `744645f5a4cb`) was on row 37 WITH row 53,** on `498674247c56`, not on row 37 alone.
 
