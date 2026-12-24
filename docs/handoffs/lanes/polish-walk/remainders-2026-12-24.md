@@ -8,7 +8,7 @@
 | 241 | "Missing or insufficient permissions." can still show outside My Math Path. Read in the code, not seen. | polish fixes | by message |
 | 446 | On a phone, the tables on Students, Weekly Path, TEKS & Mastery and Secure Exams, and the question table in the review before assigning, run off the edge. | polish row 167 lane | through the integrator |
 | 228 | On a phone, the gradebook's right-hand columns are cut mid-word. | polish fixes | by message |
-| 412 | On a laptop with text at 200%, the bottom bar covers the lower edge of the answer box. | tool-sample lane | by message |
+| 412 | On a laptop with text at 200%, the bottom bar covers the lower edge of the answer box. | tool-sample lane | by message. **Taken** at 00:25 UTC, not started; it comes after the lane's work on #954 |
 | 344 | The demo school: "Message a family", Connection Check and Live Challenge's "Try it yourself first" show a sentence from our own test tool. | demo sample work | through the integrator |
 | 380 | Manage roster has no search, no "add a student" and no file upload. | polish fixes | by message |
 | 451 | Nothing warns that a second class has the same name, that a revoked teacher still has a class, or that an archived class still has students. | teacher first hour | through the integrator |
