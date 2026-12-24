@@ -2,6 +2,40 @@
 
 Newest first.
 
+## 2026-12-24, 09:55 UTC: main is `96734c77e0d3`; REVIEW-ASKS-FIRST and the ten are cut again
+
+**The lead, 09:42 UTC, in short:** #928 (accessibility group 1) merged; main is `96734c77e0d3` (tree `445bad634391`), its CI not finished then; #954 is expected next. Try each patch: apply, ledger, ledger-order test. Runs under way on `df50a21a8c9c` stay; one not started goes once on the new main; a new cut goes back to its audit. #928 changes LessonPreflightModal.jsx, gradebookTabView.jsx and teacher accessibility files: say if you touch them.
+
+- **Twenty of the twenty-one, both joins, `EDITOR-TWO-TOGETHER` (`833c1b3a4ec3`), `EDITOR-THREE-TOGETHER` (`0c3c8d000d9a`) and `PACING-THREE-PHRASES` (`3c2596b13300`) apply by plain `git am`, same sha256;** ledger 0, ledger-order test green on each.
+- **REVIEW-ASKS-FIRST needed a new cut:** `213087a69938` is now **`a156648b6d44`**, sha256 `a156648b6d4473e12af687555a20c3d25667be5cd5783e150793bee2eb0107d4`, tree `4a443d2ea58a`. It is the only patch of mine that touches a file #928 changed, `LessonPreflightModal.jsx`. #928 marks the title and the three date boxes when they are wrong (`boxProblem`); this patch moves those boxes to the top, so the moved lines now carry #928's marks. Nothing else in it differs, except two rows of its ledger record. 651 of 651 platform tests that name that file, or are the patch's own.
+- **APPROVED-TEN-TOGETHER is cut again with it:** `f0f5f3fb4e6b` is now **`8580a06b29d2`**, sha256 `8580a06b29d2d29ae7c6ceb4dce2d711c66440ba288d323edb5735b33ee38e82`, tree `8993e3e06992`; with PACING-THREE-PHRASES on top, `938ac7064a99`. Ledger 0, ledger-order test 14 of 14 after each part. Its lines are the ten patches' own. Both cuts go to audit two.
+- **Against #954 as it stands, the new ten clash in three ledger records only,** no code. When #954 lands, only those records are joined again. #960: one ledger record.
+- **On `df50a21a8c9c`, the ten with PACING-THREE-PHRASES (tree `349dc550abc1`), rig `ea9fbd901`:** own tests green, six teacher browser jobs 6 of 6. Its platform suite is running and stays.
+- **Queued on the new ten, tree `8993e3e06992`, rig `ea9fbd901`:** own tests, first load, the six teacher jobs and `browser-accessibility-ratchet` (it holds #928's own browser cases for these boxes), the platform suite, the plain checks. No result yet.
+
+| Patch | Tree on `96734c77e0d3` |
+| --- | --- |
+| ASSIGNMENT-MENU-FITS | `0056b868df3c` |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `df01dd2a38b0` |
+| REVIEW-FIRST-BOX-QUIET | `e355fb205055` |
+| REVIEW-FIRST-BOX-WORDS | `e55eeb2cd4b0` |
+| PACING-PLAIN-WORDS | `140d43f929e9` |
+| OLDER-LESSON-WORDS | `99fcb9f83168` |
+| REVIEW-TITLE-ONCE | `9964ad455940` |
+| EXIT-TICKET-TIMING-ENDS | `efcc9e636b9b` |
+| EXIT-TICKET-BACK-UNTIMED | `fffef1aa4509` |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `ec9b0516297c` |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `4c17733cb34b` |
+| REPAIR-IMPORT-KEEPS-SECTION | `5b6a50f87afd` |
+| LIBRARY-FILTERS-SAID | `7e0b496bbf80` |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `46051ab7a46d` |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `949d27de4e30` |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `32607350ce3e` |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `76bb426fbdf4` |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `093c8b7417da` |
+| HELD-EDITOR-COUNTS-QUESTIONS | `306e228bf100` |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `b5ca8466bb33` |
+
 ## 2026-12-24, 08:49 UTC: the approved ten are run in full, all green
 
 **`APPROVED-TEN-TOGETHER.patch`,** sha256 `f0f5f3fb4e6ba2f86f9d2b85f6b434169116320f9e6db1e6fd9fcd9d36c29b4f`, on main `df50a21a8c9c`, tree `f3a60ee99bc3`. The owner's decisions are in the table below; audit two CONFIRMED this file.
