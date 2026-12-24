@@ -101,6 +101,21 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 13:15 UTC: main moved to `8397800f19fe` (#988). Live Challenge is cut again; every other set applies with the same sha256.** That main's CI has started and is not green yet.
+
+    | Set | Tree on `8397800f19fe` |
+    | --- | --- |
+    | secure Test pair (ready) | `ecc36608f700` |
+    | similar-problem | `b0ff022010e2` |
+    | labels | `ff727334000f` |
+    | labels, **Live Challenge, new cut** | `8113bd02f4f7` |
+    | similar-problem, regression | `75079927626d` |
+    | typed words; with its CI file | `146eede89e7a`; `721a404dbc62` |
+
+  - Each: ledger 0, `switchLedger.test.mjs` 14 of 14, own platform tests green.
+  - **The new cut:** `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-8397800f1.patch`, `763294321b3fd63c5637b5e6aa75f2a9df0bb136e2c8445c6d37844573abb012`, on the labels. #988 added rows beside this patch's in two record files. All of main's rows are kept, and the patch's 6 and 1 added. **Every added and removed line is the one in `a5fe6f5c…`.** #988 adds no new caller that draws a question, so the patch means what it did. It goes to audit two.
+  - #988 changes two files this patch changes, `liveChallengeFunctions.js` and `testCycleFunctions.js`, in other functions. So its full run goes once more, on this main: suite, plain checks, 38 emulator suites and two browser jobs. Under way. No other set touches a file #988 changed, so none runs again.
+
 - **2026-12-24 12:07 UTC: typed words with its CI file is clean, alone, on main `96734c77e0d3`** (green), tree `d92e1ce013bd17db951f88c09289b10bb1738760`. `6c08c163a3b5c33b63c24c4523f30a2662f242cf943669ae5c8dfbd47442146a`, then `f3568bda05f1c1ea4698036aee6468900681baed9514fa89fbe73830188a28ea`.
   - The suite, plain checks and first load are in the entry below. Browser: 7 of 7 jobs, 73 commands, none red, rig `ea9fbd901`, no alarm; `numberBoxWords.mjs`, the secure Test screens and the calculator keypad are among them. My run's time limit stopped the last job once; it was run again whole.
   - No server function, rule or index changes, so no emulator suite is owed.
