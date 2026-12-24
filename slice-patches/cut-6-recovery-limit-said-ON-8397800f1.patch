@@ -1,0 +1,137 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-limit-said.md b/docs/plans/switch-ledger/notes/recovery-limit-said.md
+new file mode 100644
+index 000000000..4c56acf09
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-limit-said.md
+@@ -0,0 +1,9 @@
++# A Recovery says why its final score is lower
++
++A visiting teacher's walk of the demo school (2026-12-23). A student read "Original 21%, Recovery 100%, Final 90%" with nothing about the limit.
++
++- When the limit lowered the score, the results card and the page that finishes a Recovery add "A Recovery counts up to 90%." The number is the limit that Recovery was taken under: 90 for an exit ticket and 85 for a Warm-Up, unless the lesson sets another.
++- Nothing is added when the score was within the limit. No score changes.
++- **Box (a), a visible change with no switch.** The owner's yes Q347 (row 420, 24 December 2026, `docs/commercial/owner-decisions.md`) covers one sentence: "A Recovery counts up to 90%." It does not cover the same sentence with 85%, which a Warm-Up shows. That is being asked. **This cut does not land before the answer.**
++- The teacher's list has the same gap. It is mended in the polish-fixes lane's cut, not here.
++- Test: `tests/platform/recoveryLimitSaid.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+index 9d44375a8..7a6d4c965 100644
+--- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"2fd3b5a49a96ac30","at":"+763","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up, waits for the owner's answer: not to land before it. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+ {"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"e66d6645f698006b","at":"+668","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+new file mode 100644
+index 000000000..ab1acd388
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"13404c8e660f8a71","at":"+339,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up, waits for the owner's answer: not to land before it. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
++{"key":"a0d299db9c1a5294","at":"+324,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up, waits for the owner's answer: not to land before it. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"}
++]
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 5f432ced6..abbf6b02c 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -764,6 +764,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+               <div><dt style={{ color: 'var(--mm-text-muted)' }}>Final</dt><dd style={{ margin: 0, fontWeight: 900, fontSize: 'calc(18 * var(--mm-px))' }}>{entry.result.final}</dd></div>
+             </dl>
+           )}
++          {entry.limit && <p data-recovery-limit="true" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{entry.limit}</p>}
+           {entry.note && <p data-recovery-note="true" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{entry.note}</p>}
+           <div><button type="button" onClick={onExit} style={actionButton(true)}>Done</button></div>
+         </div>
+diff --git a/src/platform/recovery/studentRecoveryModel.js b/src/platform/recovery/studentRecoveryModel.js
+index 3ec07dc63..ebe07e63a 100644
+--- a/src/platform/recovery/studentRecoveryModel.js
++++ b/src/platform/recovery/studentRecoveryModel.js
+@@ -321,6 +321,8 @@ export const buildStudentRecoverySummary = ({
+       : completedState
+         ? excludedRecoveryNote(excludedCount)
+         : repaired ? REPLACEMENT_ISSUED_NOTE : null;
++    // Why a 100% Recovery records 90%.
++    const limit = completedState?.capApplied ? `A Recovery counts up to ${completedState.cap}%.` : '';
+     return {
+       section,
+       label: SECTION_RECOVERY_LABEL[section],
+@@ -334,7 +336,8 @@ export const buildStudentRecoverySummary = ({
+           countingText: practice.countingText,
+           countingNumbers: practice.countingNumbers,
+         })
+-        : copy.message,
++        : limit ? `${copy.message} ${limit}` : copy.message,
++      limit,
+       // Which practice counts, and how much of the meter each kind filled.
+       assignmentPractice: practice,
+       masterySources: mastery.sources || null,
+diff --git a/tests/platform/recoveryLimitSaid.test.mjs b/tests/platform/recoveryLimitSaid.test.mjs
+new file mode 100644
+index 000000000..90ac55f73
+--- /dev/null
++++ b/tests/platform/recoveryLimitSaid.test.mjs
+@@ -0,0 +1,60 @@
++// A RECOVERY ABOVE ITS LIMIT SAYS WHY THE FINAL SCORE IS LOWER.
++//
++// "Original 0%, Recovery 100%, Final 90%" is explained to the student who reads
++// it, and nothing is added when the limit changed nothing.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { DEFAULT_RECOVERY_POLICY } from '../../functions/shared/recoveryPolicy.mjs';
++import { buildStudentRecoverySummary } from '../../src/platform/recovery/studentRecoveryModel.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const CLOSE = Date.parse('2026-12-22T22:01:00.000Z');
++const AFTER = CLOSE + 30_000;
++const part = (role, title) => ({
++  id: role, role, title,
++  questions: [{ questionId: `${role}-1`, activityRole: role, type: 'multiAnswer', prompt: 'Find the zeros.', questionFamily: { id: 'functions.identifyZeros' } }],
++});
++const assignment = {
++  id: 'asn', schemaVersion: 5, assignedClassIds: ['c'], releaseAt: '2026-12-10T15:00:00.000Z', dueAt: '2026-12-19T22:00:00.000Z', lateDueAt: new Date(CLOSE).toISOString(),
++  warmup: { instructionDate: '2026-12-18' }, dol: { instructionDate: '2026-12-18' }, sections: [part('warmup', 'Warm-Up'), part('dol', 'DOL')],
++};
++const wrong = { status: 'expired', partialCredit: 0, attemptCount: 1, totalAttempts: 1 };
++const seen = (record, section = 'dol') => buildStudentRecoverySummary({
++  assignment,
++  tracker: { 0: wrong, 1: wrong },
++  recoveryForAssignment: {
++    [section]: {
++      section, type: 'recovery', status: 'completed', opportunitiesUsed: 1,
++      plan: { opportunity: 1, items: [{ itemId: 'r1', storageIndex: 0, pin: null }] }, results: {}, history: [], ...record,
++    },
++  },
++  studentId: 's', classId: 'c', nowValue: AFTER,
++}).find((entry) => entry.section === section);
++
++test('the student reads the limit when it lowered the score, on the results card and on the page that finishes one', () => {
++  const over = seen({ rawScore: 100, cap: 90 });
++  assert.equal(over.result.recovery, '100%');
++  assert.equal(over.result.final, '90%');
++  assert.equal(over.limit, 'A Recovery counts up to 90%.');
++  assert.match(over.message, /Your result is below\. A Recovery counts up to 90%\.$/, 'the results card');
++  const runner = executableSource(readFileSync(new URL('../../src/components/student/SectionRecoveryRunner.jsx', import.meta.url), 'utf8'));
++  assert.match(region(runner, 'data-recovery-runner="complete"', 'data-recovery-runner="held"'), /\{entry\.limit && <p data-recovery-limit="true"/, 'the page that finishes one');
++});
++
++test('the number is the limit that Recovery was taken under: a Warm-Up has a lower one', () => {
++  const cap = DEFAULT_RECOVERY_POLICY.warmup.maxRecordedScore;
++  const warmup = seen({ rawScore: 100, cap }, 'warmup');
++  assert.equal(warmup.result.final, `${cap}%`);
++  assert.equal(warmup.limit, `A Recovery counts up to ${cap}%.`);
++  assert.equal(seen({ rawScore: 100, cap: 80 }).limit, 'A Recovery counts up to 80%.');
++});
++
++test('nothing is added when the limit changed nothing', () => {
++  for (const within of [{ rawScore: 90, cap: 90 }, { rawScore: 40, cap: 90 }, { rawScore: 100, cap: 100 }, { rawScore: null, cap: 90 }]) {
++    assert.equal(seen(within).limit, '');
++    assert.doesNotMatch(seen(within).message, /counts up to/);
++  }
++});

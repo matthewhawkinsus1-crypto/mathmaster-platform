@@ -2,6 +2,39 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 14:10 UTC: cut 6's reasons mended, every reason checked, and Submit fully in sight on question 2; new forms of cuts 6 and 1
+
+**Do not use:** cut 6 `a0b08da703c6`; cut 1 `8317b19339c6` and `f616f1806062`. All are in `held/older-form/`. On `8397800f19fe`, for audit one:
+
+| Patch, under `slice-patches/` | sha256 | Tree |
+|---|---|---|
+| Cut 6, records only: `cut-6-recovery-limit-said-ON-8397800f1.patch` | `46bdaa854053655e6caba96fe03b2c9a3e46cf074168ff60aca3d229cd518e98` | `06e9f5621eb6` |
+| Cut 1 on cut 6: `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-TOP-OF-CUT-6-ON-8397800f1-SECOND.patch` | `b66ead174bd013f47ae50160e693ed235cd52c8f18521435991c908d07198aa8` | `713252b1b35b` |
+| Cut 1 alone: `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-8397800f1-SECOND.patch` | `03523d4dd1820772912c11dc8e25a4d0a98f466c3cae053b8264e83251a37a20` | `828f35e372a4` |
+
+- **Everything stacked on the new cut 6 applies,** ledger 0 and order 0 at each step: joined 10, 2, 4, 5 and the test-only patch, same sha256. New landing stack `c4fe0cac5807`; nearest tests 2,042 of 2,042.
+- **Reasons that name the owner or a decision: 71 ledger rows, and 20 lines of notes, in all my patches, read against the decisions page (24 December, to Q485).** Eight rows and three note lines said too much; all are mended:
+  - Cut 6, three rows: Q347 covers "A Recovery counts up to 90%." only. They now say so, and that the 85% waits.
+  - Cut 1, two rows named Q196 for marking which questions ran out of tries (1C). No decision names that. They now say it is this lane's own.
+  - Cut 1, one row said only 1D's sentence needs a yes. None of cut 1's words has one: Q196 covers showing the closing time, and Q205 leaves "the wording table" to come with pictures.
+  - Cut 1, two rows add a sentence to the Recovery's history and did not say that it needs a yes.
+  - Cut 1's notes: "words the owner approved with cut 1" (nothing records that), Q205's "the wording is approved from pictures", and Q196 in quotation marks but not as the page has it.
+- **The pixels are won back, no word changed.** The closing line's own two lines stand closer together. Same script and rig, main alone on `8397800f19fe`, an answer saved, page not scrolled, Submit's lower edge inside a 1366 x 768 screen:
+
+| | main alone | last form | new form |
+|---|---|---|---|
+| Question 1 | 41 px | 15 px | 26 px |
+| Question 2 | 20 px | **6 px below the screen** (audit one) | **5 px inside** |
+| A Recovery started before the release, 1 and 2 | 41, 20 px | 41 px, not measured | 41, 20 px |
+
+- On a phone it adds 59 px to main's 434 (was 74). Taking the spacing out turns the test red.
+- **Seen on the way, main's own:** on a question with parts, just above "Save answer", the page says "Review all parts, then submit". A row in Polish notes; picture `submit-or-save/question-2-saved-1366-main-alone.jpg`.
+- **Cut 3 meets a newer decision.** Q455 (24 December, 07:12 UTC) approves tiles that read "No assignment open" on teacher Home the morning after a lesson. Cut 3 changes those words to "No lesson open". It stays held; raised with the lanes lead.
+
+**Results.** Gradebook cuts 2, 4 and 5 on `45f9341d7e24`, tree `5e3a8d5c2e91`, rig `ea9fbd901`: 5 jobs asked for, 5 ran, 5 pass, #928's `accessibilityFixes` among them. The stack with cut 1's last form on `8397800f19fe`, `03ffcb2ead6a`: 2 asked for, 2 ran, 2 pass. No alarm in either.
+
+**Runs, on `8397800f19fe`:** cut 10's 69 commands; then the new stack's two Recovery browser jobs and its 69 commands.
+
 ## 2026-12-24, 13:58 UTC: audit one CONFIRMS cut 1's new forms on `8397800f19fe`
 
 - **Cut 1** on cut 6 (`8317b19339c6`, `b43af74ef510`) and alone (`f616f1806062`, `2402d9e13ef2`): CONFIRMED. At 200% text nothing overlaps or runs off the side; with every try used the two lines share the row on a laptop and stack on a phone; with no closing date the count stands where main has it, at six sizes. On the emulator, both forms: persistence, turn-in, cross-device drafts, platform failure, misconception evidence, the two late-pass suites, and district-jobs 15 of 15. #988 touches none of the functions cut 1 changes.
@@ -1667,6 +1700,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Student, a Recovery turned in as a whole, a question with more than one part, after the last part | "Review all parts, then submit" just above a button that says "Save answer". On main `8397800f19fe` alone (`recovery-turn-in-build/pictures/submit-or-save/question-2-saved-1366-main-alone.jpg`) | no | student | the part-by-part review step; file not looked up | demo-school test page, a made-up student, rig `ea9fbd901` |
 | Student, a Recovery on a phone (390 x 844), just after saving an answer, not scrolled | "Answer saved… you can change it until you submit", but no Submit button: it is 434 px below the edge, and "Save answer" is out of sight too. On main `45f9341d7e24` alone (`recovery-turn-in-build/pictures/submit-or-save/side-by-side-one-saved-390.jpg`, left) | no | student | `src/components/student/SectionRecoveryRunner.jsx`, the last row of `AssessmentRunner` | demo-school test page, a made-up student, rig `ea9fbd901` |
 | Home and a class page, when the teacher's connection drops for more than 75 seconds, or is slow just after opening | The last known answers age: students who are working turn into "not signed in" or "Disconnected", and nothing says the connection is gone. Seen in the assignment panel over the class page; for Home itself read in the code, not watched | yes | teacher, visitor | `src/app/teacher/useTeacherPresence.js` | nine made-up students on the emulators |
 | A teacher whose lesson is also given to another teacher's class: Assignments, press the lesson | A button for the other teacher's class, and the page may open on it: "Students · live now, 0 in class", all zeros, as if the class were empty | no | teacher | `src/components/teacher/AssignmentHub.jsx`, `assignedClasses` | two made-up teachers sharing a lesson, on the emulators |
