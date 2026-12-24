@@ -64,7 +64,9 @@ Audit nine: **take**, once the full platform run and tool tests come back with 0
 | The browser checks it adds or changes, in GitHub's fonts | All 19 pass. Three ran on this exact tree; the rest ran while it was being built (with the stamp fix in; before rows 527, 16 and 141 for 13 of them) |
 | Related platform tests | The files the joins touch: 147 of 147 pass on this tree |
 | Production build | Exit 0 |
-| Full platform run and tool tests | Running |
+| Full platform run, on this exact tree | 22,782 run, 22,780 pass, 0 fail, 2 skipped |
+| Tool tests | 2,047 of 2,047 |
+| Emulator suites | Not run by this lane |
 
 **First load, against the base:**
 
