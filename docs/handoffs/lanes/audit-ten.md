@@ -46,6 +46,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **TAKE**, once the lane's full run is clean and the owner has chosen on one-digit roundings. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **TAKE**, on the same two conditions, after the bridge. Functions with or before Hosting |
 | ROW-556 `b9c07f97e65c…`, every tool's number box takes a fraction | **TAKE WITH CHANGES**: one box and some tests. Functions with or before Hosting |
+| HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
+| PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
+| CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off, once its full run is clean |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -1307,6 +1310,31 @@ On `96ae078d0775`, tree `c20a65d43b1d`; #954's head now has that tree. The real 
 | Pause offered on a test not started | screen check green, `proctorMonitorButtons.test.mjs` red |
 | Refresh does nothing | green: the monitor reloads itself every 10 seconds. Nothing tested it before either |
 
+## HONORS-CHECKS-ON-A-PHONE (`b6160d809124…`): TAKE
+
+On #954's head `d7198e8d83ab`, tree `cf9e11401097`, as stated. Two test files, no program line. With nothing planted both checks exit 0 at all three sizes.
+
+| My fault in the Create bar | honorsCcmr | dol2ReviewHonors |
+| --- | --- | --- |
+| Words missing on a phone's last step | red on the phone, three findings | red on the phone |
+| A phone says "Ready to create" while things are left | red on the phone, "Create waits" | green: it has no error case, and had none |
+
+Not weaker: laptop and Chromebook read the bar as before, and the phone now reads it on the step where the words are shown.
+
+## PRECALCULUS-F5-PIECEWISE (`be5370a07b51…`): TAKE, switch off
+
+- **The mark.** 40,000 random drawings of random functions (pieces cut in halves, turned round, doubled, dots changed, ends moved, pieces dropped) against a judge I wrote, which compares the two graphs at every whole x and at four points in every gap: the same verdict on all 40,000. 24,373 were right.
+- Page, server and My Math Path agree. Odd input is never right and never slow. In My Math Path a graph with one half-drawn piece is marked wrong, not sent back; the lane should say whether its screen stops that first.
+- Neither the pieces nor how many there are is in what the browser is sent. 9,000 made items, all readable, none leaking.
+- Switch off: the server marks nothing, and the built files are the same as the base's but for the build's time and commit.
+- 13 faults: 10 red. Of the three green, one changes nothing, one makes the marker refuse the work, and one is a gap: no test draws a shorter copy of a piece inside it. The code does that rightly today. One case is asked for, not a condition.
+- 123 of 123 nearby tests, lint 0. The changed workflow parses and keeps both jobs.
+- Not run by me: its browser check, the paper copy, the ledger, the full suite.
+
+## CARDS-SMALL-VALUES (`4bc9169d47b6…`): TAKE
+
+One sentence on the card and one test. The card tests pass on my copy of the seventeen. It is not one of the seventeen.
+
 ## ROW-556 (`b9c07f97e65c…`): TAKE WITH CHANGES
 
 I built it on #954 joined with main, not on the lane's join. I read every hunk.
@@ -1401,6 +1429,8 @@ Five lines of test are new and no code. The test is red without the filter.
 - **It still guards:** with the reason shown on a graph-feature step, and then on a point step, four tests go red each time, this one among them.
 
 ## The seventeen AI patches, cut again for the queue (tree `43c7d5b23dbb`): TAKE
+
+**Final.** The lane's full run on `1b302c7b075a` is clean: 22,834 tests, 0 failed, 2 skipped, and the emulator suites pass.
 
 All switches off, once the lane's one full run on the end tree `1b302c7b075a`, with the emulator suites, is clean. That run is enough for all seventeen.
 
