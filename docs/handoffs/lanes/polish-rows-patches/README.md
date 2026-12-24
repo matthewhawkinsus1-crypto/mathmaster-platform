@@ -111,6 +111,10 @@ Trees there: 533 and 534 `50a18e5433fa`, 546 `b4311a41ce45`, 549 `9f7ce8b5dbf0`,
 
 The bridge and sequence patches land as two pull requests, bridge first. Each passes the ledger on its own base; put in one pull request, three changes that touch both would need new ledger entries.
 
+**Bridge and sequence together** (tree `9873abc1d0eb`): **clean.** 23,002 platform tests, 23,000 passed, 0 failed, 2 skipped; tool tests 2,062 of 2,062, the 11 new ones among them; emulator 710 of 710; gates, lint and both builds pass. First load: 134.1, 691.1 and 803.4 KB, inside the baselines.
+
+**On main after #954 and #988** (tree `e27e20318380`) every patch applies unchanged: 533 and 534 `e25843bef4c6`, 546 `e05d829cc365`, 549 `5f193141f76d`, 554 `a31f6d952ed0`, 555 `0ad919c43d05`, 556 `1d2d2d81b963`. Alone: 549 `39ad2262070e`, 554 `58a5d0cf3b50`, 555 `a29daeda92aa`, 556 `a04935bb7ae7`, 412 laptop `28c11d482e1b`, bridge `f706b8e643f0`, sequence on it `b18e2ea14d88`. The suites were not run on these.
+
 ## Rows 533 and 534: a set typed the way the box shows it
 
 `ROW-533-534.patch` (`52bb841b56bb`, the second cut), one patch, on main `716113f5d045` (tree `2645da491ac0`; with #954 under it `a0fd413be37a`). **It waits for the owner's yes.** No switch, no Functions deploy.
@@ -229,7 +233,7 @@ Nothing went from wrong to right.
 
 ## The Sequence Explorer: a small term matched by 0
 
-`ROW-SEQUENCE-SMALL-VALUES.patch` (`1c3c5cbe3dd6`), its own patch, **on top of the bridge patch, whose two shared helpers it uses**: tree `dcc47029dcb5`. **Needs a Functions deploy, with or before Hosting. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
+`ROW-SEQUENCE-SMALL-VALUES.patch` (`1c3c5cbe3dd6`), its own patch, **on top of the bridge patch, whose two shared helpers it uses**: tree `dcc47029dcb5`. **Needs a Functions deploy, with or before Hosting. Audit ten: TAKE. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main,** driven in the app: for 1, 1/2, 1/4 ... "0" and "0.01" are marked right for the 8th term, 1/128, under a table that shows the 7th as 0.0156. "0" is also right for a missing term of 0.00025.
 - **Now** a term, a sum and a difference are right within 0.01 or a twentieth of the value, whichever is less; a common change and a first term within 0.001 or a twentieth. Zero is still right where the answer is zero. Points on the graph are not changed.
