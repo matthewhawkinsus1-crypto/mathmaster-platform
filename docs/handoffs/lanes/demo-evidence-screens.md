@@ -2,6 +2,35 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 09:46 UTC: `main` moved to `96734c77e0d3`
+
+Pull request 928, accessibility group 1; 44 files. Its own CI has not finished, so it is not known green.
+
+**All sixteen apply with the same sha256.** For each: ledger exit 0, the ledger's own test green on the tree after it, own tests as below. No new cut.
+
+| Patch | sha256 | Tree after, on `96734c77e0d3` | Own platform tests |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | `ebb0236d39a4` | 1 of 1 |
+| `ACTION-CENTER-GRADE-EXPORT-BUTTON` | `2e5c0ced9c7e` | `01d23bde4f63` | 1 of 1 |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `2d035a2091b6` | 1 of 1 |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `9b6e3cb50fd6` | 3 of 3 |
+| `CASE-REVIEW-SUPPORT-LINE` | `1bb4302295d3` | `19b6764a2aa6` | 3 of 3 |
+| `CASE-REVIEW-ANSWERS-WAITING` | `09ee7b8ad8bd` | `c3d525fefa47` | 6 of 6 |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `ae28c129671a` | 22 of 22 |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `97aa896e18ba` | 3 of 3 |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `3393edc4faf6` | 3 of 3 |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `225035c81a03` | 4 of 4 |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `04a732819a55` | `f96ae1f63c6f` | 2 of 2 |
+| `QUESTION-BENCH-READS-SECTIONS` | `156fedfe668d` | `ef05da5bafa0` | 8 of 8 |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `a3d4de1cf35e` | 4 of 4 |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `08151426a5cc` | 10 of 10 |
+| `HELD-CASE-REVIEW-READS-HELD-RECEIPTS`, on CASE-REVIEW-ANSWERS-WAITING | `e8316b2548e8` | `d7759d0395f6` | 6 of 6 |
+| `QUESTION-BENCH-SUBMIT-COUNTS`, on QUESTION-BENCH-READS-SECTIONS | `af92b432e522` | `e70d326586fc` | 10 of 10 |
+
+- **Files both change: none.** 928 does change `LessonPreflightModal.jsx` and `gradebookTabView.jsx`; no patch here does. It also changes `teacherWorkspace.css`, the styles most screens here use, so the joint run's browser jobs are the check on that.
+- **Row 37 alone** stays on `df50a21a8c9c` and finishes there.
+- **The joint tree** had not started, so it runs once on this `main`: tree `54f6e444b59a426965cec170248b971f4591fdd8`, ledger exit 0. **The Grade Export button** follows it, tree `01d23bde4f63`.
+
 ## 24 December 2026, 09:14 UTC: a correction to row 37's browser jobs
 
 **This page and two messages said CI picks 8 browser jobs for row 37 and does not pick `teacher-large-text`. That was wrong.** CI picks 70. The 8 were what this lane's own filter by name let through. It was meant to hold the 9 whose drivers open the screen; a slash in a name dropped `browser-teacher-large-text/2`.
