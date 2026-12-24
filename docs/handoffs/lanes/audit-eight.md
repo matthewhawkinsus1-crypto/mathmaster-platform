@@ -260,6 +260,17 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Raised:** the numbers along the axes shrink with the drawing, to about 10 px at 390 wide and 8 px at 320, and a larger text setting does not make them bigger. The piecewise graphs do the same. Worth settling for both tools before the courses are turned on.
 - **Not checked:** the join with today's main, a real phone, Safari, a screen reader.
 
+### Language tools keep clear of a fraction (`TOOLS-CLEAR-OF-FRACTION`, no switch)
+
+From `claude/lane-student-view-question-frame`, sha256 `19b14d0047ec`, on main `96734c77e`, tree `d7d88cb0a2c4`. Both match. **TAKE, with the owner's yes. Nothing is owed.**
+
+- **My finding was put too strongly.** I wrote that the button covers the bottom of the fraction. At three times the size it does not: the 8 is whole and the button touches it, 0 px apart. The lane is right.
+- **Now 6 px between them,** measured before and after at 390, 360 and 320 wide and on a phone on its side, at 100%, 150% and 200% text, for every student and for one whose plan keeps the tools open. The 200% text the lane had not measured is 6 px too, or more where the line wraps. A laptop does not change.
+- **With larger text, high contrast and decluttered interface,** alone and together, on top of accessibility groups 2 and 3: clear in all ten pictures.
+- **The cost:** 6 px of the work's height on those questions. Where a task already scrolled inside its panel it scrolls 6 px more; no size I measured began to scroll because of it.
+- **Run by me:** `readAloudTranslate` all passed, 210 checks, the four new ones among them; 569 of 569 related tests; ledger 0; lint 0. The lane's full suite: 22,895 pass, 0 fail, 2 skipped. Built files that differ: `ToolShell`'s stylesheet and the manifest.
+- **Landing:** it and accessibility group 3 each add the ledger page `MathToolMobileLayout.css.json`, so whichever is second keeps both records. Joined so, the ledger exits 0. The stylesheet itself joins cleanly.
+
 ### Pull request #961 does the work of both `STEP-BOX-CURSOR` patches
 
 Head `ec3dded0d`, read for the integrator beside my own failing cases. **TAKE. #961 alone closes Q457; neither `STEP-BOX-CURSOR` patch is needed.** They change the same lines, so only one can land, and #961 is the better one.
@@ -305,7 +316,7 @@ From `claude/lane-accessibility-fixes` at `339629474904`. Both files, all 17 sin
 
 **Raised, not caused by these patches:**
 
-1. **On a phone the bottom of a fraction in the task is covered.** At 390 and 360 wide, the 8 of "Write 6/8 in lowest terms" sits partly under the "Language tools" button. It is so on main today, for a student with no support too. It needs its own fix.
+1. **On a phone the "Language tools" button touches the bottom of a fraction in the task** (corrected: I first wrote that it covers it). At 390 and 360 wide there is no space between it and the 8 of "Write 6/8 in lowest terms". `TOOLS-CLEAR-OF-FRACTION`, above, puts it right. It is so on main today, for a student with no support too. It needs its own fix.
 2. **The new student view would grow text twice.** Its switch is off, so nobody sees it. Its stylesheets write their own larger sizes (14 becomes 17), and M grows the page by a fifth on top: 20.4 where 16.8 is meant. Those rules must go before that view is turned on.
 
 ### Grab the Graph, cut again on main `df50a21a8` (five patches, switch `GRAB_THE_GRAPH` off)
