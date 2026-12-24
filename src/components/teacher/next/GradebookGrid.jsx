@@ -10,17 +10,19 @@
  * One cell is in the Tab order and the arrow keys move between cells.
  */
 import { useMemo, useRef, useState } from 'react';
-import { buildGradebookGrid, gridCellLabel, gridKeyTarget } from '../../../platform/teacher/nextView/gradebookGridModel.js';
+import { buildGradebookGrid, gridCellLabel, gridKeyTarget, markOpenWork } from '../../../platform/teacher/nextView/gradebookGridModel.js';
 import { canonicalPresentedAssignmentGrade } from '../../../platform/grading/canonicalGradeProjection.js';
 import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
 import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradingPeriods.js';
 import { formatStudentName, compareStudentsByName } from '../../../platform/studentName.js';
+import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import ChooseClass from './ChooseClass.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 export default function GradebookGrid({
   classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
-  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null,
+  hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, nowMs = Date.now(), classes = [], onSelectClass = null,
 }) {
   const periods = (gradingPeriodSettings?.periods || []).filter((period) => period && !period.archived);
   // The marking period shown: the one the teacher chose here, else the current one. Not
@@ -33,7 +35,9 @@ export default function GradebookGrid({
 
   const classId = classRecord?.classId || null;
   const className = classRecord?.name || '';
-  const grid = useMemo(() => buildGradebookGrid({
+  // The lessons not due yet, as one text: it stays the same from one tick of the clock to the next.
+  const openIds = assignments.filter((assignment) => Date.parse(assignment.dueAt || assignment.dueDate || '') > nowMs).map((assignment) => assignment.id).join(' ');
+  const built = useMemo(() => buildGradebookGrid({
     students: classId ? students.slice().sort(compareStudentsByName) : [],
     assignments: classId ? assignments
       .filter((assignment) => assignmentIsForStudent(assignment, { classId }))
@@ -42,6 +46,7 @@ export default function GradebookGrid({
     nameOf: (student) => formatStudentName(student),
     hasRecords,
   }), [classId, students, assignments, periodId, gradingPeriodSettings, hasRecords, hasPracticePass]);
+  const grid = useMemo(() => markOpenWork(built, openIds.split(' ').filter(Boolean)), [built, openIds]);
 
   const size = { rows: grid.rows.length, cols: grid.columns.length };
   const at = { row: Math.min(focus.row, Math.max(size.rows - 1, 0)), col: Math.min(focus.col, Math.max(size.cols - 1, 0)) };
@@ -58,7 +63,7 @@ export default function GradebookGrid({
     return (
       <div className="tn-home">
         <h2 className="tn-home__title">Class grid</h2>
-        <p className="tn-empty">The grid shows one class. Choose a class in the top bar.</p>
+        <ChooseClass classes={classes} onSelectClass={onSelectClass}>The grid shows one class. Choose a class.</ChooseClass>
       </div>
     );
   }
@@ -76,12 +81,12 @@ export default function GradebookGrid({
               </select>
             </label>
           )}
-          {onOpenTeams && <button type="button" className="tw-link tw-small" onClick={onOpenTeams}>TEAMS for this class</button>}
+          {onOpenTeams && <button type="button" className="tw-link tw-small" onClick={onOpenTeams}>{districtSwitchOn('gradebookSync') ? 'TEAMS for this class' : placeForTab('gradeTransfer').label}</button>}
         </div>
       </div>
       <details className="tn-help">
         <summary>How this works</summary>
-        <p>Each number is the grade the gradebook shows for that student and assignment. Press a number to open the student&apos;s work, a heading to open the assignment, a name to open the student. Nothing here changes a grade. Arrow keys move between cells.</p>
+        <p>Each number is the grade the gradebook shows for that student and assignment. A grey number in italics is the score so far on work that is not due yet. Press a number to open the student&apos;s work, a heading to open the assignment, a name to open the student. Nothing here changes a grade. Arrow keys move between cells.</p>
       </details>
       {!grid.known && <p role="status" className="tn-empty">Getting this class&apos;s grades…</p>}
       {grid.known && size.cols === 0 && <p className="tn-empty">No assignments in this marking period for this class.</p>}

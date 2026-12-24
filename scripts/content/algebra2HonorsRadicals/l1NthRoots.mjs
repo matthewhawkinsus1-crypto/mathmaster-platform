@@ -645,7 +645,7 @@ const classwork = [
     ],
     responses: [
       number('coefficients', 'Coefficients: 2 · 4 =', '8'),
-      expression('radicand', 'Radicands: 8a² · 18a² =', '144a^4'),
+      expression('radicand', 'Radicands: 8a² · 18a² =', '144a^4', { gradingMode: 'simplestRadicalForm' }),
       simplest('root', '√(144a⁴) =', '12a^2'),
       simplest('product', '2√(8a²) · 4√(18a²) =', '96a^2'),
     ],
@@ -716,10 +716,10 @@ const classwork = [
     ],
     responses: [
       number('cubeRoot', '(a) ∛3.5 ≈ (nearest thousandth)', '1.518'),
-      number('diameter', '(a) d ≈ (millimeters, nearest thousandth)', '1.237', { numericTolerance: 0.001 }),
+      number('diameter', '(a) d ≈ (millimeters, nearest thousandth)', '1.237', { numericTolerance: 0.0005 }),
       number('added', '(b) Add 0.169 to each side: 0.926∛k =', '2.669'),
-      number('divided', '(b) Divide by 0.926: ∛k ≈ (nearest thousandth)', '2.882', { numericTolerance: 0.001 }),
-      number('energy', '(b) Cube each side: k ≈ (joules, nearest tenth)', '23.9', { numericTolerance: 0.1 }),
+      number('divided', '(b) Divide by 0.926: ∛k ≈ (nearest thousandth)', '2.882', { numericTolerance: 0.0005 }),
+      number('energy', '(b) Cube each side: k ≈ (joules, nearest tenth)', '23.9', { numericTolerance: 0.05 }),
     ],
     hints: [
       'Which part of 0.926∛k − 0.169 do you work out first when you know k?',
@@ -757,8 +757,8 @@ const classwork = [
       number('ratio', '(a) L/g =', '0.0625'),
       number('root', '(a) √(L/g) =', '0.25'),
       number('time', '(a) T ≈ (seconds, nearest hundredth)', '1.57'),
-      number('divided', '(b) Divide by 2π: √(L/32) ≈ (nearest thousandth)', '0.796', { numericTolerance: 0.001 }),
-      number('length', '(b) Square, then multiply by 32: L ≈ (feet, nearest tenth)', '20.3', { numericTolerance: 0.1 }),
+      number('divided', '(b) Divide by 2π: √(L/32) ≈ (nearest thousandth)', '0.796', { numericTolerance: 0.0005 }),
+      number('length', '(b) Square, then multiply by 32: L ≈ (feet, nearest tenth)', '20.3', { numericTolerance: 0.05 }),
     ],
     hints: [
       'In T = 2π√(L/g), which operation comes first when you know L?',
@@ -936,7 +936,7 @@ const practice = [
     directionSteps: ['Multiply the coefficients.', 'Multiply the radicands.', 'Take the square root and write the product.'],
     responses: [
       number('coefficients', 'Coefficients: {{a}} · {{b}} =', '{{ab}}'),
-      expression('radicand', 'Radicands: {{k}}x · {{v}}x =', '{{w}}x^2'),
+      expression('radicand', 'Radicands: {{k}}x · {{v}}x =', '{{w}}x^2', { gradingMode: 'simplestRadicalForm' }),
       // A math box, as its neighbours are: the box chooser reads a key with no
       // sign it knows (72x) as words, and drew a plain text box.
       simplest('product', 'Product', '{{r}}x', { type: 'math' }),
@@ -1039,8 +1039,8 @@ const practice = [
     calculatorPolicy: 'scientific',
     directionSteps: ['Find the value under the radical.', 'Take its cube root.'],
     responses: [
-      number('inside', '3V/(4π) ≈ (nearest tenth)', '{{inside}}', { numericTolerance: 0.1 }),
-      number('radius', 'r ≈ (centimeters, nearest tenth)', '{{r}}', { numericTolerance: 0.1 }),
+      number('inside', '3V/(4π) ≈ (nearest tenth)', '{{inside}}', { numericTolerance: 0.05 }),
+      number('radius', 'r ≈ (centimeters, nearest tenth)', '{{r}}', { numericTolerance: 0.05 }),
     ],
     hints: ['What is the value under the radical when V = {{V}}?', 'Multiply 3 by {{V}} and divide by 4π, then take the cube root: raise it to the 1/3 power.'],
     scaffold: backUp('∛125 equals…', ['5', '25'], '5'),
@@ -1065,13 +1065,12 @@ const practice = [
     prompt: tex`SPACE. The hole a dust particle makes in a solar cell has diameter $d = 0.926\sqrt[3]{k} - 0.169$ millimeters, where $k$ is the particle's energy in joules. A hole has diameter {{d}} millimeters. Estimate the particle's energy. Use a calculator.`,
     calculatorPolicy: 'scientific',
     directionSteps: ['Add 0.169 to each side.', 'Divide by 0.926.', 'Cube each side.'],
-    // The key cubes the exact root. A student who cubes the thousandth the box
-    // above asks for can land one tenth away (d = 2.3: 2.666³ ≈ 18.9 for the
-    // key's 19.0), and a tolerance of exactly 0.1 refused that in floating
-    // point. 0.15 takes one tenth either way, never two.
+    // The key cubes the exact root. Cubing the thousandth the box above asks for
+    // gives the same tenth in every version (the generator's constraint), so
+    // "nearest tenth" means the nearest tenth: half a tenth, never the next one.
     responses: [
-      number('cubeRoot', '∛k ≈ (nearest thousandth)', '{{cr}}', { numericTolerance: 0.001 }),
-      number('energy', 'k ≈ (joules, nearest tenth)', '{{k}}', { numericTolerance: 0.15 }),
+      number('cubeRoot', '∛k ≈ (nearest thousandth)', '{{cr}}', { numericTolerance: 0.0005 }),
+      number('energy', 'k ≈ (joules, nearest tenth)', '{{k}}', { numericTolerance: 0.05 }),
     ],
     hints: ['Which operation in d = 0.926∛k − 0.169 is done last, so you undo it first?', 'Add 0.169, divide by 0.926, then cube: cubing undoes a cube root.'],
     scaffold: backUp('The first step to undo is…', ['subtracting 0.169', 'the cube root'], 'subtracting 0.169'),
@@ -1082,8 +1081,9 @@ const practice = [
       'Cubing before dividing by 0.926.',
     ),
     generator: {
-      parameters: { d: { type: 'decimal', min: 1, max: 4.5, places: 1 } },
+      parameters: { d: { type: 'decimal', min: 1, max: 5.5, places: 1 } },
       derived: { cr: 'round((d+0.169)/0.926*1000)/1000', k: 'round(pow((d+0.169)/0.926, 3)*10)/10' },
+      constraints: ['round(pow(cr, 3)*10)/10 == k'],
     },
     questionFamily: { scope: 'assignment' },
   },
@@ -1303,14 +1303,12 @@ const dol = [
     // No mathematics the prompt does not write the same way: the chunker
     // refuses a step with a new expression ("2π" against the prompt's 2\pi).
     directionSteps: ['Substitute the pendulum’s length into the formula.', 'Evaluate the square root with a calculator.', 'Multiply that result by the number in front of the square root.'],
-    // The key multiplies the exact root. T worked from the rounded root, as the
-    // steps say, lands one hundredth away in a version (L = 49: 2π · 1.237 =
-    // 7.77 for 7.78), and a tolerance of exactly 0.01 refused that in floating
-    // point (2026-11-06 re-walk). 0.015 is one hundredth either way, never two,
-    // as PR 10's 0.15 is for tenths.
+    // The key multiplies the exact root. The rounded root the steps ask for, with
+    // π or with 3.14, gives the same hundredth in every version (the generator's
+    // constraints), so half a hundredth is enough.
     responses: [
-      number('root', '√(L/32) ≈ (nearest thousandth)', '{{root}}', { numericTolerance: 0.001 }),
-      number('period', 'T ≈ (seconds, nearest hundredth)', '{{T}}', { numericTolerance: 0.015 }),
+      number('root', '√(L/32) ≈ (nearest thousandth)', '{{root}}', { numericTolerance: 0.0005 }),
+      number('period', 'T ≈ (seconds, nearest hundredth)', '{{T}}', { numericTolerance: 0.005 }),
     ],
     solutionReview: review(
       'Evaluate the radical, then multiply.',
@@ -1321,7 +1319,7 @@ const dol = [
     generator: {
       parameters: { L: { type: 'int', min: 3, max: 60 } },
       derived: { root: 'round(sqrt(L/32)*1000)/1000', T: 'round(2*3.141592653589793*sqrt(L/32)*100)/100' },
-      constraints: ['L != 8', 'L != 18', 'L != 32', 'L != 50'],
+      constraints: ['L != 8', 'L != 18', 'L != 32', 'L != 50', 'round(2*3.141592653589793*root*100)/100 == T', 'round(2*3.14*root*100)/100 == T'],
     },
     questionFamily: { scope: 'assignment' },
   },

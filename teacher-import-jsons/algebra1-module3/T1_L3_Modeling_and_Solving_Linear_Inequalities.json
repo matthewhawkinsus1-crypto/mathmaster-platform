@@ -694,7 +694,10 @@
               "id": "ineq",
               "label": "An inequality for the number of boxes, b, in this region",
               "answer": "b>420",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "acceptedAnswers": [
+                "b>=421"
+              ]
             },
             {
               "id": "sample",
@@ -831,7 +834,10 @@
               "id": "b",
               "label": "How many boxes would Elijah have to sell to earn less than $2,050?",
               "answer": "b<540",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "acceptedAnswers": [
+                "0<=b<540"
+              ]
             },
             {
               "id": "c",

@@ -615,7 +615,8 @@
               "id": "quotient",
               "label": "(2x³ − 3x² − 11x + 6) ÷ (x − 3) =",
               "answer": "2x^2+3x-2",
-              "inputProfile": "expression"
+              "inputProfile": "expression",
+              "gradingMode": "equivalentExpression"
             },
             {
               "id": "factored",
@@ -1007,14 +1008,14 @@
             },
             {
               "id": "big",
-              "label": "Larger irrational zero",
+              "label": "Larger irrational zero, in simplest radical form",
               "answer": "1+√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "small",
-              "label": "Smaller irrational zero",
+              "label": "Smaller irrational zero, in simplest radical form",
               "answer": "1-√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1813,14 +1814,14 @@
             },
             {
               "id": "big",
-              "label": "Larger irrational zero",
+              "label": "Larger irrational zero, in simplest radical form",
               "answer": "2+√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
             },
             {
               "id": "small",
-              "label": "Smaller irrational zero",
+              "label": "Smaller irrational zero, in simplest radical form",
               "answer": "2-√3",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"

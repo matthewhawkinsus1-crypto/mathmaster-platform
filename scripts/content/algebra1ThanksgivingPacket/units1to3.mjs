@@ -706,13 +706,13 @@ const UNIT_3 = unit({
       actions: ['fitDataModel', 'predictFromModel'],
       dok: 3,
       band: 3,
-      prompt: 'A class measured a bean plant for 8 weeks. The scatterplot shows its height, y centimeters, x weeks after planting. First fit a line by hand. Then run linear regression, and use the regression line to predict the height at week 10.',
+      prompt: 'A class measured a bean plant for 8 weeks. The scatterplot shows its height, y centimeters, x weeks after planting. First fit a line by hand. Then run linear regression, and use the regression line to predict the height at week 10, to the nearest whole centimeter.',
       points: [
         { x: 1, y: 5 }, { x: 2, y: 6 }, { x: 3, y: 9 }, { x: 4, y: 10 },
         { x: 5, y: 13 }, { x: 6, y: 14 }, { x: 7, y: 16 }, { x: 8, y: 19 },
       ],
       predictionX: 10,
-      predictionTolerance: 2,
+      predictionTolerance: 0.5,
       xAxisLabel: 'Weeks after planting',
       yAxisLabel: 'Height (centimeters)',
       hints: [

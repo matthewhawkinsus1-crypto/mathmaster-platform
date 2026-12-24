@@ -266,7 +266,8 @@
               "id": "square",
               "label": "{{t}}² =",
               "answer": "{{t2}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "gradingMode": "simplestRadicalForm"
             }
           ],
           "hints": [

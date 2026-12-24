@@ -1,6 +1,19 @@
 [
-{"key":"21979c41fd9f9c3b","at":"+9483","box":"d","what":"mm_gen_6_6_7D_identity-inverse: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+{"key":"21979c41fd9f9c3b","at":"+4125","box":"d","what":"mm_gen_6_6_4C_part-to-part-ratio: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+{"key":"21979c41fd9f9c3b#2","at":"+4414","box":"d","what":"mm_gen_6_6_4C_ratio-from-total: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+{"key":"21979c41fd9f9c3b#3","at":"+9066","box":"d","what":"mm_gen_6_6_7C_reverse-factor: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+{"key":"21979c41fd9f9c3b#4","at":"+9274","box":"d","what":"mm_gen_6_6_7D_factor-gcf: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+{"key":"21979c41fd9f9c3b#5","at":"+10280","box":"d","what":"mm_gen_6_6_8C_rectangle-equation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+{"key":"21979c41fd9f9c3b#6","at":"+15008","box":"d","what":"mm_gen_6_6_13B_deterministic-vs-data: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 {"key":"2320d1c72d64393e","at":"+9531","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
+{"key":"4299d1ffe63c4564","at":"+10293","box":"d","what":"mm_gen_6_6_8C_rectangle-equation: the prompt now says which equation, letters, form or rounding its box takes, so a right answer is not refused."},
+{"key":"5249345bf58e8aec","at":"+9085,6","box":"d","what":"mm_gen_6_6_7C_reverse-factor: the product is right in either order."},
+{"key":"5e6275a0e7c5d74d","at":"+9307","box":"d","what":"mm_gen_6_6_7D_factor-gcf: the key no longer prints 1x, and the product is right in either order."},
+{"key":"6232f6c3f93a5738","at":"+4433,5","box":"d","what":"mm_gen_6_6_4C_ratio-from-total: a ratio written a:b or a to b is right too."},
+{"key":"70b53607e654de73","at":"+9305","box":"d","what":"mm_gen_6_6_7D_factor-gcf: the key no longer prints 1x, and the product is right in either order."},
+{"key":"7cd02f199732d501","at":"+4144,5","box":"d","what":"mm_gen_6_6_4C_part-to-part-ratio: a ratio written a:b or a to b is right too."},
 {"key":"be1e617e4d129032","at":"+9523","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
-{"key":"d3a83caf2255b6ee","at":"+9496","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."}
+{"key":"c99ffef774c5b59a","at":"+9293,6","box":"d","what":"mm_gen_6_6_7D_factor-gcf: the key no longer prints 1x, and the product is right in either order."},
+{"key":"d3a83caf2255b6ee","at":"+9496","box":"d","what":"mm_gen_6_6_7D_identity-inverse: a fix from the content review: it asks for the additive inverse property, which is what its choices show. No grader changes."},
+{"key":"e2730ccf1ac99765","at":"+15021","box":"d","what":"mm_gen_6_6_13B_deterministic-vs-data: two activities could give data with no variability; the prompt now asks which would."}
 ]

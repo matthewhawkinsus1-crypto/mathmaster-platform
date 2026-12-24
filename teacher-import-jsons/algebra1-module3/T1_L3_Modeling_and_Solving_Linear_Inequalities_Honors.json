@@ -517,7 +517,10 @@
               "id": "b",
               "label": "How many boxes would Elijah have to sell to earn less than $2,050?",
               "answer": "b<540",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "acceptedAnswers": [
+                "0<=b<540"
+              ]
             },
             {
               "id": "c",
@@ -647,7 +650,10 @@
               "id": "more",
               "label": "An inequality for the numbers of items b for which candles earn MORE than popcorn",
               "answer": "b > 20",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "acceptedAnswers": [
+                "b>=21"
+              ]
             },
             {
               "id": "least",
@@ -2343,7 +2349,10 @@
               "id": "sol",
               "label": "The solution set of the perimeter inequality",
               "answer": "x <= 8",
-              "inputProfile": "inequality"
+              "inputProfile": "inequality",
+              "acceptedAnswers": [
+                "0<x<=8"
+              ]
             },
             {
               "id": "most",

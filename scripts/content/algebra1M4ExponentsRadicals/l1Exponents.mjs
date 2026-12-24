@@ -680,7 +680,7 @@ const practiceRegular = (P) => [
     band: 3,
     prompt: tex`Use more than one property. Simplify $\dfrac{(2x^3)^2 \cdot x^{-1}}{8x^4}$. ${POSITIVE}`,
     steps: ['Simplify the power of a product.', 'Multiply the powers in the numerator.', 'Divide by the denominator.'],
-    responses: [simplest('simplified', 'Simplified', 'x/2')],
+    responses: [simplest('simplified', 'Simplified', 'x/2', { acceptedAnswers: ['0.5x'] })],
     hints: ['Which part do you simplify first?', '(2x³)² = 4x⁶, then 4x⁶ · x⁻¹ = 4x⁵.', '4x⁵ / 8x⁴: divide the numbers and subtract the exponents.'],
     slips: [slip('simplified', '2x', '4 ÷ 8 is one half, not 2.')],
     back: ['(2x³)² equals…', ['4x⁶', '2x⁶'], '4x⁶'],
@@ -850,7 +850,7 @@ const dol = (P) => [
     steps: ['Evaluate the negative power.', 'Evaluate the zero power: what does the exponent touch?'],
     responses: [
       number('negative', '{{b}}^(−2) =', '1/{{b2}}'),
-      number('zero', '{{c}}x⁰ =', '{{c}}'),
+      number('zero', '{{c}}x⁰ =', '{{c}}', { gradingMode: 'simplestRadicalForm' }),
     ],
     slips: [slip('zero', '1', 'The exponent 0 touches only x: {{c}} · 1.')],
     solution: {

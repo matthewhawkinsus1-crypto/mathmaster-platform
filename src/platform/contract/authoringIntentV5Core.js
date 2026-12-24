@@ -308,6 +308,33 @@ const copyAxisLabels = (q, out) => {
 const answerOf = (q) => q.answer ?? q.expectedAnswer ?? q.response?.answer ?? q.answerModel?.answer;
 const acceptedOf = (q) => q.acceptedAnswers ?? q.response?.acceptedAnswers ?? q.answerModel?.acceptedAnswers;
 
+/*
+ * SOLVELITERAL-KEEPS-ITS-KEY. A literal question is marked against
+ * `acceptedAnswers` alone, on the device and the server, and its screen draws
+ * `formula` or `formulaLatex` alone. The compiled question used to carry
+ * neither: every answer was marked wrong, under an empty formula box.
+ */
+const literalKey = (q) => {
+  const answer = answerOf(q);
+  const written = [...asArray(answer), ...asArray(acceptedOf(q))].filter((key) => clean(key));
+  // The box already reads "w =", so a key written "w = A/l" is the A/l typed there.
+  const variable = clean(q.solveFor);
+  const keys = written.map((key) => {
+    const [left, right, ...more] = String(key).split('=');
+    return variable && right && !more.length && clean(left) === variable ? clean(right) : key;
+  });
+  return keys.length ? { answer: answer ?? keys[0], acceptedAnswers: [...new Set(keys)] } : { answer };
+};
+const literalFormula = (q) => {
+  const formula = clean(q.formula ?? (isObject(q.equation) ? '' : q.equation) ?? '');
+  const latex = clean(q.formulaLatex ?? q.equationLatex ?? (formula.includes('\\') ? formula : ''));
+  return {
+    ...(latex ? { formulaLatex: latex } : formula ? { formula } : {}),
+    // Asked for, the balance opens instead of the answer box.
+    ...Object.fromEntries(['solveForLatex', 'workspace', 'solveOnBalance', 'presentation'].filter((key) => q[key] != null).map((key) => [key, q[key]])),
+  };
+};
+
 const FUNCTION_SPEC_INTENT_KEYS = new Set([
   'family', 'type', 'm', 'slope', 'a', 'b', 'intercept', 'h', 'k',
   'base', 'p', 'orientation', 'domain',
@@ -1782,7 +1809,7 @@ const compileOne = (q, index, repairs) => {
   break;
 }
     case 'literal':
-      out = copyCommon(q, { type, equation: q.equation, solveFor: q.solveFor, answer: answerOf(q) });
+      out = copyCommon(q, { type, equation: q.equation, solveFor: q.solveFor, ...literalKey(q), ...literalFormula(q) });
       break;
     case 'system':
       out = copyCommon(q, { type, equations: q.equations, answer: answerOf(q), graph: normalizeStaticGraphPoints(q.graph), showGraph: q.showGraph });

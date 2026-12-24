@@ -124,7 +124,7 @@ const warmup = (P) => [
     band: 1,
     prompt: tex`Perfect squares. Evaluate $\sqrt{ {{s2}} }$ and $ {{t}}^2 $.`,
     steps: ['Find the number that, squared, gives the radicand.', 'Square the second number.'],
-    responses: [number('root', '√{{s2}} =', '{{s}}'), number('square', '{{t}}² =', '{{t2}}')],
+    responses: [number('root', '√{{s2}} =', '{{s}}'), number('square', '{{t}}² =', '{{t2}}', { gradingMode: 'simplestRadicalForm' })],
     hints: ['What number times itself gives {{s2}}?', 'Squaring means a number times itself, not times 2.'],
     slips: [
       slip('root', '{{half}}', 'A square root undoes squaring, not doubling: what number times itself is {{s2}}?'),
@@ -534,7 +534,7 @@ const honorsAdditions = (H) => [
     alignment: TR,
     dok: 3,
     band: 4,
-    prompt: tex`Honors. Find the smallest whole number $n$ that makes $\sqrt{ {{c}}n }$ a whole number. Then find that whole number.`,
+    prompt: tex`Honors. Find the smallest positive whole number $n$ that makes $\sqrt{ {{c}}n }$ a whole number. Then find that whole number.`,
     steps: ['Factor the number under the root.', 'Decide what n must supply to make a perfect square.', 'Evaluate the root.'],
     responses: [number('n', 'n =', '{{m}}'), number('value', 'The whole number', '{{km}}')],
     hints: ['Write {{c}} as a perfect square times what is left.', 'The leftover needs a partner to make a perfect square.'],

@@ -6,6 +6,7 @@
 // reduced numerator/denominator, but reject answers that introduce extra
 // canceling polynomial factors and therefore extra domain holes.
 
+import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   normalizeAlgebraicText,
   parsePolynomial,
@@ -75,7 +76,7 @@ const isZeroPolynomial = (poly, tolerance) => {
  * - degree above 6 is refused;
  * - extra canceling polynomial factors are therefore rejected.
  */
-export const sameRationalExpression = (left, right, tolerance = 1e-6) => {
+const sameRationalExpressionAsProducts = (left, right, tolerance = 1e-6) => {
   const sums = sameFractionSum(left, right, tolerance);
   if (sums !== undefined) return sums;
 
@@ -103,5 +104,9 @@ export const sameRationalExpression = (left, right, tolerance = 1e-6) => {
   const rightCross = parsePolynomial(`(${b.numerator})*(${a.denominator})`);
   return Boolean(leftCross && rightCross && samePolynomial(leftCross, rightCross, tolerance));
 };
+
+export const sameRationalExpression = (left, right, tolerance = 1e-6) => (
+  sameRationalExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameRationalExpressionAsProducts(a, b, tolerance))
+);
 
 export default sameRationalExpression;

@@ -734,6 +734,9 @@ const popupProbe = async (page, stops) => {
       return { surfaces: window.__kb.openSurfaces(), expanded: window.__kb.byId(id).getAttribute('aria-expanded') };
     }, stop.id);
     await page.evaluate((id) => window.__kb.byId(id).focus(), stop.id);
+    // Every time below is counted from this press, for a panel the gate says stayed open.
+    const pressedAt = Date.now();
+    const sincePress = () => Date.now() - pressedAt;
     await page.keyboard.press('Enter');
     await wait(page, 450);
     const readOpened = () => page.evaluate((id) => {
@@ -755,8 +758,11 @@ const popupProbe = async (page, stops) => {
     // A plain disclosure (aria-expanded, nothing floating) is not expected to
     // close on Escape; a dialog or a floating panel is.
     const floating = expandedNow && !newSurfaces.length ? await page.evaluate(() => [...document.querySelectorAll('body *')]
-      .some((el) => !el.hasAttribute('data-kb-fixed') && getComputedStyle(el).position === 'fixed' && window.__kb.visible(el))) : false;
-    const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog' : newSurfaces.length ? 'popover' : floating ? 'floating-panel' : 'disclosure';
+      .filter((el) => !el.hasAttribute('data-kb-fixed') && getComputedStyle(el).position === 'fixed' && window.__kb.visible(el))
+      .map((el) => `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') || el.innerText || el.getAttribute('class') || '').replace(/\s+/g, ' ').trim().slice(0, 60)}`)) : [];
+    const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog' : newSurfaces.length ? 'popover' : floating.length ? 'floating-panel' : 'disclosure';
+    // When the opened panel was first seen, before any wait for focus below.
+    const seenOpenMs = sincePress();
     // A panel takes focus a frame or more after it opens, and Escape is judged
     // from where focus is: wait for focus to leave the trigger, up to a limit
     // (support/popupFocusWait.mjs). What was opened is what the first look found.
@@ -766,7 +772,7 @@ const popupProbe = async (page, stops) => {
       opened = waited.reading;
       focusWait = { waitedMs: waited.waitedMs, moved: waited.moved };
     }
-    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, focusMovedIntoDialog: opened.activeInDialog, ...(focusWait ? { focusWait } : {}) };
+    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, floating, focusMovedIntoDialog: opened.activeInDialog, seenOpenMs, ...(focusWait ? { focusWait } : {}) };
     if (!didOpen) { results.push(entry); continue; }
     let dialogTabbing = null;
     if (newSurfaces.some((s) => /dialog/.test(s))) {
@@ -796,6 +802,8 @@ const popupProbe = async (page, stops) => {
         return { leftField: !act?.closest?.(field), focusDroppedToBody: act === document.body };
       }, FIELD_OR_KEYS);
     }
+    const focusAtEscape = await page.evaluate(() => { const d = window.__kb.describe(window.__kb.active()); return d.body ? 'body' : `${d.tag} ${d.ariaLabel || d.text}`.slice(0, 60); });
+    const escapeMs = sincePress();
     await page.keyboard.press('Escape');
     await wait(page, 400);
     const after = await page.evaluate((id) => {
@@ -804,7 +812,7 @@ const popupProbe = async (page, stops) => {
       return { surfaces: window.__kb.openSurfaces(), expanded: el ? el.getAttribute('aria-expanded') : 'gone', focusOnTrigger: Boolean(el && (act === el || el.contains(act))), activeBody: act === document.body, activeAfter: (() => { const d = window.__kb.describe(act); return d.body ? "body" : `${d.tag} ${d.ariaLabel || d.text}`.slice(0, 60); })() };
     }, stop.id);
     const closedByEscape = newSurfaces.every((s) => !after.surfaces.includes(s)) && !(expandedNow && after.expanded === 'true');
-    Object.assign(entry, { dialogTabbing, closedByEscape, escapeExpected: kind !== 'disclosure', focusReturnedToTrigger: after.focusOnTrigger, focusDroppedToBody: after.activeBody, focusAfterEscape: after.activeAfter });
+    Object.assign(entry, { dialogTabbing, closedByEscape, escapeExpected: kind !== 'disclosure', focusReturnedToTrigger: after.focusOnTrigger, focusDroppedToBody: after.activeBody, focusAfterEscape: after.activeAfter, focusAtEscape, escapeMs, stillOpenMs: closedByEscape ? null : sincePress() });
     if (!closedByEscape) {
       // Can it be closed with the keyboard at all? Look for a Close control in
       // what opened, press it with Enter; otherwise re-press the trigger.

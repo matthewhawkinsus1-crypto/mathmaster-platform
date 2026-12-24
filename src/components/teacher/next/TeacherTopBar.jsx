@@ -13,6 +13,7 @@
  * `allowAllClasses`), as the classic class bar.
  */
 import { useEffect, useRef } from 'react';
+import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
 import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
@@ -21,9 +22,11 @@ const ALL = '__all__';
 
 export default function TeacherTopBar({
   activeTab, activeView = null, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind, allowAllClasses = true,
-  userLabel = '', onClassicView, onAdministration = null, onLogout,
+  user = {}, onClassicView, onAdministration = null, onLogout,
 }) {
+  const userLabel = user.displayName || user.name || user.email || '';
   const place = placeForTab(activeTab);
+  const buildStamp = formatBuildStamp();
   const ordered = orderClassesForChooser(classes);
   const menuRef = useRef(null);
   const option = (entry) => (
@@ -109,6 +112,8 @@ export default function TeacherTopBar({
             <button type="button" className="tn-menu__item" onClick={run(onClassicView)}>Classic view</button>
             {onAdministration && <button type="button" className="tn-menu__item" onClick={run(onAdministration)}>Administration</button>}
             <button type="button" className="tn-menu__item tn-menu__item--danger" onClick={run(onLogout)}>Log out</button>
+            {/* Which build this browser is running: what support asks for first (classic: the foot of the sidebar). */}
+            <div className="tn-menu__build" data-mathmaster-build={buildStamp.shortSha} title={buildStamp.detail}>{buildStamp.label}</div>
           </div>
         </details>
       </div>

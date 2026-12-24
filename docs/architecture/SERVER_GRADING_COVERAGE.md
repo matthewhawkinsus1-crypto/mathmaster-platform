@@ -369,7 +369,9 @@ state it reached (`unchecked-step`), so the work keeps its place, and the steps
 after it earn nothing too until it is back on a state the server checked or on
 the question's own. The final answer is marked as always. The setting
 `settings/serverGrading.requireStepWork`, which used to choose this for the
-first kind, is no longer read. Ingestion also stops starting new envelopes 40
+first kind, is no longer read. A verified step earns only if it makes progress
+toward a solution (`serverGrading/stepProgress.mjs`, which the workspaces call
+too); one that does not is accepted and earns nothing. Ingestion also stops starting new envelopes 40
 seconds into a call and returns the rest as retryable, so a batch of crafted
 steps cannot time out honest work queued beside it.
 

@@ -347,7 +347,7 @@ const classwork = (P) => [
     responses: [
       number('a', 'a =', '10'),
       number('b', 'b =', '1/2'),
-      number('after7', 'Length after 7 cuts (feet, nearest thousandth)', '0.078125', { numericTolerance: 0.001 }),
+      number('after7', 'Length after 7 cuts (feet, nearest thousandth)', '0.078125', { numericTolerance: 0.0005 }),
       choice('kind', 'Growth or decay?', ['decay: b is between 0 and 1', 'growth: a is greater than 1', 'decay: a is greater than b', 'growth: the rope is cut more times'], 'decay: b is between 0 and 1'),
       choice('asymptote', 'As c grows, the graph…', ['gets closer and closer to y = 0 but never reaches it', 'reaches y = 0 after 10 cuts, when the rope is gone', 'crosses the c-axis and goes negative after enough cuts', 'levels off at y = 1 and stays there for every cut'], 'gets closer and closer to y = 0 but never reaches it'),
     ],
@@ -462,7 +462,7 @@ const practiceRegular = (P) => [
     band: 2,
     prompt: tex`$f(x) = {{a}} \cdot {{b}}^x$. Evaluate $f({{x}})$, and find the y-intercept of its graph.`,
     steps: ['Plug in the x-value: power first.', 'Find the y-intercept.'],
-    responses: [number('value', 'f({{x}}) =', '{{v}}'), number('intercept', 'y-intercept', '{{a}}')],
+    responses: [number('value', 'f({{x}}) =', '{{v}}'), number('intercept', 'y-intercept (write only the number)', '{{a}}')],
     hints: ['Which is first: the power, or the multiplication?', 'The y-intercept is f(0), and {{b}}⁰ = 1.'],
     slips: [slip('value', '{{w}}', 'Only {{b}} is raised to the power: power first, then multiply by {{a}}.')],
     back: ['In f(x) = a · bˣ, f(0) is…', ['a', 'a · b'], 'a'],

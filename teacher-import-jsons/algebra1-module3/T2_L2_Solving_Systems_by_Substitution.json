@@ -413,7 +413,8 @@
             {
               "id": "potatoes",
               "label": "Estimate from the graph: about how many pounds of potatoes, to the nearest whole pound?",
-              "answer": "25"
+              "answer": "25",
+              "numericTolerance": 1
             }
           ],
           "hints": [

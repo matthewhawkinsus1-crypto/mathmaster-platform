@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-table-to-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -49,7 +49,10 @@
           "id": "answer",
           "label": "Linear equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -170,7 +173,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-points-to-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -212,7 +215,10 @@
           "id": "answer",
           "label": "Equation",
           "inputProfile": "equation",
-          "expected": "y={{m}}x{{b|signed}}"
+          "expected": "y={{m}}x{{b|signed}}",
+          "accepted": [
+            "f(x)={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -455,7 +461,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2C:v2-nonconsecutive-points-model",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -487,7 +493,10 @@
           "id": "answer",
           "label": "Function equation",
           "inputProfile": "equation",
-          "expected": "f(x)={{m}}x{{b|signed}}"
+          "expected": "f(x)={{m}}x{{b|signed}}",
+          "accepted": [
+            "y={{m}}x{{b|signed}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -571,7 +580,10 @@
               "id": "equation",
               "label": "Correct function equation",
               "inputProfile": "equation",
-              "expected": "f(x)={{m}}x{{b|signed}}"
+              "expected": "f(x)={{m}}x{{b|signed}}",
+              "accepted": [
+                "y={{m}}x{{b|signed}}"
+              ]
             },
             {
               "id": "reported-point",

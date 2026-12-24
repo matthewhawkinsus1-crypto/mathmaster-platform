@@ -661,7 +661,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.8A:v2-quadratic-choice-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -856,7 +856,91 @@
               "d3": "5*a+b",
               "sd": "2*a"
             }
-          }
+          },
+          "responseFields": [
+            {
+              "id": "diagnosis",
+              "label": "What is wrong with the student's reasoning?",
+              "inputProfile": "choice",
+              "choices": [
+                {
+                  "id": "not-exponential",
+                  "label": "Changing first differences do not make data exponential; the second differences and the ratios must be checked."
+                },
+                {
+                  "id": "increase-linear",
+                  "label": "Any increasing data set must be linear."
+                },
+                {
+                  "id": "second-exp",
+                  "label": "Constant second differences imply an exponential model."
+                }
+              ],
+              "expected": "not-exponential"
+            },
+            {
+              "id": "first-1",
+              "label": "First difference 1",
+              "inputProfile": "number",
+              "expected": "{{d1}}"
+            },
+            {
+              "id": "first-2",
+              "label": "First difference 2",
+              "inputProfile": "number",
+              "expected": "{{d2}}"
+            },
+            {
+              "id": "first-3",
+              "label": "First difference 3",
+              "inputProfile": "number",
+              "expected": "{{d3}}"
+            },
+            {
+              "id": "second-1",
+              "label": "Second difference 1",
+              "inputProfile": "number",
+              "expected": "{{sd}}"
+            },
+            {
+              "id": "second-2",
+              "label": "Second difference 2",
+              "inputProfile": "number",
+              "expected": "{{sd}}"
+            },
+            {
+              "id": "model",
+              "label": "Correct model family",
+              "inputProfile": "choice",
+              "choices": [
+                {
+                  "id": "linear",
+                  "label": "Linear"
+                },
+                {
+                  "id": "quadratic",
+                  "label": "Quadratic"
+                },
+                {
+                  "id": "exponential",
+                  "label": "Exponential"
+                }
+              ],
+              "expected": "quadratic"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Changing first differences do not prove an exponential model.",
+            "reasoning": [
+              "The first differences {{d1}}, {{d2}}, and {{d3}} are not equal, so the data are not linear.",
+              "The second differences are both {{sd}}.",
+              "Constant second differences identify a quadratic model."
+            ],
+            "answerSummary": "Quadratic, not exponential."
+          },
+          "attemptFeedback": [
+            "Find the second differences before you name the model."
+          ]
         }
       ]
     }

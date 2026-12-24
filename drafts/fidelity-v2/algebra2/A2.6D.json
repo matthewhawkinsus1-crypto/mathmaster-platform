@@ -341,7 +341,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-scaled-equation-from-two-solutions",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -350,7 +350,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "The table gives the two allowed x-values for a process. Formulate an absolute-value linear equation. A scaled form such as $|{{m}}x{{b|signed}}|={{rhs}}$ or an equivalent center-distance form is acceptable.",
+      "prompt": "The table gives the two allowed x-values for a process. Formulate an absolute-value linear equation. A scaled form such as $|ax-c|=r$ or an equivalent center-distance form is acceptable.",
       "stimulus": {
         "kind": "table",
         "table": {

@@ -493,7 +493,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
         <span style={{ fontSize: 'calc(18 * var(--mm-px))' }} aria-hidden="true">🧪</span>
         <span>Teacher Simulation — no student data is affected.</span>
         <span style={{ fontWeight: 500, opacity: 0.9, fontSize: 'calc(13 * var(--mm-px))' }}>
-          Nothing here reaches grades, analytics, Google Classroom, or any student&apos;s path.
+          Nothing here reaches grades, analytics, any other system, or any student&apos;s path.
         </span>
       </div>
 
