@@ -15,7 +15,9 @@ Whole stack, all fifteen patches, tree `ee1ba43b05ec`, alone on the machine:
 
 That tree lacks the last two additions to row 162 (five lines of its own test, one paragraph of its note). The shard that holds that test runs again on the exact tree, `7607c5cf74ad`.
 
-**RUNNING on that tree:** that shard, then ten browser jobs: `teacher-new-view`, the three `math-tools-lab` jobs, `browser-accessibility-new-teacher-view`, `-ratchet`, `-keyboard-and-names`, `work-view-opener-cover` (row 162), `district-id` and `browser-readability` (row 471). No job of CI's opens the sign-in page itself, so row 473 rests on its own test and check.
+**On that exact tree, done:** the shard, exit 0 (545 s); and ten browser jobs, **all exit 0:** `teacher-new-view` whole, `browser-accessibility-math-tools-lab`, `-math-tools-lab-contrast`, `-math-tools-lab-contrast-dark`, `-new-teacher-view`, `-ratchet`, `-keyboard-and-names`, `work-view-opener-cover` (row 162), `district-id` and `browser-readability` (row 471). No job of CI's opens the sign-in page itself, so row 473 rests on its own test and check.
+
+**RUNNING since 05:10 UTC, the last two:** main's own copies of `accessibilityTeacherScreens.mjs` and `workViewOpenerCover.mjs` on the patched code; then `pass3-live-challenge-shell` beside `pass3-graph-feature-rush`, three times on main `7ce89961f5ce` and three with the stack.
 
 **Emulator suites not run (the lead's ruling, 04:19 UTC): no function, rule, index or script changed, and no file under `tests/integration`, `tests/rules` or `functions` names a changed file.** CI on the pull request is the last word. Shown so, with `$T` the whole stack at tree `7607c5cf74ad`; both print 0:
 
