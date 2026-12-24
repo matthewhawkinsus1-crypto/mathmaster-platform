@@ -2,6 +2,26 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 01:35 UTC: cut 3 is HELD; the stack without it, green; its fix as a proposal; questions for the owner go through the lead
+
+By the lead's word of 01:24. The three files below are the integrator's: I have not touched them, and this is **a proposal, not a patch**.
+
+| File | Line on `498674247c56` | Old | New |
+|---|---|---|---|
+| `src/components/teacher/next/NewTeacherHome.jsx` | 179 | `'not started'` | `'no lesson open'` |
+| `src/platform/teacher/nextView/homeModel.js` | 142 (a comment) | `Every row that reads "Not started"` | `Every row that reads "No lesson open"` |
+| `tests/platform/newTeacherView.test.mjs` | 200 (and the same words in the comment, 198) | `['Not started']` | `['No lesson open']` |
+
+The test still demands that the box's rows and labels agree. The box's new words need the owner's yes.
+
+**The stack without cut 3,** which is what the suites I still owe run on: the same files in the same order, cut 3 left out. All apply, ledger 0 for each on the one before it. Trees: joined `655bc84e8bac`; 2 `1b83fcd2cc19`; 4 `2902547b842a`; 5 `66b209b49d01`; 6 `6d3e794552b7`; 7 `28a1beb9ad5c`; 8 `1741654cc5a0`; 8B `898a6298d3bf`; 9 `e98a8c364178`; 10 `dae88537c372`; 11 `2164742be933`; the test-only patch **`a7596cfc11e37c9b56171f824c97d3ef2319f477`**.
+
+- **Nearest tests on it, the list now 170 files with every new-view test: exit 0, 2,042 of 2,042.**
+
+**Browser jobs on `5083a3cd6aac`:** one red, `theme-certification/forced-colours/desktop`, exit 1. It is its row in `KNOWN-LOCAL-RESULTS.md`: one planted case of the self-test, `math-fixed-colour` light, cannot fail in this machine's newer Chromium; the real check after it passes, 194 readings of 97 scenes. The other three `forced-colours` jobs will be red the same way. **Not counted as green; CI decides them.**
+
+**Questions for the owner now go to the lead only** (the owner's working rules of 24 December). Mine are sent there. The decisions page at `3ae908d2b` answers none of them yet.
+
 ## 2026-12-24, 01:25 UTC: CORRECTION: cut 3 turns one of main's tests red on `498674247c56`; both teacher views, read cut by cut
 
 **I told the lead "no new red" at 01:08. That was wrong.** My list of nearest tests did not hold `tests/platform/newTeacherView.test.mjs`.
