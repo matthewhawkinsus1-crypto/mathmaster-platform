@@ -11,7 +11,7 @@ owner's own yes before it merges: Submit is closed until something is entered
 
 [LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS.md) (Q471, Q472, Q486) is pull request #994: audited, full run clean.
 
-With their auditors now, none released:
+All three are audited, none released. The first two have had no full run:
 
 - [LATE-ANSWERS-ON-LISTS](../../../slice-patches/LATE-ANSWERS-ON-LISTS.md), the same words on Home and the Assignments lists.
 - [PRACTICE-WHILE-LATE-ANSWERS-WAIT](../../../slice-patches/PRACTICE-WHILE-LATE-ANSWERS-WAIT.md) (Q494), on top of it.

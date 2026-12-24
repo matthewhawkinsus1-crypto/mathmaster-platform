@@ -35,6 +35,8 @@ button, which asks again. While nothing waits, the screen does as before.
 
 ## Checks
 
+- Audit seven: take, no conditions.
+- Audit seven ran the isolation suite (5 of 5) and the `reviewMyWork` browser check on this cut.
 - `lateAnswersOnResults.test.mjs`: six more tests. Nine faults planted, each one red.
 - `latePassStore.test.mjs` and `latePassWoven.test.mjs` pinned the old shape of two lines; they pin the new one.
 - Callable emulator tests 152 pass, with the check called by a student who holds no pass. The isolation suite passes.

@@ -34,6 +34,7 @@ While nothing waits, all three read as before. Excused work and tests say nothin
 
 ## Checks
 
+- Audit seven: take, no conditions.
 - `tests/platform/lateAnswersOnResults.test.mjs`: 27 tests. Twenty-one faults planted over the three cuts, each one red.
 - Browser: studentHomeToday and studentResultUpNext, each with a new scene, newStudentViewScreens, gradeCenterMobile and recoveryDiscovery pass.
 - First load, compressed: student Home 249 bytes larger (it was 1.1 KB in the first cut; measured on the second), sign-in 2 larger, teacher Home 246 larger.
