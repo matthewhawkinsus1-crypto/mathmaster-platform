@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, 15:18 UTC: audit three takes `02-WHAT-SET-A-LEAVES`
+
+**Audit three, 15:17 UTC, in full:** "02-WHAT-SET-A-LEAVES 4742643ce7ab is TAKE once the owner says yes, tree 251cd946ba07 the same as yours. The join with #960 is right, and I saw the fold in both views in three states. Your two refusals are the right two. The five records' reasons are right. Two things for your note, not conditions: a Test given to classes of two teachers is refused to both, so its retests stay missing; and first load of student Home is +2 bytes (teacher Home -1,893)."
+
+- **The owner's yes, as this lane has it recorded:** the fold, group 4 of the polish page (23 December); row 401, Q347. The lead is asked to confirm that Q347 covers the half that is kept.
+- **Left as it is, and not mended by this patch:** a Test given to classes of two teachers is refused to both. Its retests stay missing from To review, and nothing on that screen says so.
+- **Student Home +2 bytes** compressed, names held still; its raw size is 42 bytes smaller. Both points go into the patch's note if it is ever cut again; the file is not changed for them.
+
 ## 2026-12-24, 15:14 UTC: PROVED on the firm base alone: in the new view, Mastery's chosen tab is not marked and Submit on Tests is not red
 
 **Asked by the lanes lead, 15:12 UTC, before set A lands.** The firm base commit `0ebb7031917e`, tree `62ee00308b54`, with no patch of this lane; `slice-patches/landing-looks/teacherNextButtonsJourneys.mjs`; the made-up test school from a local development server, not a production build; no network (three outside hosts, two of them real Firebase ones, refused first); CI's fonts; opened from the menu of each view.
