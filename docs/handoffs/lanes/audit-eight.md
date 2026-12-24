@@ -229,6 +229,10 @@ What I ran:
 
 ### The fix: the answer box no longer takes the cursor (`STEP-BOX-CURSOR`, no switch)
 
+**The second cut (`bef17f84669d`, on `df50a21a8`, tree `107992ff6911`; over #978 and `SECURE-ONE-SLIP-2`, tree `e51421661ff5`): TAKE, once the lane's full suite on this tree is clean.** The app's code is the same as in the first cut. The lane had found the red test by itself. The test now asks for the whole old rule and the new condition, and also holds what the condition means, so it is stricter than before: seven of seven faults of mine go red. 1,546 of 1,546 related tests, ledger 0, lint 0. The note's sentence about My Math Path (point 2 below) is still wrong; it can be put right in the follow-up patch and does not hold this one.
+
+What follows is about the first cut.
+
 sha256 `78efce87dbe4`, on main `df50a21a8`, tree `9b9e48427c2d`; over #978 and `SECURE-ONE-SLIP-2`, tree `7ad4114449d2`. The owner's yes: Q449, secure Tests only. **TAKE WITH CHANGES. The fix works; one test is red.**
 
 **Owed:**
