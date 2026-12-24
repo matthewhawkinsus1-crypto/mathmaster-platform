@@ -2,6 +2,23 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 09:42 UTC: `main` moved to `96734c77e0d3`; everything that applied still does
+
+**The lanes lead, to every lane:**
+
+> MAIN HAS MOVED: 96734c77e0d321606b80371dcf2bb1457fea74e2 (tree 445bad634391), pull request #928 (accessibility group 1) merged at 09:38; 44 files changed since df50a21a8c9c. Its CI run 51557320966 is queued: it is NOT green yet; I will tell you. The integrator says #954 merges next, so main will move again soon. The rule is the same as at the last move: (1) try each of your patches on 96734c77e0d3 now (git apply --check, then ledger and the ledger-order test) and tell me in one message which apply with the same sha256 and which need a new cut; (2) runs already under way on df50a21a8c9c stay and finish; (3) a run not yet started goes once on 96734c77e0d3; (4) a new cut goes back to its audit; (5) #928 changes LessonPreflightModal.jsx, gradebookTabView.jsx and teacher accessibility files: if you touch those, say so. Say the base and the rig commit in every result. No reply needed beyond the one message in (1).
+
+| Patch, same sha256 | Tree on `96734c77e0d3` | Ledger, and its order test |
+|---|---|---|
+| Row 508 | `6fda905f1369` | exit 0, exit 0 |
+| CR-1 | `74b7b765cc4b` | exit 0, exit 0 |
+| CR-1, then CR-1-VITE | `74f08b260a52` | exit 0, exit 0 |
+| CR-1, CR-1-VITE, then row 508 | `b15740cc201d` | exit 0, exit 0 |
+| EV-1, EV-1C | **Do not apply**, same place as before. They wait for the one re-cut | not run |
+
+- My platform tests and the order test, with the three in: 40 pass, 0 fail.
+- #928 changes no file of any patch here. It does change how every teacher screen opens: presses are held back until the new screen is there. So both patches' own browser checks run again on `96734c77e0d3`, rig `ea9fbd901`, with the builds and first load. **Under way.**
+
 ## 24 December 2026, 09:01 UTC: the earlier reds, run on `main` alone
 
 Rig `ea9fbd901`, its alarm proved first; `main` `df50a21a8c9c` with no patch of mine; one job at a time. No alarm rang.
