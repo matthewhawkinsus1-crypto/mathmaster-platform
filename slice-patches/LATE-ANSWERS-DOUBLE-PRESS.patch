@@ -1,0 +1,408 @@
+diff --git a/docs/plans/switch-ledger/notes/late-answers-double-press.md b/docs/plans/switch-ledger/notes/late-answers-double-press.md
+new file mode 100644
+index 0000000000..d89733e716
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-answers-double-press.md
+@@ -0,0 +1,15 @@
++# "Do not count" asks first, and a double press never answers (lane: accessibility review, P61)
++
++Box **d (a fix)**. A DRAFT for the integrator: the list came with #958. No word changes.
++
++**What was wrong:** not counting a late answer is final, so the list asks "This cannot be undone here. Yes, do not count / Cancel". The question took the place of the button that asked: the keyboard was already on "Yes", and on the classic Home at laptop width "Yes" came up under the pointer. Enter twice, Enter held down, Space twice, or a double click where "Yes" came up made the decision, for every answer in the row.
++
++**What changes:** The row stays exactly as it is, and the question opens on a line of its own under it. A second click lands on "Do not count" again and does nothing. The keyboard goes to Cancel, which comes before "Yes" now; a double or a held key does nothing there; and Cancel gives the keyboard back to "Do not count".
++
++**What does not:** what counting or not counting does, what is sent, and "Count them", which still counts at once.
++
++**For the owner and the integrator, not in this patch:** a decision "not to count" writes no grade, the row is gone after a reload, and the server refuses to count the answer later ("duplicate"). But the student's answer is kept whole, with the teacher and the time, so an undo on the server could be built.
++
++**Not in this patch either:** the keyboard is still lost after a decision (P62), and the buttons do not name the student (P63).
++
++Held by `tests/platform/lateAnswersDoublePress.test.mjs` and, with real keys and clicks in both teacher views, `tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs` (both red without the change). No workflow runs the second one yet.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+index 4695a144f7..32ca61780d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++{"key":"0afe9b80bd9e8e34","at":"+6","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"0b472b938f966505","at":"+29","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"0cde1f9cc6bc59f6","at":"+122,8","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"15fb048dcc09389f","at":"+13,3","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"165bdc8b688b634f","at":"+110,2","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"2598ad3c5e0e5ee1","at":"+108","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"3ba8c022cb37a8a4","at":"+117,4","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"9cfd585dcbff8a19","at":"+75,15","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"}
+ ]
+diff --git a/src/components/teacher/LateAnswersPanel.jsx b/src/components/teacher/LateAnswersPanel.jsx
+index 9f66237246..8165751352 100644
+--- a/src/components/teacher/LateAnswersPanel.jsx
++++ b/src/components/teacher/LateAnswersPanel.jsx
+@@ -3,13 +3,16 @@
+  * teacher counts them. The server decides what is listed and what counting
+  * does (functions/gradingFunctions.js reviewLateAnswers).
+  */
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { decideLateAnswers, listLateAnswers } from '../../services/persistenceRecoveryService.js';
+ import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
+ import './teacherWorkspace.css';
+ import './next/teacherNext.css';
+ import { LATE_ANSWERS_PER_REQUEST, decisionText, groupLateAnswers, questionsText } from '../../platform/teacher/lateAnswers.js';
+ 
++// How soon a second press of a key is the first one's double.
++const SAME_PRESS_MS = 600;
++
+ const clock = (value) => (value ? new Date(value).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'an unknown time');
+ 
+ /**
+@@ -23,6 +26,7 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+   const [asking, setAsking] = useState('');
+   const [notice, setNotice] = useState('');
+   const latest = useRef(0);
++  const asked = useRef({ at: 0, by: null });
+ 
+   const load = useCallback(async () => {
+     latest.current += 1;
+@@ -68,6 +72,21 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+     await load();
+   };
+ 
++  // "Do not count" is final, so the press that asks never answers. The question is a line of its own under the row,
++  // which stays as it was: a second click lands on "Do not count" again. The keyboard goes to Cancel, where a double
++  // or a held press does nothing, and comes back from it.
++  const ask = (event, key) => {
++    if (asking === key) return;
++    asked.current = { at: performance.now(), by: event.currentTarget };
++    setAsking(key);
++  };
++  const cancel = () => {
++    if (performance.now() - asked.current.at < SAME_PRESS_MS) return;
++    setAsking('');
++    asked.current.by?.focus();
++  };
++  const ignoreHeldKey = (event) => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); };
++
+   if (quiet && !notice && rows.length === 0 && state.status !== 'failed') return null;
+   return (
+     <section aria-labelledby="late-answers-title" className="tn-needs">
+@@ -86,27 +105,28 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+       {state.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={load}>Try again</button></p>}
+       {state.status === 'ready' && rows.length === 0 && <p className="tn-empty">No answer is waiting.</p>}
+       <p role="status" className="tw-small">{notice}</p>
+-      <ul className="tn-needs__list">
++      <ul className="tn-needs__list" onKeyDown={ignoreHeldKey}>
+         {rows.map((row) => (
+-          <li key={row.key} className="tn-needs__row">
++          <Fragment key={row.key}>
++          <li className="tn-needs__row" style={asking === row.key ? { borderBottom: 0 } : undefined}>
+             <span className="tn-needs__what">
+               <strong>{nameOf(row.studentId)}</strong>
+               <span> · {titleOf(row.assignmentId)} · {questionsText(row.questions)}</span>
+               <span className="tw-muted"> · closed {clock(row.closedAt)} · the device says finished {clock(row.deviceSaysAt)} · arrived {clock(row.arrivedAt)}</span>
+             </span>
+-            {asking === row.key ? (
+-              <span className="tw-row">
+-                <span className="tw-small">This cannot be undone here.</span>
+-                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => decide(row, false)}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
+-                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => setAsking('')}>Cancel</button>
+-              </span>
+-            ) : (
+-              <span className="tw-row">
+-                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={Boolean(busy)} onClick={() => decide(row, true)}>{busy === row.key ? 'Saving…' : 'Count them'}</button>
+-                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => setAsking(row.key)}>Do not count</button>
+-              </span>
+-            )}
++            <span className="tw-row">
++              <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={Boolean(busy)} onClick={() => { setAsking(''); decide(row, true); }}>{busy === row.key && asking !== row.key ? 'Saving…' : 'Count them'}</button>
++              <button type="button" className="tw-btn tw-btn--sm" aria-expanded={asking === row.key} disabled={Boolean(busy)} onClick={(event) => ask(event, row.key)}>Do not count</button>
++            </span>
+           </li>
++          {asking === row.key && (
++            <li className="tn-needs__row" style={{ justifyContent: 'flex-end' }}>
++              <span className="tw-small">This cannot be undone here.</span>
++              <button type="button" className="tw-btn tw-btn--sm" autoFocus disabled={Boolean(busy)} onClick={cancel}>Cancel</button>
++              <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => decide(row, false)}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
++            </li>
++          )}
++          </Fragment>
+         ))}
+       </ul>
+     </section>
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 471782aaea..619c6166f4 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1341,11 +1341,22 @@ const handlers = {
+   },
+   // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
+   // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
+-  // is not modelled here.
+-  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
++  // records what the teacher chose, once, as the server does; it grades nothing here.
++  reviewLateAnswers: ({ action = 'list', classIds = [], receiptIds = [], count } = {}) => {
+     const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
+     if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
+-    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
++    if (action === 'decide') {
++      return {
++        results: receiptIds.map((receiptId) => {
++          const path = `studentSubmissionReceipts/${receiptId}`;
++          const receipt = harnessStore.get(path);
++          if (receipt?.disposition !== 'held-for-teacher') return { receiptId, disposition: 'duplicate' };
++          const disposition = count ? 'accepted' : 'permanently-invalid';
++          harnessStore.set(path, { ...receipt, disposition });
++          return { receiptId, disposition };
++        }),
++      };
++    }
+     const answers = harnessStore.paths('studentSubmissionReceipts/')
+       .map((path) => ({ ...harnessStore.get(path), receiptId: path.split('/').pop() }))
+       .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
+diff --git a/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
+new file mode 100644
+index 0000000000..39e4c29e9a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
+@@ -0,0 +1,144 @@
++// "DO NOT COUNT" ASKS FIRST, HOWEVER IT IS PRESSED (WCAG 3.3.4) — in the real app, with real keys and clicks.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN and PLAYWRIGHT_MODULE as in privateControlsJourneys.mjs; SHOTS=<folder> keeps a picture
++//    of the open question.)
++//
++// An answer that arrived after the close waits for the teacher. Not counting it is final, so the panel asks "Yes, do
++// not count / Cancel" first. The question once came up under the same button: Enter twice, Enter held down, Space twice or a
++// double click answered it. Here each of those leaves the answer waiting and the question open, the keyboard on Cancel if a
++// key asked; a press meant for "Yes" still works; Cancel gives the keyboard back; and at any width "Do not count" stays
++// where it was pressed, with "Yes" never drawn over it. The classic Home and the new view's To review, 1366 and 390
++// wide, light and dark.
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++const findings = [];
++let passed = 0;
++const expect = (label, condition, detail) => { if (condition) passed += 1; else findings.push(`${label}: ${detail}`); };
++const RECEIPT = 'studentSubmissionReceipts/late-double';
++const NEW_VIEW = 'mathmaster:newTeacherView:harness-teacher-uid';
++
++const open = async (view, viewport, colorScheme) => {
++  const context = await newSchoolContext(browser, { viewport, colorScheme, ...(viewport.width < 1024 ? { hasTouch: true, isMobile: true } : {}) });
++  if (view === 'new') await context.addInitScript((key) => localStorage.setItem(key, 'on'), NEW_VIEW);
++  const page = await context.newPage();
++  await page.goto(`${PAGE}?reset=1&p3Over=1`, { timeout: 180_000 });
++  const nav = page.locator(view === 'new' ? 'nav[aria-label="Teacher places"]' : 'nav[aria-label="Teacher dashboard navigation"]');
++  await nav.waitFor({ state: 'attached', timeout: 120_000 });
++  const hold = () => page.evaluate((receipt) => {
++    const store = window.__mmHarnessStore;
++    const studentId = store.paths('grades/').find((entry) => store.get(entry).classId === 'c-alg2-p3').split('/')[1];
++    const closedAt = Date.now() - 2 * 3_600_000;
++    store.set(receipt, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId: 'a-yesterday', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 3_600_000 });
++  }, RECEIPT);
++  await page.getByRole('heading', view === 'new' ? { name: /^Good (morning|afternoon|evening)$/ } : { name: 'Live Class', exact: true }).waitFor({ timeout: 120_000 });
++  // The panel asks for its list as it is opened: leave it and come back.
++  const show = async () => {
++    await hold();
++    if (view === 'new') {
++      await nav.locator('button[data-place="home"]').first().evaluate((button) => button.click());
++      await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++      await nav.locator('button[data-place="grading"]').first().evaluate((button) => button.click());
++      await page.locator('.tn-tabs').getByRole('button', { name: 'To review', exact: true }).click();
++    } else {
++      await nav.locator('button[title="Classes"]').evaluate((button) => button.click());
++      // The next screen is drawn. Until its code is here Home is only hidden, and coming back asks for nothing new.
++      await page.getByRole('main').getByRole('heading', { name: 'Classes', exact: true }).waitFor({ timeout: 60_000 });
++      await nav.locator('button[title="Home"]').evaluate((button) => button.click());
++    }
++    const button = page.locator('section[aria-labelledby="late-answers-title"] li').getByRole('button', { name: 'Do not count', exact: true });
++    await button.waitFor({ timeout: 30_000 });
++    // Nothing is moving under the pointer.
++    await page.waitForTimeout(700);
++    await button.scrollIntoViewIfNeeded();
++    return button;
++  };
++  return { context, page, show };
++};
++const state = (page) => page.evaluate((receipt) => ({
++  answer: window.__mmHarnessStore.get(receipt).disposition,
++  asked: [...document.querySelectorAll('section[aria-labelledby="late-answers-title"] li button')].map((button) => button.textContent).join(' / '),
++  keyboard: document.activeElement === document.body ? 'nowhere' : document.activeElement.textContent.trim(),
++}), RECEIPT);
++const middleOf = async (button) => { const box = await button.boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
++
++const DOUBLE = {
++  'Enter twice': async (page, button) => { await button.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(120); await page.keyboard.press('Enter'); },
++  'Enter held down': async (page, button) => {
++    await button.focus();
++    await page.keyboard.down('Enter');
++    await page.waitForTimeout(500);
++    // Held for well past a double press: the machine repeats the key about 30 times a second.
++    for (let at = 0; at < 30; at += 1) { await page.keyboard.down('Enter'); await page.waitForTimeout(33); }
++    await page.keyboard.up('Enter');
++  },
++  'Space twice': async (page, button) => { await button.focus(); await page.keyboard.press('Space'); await page.waitForTimeout(120); await page.keyboard.press('Space'); },
++  // Where "Yes" came up under the pointer depended on the length of the row's words: the edge, and the middle.
++  'a double click at the upper left edge': async (page, button) => { const box = await button.boundingBox(); await page.mouse.dblclick(box.x + 4, box.y + 6); },
++  'a double click in the middle': async (page, button) => { await page.mouse.dblclick(...await middleOf(button)); },
++  'two clicks 250 ms apart': async (page, button) => { const at = await middleOf(button); await page.mouse.click(...at); await page.waitForTimeout(250); await page.mouse.click(...at); },
++};
++
++for (const view of ['classic', 'new']) {
++  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++    for (const theme of ['light', 'dark']) {
++      const where = `${view} ${viewport.width} ${theme}`;
++      const { context, page, show } = await open(view, viewport, theme);
++      for (const [name, press] of Object.entries(DOUBLE)) {
++        const button = await show();
++        await press(page, button);
++        await page.waitForTimeout(900);
++        const now = await state(page);
++        expect(`${where}, ${name}`, now.answer === 'held-for-teacher', `the answer was decided (${now.answer})`);
++        expect(`${where}, ${name}`, now.asked === 'Count them / Do not count / Cancel / Yes, do not count', `the question is open (${now.asked})`);
++        if (/^(Enter|Space)/.test(name)) expect(`${where}, ${name}`, now.keyboard === 'Cancel', `the keyboard is on Cancel (${now.keyboard.slice(0, 40)})`);
++        if (process.env.SHOTS && name === 'Enter twice') await page.screenshot({ path: path.join(process.env.SHOTS, `late-double-${view}-${viewport.width}-${theme}.png`) });
++      }
++      // Cancel gives the keyboard back, and a press meant for "Yes" is taken.
++      const button = await show();
++      await button.focus();
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(800);
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(300);
++      let now = await state(page);
++      expect(`${where}, Cancel`, now.answer === 'held-for-teacher' && now.keyboard === 'Do not count', `the keyboard is back on "Do not count" (${now.keyboard.slice(0, 40)}; ${now.answer})`);
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(800);
++      await page.keyboard.press('Tab');
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(900);
++      now = await state(page);
++      expect(`${where}, Yes`, now.answer === 'permanently-invalid', `"Yes, do not count" still decides (${now.answer})`);
++      await context.close();
++    }
++  }
++  // However slowly the second press follows: "Yes" is not where the first one was.
++  const { context, page, show } = await open(view, { width: 1366, height: 900 }, 'light');
++  for (const width of [320, 360, 390, 430, 600, 744, 820, 1024, 1180, 1280, 1366, 1440, 1600, 1920]) {
++    await page.setViewportSize({ width, height: 900 });
++    const button = await show();
++    const box = await button.boundingBox();
++    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
++    await page.waitForTimeout(200);
++    const yes = await page.getByRole('button', { name: 'Yes, do not count' }).boundingBox();
++    const over = yes.x < box.x + box.width && box.x < yes.x + yes.width && yes.y < box.y + box.height && box.y < yes.y + yes.height;
++    const after = await button.boundingBox();
++    expect(`${view} ${width}`, Math.abs(after.x - box.x) < 1 && Math.abs(after.y - box.y) < 1, `"Do not count" moved from under the pointer (${JSON.stringify([box, after].map((b) => [b.x, b.y].map(Math.round)))})`);
++    expect(`${view} ${width}`, !over, `"Yes" is drawn over where "Do not count" was (${JSON.stringify([box, yes].map((b) => [b.x, b.y, b.width, b.height].map(Math.round)))})`);
++  }
++  await context.close();
++}
++await browser.close();
++console.log(`${passed} checks passed, ${findings.length} findings.`);
++findings.forEach((finding) => console.log(`  ✗ ${finding}`));
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/lateAnswersDoublePress.test.mjs b/tests/platform/lateAnswersDoublePress.test.mjs
+new file mode 100644
+index 0000000000..e42ae23c59
+--- /dev/null
++++ b/tests/platform/lateAnswersDoublePress.test.mjs
+@@ -0,0 +1,89 @@
++// "DO NOT COUNT" ASKS FIRST, AND THE PRESS THAT ASKS NEVER ANSWERS (accessibility review, P61; WCAG 3.3.4).
++//
++// Not counting a late answer is final. The question once took the place of the button that asked, so a double press
++// answered it. In a real browser, with real keys and clicks: tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Panel;
++let mount;
++before(async () => {
++  globalThis.__late = { decided: [] };
++  loader = await createServer({
++    configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    // The server is stood in for: one answer waits, and what is decided is written down.
++    plugins: [{
++      name: 'no-server',
++      enforce: 'pre',
++      load: (id) => (id.endsWith('/services/persistenceRecoveryService.js') ? `
++        export const listLateAnswers = async () => ({ truncated: false, answers: [{ receiptId: 'r1', classId: 'c1', studentId: 's1', assignmentId: 'a1', questionNumber: 2, arrivedAt: 3, deviceSaysAt: 1, closedAt: 2 }] });
++        export const decideLateAnswers = async ({ count }) => { globalThis.__late.decided.push(count); return { results: [] }; };` : null),
++    }],
++  });
++  Panel = (await loader.ssrLoadModule('/src/components/teacher/LateAnswersPanel.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.__late; });
++
++const every = (node, match, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
++  else if (node && typeof node === 'object') { if (match(node)) out.push(node); every(node.props?.children, match, out); }
++  return out;
++};
++const open = async (t) => {
++  globalThis.__late.decided = [];
++  let now = 1000;
++  t.mock.method(performance, 'now', () => now);
++  const view = mount(Panel, { classIds: ['c1'] });
++  for (let turn = 0; turn < 20 && !every(view.output, (node) => node.type === 'li').length; turn += 1) await new Promise((done) => { setImmediate(done); });
++  const button = (label) => every(view.output, (node) => node.type === 'button' && node.props.children === label)[0];
++  const back = { focused: 0, focus() { this.focused += 1; } };
++  return { view, button, back, press: (label) => button(label).props.onClick({ currentTarget: back }), later: (ms) => { now += ms; } };
++};
++const labels = (view) => every(view.output, (node) => node.type === 'button' && node.props.className?.includes('tw-btn')).map((node) => node.props.children);
++
++test('the question opens under the buttons that asked, which stay, and the keyboard goes to Cancel', async (t) => {
++  const { view, button, press } = await open(t);
++  assert.deepEqual(labels(view), ['Count them', 'Do not count']);
++  press('Do not count');
++  assert.deepEqual(labels(view), ['Count them', 'Do not count', 'Cancel', 'Yes, do not count']);
++  assert.equal(button('Cancel').props.autoFocus, true);
++  assert.equal(button('Do not count').props['aria-expanded'], true);
++  // A line of its own under the row: with the buttons unmoved, a second click cannot reach it.
++  const lines = every(view.output, (node) => node.type === 'li').map((line) => every(line, (node) => node.type === 'button').map((node) => node.props.children));
++  assert.deepEqual(lines, [['Count them', 'Do not count'], ['Cancel', 'Yes, do not count']]);
++});
++
++test('a second press, on the button or on Cancel, leaves the question open and decides nothing', async (t) => {
++  const { view, press, later } = await open(t);
++  press('Do not count');
++  later(120);
++  press('Do not count');
++  press('Cancel');
++  assert.equal(labels(view).length, 4);
++  assert.deepEqual(globalThis.__late.decided, []);
++});
++
++test('a held key does nothing after its first press; a new press does', async (t) => {
++  const { view } = await open(t);
++  const list = every(view.output, (node) => node.type === 'ul')[0];
++  const stopped = (event) => { let stops = 0; list.props.onKeyDown({ ...event, preventDefault: () => { stops += 1; } }); return stops; };
++  assert.deepEqual([stopped({ key: 'Enter', repeat: true }), stopped({ key: ' ', repeat: true }), stopped({ key: 'Enter', repeat: false }), stopped({ key: 'Tab', repeat: true })], [1, 1, 0, 0]);
++});
++
++test('Cancel closes the question and gives the keyboard back; "Yes" decides', async (t) => {
++  const { view, press, back, later } = await open(t);
++  press('Do not count');
++  later(800);
++  press('Cancel');
++  assert.deepEqual([labels(view), back.focused], [['Count them', 'Do not count'], 1]);
++  press('Do not count');
++  await press('Yes, do not count');
++  assert.deepEqual(globalThis.__late.decided, [false]);
++});
