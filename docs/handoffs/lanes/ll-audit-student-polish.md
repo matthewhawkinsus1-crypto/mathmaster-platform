@@ -4,6 +4,29 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Every tree on main `df50a21a8c9c`, 2026-12-24, 06:05 UTC
+
+Main moved by nine merges, 539 files; its own CI has only started. The ledger is 0 against the step before at each, and the ledger's order test passes at each.
+
+**New since the last table: two no longer apply and need one new cut each.**
+
+- **Form 2, TEST-ONE-TOOL-FOR-LARGE-TEXT-AFTER-SHEETS `520a9775…`:** the ledger record of `GraphingCalculatorPanel.jsx`. Main changed that file too (#969, Escape), so its secure run is owed on the new cut.
+- **ROW-109 `afe9c8e4…`:** the ledger record of `LiveChallengeStudent.jsx`, which main changed too (#956). Not yet put to the owner.
+
+The older cuts that stopped before still stop.
+
+| Applies with the same file, in this order | Tree |
+| --- | --- |
+| 167 A `2f34fc6f…`, B, Bell Schedule | `3901e7973c45`, `9aefa0d297a9`, `27344c6b10ff` |
+| the label patch with its two lists joined, set one | `c4b25173d4aa`, `f5ed22fc5e45` |
+| then 167 A `69da9a6a…`, B, Bell Schedule | `f1d87ee5631c`, `7e67b666caf7`, `c6095c3ab697` |
+| the bar patch alone | `d11a7f5f811d` |
+| 167 A then L; 167 A then C | `2e5097305981`; `98ed101bcc56` |
+| the four sheets, the strip, TEST-TOOLS | `4331df03015b`, `2ce96a023480`, `c6839f7e9d54` |
+| older Safari, its notice | `9860c80c5386`, `645155fdade1` |
+
+**Meeting a merged change in the same file:** ROW-23, in a test file only (`submitAndFinish.test.mjs`). No other. Their own checks are running on one tree with all of them on; the counts follow.
+
 ### Every tree on main `60a4f37aa616`, 2026-12-24, 02:55 UTC
 
 Main moved by 54 files: deletion leftovers, and the calculator closes on Escape. **Every current patch applies with the same file, none shares a file with the move, and every verdict carries over.** The ledger is 0 against the step before at each. The older cuts that stopped at `498674247c56` still stop.
