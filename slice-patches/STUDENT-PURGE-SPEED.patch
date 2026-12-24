@@ -281,10 +281,10 @@ index 89a906f225e8bd2e689f85ff3dd36a42c1e1804f..1dff88b5df067e55856800282c604e96
  ]
 diff --git a/docs/plans/switch-ledger/notes/student-purge-speed.md b/docs/plans/switch-ledger/notes/student-purge-speed.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..5a06fc56fd6e92b3d4c80be0711d2bd2ca9ff021
+index 0000000000000000000000000000000000000000..830e36822d414e96747f2bfe1607de9b5f5f938a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-purge-speed.md
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,34 @@
 +# The student purge in less time: why each box
 +
 +On top of `student-deletion-leftovers`. Every hunk is (d): no switch is involved, and only a permanent deletion and the check after a purge run this code.
@@ -302,17 +302,23 @@ index 0000000000000000000000000000000000000000..5a06fc56fd6e92b3d4c80be0711d2bd2
 +
 +- `tests/integration/studentPurge` 46d: an id in a field that holds ids is still a FAIL of the check, in a list and in the owner's own row.
 +- `tests/integration/studentDeletion`, "a status list that keeps district numbers as numbers …": read in groups, a list of numbers is still kept as numbers.
-+- `tests/platform/studentDeletionAtOnce.test.mjs`: the limits, what a failure does, and what a dry run remembers.
++- `tests/integration/studentDeletion`, "games with several private rounds …": the student leaves every one of them, whether or not the game had a result. "A deletion that failed after its audit entry …" also holds that the deletion's own entry is not counted as one of the student's.
++- `tests/integration/studentDeletion`, "a permanent deletion of a student who used everything …": the answer and the audit entry name every collection cleared by the student's id, with the number that went.
++- `tests/platform/liveChallengeRewards.test.mjs`: one rewards job that fails is thrown, once the others under way are written.
++- `tests/platform/studentDeletionAtOnce.test.mjs`: the limits, what a failure does, what a dry run remembers, that a collection longer than one page is remembered page by page, and that the check after a purge looks at every record of a collection longer than one of its groups.
 +- Five platform test files read the deletion's source text, and follow its new wording: `liveChallengeStudentDeletion`, `preproductionReset`, `studentAssignmentOverrides`, `adminAuthority`, `deletedStudentResidue`. The order each one holds is the same (shared entries before the student's own records; award keys, then transactions, then accounts; the roster row last). Two now also hold that each step is waited for before the next.
 +
 +## Measured
 +
-+Made-up students in the emulator. Names of what lies under a record are answered from the seeded set, because the emulator reads all it holds for each such question; every record is read and deleted in the database.
++Made-up students in the emulator. **The times are an ESTIMATE for a real database, not a measurement of one**; the rehearsal on a scratch copy of the real database is the measurement. Two limits:
++
++- Every call waits the same 75 ms. A real database's limits, its large reads, its retries, and many calls wanting the same document are not in it.
++- Two questions ("which collections lie under this record?" and "what are the names of everything under it?") are answered from what was seeded, still waited for and still counted, because the emulator goes through all it holds for each. So a timing run can never show that nothing is left behind. The deletion and purge suites show that, and they ask the emulator itself.
 +
 +- **Same result.** 40 students, 24,939 records, with and without this change: what was deleted, what was rewritten, every count, and each of the 2,406 records left are byte for byte the same. In both, the plan's counts are the run's.
 +- **Calls to the database, 40 students.** Plan: 140,565 before, 108,623 after. Run: 130,401 before, 101,207 after. Fewer calls is the smaller part; the larger is that they no longer wait for one another.
 +- **The rewards jobs, one transaction each** (`student-deletion-leftovers.md` says why): 40 students, 280 jobs, about 2 seconds of the run. In the plan for 200 students, 3,000 calls and 67 of 4,366 seconds, under 2 parts in 100.
-+- **200 students:** see the pull request.
++- **200 students, 284,619 records, alone, 75 ms added to each call.** The plan: 4,092 seconds (68 minutes) and 848,433 calls, 737 MB of memory at most. The run's time is in the pull request's text: it is measured after this note. Without this change, on the scratch copy of the real database: the plan 13 h 40, the run 22 h 31.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
 index 0907f42ad8c462d874d1b23d09c2273a9ec91f73..d8e5b9fa82385d5bebbd531ddaa2a6f7a6a43cff 100644
 --- a/functions/accountsFunctions.js
@@ -1394,10 +1400,47 @@ index a5d620211b0f830d401dadf004285785a2560688..a0bae1d6a0da3edcce56dc9134ae0acd
    return { jobsUpdated, jobsDeleted };
  }
 diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
-index 2d369c800c883467f8023f30bcbab70db9e00e7c..0752297d684122c775523e2f2ef31c6d2c1fc412 100644
+index 2d369c800c883467f8023f30bcbab70db9e00e7c..cfc1eaf050cc4e0636a664f0322461f6f6761d03 100644
 --- a/tests/integration/studentDeletion/studentDeletion.test.mjs
 +++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
-@@ -611,6 +611,15 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
+@@ -418,7 +418,7 @@ const assertLeft = (left, expected) => {
+ };
+ 
+ test('a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept', async () => {
+-  const { result, left, after } = await deleteAndRead({});
++  const { result, left, before, after } = await deleteAndRead({});
+   assertLeft(left, { ...KEPT, ...LEFTOVERS });
+   assert.deepEqual(Object.keys(result.keptRecords).sort(), KEPT_COUNTED, 'the result says what was kept, by collection');
+   Object.values(result.keptRecords).forEach((count) => assert.ok(count >= 1));
+@@ -430,6 +430,14 @@ test('a permanent deletion of a student who used everything: what is left, ranke
+     const said = JSON.stringify(data).replaceAll('Quillon Vantress', gone).replaceAll('Quillon', gone).replaceAll('Vantress', gone).replaceAll(STUDENT, gone);
+     assert.deepEqual(after[place], JSON.parse(said), place);
+   }
++  // Every collection cleared by the student's id is in what the answer and the audit entry say was deleted, with the number that went.
++  const { STUDENT_DIRECT_COLLECTIONS, STUDENT_QUERY_COLLECTIONS } = require(path.join(repo, 'functions/lib/admin.js'));
++  const entry = Object.entries(after).find(([place]) => !Object.hasOwn(before, place))[1];
++  for (const [list, names] of Object.entries({ STUDENT_DIRECT_COLLECTIONS, STUDENT_QUERY_COLLECTIONS })) {
++    const went = Object.fromEntries(names.map((name) => [name, Object.keys(before).filter((place) => place.split('/').length === 2 && place.startsWith(`${name}/`) && !Object.hasOwn(after, place)).length]).filter(([, number]) => number));
++    assert.ok(Object.keys(went).length >= 5, `${list}: the seed fills several`);
++    for (const said of [result.deletedRecords, entry.details.deletedRecords]) assert.deepEqual(Object.fromEntries(Object.keys(went).map((name) => [name, said[name]])), went, list);
++  }
+ });
+ 
+ test('the district asks for the kept records too: they go, and the audit entries stay without the student', async () => {
+@@ -481,8 +489,11 @@ test('a deletion that failed late, at the per-student collections, is finished b
+ test('a deletion that failed after its audit entry is finished by running it again, with one audit entry and one receipt', async () => {
+   // The first run wrote the audit entry and stopped at the identity records; the second reads the receipt back
+   // from the roster row and finds the entry by it, so it writes no second one (deleteAndRead: one record written).
+-  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
++  const { left, result } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
+   assertLeft(left, { ...KEPT, ...LEFTOVERS });
++  // The entry the first run wrote is the deletion's own: it is not one of the student's.
++  const { result: unstopped } = await deleteAndRead({});
++  assert.deepEqual(result.keptRecords, unstopped.keptRecords, 'kept, and counted, as by a deletion that never stopped');
+ });
+ 
+ /*
+@@ -611,6 +622,15 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
    });
  }
  
@@ -1413,7 +1456,32 @@ index 2d369c800c883467f8023f30bcbab70db9e00e7c..0752297d684122c775523e2f2ef31c6d
  /*
   * WHERE THE STUDENT IS STILL NAMED, AS A LIBRARY (functions/lib/studentTraces.js, for the purge's --verify step):
   * it finds what this suite's own search finds, before and after a deletion, documents under a missing parent included.
-@@ -1535,11 +1544,14 @@ test('a student who stays and whose id holds the planned one, or is only a perio
+@@ -1325,6 +1345,24 @@ const seedGame = async (room, ids, { result = null, report = null, seats = true,
+   if (result) await db.doc(`liveChallengeMatchResults/${room}`).set({ roomId: room, status: 'finished', standings: named, recognitions, ...result });
+   if (report) await db.doc(`liveChallengeReports/${room}`).set({ roomId: room, players: named.slice(0, 2), neverJoined: named.slice(2).map(({ studentId }) => ({ studentId })), lineGraph: { players: named, items: 4 }, ...report });
+ };
++test('games with several private rounds: the student leaves every one of them, and each classmate stays in each', async () => {
++  await seedNamed();
++  // One game with a result that lists who played, and one that stopped before it had a result: a different step clears each.
++  await seedGame('game-rounds', [A, OUTSIDER], { result: { studentIds: [A, OUTSIDER] } });
++  await seedGame('game-stopped', [A, OUTSIDER]);
++  for (const room of ['game-rounds', 'game-stopped']) {
++    const first = await db.doc(`liveChallengePrivate/${room}/rounds/0`).get();
++    for (const round of ['1', '2', '3']) await db.doc(`liveChallengePrivate/${room}/rounds/${round}`).set(first.data());
++  }
++  const { real } = await planThenRun([A]);
++  assert.equal(real.results[0].status, 'done');
++  for (const room of ['game-rounds', 'game-stopped']) {
++    const rounds = (await db.collection(`liveChallengePrivate/${room}/rounds`).get()).docs;
++    assert.deepEqual(rounds.map((round) => [round.id, round.data().standings.map((row) => row.studentId)]), ['0', '1', '2', '3'].map((round) => [round, [OUTSIDER]]), room);
++  }
++  assert.equal(real.byCollection.rewritten['liveChallengePrivate/rounds'], 8);
++});
++
+ /** Every document that holds any of `words` (an id, a player key's stem, a name), as it is stored now. */
+ const holding = async (words) => Object.entries(await everything()).filter(([place, data]) => words.some((word) => `${place} ${JSON.stringify(data)}`.includes(word))).map(([place]) => place).sort();
+ const wordsOf = (...ids) => ids.flatMap((id) => [id, KEY(id), ...FULL_NAME[id].split(' ')]);
+@@ -1535,11 +1573,14 @@ test('a student who stays and whose id holds the planned one, or is only a perio
    // Longer ids that are on no roster now (a student who left long ago): not the planned student's either.
    entries['adminAuditLog/zz-not-here'] = { action: 'student_overrides', target: 'assignments', details: { students: [`${id}-gone`, `gone-${id}`] } };
    await seedStudents([id, '10', OUTSIDER, ...longer]);
@@ -1460,10 +1528,10 @@ index f336be7e9f47a296a5058742f8241b3055852140..3f2d4697303820f4d902c3d6f24c0c31
    assert.match(loop, /where\("studentId", "==", studentId\)/);
    assert.match(loop, /recursiveDeleteQuery/);
 diff --git a/tests/platform/deletedStudentResidue.test.mjs b/tests/platform/deletedStudentResidue.test.mjs
-index 4e589a16954562b9404cb87fb566065c5accc5e6..2d763a8e2f8e5f208215c13fa3eb1d2bcf2d3087 100644
+index 4e589a16954562b9404cb87fb566065c5accc5e6..86a5b2a7e6d25c5d87bdf17158c1f1538a9425f6 100644
 --- a/tests/platform/deletedStudentResidue.test.mjs
 +++ b/tests/platform/deletedStudentResidue.test.mjs
-@@ -79,11 +79,12 @@ test('permanent deletion erases the student\'s unfinished work, delivery trail,
+@@ -79,11 +79,13 @@ test('permanent deletion erases the student\'s unfinished work, delivery trail,
    // presence/{studentId} triggers an archive that still finds the row: it must find it marked, and write nothing.
    const deletion = topLevelDeclarationsBetween(SERVER, 'function findStudentForDeletion', 'exports.permanentlyDeleteStudent').map(({ text }) => text).join('\n');
    const marked = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
@@ -1474,9 +1542,36 @@ index 4e589a16954562b9404cb87fb566065c5accc5e6..2d763a8e2f8e5f208215c13fa3eb1d2b
    assert.ok(marked < ownDocuments, 'the roster row is marked before presence is deleted');
    assert.ok(ownDocuments < rosterDeleted, 'the roster row is deleted after presence (it goes last)');
 +  assert.match(deletion, /const clear = async [^]*?await severalAtOnce\(collectionNames, COLLECTIONS_AT_ONCE,/, 'and only once every one of them is done');
++  assert.match(deletion, /deleted\[label\] = Number\(deleted\[label\] \|\| 0\) \+ number;/, 'a count is added to what an earlier step counted under the same name');
  });
  
  test('…and none for a student whose roster row is marked for deletion: the archive the deletion triggers writes nothing', async () => {
+diff --git a/tests/platform/liveChallengeRewards.test.mjs b/tests/platform/liveChallengeRewards.test.mjs
+index 9d25f1766c5551c9a675fc7a47d503a6a4b21bf6..85374813a074a9741f76e681a1150537740463d4 100644
+--- a/tests/platform/liveChallengeRewards.test.mjs
++++ b/tests/platform/liveChallengeRewards.test.mjs
+@@ -361,6 +361,21 @@ test('removing a student from award jobs stays below the write limit however man
+   assert.equal(outcome.jobsUpdated, 460);
+ });
+ 
++test('removing a student from award jobs: one job that fails is thrown, once the others under way are done', async () => {
++  const db = jobsDb(Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`doc${index}`, { awards: [{ studentId: 'targetStudent' }, { studentId: 'otherStudent' }] }])));
++  const { runTransaction } = db;
++  let asked = 0;
++  db.runTransaction = async (work) => {
++    asked += 1;
++    if (asked === 4) throw new Error('the database did not answer');
++    await new Promise((resolve) => { setTimeout(resolve, 5); });
++    return runTransaction(work);
++  };
++  await assert.rejects(cleanupStudentLiveChallengeAchievements(db, 'targetStudent'), /did not answer/);
++  assert.equal(Object.keys(db.written).length, 8, 'the others are written before it answers');
++  assert.ok(!db.written.doc3);
++});
++
+ test('removing a student from an award job judges the job as it is when it is written, not as the query found it', async () => {
+   const mine = { id: 'a', studentId: 'targetStudent' };
+   const other = { id: 'b', studentId: 'otherStudent' };
 diff --git a/tests/platform/liveChallengeStudentDeletion.test.mjs b/tests/platform/liveChallengeStudentDeletion.test.mjs
 index 46e233754a010226daaa4085c1482f15d2084c40..cc69ea967ec9edf8ad7cb036f9699d022ba4facc 100644
 --- a/tests/platform/liveChallengeStudentDeletion.test.mjs
@@ -1554,10 +1649,10 @@ index 26866cdab16424e6453cb5b668bfba46ab537be9..cec3bbdec6aa06344e58df1bd289ba4e
  });
 diff --git a/tests/platform/studentDeletionAtOnce.test.mjs b/tests/platform/studentDeletionAtOnce.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..80e947e86c8137fc898c700c30d7b9a093949c68
+index 0000000000000000000000000000000000000000..8525c6064e487bd2296a2cfe54f97b4265ee8b53
 --- /dev/null
 +++ b/tests/platform/studentDeletionAtOnce.test.mjs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,118 @@
 +// SEVERAL AT ONCE, NEVER ALL AT ONCE, AND A DRY RUN'S READS KEPT FOR THE BATCH
 +// (functions/lib/severalAtOnce.js; functions/lib/dryRunWrites.js readOnce): what makes a purge of a school take minutes.
 +import test from 'node:test';
@@ -1566,7 +1661,9 @@ index 0000000000000000000000000000000000000000..80e947e86c8137fc898c700c30d7b9a0
 +
 +const require = createRequire(import.meta.url);
 +const { severalAtOnce, newGate } = require('../../functions/lib/severalAtOnce.js');
-+const { recordInsteadOfWriting, readOnce } = require('../../functions/lib/dryRunWrites.js');
++const { recordInsteadOfWriting, recordWhileWriting, readOnce } = require('../../functions/lib/dryRunWrites.js');
++const { eachDocument } = require('../../functions/lib/studentOwnWorkErasure.js');
++const { findStudentTraces } = require('../../functions/lib/studentTraces.js');
 +const later = () => new Promise((resolve) => { setTimeout(resolve, 1); });
 +
 +test('severalAtOnce does every item once, never more than the limit at a time', async () => {
@@ -1627,4 +1724,50 @@ index 0000000000000000000000000000000000000000..80e947e86c8137fc898c700c30d7b9a0
 +  await readOnce('shared', read);
 +  await readOnce('shared', read);
 +  assert.equal(asked, 5, 'a real run reads the database as it is now, every time');
++  await recordWhileWriting(async () => { await readOnce('shared', read); await readOnce('shared', read); }, { reads });
++  assert.equal(asked, 7, 'and so does a real run that is counted');
++});
++
++// A collection longer than one page: each page is remembered as itself, so every student's preview sees every record.
++test('eachDocument: a batch\'s dry runs see every record of a collection longer than one page, each page read once', async () => {
++  const ids = Array.from({ length: 650 }, (_, index) => `d${String(index).padStart(4, '0')}`);
++  let asked = 0;
++  const pageOf = (after, size) => ({
++    limit: (most) => pageOf(after, most),
++    startAfter: (last) => pageOf(last.id, size),
++    get: async () => {
++      asked += 1;
++      const docs = ids.filter((id) => id > after).slice(0, size).map((id) => ({ id }));
++      return { docs, size: docs.length };
++    },
++  });
++  const db = { collection: () => ({ orderBy: () => pageOf('', Infinity) }) };
++  const reads = new Map();
++  for (const student of ['first', 'second']) {
++    const seen = [];
++    // eslint-disable-next-line no-await-in-loop
++    await recordInsteadOfWriting(() => eachDocument(db, 'log', (document) => {
++      assert.ok(seen.length < ids.length, `${student}: a record is seen again`);
++      seen.push(document.id);
++    }), { reads });
++    assert.deepEqual(seen.sort(), ids, `${student} student's preview`);
++  }
++  assert.equal(asked, 3, 'three pages, read once for both');
++});
++
++// The check after a purge reads a collection in groups: a record left out between two groups would be a student's name left behind, said to be gone.
++test('findStudentTraces: every record of a collection longer than one group is read and looked at, once', async () => {
++  const student = 'zz-probe-7731';
++  const asked = [];
++  const refOf = (id) => ({ id, path: `log/${id}`, listCollections: async () => [] });
++  const log = { id: 'log', path: 'log', listDocuments: async () => Array.from({ length: 305 }, (_, index) => refOf(`d${index}`)) };
++  const db = {
++    collection: () => ({ select: () => ({ get: async () => ({ docs: [] }) }) }),
++    listCollections: async () => [log],
++    getAll: async (...refs) => { asked.push(...refs.map((ref) => ref.id)); return refs.map((ref) => ({ id: ref.id, ref, exists: true, data: () => ({ note: student }) })); },
++  };
++  const found = await findStudentTraces({ db, traces: [student] });
++  const all = Array.from({ length: 305 }, (_, index) => `d${index}`);
++  assert.deepEqual(asked, all);
++  assert.deepEqual([found.read, found.byCollection, found.places], [305, { log: 305 }, all.map((id) => `log/${id}`).sort()]);
 +});
