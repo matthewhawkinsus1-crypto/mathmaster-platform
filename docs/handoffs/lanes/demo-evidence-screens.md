@@ -28,7 +28,7 @@ Pull request 988, 168 files, mostly server code. Its own CI has not finished, so
 | `TEKS-COUNTS-SUBMITTED-WORK` | `9a8b7253a7fb` | `e7a70d4a91a7` | 10 of 10 |
 | `QUESTION-BENCH-SUBMIT-COUNTS`, on QUESTION-BENCH-READS-SECTIONS | `af92b432e522` | `c57512e35db5` | 10 of 10 |
 
-**Runs.** Row 37 alone stays on `45f9341d7e24`: four of its 9 browser jobs pass so far. The Grade Export button had not started, so it runs on this `main`, tree `67630829709c`. The joint browser set stays on `96734c77e0d3`.
+**Runs.** Row 37 alone stays on `45f9341d7e24`: three of its 9 browser jobs had passed by 13:15 UTC, the rest running. The Grade Export button had not started, so it runs on this `main`, tree `67630829709c`. The joint browser set stays on `96734c77e0d3`.
 
 ## 24 December 2026, 12:50 UTC: five cures seen on a screen
 
