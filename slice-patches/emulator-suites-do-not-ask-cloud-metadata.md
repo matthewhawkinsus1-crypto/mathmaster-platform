@@ -1,23 +1,33 @@
 # The emulator suites do not ask the cloud metadata service who they are
 
-**Second cut. Take this one:** `slice-patches/emulator-suites-do-not-ask-cloud-metadata-2.patch`
-sha256: `2398495fde65003ffba7462ec3c34ea03177322833a0542cc2bbc00991034911`
+**Third cut. Take this one:** `slice-patches/emulator-suites-do-not-ask-cloud-metadata-3.patch`
+sha256: `a23c2b9be0767ebd5b53a16c84903b6527de2163a4badec7750551baa079c1e7`
 Base: main `df50a21a8c9c63e1d60e53d56339f216e6e459f3` (the new main)
-Tree after: `afb196ca40bfc06aadcc5445e489a06c5c46e164`
-Tests only: `tests/integration/support/emulatorTransactions.mjs` and a new
-platform test. Independent of the guard patches.
+Tree after: `c88592bd7a322c02ac1f00e6a2aa4f9c75877dbe`
 
-The first cut (`…-metadata.patch`, sha256 `6c62b277f83f…c61d`, base 60a4f37aa616)
-is superseded: **on the new main its own test fails.** Nine merges brought one
-new emulator script, `test:real-rules-browser:emulator`, which does not load the
-module, and the first cut's test allowed only `test:rules` not to. The second
-cut differs in that one test: it names both. The module's change is the same.
+**Not tests only any more: one script line in `package.json` changes.** The
+rest is `tests/integration/support/emulatorTransactions.mjs` and three test files.
 
-That new script is a browser driver run with plain `node`. It loads the Admin
-SDK to seed its school. **It is not measured**, and very likely asks the
-metadata service as the others did. Making it load the module is a change to
-another lane's new driver (one import in its helper, tests only) or to its
-script line; it is not in this patch. No workflow runs that script yet.
+History of the cuts:
+- First (`…-metadata.patch`, sha256 `6c62b277f83f…`, base 60a4f37aa616): audit
+  four, TAKE WITH CHANGES. The change is right; on the new main its own test is
+  red, because #963 brought a new emulator script,
+  `test:real-rules-browser:emulator`, that does not load the module.
+- Second (sha256 `2398495fde65…`): withdrawn and removed from this folder. It
+  named that script as an unmeasured exception. Audit four had meanwhile
+  measured it: it asks both metadata addresses, once each. An exception was the
+  wrong answer.
+- Third, this one, as audit four asked: that script loads the module like the
+  41 others (`node --import ./tests/integration/support/emulatorTransactions.mjs
+  tests/browser/realRules/studentLessonJourney.mjs`), and
+  `tests/platform/realRulesBrowserHarness.test.mjs`, which holds that script's
+  exact text, expects the new text. `test:rules` stays the one exception.
+  Audit four ran that script with the module loaded: nothing asked, 25 of 25.
+  I have not run it myself.
+
+One side effect to know: the module also re-runs a transaction the emulator
+closes (its first purpose). That driver now gets that too, as every other
+browser driver against the emulator does.
 
 ## Measured first (24 December 2026, main 60a4f37aa616)
 

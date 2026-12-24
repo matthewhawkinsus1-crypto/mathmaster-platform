@@ -1,3 +1,16 @@
+diff --git a/package.json b/package.json
+index bc64f99a9..10dfb2340 100644
+--- a/package.json
++++ b/package.json
+@@ -84,7 +84,7 @@
+     "test:district-export-purge:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-district-export-purge --config tests/integration/districtExportPurge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtExportPurge/*.test.mjs\"",
+     "test:account-merge:emulator": "firebase emulators:exec --only firestore,auth --project demo-account-merge --config tests/integration/studentAccountMerge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentAccountMerge/*.test.mjs\"",
+     "test:two-district-rehearsal:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-two-district-rehearsal --config tests/integration/twoDistrictRehearsal/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs\"",
+-    "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentLessonJourney.mjs\"",
++    "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node --import ./tests/integration/support/emulatorTransactions.mjs tests/browser/realRules/studentLessonJourney.mjs\"",
+     "test:callable-boundaries:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-boundaries --config tests/integration/callableBoundaries/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableBoundaries/*.test.mjs\"",
+     "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
+     "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
 diff --git a/tests/integration/support/emulatorTransactions.mjs b/tests/integration/support/emulatorTransactions.mjs
 index 08fda8266..5bd3fdfc0 100644
 --- a/tests/integration/support/emulatorTransactions.mjs
@@ -29,10 +42,10 @@ index 08fda8266..5bd3fdfc0 100644
  export const isEmulatorClosedTransaction = (error) => error?.code === 3
 diff --git a/tests/platform/emulatorSuitesDoNotAskMetadata.test.mjs b/tests/platform/emulatorSuitesDoNotAskMetadata.test.mjs
 new file mode 100644
-index 000000000..b30019aa9
+index 000000000..a44a5abfa
 --- /dev/null
 +++ b/tests/platform/emulatorSuitesDoNotAskMetadata.test.mjs
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,81 @@
 +// An emulator suite does not ask the cloud metadata service who it is
 +// (tests/integration/support/emulatorTransactions.mjs, loaded first by every suite).
 +//
@@ -101,15 +114,12 @@ index 000000000..b30019aa9
 +  }
 +});
 +
-+test('every emulator script loads the module first, but two that are named here', () => {
++test('every emulator script loads the module first, but the rules suite, which never asked', () => {
 +  const emulator = Object.entries(scripts).filter(([, command]) => /firebase emulators:exec/.test(command));
 +  assert.ok(emulator.length >= 43);
 +  const without = emulator.filter(([, command]) => !command.includes(`node --import ${SUPPORT} `)).map(([name]) => name);
 +  // test:rules uses the rules-testing library, not the Admin SDK: 481 tests, nothing tried.
-+  // test:real-rules-browser:emulator came to main on 24 December 2026, after the measurement: a browser driver, run
-+  // with plain node, that loads the Admin SDK to seed its school. NOT MEASURED. It very likely asks as the others
-+  // did; loading the module there is its own lane's change (a script line or one import in its helper).
-+  assert.deepEqual(without, ['test:rules', 'test:real-rules-browser:emulator']);
++  assert.deepEqual(without, ['test:rules']);
 +});
 +
 +test('the one emulator test a workflow runs by itself loads the module too', () => {
@@ -117,3 +127,16 @@ index 000000000..b30019aa9
 +  assert.match(source, /^await import\('\.\.\/integration\/support\/emulatorTransactions\.mjs'\);$/m);
 +  assert.ok(source.indexOf('emulatorTransactions.mjs') < source.indexOf('canonicalPersistenceHarness.mjs'));
 +});
+diff --git a/tests/platform/realRulesBrowserHarness.test.mjs b/tests/platform/realRulesBrowserHarness.test.mjs
+index aa386139b..43407a0d8 100644
+--- a/tests/platform/realRulesBrowserHarness.test.mjs
++++ b/tests/platform/realRulesBrowserHarness.test.mjs
+@@ -47,7 +47,7 @@ test('the script runs the root configuration\'s Firestore and Auth emulators und
+   const { scripts } = JSON.parse(read('package.json'));
+   assert.equal(
+     scripts['test:real-rules-browser:emulator'],
+-    'firebase emulators:exec --only firestore,auth --project demo-real-rules-browser "node tests/browser/realRules/studentLessonJourney.mjs"',
++    'firebase emulators:exec --only firestore,auth --project demo-real-rules-browser "node --import ./tests/integration/support/emulatorTransactions.mjs tests/browser/realRules/studentLessonJourney.mjs"',
+   );
+   // No --config: the root firebase.json, whose Firestore emulator is paired with the rules that deploy.
+   assert.equal(JSON.parse(read('firebase.json')).firestore.rules, 'firestore.rules');
