@@ -40,7 +40,7 @@ Pictures in `built/`. By script, for the pictures only: the week's sessions were
 
 ## On the main it lands on: after polish set A
 
-**Use `my-path-teacher-words-after-set-a.patch`**, sha256 `d7fc7f7e65fc0c48`. On the landing base `e583a335b045`: after Home 1 to 4 (`12a27753f9fe`) it gives `7ec1a15879ad`; after all eight (`23c7b3b72d40`), `f75224ae1faa`. On the base it was read on, `c8c7f3daa0b0`: `98887c113a00` and `4870a51ffca3`.
+**Use `my-path-teacher-words-after-set-a.patch`**, sha256 `d7fc7f7e65fc0c48`. On the landing base `62ee00308b54`: after Home 1 to 4 (`7fc5a81cecd5`) it gives `2228b52f81e3`; after all eight (`821f6d83c9d9`), `b2beb8cb22ea`. On the base it was read on, `c8c7f3daa0b0`: `98887c113a00` and `4870a51ffca3`.
 
 Two source files met set A, and both sides are kept:
 
