@@ -13,7 +13,7 @@ The lanes lead's rule: `node --test` with an empty list runs every test file, em
 
 ## 2026-12-24, 09:52 UTC: main is now `96734c77e0d3`: only the three gradebook patches (2, 4, 5) needed a new cut
 
-`96734c77e0d321606b80371dcf2bb1457fea74e2` (#928, accessibility group 1). Its CI run 51557320966 was queued when the lanes lead wrote, so it is **not known green**. None of my patches is on it.
+`96734c77e0d321606b80371dcf2bb1457fea74e2` (#928, accessibility group 1). **It is green:** CI run 51557320966, first attempt, 102 passed, 0 failed, 3 skipped, read by the lanes lead at 10:39 UTC. None of my patches is on it.
 
 | Patch | On `96734c77e0d3` | Tree |
 |---|---|---|
