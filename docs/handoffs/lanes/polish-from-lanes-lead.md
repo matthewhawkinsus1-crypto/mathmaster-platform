@@ -84,6 +84,17 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Thirty-seventh gather, 06:07 UTC on 2026-12-24: 2 rows since the thirty-sixth gather
+
+Three rows on lane pages this hour repeat rows already gathered ("Teacher review" over Submit on a phone, now the owner's Q441, twice; the empty grey box above an equation answer, now with its line: `src/LiteralGrader.jsx:48`); they are not copied again.
+
+### by message, on no lane page (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher, creating a Test: the review before Create, when the Test's own check blocks | The foot of the review says "Ready to create" while the Test is blocked and the Create button is off; it counts only the review's own list. Main's own; seen by audit three in both teacher views. | yes | teacher | src/components/teacher/LessonPreflightModal.jsx:2815 on main 60a4f37aa616 | a made-up plan |
+| Teacher, creating a Test: when the Test's check fails on the server | The teacher reads the server's bare word, for example "internal", with no advice to try again. Main's own; seen by audit three. | yes | teacher | src/components/teacher/LessonPreflightModal.jsx | a made-up plan |
+
 ## Thirty-sixth gather, 05:05 UTC on 2026-12-24: 4 rows since the thirty-fifth gather
 
 ### lane-goal-setting-build @ `81cafa245` (1 new)
