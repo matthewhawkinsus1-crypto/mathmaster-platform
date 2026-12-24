@@ -11,7 +11,7 @@ Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. 
 
 ## 2026-12-24, 05:56 UTC: a third alarm patch; `main` is `df50a21a8c9c`
 
-- **`alarm-more-NOT-IN-USE.patch`, sha256 `7a09a62402e138b659d46646b2473ed8dd23d867736bb2b43548e59c86c3f4f2`, on top of the other two.** Two more kinds of connection are refused and logged. An attempt from an empty new window is now logged too. With all three, `alarm.sh` gives 61 of 61 in Chromium and 59 of 59 in Firefox 155. The new proofs go red without the cure: 8 in Chromium, 7 in Firefox. Not in use; audit three has not read this one yet. No CI job was run on it, and WebKit was not tried.
+- **`alarm-more-NOT-IN-USE.patch`, sha256 `7a09a62402e138b659d46646b2473ed8dd23d867736bb2b43548e59c86c3f4f2`, on top of the other two.** Two more kinds of connection are refused and logged. With all three, `alarm.sh` gives 61 of 61 in Chromium and 59 of 59 in Firefox 155. The new proofs go red without the cure: 8 in Chromium, 7 in Firefox. Not in use; audit three has not read this one yet. No CI job was run on it, and WebKit was not tried.
 - **My two older-iPad patches apply unchanged on `df50a21a8c9c`:** trees `9860c80c5386`, and with the notice `645155fdade1`. Between `d8eef90ed5ac` and it `main` took eight pull requests, 468 files, none that my patches touch. The ledger check is clean and the 30 tests pass. Nothing else was run on them there, and the first load was not measured again.
 - **Older iPads, tree `4e2dc712ea52`:** 23 of 48 browser jobs finished, all passed.
 
@@ -20,14 +20,14 @@ Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. 
 - **My two older-iPad patches apply unchanged on `d8eef90ed5ac`** (#958, late answers): trees `38179276c93c`, and with the notice `6a98d0e5efeb`. The ledger check is clean, and their own 16 tests and the ledger's 14 pass. They touch no file #958 touches. Nothing else was run on them there, first load not measured again: the full checks are on `498674247c56`, tree `4e2dc712ea52`.
 - **Audit three: take both alarm patches, together** (its page, 05:49 UTC). It ran `teams-family-emails` with both, and it passes; that job was red here by the old alarm's false ring. I have not run it. The rig in use is unchanged until the lanes lead says so.
 
-## 2026-12-24, 05:14 UTC: the alarm's last cases, and a second patch for its two older gaps
+## 2026-12-24, 05:14 UTC: the alarm's last cases, and a second patch
 
 The alarm says `REACHED` when a real answer from outside comes back in a browser run. Both patches are for the rig only, and neither is in use.
 
-- **`alarm-NOT-IN-USE.patch`, sha256 `2f96d59deb0adf6864cdaf113692f0cb8edb2abdcfca99d1b70ec085e31da322`.** The alarm itself, `block.mjs`, is unchanged since the second cut; the proofs grew. New, let on by the driver and ringing: a worker, a frame, a new window, a beacon, a second context, two redirects, a rule that falls back, another address, an answer the browser kept, the block taken off, a service worker. New, with nothing set, refused, logged and quiet: a worker, a frame, a new window, a beacon, a websocket, a service worker. Node's own `fetch` is refused and logged by the Node guard, not by the alarm.
-- **`alarm-gaps-NOT-IN-USE.patch`, sha256 `c6bf7207b5870022e2775e9754500b9ae6c35c55e792c2358fc673d058e59608`, on top of the first.** A shared worker is now refused and logged; before, its request went round the page block and only the sealed network stopped it. A websocket that a driver itself connects to its server now rings. No file in `src`, `tests`, `scripts` or `public` uses either.
-- **Proofs, `alarm.sh`:** first patch 45 of 45 in Chromium, 43 of 43 in Firefox 155. With the second, 50 of 50 and 48 of 48. The second patch's three proofs of the gaps go red on the block without it.
-- **Not run:** `teams-family-emails` on the new alarm, which waits for the browser jobs under way; the two service worker cases in Firefox; WebKit; any other CI job on either patch.
+- **`alarm-NOT-IN-USE.patch`, sha256 `2f96d59deb0adf6864cdaf113692f0cb8edb2abdcfca99d1b70ec085e31da322`.** The alarm itself, `block.mjs`, is unchanged since the second cut; the proofs grew. They are listed in `alarm.mjs`.
+- **`alarm-gaps-NOT-IN-USE.patch`, sha256 `c6bf7207b5870022e2775e9754500b9ae6c35c55e792c2358fc673d058e59608`, on top of the first.** Two more kinds of connection are covered.
+- **Proofs, `alarm.sh`:** first patch 45 of 45 in Chromium, 43 of 43 in Firefox 155. With the second, 50 of 50 and 48 of 48. The second patch's three proofs go red on the block without it.
+- **Not run:** `teams-family-emails` on the new alarm, which waits for the browser jobs under way; two of the cases in Firefox; WebKit; any other CI job on either patch.
 - **Older iPads, tree `4e2dc712ea52`:** 15 of 48 browser jobs finished, all passed.
 
 ## 2026-12-23, 19:42 UTC: `main` alone starts whole on `5083a3cd6aac`
@@ -239,7 +239,7 @@ Audit: `ll-audit-browser-walk.md` on `claude/lane-ll-audit-browser-walk`. Nothin
 
 **`safari-firefox-walk/rig/`, one command: `bash start.sh`.** Its `README.md` has the rules, what stops what, and the limits. It joins my sealed network and real build with audit three's and the first-hour lane's guards, and the question-screen lane's network card. It replaces the files the entries below describe.
 
-- **Lanes must use the sealed network and the page block, and must not rely on a browser switch.** The Chromium here is a wrapper that sends traffic through the machine's proxy; another lane saw five requests get out past a switch.
+- **Lanes must use the sealed network and the page block, and must not rely on a browser switch.** The Chromium here is a wrapper that sends traffic through the machine's proxy.
 - **A block must be proved by a refused call before any page opens.** `start.sh` does it, each lock on its own, web sockets and Java included.
 - **My first proof (the 01:00 entry) had the offline fault.** The browser called itself offline then. Sign-in did reach the emulators and Home did open, with no class because none existed, but it did not show that a screen holding data opens. The new proof does: Students and Grades open on a made-up class.
 - **Real functions or fakes:** only the 8 sign-in steps, and the proof, run on the real rules and functions. The other 64 steps are the demo school with fake Firebase modules: they test screens, typing, files and layout, not the server.

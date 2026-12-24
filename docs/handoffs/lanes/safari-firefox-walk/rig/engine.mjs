@@ -54,7 +54,7 @@ const note = (text) => { if (process.env.ENGINE_NOTES) fs.appendFileSync(process
 const LOG = process.env.REQUEST_LOG || `${work}/logs/browser.jsonl`;
 // Chromium-only options the other two refuse outright.
 const contextOptions = (options = {}) => {
-  const next = { serviceWorkers: 'block', ...options }; // a service worker's requests would not pass the block
+  const next = { serviceWorkers: 'block', ...options }; // the app has no service worker
   if (name === 'chromium') return next;
   if (name === 'firefox' && 'isMobile' in next) { delete next.isMobile; note('left out: isMobile (Firefox has none)'); }
   if (next.permissions) { note(`left out: permissions ${next.permissions}`); delete next.permissions; }

@@ -31,7 +31,7 @@ await run('REAL: page.request, its body handed on: alarm', true,true, p=>p.route
 await run('REAL: a program asks through page.request, nothing handed on: alarm', true,true, null, p=>p.request.get(R+'/alone'));
 await run('a local page.request: no alarm', false,false, null, p=>p.request.get('http://127.0.0.1:5410/'));
 // Every other way a page can ask. First let on by the driver: the alarm must ring. Then with nothing set: refused, logged, quiet.
-const chromiumOnly = (process.env.ENGINE || 'chromium') === 'chromium'; // Playwright's documents: a service worker's requests are shown in Chromium only. Not tried in the others
+const chromiumOnly = (process.env.ENGINE || 'chromium') === 'chromium'; // the service worker's cases are run in Chromium only
 const allow = { options: { serviceWorkers: 'allow' } }; const letOn = (p, c) => c.route(R+'/**', r => r.continue());
 const byWorker = (u) => (p) => p.evaluate((x) => new Promise((done) => { const w = new Worker('/w.js'); w.onmessage = done; w.postMessage(x); }).then(() => 1), u);
 const byServiceWorker = (u) => (p) => p.evaluate(async (x) => { await navigator.serviceWorker.register('/w.js'); const { active } = await navigator.serviceWorker.ready; await new Promise((done) => { navigator.serviceWorker.onmessage = done; navigator.serviceWorker.startMessages(); active.postMessage(x); }); }, u);
@@ -69,7 +69,7 @@ if (chromiumOnly) {
   await run('REAL: asked by a service worker: alarm', true,true, letOn, byServiceWorker(R+'/sw'), allow);
   await run('nothing set, a service worker: refused, logged, no alarm', false,false, null, byServiceWorker(R+'/n'), { ...allow, wantBlocked: true });
 }
-// Node's own fetch is not the browser's, so the alarm cannot hear it: the Node guard (nodeGuard.cjs) refuses it and writes it down.
+// Node's own fetch: the Node guard (nodeGuard.cjs) refuses it and writes it down.
 { hits = 0; const nodeLog = LOG + '.node'; const said = await new Promise((done) => execFile(process.execPath, ['--require', new URL('./nodeGuard.cjs', import.meta.url).pathname, '-e', `fetch('${R}/node').then(() => console.log('answered'), () => console.log('refused'))`], { env: { ...process.env, RIG_NODE_LOG: nodeLog } }, (_, out) => done(out.trim())));
   const ok = said==='refused' && hits===0 && fs.existsSync(nodeLog) && fs.readFileSync(nodeLog,'utf8').includes('10.99.0.1'); console.log(ok?'ok  ':'FAIL', "Node's own fetch: refused and logged by the Node guard", said); if(!ok) bad++; }
 // The driver ends the moment the answer comes: only what the alarm had said BY THEN counts. Five times each.

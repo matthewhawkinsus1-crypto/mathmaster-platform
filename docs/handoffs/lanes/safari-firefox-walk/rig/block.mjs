@@ -16,7 +16,7 @@ const answered = (kind, asked) => { const fetch = kind.fetch; kind.fetch = async
 // A websocket the driver itself connects to its server (ws.connectToServer) is let out by the driver: the alarm rings as it does so.
 let hearing = false; const hear = (ws) => { if (hearing) return; hearing = true; const kind = Object.getPrototypeOf(ws); const connect = kind.connectToServer; kind.connectToServer = function (...given) { if (!LOCAL.test(this.url())) ring({ url: () => this.url(), status: () => 'websocket' }); return connect.apply(this, given); }; };
 // No page gets one of these here: the attempt is refused, and logged by asking the block for an address that is nowhere.
-// An empty new window's own requests are not logged, so there the window that opened it asks.
+// In an empty new window or frame, the window that opened it asks.
 const notHere = () => {
   const asks = () => { let w = window; try { while (w.location.protocol === 'about:') { const up = w.opener || (w.parent !== w ? w.parent : null); if (!up?.fetch) break; w = up; } } catch { /* another site's window */ } return w; };
   for (const name of ['SharedWorker', 'RTCPeerConnection', 'webkitRTCPeerConnection', 'WebTransport']) if (name in window) window[name] = class { constructor(to) { const said = typeof to === 'string' ? to : JSON.stringify(to?.iceServers || String(to ?? '')); asks().fetch(`https://${name.toLowerCase()}.invalid/?${encodeURIComponent(said)}`).catch(() => {}); throw new DOMException('refused by the rig: this would go round the block', 'SecurityError'); } };

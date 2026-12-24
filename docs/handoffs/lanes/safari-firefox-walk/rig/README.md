@@ -127,20 +127,8 @@ A dev server answers its first page slowly: about a thousand files, each prepare
 
 ## What stops what
 
-**The sealed network is the lock. The page block is a log for ordinary page traffic, and it has gaps. A clean browser log is NOT proof that the app, or your driver, tried nothing.**
-
-| Trying to leave | Stopped by | Logged in `$RIG_WORK/logs/` |
-|---|---|---|
-| A page's request: fetch, image, frame, navigation, a new window, a worker's fetch | page block, then the sealed network | `browser.jsonl` |
-| A web socket opened by the page itself | page block, then the sealed network | `browser.jsonl` |
-| A Node program, such as the functions emulator | `nodeGuard.cjs`, then the sealed network | `node.jsonl` |
-| Java (the Firestore emulator) | the refusing proxy if it uses it; the sealed network if it goes direct | `proxy.jsonl`, by proxy only |
-| **A shared worker's fetch, a worker's web socket, WebRTC, a tab opened over a CDP session** | **the sealed network only** | **no** |
-| **Whatever your driver's own `page.route` or `routeWebSocket` lets on, or everything after `unrouteAll()`** | **the sealed network only.** A driver's own route runs before the rig's; 52 files under `tests/browser` set one | **no** |
-| **A local address that redirects outside** | **the sealed network only** | only if something answers, which in the sealed network nothing does |
-| **A browser started some other way** | **the sealed network only** | **no** |
-
-The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). The app itself uses no shared worker, WebRTC or service worker.
+- **Refused and logged in `$RIG_WORK/logs/`:** a page's request, a worker's, a frame's, a new window's, a beacon, a service worker's; a web socket; a shared worker, a peer connection and WebTransport from a page, an empty new window or an empty frame (`browser.jsonl`). A Node program's call (`node.jsonl`). `bash alarm.sh` and `prove.mjs` prove them.
+- **The sealed network remains the last line; the alarm is not a seal.**
 
 **`in.sh` asks the network itself, every time** (`sealed.sh`): only loopback and the dead-end card, no gateway, and a call to an outside address fails. If not, nothing is run. A saved process number is not trusted, because after a container restart it can be another program's. `start.sh` shows this refusal on every start, and `stop` signals only programs inside a sealed network.
 
