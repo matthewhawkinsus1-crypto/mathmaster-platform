@@ -44,9 +44,28 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `45f9341d7` (#954, 24 December): every patch applies as it is
+
+**Nothing is cut again. Every file and sha256 in the `df50a21a8` table below stands.** Each was tried on `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` had no CI result yet when this was written.
+
+| Patch | Tree on `45f9341d7` |
+|---|---|
+| ASVAB-1, then 2, 3, 5, 6, each on the one before | `58be762ed1d6`, `81deea7bed3b`, `a5b6e5454364`, `16e7b7c15369`, `f5332455dbb7` |
+| ASVAB-WATER-LEVEL | `d41d8d38fd72` |
+| on it, the two SECURE-TEST patches | `6f9e1953a473`, `86b057775a88` |
+| on them, WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL | `ba89fdb8f2d0` |
+| EXAM-PRACTICE-COMES-LATER | `3a316da53def` |
+| REPORT-SAVED-PATH-SETTINGS | `53a2df0adc54` |
+| STORED-RECORDS-FIT | `540233a8a0a8` |
+
+- No patch here touches a file #954 changed. #954 does change shared grading code the checker marks answers with. The checker's own tests pass on it, with no new fault.
+- The emulator suite of the report and STORED-RECORDS-FIT ran with both in: 38 of 38 pass.
+- No full run on this `main`. The full runs are on `df50a21a8`.
+- PATH-B is still **DO NOT TAKE**, and was not tried.
+
 ### On `main` `96734c77e` (#928, 24 December): every patch applies as it is
 
-**Nothing is cut again. Every file and sha256 in the table below stands.** Only the trees differ. Each was tried on `96734c77e0d321606b80371dcf2bb1457fea74e2` (tree `445bad634391`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` had no CI result yet when this was written.
+**Nothing is cut again. Every file and sha256 in the table below stands.** Only the trees differ. Each was tried on `96734c77e0d321606b80371dcf2bb1457fea74e2` (tree `445bad634391`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` is green: CI run 51557320966, 102 passed, 0 failed, 3 skipped, as read by the lanes lead.
 
 | Patch | Tree on `96734c77e` |
 |---|---|

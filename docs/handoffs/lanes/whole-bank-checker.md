@@ -12,6 +12,8 @@
 
 ## Where it stands
 
+**`main` is now `45f9341d7` (#954, 24 December).** Every live patch applies with the same sha256, with the ledger and its own tests clean. None touches a file #954 changed. The checker still finds no new fault, though #954 changes shared grading code. [The trees](../../../slice-patches/README.md).
+
 **ASVAB-WATER-LEVEL with the checker on it is run, with no red (24 December), on `df50a21a8`, tree `409a7d90bcb3`.** The platform suite has 22,945 pass, 0 fail, 2 skipped, and the checker's test is green. 7 of 7 browser jobs pass (rig `ea9fbd901`). The emulator suites did not run on this tree. Both patches stay held for the owner. [What ran and what did not](../../../slice-patches/README.md).
 
 **`main` is now `96734c77e` (#928, 24 December).** Every live patch applies with the same sha256, with the ledger and its own tests clean. None touches a file #928 changed. The platform suite and seven browser jobs on ASVAB-WATER-LEVEL with the checker on it had already started on `df50a21a8`, and finish there. [The trees](../../../slice-patches/README.md).
