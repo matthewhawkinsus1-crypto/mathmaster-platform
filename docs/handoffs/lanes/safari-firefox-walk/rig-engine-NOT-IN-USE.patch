@@ -1,5 +1,5 @@
 diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/README.md b/docs/handoffs/lanes/safari-firefox-walk/rig/README.md
-index bfe4f9549..5b71473f0 100644
+index bfe4f9549..5bdaf77d4 100644
 --- a/docs/handoffs/lanes/safari-firefox-walk/rig/README.md
 +++ b/docs/handoffs/lanes/safari-firefox-walk/rig/README.md
 @@ -54,6 +54,14 @@ If you copied the rig's folder instead, copy the whole folder again: `block.mjs`
@@ -8,7 +8,7 @@ index bfe4f9549..5b71473f0 100644
  
 +### `--engine firefox`: CI's jobs in another browser
 +
-+`PW_ENGINES=<folder the browser is in> node ci.mjs <your checkout> --engine firefox --only '<job>'`. **This is not CI's condition: report it beside the plain run, never instead of it.** Results have a folder of their own, ending in `-firefox`.
++`PW_ENGINES=<folder the browser is in> node ci.mjs <your checkout> --engine firefox --only '<job>'`. **This is not CI's condition: report it beside the plain run, never instead of it.** Results have a folder of their own, ending in `-firefox`, or in `-firefox-cdp-standin` with `CDP_STANDIN=1`. With `STANDIN` set it is refused: that runs Chromium. Give the browser's version from the log with every result.
 +
 +- The page block is proved in that browser, by a refused and logged call, before any step. If it is not, no step runs and the job ends with 97.
 +- A driver that asks for Chromium's own tools (a CDP session) stops there, and that is the driver, not the page. `CDP_STANDIN=1` lets it go on: the call is not done, and `engine-notes.txt` lists each one as `NOT DONE`. What the driver then says about memory, freezing, slowness or text size means nothing.
@@ -18,7 +18,7 @@ index bfe4f9549..5b71473f0 100644
  
  **Only for work on `main` `c9734b4b6bbe` or earlier.** From `474dd9eef5ed` on the driver does not need it: run it plain.
 diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/ci-job.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/ci-job.mjs
-index f4806c76f..e5d70f248 100644
+index f4806c76f..a0fb7cd1c 100644
 --- a/docs/handoffs/lanes/safari-firefox-walk/rig/ci-job.mjs
 +++ b/docs/handoffs/lanes/safari-firefox-walk/rig/ci-job.mjs
 @@ -20,7 +20,15 @@ if (tried.out || !tried.online || !/control\.example\/job/.test(fs.readFileSync(
@@ -32,7 +32,7 @@ index f4806c76f..e5d70f248 100644
 +  const before = fs.readFileSync(process.env.REQUEST_LOG, 'utf8').length; const said = spawnSync(process.execPath, ['--input-type=module', '-e', `const { chromium } = await import('/mnt/rig/engine.mjs'); const b = await chromium.launch(); const p = await b.newPage(); const out = await p.evaluate(async () => ({ out: await fetch('https://control.example/engine', { mode: 'no-cors' }).then(() => true, () => false), online: navigator.onLine })); console.log(JSON.stringify({ ...out, version: b.version() })); await b.close();`], { env: { ...process.env, ...other }, encoding: 'utf8' });
 +  let proof = {}; try { proof = JSON.parse(said.stdout.trim().split('\n').at(-1)); } catch { /* it did not start */ }
 +  if (proof.out !== false || !proof.online || !/control\.example\/engine/.test(fs.readFileSync(process.env.REQUEST_LOG, 'utf8').slice(before))) { console.log(`REFUSED: the page block is not proved in ${job.engine} (${JSON.stringify(proof)} ${said.stderr.slice(0, 400)}). No step was run.`); process.exit(97); }
-+  console.log(`[rig] NOT CI'S CONDITION: the steps run in ${job.engine} ${proof.version}; the page block is proved in it`);
++  console.log(`[rig] NOT CI'S CONDITION: the steps run in ${job.engine} ${proof.version}${process.env.CDP_STANDIN ? ', with what Chromium\'s own tools would do NOT DONE' : ''}; the page block is proved in it`);
 +}
 +const base = { ...process.env, ...other, PATH: `/mnt/rig/ci-node:${process.env.PATH}`, RIG_NODE: process.execPath, RIG_LIMIT: String(job.limit), TZ: job.zone, CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: job.context.github.event_name, RUNNER_TEMP: '/tmp', GITHUB_WORKSPACE: '/mnt/copy', GITHUB_ENV: '/tmp/github-env', GITHUB_OUTPUT: '/tmp/github-output', GITHUB_STEP_SUMMARY: '/tmp/github-summary' };
  if (fs.existsSync('/mnt/job/passed')) base.RIG_PASSED = '/mnt/job/passed';
@@ -51,7 +51,7 @@ index 12e36b35c..5f3c0f1fc 100644
  # has them under a layer of its own, so what it writes there stays with it: the harnesses keep their build caches in
  # node_modules/.vite-*, and a cache rebuilt by one job was missing files the other still asked for. Every cache starts empty, as on CI.
 diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs
-index 95eadcaff..0b3f81d96 100644
+index 95eadcaff..51103c145 100644
 --- a/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs
 +++ b/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs
 @@ -5,6 +5,7 @@
@@ -71,25 +71,27 @@ index 95eadcaff..0b3f81d96 100644
  const tree = fs.realpathSync(where); const work = path.resolve(process.env.RIG_WORK || '/tmp/mathmaster-rig'); fs.mkdirSync(`${work}/ci`, { recursive: true });
  const git = (args, env = {}) => execFileSync('git', ['-C', tree, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, ...env } }).trim();
  // The checkout's files as they are now, as a git tree. A throwaway index is used, so nothing is staged for you.
-@@ -26,6 +27,8 @@ for (const at of [modules, fmodules]) if (fs.lstatSync(`${at}/node_modules`, { t
+@@ -26,6 +27,10 @@ for (const at of [modules, fmodules]) if (fs.lstatSync(`${at}/node_modules`, { t
  const read = await readJobs({ tree, modules, event, files, baseSha: from || '' }); const { others } = read;
  // The second run of a job is a job of its own, with a name, a folder and a result of its own: it can never stand in for the plain one.
  const jobs = flag('--still-window') ? read.jobs.flatMap((j) => [j, { ...j, plain: j.name, name: `${j.name} STILL WINDOW, NOT CI`, pretend: 'stillwindow' }]) : read.jobs;
 +const engine = value('--engine', 'chromium'); if (!['chromium', 'firefox', 'webkit'].includes(engine)) throw new Error(`no such engine: ${engine}`);
 +if (engine !== 'chromium' && !fs.existsSync(process.env.PW_ENGINES || '')) { console.error('REFUSED: --engine needs PW_ENGINES=<the folder that browser is in>'); process.exit(2); }
++// STANDIN runs Chromium under another browser's name: its result must never be filed as that browser's.
++if (engine !== 'chromium' && process.env.STANDIN) { console.error(`REFUSED: STANDIN is set, so Chromium would run under ${engine}'s name. Unset it.`); process.exit(2); }
  const only = new RegExp(value('--only', '.')); const chosen = jobs.filter((j) => j.runs && (only.test(j.name) || j.steps.some((s) => s.commands.some((c) => only.test(c)))));
  // A name that matches nothing runs nothing, and that must not look like a pass. Each name between bars is asked for on its own ("a|b" with b misspelt ran only a).
  if (flag('--only') && !flag('--list')) {
-@@ -33,7 +36,7 @@ if (flag('--only') && !flag('--list')) {
+@@ -33,7 +38,7 @@ if (flag('--only') && !flag('--list')) {
    const missing = names.filter((name) => !name || !hit(chosen, name));
    if (missing.length) { for (const name of missing) console.error(name && hit(jobs, name) ? `REFUSED: "${name}" names a job CI would not run for this change (--list says why). Without --base it runs.` : `REFUSED: --only "${name}" matches no job and no command. A job's name holds its workflow's: --list shows them.`); console.error('Nothing was run.'); process.exit(2); }
  }
 -const out = `${work}/ci/${state.slice(0, 12)}${event === 'schedule' ? '-nightly' : event === 'push' ? '-main' : ''}-cifonts`; /* results from before the runner drew in CI's fonts are not taken for these */ const folder = (j) => `${out}/${j.name.replace(/[^\w.-]+/g, '-')}`;
-+const out = `${work}/ci/${state.slice(0, 12)}${event === 'schedule' ? '-nightly' : event === 'push' ? '-main' : ''}-cifonts${engine === 'chromium' ? '' : `-${engine}`}`; /* results from before the runner drew in CI's fonts are not taken for these */ const folder = (j) => `${out}/${j.name.replace(/[^\w.-]+/g, '-')}`;
++const out = `${work}/ci/${state.slice(0, 12)}${event === 'schedule' ? '-nightly' : event === 'push' ? '-main' : ''}-cifonts${engine === 'chromium' ? '' : `-${engine}${process.env.CDP_STANDIN ? '-cdp-standin' : ''}`}`; /* a run with checks NOT DONE is never taken for a plain one */ /* results from before the runner drew in CI's fonts are not taken for these */ const folder = (j) => `${out}/${j.name.replace(/[^\w.-]+/g, '-')}`;
  const rows = (file) => { try { return fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('\t')); } catch { return []; } };
  const status = (j) => { try { return fs.readFileSync(`${folder(j)}/exit`, 'utf8').trim(); } catch { return ''; } };
  console.log(`checkout ${head.slice(0, 9)}, files as they are now ${state.slice(0, 12)}, as CI's ${event}${base ? `: ${files.length} file(s) changed since ${from.slice(0, 9)}` : ''}`);
-@@ -57,7 +60,7 @@ const run = async (j) => {
+@@ -57,7 +62,7 @@ const run = async (j) => {
    for (const d of ['tmp', 'layer', 'copy']) { fs.rmSync(`${dir}/${d}`, { recursive: true, force: true }); fs.mkdirSync(`${dir}/${d}`); }
    // What passed is not run again, unless a later step of the job judges what the command wrote: then the job is run whole.
    const old = rows(`${dir}/commands.tsv`); fs.rmSync(`${dir}/passed`, { force: true }); if (j.pure && old.length) fs.writeFileSync(`${dir}/passed`, `${old.filter((r) => r[1] === '0').map((r) => `${r[0]} ${r[3]}`).join('\n')}\n`);

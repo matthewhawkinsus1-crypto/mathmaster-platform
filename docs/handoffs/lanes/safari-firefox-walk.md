@@ -2,6 +2,11 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 14:56 UTC: a correction, and the new cut of the Firefox option
+
+- **I wrote that a Test Cycle taken to the end passes in Firefox. That was one run.** Run seven times (`main` `45f9341d7e24` once, `8397800f19fe` six times), it is red twice, at "a Test in progress can be locked for review". In Chromium it has never been red here. The cause is part of the matter for secure Tests that is with the lanes lead.
+- **`rig-engine-NOT-IN-USE.patch`, new cut, sha256 `74de6fd09c14e7d03249d47226ab6c80394941d5bcd0ba9e39dcd90d4756f74a`,** on the rig as it is now, with audit three's two changes: refused, exit 2, when the setting is on that puts Chromium under another browser's name; and a folder of its own for a run where some checks are not done. Both tried. The block is proved in Firefox 155.0 before the steps, as before. Not in use.
+
 ## 2026-12-24, 14:43 UTC: the `--only` cure is in the rig; every Firefox result has its version
 
 - **The rig now refuses a name that matches no job,** after audit three's "take". On the rig as published: the page block and the sealed network proved in Chromium 159.0 and in Firefox 155.0; `alarm.sh` 61 of 61 and 59 of 59; a wrong name, exit 2, nothing run; a right name, 1 job of 1, pass. A lane that has `ea9fbd901` may keep it and report the number of jobs that ran.
@@ -45,7 +50,7 @@ Playwright's Firefox 155.0 on Linux, Chromium as control. It is not Firefox on a
 
 | CI job | Chromium | Firefox |
 |---|---|---|
-| `pass3-test-cycle-lifecycle`: a whole Test Cycle, teacher and students, to the end | pass | pass |
+| `pass3-test-cycle-lifecycle`: a whole Test Cycle, teacher and students, to the end | pass, every run | **corrected 24 December: 5 of 7 runs pass, 2 red at one check.** The rest of the job passes in all 7. Part of the matter for secure Tests that is with the lanes lead |
 | `pass3-test-cycle-rich-tools`: the tools inside a Test | pass | pass |
 | `pass3-live-challenge-shell`: Live Challenge played whole, a class of 40 included | pass | every game plays through; see below |
 | `pass3-secure-screens` | pass | red; **one matter for secure Tests: with the lanes lead** |
