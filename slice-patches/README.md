@@ -2,7 +2,7 @@
 
 **24 December 2026.** Merged: TIPS-RENAME (#894), WRITING-STANDARD (#897), and MOVING-EQUATIONS, MOVING-GRAPHS, MOVING-BACK, NOTES-CLOZE and NOTES-TESTS together (#923). Left: PLATFORM-WORDS (open as #972; the owner said yes to its merge when green, Q393), NEW-VIEW-CHECK (test files only), and NEW-VIEW-CHECK-IN-CI (approved, Q404; it goes in after NEW-VIEW-CHECK, which is open as #973). Each of the two applies by itself on `main` `498674247c56`. `main` has since moved to `60a4f37aa616`: both still apply there, alone and together, in either order (together: tree `25d71fdbd848`). The full suite has not been run on that `main`. The merged patches' trees below are from the older `main` they were gated on.
 
-`main` moved to `df50a21a8` on 24 December. #972 needs a join (`JOIN-972-df50a21a8.patch`, the two test-side files that clash, on top of `main`'s own copies; tree `0d0a29d39be9`). NEW-VIEW-CHECK and NEW-VIEW-CHECK-IN-CI still apply unchanged: trees `43413335f8c8` alone and `2c10ebf8adbb` together.
+`main` moved to `df50a21a8` on 24 December. #972 needs a join (`JOIN-972-df50a21a8.patch`, the two test-side files that clash, on top of `main`'s own copies; tree `0d0a29d39be9`). Audit six takes it, and its full gate passed: 22,898 tests, 22,896 pass, 0 fail, 2 skipped. NEW-VIEW-CHECK and NEW-VIEW-CHECK-IN-CI still apply unchanged: trees `43413335f8c8` alone and `2c10ebf8adbb` together.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges? |
 | --- | --- | --- | --- |
