@@ -41,11 +41,11 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-546, third cut `530dd48db109…`, on top of ROW-533-534, tree `ee574ea4a09a` | **TAKE**, once the lane's full run is clean and the owner says yes. Must land together with ROW-533-534. Replaces `9aa5daa35d36…`. Hosting only **Full run clean** on tree `1ca38f591f7c`: 22,687 tests, 0 failed, 2 skipped; emulator 710 of 710 (the lane's report). Only the owner's yes is left |
 | ROW-549, second cut `03e062de413d…`, marking of an absolute value over a number | **TAKE**, once the lane's full run is clean. Same code as `c9da5983f479…`, one test more. Needs a Functions deploy, with or before Hosting |
 | ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, once the lane's full run is clean. Needs a Functions deploy, with or before Hosting |
-| ROW-555, second cut `bba1e1a63585…`, fractions in three more list boxes | **TAKE**, once the lane's full run is clean. Replaces `8367c20feed4…`. Needs a Functions deploy, with or before Hosting |
+| ROW-555, third cut `954ac47963a4…`, fractions in three more list boxes | **TAKE**, once the lane's full run is clean. Replaces `bba1e1a63585…`. Needs a Functions deploy, with or before Hosting |
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
-| ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **TAKE**, once the lane's full run is clean and the owner has chosen on one-digit roundings. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
-| ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **TAKE**, on the same two conditions, after the bridge. Functions with or before Hosting |
-| ROW-556 `b9c07f97e65c…`, every tool's number box takes a fraction | **TAKE WITH CHANGES**: one box and some tests. Functions with or before Hosting |
+| ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **TAKE**, once the lane's full run is clean (the lane reports the owner chose option A on one-digit roundings). Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
+| ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **TAKE**, on the same condition, after the bridge. Functions with or before Hosting |
+| ROW-556, second cut `a499653ec383…`, every tool's number box takes a fraction | **TAKE**, once the lane's full run is clean. Replaces `b9c07f97e65c…`. Functions with or before Hosting |
 | HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
 | CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off, once its full run is clean |
@@ -1335,7 +1335,17 @@ Not weaker: laptop and Chromebook read the bar as before, and the phone now read
 
 One sentence on the card and one test. The card tests pass on my copy of the seventeen. It is not one of the seventeen.
 
-## ROW-556 (`b9c07f97e65c…`): TAKE WITH CHANGES
+## ROW-556, second cut (`a499653ec383…`): TAKE, once the full run is clean
+
+- Against the first cut: one line of program code, in the composition and inverse tool, and tests. All three things owed are there, and all four asked for.
+- That tool, old marker against new: 8,214 cases, no mark or score changed, page and server agree. "2/" and words such as "none" are now "not an answer yet", as in the other tools.
+- Eight faults of mine, one for each thing owed or asked in the marking and on the screens: all red.
+- The whole browser check, desktop and phone: exit 0, 173 of 173. 230 of 230 nearby tests, lint 0.
+- Not run by me: the full suite, and the ledger on this cut.
+
+**ROW-555, third cut (`954ac47963a4…`).** Compared line by line with the second cut: one ledger line moved, no code changed. The verdict stands.
+
+## ROW-556 (`b9c07f97e65c…`): first cut, replaced
 
 I built it on #954 joined with main, not on the lane's join. I read every hunk.
 
