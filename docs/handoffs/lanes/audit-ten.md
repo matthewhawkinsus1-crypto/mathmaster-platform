@@ -44,8 +44,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-555, third cut `954ac47963a4…`, fractions in three more list boxes | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Replaces `bba1e1a63585…`. Needs a Functions deploy, with or before Hosting |
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
 | ROW-412-LAPTOP `1699bf8535c9…`, an answer box left under the button bar, on main `45f9341d7` | **TAKE**. The lane's full run is clean. One correction to its note: with the Warm-Up banner pinned, 200% text at 1366 by 768 is not mended either. Owner's yes, students see it. Hosting only |
-| ROW-BRIDGE-SMALL-VALUES, final cut `72bd47f6b4a6…`, small answers in the exponent and logarithm tool, on main `45f9341d7` | **TAKE**, final: the lane's full run is clean. An answer exactly 5% off is now right. Replaces `c4faa1424b22…` and `038f3d21efdc…`. Functions with or before Hosting |
-| ROW-SEQUENCE-SMALL-VALUES, final cut `60744e3e72fa…`, the same rule in the Sequence Explorer, on top of the bridge | **TAKE**, final: the lane's full run is clean. Replaces `3012ad87fc91…` and `1c3c5cbe3dd6…`. If both land as one pull request, three ledger records must be cut again (below) |
+| ROW-BRIDGE-SMALL-VALUES, final cut `72bd47f6b4a6…`, small answers in the exponent and logarithm tool, on main `45f9341d7` | **TAKE**, final: the lane's full run is clean. The owner said yes on 24 December (Q488). An answer exactly 5% off is now right. Replaces `c4faa1424b22…` and `038f3d21efdc…`. Functions with or before Hosting |
+| ROW-SEQUENCE-SMALL-VALUES, final cut `60744e3e72fa…`, the same rule in the Sequence Explorer, on top of the bridge | **TAKE**, final: the lane's full run is clean. The owner said yes on 24 December (Q488). Replaces `3012ad87fc91…` and `1c3c5cbe3dd6…`. If both land as one pull request, three ledger records must be cut again (below) |
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **DO NOT TAKE this cut: my TAKE is withdrawn.** An answer exactly 5% off is sometimes refused (0.07 for 1/15). The lane found it and is cutting again. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **DO NOT TAKE this cut: my TAKE is withdrawn.** Same fault, in the helper both share. Functions with or before Hosting |
 | ROW-556, recut `1983d2f0f7fa…`, every tool's number box takes a fraction | **TAKE**, final: **full run clean** on tree `ff5e51244836` (23,038 tests, 0 fail; the lane's browser check of the boxes 173 of 173). Same code and tests as `a499653ec383…`. Functions with or before Hosting |
@@ -116,7 +116,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-READER-KNOWS-FUNCTIONS and its TESTS | Replaced by the next row. **My TAKE was wrong:** I did not try a function's name in capitals |
 | GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
 | GRADER-POWER-BASE-IS-ONE-NUMBER `3b0aaf0e4ec6…` (row 573), on row 40's pair | **TAKE**, final; the lane's full run is clean. Owner's yes. Watch the first load beside BLANK-SUBMIT |
-| The lighter Home and the grading fixes, cut for main after polish set A (on tree `c8c7f3daa0b0`), in this order: HOME-WITHOUT-GRADERS `ebf1e2e8f89b…`, GRADER-LOG-AFTER-A-LETTER `e20cf65d668a…`, GRADER-READER-KNOWS-FUNCTIONS-THREE `9cdbce19e66a…`, GRADER-POWER-BASE-IS-ONE-NUMBER `db0c7f2e1313…`, GRADER-NEGATIVE-IN-BRACKETS `9e5a4c143b85…` | **TAKE**, all five, once the lane's full run on `65603fd420c9` is clean. Land these and no earlier cut. The first has the owner's yes (Q468); the other four change marks and need it |
+| The lighter Home and the grading fixes, cut for main after polish set A (on tree `c8c7f3daa0b0`), in this order: HOME-WITHOUT-GRADERS `ebf1e2e8f89b…`, GRADER-LOG-AFTER-A-LETTER `e20cf65d668a…`, GRADER-READER-KNOWS-FUNCTIONS-THREE `9cdbce19e66a…`, GRADER-POWER-BASE-IS-ONE-NUMBER `db0c7f2e1313…`, GRADER-NEGATIVE-IN-BRACKETS `9e5a4c143b85…` | **TAKE**, all five, final: the lane's full run on `65603fd420c9` is clean (23,300 tests, 0 fail, 2 skipped). Land these and no earlier cut. The first has the owner's yes (Q468); the other four change marks and need it |
 | GRADER-FUNCTION-POWERS-IN-FRACTIONS `4beb2bc82b43…`; for main after polish set A `65c6189401e8…`, on the five above | **TAKE**, final; the lane's full run on `efd470a35608` is clean, and only two test lines came after it. Owner's yes: it changes marks |
 | HOME-WITHOUT-GRADERS `1048ef8f899b…`, on main `df50a21a8` | **TAKE**, final; the lane's full run is clean. **The owner said yes on 24 December (Q468).** On main `8397800f1` (#988) it goes on without a clash, tree `ed8b0893fa1d`. Lands before rows 40 and 573, the bracket fix and BLANK-SUBMIT. Hosting and Functions |
 | GRADER-NEGATIVE-IN-BRACKETS, third cut `9cfe75a4de13…`, on row 573 | **TAKE**, final. The change I asked for is in, with its tests; the lane's full run is clean. Owner's yes; after HOME-WITHOUT-GRADERS. One ledger record to join on main `45f9341d7`. Replaces `1b93d1d38c5f…` and `b07a39ace061…` |
@@ -638,6 +638,15 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
 
+## The base moved once more (24 December, 14:30 UTC): nothing to read again
+
+Main is `6bb850097` (#990, #991 and #992 merged). With #993, LATE-ANSWERS-ON-RESULTS `770f174d30e3…`, the three screens joins and set A, main after set A is tree `62ee00308b54`; I rebuilt it and got the same. It differs from `3641bbfb520f` in five files: one plan page and four test files. None of my patches touches any of them, so every reading and run below holds, and each patch goes on unchanged. The trees, each on the one before:
+
+- **The four empty-answer patches on the base:** `59ed47468a19`, `e11ac20d9052`, `eaa2d2556cd2`, `89dea9b5a1ef`.
+- **HOME-WITHOUT-GRADERS and the five graders on the base:** `3e085f307228`, `8910402aa69d`, `8d2a605133e6`, `472ca74ba347`, `b289ad37679d`, `e17903227bef`; **then the four:** `598e3491d260`, `ef68a4d44693`, `73c8b4f0e36a`, `22fcc2547b48`.
+- **The 21 of the built-in AI lane on the base:** TEST-QUESTIONS-APART end at `1aa3f7362036`, the eighteen at `9d3bdc486341`.
+- **Alone on the base:** ROW-412-LAPTOP `995da2bd5960`; ROW-BRIDGE `ee4c6d7471d5`. ROW-SEQUENCE still needs its one ledger record joined.
+
 ## The built-in AI lane's 21 patches on the new main after set A: the TAKEs stand
 
 TEST-QUESTIONS-APART-2, -3 and -4, then the eighteen AI patches, on tree `3641bbfb520f`. Order, files and trees: `slice-patches/after-set-a/README.md` on the lane's branch. I put all 21 on; every sha256 and tree is as stated, ending at `987c43dcb341`.
@@ -648,7 +657,7 @@ TEST-QUESTIONS-APART-2, -3 and -4, then the eighteen AI patches, on tree `3641bb
 - **Test names removed:** none by the eighteen. TEST-QUESTIONS-APART-2 rewords four, from two collections to three.
 - **Checks on the last tree:** ledger 0 after each, counted from the base and from `5c68f777e7c5`; lint 0; build 0; no workflow job or step lost; 312 of 312 nearby tests; student deletion 78 of 78 and My Math Path 53 of 53 on the emulator; callable isolation 5 of 5. Student Home 707,649 bytes, teacher Home 823,624.
 - **With my ten other cuts:** the six graders join without a clash. The four empty-answer patches share one ledger record with TEST-QUESTIONS-APART-2, `functions/mathPathFunctions.js.json`: keep both sides' rows. No code clashes.
-- **Left:** a clean full run of the lane's on `987c43dcb341`. It takes the place of the one on `82e3aee420d8`.
+- **Left:** a clean full run of the lane's on its end tree (`9d3bdc486341` on the newest base). It takes the place of the one on `82e3aee420d8`.
 
 ## The landing order changed (24 December, 14:00 UTC): my cuts on the new main after set A
 
