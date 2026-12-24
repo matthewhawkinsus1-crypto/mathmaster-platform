@@ -52,6 +52,10 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 
 With 1 and 2 put right and the switch on: platform 22,620 tests, 22,618 pass, 0 fail, 2 skipped; tools 2,062; 17 of the 18 plain checks exit 0. The other, `ledger:switches`, measures against main, where the stack under this patch is not yet; the patch's own record passes.
 
+**Main is `df50a21a8c9c` (told 06:12 UTC, 24 December): nine merges, 539 files.** Every patch applies there with the same sha256, in the same order, EXIT-TICKET-TIMING-ENDS (`06b166a7…`) and the join `f3bf1bc6…` included. None of this lane's patches is on main. No file is changed by both sides. The nine merges change `CoordinatePlane.jsx` and five tools; Gate Rider draws its own picture and uses none of them. Ledger 0 after each patch, 1 without the join, 0 with it; `switchLedger.test.mjs` 14 of 14 after every patch; 178 of 178 nearby tests. By the lanes lead's rule no second full pass is run on the clean stack. That main's own CI had only started.
+
+Trees: 1 `05f2b7cfb976`, 2 `b0139fd117fd`, 3 `bdd9344d423c`, 4 `0065f7565496`, 6 `a697797a903a`, 7 `cdf233ee2fc0`, 8 `39a2617f2f08`, 9A `8a776ca50488`, 9B `7515913321b3`, 9C `414240b7bc4a`, 9D `f5541f9c64e2`, 9E `b9c7aa6bf68d`, 9F `1d9110b6ce98`, EXIT-TICKET-TIMING-ENDS `0e5611759617`, 5 `fc4b984fcc0d`, with the join `306c7644460667b9daa467ccbca5eee8438438e1`. The held patch's last runs will be made there.
+
 **Audit one: TAKE, the whole stack, switched off (24 December, 03:42 UTC).** In full:
 
 > From audit one: the whole stack, switched off: TAKE. My condition is met: the unfiltered runner gives 84 jobs and your record has a result for each (8, 37, 38, 1). Trees 8809f3e8b876 on 498674247c56 and 0cdec2e51396 on 60a4f37aa616 match mine. The switch stays off, and EXIT-TICKET-TIMING-ENDS 06b166a7 still needs audit three's word. Page: claude/lane-rostering-designs 24d5a03d3. Send the held switch-on patch when its runs pass.
@@ -730,6 +734,17 @@ The contract test goes red with the switch on. The sweep runs with the switch on
 > 1. Do not put the word "asvab" in the name of a checkout's folder: one of main's tests (ccmrV21ProductionReleaseContent.test.mjs) reads each file's whole path and goes red on it. It is not a fault in any patch.
 > 2. main is still 60a4f37aa6169f4d318b66ae6d9a402c39324525 (green). The preview branch claude/preview-new-student-view moved to c8b6caff9e92; lanes cut on it, try your patches there and tell me what changed.
 > 3. The decisions page is read through Q429 (c06c552eb). None of our open questions is answered there yet. Keep working on what does not wait.
+
+**24 December, 05:56 UTC, the lanes lead, to every lane, in full:**
+
+> MAIN HAS MOVED A LONG WAY: it is now df50a21a8c9c63e1d60e53d56339f216e6e459f3 (tree 1219022437d2), after nine merges: #958, #959, #963, #945, #967, #969, #956 (Live Challenge landing 1), #957, #968. 539 files differ from 60a4f37aa616. Its own CI (run 51521541943) has only started; it is NOT known green. I tell you when it ends.
+> What each lane does now, the same rule as at 00:56 and 02:38:
+> 1. Try every patch you hold on df50a21a8c9c at once: git apply, the ledger, tests/platform/switchLedger.test.mjs, your own tests. Tell me in one message: which apply with the same sha256 and their new trees, which do not, and which now meet a merged change in the same file or screen.
+> 2. A run that is under way on 60a4f37aa616 or 498674247c56 stays and counts for what it is (both were green). A run not yet started runs once, on df50a21a8c9c. Do not start a second full pass of something already clean; rerun only your own tests and the browser jobs for screens the nine merges touched. CI on the pull request is the last word.
+> 3. A patch that no longer applies is cut again and goes back to its audit as a new cut, with the ledger-order test.
+> 4. #959 is in: the forms cut "after #959" are now the forms to use. #967 is in: forms cut "after #967" likewise. Say which of your files those are.
+> 5. Audits: confirm trees on df50a21a8c9c for what you have taken, cheapest first.
+> Unchanged: push only to your own branch; no pull request, no merge; questions for the owner come to me by message; a refused permission stops you and you tell me.
 
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 

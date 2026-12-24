@@ -1,6 +1,8 @@
 # Gate Rider: fourteen patches
 
-**On main `60a4f37aa616`, the newest at 02:39 UTC, 24 December: the same patches, in the same order, as the next lines say for `498674247c56`.** Tree after 9F `e729c7b72473a8dcdec6d16a308864bcc66648fa`; the whole stack with the join `0cdec2e51396bb11040f0bcf7e323d3eb80e3bc0`; ledger 0; 176 of 176 nearby tests.
+**On main `df50a21a8c9c`, the newest at 06:12 UTC, 24 December: the same patches, in the same order, as for `498674247c56` below.** Tree after 9F `1d9110b6ce98953b9b3b3c42af7f0a0bf06a7dad`; the whole stack with the join `306c7644460667b9daa467ccbca5eee8438438e1`; ledger 0, and `switchLedger.test.mjs` 14 of 14 after every patch; 178 of 178 nearby tests.
+
+**On main `60a4f37aa616`: the same patches, in the same order, as the next lines say for `498674247c56`.** Tree after 9F `e729c7b72473a8dcdec6d16a308864bcc66648fa`; the whole stack with the join `0cdec2e51396bb11040f0bcf7e323d3eb80e3bc0`; ledger 0; 176 of 176 nearby tests.
 
 **What to take on main `498674247c56` (24 December), in this order:** `1-SWITCH-on-474dd9eef`, `2-GRADING-on-c31cb695c`, **`3-TOOL-on-498674247`** (new cut: one ledger record joined with #926's), `4-CI-on-474dd9eef`, 6, 7, 8, 9A, 9B, 9C, 9D, 9E, **9F** (new), EXIT-TICKET-TIMING-ENDS (`06b166a7…`), 5, and **`GATE-RIDER-JOIN-RECORDS-with-9F.patch`** last if they land as one pull request. Trees: 9E `44b414c99643e3aa6596ce6e4c84fb9564ca37ec`; 9F `70645efa4a5bb4b7ae01c0be6000afd2be8fb333`; EXIT-TICKET-TIMING-ENDS `04cf2ba9bded967db1fdd513cbbb5425188feeb4`; 5 `b4d709142ec30490346ff1f85e6f7fd28d20fc2d`; with the join `8809f3e8b876fb43b96af90d54099f1b20db9dd2`. The rest are in the status file. Ledger 0 after each, 1 on the whole without the join, 0 with it.
 
