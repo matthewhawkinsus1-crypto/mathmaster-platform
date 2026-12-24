@@ -88,6 +88,8 @@ index fe0a20b55..44d853c8e 100644
    // The calculator's number keys, read where they are on the screen, in every mode.
 ```
 
+**With the row 167 lane** (its report, 24 December): it rebuilt both trees and gets the same. Its A, B and Bell Schedule go on top of set one, tree `d627fc2d9c7c`, ledger 0. Set one first, then its `69da9a6ad96c`. If its own lands first (`2f34fc6f6ddb`), it expects ROW-23 to clash in the ledger record `QuestionEngine.jsx.json` only; nobody has tried that order.
+
 **The browser jobs on set one: a short list of 19, by the lanes lead's ruling.** An import comparison names nearly every job, because nearly every one draws `QuestionEngine.jsx`. Run here: `submit-and-finish`, `app-urls`, `student-teaching`, `every-question-renders`, `student-runtime` 1 to 4, `radical-workshop`, `pass3-student-screens` 1 and 2, `question-family-cases`, student large text 1 to 3, contrast and targets, keyboard and names, focus not obscured, and `pass3-student-journeys`, for main's new `calculatorKeypadJourneys.mjs`, which opens the Path player and a lesson. The 19 hold every browser check of the nine patches, and the label patch's. Main's own CI on `498674247c56` had not finished at 00:59 UTC. **The risk: a red in a job left out shows first on the pull request, not here.** CI's own run there is the last word.
 
 **Row 416, the rest** (two rows of buttons and two of tabs on a phone): this lane takes it. What it changes comes back for its own yes.
