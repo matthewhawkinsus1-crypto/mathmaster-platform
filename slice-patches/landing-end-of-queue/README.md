@@ -1,6 +1,6 @@
 # The landing files, cut at the end of the queue
 
-Batches five to twelve, then rows 525, 550 and 553 (fixes 1 to 41 without 12, then 74, 75 and 76). **Second cut:** the first one, ending at `7db5d14b0eff`, is void. **Now in two parts, by what the owner has approved: land `../landing-approved/`, and let `../landing-waiting/` wait.** Both together end at the same tree as these eleven. This folder is the set as audit eight took it.
+Batches five to twelve, then rows 525, 550 and 553 (fixes 1 to 41 without 12, then 74, 75 and 76). **Second cut:** the first one, ending at `7db5d14b0eff`, is void. **All approved (Q347 and Q351, 24 December). To land: the six files in `../landing-approved/`, then the six in `../landing-waiting/`.** Both together end at the same tree as these eleven. This folder is the set as audit eight took it.
 
 **Base:** tree `70fba0babe18086961f92151c84ba7f0f1833600`: main once #964, #925, #926, #958, #954, #934, #960, #962 and row 405 are on it, in the integrator's order. Rebuilt here from the lanes' own recipes, with the same tree at each step. If anything else lands first, the trees below change and the set may need another cut. On today's main, `5083a3cd6aac`, use `../landing-five-to-twelve/` instead.
 

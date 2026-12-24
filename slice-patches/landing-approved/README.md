@@ -16,15 +16,10 @@
 Files 1 to 4 are the very files audit eight took in `../landing-end-of-queue/`. File 5 is the one it took without fix 20. File 6 is the one it took, moved up.
 
 **Row N62 (fix 12)** needs no change now: the queue mends the empty TEAMS tab. File 3 keeps the check.
-**Row 444 (fix 20) is not here.** The owner approved "Welcome back, Oakley Garza!", and the queue has since taken that greeting away for a teacher. It is in `../landing-waiting/`.
+**Row 444 (fix 20)** is in `../landing-waiting/`.
 
 These six and then the six in `../landing-waiting/` end at `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`, the tree audit eight checked with all eleven files.
 
-## Checks on the end tree of these six
+## Checks
 
-| Check | Result |
-| --- | --- |
-| Switch ledger and workflow file, after each file | Clean |
-| Full platform run, tool tests, plain checks, first load | Running |
-| The browser checks | Running |
-| The five shared walks | Run on the whole set, not on these six alone |
+The owner has since approved the rest as well (Q351), so all twelve files can land together. The full runs are on that end tree: see `../landing-end-of-queue/README.md`. On the tree of these six alone: ledger 0, the workflow file parses, and all 23 of their own browser checks pass in GitHub's fonts. There is no full platform run on the six alone.

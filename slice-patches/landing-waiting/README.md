@@ -1,6 +1,6 @@
-# The part of the landing set that waits for the owner's yes
+# The second part of the landing set, approved too
 
-None of these rows is among the 117 of Q347, except 444, whose words have changed since. **Do not land these yet.**
+**The yes:** Q351, 24 December 2026, about 01:00 UTC, for fixes 20, 24 to 41, 75 and 76. (The folder's name is from before it.) These may merge once their checks are clean. It is no release.
 
 They go on top of `../landing-approved/`, in this order, with `git am`.
 
@@ -15,4 +15,6 @@ They go on top of `../landing-approved/`, in this order, with `git am`.
 
 The end tree is the one audit eight took all eleven files on. The changes and their words are in `../FOR-THE-OWNER.md`.
 
-**Row 444, for a fresh yes:** a teacher who opens a student's My Math Path will see it headed "Oakley Garza", not "Garza, Oakley". The owner approved "Welcome back, Oakley Garza!"; another pull request has taken the greeting away since.
+**Row 444:** a teacher who opens a student's My Math Path sees it headed "Oakley Garza", not "Garza, Oakley".
+
+**Checks:** in `../landing-end-of-queue/README.md`, which has the same end tree.
