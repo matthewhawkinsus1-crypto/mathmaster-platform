@@ -103,6 +103,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-24, 01:20 UTC, the lanes lead, to every lane: four working rules, and the answers of Q356.** The rules, "adopted by the owner on 24 December 2026": "(1) Every question for the owner comes to ME by message. Never ask it in your own chat. Keep working on something else meanwhile. [...] (2) I sweep every lane each hour for one stopped on a question or a permission prompt. Before you send me a question, check the decisions page. (3) Where your own permission check refuses an action: STOP, do not try another way, and tell me exactly what was refused. (4) Only where the owner's own answer in YOUR chat can clear something: make that one question the LAST message in your chat", standing by itself, four short lines at most, ending in a plain yes or no, nothing posted after it until the answer, and tell the lead so. "Unchanged: every merge, pull request, release, rules deploy and switch needs the owner's own yes by number." Q356's twelve items are named by lane. "Anything of yours it does NOT name is still not approved."
   - *This lane:* not named in Q356. `owner-decisions.md` on `claude/district-platform-phase2`, searched at `3ae908d2b`, shows no answer for rows 9, 11, 13, 33, 29, A4 or B1 to B6. All still wait for the owner's yes.
 
+- **2026-12-24, 02:38 UTC, the lanes lead, to every lane.** Main `498674247c56` is green: CI run 51477178190, first attempt, 102 success, 0 failed, 3 skipped. Main moved to `60a4f37aa616`, tree `65da90c03a85` (#966, deletion leftovers; #965, the calculator closes on Escape), 54 files; its CI run, 51492563184, had not finished. Try the patches there; "tell me ONLY if one no longer applies, changes hash, or is now on main." Results on `498674247c56` count, unless a patch touches a file this move changed or a screen that draws `CalculatorPanel.jsx`, the sign-in screens or the administrator's deletion words; then, after the present run, only the lane's own tests and the jobs that open that screen run again.
+
 ## Audit verdicts
 
 - **2026-12-23, 17:43 UTC, audit one, on the files as they are now.** "all ten (A2 at 72868ca1, A4 at 6a3ab12f) and both joins (132f2c2b, ac6cf3b2) READ RIGHT. TAKE when your full CI browser list is in and the owner says yes." "No changes asked."
@@ -132,6 +134,18 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 24 December, 02:46 UTC: main is `60a4f37aa616` (#966 and #965), and no patch clashes
+
+| On `60a4f37aa616` | Result |
+|---|---|
+| All ten patches and both joins | apply, the same files and sha256; none touches a file main changed (54 files) or its record |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| The platform tests #965 changed and these patches' own, with join A1 to B6 | 129 pass, 0 fail |
+
+Trees there: A1 `12427e04a62e`, A2 `8f966b29c4b2`, A3 `6a18f058b9bb`, A4 `2f790c6b3bc3`, B1 `2d5abf634472`, B2 `bf5bfa331599`, B3 `82f8a86cdb58`, B4 `2fa5f9c88b20`, B5 `e0c52d6e22d0`, B6 `caad5addd312`. Join A1 to B6 `47751a763eb4`, without A4 `f92fe84de833`. Join B1 to B6 `80ecddc6a532`, without A4 `74c69197e676`.
+
+**The last checks go here, not on `53bbd182c092`:** none had started. They begin by themselves when the browser list on `5083a3cd6aac` ends. That list has 64 passed and 3 red, all the rig's own; `forced-colours/phone` is the third.
 
 ### 24 December, 02:38 UTC: main moved to `53bbd182c092` (#966, student deletion), and no patch clashes
 
