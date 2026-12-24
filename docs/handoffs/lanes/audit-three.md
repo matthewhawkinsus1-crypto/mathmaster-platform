@@ -2,6 +2,21 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 11:58 UTC: the student record and the case skills, second cuts: TAKE once the owner says yes; accessibility's four together: CONFIRMED
+
+**Covers:** main `45f9341d7e24`; every tree is the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `student-record-opens-on-lessons-2` (O66; was `09ddd931dc25`) | `81148f63d006` | `4df0a72b1a48` | **TAKE once the owner says yes** |
+| `case-skills-plain-words-2` (O68; was `ffa25832a15c`) | `61d8e3f971b5` | `e9f6f81f638f` | **TAKE once the owner says yes** |
+| Accessibility's four and their join: `fae199d92c6a`, `2aa3e0ded34d`, `df57ff899aef`, `e7651b238a60`, `629657519a40` | | `5b84da956d71` | CONFIRMED |
+| Late answers' double press on top, `6677932225af` | | `39159ee41ac9` | CONFIRMED |
+
+My changes are in, word for word, and nothing else in the code changed. The student record has a test for each; I took each line out and its test went red. Ledger 0, order test and own tests pass on all.
+
+**Not run:** the browser on these two second cuts (I drove the first ones; the difference is an order, a sentence and two lines of words), the full suite, CI's browser jobs. The lane runs them once, with the second versions of the late-answer drafts.
+
 ## 24 December 2026, 11:57 UTC: sign-in and first-hour patches, and the solver set, on main 45f9341d7e24: CONFIRMED
 
 Rebuilt from scratch in each lane's order; every tree is the lane's. The new cuts differ from the ones I took only in the ledger records' place. What each waited for, it still waits for.
