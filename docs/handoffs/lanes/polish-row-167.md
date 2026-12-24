@@ -46,7 +46,7 @@ Both are the same cure, and add no words. By the lead's rule each is still somet
 
 **On set one's real tree** I rebuilt both of its steps and got its trees. A, B and the Bell Schedule apply as they are; `switchLedger.test.mjs` and the three patches' own platform tests pass there, 23 of 23. (The tree I had first, `1bb71ee9c6b8`, was on nine I stacked myself, and is replaced by this.)
 
-**For whoever opens the pull requests: against main, set one's ledger exits 1,** with or without mine. `LABEL-BESIDE-ITS-BOX` and that lane's `ROW-24` change the same line of `LiteralGrader.jsx`, so one entry has no box and two are stale. Against the label patch it exits 0. So they are two pull requests, one after the other, or the record is redone for the sum. Mine, after set one is on main, are not touched by it.
+**For whoever opens the pull requests: against main, set one's ledger exits 1,** with or without mine. `LABEL-BESIDE-ITS-BOX` and that lane's `ROW-24` change the same line of `LiteralGrader.jsx`, so one entry has no box and two are stale. Against the label patch it exits 0. So they are two pull requests, one after the other; or, for one pull request, that lane's `LEDGER-IF-ONE-PULL-REQUEST` (`d79205c16b12`, one ledger record, no code) goes on last. With it and then my three the tree is `743d96ff5065`, ledger 0 against main. Mine, after set one is on main, are not touched by it.
 
 The Action Center patch shares no file with the 26. It needs landing file 04 and nothing else.
 
