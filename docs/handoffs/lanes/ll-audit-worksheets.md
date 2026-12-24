@@ -8,7 +8,14 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 
 Read at the worksheet lane's commit `7acdca37`, on `main` `df50a21a8c9c`. All 43 trees are the README's; 17, 13, 4D, 4B and 4C as laid on 22 are the code and tests I passed.
 
-**22-ON-SCREEN-ONLY: NOT YET.** Its two sentences are the owner's to choose; nothing here is about them.
+**22.R2 (`188bd76f`, tree `ff0a2f1eba58`, main `df50a21a8c9c`): NOT YET.** It mends the cases below. Two faults, tried with built-in questions whose prompt alone was changed:
+
+- **Still silent:** it looks for any formula in the words, not for the one the question gives. 14 likely short prompts print nothing given and no line: "Simplify the radical. Assume x > 0.", "Graph the line. Use y = mx + b.", "Solve the system. Write your answer as x = ___ and y = ___." and others.
+- **False alarm, new in R2:** a word problem with no formula gets "may be on the screen only" though it is whole: "What is 15% of 80?"
+- No built-in lesson is hit either way. 17.R9, 13.R16, 4D.R14, 4B.R13 and 4C.R10 above it are the code I passed; their cuts on 21 stay TAKE.
+- On the first cut of 22: layout of all 171 sheets in CI's fonts 1,087, 1,291 and 740 pages, nothing over the foot; worksheet tests 316 of 316; ledger, theme colours and order test exit 0 on all of 21 to 4C and the seven joins.
+
+**22, first cut: NOT YET.** Its two sentences are the owner's to choose; nothing here is about them.
 
 - Right: a question about three planes prints what it asks and its choices, in order, with the line on the student's and the teacher's copy and not on the key. Read on paper, both 3x3 lessons, six exports, in CI's fonts.
 - **Not right: "a question prints whole, or the sheet says so".** 14 kinds of question on its "prints whole" list are whole only if the prompt repeats what the tool holds. With one short prompt they go through the app's importer and print nothing of what is given, and no line: the system in numbers ("Solve and classify the system."), a system of inequalities, long and synthetic division, adding, factoring, the radical, both sequence kinds, three graphing kinds, both radical-equation kinds. No built-in lesson is hit. It is no worse than without 22.
