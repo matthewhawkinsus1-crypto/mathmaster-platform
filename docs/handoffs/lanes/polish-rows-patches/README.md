@@ -242,9 +242,15 @@ Nothing went from wrong to right.
 
 - **For the owner to choose, with the bridge's one-digit roundings:** a question that asks for "the nearest hundredth" would mark a correct 0.02 for 1/64 wrong. No sample question in the repository does; a teacher's could.
 
-## Taken: the rest of row 412
+## The rest of row 412: an answer box left under the button bar
 
-At 1366 by 768 with text at 200%, the bottom bar covers the lower edge of the answer box. This lane takes it (asked by the polish walk lane, December 24). Not started. It comes after the browser jobs on #954 and the full runs of rows 549 to 556, the bridge and the sequence, as its own patch on #954's join.
+`ROW-412-LAPTOP.patch` (`1699bf8535c9`), on #954's join (`015254d46c12`): tree `769efa7a2f24`. **Built. Not with audit yet: its focus and keyboard browser jobs and its full run are still to come. Then the owner's yes.** No switch, no Functions deploy, no words, no marking.
+
+- **Reproduced with the browser's own text size setting:** at 1366 by 768 and 200%, 65 of the box's 98 pixels were under the bar while typing. Also at 1280 by 600: 24 pixels at normal size, 52 at 150%.
+- **Cause:** the page and each answer box both kept the pinned bars clear, so the space was counted twice and came to more than the screen.
+- **After:** nothing covered at 100, 125, 150 and 200% on 1366 by 768, or at 100, 125 and 150% on 1280 by 600.
+- **Not mended:** 200% on 1280 by 600. Only 71 pixels are left between the pinned bars, less than the box is tall.
+- **Held by:** `answerBoxClearOfTheBar.test.mjs` (2), which reads the style sheet, not the screen.
 
 ## Waiting on the owner: does an unfinished answer use a try?
 

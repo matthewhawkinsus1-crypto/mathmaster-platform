@@ -1,0 +1,86 @@
+diff --git a/docs/plans/switch-ledger/notes/answer-box-clear-of-the-bar.md b/docs/plans/switch-ledger/notes/answer-box-clear-of-the-bar.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce52fded45e2833dd8a193c577037078b9728d0a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-box-clear-of-the-bar.md
+@@ -0,0 +1,9 @@
++# An answer box is not left under the button bar (polish row 412, the laptop half)
++
++On a laptop the page and each answer box both kept the pinned bars clear, so the space was counted twice. On a 1366 by 768 screen with text at 200%, the two came to more than the screen's height and the box was left two thirds under the bar while the student typed. It also happened on a 1280 by 600 screen at normal text size. The page alone now keeps the space.
++
++No words, marking or saved work change. My Math Path and Recovery are unchanged.
++
++**What a student may notice:** the page scrolls a little less when a box is reached.
++
++**Not mended:** at 200% on a screen 600 high, 71 pixels are left between the pinned bars, less than the box is tall.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index e0ab3d2c48c05c6ab36d5ad7b3e6484ed38c090b..bf048935a66b9f55d5ee647d60e534773a92001b 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -2,6 +2,7 @@
+ {"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"84bf7783ddb26b7e","at":"+2661,10","box":"a","what":"an answer box scrolled into view on the assignment screen is no longer left under the button bar (short screens, large text); the page already keeps the pinned bars clear; waits for the owner's yes; answerBoxClearOfTheBar.test.mjs"},
+ {"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+diff --git a/src/App.css b/src/App.css
+index 06e12d2c92943131f23e56db21cb2e06038024e9..cbe75141601f67ada7ad603b2174ba78e6dc0f1f 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -2658,6 +2658,16 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
+   .mathmaster-assignment-screen math-field {
+     scroll-margin-bottom: 120px;
+   }
++
++  /* On the assignment screen the page's own scroll-padding already clears the
++     task card and the bar. With each field's margins on top, both were kept
++     clear twice: more than the screen's height on a short screen or with large
++     text, so the browser could not fit the field and left it under the bar.
++     My Math Path and Recovery have no such padding and keep the margins. */
++  html:has(.mathmaster-assignment-screen) .mathmaster-desktop-question-content :is(math-field, input, select, textarea) {
++    scroll-margin-top: 0;
++    scroll-margin-bottom: 0;
++  }
+ }
+ 
+ .mathmaster-desktop-action-bar {
+diff --git a/tests/platform/answerBoxClearOfTheBar.test.mjs b/tests/platform/answerBoxClearOfTheBar.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd26d1da9d8ce6b9fc6b0c08f64dbbd096b5495b
+--- /dev/null
++++ b/tests/platform/answerBoxClearOfTheBar.test.mjs
+@@ -0,0 +1,32 @@
++/*
++ * AN ANSWER BOX IS NOT LEFT UNDER THE BUTTON BAR (polish walk, row 412).
++ *
++ * On a laptop the task card is pinned above the work and the button bar below
++ * it. The page kept both clear (scroll-padding) and so did each answer box
++ * (scroll-margin). At 200% text the two together were taller than the screen,
++ * the browser could not fit the box, and two thirds of it stayed under the bar
++ * while the student typed. At 100% it happened on a screen 600px high.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { parseCss } from './helpers/cssRules.mjs';
++
++const rules = parseCss(readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8'));
++const laptop = (rule) => rule.atRules.some((at) => /min-width:\s*769px/.test(at.text ?? at.params ?? String(at)));
++const FIELDS = 'html:has(.mathmaster-assignment-screen) .mathmaster-desktop-question-content :is(math-field, input, select, textarea)';
++
++test('on the assignment screen the pinned card and bar are cleared once, by the page', () => {
++  const page = rules.find((rule) => laptop(rule) && rule.selectors.includes('html:has(.mathmaster-assignment-screen)'));
++  assert.match(page.declarations['scroll-padding-top'].value, /--mm-sticky-task-height/);
++  assert.match(page.declarations['scroll-padding-bottom'].value, /--mm-action-bar-height/);
++  const field = rules.find((rule) => laptop(rule) && rule.selectors.includes(FIELDS));
++  assert.ok(field, 'the boxes add nothing of their own there');
++  assert.equal(field.declarations['scroll-margin-top'].value, '0');
++  assert.equal(field.declarations['scroll-margin-bottom'].value, '0');
++});
++
++test('My Math Path and Recovery, whose page has no such padding, keep the margin', () => {
++  const kept = rules.find((rule) => laptop(rule) && rule.selectors.includes('.mathmaster-desktop-question-content math-field'));
++  assert.match(kept.declarations['scroll-margin-top'].value, /--mm-sticky-task-height/);
++});
