@@ -55,6 +55,8 @@ The first contradicts the page's words on small phones. The other three are left
 
 **On `df50a21a8c9c`** (24 December, 06:05 UTC), both with the same sha256: the four `4331df03015b`, the scratchpad patch after them `599cd4c9ff89`, the scratchpad patch alone `326d85482d8f`. Ledger 0 on each step and against main. Nine platform test files pass: 66 of 66 on the scratchpad patch alone, 70 of 70 on both. No file is shared with the nine merges. Two of them meet these screens: 969 (Escape on the graphing calculator) and 959 (the coordinate plane). `TEST-ONE-TOOL-FOR-LARGE-TEXT`, both forms, no longer applies because of 969; it is not approved and needed a new cut anyway. **Every run not started yet uses this main.** The full suite and the emulator commands stand on `60a4f37aa616`.
 
+**On `96734c77e0d3`** (pull request 928, 24 December, 09:50 UTC; its CI had not finished), both with the same sha256: the scratchpad patch alone `d569b975643a`, the four `3fdac78a79f2`, both `02d6bb5c57cb`. Ledger 0 on each step and against main, and the ledger's test passes. The nine platform test files pass on all three trees. No file is shared with that move. The strip still applies after the four, and `TEST-TOOLS-ROOM-REMEASURED` on main; `TEST-ONE-TOOL-FOR-LARGE-TEXT` still needs a new cut. **No browser job was run on this main;** the results below are on `df50a21a8c9c`.
+
 **The runs owed on `df50a21a8c9c` are done (24 December, 08:20 UTC), and CI is green on that main (run 51521541943, read by the lead). The scratchpad patch has nothing left to run.** Browser jobs ran in CI's fonts, with the old rig (before its alarm was changed); no request reached an outside host.
 
 | Run | Scratchpad patch alone, `326d85482d8f` | Both, `599cd4c9ff89` | Main alone, `1219022437d2` |
