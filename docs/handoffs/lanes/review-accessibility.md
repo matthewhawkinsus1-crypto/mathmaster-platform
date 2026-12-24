@@ -1946,6 +1946,21 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 - **Going, on this exact tree:** related tests, first load, the server run with the patch, `callable-boundaries`, three browser jobs, and the whole platform suite alone. Results go here.
 - **Left as it is:** a second press slower than 0.6 seconds is a new press, on whatever is there then. The keyboard is still lost after a decision (P62), and the buttons do not name the student (P63).
 
+**Main moved to `96734c77e0d3` (#928, 44 files; its CI was not finished when this was written, 09:46 UTC).** Every patch this lane holds applies with the same sha256, and `switchLedger.test.mjs` passes on every tree below. The ledger command exits 0 for the four and for the late answers draft. No held patch changes a file that #928 changed; it did change `teacherWorkspace.css`, `TeacherWorkspace.jsx` and `App.jsx`, which draw or open these screens.
+
+| Patch | Tree on `96734c77e0d3` |
+|---|---|
+| **The four, all five files** | `23368a2ec8a9` |
+| **LATE-ANSWERS-DOUBLE-PRESS, draft (audit three: TAKE, 24 December)** / on top of the four | `ee1fb3e7ea63` / `6b25100c818d` |
+| 469 / N78 / 377, each alone; 469 and 521 with the join | `c739305cf8d4` / `797b61302891` / `c1ea4c078708`; `4851e261d9cf` |
+| TEKS-COURSE-CHOSEN-SAID / TEKS-PATHWAY-KEEPS-PLACE | `545c1c494698` / `69001559bd4c` |
+| TEKS joins: all three / course and place / course and words / place and words | `e46221083007` / `7ea74021179a` / `48eb8535f9c3` / `f7e3b407148c` |
+| DISCIPLINE-PRESS-SAID, then HELD-KEY, or then UNDO with its join; all three | `08dbc6efeaae`, `25d9cdeec00b`, `567258199081`; `448d64f9037c` |
+| REWARD-SUGGESTION, after N78 | `9c92ed3eaf15` |
+| LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `665c0414e832` / `b9107398fdb4` |
+| The two of row 510, held | `acbdb2db9fef` |
+| The draft of 226 | applies |
+
 # Comparison, all parts
 
 ## Against the conformance report draft
