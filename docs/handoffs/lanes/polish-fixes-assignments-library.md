@@ -2,6 +2,49 @@
 
 Newest first.
 
+## 2026-12-24, 02:45 UTC: main is `60a4f37aa616`; every patch applies with the same hash
+
+**The lead, 02:38 UTC, in short:** main `498674247c56` is green in its own CI (102 passed, 0 failed, 3 skipped; the lead read it, I did not). Main moved to `60a4f37aa616` (#966 deletion leftovers, #965 the calculator closes on Escape). Try the patches there; report only one that no longer applies, changes hash or is on main. Runs on `498674247c56` stand and count, unless a patch touches a changed file or a screen that draws the calculator, sign-in or the deletion words.
+
+- **All twenty-one, both joins and `EDITOR-THREE-TOGETHER` apply by plain `git am`, same sha256;** `ledger:switches` 0 on each and on the whole stack (tree `ad278fc32d8b`). None shares a file with #965 or #966, and none changes such a screen. **My runs on `498674247c56` stand.**
+- Trees on `60a4f37aa616`: `EDITOR-THREE-TOGETHER` `712e98eb4f5c`, the exit ticket pair with its join `04dbffb1d7f6`, the repair pair with its join `2230e3c45a91`, and:
+
+| Patch | Tree |
+| --- | --- |
+| ASSIGNMENT-MENU-FITS | `079fdf2492fc` |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `9f3169c46828` |
+| REVIEW-FIRST-BOX-QUIET | `bb3d6224883b` |
+| REVIEW-FIRST-BOX-WORDS | `cf592a297782` |
+| PACING-PLAIN-WORDS | `7650125e6b55` |
+| REVIEW-ASKS-FIRST | `94154d8b3546` |
+| OLDER-LESSON-WORDS | `0f6ddc94817a` |
+| REVIEW-TITLE-ONCE | `b588178e8589` |
+| EXIT-TICKET-TIMING-ENDS | `511db416445b` |
+| EXIT-TICKET-BACK-UNTIMED | `3f7810df279f` |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `6f5c57c6942c` |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `107aede5bad9` |
+| REPAIR-IMPORT-KEEPS-SECTION | `ceea77678969` |
+| LIBRARY-FILTERS-SAID | `d63d1aa6581b` |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `f5e2fca2df11` |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `69de9f7efd99` |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `63b0cf4494a2` |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `c69c02c6435b` |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `3788ae1e8054` |
+| HELD-EDITOR-COUNTS-QUESTIONS | `33fa3895d0e2` |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `19c3c6801a0f` |
+
+- **Browser jobs on `498674247c56`.** All twenty-one, tree `a9959cd7f051`: 8 of 8 pass (`teacher-new-view`, `teacher-case-review`, `teacher`, `question-editor`, `honors-ccmr`, `app-urls`, `district-id`, `browser-accessibility-new-teacher-view`). **`EDITOR-THREE-TOGETHER` alone, tree `84d87ad2ea25`: `teacher` and `question-editor`, 2 of 2 pass.** Its suites come next, then the 13 layout jobs.
+- **Seen in both teacher views on `498674247c56`, all twenty-one joined, the app itself, sealed, CI's fonts, 1366 and 1024 by 768 (the grade weight message at 1366 only):**
+
+| Patch | How reached | Classic and new view |
+| --- | --- | --- |
+| ASSIGNMENT-MENU-FITS, ASSIGNMENT-MENU-EDIT-QUESTIONS | Assignments, a lesson's ⋮ | The same: sixteen actions in sight in a window 768 high, "Edit Questions" among them |
+| EXIT-TICKET-TIMING-ENDS, EXIT-TICKET-BACK-UNTIMED | Edit Questions, both exit ticket questions left out, saved; one put back, saved | The same words, and the timing is stored as off both times |
+| PASTED-QUESTION-KEEPS-ITS-SECTION, REPAIR-IMPORT-KEEPS-SECTION | Edit Questions on a quiz, a reply marked "practice" | The same refusal, wholly in sight |
+| EDITOR-NAMES-GRADE-EXPORT | Edit Questions on a given lesson, a new weight, saved | The same words. **But the new view has no place called "Grade Export": it says "TEAMS".** "Grade Transfer", today's word, is not there either |
+
+- **Still to see in both views:** the review (REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE, both FIRST-BOX patches). My script ticked the wrong box; it runs again now.
+
 ## 2026-12-24, 02:08 UTC: audit three confirms both Library patches on the new main
 
 **Audit three, 02:06 UTC, in full:** "HELD-LIBRARY-OPENS-ITS-LESSON b33371b554ee: CONFIRMED on 498674247c56, tree c2f485af3bf2, still held for the owner's yes. I drove it in both views: all seven lessons, with no class; and in the new view with a class, and with a class and a folder. The notice shows for the three lessons the class does not have, there is one Clear filter each time, and the Repair Center line stays in sight. You were right about the Library's effect: the lesson is not dropped. First load 0. LIBRARY-FILTERS-SAID e361a3d1669f: CONFIRMED. Page: docs/handoffs/lanes/audit-three.md on claude/lane-audit-three, 8e1953e92."
