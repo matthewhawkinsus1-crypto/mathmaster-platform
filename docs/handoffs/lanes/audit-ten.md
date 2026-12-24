@@ -113,7 +113,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-READER-KNOWS-FUNCTIONS and its TESTS | Replaced by the next row. **My TAKE was wrong:** I did not try a function's name in capitals |
 | GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
 | GRADER-POWER-BASE-IS-ONE-NUMBER `3b0aaf0e4ec6…` (row 573), on row 40's pair | **TAKE**, final; the lane's full run is clean. Owner's yes. Watch the first load beside BLANK-SUBMIT |
-| GRADER-NEGATIVE-IN-BRACKETS `b07a39ace061…`, on row 573 | **DO NOT TAKE** as cut: right answers with a square root turn wrong. The idea is sound; a second cut is owed |
+| GRADER-NEGATIVE-IN-BRACKETS, second cut `1b93d1d38c5f…`, on row 573 | **TAKE WITH CHANGES**, one small: a typed root with a long minus or a space in the bracket still turns wrong. Full run clean. Owner's yes; after HOME-WITHOUT-GRADERS. Replaces `b07a39ace061…` |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
 | GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE**; full run clean |
@@ -223,7 +223,27 @@ Raised only; none of these holds a patch unless its row says so.
 - **First load, measured on that join:** a student's Home is 709,597 bytes and the limit is 709,627. **30 bytes are left**, before BLANK-SUBMIT's 1.6 KB. HOME-WITHOUT-GRADERS, or another saving, has to land before the last of these.
 - **Not run by me:** the full suite, the emulator, the browser jobs. The lane says no browser job was run on `0138ecbd79cb` either.
 
-## GRADER-NEGATIVE-IN-BRACKETS (sha256 `b07a39ace061…`, on row 573, tree `b76a71e1b972`): DO NOT TAKE as cut
+## GRADER-NEGATIVE-IN-BRACKETS, second cut (sha256 `1b93d1d38c5f…`, on row 573, tree `edf57f48aaed`): TAKE WITH CHANGES
+
+- **All three faults of the first cut are mended:** the two spellings of a root meet again in both directions, `-2^{-1}` is right for `(-2)^{-1}`, and `x is (-5)` for `x is -5`. The slips it is for still turn wrong.
+- **Owed, one thing.** The root step looks for a kept bracket with a plain minus and no space (`BRACKETS_KEPT`). With the long minus, or a space after the minus, right answers still turn wrong:
+
+| Key | Typed | Main | Patch |
+|---|---|---|---|
+| `sqrt((−3)^2+4^2)` | `\sqrt{(-3)^2+4^2}` | right | wrong |
+| `\sqrt{(-3)^2+4^2}` | `sqrt((- 3)^2 + 4^2)` | right | wrong |
+
+  A key pasted from a document carries the long minus. I found no saved key written so.
+- **A gain worth having:** for the key `7+(n-1)(-3)`, `7-3(n-1)` is now right in a plain box, and `7+(n-1)-3` is now wrong. Main has both the other way about.
+- **45,000 new pairs of mine, with roots, words, fractions and bars, plain box:** 3,954 lost. 2,741 have a different value, 51 the same and 1,162 I could not read. Of those last two kinds I looked by rule for the same text in another spelling: 41, **every one with a long minus or a space after the minus.**
+- **Gained with a different value: 385.** The ones I looked at are all `f*(-3)` or `(-3)f` for `f(-3)`: a product where the key has a function's value. Raised, not owed.
+- **Nothing else moved much:** 23,350 general answers with functions, 10 or 11 lost in each server box, all with a logarithm of a negative number among those I read. 56,594 typings of the saved word answers: none changed.
+- **The 98 losses the lane lists:** read in full. None blocks it.
+- **Eleven faults:** nine red. Green: the sign when a term with its own minus is taken away (`5-x*-2` is `5+2x`), and the index of `∛`. Please add a test for each with the change.
+- **Gates:** 2,489 of 2,489 nearby tests, lint 0. With rows 40 and 573 on main `df50a21a8`: no conflict, tree `7fb61d3dba3a`, ledger 0, build 0, a student's Home 708,901 bytes of 709,627.
+- **Not run by me:** the full suite (the lane's: 22,593 tests, 0 fail, 2 skipped), the emulator.
+
+## GRADER-NEGATIVE-IN-BRACKETS (sha256 `b07a39ace061…`, on row 573, tree `b76a71e1b972`): first cut, not taken, replaced
 
 - **What it is for, it does.** `-2^n` for `(-2)^n`, `x(-5)` for `x-5` and `-5^2-4(1)(-6)` for `(-5)^2-4(1)(-6)` turn wrong, as they should.
 - **The fault: the same square root in two spellings.** Right on main and on the base, wrong with the patch, whichever of the two is the key:
