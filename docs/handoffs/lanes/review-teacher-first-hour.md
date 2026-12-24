@@ -857,6 +857,18 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## On main `45f9341d7e24` (#954), 11:24 UTC, 24 December
+
+Every patch tried in order; `switchLedger.test.mjs` and the ledger exit 0 after each. **Three need a new cut, for ledger records only** (app code and tests the same, line for line): #954 changes `StudentGradeCenter.jsx` and its record too.
+
+| New cut | sha256 | In place of |
+|---|---|---|
+| `grades-caught-up-over-954` | `0f8c9f815801` | `grades-caught-up` `6882617213ae` |
+| `grades-say-late-answer-waits-over-954` | `11dcd87c619a` | `grades-say-late-answer-waits` `2d3ede31c492` (first version) |
+| `grades-say-late-answer-waits-2-over-954` | `4306f8835181` | `grades-say-late-answer-waits-2` `6d14e0f7682c` (second version) |
+
+The other twelve of the thirteen apply as they stood on `96734c77e0d3`: tree of the six sign-in patches `743caeb05dbd`, of all thirteen `f7f1a59e342d`; the 88 tests in the files they touch pass. Same sha256, trees alone: `export-says-late-answers-wait` `0c40e3dcbf10`, `export-says-late-answers-wait-2` `e9cce2b4c1e0`, `student-record-opens-on-lessons` `d0d20c5d29d7`, `gradebook-with-no-lessons-over-928` `7f9c84faacf3`, `case-skills-plain-words` `4fa35a55f59f`. The new cuts alone: `a9659e339b1f` (first version), `f519aeec4805` (second).
+
 ## On main `96734c77e0d3` (#928), 09:53 UTC, 24 December
 
 Every patch was tried in order; `switchLedger.test.mjs` and the ledger exit 0 after each. Where only ledger records met, they are joined; **app code and tests are the same, line for line** (compared).

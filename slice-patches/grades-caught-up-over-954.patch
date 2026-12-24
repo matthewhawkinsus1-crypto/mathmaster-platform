@@ -1,0 +1,263 @@
+diff --git a/docs/plans/switch-ledger/notes/grades-caught-up.md b/docs/plans/switch-ledger/notes/grades-caught-up.md
+new file mode 100644
+index 000000000..36fe9260d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grades-caught-up.md
+@@ -0,0 +1,25 @@
++# Grades says "all caught up" only when no work is open (review of a new teacher's second hour)
++
++**All hunks box a. HELD: the sentence needs the owner's yes.** No switch.
++
++**Before.** A student with a lesson open, due the next day, Classwork and Practice "Not attempted" and a grade of 30%, read under "Ways to raise your grade": "You're all caught up — nothing to make up right now." The lesson's own Continue button was further down the page.
++
++**After.** "Nothing to make up right now. You still have open work in Assignments." A student with no open work reads the old sentence.
++
++**Open work** follows the rule Home uses (the dashboard's `actionable`), so a grade shown as "Graded" with tries left counts: Home says Continue on it. Work closed by the teacher or settled by a teacher's grade does not count, nor does work that cannot be done this minute. **A Test goes by the same rule:** its row keeps a Start button while it waits for the teacher to open it, and that is not open work (found by the audit). Home already keeps "caught up" for finished work (`studentAssignmentFocusAndPendingWork.test.mjs`).
++
++**The list is not changed**: its rows and their order are the same, so the count on Home is too.
++
++**THIS PATCH CHANGES A BROWSER CHECK THAT CI RUNS** (allowed by the lead on 23 December, on four conditions, because the old expectation pins the fault).
++
++- **Where:** `tests/browser/studentGradesRaise.mjs`, line 229 on main `2e9ff54b9927`.
++- **Old expectation:** `/all caught up/i`, of a sample student whose lessons are open and unfinished.
++- **New expectation:** for that student the whole section reads exactly "Ways to raise your grade" and "Nothing to make up right now. You still have open work in Assignments." It fails if "all caught up" is shown there.
++- **Added:** a second student, with nothing open (`gradesNothingOpen` in `studentGradesRaiseMain.jsx`), must still read exactly "You're all caught up — nothing to make up right now."
++- **With main's own copy of the check the patched app is red at this one place and nowhere else**: exit 1, laptop and phone. With the new copy, exit 0. Main alone with main's copy, exit 0; main alone with the new copy, exit 1.
++
++**It changes a unit test's expectation too, under the same ruling.** `studentGradeCenterActions.test.mjs`, line 247 on main, pins the exact line that draws the list. Old: `ways` and `onWayAction`. New: those two and `openWork`, with the whole expression that works it out, so it holds more than before. With main's own copy the patched app fails that one test and no other in the file.
++
++**First load, by content**, on `2e9ff54b9927`: 0 bytes on all three.
++
++**Test.** `tests/platform/gradesCaughtUp.test.mjs`. The second test in it walks eight stages of a Test through the app's own rules: open work only at "Test ready" and "in progress", the list at corrections. Eight mutations red, the first cut's rule for Tests among them.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+index 43605c44b..f3f3ec6e9 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -1,7 +1,11 @@
+ [
+ {"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"448c4a5ce6775ed7","at":"+207,7","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work, a Test waiting for its teacher included. Test: gradesCaughtUp.test.mjs"},
+ {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+-{"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
++{"key":"a7e7e6777bd26107","at":"+662,5","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"},
++{"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"c991b083679260d9","at":"+236","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"},
++{"key":"dc8749a5de87e288","at":"+221","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: on Grades, with work still open, \"Nothing to make up right now. You still have open work in Assignments.\" in place of \"You're all caught up — nothing to make up right now.\", which stays for a student with no open work. Test: gradesCaughtUp.test.mjs"}
+ ]
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 019bd1c3b..7bc26422d 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -207,6 +207,13 @@ function GradeMath({ summary }) {
+   );
+ }
+ 
++// Work this student can do now, by the rule Home uses. "Graded" work with
++// tries left counts: Home says Continue on it. A Test waiting for its teacher
++// does not, though its row keeps a Start button.
++const hasOpenWork = (entry, today) => (today
++  ? !entry.closedByTeacher && !entry.teacherGrade && today.actionable === true && today.finished !== true && today.excused !== true
++  : Boolean(entry.actions?.start));
++
+ /*
+  * "WAYS TO RAISE YOUR GRADE."
+  *
+@@ -215,7 +222,7 @@ function GradeMath({ summary }) {
+  * the way back to App, which opens the screen that enforces the rule.
+  * Not wired (undefined) renders nothing; an empty list says so kindly.
+  */
+-function WaysToRaise({ ways, onWayAction }) {
++function WaysToRaise({ ways, openWork, onWayAction }) {
+   if (!Array.isArray(ways)) return null;
+   return (
+     <section
+@@ -230,7 +237,7 @@ function WaysToRaise({ ways, onWayAction }) {
+       </h2>
+       {ways.length === 0 ? (
+         <p style={{ margin: '8px 0 0', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+-          You're all caught up — nothing to make up right now.
++          {openWork ? 'Nothing to make up right now. You still have open work in Assignments.' : "You're all caught up — nothing to make up right now."}
+         </p>
+       ) : (
+         <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: 8 }}>
+@@ -657,7 +664,11 @@ export default function StudentGradeCenter({
+         {whatChangedPanel || null}
+         <MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />
+ 
+-        <WaysToRaise ways={waysToRaise} onWayAction={onWayAction} />
++        <WaysToRaise
++          ways={waysToRaise}
++          openWork={gradeCenter?.entries?.some((entry) => hasOpenWork(entry, todayByAssignment?.[entry.assignmentId]))}
++          onWayAction={onWayAction}
++        />
+ 
+         {currentGroup && (
+           <PeriodGroup group={currentGroup} extensionWordsByAssignmentId={extensionWordsByAssignmentId} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} latePassRow={latePassRow} />
+diff --git a/tests/browser/studentGradesRaise.mjs b/tests/browser/studentGradesRaise.mjs
+index 08703fb21..f8fadb4d3 100644
+--- a/tests/browser/studentGradesRaise.mjs
++++ b/tests/browser/studentGradesRaise.mjs
+@@ -222,12 +222,19 @@ for (const viewport of VIEWPORTS) {
+     await screenshotKeepingTouch(page, { path: path.join(SHOTS, `grades-${viewport.name}-full.png`), fullPage: true });
+   }
+ 
+-  /* SCENE: nothing to raise — a kind line, not an empty box. */
+-  await page.evaluate(() => window.__mmGradesScene('gradesNothingToRaise'));
+-  await page.waitForTimeout(200);
+-  const empty = await page.evaluate(() => document.getElementById('ways-to-raise-heading')?.closest('section')?.innerText || '');
+-  if (!/all caught up/i.test(empty)) fail('gradesNothingToRaise', `empty list reads "${empty}"`);
+-  await layout('gradesNothingToRaise');
++  /* SCENES: nothing to raise — a kind line, not an empty box. The whole
++     section is held word for word: "all caught up" is for the student with no
++     open work, never for the one whose lessons are still open. */
++  for (const [scene, line] of [
++    ['gradesNothingToRaise', 'Nothing to make up right now. You still have open work in Assignments.'],
++    ['gradesNothingOpen', "You're all caught up — nothing to make up right now."],
++  ]) {
++    await page.evaluate((name) => window.__mmGradesScene(name), scene);
++    await page.waitForTimeout(200);
++    const empty = await page.evaluate(() => (document.getElementById('ways-to-raise-heading')?.closest('section')?.innerText || '').replace(/\s+/g, ' ').trim());
++    if (empty !== `Ways to raise your grade ${line}`) fail(scene, `empty list reads "${empty}"`);
++    await layout(scene);
++  }
+ 
+   /* SCENE: not wired — no section at all. */
+   await page.evaluate(() => window.__mmGradesScene('gradesNotWired'));
+diff --git a/tests/browser/studentGradesRaiseMain.jsx b/tests/browser/studentGradesRaiseMain.jsx
+index 61e9296a8..17497d89d 100644
+--- a/tests/browser/studentGradesRaiseMain.jsx
++++ b/tests/browser/studentGradesRaiseMain.jsx
+@@ -27,6 +27,10 @@ const waysToRaise = buildWaysToRaise({
+   practicePassEligibleAssignmentIds: practicePassEligibleAssignments,
+   nowValue: NOW,
+ });
++// The same student, once every lesson that could be started is gone from the list.
++const startable = new Set(gradeCenter.entries.filter((entry) => entry.actions?.start).map((entry) => entry.assignmentId));
++const options = gradeCenterOptions();
++const nothingOpen = buildStudentGradeCenter({ ...options, assignments: options.assignments.filter(({ id }) => !startable.has(id)) });
+ 
+ window.__mmGrades = {
+   summaryScore: gradeCenter.currentSummary.score,
+@@ -59,6 +63,7 @@ const screen = (props) => (
+ const SCENES = {
+   grades: () => screen({ waysToRaise, whatChangedPanel: whatChanged }),
+   gradesNothingToRaise: () => screen({ waysToRaise: [] }),
++  gradesNothingOpen: () => screen({ gradeCenter: nothingOpen, waysToRaise: [] }),
+   gradesNotWired: () => screen({}),
+ };
+ 
+diff --git a/tests/platform/gradesCaughtUp.test.mjs b/tests/platform/gradesCaughtUp.test.mjs
+new file mode 100644
+index 000000000..eaf2ea4c9
+--- /dev/null
++++ b/tests/platform/gradesCaughtUp.test.mjs
+@@ -0,0 +1,94 @@
++// "You're all caught up" on Grades, rendered: said only when no assignment has
++// work the student can do now. A student with a lesson open, due tomorrow and
++// half done read "You're all caught up" above that lesson's own Continue
++// button; one with tries left read it while Home said "Continue". Home already keeps those words for finished work
++// (studentAssignmentFocusAndPendingWork.test.mjs).
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
++import { buildWaysToRaise } from '../../src/platform/student/waysToRaiseModel.js';
++import { TEST_CYCLE_DISCOVERY as STAGE } from '../../src/platform/student/testCycleDiscovery.js';
++import { buildStudentDashboardModel } from '../../src/studentDashboardModel.js';
++import { gradeCenterOptions } from './fixtures/studentGradesRaiseFixtures.mjs';
++import { PROVIDERS } from './fixtures/studentTodayScreens.mjs';
++
++const CAUGHT_UP = "You're all caught up — nothing to make up right now.";
++const STILL_OPEN = 'Nothing to make up right now. You still have open work in Assignments.';
++
++let server;
++let StudentGradeCenter;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  ({ default: StudentGradeCenter } = await server.ssrLoadModule('/src/components/student/StudentGradeCenter.jsx'));
++});
++after(() => server?.close());
++
++test('Grades says "all caught up" only when no work is open', async () => {
++  const gradeCenter = buildStudentGradeCenter(gradeCenterOptions());
++  const open = gradeCenter.periodGroups.find((group) => group.period.isCurrent).entries.filter((entry) => entry.actions?.start);
++  assert.ok(open.length, 'the sample has open work');
++  const read = (props) => {
++    const markup = renderToStaticMarkup(React.createElement(StudentGradeCenter, { gradeCenter, onStart: () => {}, ...props }));
++    return markup.replace(/&#x27;/g, "'");
++  };
++  const says = (markup) => [CAUGHT_UP, STILL_OPEN].filter((words) => markup.includes(words));
++  const today = (value) => Object.fromEntries(open.map((entry) => [entry.assignmentId, value]));
++
++  assert.deepEqual(says(read({ waysToRaise: [] })), [STILL_OPEN], 'open work');
++  assert.deepEqual(says(read({ waysToRaise: [], todayByAssignment: today({ actionable: true, nextQuestionIndex: 0 }) })), [STILL_OPEN], 'open work, workable now');
++  // Graded with tries left: no Start button on its row, but Home says Continue.
++  const graded = { ...gradeCenter, entries: [{ ...open[0], status: 'graded', actions: { start: null, viewResults: true } }] };
++  assert.deepEqual(says(read({ waysToRaise: [], gradeCenter: graded, todayByAssignment: today({ actionable: true }) })), [STILL_OPEN], 'graded, tries left');
++  for (const settled of [{ closedByTeacher: true }, { teacherGrade: { score: 0 } }]) {
++    assert.deepEqual(says(read({ waysToRaise: [], gradeCenter: { ...graded, entries: [{ ...graded.entries[0], ...settled }] }, todayByAssignment: today({ actionable: true }) })), [CAUGHT_UP], JSON.stringify(settled));
++  }
++  // Finished, or nothing in it can be done this minute.
++  assert.deepEqual(says(read({ waysToRaise: [], todayByAssignment: today({ actionable: true, finished: true }) })), [CAUGHT_UP]);
++  assert.deepEqual(says(read({ waysToRaise: [], todayByAssignment: today({ actionable: true, excused: true }) })), [CAUGHT_UP]);
++  // A Test goes by the same rule, not by its row's button.
++  assert.deepEqual(says(read({ waysToRaise: [], todayByAssignment: today({ actionable: false, testCycle: {} }) })), [CAUGHT_UP]);
++  assert.deepEqual(says(read({ waysToRaise: [], todayByAssignment: today({ actionable: true, testCycle: {} }) })), [STILL_OPEN]);
++  assert.deepEqual(says(read({ waysToRaise: [], todayByAssignment: today({ actionable: false, waitText: 'Opens at 2:15.' }) })), [CAUGHT_UP]);
++  assert.deepEqual(says(read({ waysToRaise: [], gradeCenter: null })), [CAUGHT_UP], 'no assignments');
++  assert.deepEqual(says(read({})), [], 'not wired: no section');
++});
++
++/*
++ * EVERY STAGE OF A TEST, through the app's own rules: the dashboard's entry,
++ * the Grade Center's row and the list of ways, as App hands them over. A Test
++ * waiting for its teacher keeps a Start button on its row, and read "You still
++ * have open work" while the student could do nothing (found by the audit).
++ */
++const DONE_REVIEW = { cycle: { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 }, 1: { status: 'correct', attemptCount: 1, totalAttempts: 1 } } };
++const LIST = 'the list';
++const STAGES = [
++  // the student's place, what the server has written, the stage it is, what Grades says
++  ['Review done, the Test not opened', null, STAGE.TEST_PENDING, CAUGHT_UP],
++  ['Test ready', { stage: 'test', testState: 'assigned' }, STAGE.TEST_READY, STILL_OPEN],
++  ['Test in progress', { stage: 'test', testState: 'inProgress' }, STAGE.TEST_IN_PROGRESS, STILL_OPEN],
++  ['Test turned in', { stage: 'awaitingRelease', testState: 'submitted' }, STAGE.AWAITING_RESULTS, CAUGHT_UP],
++  ['Corrections to do', { stage: 'corrections', recordedGrade: 58, originalTestGrade: 58, correctionsTotal: 3, correctionsCompleted: 0 }, STAGE.CORRECTIONS, LIST],
++  ['Retest being prepared', { stage: 'retestReady', recordedGrade: 58, originalTestGrade: 58 }, STAGE.RETEST_PREPARING, CAUGHT_UP],
++  ['Retest turned in', { stage: 'retestSubmitted', recordedGrade: 58, originalTestGrade: 58 }, STAGE.AWAITING_RETEST_RESULTS, CAUGHT_UP],
++  ['Passed', { stage: 'passed', recordedGrade: 92, originalTestGrade: 92 }, STAGE.COMPLETE, CAUGHT_UP],
++];
++
++test('at every stage of a Test, Grades says there is open work only when the student can do some', async () => {
++  for (const [name, projection, key, expected] of STAGES) {
++    const options = gradeCenterOptions({ tracker: DONE_REVIEW, testCycleGrades: projection ? { cycle: projection } : {} });
++    options.assignments = options.assignments.filter((assignment) => assignment.id === 'cycle');
++    const gradeCenter = buildStudentGradeCenter(options);
++    const { allEntries } = buildStudentDashboardModel({ ...options, providers: PROVIDERS });
++    assert.equal(allEntries[0].testCycle.key, key, `${name}: the sample is at that stage`);
++    const todayByAssignment = Object.fromEntries(allEntries.map((entry) => [entry.assignment.id, entry]));
++    const waysToRaise = buildWaysToRaise({ gradeCenter, todayByAssignment, nowValue: options.nowValue });
++    const markup = renderToStaticMarkup(React.createElement(StudentGradeCenter, { gradeCenter, waysToRaise, todayByAssignment, onStart: () => {} })).replace(/&#x27;/g, "'");
++    const said = waysToRaise.length ? [LIST] : [CAUGHT_UP, STILL_OPEN].filter((words) => markup.includes(words));
++    assert.deepEqual(said, [expected], name);
++    // Never "open work" when the dashboard says nothing can be done.
++    assert.equal(said[0] !== CAUGHT_UP, allEntries[0].actionable, `${name}: as the dashboard has it`);
++  }
++});
+diff --git a/tests/platform/studentGradeCenterActions.test.mjs b/tests/platform/studentGradeCenterActions.test.mjs
+index 895113501..e125b9ac5 100644
+--- a/tests/platform/studentGradeCenterActions.test.mjs
++++ b/tests/platform/studentGradeCenterActions.test.mjs
+@@ -244,7 +244,7 @@ test('Ways to raise your grade renders the list prop and hands the chosen way ba
+   assert.match(code, /ways\.map\(\(way\) =>[\s\S]*?onClick=\{\(\) => onWayAction\?\.\(way\)\}/);
+   assert.match(code, /minHeight: MIN_TOUCH_TARGET_PX/);
+   assert.match(code, /ways\.length === 0 \?/);
+-  assert.match(screen, /<WaysToRaise ways=\{waysToRaise\} onWayAction=\{onWayAction\} \/>/);
++  assert.match(screen, /<WaysToRaise\s+ways=\{waysToRaise\}\s+openWork=\{gradeCenter\?\.entries\?\.some\(\(entry\) => hasOpenWork\(entry, todayByAssignment\?\.\[entry\.assignmentId\]\)\)\}\s+onWayAction=\{onWayAction\}\s+\/>/);
+ });
+ 
+ test('the grade math is an expandable button under the summary, reading describeGradeMath', () => {

@@ -4,6 +4,9 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 
 | File | sha256 starts | What it is | Use it? | Seen by the audit | Owner's yes |
 |---|---|---|---|---|---|
+| `grades-caught-up-over-954.patch` | `0f8c9f815801` | `grades-caught-up` on main `45f9341d7e24` (#954). Only ledger records are joined | **USE this one** on that main and later | Not this cut | As for `grades-caught-up` |
+| `grades-say-late-answer-waits-over-954.patch` | `11dcd87c619a` | `grades-say-late-answer-waits` on main `45f9341d7e24` (#954). Only ledger records are joined | **USE this one** on that main and later | Not this cut | As for `grades-say-late-answer-waits` |
+| `grades-say-late-answer-waits-2-over-954.patch` | `4306f8835181` | `grades-say-late-answer-waits-2` on main `45f9341d7e24` (#954). Only ledger records are joined | **USE this one** on that main and later | Not this cut | As for `grades-say-late-answer-waits-2` |
 | `password-reset-no-connection-over-928.patch` | `0045a5f2842e` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
 | `sign-in-storage-refused-over-928.patch` | `5f79e425c911` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
 | `step-keeps-the-cursor-over-928.patch` | `e39ca50aab0a` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
