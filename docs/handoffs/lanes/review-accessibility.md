@@ -188,6 +188,8 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| P77. Late answers, the class changed while a decision is being saved | The last class's late answers are drawn under the new class. Seen once, new view. Part 41. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
+| P76. Late answers, "Count them", then a slow second click | **Another student's answer is counted.** The list closes up and the next "Count them" is under the still mouse. No undo. Found by audit three; 4 of 4 on main, new view. Part 41. | yes, wrong marking | teacher | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
 | P75. Attendance marks by keyboard, on the firm base (set A), not on main | **Seen, 15:34 UTC.** One press of Enter held for 3 seconds on "Late" records the mark 5 or 6 times when a save takes half a second, and up to 59 times when it is quick. On main it is recorded once. The live room in both views, and classic Attendance History. Part 41. | yes | teacher | src/components/teacher/LiveAttendancePanel.jsx, AttendanceHistoryPanel.jsx | teacher test harness, made-up class |
 | P74. Late answers, after any decision (new with #991) | The page jumps up to the message above the list, by mouse too: on the new view 756 px at 1366 and 1,527 at 390 for row 11 of 12. The next student's row is out of sight. | yes | teacher, administrator |  |  |
 | P73. Live Challenge at 200% text | Podium on a 1366 projector: "Clever Pa…", and "Play Again" sits on top of second place. Student's results on a phone: "Clev…", "Nim…". The console during a round on a phone runs off the right side, 457 px in 390. WCAG 1.4.4, 1.4.10. Older than #956; see also F46. | yes | teacher, student, visitor | src/components/liveChallenge/LiveChallengeArenaProjector.jsx | Live Challenge on the local emulator with the real server functions, made-up class |
@@ -2113,15 +2115,25 @@ In a Test on a small phone the graph kept 150 px and the keypad its own height, 
 - **Checks:** three more in the step this lane adds to `secureExamNavigation.mjs`; with today's layout all three fail. That journey: 43 of 43. A platform test, 2 tests. Four breaks (the rule gone, less room for the list, a graph that may go to 0, no scrolling) are each caught. The crash fix's own check still passes with it, 72 of 72. 459 related platform tests, lint, colours, ledger and order test pass. Rig `ea9fbd901`, no alarm.
 - **Not run on it:** CI's two calculator jobs, whole; the whole platform suite; Safari and Firefox.
 
-## Late answers: the page keeps its place, and the buttons say whose answers they are about (17:20 UTC). HELD for the owner's yes
+## Late answers: a second click no longer counts the next student (cut again after audit three, 17:52 UTC). HELD for the owner's yes
 
-`slice-patches/LATE-ANSWERS-KEEP-PLACE.patch`, sha256 `7db8990c877d`, on main `d459c897bad7` (tree `c3a4c6a8b813`); the same file applies on the firm base `0ebb7031917e` (tree `412c27d13786`). It mends P74 and P63. Audit three has not read it.
+`slice-patches/LATE-ANSWERS-KEEP-PLACE.patch`, sha256 `d384a0c86f62`, on main `d459c897bad7` (tree `27f52e8b530e`); the same file applies on the firm base `0ebb7031917e` (tree `619cf999fe20`). `7db8990c877d` is VOID: audit three took it with changes. It mends P63, P74 and two faults that are **on main today:**
 
-- **What a teacher sees:** what happened is written where the decided row was, not above the list ([picture](review-accessibility/late-answers/keep-place-new-view.png)). No word changes.
-- **The page stays:** row 11 of 12 decided, by mouse and by key, both views, 1366 and 390: it moves by 1 px at most, where it jumped by 756 to 1,731. The next Tab is the next student's button; it was the first row's.
-- **By ear:** "Count them", "Do not count" and "Yes, do not count" are each read with the student and the lesson after their name. **The names themselves are as they were,** so a list of buttons still shows two names: main's own check asks for "Do not count" exactly, and it was not edited.
-- **Still right:** a double click, a double tap and Enter twice decide nothing by mistake.
-- **Checks:** a new platform test, four breaks each red; 172 related platform tests, lint, colours, ledger and order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. The one CI job that opens the panel, `teacher-new-view`, passes: 1 of 1, 2 commands, 17:25 UTC. No whole suite, no Safari or Firefox.
+- **P76, wrong marking.** "Count them", then one more click about a second later with the mouse still: the list has closed up, and the click counts **another student's** late answer. New view, from the top of the list, 4 of 4 runs on main (1366 and 390, light and dark). There is no undo. #991's guard stops only a quick double click. Found by audit three.
+- **P77.** The class changed while a decision is being saved: the last class's late answers are drawn under the new class. Seen once, new view, with a slow answer from the made-up server.
+
+**The change:** each decided student leaves one line ("Name: 1 answer counted.") where their row was, until the class is changed or the page is left. Nothing moves up under the mouse and the page does not scroll. [One decision, new view](review-accessibility/late-answers/keep-place-new-view.png). No word changes. The three deciding buttons are read with the student and the lesson; their names are as they were, as main's own check asks for one exactly.
+
+| Driven | Result |
+|---|---|
+| Three decisions down the list, one slow extra click after each, new view, 1366 and 390, light and dark | nobody else is decided, 4 of 4. Main and the first cut: another student decided, 4 of 4 |
+| Row 11 of 12 decided, by mouse and by key, both views, both sizes | the page moves 1 px at most; the next Tab is the next student |
+| A decision the server refuses, then tried again, new view | said in place, the row stays; then the line takes its place |
+| The class changed during a save, new view | the new class's own list, nothing said |
+| Double click, double tap, Enter twice, both views | nothing decided by mistake |
+
+- **Tests:** one platform test file; a step added to the late answers journey of `newTeacherViewParityJourneys.mjs`, whose own steps are unchanged. Six breaks: five red in the platform test, the sixth (only the newest line kept) red in the journey.
+- **Also:** 173 related platform tests, lint, colours, ledger, order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. The CI job `teacher-new-view` was running when this was written. No whole suite, no Safari or Firefox, no screen reader.
 
 # Comparison, all parts
 
