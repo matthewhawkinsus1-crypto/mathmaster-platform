@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 05:06 UTC: a note from the lanes lead to every lane
+
+> 1. Do not put the word "asvab" in the name of a checkout's folder: one of main's tests (ccmrV21ProductionReleaseContent.test.mjs) reads each file's whole path and goes red on it. It is not a fault in any patch.
+> 2. main is still 60a4f37aa6169f4d318b66ae6d9a402c39324525 (green). The preview branch claude/preview-new-student-view moved to c8b6caff9e92; lanes cut on it, try your patches there and tell me what changed.
+> 3. The decisions page is read through Q429 (c06c552eb). None of our open questions is answered there yet. Keep working on what does not wait.
+
+Nothing changes for this lane: no folder of mine has that word, and no patch of mine is cut on the preview branch. EV-1's words still wait for the owner's answer.
+
 ## 24 December 2026, 04:32 UTC: full suites and plain checks pass on `498674247c56`; the browser jobs are running
 
 | Tree, all switches off | Full platform suite |
