@@ -2,6 +2,40 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:20 UTC: row 521 cut again, attendance marks share one message: TAKE; both of the owner's conditions hold
+
+**Covers:** `ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK` `a6896fb24a24`, `claude/lane-review-accessibility`, on `ATTENDANCE-FIRST-MARK-WORDS` `22f7be631cf3`, on main `498674247c56`. Tree `92106f66e83d`, same as the lane's. With the join `dac01e5fb5c1`: `2f67590ebfe2`, same. Ledger 0 on its parent and against main. It replaces `980fc0664d75` and `354c91e9128b`. Row 510's two patches are not under it.
+
+**It cannot land alone.** It sits on `ATTENDANCE-FIRST-MARK-WORDS`, whose own yes from the owner I have not seen. The two go together, with the join.
+
+| The owner's condition | What I found |
+| --- | --- |
+| No button behaves differently on any other screen | **Holds.** `Toast.jsx` and `App.jsx` are not touched. Only saved attendance marks go through the new code, and only the two attendance screens and the live room make those. Marks from the gradebook sync are quiet and stay so |
+| Nothing added to the first load | **Holds.** By content, names still, against main: sign-in 0, student Home 0, teacher Home 10 bytes less. Against its parent: 0, 0, 15 less |
+
+**On screen,** local made-up school, 1366 by 768, every address outside this machine refused and logged, none asked for. Four marks, one after another:
+
+| Screen | Main | With the patch |
+| --- | --- | --- |
+| Attendance History, classic view | 4 messages at once | 1 |
+| Attendance, new view (Class, Attendance) | 4 | 1 |
+| Live room (new view's Home, Live room, Attendance) | 4 | 1 |
+
+I did not reach the classic view's own way into the live room; it draws the same panel.
+
+**The four places the lane asked me to try to break:**
+
+- **The second fetch after a save cannot fail by itself.** The same file must already have loaded for the deadline work just before it, or that step reports its own message and stops there. So a saved mark is never told as not saved because of it.
+- **The two values that outlive the screen** do no harm: taking down a message that is gone does nothing, and only a saved mark ever asks.
+- **The keyboard rule** works, and is red when removed, in the tests and in the browser check. While the keyboard stays on a message, further marks do pile up as today; it ends when the keyboard leaves.
+- **The live room's ignored failure** leaves things as they are today.
+
+**Kept apart, as they should be:** a mark that failed, and an extension that would shorten, each keep their own message.
+
+**Red when broken** (mine): the keyboard rule gone, never taken down, the last one forgotten, an extension's message sharing, a quiet mark speaking, the live room not connected.
+
+**Ran:** 120 attendance tests with its own 8. The whole private-controls job at CI's four sizes, P9 among them: 896 checks, exit 0. That job was still owed by the lane. **Not run:** the full suites, the emulators, a real screen reader. A message replaced quickly may be cut short when read aloud; only a real one can tell.
+
 ## 24 December 2026, 02:05 UTC: the second forms for main `498674247c56`, the four extra sentences for row 147, and row 408's three lines
 
 Every tree below is one I built myself on main `498674247c56`. "Same" means it is the lane's tree. Browser steps ran in the local made-up school at 1366 by 768, with every address outside this machine refused and logged; none was asked for.
