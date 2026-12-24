@@ -133,6 +133,20 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, 02:38 UTC: main moved to `53bbd182c092` (#966, student deletion), and no patch clashes
+
+**Browser list on `5083a3cd6aac`, tree `6c7196092922`: 64 of 70 passed, 2 red, both the rig's own; 4 running or waiting.** The new red is `theme-certification/forced-colours/desktop`. Its certification passed: 194 readings of 97 scenes. Its self-test failed one case, `math-fixed-colour`, light, "found nothing", which is the row in `KNOWN-LOCAL-RESULTS.md` for this Chromium. That row says all four `forced-colours` jobs show it, so three more like it are expected.
+
+| On `53bbd182c092` | Result |
+|---|---|
+| All ten patches and both joins | apply, the same files; none touches a file main changed (48 files) or its record |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| The platform tests main changed and these patches' own, on the ten patches with join A1 to B6 | 204 pass, 0 fail |
+
+Trees there: A1 `104ae6a5a1c7`, A2 `9897b6eec704`, A3 `b445be484579`, A4 `ef95b394b32d`, B1 `718bcd7bc6b2`, B2 `fe0339a7e52b`, B3 `0e04dfc681da`, B4 `b46db98ce3d5`, B5 `205a402afe00`, B6 `f8119957cdf6`. Join A1 to B6 `7530513cb6bc`, without A4 `5bff966f6784`. Join B1 to B6 `f40dace82027`, without A4 `6e20fea81855`.
+
+**The last checks now go on this main, not on `498674247c56`,** where none had started: the platform suite, `tests/tools`, the plain checks and 42 emulator suites start by themselves when the browser list ends. Then first load, the check in both teacher views, and the browser jobs that main's moves reach.
+
 ### 24 December, 01:16 UTC: 48 of 70 browser jobs passed on `5083a3cd6aac`; one red, the rig's own
 
 Tree `6c7196092922`, CI's fonts, rig `5b720c821`. **`teams-family-emails` is red as expected.** Read, not assumed: its log holds 139 `ok` checks and no failed one; `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` end with exit 9 and `REACHED`, and `teamsFailureNotices.mjs` with exit 0. That is the row for those two files in the rig's `KNOWN-LOCAL-RESULTS.md`. It was not run on main alone, and CI's own run is the word on it. The other 21 jobs are running or waiting.
