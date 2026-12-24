@@ -62,7 +62,7 @@ Each other lane's patch on that file was put on main `df50a21a8c9c` first, then 
 |---|---|
 | **Clean, whole** | None |
 | **The code applies; only a ledger record must be joined** | Polish fixes: `main-df50a21a8/1-THE-TWELVE`, and it with `2-THE-LATER-SET` on top. Teacher data: `landing-looks/01-SCREEN-LOOKS`. Last three switches: `ON-TRACK-NOTHING-DONE-3` and `-4`. Teacher view: `my-path-teacher-words` |
-| **Clashes in the code** | Teacher view: `teacher-home-truth/03-practice-excused-on-student-page` |
+| **Clashes in the code** | Teacher view: `teacher-home-truth/03-practice-excused-on-student-page` (one import line). In the join, "Latest lessons" must be given that patch's `excusedAssignmentIds` too, or it would show a Practice Pass lesson otherwise than the Assignments tab |
 | **Not tried: does not apply to this main by itself** | The other 23 patch files on it, most of them older landings of the same changes |
 
 `gradebook-with-no-lessons` after `FINISHED-MERGE-928-ON-MAIN-df50a21a8` and after the two polish sets: only its ledger record must be joined. `case-skills-plain-words`: applies whole after the two polish sets; no other patch on its file was found.
