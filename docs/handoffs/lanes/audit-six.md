@@ -23,7 +23,15 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## NEW-VIEW-CHECK (`claude/lane-design-moving-explanations` at `401e82a4b`)
 
-**NEW-VIEW-CHECK `2608f7085af5`: TAKE WITH CHANGES.** Test files only. On main `60a4f37aa616`, tree `8290743b0571`; with PLATFORM-WORDS `da149bc55922` after it, tree `e7d5df5a8696`; both match. The full platform suite with both is running and is not in this verdict yet.
+**NEW-VIEW-CHECK `f58ac550f67d`: TAKE, nothing owed.** Test files only. On main `60a4f37aa616`, tree `d146b41821d5`; with PLATFORM-WORDS `da149bc55922` after it, tree `25d71fdbd848`; both match. It replaces `2608f7085af5`, dead, and differs from it in `tests/browser/movingNotesInNewView.mjs` alone.
+
+- Both things owed are done. The new view is looked for on the graph's page too, and a named button that is not drawn now fails the check by name.
+- Run here: 76 of 76. My two faults that used to pass are red: the graph's page in the classic view (2 failures) and Play hidden in the product (18). Ledger and lint clean. The tests that read the browser folder pass on this cut: 3157 tests, 0 fail.
+- The full platform suite is running on the cut before (tree `e7d5df5a8696`), with PLATFORM-WORDS; it is not in this verdict yet. No platform test runs the one file that differs.
+
+The cut before:
+
+**NEW-VIEW-CHECK `2608f7085af5`: TAKE WITH CHANGES.** Test files only. On main `60a4f37aa616`, tree `8290743b0571`; with PLATFORM-WORDS `da149bc55922` after it, tree `e7d5df5a8696`; both match.
 
 Owed, both in `tests/browser/movingNotesInNewView.mjs`:
 
