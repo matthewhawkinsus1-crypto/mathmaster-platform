@@ -1,0 +1,48 @@
+# The waiting patches, for main after polish set A
+
+For the integrator's order of 24 December, 14:00 UTC: #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962, polish set A. That main is tree `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7`; I built it from its parts and got the same. My three joins needed nothing by hand (`b2cea8fbc7a7` after #962).
+
+| Patch (`slice-patches/after-set-a/`), in order | sha256 | Tree after it | What had to be joined |
+|---|---|---|---|
+| `ROW-405-timing-off-stays-open` | `ecfbc0f61a608c4d33311fc7ac95e33917ffc2b87ca39335b39e5418d6ba34ee` | `7f2528f7d9ecf241064b52f51741067a42dba2d1` | none |
+| `STANDARDS-TEXT-AFTER-FIRST-PAINT` | `fa9ccfaeba19851ccb504b4e2f3375bf89d78a44750d97541d8d9ee0c52830ae` | `fb29102122a15e8e6fd600a407f0c9617fbd0297` | ledger records only (3) |
+| `ROW-236-233-connection-words` | `a1d08d808afc40a1573ebebdb1a98906a64cdb5a8d176f8630dabe9e992c2a3f` | `a5e66c103d24d6d243ebe8e516b402578173efda` | ledger record only (1) |
+| `ROW-480-college-and-career-search` | `95a267c2e2bf52a7f2c9ccc48d772e99b5d4b834970e75892ec4b671f6d3aeee` | `95f584aa2160ab113426f1861b10d3d8e906015f` | none |
+| `QUESTION-BENCH-LESSONS` | `481b337319441562cae173c3e5ebc4335565f1c268865ee0a634e32d618386b4` | `6fef06c1eb25597ef7e5516d035f24cec17675f7` | none by hand; git places it (neighbouring lines moved) |
+| `EXAM-SKILL-CARDS-FIT` | `3bcfaccea1650dad07d6c8d65b0fa18624a1575127532584136d6ced415512e3` | `86c0fc7abcb615b7032f434432a1b18c85304a4a` | none |
+| `YOUR-SCHOOL-FIRST-SLICE` | `9d0e68d012f7263710e753a72c5167490f2351b5c6232c5d626b02f806a73801` | `69115526205c4f4df52a9e770e50ebd04d919942` | **by hand: test files only** |
+| `ROW-459-morning-after-a-lesson` | `cdea2a9edf04a469e8f95e5d622e9b7f297a8cebb9202d7401bff3d4fe2c06f3` | `88aea8b8f0719cfb8e794c12bbad41ce7040ac32` | **by hand: source** |
+| `TEST-IN-CLASS-TILES` | `a2a111385e4ad2d7c67b1f46c2f1369bafc73e083cb0d6a44f451584c3b4aa29` | `812617803a5a430e480b346c5565edff51238c94` | **by hand: source, and one new rule** |
+| `ROWS-663-664-STANDARDS-PAGE` | `180545f00aa039b80a9ae9109e2e12c5b9c8bc28644283ac5f20d71d398eb7b1` | `43569fa8e9c2bf9c68f8020cd21796b2d3e44c70` | ledger records only (2) |
+
+Row 480's file looks different from the last cut only in where its lines stand; the old file applies too. Use the files here.
+
+## The three joined by hand
+
+**"Your school": test files only.** Set A and this patch each taught the browser tests' stand-in server (`fakeFunctions.js`) to list teacher accounts. Set A's is kept: it returns the records on file, as the deployed function does. This patch's walk now puts three accounts there, one revoked, and checks that the page counts two.
+
+**Row 459: both Homes and `homeModel.js`.** Set A shows a student who worked in the class and then left the lesson as "No assignment open · 5 answered". Row 459 drops a record left from an earlier day, and calls nobody late when the class has nothing to open. Both are kept, in this order: yesterday's record goes first, then today's work is read.
+
+**Test tiles: `LiveClassMonitor.jsx`, `NewTeacherHome.jsx`, and one new rule in `liveAttendance.js`.** Joined word for word, a student who did the Warm-Up and then opened the Test would read "No assignment open" in amber while the others read "Not in a lesson", plain. So during a Test that student reads "Not in a lesson" too, plain, and keeps "3 answered". It follows what the owner approved for the tiles (Q456); it is new since the audit.
+
+A new test in `nothingOpen.test.mjs` holds the three together.
+
+## Checks, at the top (`43569fa8e9c2`)
+
+- Each file applied to the tree above it gives its own tree. Ledger 0 at each step, lint 0.
+- 2,484 related platform tests pass.
+- Walks pass: row 459 44, Test tiles 72, standards page 20, "Your school" 104, and set A's `accountsTabNamed`, `leftTheLesson` and `publishedComesFirst`. The new view's parity driver: 27 of 27 at 1366 in light.
+- **Test names removed: 0** in every patch and in the three joins. One test in the standards' wording is rewritten under its own name. No test file is deleted.
+- Not run in a browser: a student who did the Warm-Up, during a Test. A platform test holds it.
+
+**Full suites:** the clean runs on the older trees are for the standards' wording, rows 236/233, row 480, the Question bench, the skill cards and "Your school" (`slice-patches/after-990/README.md`; "Your school": `bc4cb31c1d09`, 23,097 tests, 23,095 pass, 0 fail, 2 skipped, 13:11 to 14:01 UTC). None ran on the trees above. Row 459's is running on `88aea8b8f071`.
+
+## First load on Teacher Home, in bytes
+
+| | File names taken out | As built |
+|---|---|---|
+| Row 459 | +279 | +279 |
+| Test tiles | +306 | +265 |
+| Rows 663 and 664 | -9 | +35 |
+
+On student Home, with the names taken out: row 459 +2, the others 0.

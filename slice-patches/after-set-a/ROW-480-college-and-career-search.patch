@@ -1,0 +1,270 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 4ec78c60b32a6bf4c41f2a754d255affabe79498..52e1c51cf43d8fb02c1c5d806bd734237462672a 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -164,7 +164,9 @@ name: Student Runtime Browser Gates
+ #     myMathPathProgress; they ran by hand only): the grade so far, the next
+ #     weekly session and the weeks hit. functions/shared works each of them
+ #     out, and this workflow's area reaches it; the accessibility
+-#     certification's does not. After them, myPathFreezeFailure: the real
++#     certification's does not. Then ccmrPlanHub (it ran by hand only):
++#     College and Career's plan, and its search box, whose example words fit a
++#     phone and each find something. After them, myPathFreezeFailure: the real
+ #     MyMathPathExperience asks for a week freeze that fails once in six
+ #     seconds, not on every render, with its parent still and re-rendering
+ #   pass3-secure-screens (each starts its own stubbed Vite; nothing reaches
+@@ -593,6 +595,12 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/myMathPathProgress.mjs
++      - name: College and Career, a saved plan and the search box
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++        run: node tests/browser/ccmrPlanHub.mjs
+       - name: My Math Path — a week freeze that fails is asked for once, not on every render
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/college-and-career-search.md b/docs/plans/switch-ledger/notes/college-and-career-search.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..330e0b346198264196cf49514dea8479ca9439b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/college-and-career-search.md
+@@ -0,0 +1,13 @@
++# College and Career: search examples that work (polish walk row 480)
++
++Box **a**, a visible change with no switch. The owner's yes: Q347 (the change) and Q348 (its first-load bytes), 24 December 2026.
++
++**What was wrong, for a student:** the search box's example words were cut off on a phone, and four of the five found nothing in grade 8, Algebra I or Algebra II ("ASVAB MK", "ACT F 502"), because the words had to stand side by side.
++
++**What changes:** the examples are two short ones that find something in every course, and the number in the line under the box (now "A 601") does too: "F 502" is in Algebra I only. A search of several words finds a skill when every word is there. The teacher's Path Simulator uses the same search, so its examples work too.
++
++**An ACT number is one name.** "F 502" finds the skills that carry F 502, however it is typed. Before, it also found AF 502, a different standard.
++
++**What does not:** which practice is open, for whom, and what each row says. No server change and nothing new is read.
++
++Held by `tests/platform/ccmrSearchWords.test.mjs` and `tests/browser/ccmrPlanHub.mjs`, which now runs in CI (`student-runtime-browser-gates.yml`).
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..05c25459192edb69fc379e913a1ea81f96d7e1b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"8f06729bd6af505b","at":"+402","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
++{"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9b3a4a0e9cb9b0562dfb97e99ba5b965f5af18c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentStandardReferences.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1aa97e9a290690a2","at":"+467,10","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's search examples fit and find something (notes/college-and-career-search.md)"},
++{"key":"42013ff9913594da","at":"+465,4","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 1d1ff1c6c1bf3d92414044637292d0475932fa25..7fb8579a1317638c1697d7f15ba9d101a89abd26 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -410,6 +410,8 @@ export const CI_AREAS = {
+     'tests/browser/pathProgressTruth*',
+     'tests/browser/pathSessionEnd*',
+     'tests/browser/myMathPathProgress*',
++    // College and Career: its plan, and the search box's own examples (polish walk row 480).
++    'tests/browser/ccmrPlanHub*',
+     // A failing week freeze asked for once (MyMathPathApp, weeklyFreezeAttempts).
+     'tests/browser/myPathFreezeFailure*',
+     'tests/browser/studentGradesRaise*',
+diff --git a/src/components/student/CCMRHub.jsx b/src/components/student/CCMRHub.jsx
+index 0f6eea0d1fa670847d7a68680e9525054fe40bff..ab822838ed34e309c32522feab9dd0ba0b296312 100644
+--- a/src/components/student/CCMRHub.jsx
++++ b/src/components/student/CCMRHub.jsx
+@@ -395,11 +395,11 @@ export default function CCMRHub({
+           type="search"
+           value={search}
+           onChange={(event) => setSearch(event.target.value)}
+-          placeholder="Try ACT F 502, recursive sequence, SAT nonlinear functions, TSIA2 Algebraic Reasoning, or ASVAB MK"
++          placeholder="Try ASVAB MK or equations"
+           style={{ width: '100%', minHeight: TAP, boxSizing: 'border-box', padding: '9px 11px', border: '1px solid var(--mm-border)', borderRadius: 9, font: 'inherit' }}
+         />
+         <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.5 }}>
+-          Type a skill, or the name the test itself uses: an ACT standard number (like F 502), a Digital SAT or TSIA2 skill name, or ASVAB AR or MK.
++          Type a skill, or the name the test itself uses: an ACT standard number (like A 601), a Digital SAT or TSIA2 skill name, or ASVAB AR or MK.
+         </p>
+       </div>
+ 
+diff --git a/src/platform/ccmr/assessmentStandardReferences.js b/src/platform/ccmr/assessmentStandardReferences.js
+index 3f901737b14fea2e7f7af554ff447ef0cf2113e0..c1be6964f7ae45baf744077555260c7ce038299c 100644
+--- a/src/platform/ccmr/assessmentStandardReferences.js
++++ b/src/platform/ccmr/assessmentStandardReferences.js
+@@ -462,9 +462,22 @@ export const matchesAssessmentReferenceSearch = (item, query) => {
+   const q = normalizeSearch(query);
+   if (!q) return true;
+   const haystack = assessmentReferenceSearchText(item);
++  // An ACT number ("F 502", "F502") is one name: "AF 502" is another, and so are
++  // the F of "F 602" and the 502 of "AF 502" on the same skill.
++  const numbers = [...q.matchAll(/\b([a-z]{1,2}) ?(\d{3})\b/g)];
++  if (numbers.some(([, letters, digits]) => !` ${haystack} `.includes(` ${letters} ${digits} `))) return false;
+   if (haystack.includes(q)) return true;
+   const compact = compactSearch(query);
+-  return compact.length >= 2 && compactSearch(haystack).includes(compact);
++  const packed = compactSearch(haystack);
++  if (compact.length >= 2 && packed.includes(compact)) return true;
++  // Several words ("ASVAB MK", "SAT nonlinear functions") need not stand side by
++  // side, or in that order: every one of them has to be there. A short one is a
++  // code ("AR"), so it is a whole word, never the start of another ("area").
++  const words = q.split(' ');
++  if (words.length < 2) return false;
++  const there = haystack.split(' ');
++  return words.every((word) => there.some((entry) => (word.length > 2 ? entry.startsWith(word) : entry === word))
++    || (/\d/.test(word) && word.length > 2 && packed.includes(word)));
+ };
+ 
+ export const referenceLabel = (reference) => {
+diff --git a/tests/browser/ccmrPlanHub.mjs b/tests/browser/ccmrPlanHub.mjs
+index 3fed8af74194311b6b690709aa27ea38fee13f7a..6b42f857cc768d9d19d28613dde079a9273c1bd5 100644
+--- a/tests/browser/ccmrPlanHub.mjs
++++ b/tests/browser/ccmrPlanHub.mjs
+@@ -18,6 +18,8 @@
+ //   5. TAP TARGETS. Every control at least 44px each way; a checkbox counts
+ //      as its whole label, which is what a thumb actually hits.
+ //   6. WHITE SCREEN. Any thrown error, console error or blank render.
++//   7. THE SEARCH BOX. Its example words fit the box, and each finds something
++//      (polish walk row 480).
+ //
+ // NO PRODUCTION CONTACT: every non-localhost request is aborted at the browser.
+ 
+@@ -193,6 +195,31 @@ for (const device of VIEWPORTS) {
+   check(`${device.name}/student-pathway-open`, seen, {}, opened);
+   await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-pathway.png`, fullPage: true });
+ 
++  // THE SEARCH BOX (7).
++  await page.evaluate(() => window.__mmCcmrScene('teacherNoPlan'));
++  await page.waitForTimeout(150);
++  await page.evaluate(() => window.__mmCcmrScene('student'));
++  await page.waitForTimeout(300);
++  const searching = [];
++  const box = page.locator('#ccmr-standard-search');
++  const hint = await box.evaluate((input) => {
++    const style = getComputedStyle(input);
++    const pen = document.createElement('canvas').getContext('2d');
++    pen.font = style.font;
++    return { text: input.placeholder, needs: Math.ceil(pen.measureText(input.placeholder).width), room: Math.floor(input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) };
++  });
++  if (hint.needs > hint.room) searching.push(`the example words are cut off: ${hint.needs}px in ${hint.room}px`);
++  await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-search-empty.png` });
++  for (const example of hint.text.replace(/^Try /, '').split(/, or |, | or /)) {
++    await box.fill(example);
++    await page.waitForTimeout(150);
++    if (/\b0 matching course skills/.test((await measure(page)).text)) searching.push(`the example "${example}" finds nothing`);
++  }
++  seen = await measure(page);
++  check(`${device.name}/student-search`, seen, {}, searching);
++  await box.scrollIntoViewIfNeeded();
++  await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-search.png` });
++
+   await context.close();
+ }
+ 
+diff --git a/tests/platform/ccmrSearchWords.test.mjs b/tests/platform/ccmrSearchWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7e39214bcfc81a3914fae904a97e172b7c1fe5f
+--- /dev/null
++++ b/tests/platform/ccmrSearchWords.test.mjs
+@@ -0,0 +1,63 @@
++// College and Career: the search box's example words (polish walk row 480).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import {
++  ASSESSMENT_FRAMEWORKS, getAssessmentRecommendations,
++} from '../../src/platform/ccmr/assessmentPathways.js';
++import { matchesAssessmentReferenceSearch } from '../../src/platform/ccmr/assessmentStandardReferences.js';
++
++const NOW = Date.parse('2026-10-07T17:00:00Z');
++const BUCKETS = ['recommended', 'strengthen', 'available', 'challenge', 'unavailable'];
++const itemsFor = (courseId) => {
++  const pathOptions = buildStudentPathOptions({ student: {}, assignments: [], courseId, nowValue: NOW });
++  return ASSESSMENT_FRAMEWORKS.flatMap((framework) => {
++    const answer = getAssessmentRecommendations({ framework, pathOptions });
++    return BUCKETS.flatMap((bucket) => answer[bucket]);
++  }).filter((item) => item.references?.length);
++};
++const found = (items, query) => items.filter((item) => matchesAssessmentReferenceSearch(item, query));
++
++test('the examples in the search box find something in every course', () => {
++  const hub = readFileSync(new URL('../../src/components/student/CCMRHub.jsx', import.meta.url), 'utf8');
++  const [, examples] = hub.match(/placeholder="Try ([^"]+)"/);
++  // The line under the box gives an ACT number too: "(like A 601)".
++  const [, number] = hub.match(/an ACT standard number \(like ([^)]+)\)/);
++  ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'].forEach((courseId) => {
++    const items = itemsFor(courseId);
++    [...examples.split(/, or |, | or /), number, `ACT ${number}`].forEach((example) => assert.ok(found(items, example).length > 0, `${courseId}: ${example}`));
++  });
++});
++
++test('words that do not stand side by side are found, and only where all of them are', () => {
++  const items = itemsFor('algebra1');
++  ['ACT F 502', 'SAT nonlinear functions', 'TSIA2 Algebraic Reasoning', 'ASVAB MK', 'recursive sequence'].forEach((query) => {
++    assert.ok(found(items, query).length > 0, query);
++  });
++  // A longer word may be the start of one: "function" finds "functions", in any order.
++  ['SAT nonlinear function', 'function nonlinear SAT'].forEach((query) => {
++    assert.equal(found(items, query).length, found(items, 'SAT nonlinear functions').length, query);
++  });
++  assert.ok(found(items, 'ASVAB MK').every((item) => item.framework === 'asvab'), 'ASVAB MK is ASVAB only');
++  assert.ok(found(items, 'SAT nonlinear functions').every((item) => item.framework === 'digitalSAT'));
++  assert.equal(found(items, 'ASVAB F 502').length, 0, 'an ACT number is not an ASVAB one');
++  // "AR" is a code, not the start of "area".
++  assert.equal(matchesAssessmentReferenceSearch({ skillId: 'teks:X.1A', label: 'Surface area', framework: 'act' }, 'surface ar xyz'), false);
++  assert.equal(matchesAssessmentReferenceSearch({ skillId: 'teks:X.1A', label: 'Area of a surface', framework: 'act' }, 'surface ar'), false);
++});
++
++test('an ACT number finds the skills that carry that number, and no others', () => {
++  const carries = (item, code) => item.references.some((reference) => reference.officialCode === code);
++  ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'].forEach((courseId) => {
++    const items = itemsFor(courseId).filter((item) => item.framework === 'act');
++    ['F 502', 'AF 502', 'A 502', 'F 602', 'F 201'].forEach((code) => {
++      const expected = items.filter((item) => carries(item, code)).map((item) => item.skillId).sort();
++      [code, code.replace(' ', ''), `ACT ${code}`, `${code} ACT`, `act ${code.toLowerCase()}`].forEach((query) => {
++        assert.deepEqual(found(items, query).map((item) => item.skillId).sort(), expected, `${courseId}: ${query}`);
++      });
++    });
++  });
++  assert.ok(itemsFor('algebra1').some((item) => carries(item, 'F 502')) && itemsFor('algebra2').some((item) => carries(item, 'AF 502')), 'both numbers are there to be told apart');
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 7d7da0128cc363011309f4049e8191e605be2b81..86a58b6cf7b877a44e21499a2306300f136d94b8 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -53,6 +53,8 @@ const DRIVERS = [
+     // and each had failed since 10 to 13 October. What they show is worked out
+     // in functions/shared, which this workflow's area reaches.
+     'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress',
++    // College and Career's plan and search box (polish walk row 480), by hand only until then.
++    'ccmrPlanHub',
+   ]],
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
+   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
+@@ -349,7 +351,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+     'afterLastMiss', 'day1Systems', 'day2Nonunique', 'assignmentMobile', 'studentHomeToday', 'studentGradesRaise',
+     'studentResultUpNext', 'studentWhatChanged', 'gradeCenterMobile', 'secureResults', 'secureExamNavigation',
+     'secureAccessParity', 'stepNotQueued', 'toolOutcomeReach', 'feedbackReasons2', 'toolChoiceGroups', 'mathBoxFocus',
+-    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress'].forEach((driver) => {
++    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress', 'ccmrPlanHub'].forEach((driver) => {
+     for (const file of [`tests/browser/${driver}.mjs`, `tests/browser/${driver}.html`]) {
+       assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
+     }
+@@ -358,6 +360,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+   // the grade so far and its label, which sessions count toward a week, the
+   // weeks hit, and the session's review.
+   ['tests/browser/pathProgressTruthMain.jsx', 'tests/browser/pathSessionEndMain.jsx', 'tests/browser/myMathPathProgressMain.jsx',
++    'tests/browser/ccmrPlanHubMain.jsx',
+     'functions/shared/weeklyPathGrade.mjs', 'functions/shared/weeklyPathCompletion.mjs', 'functions/shared/weeklyPathHistory.mjs',
+     'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
+     assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
