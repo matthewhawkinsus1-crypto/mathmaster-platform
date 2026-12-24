@@ -69,6 +69,8 @@ const filterButton = (active) => ({
   cursor: 'pointer',
 });
 
+const GRADES_NOT_READ = 'Home does not read students’ grades. Open Students to see who is falling behind.';
+
 // Rows drawn before "Show all".
 const MAX_VISIBLE = 6;
 
@@ -88,6 +90,8 @@ export default function NeedsAttentionQueue({
   // student's complete assignment history. False means academic-history
   // findings are intentionally not loaded on this surface.
   academicCoverage = true,
+  // What is known of the chosen class's learning path, in words (needsAttention.js weeklyPathLine).
+  weeklyLine = '',
 }) {
   const [kind, setKind] = useState(null);
   const [urgency, setUrgency] = useState(null);
@@ -107,13 +111,12 @@ export default function NeedsAttentionQueue({
     return (
       <section style={{ padding: '16px 18px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', marginBottom: 22 }}>
         <h2 style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))' }}>
-          {academicCoverage ? 'Nothing needs your attention right now' : 'Live classroom ready'}
+          {academicCoverage ? 'Nothing needs your attention right now' : 'Students who may need you'}
         </h2>
         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
           {academicCoverage
             ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold. This panel stays quiet on purpose — a queue that always has something in it stops meaning anything.</>
-            : <>Home is using the lightweight live roster so it does not keep every student&apos;s historical grade record in memory. Open Students, Weekly Path, Grades, TEKS &amp; Mastery, Analytics, or Exams when you need full academic-history analysis.</>}
-          {!completionCoverage && ' Choose a class above to include this week’s learning-path completion.'}
+            : `${GRADES_NOT_READ} ${weeklyLine}`}
         </p>
       </section>
     );
@@ -151,9 +154,7 @@ export default function NeedsAttentionQueue({
       <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
         {(!completionCoverage || !academicCoverage) && (
           <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
-            {!academicCoverage
-              ? 'Home is showing live/system information from the lightweight roster. Full academic-history findings load only on detail screens.'
-              : 'Showing academic and system items only. Choose a class above to include this week\'s learning-path completion.'}
+            {`${academicCoverage ? '' : GRADES_NOT_READ} ${completionCoverage ? '' : weeklyLine}`.trim()}
           </p>
         )}
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>

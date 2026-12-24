@@ -60,7 +60,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   const {
     allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
-    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
+    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage, needsAttentionWeeklyLine,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
   } = homeProps;
@@ -359,6 +359,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
                     queue={attentionRows(needsAttention)}
                     completionCoverage={needsAttentionCompletionCoverage}
                     academicCoverage={needsAttentionAcademicCoverage}
+                    weeklyLine={needsAttentionWeeklyLine}
                     onOpenStudent={onOpenStudent}
                     onOpenWeeklyPath={onOpenWeeklyPath}
                     onOpenAdministration={onOpenAdministration}
