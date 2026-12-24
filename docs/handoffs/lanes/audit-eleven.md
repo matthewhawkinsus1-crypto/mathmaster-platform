@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-DEMO-02, third cut (Live Challenge lane); replaces `b4c7fc626d5b` | `ff1a9e8970cf4c0f8618fdcb3c5c4a613caf17e431673e409cf518b2a1b11865` | main `0d0883f236ff` | `01118578784a` (matches) | **TAKE when a full suite is clean.** The second cut failed one test in the lane's full suite (the font-size ratchet); I reproduced it. This cut passes it. One line in each of two files; what the screen is told is the same text as before (sixty-first round) |
+| #954 joined on #958's head (tool-sample lane; replaces `015254d46c12`) | join patch `1b11a47cbbdf` | #954 `19680aa779e2` with `660aea7dd4ea` | `497e7dd4d869` (matches) | **Join confirmed**, 14 conflicts, all ledger records. Ledger 0, lint 0. Rows 533/534 then 546 on it: `473c8494e938`, `30bc17dc06dc`. No suite run by me (sixty-first round) |
 | Teacher Home truth, five patches (teacher view lane, `slice-patches/teacher-home-truth` at `c498212f3`): 01 `7c385ee77e83…`, 02 `f8af1c321362…`, 03 `0795ffef6212…`, 04 `886e4e3514a9…`, 05 `6e2cde341464…` | as named | #958's head `660aea7dd4ea`, tree `04ea7fc6b030` | `486aabe2eda0`, `8f0a522fc0c1`, `009b01b2f08d`, `49338a4ff92c`, `c4199a2648b8` (all match) | **Each: TAKE when the lane's full suite on this base is clean, with the owner's yes** (box a). In number order, each its own merge. Three notes for the lane (sixtieth round). First load, hash names normalised: 01 0 / -107 / -816; 02 +23 on teacher Home; 03 0; 04 +3 / +1; 05 +12 / +9 |
 | YOUR-SCHOOL-FIRST-SLICE, third cut (screens lane); replaces `769c21a5…` and `76720684…` | `f35e11dbb74874951ee0a3bdb2d1826601ea05af7295e3a18436f50847486610` | after the skill cards, `a198ffbee4db` | `eb78a4835a08` (matches) | **TAKE when the lane's full suite is clean** (box b: it ships off). Both changes made and each red when undone; the marker's free line is pinned too. Switched off: byte for byte the base's build, 799 files, 0 bytes (fifty-ninth round) |
 | QUESTION-BENCH-LESSONS, second cut (screens lane) | `4c9d2f359a59…` | after ROW-480 on the queue's new end, `f340908c7f6e` | `9c719b949727` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (box a). Both changes made, each red when put back; first load 0 bytes normalised (fifty-eighth round) |
@@ -3987,6 +3989,52 @@ effect on Parent Follow-Up that the lane names is with the owner; I did not see 
 the earlier base `272a602a8726`, 24,622 passed, 0 failed, 2 skipped, the lane's count); Release Feedback pressed
 in a browser; patches 02, 03, 04 and 05 on a screen (tests only, except Home's small-groups line); the real
 server; Classic and the new view side by side beyond the parity journeys; a Sunday-start class in a browser.
+
+## Sixty-first round, 24 December: #954's join again, and LC-DEMO-02's third cut
+
+### #954 joined on #958's head
+
+Tool-sample lane, branch at `8ccc2f390aa0`, `JOIN-954/JOIN-954-ON-958.patch` sha256 starting `1b11a47cbbdf`.
+Main moved (#965, #966), and #958's head `660aea7dd4ea` now holds it, so the join is cut again. By the lane's
+steps, on #954's head `19680aa779e2` (tree `cf9e11401097`): merge `660aea7dd4ea`; 14 files conflict, every one a
+ledger record, none outside `docs/plans/switch-ledger/`; take main's side; apply the patch. Tree `497e7dd4d869`,
+as stated. Ledger against that base 0; lint 0.
+
+The corrected test, `administrationPlainWords.test.mjs`, is line for line the one on the last join, which I read
+then; it passes here, 1 of 1. Against the last join patch, the lines outside the ledger are the same (6 lines).
+
+The lane's rows on it, same files as before: ROW-533-534 (`52bb841b56bb`) gives `473c8494e938`; then ROW-546
+(`530dd48db109`) gives `30bc17dc06dc`. Both as the lane's README states.
+
+**Not checked:** any suite on this join (the lane's was running); the other rows' trees in its README; the places,
+Plane Space and screens stacks are not yet re-cut on it, and my trees for them are on the join before.
+
+### LC-DEMO-02, third cut
+
+**First, what went wrong.** The second cut (`b4c7fc626d5b`) had my "TAKE when a full suite is clean". The lane's
+full suite on it was not clean: 22,572 tests, 22,569 pass, **1 fail**, 2 skipped (the lane's count, on demo
+fixes 2 to 9 together). The failure is `pxFontSizeRatchet.test.mjs`: its scanner read the `(2)` of `toFixed(2)`
+inside a `fontSize` as a pixel size. I ran that test on my rebuild of the second cut: 4 pass, 1 fail. I had not
+run it in the forty-eighth round. The condition on my verdict is what caught it; my own related-tests run did not.
+
+**The third cut.** Lane branch at `6ff01b3f8`, sha256
+`ff1a9e8970cf4c0f8618fdcb3c5c4a613caf17e431673e409cf518b2a1b11865`, on main `0d0883f236ff`: tree
+`01118578784a`, as stated. Ledger 0, lint 0, the workflow parses (24 jobs to 24, 155 steps to 156).
+
+Against the second cut, two product lines change and two records: `equationEms` now hands back its count already
+rounded to two places, and the screen uses it as it is. No test and no exception list is changed.
+
+| Check | Result |
+| --- | --- |
+| The ratchet test with the patch's own test | 14 of 14 |
+| The rounded count against the exact one, 2,940 drawn equations | a number every time; never lower by more than 0.005, which is what the screen was already told |
+
+So the text the screen is given is the same as on the second cut, which I drove in a browser then.
+
+**TAKE when a full suite is clean.** The lane says one is running on all eight demo fixes on a newer main.
+
+**Not checked:** the browser driver on this cut (the lane reports 299 of 299); a full suite; the cut on a newer
+main, where the lane says its CI step meets others' new ones and both sides are kept.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
