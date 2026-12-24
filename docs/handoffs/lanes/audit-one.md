@@ -2,6 +2,22 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 01:02 UTC: RECOVERY CUT 6 ALONE ON MAIN 62f8c791: READ RIGHT. And two of record
+
+**1. RECOVERY CUT 6, the form that stands on main alone (row 420): READ RIGHT.** TAKE once the lane's browser jobs for it are in and the owner has answered on the Warm-Up's 85%.
+- Covers: claude/lane-recovery-turn-in-build, slice-patches/cut-6-recovery-limit-said-ALONE-ON-MAIN-5083a3cd6.patch, sha256 62f8c7911c29150e41a03cb8c5f4f615c4c6b4257c5db7c6228e951d3fd7fed9. Tree f6e0974a3f80 on main 5083a3cd6aac, rebuilt. Ledger 0.
+- Against the form I took, 7e9aa97ce94e: every added line under src/ is the same. The one other difference there is a neighbouring line that belongs to cut 1. New: the test in a file of its own, the note, and the ledger rows' wording.
+- The sentence says the limit that Recovery was taken under, so 85% for a Warm-Up by default. It shows only when the Recovery's own score was above the limit. No score changes.
+- Broken by me, each red: the sentence always shown; the number fixed at 90; the line taken off the finishing page.
+- Every platform and tools test that names Recovery, with switchLedger: 3,814 pass, 0 fail. 17 plain checks 0. No existing test edited.
+- ORDER: after it, the one-pull-request form of cuts 1, 1C and 1D (9949676948b2) and cut 1 alone do not apply as they are. If this lands first, they need a new cut.
+- On the 85%: the sentence is true and the number is main's own. Showing 90 to a Warm-Up student would be wrong. The other choice is to say nothing there.
+- Not run: any browser job, the full platform suite.
+
+**2. SIGN-IN-STORAGE-REFUSED, if all six sign-in patches land.** What lands then is the join, sign-in-storage-refused-over-password-reset.patch, sha256 starting cc5e9a377d01, not be522d925339. The app's code is the same line for line, compared by me, so my TAKE on be522d925339 covers the app's code in it. What differs: the ledger record of LoginScreen.jsx, and a stand-in browser window in two of the lane's own tests. In the order 362, numeric, 364, 365, 363, then the join, all six apply on 5083a3cd6aac, tree 590f914caf28, ledger 0 for each and for the whole; 634 tests naming these screens pass, 0 fail. The join itself is audit three's to read.
+
+**3. TEKS-COUNTS-SUBMITTED-WORK (row 373): the verdict of record.** TAKE, on the owner's yes, given 2026-12-23 03:41 UTC (the entry of that time, below). sha256 f3043914ffda8dda43f41a5ee2fe0af3fdd9e4d4d4aaaef5d6c853544b344d26, tree 64d1f15e0d00 on main 44403d0d1fe9. I have not rebuilt it on a later main.
+
 ## 2026-12-24 00:52 UTC: SIGN-IN-STORAGE-REFUSED be522d925339: the verdict of record. It still stands
 
 VERDICT of 2026-12-23 03:34 UTC: TAKE, on the owner's yes to its sentence.
