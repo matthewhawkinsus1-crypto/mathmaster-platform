@@ -1,10 +1,46 @@
 # Polish row 167: the Action Center on a phone, and the bell schedule
 
-**HELD: each patch changes what a teacher sees on a phone, so each needs the owner's yes, by number.** Both are audited (take) and the full platform suite is clean on the landing set with both on top.
+**The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
+
+## What the yes covers, and what it does not
+
+| Patch | Row | Covered? | What the owner's pages say, and what the patch does |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `c74ca7383ddc` | 167 | **Yes,** this exact file is named | The same: each line a card, words wrap, buttons as wide as the card, only under 768 pixels, no words changed |
+| `BELL-SCHEDULE-PHONE` `8c5e8caaaa53` | 446, part | **Yes,** this exact file is named | The same: each period a card with its times in sight, only under 768, no words changed |
+| A, `VERDICT-READABLE-IN-DARK` `2c66b6dcf519`; after the 26, `bdccc3150c07` | 475 | **Yes.** The first file is named; the second differs in a ledger record only | The page names "Incorrect — review below". The patch cures "Almost — review below" in the same place too |
+| B, `VERDICT-IN-SIGHT-ON-A-PHONE` `185975bf8859` | 476, option A | **Yes on a phone,** this exact file is named. **Two things it also does are not on the page,** below | On a phone the page stops at the verdict, with the student's own answer under it. No new cut is needed for that |
+| The bar patch, `BAR-CLEAR-OF-THE-LAST-TRY-LINE` `e8004ab9cb40`, `-AFTER-B` `039301c24a2d` | none | **No. It was never asked** | On a short laptop screen the bottom bar no longer covers "That was your last try" |
+| L, `VERDICT-IN-THE-LAST-TRY-LINE`, every cut | none | **No. The laptop was not asked** | "Incorrect." or "Almost." joins the last-try line |
+| C, `VERDICT-IN-SIGHT-ON-A-LAPTOP`, every cut | none | **No. The laptop was not asked** | The other laptop choice |
+| B2, `VERDICT-IN-THE-STRIP`, every cut | 476, option B | **No. Not chosen** | Withdrawn by the owner's choice of A |
+
+**What B does that the page does not say.** The page says "on a phone".
+
+1. **It goes by the size of the window, not the device:** 768 pixels wide or less, or a phone held sideways. So a small tablet held upright, or a laptop window made that narrow, gets the same stop.
+2. **A touch on the solution no longer moves the page.** Today, when a closed question is opened again, touching its solution makes the page jump. The audit asked for this.
+
+Both are the same cure, and add no words. By the lead's rule each is still something the page does not say, so they are listed for a yes. If the answer is no, B needs a new cut.
+
+**How much of the student's answer shows,** in the pictures from this lane's check: after a graph at 390 by 844, all of it; at 360 by 740, the top part of the graph, and the rest is a short scroll away.
+
+**Ready, and only what the yes covers:** Action Center, Bell Schedule, A and B. On main `5083a3cd6aac`:
+
+| Stack | Tree | Ledger |
+| --- | --- | --- |
+| A, B | `6593099fae8a` | 0 |
+| A, B, Bell Schedule | `1a4a8507c236` | 0 |
+| the 26, A, B | `61ac553afdce` | 0 |
+| the 26, A, B, Bell Schedule | `b7037f41988d` | 0 |
+
+- **The Action Center patch is not in them:** it goes on after the teacher data lane's landing file 04 (group 4), and does not apply without it.
+- **The last full runs below had the bar patch and L in the tree as well.** So `b7037f41988d`, which holds only what the yes covers, gets its own full suite, plain checks, first load, chip check and bell schedule check. They are queued.
+
+**The rest of row 446,** the tables on Students, Weekly Path, TEKS & Mastery and Secure Exams, and the question table in the review before assigning: **this lane takes them.** Each comes back held, with pictures, for its own yes. Other lanes have patches in most of those files (the table further down), so I cut each one after those have landed.
 
 **Cause:** `src/App.css:389` gives every teacher table 640px at any width. **These patches do not touch that rule.** Each overrides it for its own table only, below 768 only. The other tables it reaches are rows in the Polish notes.
 
-## Ready
+## The Action Center and bell schedule files
 
 **These two wait for the integrator's new landing cut.** The set they were built on says "Do not land this cut" in its own README, and main has moved to `0d0883f236ff`. On that main alone `BELL-SCHEDULE-PHONE` goes on as it is (tree `9c4bc0fda09f6863c214b2b3e0f70a5b50984eb8`), and so does `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (tree `b28a4916dfe08d39f0a5db4b883dfe0c3f09641e`).
 
