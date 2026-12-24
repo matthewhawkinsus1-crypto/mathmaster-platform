@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| PR-8-9-13-TOGETHER `bc418f835de5…`, on the firm base, tree `49c62cde347c` | **TAKE**, final: PR-8, PR-9 and PR-13. The lane's full run is clean: 23,278 tests, 0 fail, 2 skipped. Replaces the separate cuts. Publishing the question banks is a separate yes from the owner |
 | PR-8-NUMBERS-AND-BOXES, cut again `542569f43db1…`, on PR-1 to PR-7 and tool-sample 14 | **TAKE**, final: the lane's full run on tree `e33dc0bee` is clean, 22,698 tests, 0 fail. I built it. One line of one test differs from `478eb597102b…`: it reads the example where patch 14 puts it |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
 | HELD-OWN-NUMBERS-KEEP-THE-ANSWER `8e74bf19423f…` (Chromebook day), on main `0d0883f23` | **TAKE THIS ONE** for rows 499 and 526, with the test files and workflow line of `95d7958ae83c…` on top, once its own browser test runs in CI and a full run is clean. The site only |
@@ -1302,7 +1303,20 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
 
-## PR-13-FACTORED-AND-ZERO (second cut, `8b3f10e598ad…`): the fault, keys and tests are good; the verdict waits for the final cut
+## PR-8, PR-9 and PR-13 in one patch (`bc418f835de5…`, tree `49c62cde347c`): TAKE, all three
+
+On the firm base `62ee00308b54`. All four sums and trees are as stated. Taken one at a time, the three end on the same files but for three ledger records.
+
+- **PR-8** (`9e3157ab3827…`): line for line the cut I took as `542569f43db1…`.
+- **PR-13** (`d32d4fa235cd…`): line for line the cut I read as `8b3f10e598ad…`, but for the release's own stamps and records. The verdict that waited for the final cut is given: **TAKE**.
+- **PR-9** (`8c61af536bbb…`), new to me: a growth or decay factor may be typed as a fraction or to two decimal places, `80(1/2)^t` or `80(0.50)^t` for `80(0.5)^t`. Five question families.
+  - **Right answers:** 420 rules in t and 280 rules from one term to the next, each typed in eight right ways, the key among them, through the server's marking: every one is right.
+  - **Wrong answers:** 16 wrong ways for the first kind and 9 for the second: every one is wrong. Among them only the top of the fraction raised to the power, the fraction upside down, the rate alone, the wrong sign, a factor 0.01 too big, and the starting value inside the power.
+  - **Raised only:** a second pair of brackets, `422((6/5))^t`, is refused. `(50/100)^t`, `(.5)^t` and `f(t) =` are too, as the lane says.
+- **What the browser is sent** changes only in the family's version number (200 questions, both ways). No past answer is marked again.
+- **Tests:** 2,468 of 2,468 nearby, 6 of 6 faults of mine red, lint 0, ledger 0, test names removed 0. **Not run by me:** the full suite and the emulators.
+
+## PR-13-FACTORED-AND-ZERO (second cut, `8b3f10e598ad…`): the fault, keys and tests are good; the final cut is taken, above
 
 - **The fault is real on main `60a4f37aa`:** two live grade 6 questions that say "factor" mark the question typed back as right, 400 of 400 draws.
 - **The first cut (`c02c058ddafd…`) lost a right answer, `(10+x)8`,** and I wrote here that the bank could not mend it. That was wrong. The second cut sets both boxes to the marker's own `factoredForm`, and it is right again.
