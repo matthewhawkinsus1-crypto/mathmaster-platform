@@ -313,6 +313,22 @@ Files 0 and 1, joined to main `60a4f37aa616` (after #965 and #966): tree `e33eb1
 
 The browser check was on the cut before this one: the way in opens on the server's answer alone, on the sign-in's labels alone, and is absent for an ordinary teacher. I did not repeat it in a browser; tests now hold all three. If another pull request that touches these files merges first, this needs comparing again.
 
+## The student purge, faster: take it
+
+`STUDENT-PURGE-SPEED.patch` at `1c4551cc7`, sha256 `faf206cc9aef`, on main `df50a21a8`: tree `13100cd30555` as stated. The program code is the first cut's, line for line; the second cut adds tests and a longer note.
+
+| Check | Result |
+| --- | --- |
+| My own comparison with main: 9 made-up students, 2,164 records, seven kinds of run (first cut) | 0 differences in plans, runs, counts, what is left and traces |
+| Full platform suite, the same program code (first cut, tree `de76b15092f6`) | 22,901 tests, 22,899 pass, 0 fail, 2 skipped |
+| Deletion suite, this cut | 77 of 77 |
+| Account merge, outside ids, roster links, this cut | 14, 11 and 20, all passed |
+| Lint, switch ledger | 0, 0 |
+| The three tests I asked for, each with its fault planted | 3 of 3 red |
+| One of audit four's (several private rounds), with its fault planted | red |
+
+The times in the patch's note are an estimate from the emulator, and the note says so. The plan for 200 students is put at 68 minutes. The rehearsal on a scratch copy is the measurement.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
