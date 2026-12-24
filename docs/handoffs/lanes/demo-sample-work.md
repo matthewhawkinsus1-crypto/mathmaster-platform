@@ -2,7 +2,19 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
-## 24 December 2026, 04:05 UTC: ONE NEW CUT on the preview's head `4a1b7f517170`, with the audit's six changes and the course Test's
+## 24 December 2026, 03:56 UTC: SHOT 1 WORKS. My red on it was a false alarm
+
+**`demoSchoolJourneys.mjs` is green, every shot, on the video's own build** (`node scripts/demo-school.mjs --production`, 1280x720): on the bare new head `4a1b7f517170`, on the bare old head `770b4fa5a3aa`, and on this set (tree `e14fb6a2ce51`). Exit 0 all three times.
+
+**What was wrong was my run.** I ran the video's check against the build of the new-view preview (`--new-student-view`). There a worked example opens by itself before a new kind of question ("A similar problem, worked out"), so that a visitor sees it; it lay over the board and took the click on "Subtract". A person presses **Skip to my question**. In the video's build it does not open in this check. So the "same two on the bare preview" of the sections below says only that both were run the same wrong way.
+
+**By hand, in steps, on the bare new head (video build, Devon Hale, 1280x720):** Subtract, 7, Pick up, the left side: "Balance not restored"; the right side; cancel; 24; divide by 4; 6; Submit: "Correct!".
+
+**One thing for whoever films from the preview's page of links and not from `npm run demo:school`:** the worked example opens first there.
+
+**Running:** the full suite on `e14fb6a2ce51`, once.
+
+## 24 December 2026, 03:33 UTC: ONE NEW CUT on the preview's head `4a1b7f517170`, with the audit's six changes and the course Test's
 
 This takes the place of the two sections below it where they name hashes and trees. **NOT WITHOUT `DEMO-OWN-LESSONS` AND `HELD-DEMO-OWN-LESSONS-PLACES`:** every patch of the set and every tree before the last.
 
