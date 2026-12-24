@@ -2,6 +2,20 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 09:24 UTC: row 6, third cut; a draft for the follow-up that stays open
+
+Base `df50a21a8c9c`, rig `ea9fbd901`. All held, all wait for the owner's yes. README in `slice-patches/polish-top-twenty/first-hour/`.
+
+| Patch | sha256 | Tree | Audit |
+| --- | --- | --- | --- |
+| `gradebook-keeps-its-lesson` (row 10) | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `0b1416bf4f53` | two and three: TAKE, on the owner's yes |
+| `take-off-the-follow-up-list` (row 6), third cut | `cfeab1826ad4cb8bb56c5d4c7bfa9904b65fe9364ee589bf591a03f19eb14feb` | `940e2613e97f` | two: TAKE WITH CHANGES on the second cut; both changes are in this one |
+| `contact-closes-its-follow-up`, new | `f7fbff3d1e2129c01e9a0e8a369532347dac6b55b9f3e8a03d9f285f9060d4c1` | `51e96e0ae3bc` | not read yet |
+
+All three together: tree `c6a2da86181d96846f62b8d9ef5f662e60a615ea`; ledger exit 0; first load 0, 0, -7 bytes; the browser checks green in both views. **Do not take row 6's earlier cuts,** `00dd47f07df9` and `a313aa46e030`.
+
+**The full platform suite** on the three together is running since 09:24 UTC. Two earlier runs were stopped for new cuts, before a shard had ended.
+
 ## 2026-12-24, 09:00 UTC: row 6 cut again; the open follow-up reproduced
 
 **Row 6, second cut:** `take-off-the-follow-up-list.patch`, sha256 `a313aa46e03074492973fa6743a983be3ab1bcd47688f95b2c256f19a8283307`, tree `c8f3c509aa2deff41089a432c3a552743fde9161`. The first cut, below, is **not to be taken**: about a week later a follow-up taken off the list would have come back as owed in the new view. Found here, before any audit answered. Rows 10 and 6 together: tree `590aac5778a04fc7c00b4f00b53c4e91e4562ea0`. Checks again: own tests 6 of 6, five breaks red, ledger exit 0, 0, 0 and -8 bytes, the browser check green in both views. No rule, index or server function changes.
@@ -10,7 +24,6 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 **Row 10, audit three: TAKE** once the owner says yes (`e97be90828d1`). Added to its question, at their word: the Gradebook also stays on a lesson it picked itself, so one that opens later that day is not shown until the teacher picks it or loads the page again.
 
-**The full platform suite** was stopped for the new cut and started again on both together, tree `590aac5778a0`.
 
 ## 2026-12-24, 08:46 UTC: the coordinator's first hour: two held drafts, one row already mended
 

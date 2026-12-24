@@ -5,8 +5,10 @@ Base: main `df50a21a8c9c`. **Held drafts. Each waits for the owner's yes.** Rows
 | Row | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
 | 10 | `gradebook-keeps-its-lesson.patch` | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `0b1416bf4f53768772f9c65e1ec214c721d77083` |
-| 6 | `take-off-the-follow-up-list.patch` | `a313aa46e03074492973fa6743a983be3ab1bcd47688f95b2c256f19a8283307` | `c8f3c509aa2deff41089a432c3a552743fde9161` |
-| 10 and 6, either order | both | | `590aac5778a04fc7c00b4f00b53c4e91e4562ea0` |
+| 6 | `take-off-the-follow-up-list.patch` | `cfeab1826ad4cb8bb56c5d4c7bfa9904b65fe9364ee589bf591a03f19eb14feb` | `940e2613e97fbc05d18698a2ac55afa74bfab1ad` |
+| 10 and 6, either order | both | | `4de2735d4beed15d552be7758e7b76931d0ef279` |
+| a contact closes its follow-up | `contact-closes-its-follow-up.patch` | `f7fbff3d1e2129c01e9a0e8a369532347dac6b55b9f3e8a03d9f285f9060d4c1` | `51e96e0ae3bccb90750045d961874c72c84dfbf7` |
+| all three | | | `c6a2da86181d96846f62b8d9ef5f662e60a615ea` |
 | 13 | **none: #928 already mends it** | | |
 
 Server functions touched: none. New reads: none. Row 6 saves one more record when its button is pressed.
@@ -25,17 +27,17 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 
 ## Row 6: a parent follow-up pressed by mistake can be taken back
 
-**Question for the owner:** *One press on a student's tile puts them on the Parent Follow-Up list, with no question and no way back. May the list have a button, "Take off this list", for a student who is there only because of that press? Yes or no.*
+**Question for the owner:** *One press on a student's tile puts them on the Parent Follow-Up list, with no question and no way back. May the list have a button, "Take off this list", for a student who is there only because of that press? And, if the device goes offline before the list has come: "This device is offline. The list shows when it is back online." Yes or no.*
 
 | Today, beside the student | Proposed |
 | --- | --- |
 | Mark contacted | Mark contacted, Take off this list |
 
 - Both views: classic Home under Live Class; in the new view, Grading, To review, "Productivity review and notes". It is the one shared card. No file of the new view is changed.
-- Not offered for a day the teacher confirmed, a note, or an integrity incident.
+- Not offered for a day the teacher confirmed, a note, or an integrity incident. It answers the presses of the last 14 days, which is what the list counts.
 - The history keeps the press and adds "Teacher took the student off the Parent Follow-Up list." The notice after it is today's "Student support note recorded". The Action Center then counts the follow-up as completed.
 - **What it saves:** one new document in `studentSupportEvents`, by the function that saves every support event today: `kind` `resolved`, `stage` `actionTaken`, `summary` as above, `evidence.resolvesEventId` (the follow-up it answers), `source` `supportDashboard`, the student and the class; the rest is what that function writes for every event. The patch's own note has the table. **No rule, index or server function changes.**
-- **Second cut.** The first (`00dd47f07df9`) saved a kind the new view does not ask the server for. It looked right on the day, because the newest 750 events are read as well. About a week later the follow-up would have come back as owed in Families and on Home. A platform test now holds the kind; the browser check cannot see this fault.
+- **Third cut.** The second (`a313aa46e030`) could also close an older follow-up, of more than 14 days, still owed and not on the list: found by audit two, and both their changes are in. The first (`00dd47f07df9`) saved a kind the new view does not ask the server for. It looked right on the day, because the newest 750 events are read as well. About a week later the follow-up would have come back as owed in Families and on Home. A platform test now holds the kind; the browser check cannot see this fault.
 - No dialog. The press itself and its notice are unchanged.
 - **Why not an undo on the tile itself:** built and measured first; it adds 278 compressed bytes to teacher Home. This form adds none, and still works after the page is loaded again.
 - The card's own sentence, "Requires repeated teacher-confirmed productivity concerns", is still untrue of a student added by one press. Its words are not changed here.
@@ -56,10 +58,10 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 | `firstHour.mjs`, both views, on main | rows 10, 6 and 13 red |
 | The same with both patches | rows 10 and 6 green; 13 red, as it should be |
 | The same on #928, polish fixes' `after-928/1` and `2`, and both patches together | all green, row 13 too (row 6 in its first cut) |
-| Own tests, 4 and 6 | green; five breaks each, each red |
+| Own tests, 4 and 7 | green; five and seven breaks, each red |
 | Switch ledger, each and both; `switchLedger.test.mjs`, each | exit 0 |
-| First load by content, names still: sign-in, student home, teacher home | row 10: 0, 0, 0. Row 6: 0, 0, -8. Budget exit 0 |
-| Full platform suite on both together | running; the status page has it |
+| First load by content, names still: sign-in, student home, teacher home | row 10: 0, 0, 0. Row 6: 0, 0, -5. All three: 0, 0, -7. Budget exit 0 |
+| Full platform suite on all three together, tree `c6a2da86181d` | running; the status page has it |
 
 **Existing checks edited: none.** Not run: CI's browser jobs on these patches; the emulator suites.
 
@@ -71,11 +73,19 @@ Pictures, before and after: `pictures/row-10-*`, `pictures/row-6-*`.
 
 Reproduced on main `df50a21a8c9c`, both views. A teacher opens the follow-up from the Action Center (new view: To review, Open Contact). The form comes filled in: the student, and "Parent contact completed." They press Save contact. The notice says "Student support note recorded". **The follow-up is still there, open and owed:** in the Action Center, in To review and in Families. Saving again does not close it. Pictures: `pictures/contact-saved-still-open-*`.
 
-**Held draft, by the lead's order: `contact-closes-its-follow-up.patch`**, sha256 `d3f19787fe3c4c484abff75c6f8331a325a6ac3085209195bcaf988692adb871`, tree `ca66d3bb45d5557e31c5d941a98b09288b54f1a8`. **It changes one file of the app: `src/app/teacher/TeacherWorkspace.jsx`,** where the contact form's save is. No rule, index or server function. Nothing stored is repaired.
+**Held draft, by the lead's order: `contact-closes-its-follow-up.patch`.** It changes two files of the app:
+
+- `src/app/teacher/TeacherWorkspace.jsx`: the follow-up is named in `evidence`, the field the support log saves. Two other lines there say the same thing shorter, to pay for it in the first load.
+- `src/components/teacher/ParentContactCenter.jsx`, the contact form: the follow-up is named only for the student the form was opened for.
+
+No rule, index or server function. **Nothing stored is repaired.**
 
 **Question for the owner:** *A teacher opens a parent follow-up, records the contact, and the follow-up stays on the list as if nothing was done. May it be marked completed when the contact is saved? Follow-ups already answered stay as they are. Yes or no.*
 
-- **A second fault in the same place, mended with it:** opened for one student and saved for another chosen in the form, today it writes "Parent follow-up completed by recorded parent contact." in the other student's history. Then the first student's follow-up would have been closed too. Now it does neither.
-- Its test runs the page's own save over the real support log: 4 of 4; on main 3 red; without the student check 1 red; without the link 2 red. Ledger exit 0, `switchLedger.test.mjs` 14 of 14.
-- Its code goes on #928 with polish fixes' two sets, and on rows 10 and 6, unchanged; the ledger record `TeacherWorkspace.jsx.json` must be joined.
-- **Not done yet:** the byte count and the browser check (`contactCloses.mjs`). They wait for the full suite, which runs alone. **Not ready for audit until they are here.**
+- **A second fault in the same place, mended with it:** opened for one student and saved for another chosen in the form, today it writes "Parent follow-up completed by recorded parent contact." in the other student's history. With only the first mend, that would also have closed the first student's follow-up. Now it does neither.
+- Its test runs the form's hand-over and the page's own save over the real support log: 5 of 5; on main 4 red; with either file's change alone 2 red; not handed over 1 red. Ledger exit 0, `switchLedger.test.mjs` 14 of 14.
+- `contactCloses.mjs`, both views: 3 wrong on main, 0 with the patch, 0 with all three.
+- First load, names still: 0, 0, -2 bytes.
+- With row 6 on as well, a student whose contact is saved also leaves the Parent Follow-Up card.
+- Its code goes on #928 with polish fixes' two sets, on those two sets alone, and on `PARENT-CONTACTS-FORM.patch`. The ledger records of `TeacherWorkspace.jsx` and `ParentContactCenter.jsx` may need joining.
+- Pictures: `pictures/contact-*-after.png`.

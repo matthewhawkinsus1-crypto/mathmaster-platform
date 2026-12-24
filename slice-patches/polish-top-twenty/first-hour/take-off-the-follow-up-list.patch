@@ -1,6 +1,6 @@
-From b0b57c92a0553d2c4831366592e88f2c36fc06c8 Mon Sep 17 00:00:00 2001
+From ec83def06bfd3a336e92c7d266585f4fc62d7b8c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 08:48:04 +0000
+Date: Thu, 24 Dec 2026 09:10:04 +0000
 Subject: [PATCH] A parent follow-up pressed by mistake can be taken back
 
 One press on a live tile put a student on the Parent Follow-Up list, with
@@ -10,17 +10,17 @@ Coordinator's first hour, row 6. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...-top-twenty-take-off-the-follow-up-list.md | 30 ++++++++
+ ...-top-twenty-take-off-the-follow-up-list.md | 30 +++++++
  .../app/teacher/teacherPanelPrefetch.js.json  |  4 +-
  .../src/app/teacher/teacherPanels.js.json     |  1 +
  .../teacher/ParentFollowUpRows.jsx.json       |  3 +
  .../teacher/StudentSupportDashboard.jsx.json  |  7 ++
  src/app/teacher/teacherPanelPrefetch.js       |  4 +-
  src/app/teacher/teacherPanels.js              |  2 +
- src/components/teacher/ParentFollowUpRows.jsx | 42 +++++++++++
- .../teacher/StudentSupportDashboard.jsx       | 32 +++------
- tests/platform/parentFollowUpUndo.test.mjs    | 72 +++++++++++++++++++
- 10 files changed, 172 insertions(+), 25 deletions(-)
+ src/components/teacher/ParentFollowUpRows.jsx | 43 ++++++++++
+ .../teacher/StudentSupportDashboard.jsx       | 32 +++-----
+ tests/platform/parentFollowUpUndo.test.mjs    | 80 +++++++++++++++++++
+ 10 files changed, 181 insertions(+), 25 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
@@ -29,7 +29,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
 new file mode 100644
-index 000000000..278473932
+index 000000000..e27bdaaf9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
 @@ -0,0 +1,30 @@
@@ -45,7 +45,7 @@ index 000000000..278473932
 +| --- | --- |
 +| Beside the student: "Mark contacted" | "Mark contacted" and "Take off this list" |
 +
-+**When it is there:** only for a student listed by that press alone. Not for a day the teacher confirmed, a note they wrote, or an integrity incident.
++**When it is there:** only for a student listed by that press alone. Not for a day the teacher confirmed, a note they wrote, or an integrity incident. It answers that student's presses of the last 14 days, which is what the list counts: an older follow-up, still owed, is not touched.
 +
 +**What it saves:** one new document in the collection `studentSupportEvents`, by the function that saves every support event today (`recordStudentSupportEvent`). Nothing is edited or deleted, so the first record stays. The Action Center then counts the follow-up as completed.
 +
@@ -62,7 +62,7 @@ index 000000000..278473932
 +
 +**What does not change:** the press itself, its notice, the other words, and who can do it. No question is asked first.
 +
-+**In the code:** the card's rows load on demand, so teacher Home's first load does not grow.
++**In the code:** the card's rows load on demand, so teacher Home's first load does not grow. That brings one new sentence, seen only if the device goes offline before they have come: "This device is offline. The list shows when it is back online."
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
 index 3bc6d6e48..eca0f6403 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
@@ -86,23 +86,23 @@ index b94a187ce..69c33c476 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 new file mode 100644
-index 000000000..2b46cfe0e
+index 000000000..f91e2ad31
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"2f83e28578d79772","at":"+1,42 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
++{"key":"617d413319ac696b","at":"+1,43 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 new file mode 100644
-index 000000000..3d0d5863a
+index 000000000..3f5faa994
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 @@ -0,0 +1,7 @@
 +[
 +{"key":"661721016c812c01","at":"+132,5","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
 +{"key":"8749d131d88a5ba5","at":"+139","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
-+{"key":"b69dbdfcc725d174","at":"+343,2","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
++{"key":"a67065f43a50cd5a","at":"+343,2","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
 +{"key":"bce9cf894610a4c4","at":"+142","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"},
 +{"key":"d500b630134761e0","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
 +]
@@ -143,10 +143,10 @@ index 1baa8ad33..8205e2291 100644
  // The root administrator's screen (app/teacher/TeacherWorkspace.jsx, ./administrationView.jsx), asked for as the workspace draws for that account.
 diff --git a/src/components/teacher/ParentFollowUpRows.jsx b/src/components/teacher/ParentFollowUpRows.jsx
 new file mode 100644
-index 000000000..02f185d2f
+index 000000000..d38b7fb8f
 --- /dev/null
 +++ b/src/components/teacher/ParentFollowUpRows.jsx
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,43 @@
 +import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/studentSupportSignals.js';
 +
 +/*
@@ -157,8 +157,9 @@ index 000000000..02f185d2f
 + * history is append-only and keeps both records; the later one names the earlier. Its kind is one the new view reads from
 + * the server (nextView/waitingReads.js); its stage is not "resolved", which would also end the student's Watch Practice.
 + */
-+export default function ParentFollowUpRows({ entries, events, labelFor, onOpenStudent, record, actionButton }) {
-+  const pressesOf = ({ studentId }) => events.filter((event) => event.studentId === studentId && event.kind === SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP);
++export default function ParentFollowUpRows({ entries, events, labelFor, onOpenStudent, record, actionButton, nowValue }) {
++  // Of the 14 days the list counts (buildParentFollowUpCandidates): an older one, still owed, is not what this button shows.
++  const pressesOf = ({ studentId }) => events.filter((event) => event.studentId === studentId && event.kind === SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP && nowValue - Date.parse(event.createdAt) <= 14 * 86400000);
 +  const onlyPressed = (entry) => !entry.confirmedProductivityDays.length && pressesOf(entry).every((event) => event.source === 'liveMonitor');
 +  return entries.map((entry) => (
 +    <div key={entry.studentId} style={{ borderTop: '1px solid var(--mm-border-soft)', padding: '8px 0' }}>
@@ -190,7 +191,7 @@ index 000000000..02f185d2f
 +  ));
 +}
 diff --git a/src/components/teacher/StudentSupportDashboard.jsx b/src/components/teacher/StudentSupportDashboard.jsx
-index 3a7039d97..d0534ec7d 100644
+index 3a7039d97..18abda84d 100644
 --- a/src/components/teacher/StudentSupportDashboard.jsx
 +++ b/src/components/teacher/StudentSupportDashboard.jsx
 @@ -16,6 +16,7 @@ import {
@@ -245,17 +246,17 @@ index 3a7039d97..d0534ec7d 100644
 -              })}>Mark contacted</button>
 -            </div>
 -          )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No student currently meets the repeated-evidence threshold.</div>}
-+          {parents.length ? <ParentFollowUpRows entries={parents} events={followUpEvents} labelFor={labelFor} onOpenStudent={onOpenStudent} record={record} actionButton={actionButton} />
++          {parents.length ? <ParentFollowUpRows entries={parents} events={followUpEvents} labelFor={labelFor} onOpenStudent={onOpenStudent} record={record} actionButton={actionButton} nowValue={nowValue} />
 +          : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No student currently meets the repeated-evidence threshold.</div>}
          </div>
  
          <div style={cardStyle}>
 diff --git a/tests/platform/parentFollowUpUndo.test.mjs b/tests/platform/parentFollowUpUndo.test.mjs
 new file mode 100644
-index 000000000..266e9a31e
+index 000000000..f61fcbdd7
 --- /dev/null
 +++ b/tests/platform/parentFollowUpUndo.test.mjs
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,80 @@
 +/*
 + * A PARENT FOLLOW-UP PRESSED BY MISTAKE CAN BE TAKEN BACK.
 + *
@@ -267,7 +268,7 @@ index 000000000..266e9a31e
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { SUPPORT_EVENT_KIND as KIND, SUPPORT_EVENT_STAGE as STAGE, buildWatchPracticeList, hasDismissedSignal } from '../../src/platform/teacher/studentSupportSignals.js';
++import { SUPPORT_EVENT_KIND as KIND, SUPPORT_EVENT_STAGE as STAGE, buildParentFollowUpCandidates, buildWatchPracticeList, hasDismissedSignal } from '../../src/platform/teacher/studentSupportSignals.js';
 +import { buildTeacherActionItems } from '../../src/platform/teacher/teacherActionCenter.js';
 +import { WAITING_EVENT_KINDS } from '../../src/platform/teacher/nextView/waitingReads.js';
 +
@@ -314,14 +315,22 @@ index 000000000..266e9a31e
 +  assert.equal(hasDismissedSignal({ supportEvents: [undone], studentId: 's-1', assignmentId: 'a-1' }), false);
 +});
 +
++const helper = (name, events) => new Function('events', 'SUPPORT_EVENT_KIND', 'nowValue', `${rows.match(/const pressesOf = [\s\S]+?const onlyPressed = [^\n]+/)[0]}\nreturn ${name};`)(events, KIND, now);
++
 +test('offered for a press on Live Class only: never for a confirmed day, a note, or an integrity incident', () => {
-+  const helpers = rows.match(/const pressesOf = [\s\S]+?const onlyPressed = [^\n]+/)[0];
-+  const offered = (events, days = []) => new Function('events', 'SUPPORT_EVENT_KIND', `${helpers}\nreturn onlyPressed;`)(events, KIND)({ studentId: 's-1', confirmedProductivityDays: days });
++  const offered = (events, days = []) => helper('onlyPressed', events)({ studentId: 's-1', confirmedProductivityDays: days });
 +  assert.equal(offered([pressed]), true);
 +  assert.equal(offered([pressed], ['2026-12-08']), false);
 +  assert.equal(offered([pressed, { ...pressed, id: 'n-1', source: 'teacherNote' }]), false);
-+  assert.equal(offered([{ ...pressed, source: undefined, evidence: { incidentId: 'i-1' } }]), false);
++  assert.equal(offered([pressed, { ...pressed, id: 'i-1', source: undefined, evidence: { incidentId: 'i-1' } }]), false);
 +  assert.match(rows, /\{onlyPressed\(entry\) && <button/);
++});
++
++test('it answers this student\'s presses that the list counts: not one of 20 days ago, still owed, nor another student\'s', () => {
++  const old = { ...pressed, id: 'e-old', createdAt: at(20 * 1440) }; const other = { ...pressed, id: 'e-other', studentId: 's-2' };
++  assert.deepEqual(helper('pressesOf', [pressed, old, other])({ studentId: 's-1' }).map((event) => event.id), ['e-1']);
++  assert.deepEqual(buildParentFollowUpCandidates({ supportEvents: [old], nowValue: now }), [], 'and the list does not count it either');
++  assert.match(dashboard, /<ParentFollowUpRows [^>]*nowValue=\{nowValue\}/);
 +});
 +
 +test('the list and the button read the same events', () => {
