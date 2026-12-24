@@ -2022,7 +2022,7 @@ Asked for by the lanes lead, 12:28 UTC. **HELD; its checks pass (13:11 UTC); aud
 
 # Part 41: the calculator that lost a Test on a small phone; the late answers panel after #991 (24 December, 15:24 UTC)
 
-## The new cut after audit three (17:12 UTC): line 1b, back with audit three
+## The new cut after audit three (17:12 UTC): line 1b. **Audit three: TAKE, 17:30 UTC**
 
 Audit three read the first cut (`684b6edb9c72`): **take with changes** (its page, `609df493cf`). It was right: the crash was gone, but after a turn the graph was often drawn for another size, and y=x too steep. This lane's check counted a line in the page, not one a student can see.
 
@@ -2039,7 +2039,7 @@ Audit three read the first cut (`684b6edb9c72`): **take with changes** (its page
 
 Not run: the whole platform suite, the emulator suites, Safari and Firefox.
 
-**P66 is cut again on top of it,** no line of its own change different: sha256 `51378a6acf6a`, tree `df4f027df9d1`; `f53f7a09d16c` is VOID. Still HELD for the owner (O81). With it the check above still passes, 129 of 129, and the Test walk's calculator journey, 44 of 44.
+**P66 is cut again on top of it,** no line of its own change different: sha256 `58f5c0f75980`, tree `f2ee6f0ff706`; `f53f7a09d16c` and `51378a6acf6a` are VOID. Audit three, 17:30 UTC: take with changes once the owner says yes; it measured 1,024 sizes and nothing got worse. Its one change, a paragraph of the note, is in: a laptop does change when the window is short, for the better (1366 by 640: the line hidden today, in sight with the patch, the graph 88 px and not 150). Still HELD for the owner (O81). With it the check above still passes, 129 of 129, and the Test walk's calculator journey, 44 of 44.
 
 ## Typing on a small phone held sideways: the first cut, VOID (15:24 UTC)
 
