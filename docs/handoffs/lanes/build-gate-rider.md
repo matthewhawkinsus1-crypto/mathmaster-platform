@@ -60,6 +60,8 @@ With 1 and 2 put right and the switch on: platform 22,620 tests, 22,618 pass, 0 
 
 Trees: 1 `05f2b7cfb976`, 2 `b0139fd117fd`, 3 `bdd9344d423c`, 4 `0065f7565496`, 6 `a697797a903a`, 7 `cdf233ee2fc0`, 8 `39a2617f2f08`, 9A `8a776ca50488`, 9B `7515913321b3`, 9C `414240b7bc4a`, 9D `f5541f9c64e2`, 9E `b9c7aa6bf68d`, 9F `1d9110b6ce98`, EXIT-TICKET-TIMING-ENDS `0e5611759617`, 5 `fc4b984fcc0d`, with the join `306c7644460667b9daa467ccbca5eee8438438e1`. The held patch's last runs will be made there.
 
+**The list of 42 with the switch on has ended (07:24 UTC, 24 December; old rig; main `60a4f37aa616`, the held patch's first form): 27 pass, 15 red.** Every red is accounted for: 5 by the picture (3 and 4 below), 6 of the 8 Work View devices by the certification's edit (5 below), and the 4 forced-colours jobs by the known local case alone, each log read. The final form's 20 jobs run on main `df50a21a8c9c`, on rig c37cab0f2.
+
 **Audit one: TAKE, the whole stack, switched off (24 December, 03:42 UTC).** In full:
 
 > From audit one: the whole stack, switched off: TAKE. My condition is met: the unfiltered runner gives 84 jobs and your record has a result for each (8, 37, 38, 1). Trees 8809f3e8b876 on 498674247c56 and 0cdec2e51396 on 60a4f37aa616 match mine. The switch stays off, and EXIT-TICKET-TIMING-ENDS 06b166a7 still needs audit three's word. Page: claude/lane-rostering-designs 24d5a03d3. Send the held switch-on patch when its runs pass.
