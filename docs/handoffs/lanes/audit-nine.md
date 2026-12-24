@@ -34,14 +34,15 @@ Raised only; none of these holds a patch unless its row says so.
 
 | Patch | sha256 | On tree | Tree after it |
 | --- | --- | --- | --- |
-| `slice-patches/after-962/A-FILES-1-TO-4.patch`, at `e0bdaa759` | `87c952e4fd9a` | `0f7be71e27d0` | `0bb41a1a240a` |
+| `slice-patches/after-962/A-FILES-1-TO-4.patch`, at `709591a66` | `52e2d22c9925` | `2ce0d630789f` | `6cb11930929d` |
 
-The integrator's order ahead of set A is #954, #988, #990, `LATE-ANSWER-MOVES` (`7d2f2210507c`), #955, #960, #962. This file replaces the earlier set A and the one in `after-954/`. **If the main it lands on has another tree, it needs another look.**
+The integrator's order ahead of set A is #954, #988, #990, `LATE-ANSWER-MOVES` (`7d2f2210507c`), `HOME-SAYS-LATE-ANSWERS-WAIT` (`7453e1fca5ec`), #955, #960, #962. This file replaces every earlier set A (`2f4f294b8803`, `761c6054bc69`, `87c952e4fd9a`). **If the main it lands on has another tree, it needs another look.**
 
-- **I built that main myself** from the pull requests, the three join patches and `7d2f2210507c`, and got the same tree at each step I could compare. On it, set A, set B, 8, 9 and patch W apply in order, with the lane's trees, ledger exit 0 each time.
+- **I built that main myself** from the pull requests, the three join patches and the two late-answer patches, and got the same tree at each step I could compare. On it, set A, set B, 8, 9 and patch W apply in order, with the lane's trees, ledger exit 0 each time.
 - **I merged the old set A into it with git and compared.** Outside the ledger records the new cut differs from git's own merge only where git stopped, in five source files, and in one line of one browser check, which follows new wording. Both sides are kept in all five. In the proctor monitor, set A's buttons now show by #954's rules, and Submit shows exactly when it did. "Assigned in MathMaster" now comes after "Published", like the other notices.
-- **Ran on set A's tree:** lint, build, first load and four plain checks exit 0; no workflow job lost.
-- **Still running here:** browser checks on the screens both sides changed, and the full platform suite with sets A and B, 8, 9 and W on top.
+- **When the Home patch was put ahead of it,** set A's program and test lines did not change. Both change `NewTeacherHome.jsx` and `homeModel.js`, in different places. That Home patch is a fourth cut; audit seven reads it, not me.
+- **Ran on the cut before this one** (`0bb41a1a240a`): lint, build, first load and four plain checks exit 0; no workflow job lost.
+- **Still running here:** browser checks on the screens both sides changed, and the full platform suite, both on `07b80a7735ff`: sets A and B, 8, 9 and W together.
 
 ## #928 is on main, and it is the tree I audited
 
