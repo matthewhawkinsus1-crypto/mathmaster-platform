@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-24, 08:49 UTC: the approved ten are run in full, all green
+
+**`APPROVED-TEN-TOGETHER.patch`,** sha256 `f0f5f3fb4e6ba2f86f9d2b85f6b434169116320f9e6db1e6fd9fcd9d36c29b4f`, on main `df50a21a8c9c`, tree `f3a60ee99bc3`. The owner's decisions are in the table below; audit two CONFIRMED this file.
+
+- **Platform suite:** 22,928 run, 22,926 passed, 0 failed, 2 skipped, exit 0. Own tests 1,422 of 1,422. **Plain checks:** 20 of 20.
+- **Six teacher browser jobs, both views, rig `c37cab0f2`:** 6 of 6, no alarm.
+- **First load by content:** sign-in 0; student Home and teacher Home 4 bytes smaller each. The budget check passes.
+- **Not run:** the emulator suites, because no function, rule or index changes; the rest of the browser list on this tree. No server function; the site only.
+- **Clashes:** #928 in `LessonPreflightModal.jsx`; #954 in ledger records.
+- **Running now:** the same on the ten with PACING-THREE-PHRASES on top, tree `349dc550abc1`.
+
 ## 2026-12-24, 07:48 UTC: audit two takes the ten and row 156's three phrases
 
 **Audit two, 07:48 UTC, in full:** "APPROVED-TEN-TOGETHER f0f5f3fb4e6b: CONFIRMED (tree f3a60ee99bc3; the eleven without row 156, nothing else). PACING-THREE-PHRASES 2bce98107427: TAKE (trees cfccccbae4ac and 349dc550abc1; no further than the page). Both wait for your platform suite and the browser jobs. You were right about row 547: the long list names the tool label and the Remove box. I have corrected my page and told the lead."
