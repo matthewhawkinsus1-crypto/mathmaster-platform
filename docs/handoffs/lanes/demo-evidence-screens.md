@@ -27,9 +27,9 @@ Rows 37 and 53 together: `9bc780072de7`, ledger 0, 14 of 14.
 
 - **Merged changes in the same file:** none. The nine merges changed no file that a patch here changes.
 - **Merged changes beside them:** a list of answers that arrived after the close is now on the classic teacher Home and on Grading → To review. No patch here changes either. Row 53's both-views note names To review; the line it quotes was read before this change.
-- **One browser check that opens row 37's screen changed:** `newTeacherViewParityJourneys.mjs`. Its job, `teacher-new-view`, runs on row 37's new tree after the run below; so does first load by content.
+- **One browser check that opens row 37's screen changed:** `newTeacherViewParityJourneys.mjs`. Its job, `teacher-new-view`, was run on row 37's new tree and passes; see the next section.
 
-## 24 December 2026, 05:04 UTC: row 37 by itself on `main` `60a4f37aa616`
+## 24 December 2026, 06:33 UTC: row 37 by itself, finished, no new red
 
 The lanes lead asked for this at 05:03 UTC: row 37 has the owner's yes and lands alone. Row 53 stays held.
 
@@ -37,14 +37,25 @@ The lanes lead asked for this at 05:03 UTC: row 37 has the owner's yes and lands
 | --- | --- |
 | Branch and patch | `claude/lane-demo-evidence-screens`, `slice-patches/MASTERY-MATRIX-SAYS-WEIGHTED.patch` |
 | sha256 | `04a732819a55971326faaff90ffc22a62df22db634796f3ce35d942721cee30b` |
-| Base | `main` `60a4f37aa6169f4d318b66ae6d9a402c39324525` |
-| Tree after | `c928d60195a8b60b9cee9a9ab21430325e40aa3b` |
+| **Lands on** | `main` `df50a21a8c9c63e1d60e53d56339f216e6e459f3` |
+| **Tree after** | `5ec6cef6b2276184360ff0c3464b962fc15c1c3c` |
+| Full run was on | `main` `60a4f37aa6169f4d318b66ae6d9a402c39324525`, tree `c928d60195a8b60b9cee9a9ab21430325e40aa3b` |
 | Server functions touched | None |
-| Ledger | Exit 0, every hunk has a box |
 
-**Runs on this exact tree started at 05:04 UTC and are not finished:** CI's plain checks, tool tests, the ledger's own test, its own tests, first load by content, the full platform suite, its screen in both teacher views, and the browser jobs that open its screen. At 06:01 UTC all is done and clean but the browser jobs: 8, not 9, because CI does not pick `teacher-large-text` for this patch alone (it passed with 53). Of the 8, 2 pass, 6 to go.
+| Check, row 37 alone | On `60a4f37aa616` | On `df50a21a8c9c` |
+| --- | --- | --- |
+| Ledger; the ledger's own test; its own tests | Exit 0; 14 of 14; 2 of 2 | Exit 0; 14 of 14; 2 of 2 |
+| 24 plain commands, lint and both builds among them; tool tests | Exit 0 for each; 2,031 of 2,031 | The build and the first-load check only, exit 0 |
+| Platform tests near it, its own among them | 297 of 297 | Not run |
+| First load by content, names held still | 0 at sign-in, student Home and teacher Home (135,443; 696,365; 807,339) | 0 at each (135,456; 696,772; 807,848) |
+| Build against `main` alone | One file of code differs, the TEKS & Mastery screen | The same one |
+| Full platform suite, alone, four shards | 22,559 run, 22,557 pass, 0 fail, 2 skipped | Not run |
+| Its screen in both teacher views, 1366 and 390 wide | Once in each, same words, size and colour; centred in classic, from the left in new, as its neighbour is. Not in CI's fonts | Not looked at by hand |
+| Browser jobs CI picks for it, in CI's fonts | 8: 6 pass, 2 red. The reds are forced colours, desktop and phone, the known one on this machine; `forcedColorsCertification.mjs` exits 0 in both | `teacher-new-view` passes. It is the only one of the 8 whose check `main` changed |
 
-**Every earlier run in the section below (tree `744645f5a4cb`) was on row 37 WITH row 53,** on `498674247c56`, not on row 37 alone.
+**Not run on row 37 alone, on either `main`:** the 38 emulator suites, and browser jobs CI does not pick for it. They passed on row 37 WITH row 53 where they were run.
+
+**Every run in the 02:40 section below (tree `744645f5a4cb`) was on row 37 WITH row 53,** on `498674247c56`, not on row 37 alone.
 
 ## 24 December 2026, 02:40 UTC: `main` moved to `60a4f37aa616`; rows 37 and 53 by themselves
 
