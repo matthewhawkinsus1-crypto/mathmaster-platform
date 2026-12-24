@@ -179,7 +179,7 @@ Who counts as a publisher, §31.002, same page: "'Publisher' includes an on-line
 | 1 | Is it state-approved (IMRA)? | IC, P, B | District money may buy "instructional materials, regardless of whether the instructional materials are on the list of approved instructional materials" ([Education Code §31.0211(c)(1)(A)][ed31]). Programs neither approved nor rejected "may continue to be used and purchased with [IMTA] or local funds" ([TEA letter, 3 Dec 2026][imra26]). | Approval is not needed to buy. A **rejected** product may not be used at all (§31.024). | **Missing.** We have not been reviewed. We are on neither the [approved list][approved] nor the [rejected list][rejected] (both read 22 December 2026). In the 2025 cycle alone, "129 are supplemental math programs" ([TEA letter, 11 Dec 2025][imra25]). | Say it first. Prepare the sentence in the first-meeting list. |
 | 2 | Can the $40 fund pay for it? | P | The extra $40 is only for material "reviewed by the agency", "placed on the list of approved instructional materials", and able to be in a parent portal ([§48.307][ed48]). | Not for us today. The regular allotment and local money can. | **Missing.** | Decide on row 3. |
 | 3 | Will it be reviewed? | IC | "The deadline for Response Form A is Wednesday, September 2, 2026, at 11:59 p.m. CDT." Approved Cycle 2027 products are sold "beginning in the 2028–29 school year". There is no "minimum quality score required for approval" ([Cycle 2027 request][rfim27]). Cycle 2028 is planned and includes supplemental math for K–12 ([multi-year plan][multi]). | The review is open to supplemental math once a year. It costs work: links to the rubric and standards, an editorial check, an outside accessibility test at our cost, a parent portal, fixed parts and prices. A weak entry can end on the rejected list, and then no Texas school may use it. | **Missing, and Cycle 2027 is closed.** I found nothing in the repository that says we applied. | Decide by spring 2027 about Cycle 2028. Do not enter before rows 4, 8 and 20 are ready. |
-| 4 | Proof of TEKS coverage | IC | Publishers give correlations "for materials designed for student use and materials designed for teacher use", with "evidence of coverage of each student expectation, in the context of the lesson" ([19 TAC §67.23(d)][tac67b]). "You must provide at least two citations for each breakout" ([Handbook, phase 3][ph3]). For supplements the newest document says: "Publishers of supplemental materials must demonstrate coverage of any SE the publisher claims the materials cover" ([Cycle 2027 request][rfim27]). An SE is one lettered standard, such as A.5(A). | A standard is split into parts, called breakouts. A full course must link every part. The newest document speaks of whole standards for a supplement, so the bar may be lower for us. These are review rules, but coordinators know this form. | **Partly.** Every family names one standard: [alignment summary](../../commercial/teks-staar-alignment-summary.md). **Missing:** breakouts, teacher materials, links, an outside check. | A table for Algebra I first, by standard. Add the parts once the state's breakout list can be opened: it is on `brandfolder.com`, which is blocked (**NOT VERIFIED**). |
+| 4 | Proof of TEKS coverage | IC | Publishers give correlations "for materials designed for student use and materials designed for teacher use", with "evidence of coverage of each student expectation, in the context of the lesson" ([19 TAC §67.23(d)][tac67b]). "You must provide at least two citations for each breakout" ([Handbook, phase 3][ph3]). For supplements the newest document says: "Publishers of supplemental materials must demonstrate coverage of any SE the publisher claims the materials cover" ([Cycle 2027 request][rfim27]). An SE is one lettered standard, such as A.5(A). | A standard is split into parts, called breakouts. A full course must link every part. The newest document speaks of whole standards for a supplement, so the bar may be lower for us. These are review rules, but coordinators know this form. | **Partly.** Every family names one standard: [alignment summary](../../commercial/teks-staar-alignment-summary.md). **Missing:** breakouts, teacher materials, links, an outside check. | A table for Algebra I first, by part. The state's list for [Algebra I][bka1] has 56 standards in 188 parts. Leaving out the 7 process standards, that is 49 content standards in 146 parts. The other courses are [counted below](#the-states-breakout-lists). |
 | 5 | How much is covered | IC | Full course: "100% of the [TEKS] and applicable [ELPS]". Supplemental: "the publisher will indicate which TEKS are applicable", and must cover all of those ([19 TAC §67.25(1), (3)][tac67b]). | As a supplement, we choose our list and must cover all of it. | **Have:** Algebra I 49 of 49, Algebra II 48 of 48. **Partly:** Grade 6 45 of 52, Grade 7 40 of 43, Grade 8 43 of 45: [summary](../../commercial/teks-staar-alignment-summary.md). **Missing:** the English language standards (ELPS). **Being built:** Geometry, Precalculus, Calculus. | Call it a supplement. Write the 12 missing sets. |
 | 6 | Lessons at grade level | IC, B | A district must certify each year that students have materials covering "all elements" of the standards ([§31.1011][ed31]). The state's classroom review rubric asks whether an assignment lets students show "depth of understanding", use "various representations" and "explain or justify ways to solve problems" ([local review rubric][localrubric]). | That rubric has 8 checks for one math assignment. The state's own review rubric for supplements is longer, with 63 checks: [our first look](math-quality-rubric-first-look.md). A parent can ask for this review ([19 TAC §67.69][tac67c]). | **Have:** Algebra lesson sets in [`teacher-import-jsons/`](../../../teacher-import-jsons). **Missing:** grades 6 to 8 lessons ([plan](../../plans/2026-12-17-grades-6-8-teks-tools-and-fluency.md)). No lesson has been scored on the rubric. | Score five of our lessons on the 8 checks. It is free, one page, and a strong handout. |
 | 7 | Suitability and factual errors | IC, B | Districts certify that they protect students "from obscene or harmful content" ([§31.1011(a)(1)(B)][ed31]). Material sold must be "free from factual error" ([§31.151(a)(5)][ed31]). | The content must be suitable, and a wrong answer key is a legal matter as well as a teaching one. | **Partly.** Math content carries little risk. Teachers' own text and AI help are not screened: [checklist](../../commercial/sales-readiness-checklist.md). No simple way to report a bad question. | A "report a problem with this question" button and a stated fix time. A written internet-safety assurance, which the state's [suitability rubric][suit] asks for: [what it means for us](math-quality-rubric-first-look.md#the-suitability-rubric-applied-to-us). |
@@ -239,6 +239,27 @@ TEA on the change: 2027–28 is the "Recommended implementation year" and 2028�
 
 ---
 
+## The state's breakout lists
+
+**Read 24 December 2026.** Each standard is split into the parts a reviewer checks. The [Cycle 2027 request][rfim27], Appendix C, links these files on `tea.texas.gov`. The totals are printed on each file; the content counts are mine, by script. They match the number of content standards in our own data for the five courses we have.
+
+| Course | Standards | Parts, all | Content parts, in how many content standards | File last changed |
+|---|---|---|---|---|
+| Grade 6 | 59 | 211 | 169 in 52 | [20 March 2024][bk6] |
+| Grade 7 | 50 | 205 | 163 in 43 | [20 March 2024][bk7] |
+| Grade 8 | 52 | 152 | 110 in 45 | [20 March 2024][bk8] |
+| **Algebra I** | 56 | 188 | **146 in 49** | [15 May 2024][bka1] |
+| Algebra II | 55 | 233 | 195 in 48 | [24 January 2025][bka2] |
+| Geometry | 49 | 176 | 134 in 42 | [24 January 2025][bkgeo] |
+| Precalculus | 57 | 269 | 227 in 50 | [12 April 2024][bkpre] |
+| Grades 4–12 English language standards (ELPS) | 26 | 86 | not split | [21 April 2025][bkelps] |
+
+The compacted middle school courses have lists too: 68 standards in 265 parts for grade 6, and 67 in 235 for grade 7. The grade 8 Algebra I list prints 62 standards and 201 parts, but my count gives 63 and 198, so check it by hand before using it.
+
+**In plain words:** a full proof for Algebra I means linking 146 content parts, in both student and teacher materials. A supplement may choose fewer standards.
+
+---
+
 ## What I could not read
 
 `sboe.texas.gov` and `im.tea.texas.gov` were opened later the same day, and this page now uses them.
@@ -247,8 +268,7 @@ I did not work around any of these.
 
 | Host | What I needed from it |
 |---|---|
-| `brandfolder.com` | **Most important.** The state's breakout lists: "IMRA 2027 \| Mathematics (English)" and "Middle School Advanced Mathematics". TEA's [breakouts page][breakouts] opens, but every list on it is a link to this host. |
-| `app.smartsheet.com` | The log of changes to the math breakouts, linked from the same page. |
+| `brandfolder.com`, `app.smartsheet.com` | **No longer needed for the lists.** The same breakouts are on `tea.texas.gov` (below). Still unseen: the log of changes, and whether the copies on `brandfolder.com` are newer. |
 | `dir.texas.gov` (TX-RAMP page, refused) | Whether the state's own page says anything about school districts. |
 | `texreg.sos.state.tx.us` | The official rule text. I read TEA's own copies instead (April 2026, May 2025 and March 2024 updates). |
 | `www.texasassessment.gov` | Practice tests and online tools. |
@@ -291,3 +311,11 @@ I did not work around any of these.
 [rejected]: https://sboe.texas.gov/state-board-of-education/imra/imra-list-of-sboe-rejected-instructional-materials.pdf
 [future]: https://sboe.texas.gov/state-board-of-education/imra/future-imra-cycles
 [breakouts]: https://im.tea.texas.gov/rubrics-and-breakout-documents
+[bk6]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/breakout-documents/math-grade-6-breakouts.pdf
+[bk7]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/breakout-documents/math-grade-7-breakouts.pdf
+[bk8]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/breakout-documents/math-grade-8-breakouts.pdf
+[bka1]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/breakout-documents/algebra-i-breakouts-0.pdf
+[bka2]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/algebra-ii-breakouts-imra25.pdf
+[bkgeo]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/geometry-breakouts-imra25.pdf
+[bkpre]: https://tea.texas.gov/academics/instructional-materials/review-and-adoption-process/breakout-documents/math-precalculus-breakouts-imra25.pdf
+[bkelps]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/4-12-elps-breakouts-2.pdf

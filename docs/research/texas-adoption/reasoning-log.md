@@ -43,7 +43,7 @@
 - **Sources:** 19 TAC §67.23(d); Handbook 3.5; `docs/commercial/teks-staar-alignment-summary.md`.
 - **Steps:** The two-links-per-part rule applies to review only. But 652 programs are now on the approved list, and each went through it. My inference is that coordinators will expect a similar table. Our summary counts standards, not parts, and says no specialist has read it.
 - **Two documents differ.** The Handbook asks for two links for each part. The Cycle 2027 request says partial and full courses must show every part, and supplements must show "any SE the publisher claims". I read the newer one as a lighter rule for us. I am not certain, and TEA's help desk could settle it.
-- **Unsure of:** How many parts Algebra I has, because the breakout list is on a blocked host (`brandfolder.com`). How often coordinators really ask for this: I found no source.
+- **Unsure of:** How often coordinators really ask for this: I found no source.
 - **Confidence:** high that we lack it; medium that it slows a supplemental purchase.
 
 ## 5. "Supplement, not a full course"
@@ -154,13 +154,20 @@
 - **Unsure of:** I did not watch the video clips, open the public website, or run the app. Text built from pieces at run time would not show in a search.
 - **Confidence:** high on the list; medium that nothing on a screen is missed.
 
+## 19. The breakout lists were on an allowed site all along
+
+- **Correction, 24 December 2026:** I first said the lists could be read only on `brandfolder.com`. That was wrong. The Cycle 2027 request document, which I already had, links the same lists on `tea.texas.gov`. I had read its text but not its links.
+- **Steps:** I opened the files for grades 6 to 8, Algebra I, Algebra II, Geometry, Precalculus, the compacted courses and the English language standards. A script counted the standards and parts. For the seven regular courses and the language standards, the counts equal the totals printed on the files.
+- **Unsure of:** The files date from 2024 and 2025. The state's page names "IMRA 2027" lists on the blocked host. I did not see those, so I cannot say they are identical. The compacted Algebra I list prints totals that differ from my count.
+- **Confidence:** high on the counts; medium-high that these are the current lists, because the 2027 request itself links them.
+
 ---
 
 ## What was not found or not opened
 
 | Question | What would settle it |
 |---|---|
-| Algebra I and grades 6 to 8 breakouts | `brandfolder.com`, linked from TEA's "Rubrics and Breakout Documents" page |
+| Whether the breakout copies on `brandfolder.com` are newer than those on `tea.texas.gov` | that host, or TEA's help desk |
 | Changes made to the breakouts | `app.smartsheet.com`, linked from the same page |
 | When Cycle 2028 opens | the State Board's "Future IMRA Cycles" page, checked monthly from March 2027 |
 | Whether a supplement must link every part of a standard | TEA's instructional materials help desk |
