@@ -155,3 +155,12 @@ After "Check my step" says right, a step cleared and typed again no longer loses
 - Gate on the old base (tree b9d635619081, main df50a21a8): full suite 22,901 tests, 22,899 passed, 0 failed, 2 skipped; `showTheStep.mjs` 175 of 175;
   `secureResults.mjs` 354 of 354; `secureExamNavigation.mjs` 655 of 655. Recut since because main added a ledger record for the same file.
 - On the new base: ledger 0, lint 0, the related tests pass, first load as written the same as main's with all four patches on. The full suite has not been run there.
+
+## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (BEING GATED, do not open yet)
+
+sha256 `19b14d0047ec73d564126f7bcd6e97c1e2b5d50f0b802b7ddd1614022477bf2a`, on main 96734c77e, resulting tree `d7d88cb0a2c4f9be8c8ba77afab8a0edf7bb86b6`. Independent of the four patches above.
+On no switch, and students see it: **it needs the owner's yes.** Audit eight's find, not yet audited.
+
+- On a phone, the button sat hard against the bottom of a fraction in the task, 0 px apart ("Write 6/8 in lowest terms.", the made-up school at 390 wide).
+  The 8 was whole, not cut. Now there are 6 px, only when the task has mathematics in it. A laptop does not change.
+- One rule in `MathToolMobileLayout.css`, which is not in the first load. The new check in `readAloudTranslate.mjs` is red without it (0 px), green with it.
