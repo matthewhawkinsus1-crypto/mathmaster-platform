@@ -92,7 +92,7 @@ With it: **0 of 6 at both sizes**, focus and the page's place as before, a refus
 
 **For the owner:** in the list of late answers, may the page stay where it is after each decision, with one line left in place of each student decided ("Name: 1 answer counted.") until the teacher leaves the page?
 
-**Not run:** the classic view, dark, first load, CI's job, Safari and Firefox, a screen reader. The lane ran the first four on this cut; the new cut needs them again.
+**Not run:** the classic view, dark, first load, CI's job, Safari and Firefox, a screen reader. The lane says it ran the classic view, first load and CI's job on this cut; the new cut needs them again.
 
 ## 24 December 2026, 17:30 UTC: the graphing calculator's two patches, cut again on the firm base: the crash fix TAKE; the line in sight TAKE WITH CHANGES, once the owner says yes
 
