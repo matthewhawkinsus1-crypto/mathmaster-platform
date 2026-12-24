@@ -2,6 +2,8 @@
 
 23 December 2026, 23:54 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 43, 184 rows.** Groups 17 to 43 are new; 43 was added at 22:54, 42 at 21:53, 40 and 41 were added at 20:53, 39 at 19:52, 38 at 18:51, and 34 to 37 at 17:47. **Eleven rows were answered since by your numbered questions:** row 405, all of group 38 (Q327), the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
+**Short of time?** The 117 most noticeable changes are sorted into [eight groups, A to H](owner-polish-eight-groups.md).
+
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes. **Please say "polish group" or "row" with the number.** The polish fixes lane has made a list of its own patches numbered 1 to 73, and those are not the same numbers.
 
 | Group | Screens | Rows | Added to the first page load |
