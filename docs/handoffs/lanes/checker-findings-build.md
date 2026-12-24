@@ -135,6 +135,15 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, 03:00 UTC: what is queued on `60a4f37aa616`, tree `47751a763eb4`
+
+In this order, never more than two jobs at once:
+
+1. **Running:** the platform suite, `tests/tools` and the plain checks, beside 42 emulator suites.
+2. **Both teacher views:** `checker-findings-build/both-views.mjs`, not yet run. On the harness's made-up teacher it opens "View as Student" and the preview inside "Review / Edit Setup", in the classic view and in the new, at 1366 and 390 wide, light and dark. It types `(0,4)` for the key 4 (A1), `2x<10` for `x<5` (B2) and `7x+5y=2,768` (A2), and compares the words, the look and the verdict. It runs as a CI job in the shared rig, sealed, in a scratch copy whose fixture holds those three questions.
+3. **Nine browser jobs,** chosen because main's moves changed a screen of theirs on which an answer is tried or its key is checked: `teacher-new-view`, `teacher`, `teacher-case-review`, `question-editor`, `student`, `radical-server-grading`, `honors-ccmr`, `response-formats`, `pass3-student-screens`. The other jobs stand on their result from `5083a3cd6aac`; CI's own run on a pull request is the last word on them.
+4. **First load,** by content.
+
 ### 24 December, 02:48 UTC: the last full browser pass is done, and no red is a patch's
 
 On `5083a3cd6aac`, tree `6c7196092922` (the ten patches with join A1 to B6), all 70 of CI's browser jobs that these patches start, no filter, CI's fonts, rig `5b720c821`, two at a time: **65 passed, 5 red, 0 not run; exit 1 because of the five.**
