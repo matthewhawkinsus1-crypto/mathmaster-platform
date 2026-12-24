@@ -2,6 +2,26 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 01:06 UTC: main is now `498674247c56`: cut 3 is re-cut, for one ledger record; everything else applies unchanged
+
+`498674247c569b94e9da6727ccc016f237c7aba6` (#964, #925, #926). Its own CI has not finished, says the lead. **None of my patches is on main.**
+
+**The clash:** #926 added a row to the ledger record of `LiveClassMonitor.jsx`, where cut 3 adds three. The code merges by itself. I started from main's record; all three of main's rows are there, with my three in key order. The added and removed lines are the same as before.
+
+| Use from now on | sha256 | Audit one |
+|---|---|---|
+| `slice-patches/cut-3-WORDING-B-no-lesson-open-ON-498674247.patch` | `21375ce07af6b4c8f8363e6d645889f2b345447f078e38591737abf0d5e4ccf0` | to be read, as a second form of `13c096d7…` |
+
+The old form is in `held/older-form/`. Every other patch keeps its sha256, cut 6's form for main alone (`62f8c791…`) included.
+
+- **The stack, trees in order:** joined `655bc84e8bac`; 2 `1b83fcd2cc19`; 3 `14f20f8db9a4`; 4 `ca3a9a422622`; 5 `27bfd62c5d71`; 6 `66dc475a532e`; 7 `b58b573916c0`; 8 `6eda73082935`; 8B `dd70c10abfcc`; 9 `cf833d70f0e8`; 10 `7b7626118b78`; 11 `44edde979188`; the test-only patch **`776041824246b8f2be7e1dc6d770db38cb66d439`**.
+- **On main alone:** cut 6 `71e24956ef3e`; cut 3 `96bbdeea3f01`; cuts 2 and 4 `d29e5b08bda1`, `1205267e8c00`; cut 1 `8ed9ad49623d`, then 1C `83d40b19a56c`, 1D `819f85e410ea`, the test `2b7e7a650d50`.
+- **Ledger:** each patch on the one before it, exit 0. Against main as one change: cut 6 alone 0, cut 3 alone 0, cuts 2 and 4 0; cuts 1, 1C, 1D and the test 1, and the whole stack 1, as before.
+- **Nearest tests on the stack:** every Recovery and gradebook test file and every one that names the live monitor: exit 0, 1,223 of 1,223.
+- My first try gave ledger exit 1 for every patch: the new checkout had no link to `functions/node_modules`. Linked, and all run again.
+
+**Still running on `5083a3cd6aac`, not stopped:** the last of the 48 teacher and server jobs. **Owed on `498674247c56`, not started:** the platform suite, tools and plain checks, the 38 emulator suites, first-load bytes, and the browser jobs that hold my own checks or open a screen my patches change. **The risk in one line:** the other browser jobs are not run again here on the new main; CI on the pull request decides them.
+
 ## 2026-12-24, 01:00 UTC: the lead's rulings on row 420, and on cuts 7 and 9
 
 - **85% on a Warm-Up Recovery goes to the owner, by the lead.** Cut 6 is held for the answer and the patch is not changed.
