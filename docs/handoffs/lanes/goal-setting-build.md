@@ -40,6 +40,21 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 01:01 UTC: main moved to `498674247c56`; three of the six are on main; row 437 applies as it is and gets its last checks there
+
+**On main now, through #964, and dropped from this lane's set:** WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK, TEACHER-IS-NOT-GREETED-AS-THE-STUDENT, PLANNED-IS-NOT-THE-GIVEN-WEEK.
+
+| Patch | On main `498674247c56` | sha256 | Tree | Ledger |
+| --- | --- | --- | --- | --- |
+| WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS (437) | applies, same file | `55ed974b8c05` | `99a0b0536e982d22be6cfd87073cecde1a232952` | 0 |
+| WEEKLY-PATH-NO-EMPTY-CHOICE (417) | applies, same file | `838bdd7160d9` | `039f6e7a1e0f02acdf1faa1533a07b3aae5d7e20` | 0 |
+| WEEKLY-PATH-PRACTICE-EXISTS (26) | the old file no longer applies: two ledger records only. **Cut again:** `slice-patches/q253/WEEKLY-PATH-PRACTICE-EXISTS-on-498674247.patch` | `ed6e7f6f8482a51e4cfbcc8ebd2ad78bf86af3fe8004b42c9983a2e4cd8272ab` | `526de5539e7616abf5e4c7700b4d24e6758f9b9a` | 0 |
+
+- **The practice re-cut** has the same code, tests and note as `8d75f6153d32`, line for line; only the ledger records are made again, with the same 39 boxes and words. 335 weekly path tests around it pass, lint exit 0. No full suite, browser job or first-load measure on this cut. Its bytes in the note are of an older main.
+- **Row 437's queue, none of it started before the move, now on this main and on 437 alone:** a build of main and of 437 for the first load; the 61 commands of `full-platform-suite.yml`; then the 12 browser jobs that open Weekly Path: accessibility ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, new-teacher-view, teacher-large-text 2, teacher-a11y-sweep 1 to 3, forced-colours desktop, pass3-student-journeys, teacher-new-view. Of the new checks, those in the last two jobs run with them. The jobs were chosen by what the finished runs' logs say they opened, with the sweep added to be safe.
+- **The risk, in one line:** the other jobs of CI are not run on 437 on this main; they do not open the one screen it changes, and CI on its pull request is the last word.
+- **Browser part two** (six joined, main `5083a3cd6aac`) runs on to its end. **`theme-certification/forced-colours/desktop` is red by its known local row and nothing else:** `forcedColorsSelfTest.mjs`, the one case `math-fixed-colour`, light; the job's own walk, `forcedColorsCertification.mjs`, passes. The other three forced-colours jobs have the same row.
+
 ## 2026-12-24 00:50 UTC: row 437 is now this lane's one delivery; the last checks run on it alone
 
 The lanes lead's rulings on the section below: row 437 lands by itself; the order of 437 and 196 is the integrator's to say, and 437 is not cut on top of 196 unless told; rows 444 and 507 go to the integrator and the owner; row 417 goes to audit two.
