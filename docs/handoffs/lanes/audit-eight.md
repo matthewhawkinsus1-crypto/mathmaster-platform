@@ -227,6 +227,31 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### One slip in a secure Test is one warning (`SECURE-ONE-SLIP`, no switch)
+
+sha256 `cc273bb1642f`, on main `60a4f37aa`, tree `5cdca29054b5`. The owner's yes: Q403. **TAKE.** One test line is asked for, and does not hold the merge.
+
+Real keys in Chromium on a virtual screen, warnings counted on main, then with the patch:
+
+| What the student does | Main | Patch |
+|---|---|---|
+| One new tab, back after 0.2, 1, 3 or 8 seconds | 3, paused | 1 |
+| One new tab, not back yet | 2 | 1 |
+| Escape, then a new tab | 3, paused | 2 |
+| Two new tabs | 3, paused | 2 |
+| Three new tabs | 3, paused | 3, paused |
+| Another program and back; twice | 1; 2 | 1; 2 |
+| A new tab, then Ctrl+C 0.4 s after coming back | 3, paused | 2 |
+| Five new tabs, each 0.3 s after the last | 3, paused | **1** |
+
+- **The late full-screen message.** The lane had it only in its unit tests. Here it came on the way back in several runs, up to 8 seconds after leaving, and was still the same slip.
+- **Leaving again at once.** The last row is the price, and the owner has accepted it (Q403). If it should ever be closed: after a return, let a hidden tab always count, and join only the lost focus and the full-screen message. A hidden tab is never an echo of coming back.
+- **One send for each slip, where there were three.** A failed send is not tried again, on main or here. The three went within 30 ms of each other, so they would mostly have failed together.
+- **Other checks:** secure driver 637 of 637; 1,698 tests in the 145 files about secure Tests; ledger 0, lint 0, workflow files parse. In the build, one chunk and the manifest differ. The full suite is the lane's: 22,561 pass, 0 fail, 2 skipped.
+- **Eleven faults of mine, seven red.** Of the four that stay green, three change next to nothing a student could do. **The fourth is the line asked for:** if a copy, cut or paste from the menu stops counting near a slip, no test sees it. The test presses only the keyboard shortcut. The code is right today.
+- **Raised, the same on main:** if the teacher lets a student continue while the student is still in another window, what the browser says on the way back counts as a new slip, and at the limit that pauses the Test again. Shown with made-up events only. Starting the logger as "away" when the page is hidden or has no focus would fix it.
+- **Not checked:** a real Chromebook, Safari, Firefox.
+
 ### Escape closes the graphing calculator from its own button (`GRAPHING-CALCULATOR-ESCAPE-FROM-ITS-BUTTON`, no switch)
 
 `85092c2c0569`, on main `498674247`, tree `5382b2d6fa30`. **TAKE.** The owner's yes is in (Q370). Nothing is owed.
@@ -1419,7 +1444,7 @@ TG-B1, TG-B2, grades 6 to 8 patch 1 and Shapes apply in that order. Grades 6 to 
 
 ## Polish notes
 
-- **Secure Test, on main today:** opening one new tab counts as two or three warnings, and coming back always makes three, so the Test pauses at the first slip. The notice says "(1 of 3)", which tells the student they have two left. Seen with real keys on `498674247`. One slip should count once, or the notice should say what happened.
+- **Secure Test, on main today:** opening one new tab counts as two or three warnings, and coming back always makes three, so the Test pauses at the first slip. The notice says "(1 of 3)", which tells the student they have two left. Seen with real keys on `498674247`. One slip should count once, or the notice should say what happened. **Fixed by `SECURE-ONE-SLIP`, above.**
 
 Raised only; none of these holds a patch unless its row says so.
 
