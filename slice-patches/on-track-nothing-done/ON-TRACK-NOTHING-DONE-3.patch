@@ -1,0 +1,844 @@
+From beab558647494d126d0f32690a4a70d06a64dddc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 23:20:10 +0000
+Subject: [PATCH] "On Track" is never said of a student who has done nothing
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Weekly Path said "On Track" beside 0 of 4 sessions, and beside a week with
+no goal at all; the learning profile said it of every student when given no
+completion figures; Domain readiness said it of a domain with a score of 0.
+
+Weekly Path now reads "Not started" for an open week with sessions to do and
+none done, and "No goal this week" for a week with none to do. The profile
+carries no engagement label when it has nothing to judge by. Domain readiness
+reads "Not enough evidence yet": a domain is listed only once it has some
+evidence, so "none" would be untrue.
+
+And the table says none of it from data it does not have. While this week's
+sessions are still being read the three cells that come from them read "…";
+when the read failed they read "Unavailable" and one sentence says so. A
+failed read used to show every student "0 / 0% / Not started".
+
+The table's words are in a module only the teacher's Weekly Path screen
+imports; the file every student loads at first is not changed.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../notes/on-track-never-with-nothing-done.md |  78 ++++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   1 +
+ .../teacher/StudentsRoster.jsx.json           |   2 +
+ .../teacher/WeeklyPathControls.jsx.json       |  12 +
+ .../platform/path/weeklyProgressWords.js.json |   3 +
+ .../profile/studentLearningProfile.js.json    |   5 +
+ .../src/platform/rigor/courseRigor.js.json    |   3 +
+ src/app/teacher/TeacherWorkspace.jsx          |   1 +
+ src/components/teacher/StudentsRoster.jsx     |   4 +-
+ src/components/teacher/WeeklyPathControls.jsx |  34 ++-
+ src/platform/path/weeklyProgressWords.js      |  60 +++++
+ .../profile/studentLearningProfile.js         |   9 +-
+ src/platform/rigor/courseRigor.js             |  13 +
+ .../weeklyPathUnknownJourneys.mjs             | 125 ++++++++++
+ .../onTrackNeverWithNothingDone.test.mjs      | 231 ++++++++++++++++++
+ .../teacherExperienceV2Integration.test.mjs   |   5 +-
+ 16 files changed, 571 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyProgressWords.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+ create mode 100644 src/platform/path/weeklyProgressWords.js
+ create mode 100644 tests/browser/teacherWorkflow/weeklyPathUnknownJourneys.mjs
+ create mode 100644 tests/platform/onTrackNeverWithNothingDone.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
+new file mode 100644
+index 00000000..65bf9cb8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
+@@ -0,0 +1,78 @@
++# "On Track" is never said of a student who has done nothing
++
++The owner's yes to Q323 (by the lead, 23 December 2026, 17:02 UTC), and his
++words in answer to Q328 (21:07 UTC): places said "On Track" where nothing had
++been done, or where there was nothing to do. No switch: each is a fix to words
++that were untrue.
++
++| Where | It said | It now says | When |
++| --- | --- | --- | --- |
++| Weekly Path, Engagement column | On Track | Not started | the week has sessions to do, none is done, and it is not overdue |
++| Weekly Path, Engagement column | On Track | No goal this week | the week has no session to do (Q328) |
++| The learning profile's engagement label | On Track | no label | the profile is given no completion figures |
++| Students, Domain readiness | On Track | Not enough evidence yet | the domain's score is 0 and nothing is against it (Q328) |
++
++"Not enough evidence yet", and not "No evidence yet" as the first cut had it:
++a domain is listed only once there is some evidence in it. One wrong answer
++lists it at a score of 0 while the engine still calls the evidence
++insufficient; "no evidence" would be untrue of it (audit nine). Two wrong
++answers read "Developing", as before.
++
++## While the week's sessions are not loaded, nothing is said of a student
++
++Audit nine drove Weekly Path with the read of this week's sessions refused:
++every student read "0 / 0% / Not started", with no word that the read had
++failed. A student with four of four done would have read "Not started". The
++same was true, for the Complete and Engagement cells, while the read was still
++on its way. A failed read is not zero sessions done.
++
++The table now works out one state for the class it shows, from what the app
++already holds (the class the held answer is for, and whether a read is on its
++way):
++
++| State | Complete | Weekly grade | Engagement | Above the table |
++| --- | --- | --- | --- | --- |
++| loaded | the count | the grade | the word | nothing |
++| loading | … | … (as before) | … | "Loading completed Path sessions…" (as before) |
++| could not be read | Unavailable | Unavailable | Unavailable | "This week's Path progress could not be loaded, so completion, grades and engagement are not shown. Reload the page to try again." |
++
++"Unavailable", and the sentence, follow the words the Grades tab's Weekly Path
++panel already uses for the same state. They are new on this screen, so they
++go to the owner with the patch.
++
++The moment before the read is even asked for (the first draw, and the draw
++after the class is changed) counts as loading, never as a failure, so the
++sentence cannot flash.
++
++## One case more, named for the owner
++
++The learning profile also answered "On Track" when it WAS given completion
++figures and nothing was assigned (0 of 0). It now carries no label then
++either. It is the same untruth: nothing assigned is nothing to be on track
++with. No person sees this case today, because no teacher screen gives the
++profile completion figures at all; it is stated here so that the owner's yes
++is asked for it by name and not taken as read. The lead accepted it on those
++terms (17:43 UTC).
++
++## Seen and left alone
++
++One right answer in a domain reads "On Track · 100%" while the engine calls
++the evidence insufficient. Something has been done, so it is outside Q323; it
++is named here so that it is not taken as checked.
++
++## What does not change
++
++A week with work done and an overdue week read as they did once the week's
++sessions are loaded. A profile given figures with something assigned judges as
++before. The badge already hides its chip when there is no label, and the
++needs-attention list names a student only for Needs Follow-Up, so neither
++changes.
++
++**Where the words live, and why.** `weeklyPathGoal.js` is fetched by every
++student at first load. The words above are the teacher's Weekly Path table's
++only, so they are in `src/platform/path/weeklyProgressWords.js`, which that
++screen alone imports (a test holds that there is one importer, and that
++`weeklyPathGoal.js` is unchanged by this patch). The row built by
++`buildTeacherWeeklyView` still carries the label the profile gave; the screen
++never prints it directly, only through `weeklyRowProgressWords`, and a test
++holds that no other file prints it.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 0a97f9ad..718b006b 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -39,6 +39,7 @@
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e65ba2ca1243d12f","at":"+1197","box":"c","what":"The Weekly Path screen is handed the class the held completions are for, which the workspace already holds. Nothing on the screen by itself."},
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 8fca6474..33fc7b9f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,7 +1,9 @@
+ [
++{"key":"18ba96865029b309","at":"+2","box":"c","what":"An import: domainReadinessWords."},
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"b27b40ad1d63bfb0","at":"+332","box":"a","what":"The owner's yes (Q323, words Q328): Domain readiness prints the domain's words from one place; a domain with a score of 0 and nothing against it reads \"Not enough evidence yet\", not \"On Track\" (notes/on-track-never-with-nothing-done.md)."},
+ {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+new file mode 100644
+index 00000000..16ed2b76
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -0,0 +1,12 @@
++[
++{"key":"29f70f83071e2809","at":"+329,2","box":"c","what":"The row loop closes as a block, because each row now works out its three cells once before it is drawn. Nothing on the screen."},
++{"key":"2fc4461927fe69ab","at":"+259,5","box":"d","what":"A fix: when this week's sessions could not be read, one sentence says so above the table. It was silent, and every student read \"0 / 0% / Not started\" (notes/on-track-never-with-nothing-done.md)."},
++{"key":"4fe1cf74b687b2c5","at":"+77,2","box":"c","what":"A new prop, the class the held completions are for. Not passed, the screen behaves as before."},
++{"key":"618e4443da900538","at":"+310,2","box":"d","what":"A fix: the Complete cell is printed from the row only once this week's sessions are loaded for this class; while loading it reads \"…\", after a failed read \"Unavailable\" (notes/on-track-never-with-nothing-done.md)."},
++{"key":"6ddb508e3cb0830d","at":"+1","box":"c","what":"The screen imports an effect hook; nothing is drawn differently by the import (notes/on-track-never-with-nothing-done.md)"},
++{"key":"8053cda06cfed0b5","at":"+325,2","box":"d","what":"A fix: the Engagement cell is printed from the row only once this week's sessions are loaded for this class; while loading \"…\", after a failed read \"Unavailable\", never \"Not started\" or \"Needs Follow-Up\" from no data (notes/on-track-never-with-nothing-done.md)."},
++{"key":"9635ffd03f69c7e5","at":"+322,2","box":"d","what":"A fix: the Weekly grade cell reads \"Unavailable\" after a failed read, not \"0%\". While loading it reads \"…\" as it did (notes/on-track-never-with-nothing-done.md)."},
++{"key":"a98e31a780f49334","at":"+286,3","box":"c","what":"The row loop opens as a block and works out the three cells for the row. Nothing on the screen by itself."},
++{"key":"e0aadc1d31f35217","at":"+85,5","box":"d","what":"A fix: the screen works out whether this week's sessions are loaded, loading or unavailable for the class it shows; the moment before the read is asked for counts as loading, never as a failure (notes/on-track-never-with-nothing-done.md)."},
++{"key":"e8e1bbe1dd8f207c","at":"+7","box":"c","what":"Import of the module that holds the table's words; it is fetched with this screen and by nothing else (notes/on-track-never-with-nothing-done.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyProgressWords.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyProgressWords.js.json
+new file mode 100644
+index 00000000..6816c8cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyProgressWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"99878a2a12d89d76","at":"+1,60 (added)","box":"a","what":"New module, the teacher's Weekly Path table's only: \"Not started\" for a week with nothing done, \"No goal this week\" for a week with no session (the owner's yes to Q323 and Q328), and nothing said of a student while the week's sessions are loading or could not be read (notes/on-track-never-with-nothing-done.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json b/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+new file mode 100644
+index 00000000..175cc504
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"c756ac1a8d579603","at":"+347,2","box":"a","what":"owner's yes to Q323, 23 December: the learning profile carries no engagement label when it is given no completion figures or nothing is assigned, where it answered On Track; given figures it judges as before."},
++{"key":"c9c6ed618fe82784","at":"+436,3","box":"a","what":"owner's yes to Q323, 23 December: the learning profile carries no engagement label when it is given no completion figures or nothing is assigned, where it answered On Track; given figures it judges as before."},
++{"key":"f17d8a73d8f04b34","at":"+465","box":"a","what":"owner's yes to Q323, 23 December: the learning profile carries no engagement label when it is given no completion figures or nothing is assigned, where it answered On Track; given figures it judges as before."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json b/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+new file mode 100644
+index 00000000..7b355783
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"139047b9497bd7dd","at":"+348,13","box":"a","what":"The owner's yes (Q323, words Q328): the words for a domain's readiness, in one place; \"Not enough evidence yet\" where a score of 0 with nothing against it read \"On Track\" (notes/on-track-never-with-nothing-done.md)."}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 32f5bba2..9c24b71f 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1194,6 +1194,7 @@ export default function TeacherWorkspace({
+               completionsByStudentId={weeklyPathCompletionsByStudent}
+               learningProfilesByStudentId={teacherLearningProfiles}
+               progressLoading={weeklyPathProgressLoading}
++              progressLoadedFor={weeklyPathProgressLoadedFor}
+               progressTruncated={weeklyPathTruncated}
+               onChange={handleSaveWeeklyGoal}
+               onOpenStudent={setProfileDrawerStudentId}
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index 9f4acda1..a8bff970 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+-import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
++import { deriveDomainReadiness, domainReadinessWords, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
+ import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
+ import { collectStudentEvidence } from '../../masteryEngine.js';
+ import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapter.js';
+@@ -329,7 +329,7 @@ export default function StudentsRoster({
+           />
+         )}
+ 
+-        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{domains.length === 0 ? <p>Not enough tagged evidence yet.</p> : domains.map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domain.readiness === 'advanced' ? 'Advanced' : domain.readiness === 'developing' ? 'Developing' : 'On Track'}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
++        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{domains.length === 0 ? <p>Not enough tagged evidence yet.</p> : domains.map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domainReadinessWords(domain)}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
+ 
+         {detailTab === 'assignments' && (
+           <div>
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index 3ace89d8..ae1f377b 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -1,8 +1,9 @@
+-import React, { useMemo, useState } from 'react';
++import React, { useEffect, useMemo, useState } from 'react';
+ import {
+   CCMR_EXPECTATION, FRAMEWORK, SELECTION_MODE, SELECTION_MODE_LABEL, WEEKLY_GOAL,
+   buildTeacherWeeklyView, normalizeWeeklyGoalConfig,
+ } from '../../platform/path/weeklyPathGoal.js';
++import { WEEKLY_PROGRESS_UNAVAILABLE_SENTENCE, weeklyProgressState, weeklyRowProgressWords } from '../../platform/path/weeklyProgressWords.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ import StudentNameLink from '../common/StudentNameLink.jsx';
+ import { formatStudentName } from '../../platform/studentName.js';
+@@ -73,12 +74,19 @@ export default function WeeklyPathControls({
+   onOpenStudent = null,
+   saving = false,
+   progressLoading = false,
++  // The class the held completions are for (App's weeklyPathProgressLoadedFor). Not passed: loaded.
++  progressLoadedFor = undefined,
+   progressTruncated = false,
+   now = Date.now(),
+ }) {
+   const [dirty, setDirty] = useState(null);
+ 
+   const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
++  // A failed read of this week's sessions is not zero sessions done: until they are loaded for this class the
++  // table says nothing of a student from them (weeklyPathGoal.js weeklyProgressState).
++  const [settledFor, setSettledFor] = useState(null);
++  useEffect(() => { setSettledFor(activeClass?.classId || null); }, [activeClass?.classId]);
++  const progressState = weeklyProgressState({ classId: activeClass?.classId || null, loadedFor: progressLoadedFor, loading: progressLoading, settledFor });
+   const honors = String(activeClass?.courseLevel || '').toLowerCase() === 'honors';
+   const stored = goalsByClass?.[activeClass?.classId] || null;
+   const config = useMemo(
+@@ -248,6 +256,11 @@ export default function WeeklyPathControls({
+           grade is 80% completion and 20% quality by default; mastery remains separate.
+         </p>
+         {progressLoading && <div style={{ margin: '-4px 0 10px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Loading completed Path sessions…</div>}
++        {progressState === 'unavailable' && (
++          <div role="status" data-weekly-progress-unavailable style={{ margin: '-4px 0 10px', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700 }}>
++            {WEEKLY_PROGRESS_UNAVAILABLE_SENTENCE}
++          </div>
++        )}
+         {progressTruncated && (
+           <div style={{ margin: '-4px 0 10px', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700 }}>
+             This week&apos;s Path activity was too large to read in full, so the completion counts and grades below may be low. Do not publish these grades until this is resolved.
+@@ -270,7 +283,9 @@ export default function WeeklyPathControls({
+                 </tr>
+               </thead>
+               <tbody>
+-                {rows.map((row) => (
++                {rows.map((row) => {
++                  const cells = weeklyRowProgressWords(row, progressState);
++                  return (
+                   <tr key={row.studentId} style={{ borderTop: '1px solid var(--mm-border-soft)' }}>
+                     <td style={{ padding: 10, fontWeight: 800 }}>
+                       <StudentNameLink
+@@ -292,8 +307,8 @@ export default function WeeklyPathControls({
+                       )}
+                     </td>
+                     <td style={{ padding: 10, textAlign: 'right' }}>{row.goal}</td>
+-                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text-strong)' }}>
+-                      {row.complete}
++                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: !cells.known ? 'var(--mm-text-muted)' : row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text-strong)' }}>
++                      {cells.complete}
+                     </td>
+                     <td style={{ padding: 10 }}>
+                       <StudentPerformanceBadge
+@@ -304,14 +319,15 @@ export default function WeeklyPathControls({
+                         onClick={onOpenStudent ? () => onOpenStudent(row.studentId) : null}
+                       />
+                     </td>
+-                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
+-                      {progressLoading ? '…' : `${Math.round(row.grade)}%`}
++                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: !cells.known ? 'var(--mm-text-muted)' : row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
++                      {progressLoading ? '…' : cells.grade}
+                     </td>
+-                    <td style={{ padding: 10, color: row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
+-                      {row.overdue ? 'Needs Follow-Up' : row.engagement}
++                    <td data-weekly-engagement style={{ padding: 10, color: !cells.known ? 'var(--mm-text-muted)' : row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
++                      {cells.engagement}
+                     </td>
+                   </tr>
+-                ))}
++                  );
++                })}
+               </tbody>
+             </table>
+           </div>
+diff --git a/src/platform/path/weeklyProgressWords.js b/src/platform/path/weeklyProgressWords.js
+new file mode 100644
+index 00000000..f3be7adc
+--- /dev/null
++++ b/src/platform/path/weeklyProgressWords.js
+@@ -0,0 +1,60 @@
++/*
++ * THE WORDS THE TEACHER'S WEEKLY PATH TABLE SAYS OF A STUDENT'S WEEK.
++ *
++ * A row of the table (weeklyPathGoal.js buildTeacherWeeklyView) carries counts and the label the student's
++ * profile gave. What the screen may SAY from them is decided here, in one place, and this module is only the
++ * teacher's screen's: weeklyPathGoal.js is fetched by every student at first load, and none of this is theirs.
++ *
++ *   - "On Track" is never said of a week in which nothing has been done: the row's own counts decide that,
++ *     not the profile (a goal frozen earlier carries the label the profile gave it then).
++ *   - Nor of a week with no session to do: that is no goal, not a goal being met.
++ *   - And nothing at all is said of a student from a read that has not come back, or that failed.
++ *
++ * No other file may print a row's `engagement` (onTrackNeverWithNothingDone.test.mjs holds that).
++ */
++
++/** A week with sessions to do, none of them done, and still open (the owner's words, Q323). */
++export const WEEKLY_NOT_STARTED = 'Not started';
++/** A week with no session to do: there is nothing to be on track with (the owner's words, Q328). */
++export const WEEKLY_NO_GOAL = 'No goal this week';
++/** What a progress cell says while this week's sessions are being read, and when they could not be. */
++export const WEEKLY_PROGRESS_LOADING = '…';
++export const WEEKLY_PROGRESS_UNAVAILABLE = 'Unavailable';
++export const WEEKLY_PROGRESS_UNAVAILABLE_SENTENCE = 'This week’s Path progress could not be loaded, so completion, grades and engagement are not shown. Reload the page to try again.';
++
++/**
++ * Whether this week's sessions are known for the class on the screen: 'loaded', 'loading' or 'unavailable'.
++ * A read that failed is not zero sessions done, so nothing may be said of a student from it. `loadedFor` is the
++ * class the held answer is for; `settledFor` is the class this screen has finished its first pass for, so the
++ * moment before the read is even asked for counts as loading and never as a failure. A caller that passes no
++ * `loadedFor` at all (undefined) holds its own answer: loaded.
++ */
++export const weeklyProgressState = ({ classId = null, loadedFor, loading = false, settledFor = null } = {}) => {
++  if (loadedFor === undefined) return 'loaded';
++  if (classId && loadedFor === classId) return 'loaded';
++  return loading || settledFor !== classId ? 'loading' : 'unavailable';
++};
++
++/** What is said of a row's engagement once this week's sessions are known. */
++export const weeklyRowEngagement = (row) => {
++  if (row?.overdue) return 'Needs Follow-Up';
++  if (!(row?.goal > 0)) return WEEKLY_NO_GOAL;
++  return row.complete === 0 ? WEEKLY_NOT_STARTED : row.engagement;
++};
++
++/**
++ * The three cells of a row that come from this week's sessions, in the words on the screen. Not loaded, none
++ * of the three says anything of the student: not "0", not "0%", not "Not started", not "Needs Follow-Up".
++ */
++export const weeklyRowProgressWords = (row, state = 'loaded') => {
++  if (state !== 'loaded') {
++    const words = state === 'loading' ? WEEKLY_PROGRESS_LOADING : WEEKLY_PROGRESS_UNAVAILABLE;
++    return { known: false, complete: words, grade: words, engagement: words };
++  }
++  return {
++    known: true,
++    complete: String(row.complete),
++    grade: `${Math.round(row.grade)}%`,
++    engagement: weeklyRowEngagement(row),
++  };
++};
+diff --git a/src/platform/profile/studentLearningProfile.js b/src/platform/profile/studentLearningProfile.js
+index 9db6b0fc..229ae005 100644
+--- a/src/platform/profile/studentLearningProfile.js
++++ b/src/platform/profile/studentLearningProfile.js
+@@ -344,7 +344,8 @@ export const deriveProjection = (courseMastery) => {
+ 
+ /** Engagement, from completion — kept strictly out of the academic labels. */
+ export const deriveEngagement = ({ assigned = 0, completed = 0, overdue = 0 }) => {
+-  if (assigned <= 0) return ENGAGEMENT.ON_TRACK;
++  // Nothing assigned is nothing to be on track with: no verdict, not a good one.
++  if (assigned <= 0) return null;
+   const rate = completed / assigned;
+   if (overdue >= 3 || rate < 0.5) return ENGAGEMENT.NEEDS_FOLLOW_UP;
+   if (overdue >= 1 || rate < 0.8) return ENGAGEMENT.INCONSISTENT;
+@@ -432,7 +433,9 @@ export const buildStudentLearningProfile = ({
+   const projection = baseline.established
+     ? deriveProjection(courseMastery)
+     : PERFORMANCE_PROJECTION.BASELINE;
+-  const engagement = completion ? deriveEngagement(completion) : ENGAGEMENT.ON_TRACK;
++  // With no completion figures there is nothing to judge engagement by, so the profile says nothing about it
++  // (it used to say "On Track" for every student, whatever they had done; the owner's yes, Q323).
++  const engagement = completion ? deriveEngagement(completion) : null;
+ 
+   return {
+     courseId,
+@@ -459,7 +462,7 @@ export const buildStudentLearningProfile = ({
+     // them. A student can be Above Level and Needs Follow-Up at the same time,
+     // and a teacher needs to see both facts separately.
+     engagement,
+-    engagementLabel: ENGAGEMENT_LABEL[engagement],
++    engagementLabel: engagement ? ENGAGEMENT_LABEL[engagement] : null,
+   };
+ };
+ 
+diff --git a/src/platform/rigor/courseRigor.js b/src/platform/rigor/courseRigor.js
+index f9ebed7f..c0505243 100644
+--- a/src/platform/rigor/courseRigor.js
++++ b/src/platform/rigor/courseRigor.js
+@@ -345,6 +345,19 @@ const performanceFromTeksSummary = (summary = {}) => {
+   };
+ };
+ 
++/**
++ * A domain's readiness in the words a teacher reads. A domain with no score and nothing against it has not
++ * been judged: it is not "On Track" (the owner's yes, Q323). A domain is listed only once there is some
++ * evidence in it (one wrong answer is enough to list it at a score of 0), so the words are "not enough", never
++ * "none" (the owner's words, Q328).
++ */
++export const DOMAIN_NO_EVIDENCE = 'Not enough evidence yet';
++export const domainReadinessWords = (domain) => (domain?.readiness === 'advanced'
++  ? 'Advanced'
++  : domain?.readiness === 'developing'
++    ? 'Developing'
++    : domain?.score ? 'On Track' : DOMAIN_NO_EVIDENCE);
++
+ export const deriveDomainReadiness = (masteryProfile = {}) => {
+   const source = masteryProfile.teks || masteryProfile.profiles || {};
+   const groups = new Map();
+diff --git a/tests/browser/teacherWorkflow/weeklyPathUnknownJourneys.mjs b/tests/browser/teacherWorkflow/weeklyPathUnknownJourneys.mjs
+new file mode 100644
+index 00000000..dbff4edd
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/weeklyPathUnknownJourneys.mjs
+@@ -0,0 +1,125 @@
++// WEEKLY PATH SAYS NOTHING OF A STUDENT FROM SESSIONS IT HAS NOT LOADED, AGAINST THE REAL APP IN MEMORY.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/weeklyPathUnknownJourneys.mjs
++//
++// Same harness as journeys.mjs (real App.jsx, firebase/* faked, invented school); same environment variables.
++// The table's Complete, Weekly grade and Engagement cells come from this week's completed sessions, read by
++// one callable. With that read refused, every student used to read "0 / 0% / Not started".
++//
++//   W1  the read refused (the harness's default, as production would be with the callable down): the three
++//       cells read "Unavailable" for every student, one sentence says the read failed, and no student is
++//       called "Not started", "On Track" or "Needs Follow-Up"
++//   W2  the read answered: no sentence, no "Unavailable"; every student has a count and a percentage; a
++//       student with sessions to do and none done reads "Not started", none reads "On Track" beside 0
++//   W3  the read on its way (every callable held for some seconds): the three cells read "…", there is no
++//       sentence of failure, and when the answer lands the cells are W2's
++//
++// Exit code 1 on any finding. Screenshots in tests/browser/artifacts/weeklyPathUnknown/.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/weeklyPathUnknown');
++const ORIGIN = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1`;
++mkdirSync(ARTIFACTS, { recursive: true });
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const SENTENCE = 'This week’s Path progress could not be loaded, so completion, grades and engagement are not shown. Reload the page to try again.';
++const findings = [];
++const expect = (journey, condition, detail) => { if (!condition) findings.push(`${journey}: ${detail}`); return condition; };
++
++const open = async (query) => {
++  const context = await newSchoolContext(browser, { viewport: { width: 1440, height: 1400 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push(`page error: ${error.message}`));
++  await page.goto(`${ORIGIN}${query}`);
++  await page.getByRole('heading', { name: 'Instructor Dashboard' }).waitFor({ timeout: 90_000 });
++  await page.waitForTimeout(2000);
++  return { context, page };
++};
++const openWeeklyPath = async (page) => {
++  await page.getByRole('tab', { name: 'Weekly Path', exact: true }).or(page.getByRole('button', { name: 'Weekly Path', exact: true })).first().click();
++  await page.getByRole('region', { name: 'Weekly path goals by student' }).waitFor({ timeout: 30_000 });
++};
++// The table as a person reads it: one entry a student, the cells by their column heading.
++const table = (page) => page.evaluate(() => {
++  const region = document.querySelector('[aria-label="Weekly path goals by student"]');
++  const heads = [...region.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
++  const rows = [...region.querySelectorAll('tbody tr')].map((row) => Object.fromEntries([...row.children].map((cell, index) => [heads[index], cell.textContent.trim()])));
++  return { rows, text: document.body.innerText };
++});
++const cellsOf = (row) => [row.Complete, row['Weekly grade'], row.Engagement];
++
++// W1: the read refused.
++{
++  const { context, page } = await open('');
++  await openWeeklyPath(page);
++  await page.waitForTimeout(2500);
++  const seen = await table(page);
++  await page.screenshot({ path: path.join(ARTIFACTS, 'w1-read-refused.png'), fullPage: true });
++  expect('W1', seen.rows.length > 0, 'the class has no row to judge');
++  expect('W1', seen.text.includes(SENTENCE), 'no sentence says that the read failed');
++  for (const row of seen.rows) {
++    expect('W1', cellsOf(row).every((cell) => cell === 'Unavailable'), `${row.Student} reads "${cellsOf(row).join(' / ')}" with the read refused`);
++  }
++  expect('W1', !seen.rows.some((row) => /Not started|On Track|Needs Follow-Up/.test(row.Engagement)), 'a student is given an engagement word from no data');
++  expect('W1', !seen.rows.some((row) => /%/.test(row['Weekly grade'])), 'a grade is shown from no data');
++  await context.close();
++}
++
++// W2: the read answered.
++let loadedRows = [];
++{
++  const { context, page } = await open('&weeklyPath=ok');
++  await openWeeklyPath(page);
++  await page.waitForTimeout(2500);
++  const seen = await table(page);
++  await page.screenshot({ path: path.join(ARTIFACTS, 'w2-loaded.png'), fullPage: true });
++  loadedRows = seen.rows;
++  expect('W2', seen.rows.length > 0, 'the class has no row to judge');
++  expect('W2', !seen.text.includes(SENTENCE), 'the failure sentence is shown with the read answered');
++  for (const row of seen.rows) {
++    expect('W2', /^\d+$/.test(row.Complete) && /^\d+%$/.test(row['Weekly grade']), `${row.Student} reads "${cellsOf(row).join(' / ')}" with the read answered`);
++    if (Number(row.Goal) > 0 && row.Complete === '0') expect('W2', ['Not started', 'Needs Follow-Up'].includes(row.Engagement), `${row.Student} has done 0 of ${row.Goal} and reads "${row.Engagement}"`);
++    if (Number(row.Goal) === 0) expect('W2', row.Engagement === 'No goal this week', `${row.Student} has no goal and reads "${row.Engagement}"`);
++  }
++  expect('W2', seen.rows.some((row) => row.Engagement === 'Not started'), 'no student of the invented class reads "Not started", so W1 and W3 prove less than they say');
++  await context.close();
++}
++
++// W3: the read on its way.
++{
++  const { context, page } = await open('&weeklyPath=ok');
++  await page.evaluate(() => { window.__mmHarness.callableDelayMs = 6000; });
++  await openWeeklyPath(page);
++  await page.waitForTimeout(700);
++  const during = await table(page);
++  await page.screenshot({ path: path.join(ARTIFACTS, 'w3-loading.png'), fullPage: true });
++  const held = during.rows.every((row) => cellsOf(row).every((cell) => cell === '…'));
++  // Home asks for the same class's week, so it can already be held when the tab opens; then this journey has
++  // nothing to see and says so rather than pass.
++  expect('W3', held || during.rows.every((row) => /^\d+$/.test(row.Complete)), `while the read is on its way a row reads "${during.rows.map((row) => cellsOf(row).join(' / '))[0]}"`);
++  expect('W3', held, 'the week was already held when the tab opened, so the loading state was not seen');
++  expect('W3', !during.text.includes(SENTENCE), 'the failure sentence is shown while the read is on its way');
++  expect('W3', !during.rows.some((row) => /Not started|On Track|Needs Follow-Up|Unavailable/.test(row.Engagement)), 'a student is given a word while the read is on its way');
++  await page.evaluate(() => { window.__mmHarness.callableDelayMs = 0; });
++  await page.waitForTimeout(8000);
++  const after = await table(page);
++  expect('W3', JSON.stringify(after.rows.map(cellsOf)) === JSON.stringify(loadedRows.map(cellsOf)), 'when the answer lands the cells are not the loaded ones');
++  await context.close();
++}
++
++await browser.close();
++if (findings.length) {
++  console.error(`${findings.length} finding(s):`);
++  findings.forEach((finding) => console.error(`  - ${finding}`));
++  process.exit(1);
++}
++console.log(`Weekly Path says nothing of a student from sessions it has not loaded: W1 to W3 passed (${loadedRows.length} students).`);
+diff --git a/tests/platform/onTrackNeverWithNothingDone.test.mjs b/tests/platform/onTrackNeverWithNothingDone.test.mjs
+new file mode 100644
+index 00000000..c8961156
+--- /dev/null
++++ b/tests/platform/onTrackNeverWithNothingDone.test.mjs
+@@ -0,0 +1,231 @@
++// "ON TRACK" IS NEVER SAID OF A STUDENT WHO HAS DONE NOTHING (the owner's yes, Q323, 23 December 2026).
++//
++// Three places said it:
++//   - Weekly Path's Engagement column: every student read "On Track" beside 0 of 4 sessions, all week, until
++//     the week was overdue. Now a week with sessions to do, none done and still open reads "Not started".
++//     It is decided by the counts in the row, not by the profile: a goal frozen earlier keeps the label the
++//     profile gave it then.
++//   - the learning profile: with no completion figures (which no teacher screen passes), or with nothing
++//     assigned, it answered On Track. Now it says nothing about engagement: no label.
++//   - Students, Domain readiness: a domain with a score of 0 and nothing against it read "On Track". Now
++//     "Not enough evidence yet" (the owner's words, Q328: a domain is listed only once it has some evidence,
++//     so "No evidence yet" was untrue of one wrong answer).
++// A week with no goal read "On Track" too; it now reads "No goal this week" (Q328).
++// And the table says none of this of a student while this week's sessions are still being read, or could not
++// be read: a failed read is not zero sessions done (audit nine drove it: every student read "0 / 0% / Not
++// started" with the read refused).
++// What must NOT change: a week with work done, an overdue week, a profile that IS given completion figures,
++// and the "needs attention" list, which reads the profile's engagement.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { PURPOSE } from '../../src/platform/path/recommendationV2.js';
++import { buildTeacherWeeklyView, buildWeeklyGoal } from '../../src/platform/path/weeklyPathGoal.js';
++import {
++  WEEKLY_NO_GOAL, WEEKLY_NOT_STARTED, WEEKLY_PROGRESS_LOADING, WEEKLY_PROGRESS_UNAVAILABLE,
++  WEEKLY_PROGRESS_UNAVAILABLE_SENTENCE, weeklyProgressState, weeklyRowEngagement, weeklyRowProgressWords,
++} from '../../src/platform/path/weeklyProgressWords.js';
++import { buildStudentMasteryProfile } from '../../src/masteryEngine.js';
++import { recordQuestionAttempt } from '../../src/attemptPolicy.js';
++import { ENGAGEMENT, ENGAGEMENT_LABEL, buildStudentLearningProfile, deriveEngagement } from '../../src/platform/profile/studentLearningProfile.js';
++import { DOMAIN_NO_EVIDENCE, deriveDomainReadiness, domainReadinessWords } from '../../src/platform/rigor/courseRigor.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const DAY = 86_400_000;
++const MONDAY = Date.parse('2026-09-14T09:00:00Z');
++const session = (skillId) => ({ skillId, teksCode: skillId, purpose: PURPOSE.CURRENT_LEARNING, purposeLabel: 'x', dok: 2, difficultyBand: 3 });
++const SESSIONS = ['A.5A', 'A.3A', 'A.9A', 'A.2A'].map(session);
++const done = (count, at = MONDAY + DAY) => Array.from({ length: count }, () => ({ status: 'completed', completedAt: at }));
++const rowFor = ({ label = 'On Track', completions = [], now = MONDAY + DAY, sessions = SESSIONS } = {}) => {
++  const profile = label === null ? null : { instructionalBandLabel: 'On Level', performanceProjectionLabel: 'Meets', engagementLabel: label };
++  const goal = buildWeeklyGoal({ plan: { sessions, profile, suppressed: [] }, now: MONDAY });
++  return buildTeacherWeeklyView([{ studentId: 's1', studentName: 'Student A', goal, completions }], { now })[0];
++};
++
++test('Weekly Path: nothing done in an open week is "Not started", whatever label the frozen goal carries', () => {
++  assert.equal(WEEKLY_NOT_STARTED, 'Not started');
++  for (const label of ['On Track', 'Inconsistent Completion', undefined, null]) {
++    const row = rowFor({ label });
++    assert.equal(row.goal, 4);
++    assert.equal(row.complete, 0);
++    assert.equal(row.overdue, false);
++    assert.equal(weeklyRowEngagement(row), 'Not started', `frozen label ${label}`);
++    assert.equal(weeklyRowProgressWords(row).engagement, 'Not started');
++  }
++});
++
++test('Weekly Path: a week with work done and an overdue week say what they said; a week with no goal is "No goal this week"', () => {
++  for (const count of [1, 2, 3, 4]) {
++    const row = rowFor({ completions: done(count) });
++    assert.equal(row.complete, count);
++    assert.equal(weeklyRowEngagement(row), 'On Track', `${count} of 4 done`);
++  }
++  assert.equal(weeklyRowEngagement(rowFor({ label: 'Inconsistent Completion', completions: done(1) })), 'Inconsistent Completion', 'the profile\'s own word once work is done');
++  assert.equal(weeklyRowEngagement(rowFor({ label: null, completions: done(1) })), 'On Track');
++  // Overdue with nothing done: the row is flagged, and the screen prints "Needs Follow-Up" for a flagged row.
++  const late = rowFor({ now: MONDAY + 30 * DAY });
++  assert.equal(late.overdue, true);
++  assert.notEqual(weeklyRowEngagement(late), 'Not started', 'a week that is over was not merely "not started"');
++  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/WeeklyPathControls.jsx'), 'utf8'));
++  assert.equal(weeklyRowProgressWords(late).engagement, 'Needs Follow-Up');
++  assert.match(screen, /\{cells\.engagement\}/);
++  assert.doesNotMatch(screen, /row\.engagement|'Needs Follow-Up'/, 'the screen prints the cell\'s words and decides none of its own');
++  // No sessions to do: nothing to have started, and nothing to be on track with.
++  assert.equal(WEEKLY_NO_GOAL, 'No goal this week');
++  for (const goal of [null, { goalSessions: 0, profile: { engagementLabel: 'On Track' } }]) {
++    for (const completions of [[], done(2)]) {
++      const [none] = buildTeacherWeeklyView([{ studentId: 's1', studentName: 'Student A', goal, completions }], { now: MONDAY + DAY });
++      assert.equal(none.goal, 0);
++      assert.equal(none.overdue, false);
++      assert.equal(weeklyRowEngagement(none), 'No goal this week');
++      assert.equal(weeklyRowProgressWords(none).engagement, 'No goal this week');
++    }
++  }
++});
++
++test('Weekly Path: while this week\'s sessions are loading, or could not be read, nothing is said of a student', () => {
++  // The state, as the screen works it out. loadedFor is App's weeklyPathProgressLoadedFor.
++  const state = (over) => weeklyProgressState({ classId: 'c1', loadedFor: null, loading: false, settledFor: 'c1', ...over });
++  assert.equal(state({ loadedFor: 'c1' }), 'loaded');
++  assert.equal(state({ loadedFor: 'c1', loading: true }), 'loaded', 'a quiet refresh keeps what is held');
++  assert.equal(state({ loading: true }), 'loading');
++  assert.equal(state({}), 'unavailable', 'asked, not loading, nothing held: the read failed');
++  assert.equal(state({ loadedFor: 'c2' }), 'unavailable', 'another class\'s answer is not this class\'s');
++  assert.equal(state({ settledFor: null }), 'loading', 'the moment before the read is asked for is not a failure');
++  assert.equal(state({ settledFor: 'c2' }), 'loading', 'nor is the moment after the class is changed');
++  assert.equal(state({ classId: null, loadedFor: null, settledFor: null }), 'unavailable', 'no class: nothing is on its way');
++  assert.equal(weeklyProgressState({ classId: 'c1' }), 'loaded', 'a caller that holds its own answer passes no loadedFor');
++  assert.equal(weeklyProgressState(), 'loaded');
++
++  // The cells. Four of four done, and nothing done: neither is said anything of until it is loaded.
++  assert.equal(WEEKLY_PROGRESS_LOADING, '…');
++  assert.equal(WEEKLY_PROGRESS_UNAVAILABLE, 'Unavailable');
++  for (const row of [rowFor({ completions: done(4) }), rowFor(), rowFor({ now: MONDAY + 30 * DAY })]) {
++    assert.deepEqual(weeklyRowProgressWords(row, 'loading'), { known: false, complete: '…', grade: '…', engagement: '…' });
++    assert.deepEqual(weeklyRowProgressWords(row, 'unavailable'), { known: false, complete: 'Unavailable', grade: 'Unavailable', engagement: 'Unavailable' });
++  }
++  // The fault as it was driven: the read refused, so the row is built from no completions at all.
++  const refused = rowFor({ completions: [] });
++  assert.equal(weeklyRowEngagement(refused), 'Not started', 'the row alone cannot tell a failed read from nothing done');
++  assert.notEqual(weeklyRowProgressWords(refused, 'unavailable').engagement, 'Not started');
++  assert.notEqual(weeklyRowProgressWords(refused, 'unavailable').complete, '0');
++  assert.doesNotMatch(weeklyRowProgressWords(refused, 'unavailable').grade, /%/);
++  // Loaded, the cells are the row's own.
++  assert.deepEqual(weeklyRowProgressWords(rowFor({ completions: done(4) }), 'loaded'), { known: true, complete: '4', grade: '100%', engagement: 'On Track' });
++  assert.deepEqual(weeklyRowProgressWords(rowFor()), { known: true, complete: '0', grade: '0%', engagement: 'Not started' });
++
++  // The screen: told which class the answer is for, works the state out once, prints the cells, and says in a
++  // sentence that the read failed.
++  assert.match(WEEKLY_PROGRESS_UNAVAILABLE_SENTENCE, /could not be loaded/);
++  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/WeeklyPathControls.jsx'), 'utf8'));
++  assert.match(screen, /const progressState = weeklyProgressState\(\{ classId: activeClass\?\.classId \|\| null, loadedFor: progressLoadedFor, loading: progressLoading, settledFor \}\);/);
++  assert.match(screen, /useEffect\(\(\) => \{ setSettledFor\(activeClass\?\.classId \|\| null\); \}, \[activeClass\?\.classId\]\);/);
++  assert.match(screen, /const cells = weeklyRowProgressWords\(row, progressState\);/);
++  assert.match(screen, /\{cells\.complete\}/);
++  assert.match(screen, /\{progressLoading \? '…' : cells\.grade\}/);
++  assert.doesNotMatch(screen, /\{row\.complete\}|Math\.round\(row\.grade\)/, 'no cell is printed from the row behind the state\'s back');
++  assert.match(screen, /\{progressState === 'unavailable' && \(\s*<div role="status" data-weekly-progress-unavailable[^>]*>\s*\{WEEKLY_PROGRESS_UNAVAILABLE_SENTENCE\}/);
++  const workspace = executableSource(readFileSync(path.join(repo, 'src/app/teacher/TeacherWorkspace.jsx'), 'utf8'));
++  assert.match(workspace, /<WeeklyPathControls[^]*?progressLoading=\{weeklyPathProgressLoading\}\s*progressLoadedFor=\{weeklyPathProgressLoadedFor\}/);
++  // And the loader leaves "loaded for" empty after a failure, which is what the state reads.
++  assert.match(executableSource(readFileSync(path.join(repo, 'src/app/teacher/weeklyPathProgress.js'), 'utf8')), /fail: \(error\) => \{[^]*?set\.loadedFor\(null\);/);
++});
++
++test('the profile: no completion figures, or nothing assigned, is no engagement label', () => {
++  const silent = buildStudentLearningProfile({ evidenceEvents: [] });
++  assert.equal(silent.engagement, null);
++  assert.equal(silent.engagementLabel, null);
++  const nothingAssigned = buildStudentLearningProfile({ evidenceEvents: [], completion: { assigned: 0, completed: 0, overdue: 0 } });
++  assert.equal(nothingAssigned.engagement, null);
++  assert.equal(nothingAssigned.engagementLabel, null);
++  assert.equal(deriveEngagement({ assigned: 0, completed: 0 }), null);
++  assert.equal(deriveEngagement({}), null);
++});
++
++test('the profile: given completion figures it judges exactly as before', () => {
++  const judged = (completion) => buildStudentLearningProfile({ evidenceEvents: [], completion });
++  assert.equal(judged({ assigned: 10, completed: 9, overdue: 0 }).engagement, ENGAGEMENT.ON_TRACK);
++  assert.equal(judged({ assigned: 10, completed: 9, overdue: 0 }).engagementLabel, 'On Track');
++  assert.equal(judged({ assigned: 10, completed: 7, overdue: 0 }).engagement, ENGAGEMENT.INCONSISTENT);
++  assert.equal(judged({ assigned: 10, completed: 10, overdue: 1 }).engagement, ENGAGEMENT.INCONSISTENT);
++  assert.equal(judged({ assigned: 10, completed: 4, overdue: 0 }).engagement, ENGAGEMENT.NEEDS_FOLLOW_UP);
++  assert.equal(judged({ assigned: 10, completed: 10, overdue: 3 }).engagementLabel, ENGAGEMENT_LABEL[ENGAGEMENT.NEEDS_FOLLOW_UP]);
++  // Assigned and nothing done is a verdict, and not a good one.
++  assert.equal(judged({ assigned: 4, completed: 0, overdue: 0 }).engagement, ENGAGEMENT.NEEDS_FOLLOW_UP);
++});
++
++test('no reader of the profile turns "no label" into a word or an alert', () => {
++  const read = (file) => executableSource(readFileSync(path.join(repo, file), 'utf8'));
++  // The badge shows an engagement chip only for a label that is there and is not On Track.
++  assert.match(read('src/components/common/StudentPerformanceBadge.jsx'), /showEngagement && profile\.engagementLabel && profile\.engagement !== ENGAGEMENT\.ON_TRACK/);
++  // The "needs attention" list names a student only for Needs Follow-Up.
++  assert.match(read('src/platform/teacher/needsAttention.js'), /if \(profile\?\.engagement === ENGAGEMENT\.NEEDS_FOLLOW_UP\) \{/);
++});
++
++test('Domain readiness: a score of 0 with nothing against it is "Not enough evidence yet", never "On Track"', () => {
++  assert.equal(DOMAIN_NO_EVIDENCE, 'Not enough evidence yet');
++  assert.equal(domainReadinessWords({ readiness: 'onTrack', score: 0 }), 'Not enough evidence yet');
++  assert.equal(domainReadinessWords({ readiness: 'onTrack' }), 'Not enough evidence yet');
++  assert.equal(domainReadinessWords({ readiness: 'onTrack', score: 82 }), 'On Track');
++  assert.equal(domainReadinessWords({ readiness: 'advanced', score: 95 }), 'Advanced');
++  assert.equal(domainReadinessWords({ readiness: 'developing', score: 0 }), 'Developing', 'something against it is a finding, with or without a score');
++  assert.equal(domainReadinessWords({ readiness: 'developing', score: 40 }), 'Developing');
++  // As the Students screen meets it, built by the mastery engine from real attempts. A domain is listed only
++  // once there is evidence in it, so the words must be true of a domain that HAS some: one wrong answer.
++  const answered = (outcomes) => {
++    const assignment = { id: 'a1', title: 'Lesson', questions: outcomes.map(() => ({ type: 'algebra', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }], dok: 2 })) };
++    const grades = {};
++    outcomes.forEach((isCorrect, index) => {
++      let record = recordQuestionAttempt({ record: null, isCorrect }).record;
++      if (!isCorrect) {
++        record = recordQuestionAttempt({ record, isCorrect: false }).record;
++        record = recordQuestionAttempt({ record, isCorrect: false }).record;
++      }
++      grades[index] = record;
++    });
++    return buildStudentMasteryProfile({ student: { id: 's1', gradesByAssignment: { a1: grades } }, assignments: [assignment] });
++  };
++  assert.deepEqual(deriveDomainReadiness(answered([])), [], 'no evidence at all: no domain is listed, so nothing is said');
++  const oneWrong = answered([false]);
++  assert.equal(oneWrong.teks['A.5A'].itemCount, 1, 'there IS evidence');
++  assert.equal(oneWrong.teks['A.5A'].performance.key, 'insufficient');
++  const [domain] = deriveDomainReadiness(oneWrong);
++  assert.equal(domain.score, 0);
++  assert.equal(domain.readiness, 'onTrack', 'one answer is not enough for the engine to call it developing');
++  assert.equal(domainReadinessWords(domain), 'Not enough evidence yet');
++  assert.doesNotMatch(domainReadinessWords(domain), /^No evidence/, 'it would be untrue: there is one answer');
++  const [twoWrong] = deriveDomainReadiness(answered([false, false]));
++  assert.equal(domainReadinessWords(twoWrong), 'Developing');
++  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/StudentsRoster.jsx'), 'utf8'));
++  assert.match(screen, /<strong>\{domainReadinessWords\(domain\)\}\{domain\.score \? ` · \$\{domain\.score\}%` : ''\}<\/strong>/);
++  assert.doesNotMatch(screen, /'On Track'/);
++});
++
++test('the words are the teacher\'s screen\'s only: the file every student loads at first is not grown by them', () => {
++  const words = readFileSync(path.join(repo, 'src/platform/path/weeklyProgressWords.js'), 'utf8');
++  assert.doesNotMatch(words, /^import /m, 'the module stands alone');
++  const goal = readFileSync(path.join(repo, 'src/platform/path/weeklyPathGoal.js'), 'utf8');
++  assert.doesNotMatch(goal, /weeklyProgressWords|Not started|No goal this week|Unavailable|weeklyProgressState|weeklyRowProgressWords/);
++  // One importer: the teacher's Weekly Path screen, which is fetched when a teacher opens it.
++  const importers = [];
++  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
++    const full = path.join(dir, entry.name);
++    if (entry.isDirectory()) walk(full);
++    else if (/\.(js|jsx|mjs)$/.test(entry.name) && readFileSync(full, 'utf8').includes('weeklyProgressWords')) importers.push(path.relative(repo, full));
++  });
++  walk(path.join(repo, 'src'));
++  assert.deepEqual(importers.sort(), ['src/components/teacher/WeeklyPathControls.jsx']);
++  // And nothing else prints a row's own engagement label, which may still say "On Track" of a week with nothing done.
++  const printers = [];
++  const scan = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
++    const full = path.join(dir, entry.name);
++    if (entry.isDirectory()) scan(full);
++    else if (/\.(js|jsx)$/.test(entry.name) && /buildTeacherWeeklyView/.test(readFileSync(full, 'utf8')) && /\brow\.engagement\b/.test(readFileSync(full, 'utf8'))) printers.push(path.relative(repo, full));
++  });
++  scan(path.join(repo, 'src'));
++  assert.deepEqual(printers, ['src/platform/path/weeklyProgressWords.js'], 'only the module that decides the words reads the label');
++});
+diff --git a/tests/platform/teacherExperienceV2Integration.test.mjs b/tests/platform/teacherExperienceV2Integration.test.mjs
+index b1eec5f6..e48d6f91 100644
+--- a/tests/platform/teacherExperienceV2Integration.test.mjs
++++ b/tests/platform/teacherExperienceV2Integration.test.mjs
+@@ -63,7 +63,10 @@ test('Weekly Path teacher view reads secure completed sessions and shows a weekl
+   assert.match(functions, /Only the teacher of record for this class can view its Weekly Path progress/);
+   assert.match(controls, /80% completion and 20% quality/);
+   assert.match(controls, />Weekly grade</);
+-  assert.match(controls, /Math\.round\(row\.grade\)/);
++  // The grade cell is worded beside the other two cells that come from the week's sessions, so that none of
++  // the three is printed while those sessions are not loaded (weeklyProgressWords.js weeklyRowProgressWords).
++  assert.match(controls, /\{progressLoading \? '…' : cells\.grade\}/);
++  assert.match(read('src/platform/path/weeklyProgressWords.js'), /grade: `\$\{Math\.round\(row\.grade\)\}%`,/);
+ });
+ 
+ test('teacher class workspace and gradebook prefer authoritative classId boundaries', () => {
+-- 
+2.43.0
+

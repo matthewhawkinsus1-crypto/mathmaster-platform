@@ -1,0 +1,32 @@
+F1 a week with no goal still reads On Track -> RED: 1 fail
+F2 the no-goal branch dropped -> RED: 1 fail
+F3 Not started said of a week with work done -> RED: 3 fail
+F4 nothing done reads On Track again -> RED: 2 fail
+F15 an overdue week loses Needs Follow-Up -> RED: 1 fail
+F30 the cell prints the row's own label (On Track at 0 of 4) -> RED: 3 fail
+F31 the words go back into the file every student loads -> RED: 1 fail
+F32 a second file, one in the student first load, imports the words -> RED: 1 fail
+F5 a failed read reads Not started -> RED: 1 fail
+F6 any held answer, or none, counts as loaded -> RED: 1 fail
+F7 another class's answer counts as this class's -> RED: 1 fail
+F8 the moment before the read is asked for reads as a failure -> RED: 1 fail
+F9 a failed read reads as loading for ever -> RED: 1 fail
+F10 a failed read reads as loaded -> RED: 1 fail
+F11 the cells are the row's own after a failed read -> RED: 1 fail
+F12 the engagement word is still said when not loaded -> RED: 1 fail
+F13 the count is still said when not loaded -> RED: 1 fail
+F14 the grade is still said when not loaded -> RED: 1 fail
+F16 a failed read reads as loading in the cells -> RED: 1 fail
+F17 the screen never tells the state which class is held -> RED: 1 fail
+F18 the screen never marks its first pass (loading for ever after a failure) -> RED: 1 fail
+F19 the cells are worked out without the state -> RED: 1 fail
+F20 the Complete cell printed from the row -> RED: 1 fail
+F21 the grade cell printed from the row -> RED: 2 fail
+F22 the Engagement cell printed from the row -> RED: 2 fail
+F23 the failure sentence never shown -> RED: 1 fail
+F24 the workspace does not hand the screen the held class -> RED: 1 fail
+F25 the first cut's words, untrue of one wrong answer -> RED: 1 fail
+F26 a score of 0 reads On Track again -> RED: 1 fail
+F27 nothing assigned is On Track again -> RED: 1 fail
+F28 no figures is On Track again -> RED: 1 fail
+F29 the Students screen words the domain itself -> RED: 1 fail
