@@ -14,7 +14,9 @@ It deletes and rewrites the same records, several at a time. Why each change, an
 | 200 made-up students, 284,619 records | Time | Calls | Memory at most |
 | --- | --- | --- | --- |
 | The plan | 68 minutes | 848,433 | 737 MB |
-| The run | being measured | | |
+| The run | 64 minutes | 916,651 | 686 MB |
+
+On the scratch copy of the real database, without this patch, the plan took 13 h 40 and the run 22 h 31. Those were a real database and these are not, so the two cannot be compared exactly. The calls to the sign-in service, a handful a student, had no time added.
 
 What is new since the first cut (tree `41de47d0f2b9`): the base, tests, and words in the note. No server code.
 
