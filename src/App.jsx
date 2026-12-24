@@ -4744,6 +4744,7 @@ function App() {
           {renderStudentLiveChallengeInvite()}
         <StudentAssignmentResult
           entry={resultEntry}
+          studentId={user.id}
           sectionLabel={resultSectionLabel}
           supportPresentation={getStudentSupportPresentation(user.profile)}
           onReviewWork={(assignmentId) => startAssignment(assignmentId, assignmentResultRoute.questionIndex, { returnToResult: true })}

@@ -487,11 +487,22 @@ test('a page may name any students, and gets only those in the classes it teache
 test('an answer that arrived before the student opened the solutions can still be counted; a later one cannot', async () => {
   await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(idOf('extended'), CLOSED)).delete();
   assert.deepEqual(await send('opens', answer('opens')), HELD);
-  await people.opens.call('loadMyReviewWork', { assignmentId: CLOSED, latePass: 'seeSolutions' });
+  // As a class saved in the app leaves it: whose roster the Late Pass check reads.
+  for (const name of ['opens', 'declined']) await db.collection('grades').doc(idOf(name)).update({ assignedTeacherEmail: 'late.arrivals.teacher@district-one.test' });
+  const review = (extra) => people.opens.call('loadMyReviewWork', { assignmentId: CLOSED, latePass: 'ask', lateAnswers: 'ask', ...extra });
+  assert.deepEqual(await review(), { assignmentId: CLOSED, title: CLOSED, lateAnswersWaiting: 1 }, 'asked first, with no solutions');
+  await refused(review({ lateAnswers: null }), 'failed-precondition');
+  assert.deepEqual((await review({ latePass: 'seeSolutions' })).questions.map((row) => row.lateAnswer), ['waiting', null, null, null]);
   assert.deepEqual(await send('opens', answer('opens', { n: 1 })), [['permanently-invalid', 'solutions-already-opened']]);
   assert.deepEqual(await send('opens', answer('opens')), HELD, 'sent again: it still waits');
   const rows = await waiting('opens');
   assert.equal(rows.length, 1);
   assert.deepEqual((await decide('opens', rows, true)).results.map((result) => result.disposition), ['accepted']);
   assert.equal((await recordOf('opens')).status, 'correct');
+  assert.deepEqual((await review()).questions.map((row) => row.lateAnswer), [null, null, null, null], 'counted: a recorded answer like any other');
+});
+
+test('a student whose late answer was not counted is told so at the question, and is not asked first', async () => {
+  const review = await people.declined.call('loadMyReviewWork', { assignmentId: CLOSED, latePass: 'ask', lateAnswers: 'ask' });
+  assert.equal(review.questions[0].lateAnswer, 'declined');
 });
