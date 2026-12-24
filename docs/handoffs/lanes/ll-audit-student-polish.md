@@ -4,6 +4,22 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Every tree on main `60a4f37aa616`, 2026-12-24, 02:55 UTC
+
+Main moved by 54 files: deletion leftovers, and the calculator closes on Escape. **Every current patch applies with the same file, none shares a file with the move, and every verdict carries over.** The ledger is 0 against the step before at each. The older cuts that stopped at `498674247c56` still stop.
+
+| On main, in this order | Tree |
+| --- | --- |
+| 167 A `2f34fc6f…`, B, Bell Schedule | `3dd98db1d2c5`, `a5e0a48b9611`, `b9353954a176` |
+| the label patch with its two lists joined, set one | `854f8e30ed30`, `4d09c8b56c4c` |
+| then 167 A `69da9a6a…`, B, Bell Schedule | `5ebc6844938b`, `f213df5e945f`, `e9d38735d7f7` |
+| the bar patch alone | `2fb8b279fbca` |
+| 167 A then L; 167 A then C | `cbf1ceec4a6a`; `62dfe6b16a96` |
+| the four sheets, the strip, TEST-TOOLS, form 2 | `c8c2aef00f17`, `f3a26b305159`, `37c59f45385d`, `fdd7580dd5d7` |
+| older Safari, its notice | `e63151d82af4`, `dd63498d839d` |
+
+**The sheets beside the changed calculator,** on `f3a26b305159`: the sheet's room 58, the strip 53, the calculator's keypad 96, all exit 0; 49 platform test files 448 of 448. With both open, one Escape closes the calculator and leaves the sheet, and so does an Escape pressed at once after opening it: two calculators at three sizes, on the made-up page, not in a secure Test.
+
 ### Student screens, set one on main `498674247c56`, 2026-12-24, 02:35 UTC
 
 Nine rows the owner approved, on the polish fixes lane's label patch with its two lists joined (`32f8985554d1`). `SET-ONE-STACKED.patch` `5e4c7c4c6870…`, tree `344495a4528b`; the same tree one by one. Without ROW-235: `d33be8746756`.
