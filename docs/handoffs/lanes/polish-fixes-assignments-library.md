@@ -14,12 +14,14 @@ Newest first.
 | --- | --- |
 | EDITOR-TWO-TOGETHER (rows 547, 342; approved) | The firm base: main after set A with #993, tree `62ee00308b54` |
 | PACING-THREE-PHRASES (row 156; approved) | The integrator's word on set A's pacing lines |
-| O69, O70, O71 (rows 16, 21, 29 of the coordinator's walk) | The owner; then the firm base and one full suite. Audit one has still to read row 21's new cut `51556cd2e3db` |
+| O69, O70, O71 (rows 16, 21, 29 of the coordinator's walk) | The owner; then the firm base and one full suite. Audit one: TAKE on all three |
 | Rows 170 and 548 (O45), row 432's Library part, the pasted question pair, the exit ticket put back, the Library opening its lesson | The owner; then one cut on the firm base |
 | Row 53 in the question editor | O3 |
 | Row 393, the upgrade | The integrator by file, then the owner, then a server release |
 
 Nothing is running and nothing is being built.
+
+**Audit one, 15:05 UTC, in full:** "ROW 21's new cut 51556cd2e3db (5267c15b0608 on 8397800f19fe; the three together 4e1fcd2af700) is CONFIRMED: TAKE on the owner's yes when your runs are in. Only that line and its key differ, the words on the screen are the same, and no reason changed. I put the old line back and saw texasLogicGuard red; I should have run it the first time. All three apply on 0949942742b6, with 660 of 660 nearest tests there."
 
 ## 2026-12-24, 14:51 UTC: polish set A already carries nine of my eleven, with the wrong pacing words; the new working rules
 
