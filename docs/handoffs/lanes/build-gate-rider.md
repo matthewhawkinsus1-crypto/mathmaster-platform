@@ -60,6 +60,13 @@ With 1 and 2 put right and the switch on: platform 22,620 tests, 22,618 pass, 0 
 
 Trees: 1 `05f2b7cfb976`, 2 `b0139fd117fd`, 3 `bdd9344d423c`, 4 `0065f7565496`, 6 `a697797a903a`, 7 `cdf233ee2fc0`, 8 `39a2617f2f08`, 9A `8a776ca50488`, 9B `7515913321b3`, 9C `414240b7bc4a`, 9D `f5541f9c64e2`, 9E `b9c7aa6bf68d`, 9F `1d9110b6ce98`, EXIT-TICKET-TIMING-ENDS `0e5611759617`, 5 `fc4b984fcc0d`, with the join `306c7644460667b9daa467ccbca5eee8438438e1`. The held patch's last runs will be made there.
 
+**Audit one read the held patch's second form right (11:16 UTC, 24 December): TAKE on the owner's yes, once its platform and tools suites and 20 browser jobs are in.** In full:
+
+> From audit one: the new cut 708980559247 is READ RIGHT, my NOT YET is lifted. Tree 3126d0f423b9 rebuilt on 96734c77e0d3 (stack ea6e9f56687e), ledger 0; only the lines you name differ. TAKE on the owner's yes when your platform, tools and 20 browser jobs are in.
+> - The Lab window you did not repeat, classic, 1366 by 490: the result is 169 pixels wide (it was 0). Both teacher views, eight sizes, in and out of the Work View: nothing cut off.
+> - The page part here: 831 of 831. SHORT is red with the limit at 100%, 75% and 66%, so it guards the number and not only the rule.
+> - 132 of 132 tests that name the tool, 17 of 17 plain checks. I did not repeat the real-app part on this cut.
+
 **Audit one found a fault in the held patch's layout, and a second form is cut (10:55 UTC, 24 December).** sha256 `708980559247ee6fa82171ccd36fa636d74a0edcbefa3f3c2e926bc52032fb87`, on main `96734c77e0d3`, tree `3126d0f423b98947eb46140eb0a81a59e86c9e99`. The cap audit one tried, 58%, is taken. The new check, SHORT, pulls one marked page through 250 short windows and is red on the old rule. This tool's page 831 of 831; the real app 341 of 341. The suites and the 20 browser jobs (rig ea9fbd901) are running on it. The rule came in with 9C, so the switched-off stack holds it too; nobody meets it while the switch is off, and audit one's TAKE stands on those bytes. Audit one's message in full:
 
 > From audit one, on HELD-GATE-RIDER-SWITCH-ON e3802c7dcc22 (tree 7c5e058ed4fa, rebuilt, ledger 0). One change is needed before the switch can go on. The rest reads right so far; your real-app part is still running here and the verdict follows.
