@@ -34,3 +34,11 @@ No added or removed line. In `vite.config.js` the two imports beside patch 1's o
 - **`LC-LANDING-2-CLOCKS` (either cut):** `vite.config.js` and the switch list page, again side by side; both stay. `LC-LANDING-4-DEMO-2-TO-9`: none, all three apply after it (tree `f9fb58f695e7`). `LC-LANDING-3` and row 600 add no clash of their own.
 - A patch that lands after the clocks does not apply as it is. Merge the two, keep both sides in those two files, and run the suite on the result.
 - **Patches that add an operator tool** all add a line to one list in `operatorToolDefaults.test.mjs`. Whichever lands later keeps both lines.
+
+## Before the rule is switched on (not needed for the merge)
+
+1. **The owner's choices first.** Recording stays off until the owner has answered the integrator's question about it.
+2. **Run the read-only count before that day.** Once records have been scored under the rule, its number for "that day" is no longer true.
+3. **The patch that turns the rule on restates about 20 tests**, or it lands red. With both switches forced on, 18 platform tests fail, in these files: `assignmentAverageSecureAtMost`, `masteredNeedsHarderRight`, `masteredWithoutHarderRightReport` (5), `masteryScoringBackfill` (2), `pathAssignmentEvidence`, `pathFavourableMastery` (2), `pathServerOneRule` (2), `pathSessionEnd`, `serverMasteryScoring` (2), `weeklyPathShortWeek`. Audit nine found two more in the emulator suites, `masteredNeedsHarderRight` and `masteredWithoutHarderRightReport`. Each states today's rule, or a count or record made under it. None shows a fault.
+4. **To get the list again:** put `globalThis.__RECORD_RIGHT_BY_DOK__ = true` and `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ = true` in a file and run the tests with `node --import <that file> --test`.
+5. **Release the server and the app together, the server first.** In between, or in a tab left open, a page can still say Mastered where the server says Secure, or offer a retention check the server then says is not due. A reload ends it. Read in the code, not run.
