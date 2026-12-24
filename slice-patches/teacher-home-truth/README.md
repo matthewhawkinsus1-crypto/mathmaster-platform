@@ -1,4 +1,4 @@
-# Teacher Home: five patches that make it say only what is true
+# Teacher Home: five patches, and a sixth after them, that make it say only what is true
 
 Lane: teacher view. 24 December 2026. **Not merged. Ready for audit; not ready to land until the last line under "Checked" says the full suite on this base is clean.**
 
@@ -46,3 +46,19 @@ Taken alone, 2, 4 and 5 each add a few bytes, paid for by 1. So 1 lands first.
 - Patch 5 was seen with below-level profiles given by a script: the made-up school's students have too little graded work for a level. In a real school, a student whose only work is in lessons may have none until decision 69 (B).
 - "Not finishing enough work to read" still never shows. Confirmed by running it; not part of these patches.
 - **A side effect of 1, with the owner now:** Home's Parent Follow-Up card can list a student who has one teacher-confirmed off-task day and is behind on the week's path. The card's rule always said so; the signal never fired before. Being behind alone lists nobody. Run on the rule itself, not seen on the screen.
+
+## After the five: 06-to-review-unfinished-work.patch
+
+File sha256 (first 16): `69ab5611def2f3aa`. Base: the tree after patch 5. Tree after it: `93595003405be9c33168b9534f22a689b3874f82`. **Not audited yet, no full suite on it yet. Its merge is its own question.**
+
+- New view only, Grading, To review: a section "Not finishing enough work", drawn only when it has someone to name (Q376, Q377). The rule is in `docs/plans/switch-ledger/notes/unfinished-due-work.md`.
+- 17 tests; every rule was broken on purpose and a test failed each time. No outside connection. Ledger 0, lint 0, build 0.
+- Browser: seen for all classes and for one class, with some finished work taken away from four students by script (the test school's own students all finish most of theirs). The one with exactly half is not named. Pressing a name opens the student.
+- First load, as written / as downloaded: sign-in 0 / 0, student Home +24 / +7, teacher Home +72 / +16. With the five, all are still at or below the base.
+- 165 students and 100 lessons take about 1.2 s to count on this machine, in turns that hold the page for 41 ms at most.
+- Also in it: a test audit eleven asked for, that the full audit's answer is only used for its own lesson (patch 4).
+- Not covered: a failed read names nobody and does not say so. Lessons due before a student joined the class do count.
+
+## Audit eleven's note on patch 1
+
+"A student with no saved goal who has finished sessions still reads 0 of 4." It cannot happen: the server refuses to start an assigned weekly session until that week's goal is saved (`authorizeWeeklySlotLaunch`, `week-not-assigned`), and any other finished session is counted without one (2 finished read as "2 of 4").
