@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index f7228f5c096c7a1eada9b068ddb25bed082dfd51..7669be3856bf7910071d73ecc0144576faeb8b47 100644
+index a3caa972e0a90435615e9fe292c3c056e543c061..8dcdbbfcdeb13097538680f4eaa6e42b0ca79186 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -410,6 +410,11 @@ jobs:
@@ -16,13 +16,13 @@ index f7228f5c096c7a1eada9b068ddb25bed082dfd51..7669be3856bf7910071d73ecc0144576
          env:
 diff --git a/docs/plans/switch-ledger/notes/question-bench-lessons.md b/docs/plans/switch-ledger/notes/question-bench-lessons.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2592359049e571a7dbee091f94e7669e68bfb37b
+index 0000000000000000000000000000000000000000..49d9b7fbb38b9787d0669890ca23415a28f3e91c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-bench-lessons.md
 @@ -0,0 +1,13 @@
 +# The Path Simulator's Question bench opens lessons
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q397, 24 December 2026.
 +
 +**What was wrong, for a teacher:** Path Simulator, Question bench said "No classroom assignment exists yet" in a school full of lessons. It read an assignment's flat question list; a lesson keeps its questions in its sections. And an answer typed on the bench was never counted for the simulated student, though the screen says it is.
 +
@@ -34,30 +34,30 @@ index 0000000000000000000000000000000000000000..2592359049e571a7dbee091f94e7669e
 +
 +Held by `tests/platform/questionBenchAssignments.test.mjs` and `tests/browser/teacherWorkflow/questionBenchJourneys.mjs` (CI: `student-teacher-journeys.yml`).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
-index 9eb454e23ff38e3b9cd6d22969cd76c2320d9fb2..b8ed5fda4047cfb5ebc3044a59709866955096c5 100644
+index 9eb454e23ff38e3b9cd6d22969cd76c2320d9fb2..69f33e704863d4102093202fe4e387855a0f9899 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 @@ -1,3 +1,11 @@
  [
 -{"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"}
-+{"key":"02c4677fc9593b63","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
-+{"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
-+{"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
-+{"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"02c4677fc9593b63","at":"+14","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
 +{"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
-+{"key":"c319729fe3be64f3","at":"+111","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
-+{"key":"f72d1063b9ae3140","at":"+705","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
-+{"key":"f8b1d392ea29b312","at":"+916,2","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
-+{"key":"fe8aefbe9b445a3b","at":"+203,6","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
++{"key":"c319729fe3be64f3","at":"+111","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"f72d1063b9ae3140","at":"+705","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"f8b1d392ea29b312","at":"+916,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"fe8aefbe9b445a3b","at":"+203,6","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json b/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..4df4065c578eeb394381329dedef9ed3cb8306cd
+index 0000000000000000000000000000000000000000..14d146fd77f539fbc01e1b663208e98f8f2b3fec
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/simulation/benchAssignments.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ba03d74e36b74600","at":"+1,44 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
++{"key":"ba03d74e36b74600","at":"+1,44 (added)","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
 +]
 diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
 index e3c7b8ac1e431d7fa2ef855715bd44707c7e917b..82d541f9bcc6fa68d1fddb9133f3808c89dab5b3 100644
@@ -307,10 +307,10 @@ index 0000000000000000000000000000000000000000..1d727cb89163808844a4a4de34553c4b
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nThe Question bench opens today\'s lessons, and no Test.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 2c429c22e72eb0d2298cc0499fcf86c40bde64a5..ea61a315844b543b7fcc6a13d85b2c4a62aa0974 100644
+index 986fde46546d3a606c27b8c7b5f46fc67b82c6e9..08cdf910028b871549d61f391bde827b93f52938 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -94,6 +94,8 @@ const DRIVERS = [
+@@ -92,6 +92,8 @@ const DRIVERS = [
    ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
    // Create and Assign speaks to a teacher, first try included.
    ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],

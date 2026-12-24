@@ -1,0 +1,83 @@
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 948fe61c9c4fcffdf3b5bf6215bee5da4c430511..c7b363cf0396c10a6330fdae9f23a2fa00355578 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -7,9 +8,11 @@
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 0a97f9adcf1034b9dd8d74ac7dcf16933e4e77a8..238e5a8c38fa298b194f2e292d68abb008ab7a27 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"05927625cabe362d","at":"+499,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
++{"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -18,6 +19,7 @@
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
++{"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -29,6 +31,7 @@
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index d4c199010ed8736069a44af22369c106ddfccd71..c1d72ba96170c42632c8dcf3f3acdfe5a4a9c2ba 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -3,6 +3,7 @@
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"30af9ebe03a8b5ed","at":"+24","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+@@ -16,5 +17,6 @@
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+-{"key":"fcc4376dd84ab305","at":"+1402","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
++{"key":"fcc4376dd84ab305","at":"+1402","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"ff1820c834ddd797","at":"+860","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"}
+ ]
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index fe0a20b559ffc022fe3cf9093cb4be05e70a4fae..fa66c32628236c4c4db58fbff05f5b2041febee7 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -94,6 +94,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
++  // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],

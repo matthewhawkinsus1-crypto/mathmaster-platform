@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 7669be3856bf7910071d73ecc0144576faeb8b47..377991216aec8602d1dc00d8b0804af99c5da0fb 100644
+index 8dcdbbfcdeb13097538680f4eaa6e42b0ca79186..aa3c86ba33396ea0d5ef0c8ce737785689682d90 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -415,6 +415,16 @@ jobs:
@@ -33,13 +33,13 @@ index 68b37079fe549b8c39cb1670a8f0eee64483009b..f7c1a23005db681929824b41167e26e1
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 diff --git a/docs/plans/switch-ledger/notes/your-school.md b/docs/plans/switch-ledger/notes/your-school.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..93f7d095b074c91e0af930defd28d14cd8f25f2d
+index 0000000000000000000000000000000000000000..d917c9a6528729450698d91a89086ab9fc337731
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/your-school.md
 @@ -0,0 +1,11 @@
 +# Administration's "Your school" page, first slice
 +
-+Box **b**: behind `YOUR_SCHOOL`, which is off. The owner's yes to build it: Q343, 23 December 2026. Its merge and its switch are their own questions.
++Box **b**: behind `YOUR_SCHOOL`, which is off. The owner's yes to build it: Q343, 23 December 2026. The yes to merge it, switch off: Q406, 24 December 2026. Turning it on is its own question.
 +
 +**With the switch off, nothing changes:** the built files are the same, byte for byte.
 +

@@ -239,7 +239,7 @@ index 0000000000000000000000000000000000000000..c7e39214bcfc81a3914fae904a97e172
 +  assert.ok(itemsFor('algebra1').some((item) => carries(item, 'F 502')) && itemsFor('algebra2').some((item) => carries(item, 'AF 502')), 'both numbers are there to be told apart');
 +});
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 24661b14c95384920a09779f93d750c0c37df6e8..2c429c22e72eb0d2298cc0499fcf86c40bde64a5 100644
+index fa66c32628236c4c4db58fbff05f5b2041febee7..986fde46546d3a606c27b8c7b5f46fc67b82c6e9 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -53,6 +53,8 @@ const DRIVERS = [
@@ -251,7 +251,7 @@ index 24661b14c95384920a09779f93d750c0c37df6e8..2c429c22e72eb0d2298cc0499fcf86c4
    ]],
    ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
    // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
-@@ -222,7 +224,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+@@ -220,7 +222,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
      'afterLastMiss', 'day1Systems', 'day2Nonunique', 'assignmentMobile', 'studentHomeToday', 'studentGradesRaise',
      'studentResultUpNext', 'studentWhatChanged', 'gradeCenterMobile', 'secureResults', 'secureExamNavigation',
      'secureAccessParity', 'stepNotQueued', 'toolOutcomeReach', 'feedbackReasons2', 'toolChoiceGroups', 'mathBoxFocus',
@@ -260,7 +260,7 @@ index 24661b14c95384920a09779f93d750c0c37df6e8..2c429c22e72eb0d2298cc0499fcf86c4
      for (const file of [`tests/browser/${driver}.mjs`, `tests/browser/${driver}.html`]) {
        assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
      }
-@@ -231,6 +233,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+@@ -229,6 +231,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
    // the grade so far and its label, which sessions count toward a week, the
    // weeks hit, and the session's review.
    ['tests/browser/pathProgressTruthMain.jsx', 'tests/browser/pathSessionEndMain.jsx', 'tests/browser/myMathPathProgressMain.jsx',

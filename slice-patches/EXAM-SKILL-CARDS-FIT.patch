@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/exam-skill-cards-fit.md b/docs/plans/switch-ledger/notes/exam-skill-cards-fit.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..32c7f02ef4c35b2006090b4192d6709c6582cfc0
+index 0000000000000000000000000000000000000000..941c734196b19b32ee4e55803d3202a6c40c2eca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exam-skill-cards-fit.md
 @@ -0,0 +1,9 @@
 +# College and Career's match cards fit, and the Path Simulator's search examples are whole
 +
-+Box **a**, visible changes with no switch. They wait for the owner's own yes to merge.
++Box **a**, visible changes with no switch. The owner's yes: Q405, 24 December 2026.
 +
 +**For a student:** a skill card in College and Career was a little wider than the panel that holds it and stuck out of it. It now ends where the panel does.
 +
@@ -14,27 +14,27 @@ index 0000000000000000000000000000000000000000..32c7f02ef4c35b2006090b4192d6709c
 +
 +Nothing else changes. Held by `tests/browser/ccmrPlanHub.mjs`, `tests/browser/teacherWorkflow/questionBenchJourneys.mjs` and `tests/platform/ccmrSearchWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
-index 05c25459192edb69fc379e913a1ea81f96d7e1b4..f60696f16fe37dcae89ae632a17ad9f66850ea5c 100644
+index 05c25459192edb69fc379e913a1ea81f96d7e1b4..cb516eb0b7a5c5b317299bac04c4f6a5e9e5d3b3 100644
 --- a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
 @@ -1,4 +1,5 @@
  [
  {"key":"8f06729bd6af505b","at":"+402","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
-+{"key":"e8b130d5ca608edd","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
++{"key":"e8b130d5ca608edd","at":"+201","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
  {"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
-index b8ed5fda4047cfb5ebc3044a59709866955096c5..2edfa47983b8aa6ba11f68c4ffbc4d247c4a226e 100644
+index 69f33e704863d4102093202fe4e387855a0f9899..d5218580d07995bef559b046f8461a87f3a9f508 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 @@ -2,6 +2,7 @@
- {"key":"02c4677fc9593b63","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
- {"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
- {"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
-+{"key":"897172b32c010dbc","at":"+1135","box":"a","what":"NEEDS THE OWNER'S YES: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
- {"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"02c4677fc9593b63","at":"+14","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"897172b32c010dbc","at":"+1135","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
  {"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
- {"key":"c319729fe3be64f3","at":"+111","box":"a","what":"NEEDS THE OWNER'S YES: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"c319729fe3be64f3","at":"+111","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
 diff --git a/src/components/student/CCMRHub.jsx b/src/components/student/CCMRHub.jsx
 index ab822838ed34e309c32522feab9dd0ba0b296312..0440c846baeda28c45a3bc2cfd0413079f39acb9 100644
 --- a/src/components/student/CCMRHub.jsx

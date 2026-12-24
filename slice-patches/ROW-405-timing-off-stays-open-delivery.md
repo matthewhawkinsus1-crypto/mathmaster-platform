@@ -1,5 +1,7 @@
 # ROW-405: an exit ticket with its timing off stays open
 
+> **Cut again, 24 December, on main `df50a21a8`** with #955, #960 and #962 joined (`joins-df50a21a/`). Sha256 `ecfbc0f61a608c4d33311fc7ac95e33917ffc2b87ca39335b39e5418d6ba34ee`. Base tree `9383d3fe02d7bdd01a8165237dfa9fd1cb2d3117`, result tree `f8966028a450947a6a21986af10878441374a8f6`. Against the cut before, what differs is its ledger record; every program and test line is the same. Trees and full-suite results named below are the earlier cut's; the full suite on this one is still to run.
+
 Polish walk row 405. The owner said yes (Q327, 23 December). It needs a functions deploy.
 
 **For the owner:** when a teacher turns an exit ticket's timing off, it now stays open until the lesson itself closes, instead of being handed in and graded five minutes before the bell.
@@ -7,7 +9,7 @@ Polish walk row 405. The owner said yes (Q327, 23 December). It needs a function
 | | |
 | --- | --- |
 | Patch | `ROW-405-timing-off-stays-open.patch` |
-| sha256 | `927103a743360516b0967160e371cd441d9db4abc7035279aad45322112d6b67` |
+| sha256 | `ecfbc0f61a608c4d33311fc7ac95e33917ffc2b87ca39335b39e5418d6ba34ee` |
 | Base | The main that #934, #960 and #962 leave, joined as in `joins-29a1c4f6/`: tree `0a61547b01f9`. It lands after #962 |
 | Resulting tree | `312020a396937cf6b595bf54a5d6b4323d8a962c` |
 | Change | One condition in `resolveAuthoritativeClose`, `functions/shared/sectionDeadline.mjs` |

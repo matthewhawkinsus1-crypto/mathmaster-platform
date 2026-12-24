@@ -1,6 +1,8 @@
 # Skill cards that fit, and whole search examples
 
-Patch: `EXAM-SKILL-CARDS-FIT.patch`, sha256 `10ac62698862e27bf162fc5d781f2817b97b9d536de80c68fb1a513300bdde2b`.
+> **Cut again, 24 December, on main `df50a21a8`** with #955, #960 and #962 joined (`joins-df50a21a/`). Sha256 `3bcfaccea1650dad07d6c8d65b0fa18624a1575127532584136d6ced415512e3`. Base tree `b388bb251ddf85ae94cd31421c9740787320fd64`, result tree `8c389b0c27b55b36e0d59d5d19c16381e15a6de0`. Against the cut before, what differs is the ledger's words, which now name Q405, and one record main had added to; every program and test line is the same. Trees and full-suite results named below are the earlier cut's; the full suite on this one is still to run.
+
+Patch: `EXAM-SKILL-CARDS-FIT.patch`, sha256 `3bcfaccea1650dad07d6c8d65b0fa18624a1575127532584136d6ced415512e3`.
 Base: after row 480 and the Question bench, `9c719b949727`. Result tree: `a198ffbee4dbc82688d4979565e8497ead6df820`.
 Audit eleven: take, when the full suite is clean (on the cut before, `85d493a9`, same change).
 It lands after both. Owner's yes: Q405, 24 December: it may merge when green, behind the Question bench. The next cut's ledger names it.

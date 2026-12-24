@@ -2,18 +2,19 @@
 
 ## The queue now
 
-Measured 24 December, 01:10 UTC, with the measure CI uses (gzip 9). Main is `498674247`: #964, #925 and #926 have landed. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**
+Measured 24 December, 06:45 UTC, with the measure CI uses (gzip 9). Main is `df50a21a8`. #954, #934 and #961 are still open and are not in it. Each line is really built, with every line above it. Bytes as downloaded. **Neither page goes over.**
 
 | After | Student Home | Left | Teacher Home | Left |
 | --- | --- | --- | --- | --- |
-| Main `498674247` | 706,592 | 3,035 | 821,173 | 7,503 |
-| #958, #954, #934, #960, #962, row 405 and #963 | 707,542 | 2,085 | 822,571 | 6,105 |
-| Standards' wording (Q339), baseline lowered | 700,279 | 6,368 | 815,400 | 5,607 |
-| Rows 236 and 233 (Q342, Q348) | 700,299 | 6,348 | 815,430 | 5,577 |
-| Row 480 (Q347, Q348) | 700,322 | 6,325 | 815,442 | 5,565 |
-| Question bench, no yes yet | 700,315 | 6,332 | 815,454 | 5,553 |
-| Skill cards, no yes yet | 700,318 | 6,329 | 815,445 | 5,562 |
-| "Your school", its switch off, no yes to merge yet | 700,318 | 6,329 | 815,445 | 5,562 |
+| Main `df50a21a8` | 707,027 | 2,600 | 821,721 | 6,955 |
+| #955, #960 and #962 | 707,184 | 2,443 | 822,202 | 6,474 |
+| Row 405 (Q327) | 707,196 | 2,431 | 822,199 | 6,477 |
+| Standards' wording (Q339), baseline lowered | 699,948 | 6,699 | 815,076 | 5,931 |
+| Rows 236 and 233 (Q342, Q348) | 699,965 | 6,682 | 815,071 | 5,936 |
+| Row 480 (Q347, Q348, Q361) | 699,938 | 6,709 | 815,032 | 5,975 |
+| Question bench (Q397) | 699,958 | 6,689 | 815,079 | 5,928 |
+| Skill cards (Q405) | 699,962 | 6,685 | 815,065 | 5,942 |
+| "Your school", its switch off (Q406) | 699,962 | 6,685 | 815,065 | 5,942 |
 
 - The limit is the baseline in `scripts/first-load-baseline.json` plus 8,192: 709,627 for student Home and 828,676 for teacher Home. The standards' patch lowers the baseline, so from its line on the limits are 706,647 and 821,007. Going over the baseline is allowed; CI fails only above the limit.
 - The last three patches add nothing as written. The downloaded size still moves by a few bytes, because the names of the built files change.

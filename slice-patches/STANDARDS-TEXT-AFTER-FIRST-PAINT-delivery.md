@@ -1,5 +1,7 @@
 # The Texas standards' wording loads after Home
 
+> **Cut again, 24 December, on main `df50a21a8`** with #955, #960 and #962 joined (`joins-df50a21a/`). Sha256 `1108b624383677a0ecf85a386467aec9b9e23e8baff1b3f16d24c4630da81f9e`. Base tree `f8966028a450947a6a21986af10878441374a8f6`, result tree `a043e69c6f3aca0d57fdc47861be05af79612720`. Against the cut before, what differs is nothing: the patch file is the same; every program and test line is the same. Trees and full-suite results named below are the earlier cut's; the full suite on this one is still to run.
+
 Owner's yes: Q339, 23 December: it may be opened and merged when green.
 
 - Patch: `STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, sha256 `1108b624383677a0ecf85a386467aec9b9e23e8baff1b3f16d24c4630da81f9e`

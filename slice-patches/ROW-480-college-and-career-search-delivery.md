@@ -1,5 +1,7 @@
 # ROW-480: College and Career, the search box
 
+> **Cut again, 24 December, on main `df50a21a8`** with #955, #960 and #962 joined (`joins-df50a21a/`). Sha256 `423a90628d062bd31e22591b1356efbbc9b6a4a02d8bb248f891a388a8103c60`. Base tree `d3620397c7cd9104c3df8d5b8c265e310ebbbe4b`, result tree `475cbe368ab906f69a9f2e9f8cf3863d02181732`. Against the cut before, what differs is nothing but line numbers; every program and test line is the same. Trees and full-suite results named below are the earlier cut's; the full suite on this one is still to run.
+
 Polish walk row 480. Owner's yes: Q347 (the change) and Q348 (its first-load bytes), 24 December. No server change.
 
 **For the owner:** in College and Career, the search box's examples fit on a phone and find something in every course. An ACT number finds only its own skills.
@@ -7,7 +9,7 @@ Polish walk row 480. Owner's yes: Q347 (the change) and Q348 (its first-load byt
 | | |
 | --- | --- |
 | Patch | `ROW-480-college-and-career-search.patch` |
-| sha256 | `fd9525660d340cf8a4b3cbb987cf2f9ef411b5b862d60654fcc2cca0e1cffaa8` |
+| sha256 | `423a90628d062bd31e22591b1356efbbc9b6a4a02d8bb248f891a388a8103c60` |
 | Base | the queue's end, the standards text, then rows 236 and 233: `caf037a064145b7ad3d88cc23184b68850c32315` |
 | Resulting tree | `f340908c7f6ee81855bd7beaf656ecffadec8925` |
 | Replaces | `a542000a2e82`, which audit eleven took. Only the ledger's words differ: they now name Q347 and Q348 |

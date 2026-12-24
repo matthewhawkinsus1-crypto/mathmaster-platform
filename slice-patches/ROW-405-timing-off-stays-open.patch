@@ -1,23 +1,5 @@
-From 7d7cddf11fd2d36763fbf7095c1afea1d27b50e9 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 21:01:26 +0000
-Subject: [PATCH] An exit ticket whose timing is off closes with its lesson,
- not before the bell
-
-The server closed it five minutes before the bell, and handed in what was chosen. The owner said yes (Q327). It needs a functions deploy.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
----
- .../functions/shared/sectionDeadline.mjs.json |  3 +-
- .../notes/exit-ticket-timing-off.md           | 11 +++
- functions/shared/sectionDeadline.mjs          |  4 +-
- .../exitTicketTimingOffClose.test.mjs         | 99 +++++++++++++++++++
- 4 files changed, 115 insertions(+), 2 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
- create mode 100644 tests/platform/exitTicketTimingOffClose.test.mjs
-
 diff --git a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
-index 3b6c799c6..f31303161 100644
+index 3b6c799c633ac4f69ad55ab36c26346367a32df8..f313031617315c619fe13d6658d9ac61e4df4f43 100644
 --- a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
 @@ -1,3 +1,4 @@
@@ -28,7 +10,7 @@ index 3b6c799c6..f31303161 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
 new file mode 100644
-index 000000000..9ee3389dd
+index 0000000000000000000000000000000000000000..9ee3389dd60badd87905c8154d221ac87e5945bb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
 @@ -0,0 +1,11 @@
@@ -44,7 +26,7 @@ index 000000000..9ee3389dd
 +
 +Held by `tests/platform/exitTicketTimingOffClose.test.mjs`.
 diff --git a/functions/shared/sectionDeadline.mjs b/functions/shared/sectionDeadline.mjs
-index 9038e3264..27ecfa4d9 100644
+index 9038e3264677e77fb8873517186eb111cde44bc0..27ecfa4d91a153468db569ba32dda101c0bced1d 100644
 --- a/functions/shared/sectionDeadline.mjs
 +++ b/functions/shared/sectionDeadline.mjs
 @@ -605,7 +605,9 @@ export const resolveAuthoritativeClose = ({
@@ -60,7 +42,7 @@ index 9038e3264..27ecfa4d9 100644
          reason: dol.teacherClosed ? 'teacher-dol-close' : dol.teacherRecovery ? 'teacher-dol-recovery-close' : 'dol-close',
 diff --git a/tests/platform/exitTicketTimingOffClose.test.mjs b/tests/platform/exitTicketTimingOffClose.test.mjs
 new file mode 100644
-index 000000000..e92cce103
+index 0000000000000000000000000000000000000000..e92cce103be28a0710af349663009f81dc0ce8c7
 --- /dev/null
 +++ b/tests/platform/exitTicketTimingOffClose.test.mjs
 @@ -0,0 +1,99 @@
@@ -163,6 +145,3 @@ index 000000000..e92cce103
 +    assert.equal(closeOf(offAgain, at(time)).reason, 'assignment-final-deadline', name);
 +  }
 +});
--- 
-2.43.0
-

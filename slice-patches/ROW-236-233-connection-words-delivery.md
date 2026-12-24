@@ -1,5 +1,7 @@
 # ROW-236 and 233: no code words when the connection drops
 
+> **Cut again, 24 December, on main `df50a21a8`** with #955, #960 and #962 joined (`joins-df50a21a/`). Sha256 `641d3732f7edb9a00c0184f10c010e8b371ea066300613f41988228fd3caa8d0`. Base tree `a043e69c6f3aca0d57fdc47861be05af79612720`, result tree `d3620397c7cd9104c3df8d5b8c265e310ebbbe4b`. Against the cut before, what differs is two ledger records, where main added lines at the same place; every program and test line is the same. Trees and full-suite results named below are the earlier cut's; the full suite on this one is still to run.
+
 Polish walk rows 236 and 233. Owner's yes: Q342, 23 December: it may merge when green. Its first-load bytes: Q348, 24 December. No server change.
 
 **For the owner:** when a student loses the connection, a Test and classwork now say so in plain words, instead of "internal" and "callable-internal".
@@ -7,7 +9,7 @@ Polish walk rows 236 and 233. Owner's yes: Q342, 23 December: it may merge when 
 | | |
 | --- | --- |
 | Patch | `ROW-236-233-connection-words.patch` |
-| sha256 | `0d8f43f95c9d0af4d2d479e003629984bb342a1018032fabd64f02df9c06a8ec` |
+| sha256 | `641d3732f7edb9a00c0184f10c010e8b371ea066300613f41988228fd3caa8d0` |
 | Base | The queue's end with the standards text patch on it, tree `b0d41ace64f600cf9af6af3344454f784cd3b9ca` (it was `cf43249ecd42` before #954 changed two browser checks; the patch file is the same) |
 | Resulting tree | `caf037a064145b7ad3d88cc23184b68850c32315` (it was `fd13f58afc3c`) |
 | Changed | `SecureExamContainer.jsx`, `secureExamNavigationModel.js`, `assignmentWorkspaceView.jsx`, one step in `student-teacher-journeys.yml` |

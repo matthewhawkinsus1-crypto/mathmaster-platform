@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 4bf0910fa6b8d667610a707984e3ad50cd44bb1e..f7228f5c096c7a1eada9b068ddb25bed082dfd51 100644
+index cf276fa496dde89e29bd86c6424f015b38878699..a3caa972e0a90435615e9fe292c3c056e543c061 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -257,6 +257,8 @@ name: Student and Teacher Journeys
@@ -46,23 +46,23 @@ index 0000000000000000000000000000000000000000..f86951ccff8dc54cf917ba037fbbc1c8
 +
 +Held by `tests/platform/connectionLostWords.test.mjs`, `tests/browser/secureExamNavigation.mjs` (offline) and `tests/browser/teacherWorkflow/connectionLostLine.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index e4f3214fd131e0456e4550495acec7d830afed87..82f8e9587da377bc4c1af88053c4213cbd9df594 100644
+index f2bdd1cdd3fd43adec191f8df73a43984e5fc5cd..ac35082b24d5daff0c2ebb38c1fb1a9e923b09f0 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,11 +1,13 @@
  [
- {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
 +{"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
- {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
- {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
  {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+ {"key":"b9342d27cd91c6ef","at":"+1529","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"bf1d29290f1cd4c2","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
 +{"key":"c2bdd052e0ff397b","at":"+1636","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
- {"key":"cd698095e735ffb7","at":"+1433","box":"a","what":"A question opens on its work on a slow computer too, for the owner's yes (notes/question-opens-in-place.md)"},
  {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
- {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+ {"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 index 6dabd538ed68ba61e7852edc1ea45fdf9dbdbb9e..843ebacc9a79fc863500c1254df27594e40e6d85 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
@@ -81,10 +81,10 @@ index 6dabd538ed68ba61e7852edc1ea45fdf9dbdbb9e..843ebacc9a79fc863500c1254df27594
 +{"key":"f72402bf7858680b","at":"+841","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-index 65330af12909784676817426187d46bce660c688..d0fc60d4ca8e13f4ea9c0dffe46b4919dca98a2e 100644
+index bba3c28b05f1a874390070420a960414eb927347..56815531a4508c8139a9f7ed53300921b4cbc056 100644
 --- a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-@@ -1,8 +1,11 @@
+@@ -1,7 +1,10 @@
  [
 +{"key":"2e28925a103ad8cc","at":"+363,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"38814e08df0bc446","at":"+526","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
@@ -92,15 +92,15 @@ index 65330af12909784676817426187d46bce660c688..d0fc60d4ca8e13f4ea9c0dffe46b4919
  {"key":"8c02dda00ee9ca34","at":"+427,9","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
 +{"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"c2332504039ba23a","at":"+610,7","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
- {"key":"d04e450c12d0aa87","at":"+658","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
-+{"key":"f751d40e7087ddbf","at":"+391","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
- {"key":"fd215c60d1b73317","at":"+548,17","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"}
+-{"key":"d04e450c12d0aa87","at":"+658","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"}
++{"key":"d04e450c12d0aa87","at":"+658","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
++{"key":"f751d40e7087ddbf","at":"+391","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
  ]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 7dc9847c6f953a0a51ccf25334d1d32c79604613..00a1eafae88a0719deab4af1272ae4584357dafa 100644
+index 5df4858294ed993204ca9c4ccafa07e0ce5e3960..e1d101f912aabb0814e71ee198239f35deafc3b0 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -1631,9 +1631,9 @@ export function createAssignmentWorkspaceView(
+@@ -1634,9 +1634,9 @@ export function createAssignmentWorkspaceView(
                    {studentDraftSaveProblem.text}
                  </p>
                )}
@@ -154,7 +154,7 @@ index 6d3b6e7bc7802db671fd0d4aaeafeb2ce1d3079f..3a14aed501222ab4bf8e13ec14bb0a4d
      } finally {
        finishingRef.current = false;
 diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
-index 4909770ddaa8fb5b744ce941a19bc253f3154474..cc3fd6155171d1e20c18bf587321358d242a93b7 100644
+index ed465a385f2372933554b1f5641a6931c9a53f11..17843ce552ee85987f6071ed5e5938b2992dc320 100644
 --- a/src/platform/assessment/secureExamNavigationModel.js
 +++ b/src/platform/assessment/secureExamNavigationModel.js
 @@ -360,8 +360,9 @@ export function pausedStatusAfterRefusal(refusalStatus, currentStatus) {
@@ -190,7 +190,7 @@ index 4909770ddaa8fb5b744ce941a19bc253f3154474..cc3fd6155171d1e20c18bf587321358d
    }
    return { kind: 'other', message };
 diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
-index 195955bd7dc9c6514c9f45342689ab66f113d8de..224764d16438abec24b2a3e4217d4647d9e29c08 100644
+index 1b0856eb8d9b89607345c85f7f8c8ff617a31e4c..16a22c5a5b11e6312cacbdf21b14adb60e4b64f9 100644
 --- a/tests/browser/secureExamNavigation.mjs
 +++ b/tests/browser/secureExamNavigation.mjs
 @@ -70,6 +70,8 @@
@@ -202,7 +202,7 @@ index 195955bd7dc9c6514c9f45342689ab66f113d8de..224764d16438abec24b2a3e4217d4647
  //   - no sideways scroll, and every control in these screens at least 44px.
  
  import { spawn } from 'node:child_process';
-@@ -1428,6 +1430,50 @@ const stepJourney = async (context, device) => {
+@@ -1455,6 +1457,50 @@ const stepJourney = async (context, device) => {
    await supportedPage.close();
  };
  
@@ -253,7 +253,7 @@ index 195955bd7dc9c6514c9f45342689ab66f113d8de..224764d16438abec24b2a3e4217d4647
  /* ------------------------------ status list ------------------------------- */
  
  const dashboardJourney = async (context, device) => {
-@@ -1477,7 +1523,7 @@ for (const device of DEVICES) {
+@@ -1504,7 +1550,7 @@ for (const device of DEVICES) {
      return route.abort();
    });
    const only = (process.env.SECURE_NAV_JOURNEYS || '').split(',').map((name) => name.trim()).filter(Boolean);

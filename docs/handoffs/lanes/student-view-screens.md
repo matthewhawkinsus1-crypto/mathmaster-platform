@@ -13,6 +13,8 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 ## Polish walk rows (23 December, from the integrator)
 
+**24 December, 06:45 UTC:** main is `df50a21a8`. #955, #960 and #962 are joined to it, and row 405, the standards' wording, rows 236/233 and 480, the Question bench, the skill cards and "Your school" are cut again on top. The current shas and trees are in [joins-df50a21a](../../../slice-patches/joins-df50a21a/README.md); shas in the table below are the earlier cuts'. The full suites are running, one at a time. Row 459 is next: main now changes the same student card.
+
 | Row | Finding | State |
 | --- | --- | --- |
 | 405 | Reproduced: with timing off, the server still hands in and grades the exit ticket five minutes before the bell | The owner said yes (Q327). Cut: `ROW-405-timing-off-stays-open.patch` (`927103a7`), on the main #934, #960 and #962 leave (tree `0a61547b01f9`); only its ledger words differ from the cut before (`aeb621c6`), which audits four and eleven took. Audits four and eleven: take on this cut. Full suite, #934, #960 and #962 under it: 22,697 tests, 0 fail, 2 skipped. Ready. It lands after #962 and needs a functions deploy |
