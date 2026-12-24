@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-24, 01:25 UTC: rows 342 and 547 have their whole yes; every patch is to be seen in both teacher views
+
+**The owner's answer on the two extra items (Q356, item 11, about 01:06 UTC).** `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, line 481 at `3ae908d2b`: "The owner's words: "Yes to 356, 357, 358" ... items 1, 2, 3, 4, 6, 7, 9, 10 and 11 are approved as that page describes them". The page, `docs/commercial/owner-polish-follow-up-2026-12-24.md` on `claude/lane-polish-walk`, line 35: "**The question editor (rows 342, 547).** With one question left out, the count reads "36 of 37 questions included · grade weights add up to 58". Long wording on a card is cut after four lines." These are the patch's own words. **Nothing in EDITOR-THREE-TOGETHER `c5e46b44e995` now waits for the owner.** It waits for its runs on the exact cut and the check in both views; the integrator merges.
+
+**The lead, 01:16 UTC, in short:** #926 put a new teacher view on main, with screens and styles of its own. For every patch that changes what a teacher sees, write which view was checked and what a teacher sees in each; check both on `498674247c56` before it is called ready; edit no file of the new view; send only differences.
+
+- **Until now I have driven every patch in the classic view only.** Both views are queued, the same steps in each, 1366 and 1024 by 768, sealed and in CI's fonts: the ⋮ menu, the question editor, the grade weight message, the exit ticket notices, an older lesson, Curriculum Pacing, the review, the Library; and the pasted AI reply, both Repair Centers and the refused clipboard.
+
+**The lead, 01:20 UTC, in short: four working rules, adopted by the owner on 24 December.** (1) Every question for the owner goes to the lead by message, never into the lane's own chat, and work goes on meanwhile. (2) Look at the decisions page before asking. (3) Where a permission check refuses an action: stop, try no other way, tell the lead what was refused. (4) If only the owner's answer in the lane's chat can clear something, that one question is the last message there, four short lines, a plain yes or no. Unchanged: every merge, pull request, release, rules deploy and switch needs the owner's yes by number.
+
+**Browser list on `5083a3cd6aac`, tree `dfa160d014e5`:** two more reds, `theme-certification/forced-colours-lab/desktop` and `/phone`, each at the one case `math-fixed-colour` light of `forcedColorsSelfTest.mjs` and nothing else: the rig's known row, red on main alone here and green in CI. Their second command, the walk of the Math Tools Lab and the new teacher view, passes in both.
+
 ## 2026-12-24, 01:15 UTC: the lead's rule for main `498674247c56`
 
 **The lead, 00:55 and 00:56 UTC, in short:** try every patch on the new main; write hash, tree and ledger; say which are on main through #925, #926 or #964; one that no longer applies is cut again once and goes back to its audit as a second form. A run under way stays on its main. What had not started runs once on the new main: the suites, the plain checks, first load, and of the browser jobs only those that hold a patch's own checks or open a screen it changes. No READY on a tree whose suite did not run on the exact cut. For EDITOR-THREE-TOGETHER, `question-editor` and `teacher` here are enough; CI runs the rest on the pull request. Main's own CI on `498674247c56` had not finished at 00:55 UTC.
