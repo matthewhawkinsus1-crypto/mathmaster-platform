@@ -26,12 +26,12 @@ From the first cut, on parts this cut does not change: 3 rules tests, the whole 
 
 ## Not done
 
-- The audit of this cut (with audit nine).
+- (The audit is done. Audit nine: TAKE, switched off.)
 - No full suite on this cut. The first cut's, on `c8c7f3daa0b0`: 23,254 pass, 0 fail, 2 skipped.
-- No browser look with the switch on.
+- No browser look with the switch on. **Owed before the switch goes on, not before the merge:** a student's Path with a held Quiz, before and after the release.
 
 ## Clashes to join by keeping both lines
 
 `vite.config.js`, `functions/shared/learningDesignSwitches.mjs` and the every-switch page, with the Mastered patches and with any patch that adds a switch.
 
-On the firm base with the files that land before it, audit nine found that the held rules patch, the lab rules patch, MASTERED-1 and MASTERED-3 do not then apply unchanged. Whoever lands second recuts.
+On the firm base with the files that land before it, audit nine found that the held rules patch, the lab rules patch, MASTERED-1 and MASTERED-3 do not then apply unchanged. Whoever lands second recuts. On this cut the clash is with held rules plus lab rules, in three files: the rules-permissions plan, `districtAdminRules.test.mjs` and `districtIsolationMatrix.test.mjs`.
