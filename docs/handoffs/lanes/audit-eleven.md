@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-459, Home the morning after a lesson, cut after Your school on main `df50a21a8c9c` (screens lane, at `50f4b0b8c`) | `8adb03727faff1e1879ec20166c925946eb8624b6e4c5b34facbf7f68b9ce24d` | tree `8acaf4d3a547` | `446f56012c30` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes**: a visible change with no switch, and bytes, sign-in 0, student Home **+16**, teacher Home **+416** (as built -1 / +18 / +436). Eleven faults red. Driven by keyboard in both views at both sizes. Three notes (seventy-first round) |
 | #955, #960, #962 and #961 joined on main `df50a21a8c9c` (screens lane, at `916063f50`) | join diffs `a303b4b4bc95`, `ff52946792c4`, `1ecda13d83ba`, `793a37336130` | each pull request's head with main `df50a21a8c9c` | `50e2f0d5c218`, `81ea12d66ba4`, `182d72a36743`, `94f17f0fb2f9`; the first three together `9383d3fe02d7`, with #961 `f5d57baeaadf` (all match) | **Joins confirmed.** No ledger record of either side lost, changed or repeated; the driver list keeps both sides' lines. Ledger 0, lint 0. No full suite by me (seventieth round) |
 | Screens lane's seven patches recut on `9383d3fe02d7`: row 405, standards' wording, rows 236/233, row 480, Question bench, skill cards, Your school | `ecfbc0f61a60`, `1108b6243836`, `641d3732f7ed`, `423a90628d06`, `1f6d5ddff440`, `3bcfaccea165`, `e98172c08aa8` | the three joins together | `f8966028a450`, `a043e69c6f3a`, `d3620397c7cd`, `475cbe368ab9`, `b388bb251ddf`, `8c389b0c27b5`, `8acaf4d3a547` (all match) | **Trees confirmed**, ledger 0 each, lint 0. Outside the ledger, each changes the same lines as the cut I took. Verdicts stand, each waiting on the lane's full suite on this main (seventieth round) |
 | Joining date, step 1, second cut (teacher view lane, at `675607bbc`) | `578d641c173928a9b1585002fd52b02b7fe319b5b6a8a82ac3373d198b5ac16e` | main `df50a21a8c9c` | `0a75f311ef30` (matches); after Home patch 8, `5244eedc88bb` (matches) | **TAKE when the lane's full suite on this tree is clean.** My one change is made: deleting the undo step is now red. Two comment lines and four test lines added, no code. Bytes not re-measured (comments only in a server file) (sixty-ninth round) |
@@ -4559,6 +4560,93 @@ as on the earlier base, and need the owner's yes by number. Budget within baseli
 
 **Switched-off builds:** file 2's build against file 4's, and file 3's against file 2's: 793 files each, none
 differs. This is the website build, not the server functions. The lane corrected its commit count to 29.
+
+## Seventy-first round, 24 December: ROW-459, Home the morning after a lesson
+
+Screens lane, branch at `50f4b0b8c`. My first audit of this row. Sha256
+`8adb03727faff1e1879ec20166c925946eb8624b6e4c5b34facbf7f68b9ce24d`, applied after "Your school" (tree
+`8acaf4d3a547`). The lane calls it cut and waiting for the owner's yes; no full suite has run on it.
+
+| Check | Result |
+| --- | --- |
+| Tree | `446f56012c30de4a7ab9868d72376f776cbb68c1`, as stated |
+| Ledger on the tree before | 0; every record is box (a), "NEEDS THE OWNER'S YES" |
+| Lint | 0 |
+| Workflow | `student-teacher-journeys.yml` parses, 25 jobs, none lost, steps 173 to 174 (the new walk) |
+| Platform tests (the rule, the driver list) | 44 of 44 |
+| `morningAfterJourneys.mjs`, CI fonts | 40 of 40, exit 0 |
+
+**What it does.** A laptop shut on a lesson leaves its live record behind. The next morning, with nothing open
+for the class, Home drew yesterday's lesson on those tiles as "Disconnected", the rest as "Not started" in red,
+and said "8 need a look". Now a record last heard from before today is not shown, and when the class has no
+lesson it can open, a student with nothing open reads "No assignment open", is not red and is not counted. It
+has no switch: the usual teacher view changes too.
+
+**Read whole.** Five program files and one new one, `src/platform/teacher/nothingOpen.js` (30 lines). The two
+places the lane joined by hand, the import and prop lines in `NewTeacherHome.jsx` and the import in
+`homeModel.js`, are right: the new Home is handed the same marking-period settings the live room uses, and both
+ask the same rule (`walkthroughAssignmentsForClass`) what the class can open. Nothing is stored and nothing new
+is read.
+
+### Faults put back
+
+| Fault | Browser walk | Rule's tests |
+| --- | --- | --- |
+| Old records kept | red, 24 | red |
+| Never calm | red, 14 | red |
+| "Need a look" not counted again | red, 4 | red |
+| Always calm, lesson open or not | red, 4 | red |
+| The new Home is never told | red, 6 | |
+| The usual live room is never told | red, 12 | |
+| Walkthrough's tab keeps its number | red, 4 | |
+| The headline beside the name comes back | red, 6 | |
+| Listed under "working" | red, 2 | |
+| The usual Home keeps old records | red, 16 | |
+| The new Home keeps old records | red, 8 | |
+
+Eleven of eleven.
+
+### In a browser, by keyboard
+
+Made-up school, Wednesday 11:00, twenty minutes into Period 3, both views, 1366 by 768 and 390 by 844.
+
+- **The morning after:** usual view "0 of 8 present students working", eight tiles "No assignment open", no
+  number on Walkthrough or Attention. New view "0 need you, 0 working, 0 not started, 8 all here. Nobody needs
+  you right now."
+- **Keyboard:** Tab reaches 21 controls in the usual room and 10 in the new one; every one shows a focus ring.
+  No sideways scroll at either size. No page error.
+- **A record from two hours ago, today** (not in the lane's walk): still "Disconnected" and still counted, "1
+  need a look" and "1 need you".
+- **A hand raised now, nothing open** (not in the lane's walk): counted, "1 asked for help · 2 need a look" and
+  "2 need you".
+
+### First load
+
+Fixed stamps, hash names normalised, against the tree before it: sign-in **0**, student Home **+16**, teacher
+Home **+416**. As built: -1 / +18 / +436, which is the lane's figure. Budget within baseline. The 16 on the
+student's Home come from a teacher-only change; I did not trace which shared file carries them.
+
+### Verdict
+
+**TAKE when the lane's full suite on `446f56012c30` is clean, and with the owner's yes** (a visible change in
+the usual view, and the bytes above by number).
+
+**Notes, not changes:**
+
+1. `liveToday` reads the record's time with `Number()`; the rest of `livePresence.js` reads it with `toMillis`.
+   A time in any other form (text, a timestamp object) is kept, so the old behaviour shows. Today the student's
+   browser always writes a number, so this does not bite.
+2. "No assignment open" is said whenever the class has nothing that counts for a grade to open. The made-up
+   school's card beside it says "Closed — practice only", which a student can still open. A class sitting a
+   secure Test with no lesson open also reads "No assignment open" for everyone not in a lesson; before, they
+   were all "Not started" in red, which was worse.
+3. The lane's own "not covered" list stands: no class in session, a student device a day behind.
+
+**For the polish lane:** on a phone the tile's name button is now 23px tall (25px before), with nothing beside
+the name.
+
+**Not checked:** a full suite; dark mode; a screen reader; a real server; `walkthroughJourneys.mjs` and the
+accessibility driver (the lane gives 34 of 34 for the first).
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
