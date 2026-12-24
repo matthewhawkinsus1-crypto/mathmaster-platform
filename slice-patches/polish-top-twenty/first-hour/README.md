@@ -94,6 +94,8 @@ Nothing on the page says so.
 
 **Still so on main and with the patch, no mend made:** if a teacher saves one family and, before the answer, chooses another and presses Save without looking at every box, the second record takes what the first left there. The form empties on the answer, not on the press.
 
+**A draft for it, NOT READY, NOT AUDITED: `contact-form-empties-at-the-press.patch`,** sha256 `f76277a103dc824a6febb9f84832301e438179faba7fa507f7d45d60df044b36`, on top of `contact-form-keeps-the-next-words`. Do not take it. The fault above has only been read in the code; it is to be reproduced first, with what is stored for the second family (`nextFamilysRecord.mjs`). No byte count and no browser check yet. It would wait for the owner's yes.
+
 ## Landing order, and what cannot share a pull request
 
 **The four that need no owner's yes,** two pairs, each in order; the pairs do not depend on each other:
