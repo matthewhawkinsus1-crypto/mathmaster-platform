@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 10:12 UTC: status: a test run of mine that was outside the block
+
+**What happened.** On 24 December, from about 09:58 to 10:00 UTC, a command meant for one test file was given none, and `node --test` with no file runs every test it finds. It did so in a scratch tree, on main `df50a21a8c9c` with one patch. I stopped it after two minutes. It was outside the network block and is in no log of the block.
+
+**What ran.** The output names 107 files as started: `tests/firestore-rules.test.mjs` and 106 of the 160 under `tests/integration`. By their order, two more started, which makes 109: `gradeSplitServer.test.mjs`, whose eight tests failed, and a script that builds two lesson files and is named like a test. The output does not name a file that passes, so I cannot prove that nothing after these had started.
+
+**What refused.** Every one of the 107 failed. The integration suites check for the emulator before they load the server's code, and there was none.
+
+**What it left.** Nothing in the scratch tree that git shows as changed, except the patch I was reading. No verdict rests on this run.
+
+**Credentials.** No Google credentials file is named in this container's settings, and the Firebase tool here is not signed in. I have not looked into the other access settings the container was started with, so I do not claim more.
+
+**So that it cannot happen again.** I now start named tests only through a small script in my scratch folder. It stops when no file is named, when a name is not a file, and when the file is an emulator suite; those go through their own runners, behind the block. Tried with an empty list and with a rules suite: both stop, nothing runs.
+
 ## 24 December 2026, 10:06 UTC: a contact saved for a parent follow-up closes it: TAKE WITH CHANGES, then the owner's yes
 
 **Covers:** `claude/lane-polish-top-twenty`, `contact-closes-its-follow-up.patch`, sha256 `f7fbff3d1e21`, on main `df50a21a8c9c`. My tree is the lane's, `51e96e0ae3bc`. With `mark-contacted-once` and row 6's fourth cut under it: `c3d578264720`.
