@@ -84,6 +84,14 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Fifty-second gather, 15:04 UTC on 2026-12-24: 1 row since the fifty-first gather
+
+### lane-recovery-turn-in-build @ `06d4503f6` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, a secure Test, a question with more than one part answered in a tool, after the last part | "Review all parts, then submit" above a button that says "Save answer". Nothing is lost: by the code the Test saves as the student types, before every move and before its own Submit. From before #954. Read in the code, not watched | no | student | heading `src/MultiAnswerGrader.jsx`:404, button `src/components/question/RichQuestionRuntime.jsx`:705 | none |
+
 ## Fifty-first gather, 14:46 UTC on 2026-12-24: 1 row since the fiftieth gather
 
 ### lane-recovery-turn-in-build @ `6c226429c` (1 new)
