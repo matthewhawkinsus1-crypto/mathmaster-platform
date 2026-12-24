@@ -4,7 +4,7 @@ Written by the rostering-designs audit lane. Newest first. Times are UTC, when e
 
 ## 2026-12-24 15:04 UTC: a correction to my comparison of reasons; Recovery cuts 6 and 1, row 21 and the O79 heading read
 
-**1. A CORRECTION.** My comparison of reasons (13:59) read only the records under switch-ledger/src/. It skipped those for the server's files, under switch-ledger/functions/. Done again in full, with the number of rows checked against a plain count: 40 steps from one form to the next, all of today's.
+**1. A CORRECTION.** My comparison of reasons (13:57) read only the records under switch-ledger/src/. It skipped those for the server's files, under switch-ledger/functions/. Done again in full, with the number of rows checked against a plain count: 36 steps from one form to the next, all of today's.
 - **The first answer stands:** no reason lost, and none changed where I had said "records only".
 - **The second did not.** I said one form claimed too much. Joined cut 1 had five reasons that also did, four of them in the server's records: they named Q196 for cut 1C's own mark, which no decision names, or did not say that the words still wait. Its lane found them, not I. They are mended below.
 
