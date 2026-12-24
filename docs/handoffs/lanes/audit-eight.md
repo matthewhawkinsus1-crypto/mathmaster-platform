@@ -227,6 +227,21 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### Grades 6 to 8, patches 6 and 7: questions that now have their picture (off, or drafts)
+
+On main `d542afea7b2f` with patches 1, 2, 3 and 5. Both sha256s (`b9c68b8ad7f2`, `1e732d3dc485`) and trees (`af7808b964df`, `abe3b92dc572`) match. Ledger 0 and lint 0 on each, workflow files parse. Off build: 783 of 783 files the same as patch 5's. All 180 tests in the picture and display files pass. The answer keys are audit ten's.
+
+**Patch 6, 18 questions: TAKE WITH CHANGES. Patch 7, five pictures and 24 questions: TAKE WITH CHANGES.** Three small things are owed, none in a question's answer.
+
+- **Owed 1 (patch 6, words cut off with large text).** The title under the two box plots in `7.12C overlap-interpretation`, "Minutes to get to school", loses its first and last letters: at 320 wide with 150% text, and at 360 and 320 with 200%. In the histogram of `6.12B shape-symmetric` the last label, "40–49", is cut at the right edge: at 320 with 150%, and at 390, 360 and 320 with 200%. Wrap the title as the graph titles already are, and keep the last label inside. The drawing code is patch 2's; these are the first questions I saw reach it.
+- **Owed 2 (patch 7, a test for what a screen reader is told).** I made the hidden table say a point was one mark further on than it is, and then made it name the wrong box in the set diagram. Its tests stayed green both times. A student who cannot see the picture has only that table, so the test should work out the answer from it too.
+- **Owed 3 (patch 7, one rule).** The server says it refuses points that touch, but it lets two lettered points stand half a mark apart. On a line with 21 marks the letters print on top of each other at every width but a laptop's, and there too at 150%. No draft question does this. Refuse lettered points closer than the letters are wide, or raise the limit.
+- **What reads well:** I drew 126 questions, three draws of each, and eleven pictures at the limits, at 1366, 390, 360 and 320 wide with 100%, 150% and 200% text: 1,152 drawings measured. Apart from the above, no word leaves its picture or touches another, except a made-up name of eighteen W's. I also looked at them on a phone screen in light, and at one of each new kind in dark and in a contrast theme. Shaded parts, plus and minus chips and points can all be told apart without color.
+- **Every question needs its picture,** with one exception that was so before: `8.11A causation-error` can be answered by knowing the rule. The right answer moves from draw to draw in the set diagrams, the shapes and the scatterplots.
+- **Raised, not owed:** in `8.11A association-description` "Nonlinear association" is offered and is never right. In `7.4C ratio-must-hold-everywhere` and `7.4A check-every-step` the last row is always the one that breaks, so a student who meets either twice can answer without the table.
+- **Planted faults in patch 7:** 10 of 12 red; the two green ones are owed 2.
+- Not run by me: the full suite (the lane's was still running), a real screen reader.
+
 ### Written opinion: the design "an unfinished answer uses no try" (Q364, no code yet)
 
 `docs/plans/2026-12-24-unfinished-answer-uses-no-try.md` at `4665179d2`. **Good to build once four things in it change.** The main rule is right: name a missing part only from the question the student has, never from the key.
