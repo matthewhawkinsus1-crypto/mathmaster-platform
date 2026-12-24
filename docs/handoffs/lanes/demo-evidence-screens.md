@@ -6,7 +6,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 **This page and two messages said CI picks 8 browser jobs for row 37 and does not pick `teacher-large-text`. That was wrong.** CI picks 70. The 8 were what this lane's own filter by name let through. It was meant to hold the 9 whose drivers open the screen; a slash in a name dropped `browser-teacher-large-text/2`.
 
-- **That ninth job has not run on row 37 alone.** It passed on row 37 WITH row 53, on `498674247c56`. It is now in the run under way on `df50a21a8c9c`.
+- **That ninth job has now run on row 37 alone, and passes:** `main` `df50a21a8c9c`, tree `5ec6cef6b227`, rig `ea9fbd901`, 952 seconds, no alarm, finished by 09:31 UTC.
 - **The patch, its hash, its trees and every other result stand.** The rows below are corrected. The lanes lead is told.
 - **Every earlier list was checked for the same slip: no other job was dropped.** The 19 for rows 37 and 53 hold every job whose log shows either screen. The list for the twelve left out four that CI picks (graph feature rush, graph the line, systems rush screens, `response-formats`), on purpose and said below; all four passed on `716113f5d045`.
 - **The filter now takes whole job names** and stops, before anything runs, if a name is not one CI picks or the list that comes back is not the list asked for.
