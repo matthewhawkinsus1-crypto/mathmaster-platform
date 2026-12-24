@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-24, 04:16 UTC: `EDITOR-THREE-TOGETHER` is run in full, all green
+
+**On the exact cut:** the patch alone on main `498674247c56`, tree `84d87ad2ea25`, sha256 `c5e46b44e995`.
+
+- **Platform suite:** 22,557 run, 22,555 passed, 0 failed, 2 skipped, exit 0.
+- **Emulator suites:** 38 of 38 exit 0. **Plain checks:** 20 of 20 exit 0 (the tools tests, the release audits, lint, the Firebase build, `ledger:switches` among them).
+- **Browser jobs:** `teacher` and `question-editor`, 2 of 2. **First load:** 0 bytes on all three pages.
+- **Not run here:** the rest of the browser list on this cut alone (it ran on all twenty-one joined, on `5083a3cd6aac`), and no suite on `60a4f37aa616`, where the patch applies with the same hash (tree `712e98eb4f5c`) and shares no file with what moved.
+- **Next, running by itself:** the thirteen layout jobs, then the full suites, on all twenty-one joined, tree `a9959cd7f051`.
+
 ## 2026-12-24, 02:58 UTC: every joined ledger record is in key order
 
 **The lead, 02:50 UTC, in short:** a joined ledger record out of key order passes `ledger:switches` and fails `tests/platform/switchLedger.test.mjs`. Run that test on every second form cut today; send nothing if green.
