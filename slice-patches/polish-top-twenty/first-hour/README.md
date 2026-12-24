@@ -13,7 +13,9 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 
 ## Row 10: the Gradebook keeps the lesson a teacher chose
 
-**Question for the owner:** *A teacher chooses a lesson in the Gradebook, looks at another screen and comes back. Today the Gradebook is on a different lesson and does not say so. May it stay on the lesson they were on? Yes or no.*
+**Question for the owner:** *A teacher chooses a lesson in the Gradebook, looks at another screen and comes back. Today the Gradebook is on a different lesson and does not say so. May it stay on the lesson they were on? It also stays on a lesson the Gradebook picked itself or a link opened, so a lesson that opens later that day shows only when the teacher picks it or loads the page again. Yes or no.*
+
+**Audit three, 24 December: TAKE once the owner says yes.** The question's third sentence is theirs.
 
 - Both views. No word, button or grade changes.
 - Each class keeps its own lesson until the page is loaded again. The first time a class is opened, the Gradebook picks the lesson as today. A student who was open is closed, as today.

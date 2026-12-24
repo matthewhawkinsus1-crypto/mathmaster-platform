@@ -2,11 +2,13 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-24, 09:15 UTC: row 6 cut again; the open follow-up reproduced
+## 2026-12-24, 09:00 UTC: row 6 cut again; the open follow-up reproduced
 
 **Row 6, second cut:** `take-off-the-follow-up-list.patch`, sha256 `a313aa46e03074492973fa6743a983be3ab1bcd47688f95b2c256f19a8283307`, tree `c8f3c509aa2deff41089a432c3a552743fde9161`. The first cut, below, is **not to be taken**: about a week later a follow-up taken off the list would have come back as owed in the new view. Found here, before any audit answered. Rows 10 and 6 together: tree `590aac5778a04fc7c00b4f00b53c4e91e4562ea0`. Checks again: own tests 6 of 6, five breaks red, ledger exit 0, 0, 0 and -8 bytes, the browser check green in both views. No rule, index or server function changes.
 
 **Reproduced, no patch: a contact saved for a parent follow-up leaves it open.** Both views. A teacher fills in the contact, saves it, is told it was recorded, and the follow-up is still owed. Detail in the first-hour README.
+
+**Row 10, audit three: TAKE** once the owner says yes (`e97be90828d1`). Added to its question, at their word: the Gradebook also stays on a lesson it picked itself, so one that opens later that day is not shown until the teacher picks it or loads the page again.
 
 **The full platform suite** was stopped for the new cut and started again on both together, tree `590aac5778a0`.
 
