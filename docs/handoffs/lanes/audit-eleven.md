@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| TEST-IN-CLASS-TILES for the base after set A, second cut (screens lane, at `1503e203a`) | `4c10f187a03b…` (first 12, as fetched) | row 459's second cut on `3641bbfb520f` | `7efdb5bcad52` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** for bytes and for the new rule in a Test. Only context lines of one test file moved. The edge is now held by a test in row 459's patch: my fault is red. Replaces `a2a111385e4a` |
+| ROW-459-morning-after-a-lesson for the base after set A, second cut | `df5d26a7192f…` | "Your school" on `3641bbfb520f` | `895ae0ef174a` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** as before. Both changes made, tests only: 21 lines in two test files, no program line. Walk 52 of 52; the order reversed in the new Home is red, 4. Replaces `cdea2a9edf04` |
 | LC-ROW-638-ONE-ROOM-COUNT, one count of the room in both views (Live Challenge lane, at `ec3472c6b`) | `f023c9be478a189d5c7be073a17cd67d1a644996654f42b8d8e33321d95bff7e` | `c8c7f3daa0b0` (a base that is no longer the landing one) | `26c87b8902e7` (matches) | **NOT YET, three things:** (1) it and ROW-459 change the same lines of `LiveClassMonitor.jsx` and `homeModel.js`, and it does not apply on row 459; whichever lands second needs a real join, and the two rules must be made to agree; (2) the first load grows, **student Home +194 bytes, teacher Home +248** (names normalised), which the lane did not state and the owner must say yes to by number; (3) one test, for "all periods together". The fix itself is right and I reproduced the fault. Test names removed: 0 (ninety-second round) |
 | Teacher Home patches 1 to 8 (teacher view lane) | as rounds 88 and 90 | the landing base after set A | as rounds 88 and 90 | **TAKE.** Both conditions are met: the lane's full suite on `115d11c809a5`, 25,351 passed, 0 failed, 2 skipped; and the owner's Q491, yes to patch 01's words as I read them. The run was on the base `c8c7f3daa0b0`; the trees on the later bases differ from it only by other lanes' files |
 | TEST-IN-CLASS-TILES for the base after set A (screens lane, at `1a7954fcc`, `slice-patches/after-set-a/`) | `a2a111385e4ad2d7c67b1f46c2f1369bafc73e083cb0d6a44f451584c3b4aa29` | row 459's tree `88aea8b8f071` | `812617803a5a` (matches) | **TAKE WITH ONE CHANGE:** a test for the edge of its one new rule. In a Test the student who left a lesson reads plain: held, fault red. That the same student stays amber when the class simply has nothing open: held by nothing, fault green in 142 tests and three walks. The new rule is the owner's to see. Test names removed: 0 (ninety-first round) |
@@ -6109,6 +6111,23 @@ Since the ninetieth round the integrator has stated two more bases after set A: 
 they differ from `3641bbfb520f` only in one inventory row and test files that none of the cuts I hold
 touches, and the integrator checks that at apply time. I have not rebuilt either, and the trees on this page
 for `3641bbfb520f` are not the trees that will land.
+
+## Row 459 and Test tiles, second cuts on the base after set A, 24 December
+
+Screens lane at `1503e203a`. Row 459 `df5d26a7192f`, Test tiles `4c10f187a03b`, the standards page unchanged
+(`180545f00aa0`). On the `3641bbfb520f` I rebuilt: `895ae0ef174a`, `7efdb5bcad52`, `254b8acfee7e`, as stated;
+ledger 0 each; lint 0. Against the first cuts no file under `src` or `functions` differs: 20 lines added to
+the row 459 walk and 1 to `nothingOpen.test.mjs`.
+
+- **The order in Home:** the walk, on my harness, 52 of 52 twice. With the order reversed in
+  `NewTeacherHome.jsx`: red, 4. The lane reports the same for `TeacherHome.jsx`; I did not run that one.
+- **The edge of the Test rule:** with the rule made to apply whenever nothing is open, the platform test is
+  red. It was green before.
+
+**Both are TAKE when the lane's full suite is clean, with the owner's yes** where named before; the new rule
+in a Test has gone to the owner through the integrator. The lane also states trees on the integrator's base
+`62ee00308b54` (`ec8351a7c056`, `66627a2bbb71`, `1ce4eaa2e80f`); I have not rebuilt that base. Both still
+meet LC-ROW-638 (ninety-second round).
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
