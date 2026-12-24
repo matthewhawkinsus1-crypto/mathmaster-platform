@@ -308,7 +308,7 @@ Base `0ebb7031917e` (tree `62ee00308b54`). Both **TAKE**; these replace every ea
 - **None of the four loosens a check.** F3 waits for the question's Language tools row, and F41-more for the tries left, where each waited a set time; what they check is the same. F41 now also looks for the reason for a skill, which I had raised.
 - **Run on both groups:** 57 of 57 cases; ledger 0 on each; lint 0. F41 goes red when the reason is shown, and F3 when the result's scroll margin is taken out. F3 and F41-more passed three runs of three with five busy programs beside them on four cores.
 - **Raised by the lane, not built:** in My Math Path the Language tools row can arrive after a student has answered, and then moves the page down by 52 px. It was there before these patches.
-- **Not run:** the full suite.
+- **Full suite, the lane's report, not run by me:** on the earlier cuts at `c8c7f3daa0b0`, group 2 alone 23,248 pass, both groups 23,252 pass, 0 fail and 2 skipped in each, each run in two parts. None on the firm base.
 
 ### New courses: the grid's numbers on a phone (`PRECALCULUS-F4B-GRID-ON-A-PHONE`, behind `NEW_COURSES`, off)
 
