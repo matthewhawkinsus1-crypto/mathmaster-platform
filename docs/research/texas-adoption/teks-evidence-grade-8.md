@@ -62,6 +62,8 @@
 - Not every question that fits is listed. 156 of the 227 families are cited.
 - The 7 process standards (8.1A to 8.1G, 42 parts) are left out. Nothing here checks them.
 
+**Missing pictures were checked on screen.** On 24 December 2026 another session opened all 227 questions in a [local build](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/fd3b50a5b/docs/handoffs/lanes/grades-6-8-pictures-check.md). In 15, the words name a picture or table and nothing is drawn.
+
 **Every question family** is in [`grade8_pathQuestionBank_seed.json`](../../../functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json), as it stood on the main branch at commit `5083a3cd6`.
 
 ---
@@ -240,9 +242,8 @@
 | Not verified | What would settle it |
 |---|---|
 | That a state reviewer would agree with each "Yes" and each "Partly" | A Texas math specialist reads the table |
-| That students can open every one of these today. I read the files, not the running site. | Someone opens a sample on the live site |
+| That students can open every one of these on the live site. All 227 opened in a [local build check](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/fd3b50a5b/docs/handoffs/lanes/grades-6-8-pictures-check.md) on 24 December 2026, by another session. | Someone signs in and opens a sample on the live site |
 | Teacher materials. The state asks for coverage in student **and** teacher materials. I looked only at student questions. | A second pass over the teacher guides |
-| That no picture appears on screen. Some questions open a graph or number line for the student to use. The rest carry a table or only words. I found nothing in the app that draws a picture for them. | Someone opens a few on the live site |
 | That this is the state's newest grade 8 list | See [the breakout lists](README.md#the-states-breakout-lists) |
 
 [ph3]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/publishers/imra-publisher-handbook/phase-3-instructional-materials-review

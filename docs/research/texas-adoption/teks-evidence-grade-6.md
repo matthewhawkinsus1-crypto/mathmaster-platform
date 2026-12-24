@@ -11,7 +11,7 @@
 | **No**, nothing found | **42** |
 
 - **The practice bank has nothing on seven of the eight money standards** (6.14A, B, D, E, F, G and H). That is 17 parts.
-- **The main weakness is pictures.** Grade 6 standards often name a number line, a grid, a dot plot or a model. Our questions mostly describe the picture in words.
+- **The main weakness is pictures.** Grade 6 standards often name a number line, a grid, a dot plot or a model. Where one is needed, our questions mostly describe it in words. [A screen check](#how-to-read-the-table) found 24 questions that name a picture or table and draw nothing.
 - **Area and volume use only whole-number lengths.** The state asks for "positive rational numbers", so all ten parts of 6.8C and 6.8D are "Partly".
 - **13 of the 52 standards have a "Yes" for every part.** 19 of the "Yes" parts have only one question family behind them. In a full state review a publisher must give "at least two citations for each breakout" ([Handbook, phase 3][ph3]).
 - **There are no grade 6 lessons.** Everything here is from the practice bank. One Algebra I lesson question carries a grade 6 tag. It is not counted.
@@ -70,6 +70,8 @@
 - **Question families** are shown by the last part of their name. A standard in brackets means the family is tagged to that standard, not this one.
 - Not every question that fits is listed. 198 of the 237 families are cited.
 - The 7 process standards (6.1A to 6.1G, 42 parts) are left out. Nothing here checks them.
+
+**Missing pictures were checked on screen.** On 24 December 2026 another session opened all 237 questions in a [local build](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/fd3b50a5b/docs/handoffs/lanes/grades-6-8-pictures-check.md). In 24, the words name a picture or table and nothing is drawn. Two more draw a plain table where the words say stem-and-leaf plot or histogram.
 
 **Every question family** is in [`grade6_pathQuestionBank_seed.json`](../../../functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json), as it stood on the main branch at commit `5083a3cd6`.
 
@@ -318,9 +320,8 @@
 | Not verified | What would settle it |
 |---|---|
 | That a state reviewer would agree with each "Yes" and each "Partly" | A Texas math specialist reads the table |
-| That students can open every one of these today. I read the files, not the running site. | Someone opens a sample on the live site |
+| That students can open every one of these on the live site. All 237 opened in a [local build check](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/fd3b50a5b/docs/handoffs/lanes/grades-6-8-pictures-check.md) on 24 December 2026, by another session. | Someone signs in and opens a sample on the live site |
 | Teacher materials. The state asks for coverage in student **and** teacher materials. I looked only at student questions. | A second pass over the teacher guides |
-| That no picture appears on screen. Some questions open a graph or number line for the student to use. The rest carry a table or only words. I found nothing in the app that draws a picture for them. | Someone opens a few on the live site |
 | That this is the state's newest grade 6 list | See [the breakout lists](README.md#the-states-breakout-lists) |
 
 [ph3]: https://tea.texas.gov/curriculum-and-instruction/instructional-materials/publishers/imra-publisher-handbook/phase-3-instructional-materials-review

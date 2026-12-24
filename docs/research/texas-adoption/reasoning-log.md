@@ -183,7 +183,7 @@
 - **The second choice: "write" and "make".** When the state says write, make or give, and the student only picks or reads, I marked "Partly". When it says describe or explain, picking the right reason counts as "Yes".
 - **The third choice: rational numbers.** When the state's words say rational numbers and every number we use is whole or an integer, I marked "Partly". I checked the number ranges to be sure.
 - **What could change the count.** A kinder reader could move many "Partly" parts to "Yes". A stricter one could move some "Yes" parts down, because one question may use only part of the range. The "No" parts are the firmest.
-- **What I am not sure of.** I read the files, not the running site. If the site adds pictures I did not find, some "Partly" parts become "Yes".
+- **What I am not sure of.** I read the files, not the running site. If the site adds pictures I did not find, some "Partly" parts become "Yes". **Settled later the same day:** another session opened all 676 questions in a [local build](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/fd3b50a5b/docs/handoffs/lanes/grades-6-8-pictures-check.md). 54 name a picture or table and draw nothing. I read its list against my tables and no answer changed. The live site is still not checked.
 - **Counting reasons.** Some parts fall short in two ways. The table of reasons counts each part once, under the reason I judged the main one.
 
 ## 23. What a visiting coordinator will ask

@@ -1,6 +1,6 @@
 # What a visiting instructional coordinator will ask, and our true answer today
 
-> **Research to inform the owner, not legal advice.** Written 24 December 2026 by an AI assistant. **No Texas math specialist has checked the counts.** I read files, not the live site. State sources were read on 22 December 2026. Lines marked **NOT VERIFIED** are not safe to say yet.
+> **Research to inform the owner, not legal advice.** Written 24 December 2026 by an AI assistant. **No Texas math specialist has checked the counts.** I read files. Another session opened the grade 6 to 8 questions in a local build. Nobody has checked the live site. State sources were read on 22 December 2026. Lines marked **NOT VERIFIED** are not safe to say yet.
 
 **In plain words:** lead with Algebra I and II. Offer grades 6 to 8 as practice only. Say "a supplement", never "a full course".
 
@@ -16,7 +16,7 @@ A **standard** is one lettered item, such as A.5(A). The state splits each one i
 | [Grade 7](teks-evidence-grade-7.md) | 74 of 163 | 15 of 43 | The same. |
 | [Grade 8](teks-evidence-grade-8.md) | 57 of 110 | 18 of 45 | The same. |
 
-**NOT VERIFIED, all five rows:** that a specialist would count the same way, and that students can open every question today.
+**NOT VERIFIED, all five rows:** that a specialist would count the same way, and that students can open every question on the live site.
 
 **Take care with our own older numbers.** Our [alignment summary](../../commercial/teks-staar-alignment-summary.md) says 45 of 52, 40 of 43 and 43 of 45 standards for grades 6, 7 and 8. Those count standards with at least one tagged question family. They do not mean the standard is met.
 
@@ -31,9 +31,11 @@ A **standard** is one lettered item, such as A.5(A). The state splits each one i
 The choice of these three is my judgment.
 
 **1. "Open a grade 6 data question. Where is the dot plot?"**
-- **True answer:** "Many of our middle school questions describe the picture in words. They do not show it."
+- **True answer:** "Some of our middle school questions name a picture and only describe it in words. We found 54, out of 676."
 - **Source:** [grade 6 table](teks-evidence-grade-6.md#what-is-missing). A missing picture, plot or model is the main reason 44 grade 6 parts fall short.
-- **NOT VERIFIED:** that no picture appears on the live site. Another lane is checking this in a local build.
+- **Checked on screen:** all 676 questions, in a [local build](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/fd3b50a5b/docs/handoffs/lanes/grades-6-8-pictures-check.md), 24 December 2026. The 54 are 24 in grade 6, 15 in grade 7 and 15 in grade 8. Two more grade 6 questions draw a plain table instead of the plot they name. Another 64 do draw the table, graph or number line they name.
+- **Do not open these in a visit.** The list is in the same check.
+- **NOT VERIFIED:** the same on the live site.
 
 **2. "You say every Algebra standard has practice. Who checked, and can I see each part?"**
 - **True answer:** "No outside specialist has checked it yet. Here is our own draft, with the gaps marked."
