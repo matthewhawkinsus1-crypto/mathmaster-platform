@@ -41,6 +41,20 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 14:46 UTC: this lane is stopped; nothing is running and nothing is being built
+
+Under the lanes lead's rules of 24 December: a new build needs a claim first, and a lane with nothing left on lines 1 to 3 of the priority list stops.
+
+| Item | View | Where it stands |
+|---|---|---|
+| 437 (`55ed974b8c05`), 417 on it (`cc3e8a2cb0be`) | both | Finished. Owner's yes (Q347; Q388, first half), audit two TAKE. Waits for the integrator. Not named in the landing order |
+| "0 of 4" follow-up (`679743dd0540`) | both | Finished. Audit two TAKE. Waits for the owner's yes |
+| 26 (`ed6e7f6f8482`) | both | Built, audit two CONFIRMED. Long runs not started. Waits for the owner's yes |
+| Goals, evidence patches E1 to E3 and their helpers | both, switch off | Line 4. Frozen until January |
+
+- Last main each of the first four was tried on: `8397800f19fe`; all applied unchanged. Not tried on a later main.
+- Will not be started without a posted claim: the re-cut of 26's ledger records, its long runs, the January restack, and the pointer to Curriculum Pacing.
+
 ## 2026-12-24 13:20 UTC: no browser result reported here came from an empty run
 
 - The shared runner exits 0 when `--only` matches no job. Every log behind a result on this page was checked for the number of jobs that ran: joined patches 32 and 48; row 437, 12; row 417, 12; the "0 of 4" follow-up, 13 and 4; the two-view drives, 1 each. All equal the number asked for, with 0 not run.
