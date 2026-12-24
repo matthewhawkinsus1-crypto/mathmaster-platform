@@ -14,9 +14,11 @@
 
 **PATH-A is withdrawn (24 December).** #957 holds another lane's approved fix for the same fault. PATH-B is cut again to go on #957, and ASVAB-1 has a second cut for after #959. Audit two confirms the ASVAB-1 cut. It found a real fault in PATH-B: the record it writes is over Firestore's size limit for indexes, so the write would be refused in production. The fix is one entry in `firestore.indexes.json`, which needs the integrator's go-ahead. PATH-B is HELD, DO NOT TAKE, in every cut. STORED-RECORDS-FIT is a new test that counts the entries: it passes on `main` and is red on both cuts of PATH-B. Audit two also confirms REPORT-SAVED-PATH-SETTINGS `0e2a3ef21070…`. [What to take, and what ran](../../../slice-patches/README.md).
 
+**`main` is now `df50a21a8` (24 December), with #959 and #957 in.** [What to take now](../../../slice-patches/README.md) is one table. Row 384's clean full run is done and clean. Four ASVAB patches and the checker have second forms, for audit.
+
 **#959 mends 139 of the 148 known faults, and brings one new one.** The new one is `mm_asvab_mk_7_3A_balance_after_weekly_falls`: both signs are offered, and the question does not say which way is negative. The checker is cut again for after #959, with the changed answers read. Its test stays red on that one question until it is mended. [The numbers](../../../slice-patches/README.md).
 
-**`main` is now `60a4f37aa` (24 December).** Every live patch still applies as it is. The queued runs stay on `498674247`, which is green.
+**`main` before that was `60a4f37aa` (24 December).** Every live patch still applies as it is. The queued runs stay on `498674247`, which is green.
 
 **`main` before that was `498674247` (24 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES. None is on `main` yet. The browser list stays on `5083a3cd6`, where 35 of 70 jobs have passed and none has failed. What has not started runs on `498674247`. [The trees and the queue](../../../slice-patches/README.md).
 

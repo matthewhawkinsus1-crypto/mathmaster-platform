@@ -1,0 +1,199 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 2dbea904a7..d2e182879e 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -250,7 +250,7 @@
+ {"key":"08ed97b9b445bfa4#297","at":"+145633","box":"d","what":"mm_asvab_mk_8_5H_fare_a_proportional_rule_would_give: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#298","at":"+145786","box":"d","what":"mm_asvab_mk_8_5H_change_that_would_make_a_charge_proportional: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#299","at":"+145910","box":"d","what":"mm_asvab_mk_8_5I_equation_for_a_tank_that_gains_and_loses: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#3","at":"+3268","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#3","at":"+149773","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: the one draw with two right options is left out. No grader changes."},
+ {"key":"08ed97b9b445bfa4#30","at":"+17084","box":"d","what":"mm_asvab_ar_7_4E_kilograms_to_pounds_total: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#300","at":"+146040","box":"d","what":"mm_asvab_mk_8_5I_input_where_a_linear_rule_reaches_zero: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#301","at":"+146193","box":"d","what":"mm_asvab_mk_8_5I_falling_line_written_as_a_rising_one: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -1349,6 +1349,7 @@
+ {"key":"e8e5d1f2eb380883","at":"+65807","box":"d","what":"mm_asvab_mk_8_5H_table_of_a_real_situation: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"e905a06a8aa6c83a","at":"+105675","box":"d","what":"mm_asvab_ar_6_5A_drawn_length_from_a_budget: inches on the plan and inches of fence were not told apart. The prompt now says inches on the plan."},
+ {"key":"e92d8e775886ef97","at":"+71839,3","box":"d","what":"mm_asvab_mk_8_8A_inequality_with_both_sides: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"eaa2c2210b97d9e9","at":"+27436,2","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: the one draw with two right options is left out. No grader changes."},
+ {"key":"ead154438ce32e24","at":"+81775","box":"d","what":"mm_asvab_mk_A_3F_about_when_two_plans_cost_the_same: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"ead650863125c37d","at":"+143502,2","box":"d","what":"mm_asvab_mk_8_5A_length_that_matches_another_cost: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"eada468dfb0e5764","at":"+81071","box":"d","what":"mm_asvab_mk_A_3C_what_the_horizontal_crossing_stands_for: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+new file mode 100644
+index 0000000000..63f4e49f80
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+@@ -0,0 +1,5 @@
++# a fraction as a quotient
++
++- **Box (d), a fix.** One ASVAB practice question could draw 4 over 2, where 4 - 2 is right as well as 4 divided by 2. That one draw is left out. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** College & Career practice tests take it with the next functions deploy. My Math Path takes it when an administrator presses "Refresh ASVAB release" after that. It waits for the owner.
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index 1eb1c1bac0..cfa5986284 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -2434,7 +2434,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 1,
+@@ -2478,7 +2478,8 @@
+     },
+     "derived": {},
+     "constraints": [
+-     "a!=b"
++     "a!=b",
++     "a!=b*(a-b)"
+     ]
+    },
+    "assessmentItemFormat": "multipleChoice",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 93c5859551..bc23e571c0 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -27389,7 +27389,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27433,7 +27433,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 93c5859551..bc23e571c0 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -27389,7 +27389,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27433,7 +27433,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index 7f6f62f271..85610f4c54 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -600,6 +600,7 @@ mk('6.2D', 'order-mixed-signs', {
+ // A fraction is a division.
+ 
+ mk('6.2E', 'fraction-written-as-a-quotient', {
++  familyVersion: 3,
+   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'symbolic',
+   prompt: 'Which division has the same value as $\\frac{{{a}}}{{{b}}}$?',
+   generator: {
+@@ -608,7 +609,8 @@ mk('6.2E', 'fraction-written-as-a-quotient', {
+       b: { type: 'int', min: 2, max: 40 },
+     },
+     derived: {},
+-    constraints: ['a!=b'],
++    // 4 over 2 is 2, and so is 4 - 2.
++    constraints: ['a!=b', 'a!=b*(a-b)'],
+   },
+   choices: [
+     { label: plain('{{a}} \\div {{b}}'), correct: true },
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 93c5859551..bc23e571c0 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -27389,7 +27389,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27433,7 +27433,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+diff --git a/tests/platform/asvabFractionAsAQuotient.test.mjs b/tests/platform/asvabFractionAsAQuotient.test.mjs
+new file mode 100644
+index 0000000000..8fc2fbf7e2
+--- /dev/null
++++ b/tests/platform/asvabFractionAsAQuotient.test.mjs
+@@ -0,0 +1,47 @@
++/*
++ * "Which division has the same value as 4/2?" offered 4 - 2 as well as 4 ÷ 2. Both
++ * are 2. One version in 3,394 showed it, so every version is walked here.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, evaluateExpression, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2E_fraction_written_as_a_quotient'));
++const versions = Array.from({ length: 60 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('in every version one option has the value of the fraction', () => {
++  const { a, b } = template.generator.parameters;
++  let walked = 0;
++  for (let top = a.min; top <= a.max; top += 1) {
++    for (let bottom = b.min; bottom <= b.max; bottom += 1) {
++      if (!template.generator.constraints.every((rule) => evaluateExpression(rule, { a: top, b: bottom }) === 1)) continue;
++      walked += 1;
++      const right = [top / bottom, bottom / top, top * bottom, top - bottom].filter((value) => Math.abs(value - top / bottom) < 1e-12);
++      assert.equal(right.length, 1, `${top} over ${bottom}`);
++    }
++  }
++  assert.ok(walked > 3300, `${walked} versions`);
++});
++test('the four options are the four ways of joining the two numbers, and the division is marked right', async () => {
++  for (const question of versions) {
++    const [top, bottom] = numbersIn(question.prompt);
++    assert.deepEqual(question.choices.map((choice) => choice.label).sort(), [`$${top} \\div ${bottom}$`, `$${bottom} \\div ${top}$`, `$${top} \\times ${bottom}$`, `$${top} - ${bottom}$`].sort());
++    assert.deepEqual(await markedRight(question), [`$${top} \\div ${bottom}$`]);
++  }
++});

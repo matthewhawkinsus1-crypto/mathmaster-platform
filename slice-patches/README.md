@@ -44,6 +44,29 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `df50a21a8` (24 December): what to take now
+
+#959 and #957 are on `main`. This table is the one to use; the older ones are history.
+
+| Patch | Tree on `df50a21a8` | sha256 | State |
+|---|---|---|---|
+| `ASVAB-1-ON-CONTENT-FIXES-2.patch` (row 384) | `6c8878391c4a` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | applies as it is. Audited, clean full run. HELD for the owner's word on what his page left out |
+| `ASVAB-2-SECOND-DRUM-AFTER-959.patch`, on ASVAB-1 | `87a79758495e` | `bcfeaf10e2fd52322d7de046826b23d9cd6afccbd9cd6b9c60b2e4cd897abd38` | second form, for audit. Waits for the owner's yes |
+| `ASVAB-3-FRACTION-QUOTIENT-AFTER-959.patch`, on ASVAB-2 | `2627287a75ce` | `fae0d470b3e64b6d38e9fce5509b4e8416764e57bafb6915c09dbf16edeb9c55` | the same |
+| `ASVAB-5-LEAST-NEGATIVE-AFTER-959.patch`, on ASVAB-3 | `45a2e9d50036` | `0a7d24806d8b7acb91bbf596ee501a7bcfbeee1837d5a07d91defe327da72584` | the same |
+| `ASVAB-6-ANGLE-BESIDE-AFTER-959.patch`, on ASVAB-5 | `7d7633feacb3` | `8db7c0394dbcd9cd473c4cb8abd8f205e01dc62632a91874ef5a667711885455` | the same |
+| `WHOLE-BANK-CHECKER-AFTER-959.patch`, on the two SECURE-TEST patches | `99c05355751f` | `b318da299906ec4be43612ed5733408857f594ce7d4f20f4db97de3e842bfe69` | second form, for audit. Red on one question that came with #959 |
+| `EXAM-PRACTICE-COMES-LATER.patch` | `042291c49138` | `4735afb9e206a9123e087f7eb83b6e251c37d70f04c53f9c61c6a6d7483187c9` | applies as it is. No use without PATH-B |
+| `REPORT-SAVED-PATH-SETTINGS.patch` | `e1a539bd5d93` | `0e2a3ef21070b1147c5fe79f3f19c3d516333d3c95785db13cd871475b8c260c` | applies as it is. One of the merges changed `operatorToolDefaults.test.mjs` too; its tests pass |
+| `STORED-RECORDS-FIT.patch` | `621eb2d3bce7` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | applies as it is |
+| PATH-B, every cut | | | **DO NOT TAKE** |
+
+- **No longer used:** ASVAB-1 to 6 in their first cuts, ASVAB-FIVE-ON-MAIN, ASVAB-FIVE-OVER-CONTENT-FIXES, WHOLE-BANK-CHECKER in its first cut, PATH-A.
+- **What the second forms change:** only the ledger rows were joined, and the ledger note says when each of the two routes gets the question. The questions are the same.
+- **With the SECURE-TEST patches,** the factor box one is that lane's `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, `619a18daa34b…`.
+- **Ran:** after each ASVAB patch the ledger is clean and `switchLedger.test.mjs` passes, 14 of 14. With the four on ASVAB-1, 90 of 90 near tests pass.
+- **All together** (tree `90ffcedafcf2`): the ledger is clean. Of 138 near tests 137 pass. The one red is the checker's own test, on `mm_asvab_mk_7_3A_balance_after_weekly_falls`. The full run on this tree has started, with that one red expected.
+
 ### The checker, read against #959 (24 December)
 
 #959 may merge when green (Q396). The checker was run on `main` `60a4f37aa` joined with #959 at `3c68e39ae`.
@@ -110,10 +133,14 @@ The skill cards stick out past their panel in both views. That is not from this 
 
 ### Row 384, ASVAB-1: approved and held
 
-The owner said yes to this row on 24 December (Q347). It stays held until a clean full test run and a finished audit are written down. The file is `ASVAB-1-ACROSS-A-BRACKET.patch`, `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7`.
+The owner said yes to this row on 24 December (Q347). It stays held until a clean full test run and a finished audit are written down. **The file to use, now that #959 is on `main`, is `ASVAB-1-ON-CONTENT-FIXES-2.patch`, `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca`.** The first cut, `cd2942f8bb35…`, no longer applies.
 
-- **Audit: finished.** Audit two says TAKE on this same file: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, under "The five ASVAB questions".
-- **Clean full test run: going since 03:41 UTC, 24 December.** It runs the second cut, `ASVAB-1-ON-CONTENT-FIXES-2.patch`, on `main` `60a4f37aa` joined with #959 at `3c68e39ae` (tree `988390e10e32`): the platform suite, tests/tools, the plain checks, lint, build, the 38 emulator suites, and the 7 browser jobs CI picks for it.
+- **Audit: finished.** Audit two says TAKE on the first cut and CONFIRMED on the second: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, under "The five ASVAB questions".
+- **Clean full test run: done, 05:58 UTC, 24 December. Clean.** The second cut, `ASVAB-1-ON-CONTENT-FIXES-2.patch`, on `main` `60a4f37aa` joined with #959 at `3c68e39ae`, tree `988390e10e32`:
+  - Platform suite: 22,845 tests, 22,843 pass, 0 fail, 2 skipped.
+  - tests/tools, every plain check, the ledger, lint, build, the first-load check: exit 0.
+  - Emulator and rules suites: 38 of 38 exit 0. The 7 browser jobs CI picks for this patch: 7 of 7 pass.
+  - Part 3 of the platform suite was run twice. The first time one test failed because of the folder's name, `asvab1alone`: that test looks for the word in the whole path of each file. In a folder with a neutral name all 5,458 tests of that part pass, and that is the run counted here. `main` with #959 and without this patch fails the same way in a folder with that word in its name.
 
 **What a student sees, beyond what the owner's page says.** The page names the key, 18 to 29, and the refresh button. The patch also does this:
 
