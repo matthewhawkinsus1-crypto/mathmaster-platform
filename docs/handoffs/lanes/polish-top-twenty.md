@@ -2,6 +2,22 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 08:20 UTC: row 162 clean on `df50a21a8c9c`; the two load-sensitive jobs side by side
+
+**Main `df50a21a8c9c` is green on its own CI** (run 51521541943: 102 success, 0 failed, 3 skipped, read by the lanes lead).
+
+**Row 162, in the whole stack on `df50a21a8c9c`, tree `f5a8b6294227`, old rig, clean environment:** `browser-accessibility-math-tools-lab`, `teacher-new-view` (both its commands) and `work-view-opener-cover`: exit 0, no alarm. The patch waits on two words: the owner's on the one detail, the integrator's on the one line of `newTeacherViewParityJourneys.mjs`.
+
+**`pass3-live-challenge-shell` beside `pass3-graph-feature-rush`, nothing else running, main `7ce89961f5ce` and the stack on it (tree `8dc0fc27bab5`), taking turns, old rig:** all twelve jobs exit 0, no alarm.
+
+| Turn | Main: both jobs | Tap p95 (limit 150 ms) | Stack: both jobs | Tap p95 |
+| --- | --- | --- | --- | --- |
+| 1 | exit 0 | 47 ms | exit 0 | 55 ms |
+| 2 | exit 0 | 44 ms | exit 0 | 50 ms |
+| 3 | exit 0 | 58 ms | exit 0 | 55 ms |
+
+**The two earlier reds (207 ms, and the missed-round notice) did not come back on either side, so their cause is not found.** Three turns each can miss a rare red. Nothing here points at the patches, and nothing shows main going red either.
+
 ## 2026-12-24, 06:05 UTC: main is now `df50a21a8c9c`: all fifteen patches unchanged
 
 Main took nine merges (#956 to #959, #963, #945, #967 to #969). Its own CI had not finished. **All fifteen apply with the same sha256;** none is on main. Each alone: ledger exit 0, its own platform tests and `switchLedger.test.mjs` exit 0.
@@ -41,9 +57,7 @@ Main took nine merges (#956 to #959, #963, #945, #967 to #969). Its own CI had n
 
 **Rows 34 to 36 on `df50a21a8c9c`, tree `c73746d095bb`: clean** (06:46 UTC). The four browser jobs that open the projector or the medal, one at a time, exit 0: `live-challenge-option-b/browser`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `pass3-graph-the-line`. This lane's own checks (`check.mjs` rows 34, 34-long, 35 and 36) are green on all three forms: on main; after landing 4 with its record joined in scratch (`8d73c1021bd8`); and after the title patch too (`c45effc35163`, on the older main). The projector reads the same with either teacher view's styles. The polish fixes lane's `projectorTitleWholeJourneys.mjs` passes on the third form, 27 checks.
 
-**Row 162 on `df50a21a8c9c`: a false start of mine.** `teacher-new-view` and `work-view-opener-cover` ended red after two minutes: a port I had set for my own check leaked into the rig, so the app's server never came up where the drivers look, and they never ran. It says nothing about the patch. **RUNNING again since 06:55 from a clean environment,** with `math-tools-lab`, which had passed under the same slip.
-
-**After it, last:** the two load-sensitive jobs side by side, three times on main `7ce89961f5ce` and three with the stack.
+**Row 162 on `df50a21a8c9c`: a false start of mine.** `teacher-new-view` and `work-view-opener-cover` ended red after two minutes: a port I had set for my own check leaked into the rig, so the app's server never came up where the drivers look, and they never ran. It says nothing about the patch. Run again from a clean environment: the section above.
 
 ## 2026-12-24, 05:25 UTC: the eight approved patches alone, and where the other copies are
 
