@@ -32,8 +32,14 @@ One browser check follows #960's words: `publishedComesFirstJourneys.mjs`. The o
 | First load of A over that main, as downloaded | Sign-in 6 more, student Home 172 fewer, teacher Home 412 more |
 | 19 browser checks, on the cut before (tree `0bb41a1a240a`, without `HOME-SAYS-LATE-ANSWERS-WAIT`) | Pass |
 | 139 platform tests of the new teacher view | Pass |
-| Five browser checks, the new teacher view's among them | Running |
-| Full platform run | Running |
+| Five browser checks: `leftTheLesson`, `publishedComesFirst`, `proctorSubmit`, `newTeacherViewParity` (108 journeys), `journeys` | Pass |
+| Full platform run | 23,250 tests, 23,248 pass, 0 fail, 2 skipped (they need the emulator) |
+| Tool tests | 2,051 of 2,051 |
+| Emulator suites | Not run by this lane |
+
+## With #988's added line
+
+#988 gained one line in a browser test's stand-in (`classRewardsQaClientStub.js`) after these runs. No file here touches it, and all apply unchanged. The trees are then: main `fe80a054c4ce19cc43c6b9030189011f1597ca2b`; A `c8c7f3daa0b0b8f90c34019446260c81ce04a128`; B `f69bcb52526fcca90289b1fc75a1757d0af1e625`; 8 `9911336d70334ae70f97b9a15680195146949123`; 9 `09e521dae82104a30d48d15d41b9aa14e0de26f3`. The checks above were not run again for that line.
 
 ## If the owner says no to `HOME-SAYS-LATE-ANSWERS-WAIT`
 
