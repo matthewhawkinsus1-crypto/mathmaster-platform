@@ -2,6 +2,13 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 09:08 UTC: running on `df50a21a8c9c`, rig `ea9fbd901`
+
+The lanes lead asked at 09:09 UTC for whatever has not run on this `main`. Two runs, one after the other. **Neither has finished.**
+
+1. **Row 37 alone,** `MASTERY-MATRIX-SAYS-WEIGHTED`, tree `5ec6cef6b227`: the full suite, and the 8 browser jobs CI picks for it.
+2. **Every held patch of this lane together,** fifteen files, scratch tree `dcc655f58faff2451f717769f93bff9983ca79f8`: plain checks, the full suite, the emulator suites, and the 71 browser jobs CI picks for them. **It is for finding a red early. It is not a cut to land,** and each patch still needs its run on the exact cut. The fifteen fit in one order with only ledger records to join, and one word added where `CASE-REVIEW-UNFINISHED-COUNT` meets `CASE-REVIEW-ANSWERS-WAITING`. Ledger exit 0; its own test and the patches' own platform tests, 86 of 86.
+
 ## 24 December 2026, 08:14 UTC: `main` `df50a21a8c9c` is green
 
 Its own CI run `51521541943` finished: 102 success, 0 failed, 3 skipped, by the lanes lead's reading. Every result on this page made on it stands. The next browser run here is on **rig `ea9fbd901`**, taken with no run under way; its own proof passes. No browser job has run on it, or on `c37cab0f2`, yet.
