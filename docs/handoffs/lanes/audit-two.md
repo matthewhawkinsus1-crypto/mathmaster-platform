@@ -115,6 +115,28 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
 
+## Main moved to `60a4f37aa616` (#966, #965): every patch still applies
+
+Same files, same sha256, each ledger 0. **No patch here changes a file that this move changed.** Trees built here; results on `498674247c56` stand, by the lead's rule.
+
+| Patch | Tree |
+| --- | --- |
+| COMBINED-APPROVED-NINE; FUNCTION-CARDS-IN-THE-LAB on it | `ce96a6b5d8b1`; `6e7c6793d28b` (ledger 0 on the nine; 1 from main until the nine is there, as its lane says) |
+| STORED-RECORDS-FIT | `e27a2f99bca8` |
+| WEEKLY-PATH-NO-EMPTY-CHOICE; Q253; WEEKLY-PATH-SETTINGS | `d052bde83585`; `e908ce38f31f`; `fc0df94e6c4a` |
+| CCMR-COUNTS; both QUESTION-BENCH; HONORS-MIX | `de9f87217d0b`; `9800fad52feb`; `6c5bd5ad6457` |
+| RECEIVED-COUNTS; CASE-REVIEW | `d03c3fdaf7cc`; `75afe086bf8e` |
+| TEST-SCRATCHPAD; LOADING-THE-TOOL; STAAR-TASK-CARD-PINNED | `e2f7e2948cdc`; `2b0ccad53e68`; `e6c7de1da75e` |
+| REVIEW-ASKS-FIRST; REVIEW-TITLE-ONCE; ASSIGNMENT-MENU-FITS | `94154d8b3546`; `b588178e8589`; `079fdf2492fc` |
+| ONE-SUBMIT alone; LETTER-ALONE-FINISHES with its words | `a7b501d3ea45`; `fd8f0ee429db` |
+| The two secure-test patches; with the checker | `b2e1b95bc671`; `cb5f0c784f51` |
+| The regression patch on SIMILAR-PROBLEM; the exam sentence | `3c2da9134022`; `e017be2189d1` |
+| REPORT-SAVED-PATH-SETTINGS; the repair pair with its record | `51d033f2652e`; `2230e3c45a91` |
+
+#965 changes how the calculator closes on Escape. Three patches above change screens that draw the calculator: the nine, TEST-SCRATCHPAD and STAAR-TASK-CARD-PINNED. I ran their platform tests again here, with every test that names the calculator: 402, 406 and 402, 0 fail. The browser jobs that open those screens are for their lanes to run again on this main.
+
+PATH-B (held) and ASVAB-1 sit on open pull requests and were not rebuilt here.
+
 ## STORED-RECORDS-FIT: TAKE
 
 **Covers:** `claude/lane-whole-bank-checker` at `96bbe3613`, `slice-patches/STORED-RECORDS-FIT.patch`, sha256 `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55`, on main `498674247c56`. My tree is `6fe2ec6d8458`, the lane's. Ledger 0. Three files, all under `tests/`; the app and the functions do not change.
