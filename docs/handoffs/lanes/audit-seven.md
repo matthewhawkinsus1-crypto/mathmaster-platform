@@ -375,7 +375,9 @@ Owed at the next cut: the newer test files move to the made-up administrator, an
 
 `AUDIT-SERVER-MARKED-ONLY.patch` at `bfb8712b4`, sha256 `4045252e2d64`, against the cut before, `99b1e9ec8a5a`. Outside the switch ledger all 206 added and removed lines are the same, and so are the lines around them. In the ledger one record is joined.
 
-I rebuilt its base step by step: `e27e20318380`, `970b418ca9c1`, `e430e057adf8`, `7227db2fee12`, `fe80a054c4ce`, `c8c7f3daa0b0`. The tree after the patch is `844bb580283b`, as stated. Lint 0, ledger 0, its platform file 4 of 4. The full suite on this cut is the lane's to run, not mine.
+I rebuilt its base step by step: `e27e20318380`, `970b418ca9c1`, `e430e057adf8`, `7227db2fee12`, `fe80a054c4ce`, `c8c7f3daa0b0`. The tree after the patch is `844bb580283b`, as stated. Lint 0, ledger 0, its platform file 4 of 4. The full suite is the lane's run, not mine.
+
+**Corrected, `aebe8d7cb`, sha256 `531187fc7358`, tree `1561596618f3`: use this one.** The lane's full run on the cut above found six ledger rows out of key order. I had missed them: the ledger script does not check the order, and I had not run `switchLedger.test.mjs`. The new cut holds the same 29 rows, now in order, and nothing else differs. The ledger tests and the patch's own pass, 18 of 18. The lane's full run before the sort: 23,254 tests, 23,251 pass, 2 skipped, and that 1 failure.
 
 ## Not run
 
