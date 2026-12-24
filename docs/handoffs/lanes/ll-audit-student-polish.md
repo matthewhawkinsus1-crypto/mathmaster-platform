@@ -18,6 +18,8 @@ Main moved by 54 files: deletion leftovers, and the calculator closes on Escape.
 | the four sheets, the strip, TEST-TOOLS, form 2 | `c8c2aef00f17`, `f3a26b305159`, `37c59f45385d`, `fdd7580dd5d7` |
 | older Safari, its notice | `e63151d82af4`, `dd63498d839d` |
 
+**The ledger's own test,** `switchLedger.test.mjs`, which also checks the order of the entries: 14 of 14 on plain main and on the steps in the table, second forms included, and with the one-pull-request ledger file on (`ed3a18fd03a7`). Two entries swapped on purpose turn it red. From now on I run it on every second form.
+
 **The sheets beside the changed calculator,** on `f3a26b305159`: the sheet's room 58, the strip 53, the calculator's keypad 96, all exit 0; 49 platform test files 448 of 448. With both open, one Escape closes the calculator and leaves the sheet, and so does an Escape pressed at once after opening it: two calculators at three sizes, on the made-up page, not in a secure Test.
 
 ### Student screens, set one on main `498674247c56`, 2026-12-24, 02:35 UTC
