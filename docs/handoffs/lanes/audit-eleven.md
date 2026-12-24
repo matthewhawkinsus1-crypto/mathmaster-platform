@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Joining date, step 1: the server saves `classJoinedAt` (teacher view lane, at `092c95273`) | `97d5c8f29ee8c11f8725f9e1ff3f14821438daab5e966594fb1ae66bd5827ca0` | main `df50a21a8c9c`, tree `1219022437d2` | `3d571e5e6db3` (matches); after Home patch 8, `2fe2c1ac6067` (matches) | **TAKE WITH ONE CHANGE**: a test for the new undo step (deleting it leaves every test green). Then TAKE when the lane's full suite is clean. Build identical to main's, 0 bytes. Seven of eight faults red. Nothing saves a date until the owner approves a functions release (sixty-seventh round) |
 | #954 joined on main `df50a21a8c9c` (tool-sample lane; replaces the join `497e7dd4d869`, now #954's own head) | join patch `72cf2c9fd78e` | #954 `1ab65ca80a5f` with main `df50a21a8c9c` | `7599a54dd616` (matches) | **Join confirmed.** One conflict, a ledger record, all 3 entries kept. `src/MultiAnswerGrader.jsx`, joined by git, holds exactly both sides. Ledger 0, lint 0. No full suite by me (sixty-sixth round) |
 | Teacher Home truth, patches 01 to 08 on main `df50a21a8c9c` (same eight files) | as before | main `df50a21a8c9c`, tree `1219022437d2` | `b9edab177df9`, `4e5613b81195`, `ef97c946d9f0`, `cf794267bb11`, `5b79468cf484`, `e623c55e1f2b`, `21e72377092c`, `626497b18d92` (all match) | **Trees confirmed**, ledger 0 each, lint 0. The eight change the same 1,697 lines as on the base I audited; main changed none of their files. Verdicts stand; each waits on the lane's full suite on these trees and the owner's yes (sixty-sixth round) |
 | Teacher Home truth, patch 07: the practice test's Student box follows the chosen class (teacher view lane, at `bb403d1f7`) | `3901c89890b974f8137dda6536f08f3f9e0964c1f820ad83dc36c61aedb7af01` | the tree after patch 6, `ee58d45e97f5` | `8f5b86978e85` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (Q434 open). 0 bytes. Four faults red. Not reached in a browser with a class chosen (sixty-fifth round) |
@@ -4352,6 +4353,75 @@ trees (running on the five first, then patch 6's tree, then 8's) and on the owne
 
 **Not checked on this base:** first-load bytes (the lane gives -94 and -784 after the five, -87 and -768 after
 6 to 8, as downloaded); the browser; a full suite.
+
+## Sixty-seventh round, 24 December: joining date, step 1 (the server saves the date)
+
+Teacher view lane, branch at `092c95273`, `slice-patches/joining-date/step-1-server-saves-joining-date.patch`,
+sha256 `97d5c8f29ee8c11f8725f9e1ff3f14821438daab5e966594fb1ae66bd5827ca0`. The lane calls it ready to read; its
+full suite has not run. The owner's yes to build is Q444, as the lane reports it.
+
+| Check | Result |
+| --- | --- |
+| Tree on main `df50a21a8c9c` | `3d571e5e6db35aed0e80c4a2eba36e4867a333e0`, as stated |
+| Tree after Home patch 8 | `2fe2c1ac6067`, as stated; ledger 0 |
+| Ledger against main | 0 |
+| Lint | 0 |
+| Workflow files | none touched |
+| Build against main's, fixed stamps | **identical, file for file.** First load 137,039 / 707,027 / 821,721 both times: 0 bytes |
+| Budget | within baseline |
+| Its tests (three files) | 53 of 53 |
+| Every platform test that names the field | 62 of 62 in 5 files |
+
+**Read whole.** Fifteen files. The code is four lines in `functions/accountsFunctions.js`, `classJoinFields` in
+`functions/shared/classModel.mjs` (the same text as on `claude/district-platform-phase2`), one field and one
+step in `functions/shared/studentAccountMerge.mjs`, and one line in the demo-people writer. No rule, index,
+collection or callable is added. Nothing reads the field. The ledger records are box (d), each naming Q444 and
+decision 65 and saying it is live only with a functions release.
+
+**A write path that puts a student in a class and saves no date.** I looked for one, as the lane asked:
+
+| Path | What it does | Date |
+| --- | --- | --- |
+| `createStudentAccount` | new row, with a class | saved |
+| `setStudentClass` | move, first class, or out | saved on a different class only |
+| `saveClass` | restamps period and teacher on the class's own students | unchanged, tested |
+| `migrateClassesFromPeriods` | gives a class id to students already in that period | none, by design; a comment says so on phase 2, **not in this patch** |
+| `assignStudentToTeacher` | period and teacher, no class id | none; written in the note |
+| `combineStudentAccounts` | kept account's class is not changed; retired account leaves its class | unchanged |
+| Class join code, both sign-in paths | refuses unless the row already matches the class; places nobody | n/a |
+| A student's browser | the rules allow no class on a row it creates | n/a |
+
+I found no path that places a student and saves nothing, other than the two the design names (the migration,
+and periods). **Not chased:** whether a teacher's browser can still create a roster row that carries a class id;
+I found no screen that does.
+
+### Faults put back
+
+| Fault | Tests |
+| --- | --- |
+| A new account saves no date | red |
+| A move saves no date | red |
+| A move forgets the class the student was in | red |
+| The same class again saves a new date | red, 2 |
+| Taking a student out of a class saves a date | red |
+| The merge record forgets the old date | red |
+| The demo writer saves no date | red |
+| **The new undo step deleted** | **green** |
+
+### Verdict
+
+**TAKE WITH ONE CHANGE**, then TAKE when the lane's full suite on `3d571e5e6db3` is clean.
+
+1. **A test for the new undo step.** `UNDO_STEPS` is stored in every merge record. The new last step tells the
+   person undoing a merge to put the old joining date back. Deleting it leaves all 53 tests green.
+
+**Notes, not changes.** The migration's "no date here, and why" comment did not come over from phase 2; one line
+would save the next reader the question. After an undo the date is put back by hand in the console; that is as
+the other undo steps are.
+
+**Not checked:** a full suite; the emulator runs (the lane gives account merge 14 and demo writer 21, 0 failed);
+the rules test against an emulator; anything live. Nothing here was deployed, and nothing saves a date until
+the two functions are released.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
