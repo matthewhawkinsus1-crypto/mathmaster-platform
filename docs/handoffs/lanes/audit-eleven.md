@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| GRADEBOOK-SAYS-WHAT-IT-FOUND, polish rows 644 and 645 (Grab the Graph lane, at `f931bc842`) | `58ed9ad0b2b59a2694067cf14ec5cb319a595129cc34e2cd56c19eef5357fc61` | the firm base `0ebb7031917e`, tree `62ee00308b54` | `f149c7eaa51a` (matches) | **TAKE, with the owner's yes** for words a teacher sees with no switch. Ledger 0, lint 0. Thirteen of fourteen faults red; all the new sentences seen on a screen by keyboard, including "could not be read", which the lane had not seen. First load: 0, 0, teacher Home -22 bytes. No full suite was run by anyone; CI is the run. Test names removed: 0 (ninety-fourth round) |
 | ROW-665-CARD-STAYS-IN-VIEW, second cut (public pages lane, at `e0258080b`) | `7955b54bf067f566c1652600f4a468159e392c9d4eb1ecba90cb313d4d5c1e2b` | the firm base `0ebb7031917e` | `4254663e0dd8` (matches) | **TAKE, with the owner's yes** (its ledger record says it waits for that). The one change is made: ledger 0. Against the first cut only the ledger record and its note differ; program and tests are the same. No full suite was run by anyone, by the integrator's rule; CI is the run. Replaces `631a6df4ea18` |
 | ROW-665-CARD-STAYS-IN-VIEW, the student's card stays beside the name pressed in the Student Matrix (public pages lane, at `5604fbb0b`) | `631a6df4ea18243e62c793cb4e7974bbee9fc684b317a9dc66623390ae858aa3` | the firm base `0ebb7031917e`, tree `62ee00308b54` | `2cb88c15cbcf` (matches) | **TAKE WITH ONE CHANGE:** the patch's own hunk in `TexasStandardsDashboard.jsx` has no ledger record, so the ledger exits 1 for it (the lane's note says it adds none; it adds one). The fix is right, works in the real teacher page in both views, and adds 0 bytes to the first load. No full suite was run by anyone. Test names removed: 0 (ninety-third round) |
 | TEST-IN-CLASS-TILES for the base after set A, second cut (screens lane, at `1503e203a`) | `4c10f187a03b…` (first 12, as fetched) | row 459's second cut on `3641bbfb520f` | `7efdb5bcad52` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** for bytes and for the new rule in a Test. Only context lines of one test file moved. The edge is now held by a test in row 459's patch: my fault is red. Replaces `a2a111385e4a` |
@@ -6231,6 +6232,79 @@ Ledger 0, lint 0. Against the first cut two files differ, both under `docs/plans
 (box a, for the owner's yes) and its note. The patch's test with the ledger's tests: 71 of 71. Everything in
 the ninety-third round stands for the program and the tests, which did not change. **TAKE, with the owner's
 yes.** The browser check, the build and the bytes were not run again.
+
+## Ninety-fourth round, 24 December: the Gradebook says what it found (polish rows 644 and 645)
+
+Grab the Graph lane at `f931bc842`. Sha256 `58ed9ad0b2b59a2694067cf14ec5cb319a595129cc34e2cd56c19eef5357fc61`
+on the firm base gives `f149c7eaa51a5814ec0630103f51db33fc2af08d`, as stated. Ledger 0, lint 0. No switch.
+
+### Read
+
+- **"Check delivered rigor"** used to leave the same sentence after a press that found nothing. Now it says
+  "Checked. Fewer than two students have a recent delivery record for this lesson…", or "The delivery history
+  could not be read for N students. Try again.", and the button reads "Check again". The line is a status
+  line, so a screen reader hears it.
+- **A history that could not be read** is kept with no value, where it was stored as an empty list.
+- **An empty group** (a filter with nobody in it) says "No students in this group." with a "Show everyone"
+  button, and the worked-examples block is not drawn for nobody.
+
+### The three things the lane asked about
+
+1. **The pinned condition** in `workedExampleTeacherView.test.mjs`: one assertion changed, to the new
+   condition in full. With the new condition taken out again: red, 2.
+2. **Readers of a value that may now be missing.** I found five places, not three, and all are safe:
+   `rigorComparability` and `rigorReach` both pass it through a function that turns anything but a list into
+   an empty one; the student's own results use `|| []`; the new words read it on purpose; and the Class
+   overview counts the keys, which are still there. Nothing stores it.
+3. **"Could not be read" on a screen.** Seen, in the teacher harness at 1366 by 768 and at 390, by keyboard,
+   with one history and then all eight made to fail in my own copy of the harness: "The delivery history
+   could not be read for 1 student. Try again." and "…for 8 students. Try again.", button "Check again".
+
+### Also in a browser
+
+A clean press: "Checked. Fewer than two students…", the keyboard stays on the button. An empty group
+("Complete", 0): the message shows and no worked-examples block. Seven Tabs from the filter reach "Show
+everyone"; Enter shows all 8 rows, the message goes, and the keyboard is on the scores table. Nothing wider
+than the screen at 390.
+
+### Faults put back
+
+177 platform tests in 14 files, clean 177 of 177.
+
+| Fault | Result |
+| --- | --- |
+| A failed read stored as an empty list again | red |
+| A failed read counted as checked | red |
+| An empty history called unreadable | red, 2 |
+| The words shown before any press | red |
+| The words shown over a real answer | red |
+| "1 students" | red |
+| The button never says "Check again" | red |
+| The status role gone | red |
+| The empty-group message for the whole class too | red |
+| The empty-group message with students in the group | red |
+| "Show everyone" does not change the filter | red |
+| "Show everyone" drops the keyboard | red |
+| Worked examples drawn for nobody | red, 2 |
+| **Another class's read counts as this class's check** | **green** |
+
+The green one is guarded twice in the code (the read is cleared when the class changes, and the words count
+only this class's students), and I did not find a way to reach it on a screen. A note for the lane, not a
+condition.
+
+### Bytes and counts
+
+First load against the base, names normalised: sign-in 0, student Home 0, teacher Home -22. Budget within
+baseline. Test names removed: 0; added 9.
+
+**TAKE, with the owner's yes** for the new words.
+
+**Polish notes, one line each:**
+- When some histories cannot be read but two others can be compared, the line gives the answer and says nothing of the students left out.
+- An empty group now shows two links close together, "show everyone" under the tiles and "Show everyone" in the table.
+
+**Not checked:** the new teacher view's Gradebook; dark colours; the demo school; a full suite, which neither
+the lane nor I ran, by the integrator's rule.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
