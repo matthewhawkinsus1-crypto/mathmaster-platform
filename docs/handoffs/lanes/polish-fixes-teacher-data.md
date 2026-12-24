@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-24, 15:14 UTC: PROVED on the firm base alone: in the new view, Mastery's chosen tab is not marked and Submit on Tests is not red
+
+**Asked by the lanes lead, 15:12 UTC, before set A lands.** The firm base commit `0ebb7031917e`, tree `62ee00308b54`, with no patch of this lane; `slice-patches/landing-looks/teacherNextButtonsJourneys.mjs`; the made-up test school from a local development server, not a production build; no network (three outside hosts, two of them real Firebase ones, refused first); CI's fonts; opened from the menu of each view.
+
+| | 1366 by 768, new view | 390 by 844, new view | Classic view, both sizes | Total |
+| --- | --- | --- | --- | --- |
+| **Firm base alone** | Mastery FAILS, Tests FAILS | Mastery FAILS, Tests FAILS | 4 pass | **4 of 8 fail**, exit 1 |
+| **With the three lines mended, in scratch** | both pass | both pass | 4 pass | **0 of 8 fail**, exit 0 |
+
+- **Mastery:** the chosen tab and the others are drawn in the same three colours, so nothing shows which of the six views is open. On main before set A it is marked (this lane's run of 24 December, 02:50 UTC, on `498674247c56`): **set A takes that mark away in the new view.**
+- **Tests:** Submit, which ends a student's test, is drawn like "+5 min" beside it. It was so before set A too; set A mends it in the classic view only.
+- **The cure tried:** `src/components/teacher/next/teacherNext.css` 439, 440 and 441, `:not([class*='tw-'])` after `button`, after `select` and after `input[type='number']`. The file is the integrator's; nothing of it is in any patch here.
+
+Pictures, new view, 1366 wide, in `slice-patches/pictures/`: `new-view-mastery-firm-base-alone.png`, `new-view-tests-firm-base-alone.png`, and the same two with `-firm-base-three-lines-mended`.
+
+**First load on the firm base, names held still:** `02-WHAT-SET-A-LEAVES`: sign-in 0, student Home +2, teacher Home -1,893 bytes. Row 147's ten lines: 0, 0, 0. Builds and budget exit 0.
+
 ## 2026-12-24, 15:12 UTC: the set against set A, line by line; the ten lines seen on both screens on the firm base
 
 **Asked by the lead, 15:08 UTC, before a cut;** the cut had been made some minutes before the message was read. Set A is `A-FILES-1-TO-4.patch`, sha256 `52e2d22c9925` by the lead's word; compared was the firm base, which holds it. Each piece this lane's set adds or takes out was looked for there, 95 pieces in the eight shared screens: all found.
