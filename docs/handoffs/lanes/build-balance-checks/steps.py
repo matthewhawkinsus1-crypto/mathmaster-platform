@@ -26,6 +26,9 @@ for n,s in enumerate(job['steps']):
   with open(f'{out}/{n:02d}.log','w') as f:
     try: rc=subprocess.run(['bash','-eo','pipefail','-c',run],cwd=f'{S}/{state}',env=env,stdout=f,stderr=f,stdin=subprocess.DEVNULL,timeout=2400).returncode
     except subprocess.TimeoutExpired: rc='timeout'
+  # The rig's alarm: a step in which it rang never ends with 0, whatever its driver says.
+  rang=sum('!!! REACHED' in l for l in open(f'{out}/{n:02d}.log',errors='replace'))
+  if rang: open(f'{out}/ALARM.txt','a').write(f'{n} rang {rang}, own exit {rc}\n'); rc=rc or 9
   rows.append([n,s['name'],rc,round(time.time()-t)])
   if rc!=0: bad=True
   json.dump(rows,open(f'{out}/partial.json','w'))
