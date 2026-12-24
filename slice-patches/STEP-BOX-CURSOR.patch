@@ -171,3 +171,19 @@ index a3eebe1ec..1d9aa1a16 100644
  for (const device of [DESKTOP, PHONE]) {
    const { page, context } = await openPath(device, 'kind=pickPoints');
    const where = `${device.name} path, pick points`;
+diff --git a/tests/platform/answerEntryUx.test.mjs b/tests/platform/answerEntryUx.test.mjs
+index cfb9aa8c8..009fd65d0 100644
+--- a/tests/platform/answerEntryUx.test.mjs
++++ b/tests/platform/answerEntryUx.test.mjs
+@@ -169,7 +169,10 @@ test('shared student runtimes use the answer-entry behavior', () => {
+   assert.match(secureExam, /<RichQuestionRuntime\b/);
+   // The secure field item focuses its first box: the first field when every
+   // field is drawn, the open part on mount when it goes part by part (SP-1b).
+-  assert.match(region(secureRuntime, 'const FieldItem = (', 'const ToolItem = (', 'the secure field renderer'), /autoFocus=\{walkFields \? \(walk\.focus === 0 && field\.id === openFieldId\) : fieldIndex === 0\}/);
++  assert.match(region(secureRuntime, 'const FieldItem = (', 'const ToolItem = (', 'the secure field renderer'), /autoFocus=\{!stepOpensBox\(field\) && \(walkFields \? \(walk\.focus === 0 && field\.id === openFieldId\) : fieldIndex === 0\)\}/);
++  // Only a box that a step opens by itself is left out: the student may still be
++  // typing the step. Every other box opens ready to type, as before.
++  assert.match(secureRuntime, /const stepOpensBox = \(field\) => verdictsWithheld && !everyPartAtOnce && !answeredOnOpen\.has\(field\.id\) && Boolean\(stepOf\(field\)\);/);
+   assert.match(live, /autoFocus=\{fieldIndex === 0\}/);
+   assert.match(shell, /resolveToolEnterAction\(\{ field: event\.target, shell: shellRef\.current \}\)/);
+   assert.match(engine, /shouldAdvanceOnEnter/);

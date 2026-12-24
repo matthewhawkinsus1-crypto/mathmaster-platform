@@ -121,8 +121,8 @@ Only the ledger's words and one line of the note changed since the audited 62ff6
 
 ## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits
 
-sha256 `78efce87dbe42a6f4278b703b653f08d49ac3a87b4bcf3b5a040cfc430528ad5`, on main df50a21a8, resulting tree `9b9e48427c2d660322077a7424026860a5ddcc31`.
-Over #978 and SECURE-ONE-SLIP-2 it applies too: `7ad4114449d2453fcf0675e61db23251281ac023`. **The owner's yes: Q449**, once the full run is clean and audit eight says take.
+sha256 `bef17f84669d591ae4980ba0a14d50b3c5c72db040bfe852ee4dd4e7009aa3da`, on main df50a21a8, resulting tree `107992ff69112a9002db396912b8eeb2b0c2ce0a`.
+Over #978 and SECURE-ONE-SLIP-2 it applies too: `e51421661ff51baa598ab18fc696d28ae0c10f6e`. **The owner's yes: Q449**, once the full run is clean and audit eight says take.
 Shared file: `src/components/question/RichQuestionRuntime.jsx`, one new line with its comment, one changed line.
 
 In a secure Test, an answer box that a step opens by itself took the cursor while the student was still typing the step. A run of 10 was kept as 1
@@ -132,5 +132,7 @@ Now that box leaves the cursor where it is. Classwork, Practice, the DOL and My 
 - The typed checks in `secureExamNavigation.mjs` are red without the fix and green with it. Those in `showTheStep.mjs` are guards: green on main too.
 - The driver's own order, 60 times at each size: 5 lost on main, 0 with the fix. This is the 1-of-637 failure above.
 - `secureExamNavigation.mjs` 655 of 655; `showTheStep.mjs` 171 of 171; `secureResults.mjs` 350 of 350. Ledger 0, lint 0. First load as written the same.
-- The full suite is running on tree 85dfee549870: the same code and tests, before the ledger and the note named Q449.
+- First full suite (tree 85dfee549870): 22,897 tests, 22,894 passed, **1 failed**, 2 skipped. The failure was this patch's: `answerEntryUx.test.mjs` pins the
+  exact line that was changed. It now asks for the old rule in full, the new condition, and what that condition means. The browser runs above are on
+  that tree; the product code has not changed since. The full suite is being run again on the final tree.
 - In the repository one lesson has a step (Algebra 2 Honors Thanksgiving packet, Unit 8, in Classwork). Lessons teachers made were not looked at.
