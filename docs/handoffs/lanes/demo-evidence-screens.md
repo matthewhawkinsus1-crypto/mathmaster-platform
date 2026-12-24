@@ -23,6 +23,8 @@ Read: `owner-polish-eight-groups.md` and the long list on `claude/lane-polish-wa
 - `ACTION-CENTER-GRADE-EXPORT-NAME` and row 167's `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (`44feab18ece9`): the same, in both orders. The second cut, `d79c8e1add14`, does not fit after that one either; it was made for the older `-AFTER-GROUP-4` cut.
 - Tried by applying only. No test ran on any joined tree.
 
+**The lanes lead's rulings, 00:52 UTC.** Row 53's sentence goes to the owner, and that patch is held for it. The two are to be proved by themselves, with none of the other ten: **tree `58a1bc656515c32edbac734c7e9d5d9b48e4304f`** on `main` `5083a3cd6aac`; ledger 0. Queued to follow the browser list, in this order: plain checks and first-load bytes, the full suite, 29 browser jobs, the 38 emulator suites. The 29 are the jobs whose drivers open the teacher screens the other ten patches change: the 24 on the teacher side, private controls, focus not obscured, browser readability and the two forced-colours walks. A build comparison of the two trees runs first, and any more jobs it points to are added. No cut to a landing order until the integrator gives one.
+
 **The other ten are not in this yes.**
 
 | Row | Patch | Where it stands with the owner |
