@@ -35,6 +35,6 @@ See [`docs/google-classroom-multi-course-setup.md`](docs/google-classroom-multi-
 
 ## Administration
 
-`matthew.hawkins@desotoisd.org` is the server-pinned root administrator. The root account inherits the complete teacher workspace and receives an **Administration** tab for teacher authorization, student sign-in support, permanent student/data deletion, and the administrative audit trail. Ordinary teachers cannot grant other teachers or permanently erase student accounts.
+One account, fixed in the server code, is the root administrator. It inherits the complete teacher workspace and receives an **Administration** tab for teacher authorization, student sign-in support, permanent student/data deletion, and the administrative audit trail. Ordinary teachers cannot grant other teachers or permanently erase student accounts.
 
-See [`docs/authentication.md`](docs/authentication.md) for deployment order and the full authority model.
+See [`docs/authentication.md`](docs/authentication.md) for deployment order, the full authority model and how the administrator is changed.

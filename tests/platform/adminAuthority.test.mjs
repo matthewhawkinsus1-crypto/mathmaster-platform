@@ -77,9 +77,9 @@ test('NOBODY ELSE: the right address without the labels is still refused', () =>
   }
 }));
 
-test('no program file, script or test writes the administrator\'s address or another way to be the administrator', () => {
-  const files = execFileSync('git', ['ls-files', '-z', '--', 'functions', 'functions-path-admin', 'src', 'scripts', 'tests', 'extensions'], { cwd: new URL('../../', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 26 })
-    .split('\0').filter((file) => /\.(?:js|jsx|mjs|cjs|ts|tsx|json|html|rules)$/.test(file));
+test('no file in the repository writes the administrator\'s address', () => {
+  const files = execFileSync('git', ['ls-files', '-z'], { cwd: new URL('../../', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 26 })
+    .split('\0').filter((file) => file && !/\.(?:png|jpe?g|gif|webp|ico|pdf|zip|woff2?|ttf|mp[34])$/i.test(file));
   assert.ok(files.length > 1000);
   const address = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
   const holders = files.filter((file) => {
