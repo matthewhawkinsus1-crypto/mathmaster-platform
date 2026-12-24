@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 06:55 UTC: the hung command passes on its re-run; audit one CONFIRMS both joined forms of cut 1 on `df50a21a8c9c`
+
+- **`test:challenge-finish`, joined cut 10, `60a4f37aa616`, tree `6db7f9d6dd96`: exit 0, 710 of 710, in 458 s,** with nothing beside it. `dolExtraTimeServer.test.mjs` is among them. That was its one re-run; the reason was the hang of 05:57. The platform suite is running now.
+- **Audit one confirms** `5be23b54…` (tree `825bf9c71331`) and `0fa03fec…` on cut 6 (tree `7aa3e5ed1371`): only the one ledger record differs. It reads the same as I do that a Recovery's turn-in never goes through main's late-answer path, and its two saved documents have ids of their own. On the emulator, in both orders: the turn-in, drafts, platform-failure, late-pass and persistence files, 72 pass, 0 fail each. Cuts 6, 10, 2, 4, 5, 7, 8, 8B and 9 apply there too. Its page: `claude/lane-rostering-designs` `b9223a1d1`.
+- **Still mine to run:** the full emulator list on this main.
+
 ## 2026-12-24, 06:30 UTC: cut 10's run stopped by its two-hour limit and started again
 
 Main is still `df50a21a8c9c`. The limit cut off the platform suite part way, so it has no result yet and runs again from its start. Nothing was left running. **First in the new run, with nothing beside it: the one re-run of `test:challenge-finish`** on tree `6db7f9d6dd96`. Then cut 10's other commands, then all commands on the cuts nearest to landing, `df50a21a8c9c`, tree `0f6d842125e3`.
