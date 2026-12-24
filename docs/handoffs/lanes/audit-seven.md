@@ -330,6 +330,19 @@ The browser check was on the cut before this one: the way in opens on the server
 
 The times in the patch's note are an estimate from the emulator, and the note says so. The plan for 200 students is put at 68 minutes. The rehearsal on a scratch copy is the measurement.
 
+## Late answers go with their student: take it
+
+`LATE-ANSWER-MOVES.patch` at `9eb93cbdb`, sha256 `7d2f2210507c`: base tree `1429c922c794` rebuilt from its parts, tree after `d93a0fae5d46`, both as stated.
+
+| Check | Result |
+| --- | --- |
+| Full platform suite | 23,037 tests, 23,035 pass, 0 fail, 2 skipped |
+| Callable boundaries, callable isolation | 151 and 5, all passed |
+| Three browser journeys at two sizes, light and dark (the cut before; the page is unchanged since) | 12 of 12 |
+| Lint, switch ledger | 0, 0 |
+
+One test and one small change were owed on the cut before; both are in.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
