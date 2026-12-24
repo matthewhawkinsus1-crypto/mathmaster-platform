@@ -64,7 +64,8 @@ The files were cut on `312020a396937cf6b595bf54a5d6b4323d8a962c`, where they end
 | Full platform run | 22,758 run, 22,756 pass, 0 fail, 2 skipped |
 | Tool tests | 2,047 of 2,047 |
 | 16 plain checks, both builds, first load, lint, ledger | Exit 0 |
-| Browser checks and the five walks | Running |
+| Browser checks | Audit eight: 47 pass on the end tree |
+| The five shared walks | All exit 0. Student screens at larger text, and forced colors, on the end tree `aee02a257dd3`; sweep, certify and teacher screens at larger text on `22ebf5423143`, three browser-test files away |
 | Where the four rows above ran | Tree `22ebf5423143`: the end tree but for three browser test files |
 
 ## First load, against that base
