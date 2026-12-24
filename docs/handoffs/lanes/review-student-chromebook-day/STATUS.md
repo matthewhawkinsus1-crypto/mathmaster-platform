@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 01:22 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 02:07 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `498674247c56`** (tree `74a92766b67d`; #964, #925, #926; from `git ls-remote`). Nothing of this lane's is on `main`. **Four patches no longer applied, on ledger rows only,** and are cut again in
@@ -13,6 +13,14 @@ applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answ
 The rest apply with the same sha256: slices 1, 2 and 4, the test on hold, the retry (alone, and after the slices), the join, Q215. Ledger 0 for each and for all together. Trees: slices 1 to 4 in order `75405beb44ff`,
 `2b48aa64b282`, `a6f528c3f0e7`, `a23836ee88f3`; with the on-hold test `5af0c59c65fc`; own numbers `f1e6f4ca8763`; retry alone, filled in, `dc93ac22becb`; Q215 `17d2cf0c7c2b`; Warm-Up `5835ad71fa17`; bell `aca8bb82a826`; whole
 stack `efd3311ba98f`, with the Warm-Up and bell words `875d41672eb1`. `main` changed three code files these four also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `TestCycleCard.jsx`), in other places.
+
+**Audit three on `498674247c56`** (its page, `8e1953e92`): Warm-Up `359df050a499` **TAKE**; bell `1da081bd106a` **TAKE**; slice 3 `52da1b54e8f5` and own numbers `29e0e064f972` **CONFIRMED**.
+
+**The four late-answer slices land as ONE pull request.** The ledger is 0 for slice 1 alone, and after each slice when measured against `main`. Measured against the slice before it, slices 2, 3 and 4 each exit 1, because each
+rewrites lines an earlier one has a record for. "Ledger 0 for each" on this page means against `main`. The retry, if it lands after them, goes in the same pull request, with the join.
+
+**`on-49867424/BELL-DRAWN-AGAIN-ONLINE-TEST.patch`**, a test only, on top of the bell words, for a gap audit three found: with the line that remembers the close taken out, every check stayed green, because none draws the question again
+once the connection is back. This one does. Tree `c85e01bc5536`, ledger 0. **Not run yet;** it runs as cut and with that line taken out, after the reruns.
 
 **Which teacher view was checked.** Only `LATE-TEST-ANSWERS-2-TEACHER-ROW` changes what a teacher sees (behind `lateTestAnswers`, off for every district).
 - **Classic:** checked before. A line under the student's Test or Retest, "1 late answer, in Actions"; in Actions, the panel "arrived after time ran out" (`shots/late-answers-teacher-row.png`).

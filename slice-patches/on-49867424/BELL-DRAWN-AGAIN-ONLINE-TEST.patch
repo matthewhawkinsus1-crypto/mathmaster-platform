@@ -1,0 +1,30 @@
+BELL-DRAWN-AGAIN-ONLINE-TEST: a test only, on top of on-49867424/BELL-OFFLINE-ANSWER-WORDS. Base: main 498674247c56 with that patch (aca8bb82a826). Resulting tree: c85e01bc5536.
+
+diff --git a/tests/browser/dolCloseCopy.mjs b/tests/browser/dolCloseCopy.mjs
+index 3b166f84c..71ccf52ff 100644
+--- a/tests/browser/dolCloseCopy.mjs
++++ b/tests/browser/dolCloseCopy.mjs
+@@ -166,6 +166,9 @@ try {
+       await page.getByText('no new submission is allowed').first().waitFor({ timeout: 10000 });
+       check(await said() === (offline ? 1 : 0), `${label}: ${offline ? 'says once what being offline then may have cost' : 'adds nothing'}`);
+       await context.setOffline(false);
++      // Drawn again with the connection back: what was seen at the close is remembered, not read again.
++      await page.waitForFunction(() => navigator.onLine, null, { timeout: 10000 });
++      await page.evaluate(() => window.__mmDrawAgain());
+       await page.waitForTimeout(300);
+       check(await said() === (offline ? 1 : 0), `${label}: the same once the connection is back`);
+       await page.close();
+diff --git a/tests/browser/dolCloseCopyMain.jsx b/tests/browser/dolCloseCopyMain.jsx
+index 3054648aa..c5701ecd9 100644
+--- a/tests/browser/dolCloseCopyMain.jsx
++++ b/tests/browser/dolCloseCopyMain.jsx
+@@ -92,6 +92,9 @@ function Harness() {
+   const copy = copyFor(status);
+   window.__mmCopy = copy;
+   window.__mmClose = () => setStatus('ended');
++  // The app draws the question again whenever anything it holds changes; this is that, with nothing changed.
++  const [, drawAgain] = React.useReducer((count) => count + 1, 0);
++  window.__mmDrawAgain = drawAgain;
+   return (
+     <main className="mathmaster-question-stage" data-dol-copy-ready="1" style={{ maxWidth: 1360, margin: '0 auto', padding: 10, fontFamily: 'system-ui' }}>
+       <QuestionEngine
