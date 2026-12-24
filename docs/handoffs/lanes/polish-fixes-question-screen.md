@@ -1,5 +1,8 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **ROW 491 IS APPROVED (Q356, item 4, 24 December, about 01:06 UTC).** Read on the owner's decisions page: all nine colour choices change, and a marked box loses its pale green or red fill. It may merge once its checks are clean and an audit's TAKE stands. Nothing is left to ask about it.
+- **What lands is now two files, the second on the first, on `498674247c56`:** `COMBINED-APPROVED-NINE` `63685c42bde3` (tree `42aecd3980f2`), then `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` `33f2e57a2570` (tree `e073e44cb816`). The platform suite and plain checks run on each tree. The 46 CI jobs, emulator suites included, run once, on the top tree.
+- **The owner's four working rules, sent by the lead at 01:20 UTC, 24 December, in short.** (1) Every question for the owner goes to the lead by message, never into this lane's own chat. (2) Look at the decisions page before sending one. (3) If a permission check refuses an action, stop, try no other way, and tell the lead exactly what was refused. (4) Only where the owner's own answer in this chat can clear something: one question, last in the chat, able to stand by itself, four short lines at most, ending in a plain yes or no; nothing after it until it is answered. Every merge, pull request, release, rules deploy and switch still needs the owner's yes by number.
 - **The lanes lead's rule, 01:16 UTC, 24 December, in short:** #926 put a new teacher view on main. For every patch that changes anything a teacher sees, this page says which view was checked, classic or new, and what a teacher sees in each. A patch checked in one view only is not ready. Files of the new view are the integrator's.
 
   | Patch | What a teacher sees | Classic view | New view |
@@ -309,6 +312,8 @@ In dark mode the black strips go. [picture](polish-fixes-question-screen/shots/1
 | 230 | Seen: the graph is white in dark mode. The code marks it as deliberate, so it is a question below |
 
 ## Questions for the owner
+
+**These go to the lead by message, not from this page. Question 1 is out of date: `COMBINED-SEVEN` and rows 148, 229, 33 and 491 have their yes; rows 13, 85, 88, 285, 295, 326, 346, 356, `CORRECT-KEEPS-THE-WORK` and the z² do not. Question 2 is answered yes for the answer box (Q356).**
 
 **1. Do you say yes to how these nineteen changes look?** Each has a before and an after picture in `slice-patches/README.md`. Recommendation: yes to all. Row 13 needs the most thought, because it reverses an earlier choice: the answer box is now empty where the line above it already gives the example.
 
