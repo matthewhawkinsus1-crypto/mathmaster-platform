@@ -2,6 +2,15 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 10:13 UTC: the empty-list trap is closed in my scripts
+
+The lanes lead's rule: `node --test` with an empty list runs every test file, emulator suites included. **None of my runs did this.** The two lists I build by command held files in every run I still keep (15 and 42 emulator tests ran, not all). Three things could have, and are changed:
+
+- **The nearest tests** now run only through a script that stops if the list is empty, a name is not a file, or a name is not a platform test. I tried all three: each stopped, exit 97, with nothing run.
+- **The emulator list** in my full run is now built from five named files, and stops if fewer than three are there.
+- **My older scripts** now stop at their first line.
+- The run under way on `df50a21a8c9c` keeps its old script to the end: its list had files, and that step is done.
+
 ## 2026-12-24, 09:52 UTC: main is now `96734c77e0d3`: only the three gradebook patches (2, 4, 5) needed a new cut
 
 `96734c77e0d321606b80371dcf2bb1457fea74e2` (#928, accessibility group 1). Its CI run 51557320966 was queued when the lanes lead wrote, so it is **not known green**. None of my patches is on it.
