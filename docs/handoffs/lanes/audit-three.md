@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 15:30 UTC: My Math Path keeps a typed answer, on the firm base: TAKE once the owner says yes
+
+**Covers:** `PATH-KEEPS-TYPED-ANSWER`, `claude/lane-review-student-chromebook-day` at `c0df509be3`, `slice-patches/on-0ebb7031/`, sha256 `89b29cc28fb6`, on `0ebb7031917e`, tree `62ee00308b54` (not main). My tree is the lane's, `a1d2b00218a6`. Read as a new patch; it replaces `a916fb11e5f8`.
+
+**What it does.** An ordinary My Math Path question keeps its boxes and choice on the device, so a refresh does not empty them. New in this cut: one line joins it to the base's ✗ on a wrong choice. Without the line, a choice brought back after a refresh, checked untouched and wrong, kept its ✓. The grade was right either way.
+
+- **The lane's question: can an old mark land on a choice nobody checked?** Not in a student's session, by my reading. It needs the player taken off the page and put back while the container still holds a result. The only code that does that is the session's own start, which runs once for a launch, or from Try again on a screen that shows only when that start failed; at both times there is no result. The other way in, a build with no Path service, fails at the start too. I then forced it with a made-up server swapped mid-question, and the unchecked choice did get a ✗. So the lane describes it rightly: a limit to know if the container is ever changed to start again mid-question, not a fault today.
+- **Driven** at 1366 by 768, the real container and player with a made-up server, on a scratch page of the browser harness (not signed in to the whole app): chosen then refreshed ✓; checked wrong ✗; changed and refreshed ✓, not ✗; a miss then refreshed, ✓ and the choice kept; right ✓ and the kept copy gone; the next question opens empty.
+- **The lane's browser check:** 56 of 56. With the join taken out, 4 fail, one at each screen. Its new case is added; the cases that were there are unchanged.
+- **The edited platform test** (`pathStudentWorkspace.test.mjs`) pins the same merge and the write-back, as strict as before, reason in the note.
+- **My breaks:** nine, eight red. The ninth (a question's own copy no longer left out of the clearing of old copies) changes nothing a student could see: the copy is written again in the same step.
+- **Tests:** 956 pass in 81 files that name these files, none skipped. Ledger 0, order test passes; nine new records, all box d but one line that only moved, reasons right.
+- **First load by content:** 0 bytes on sign-in, student Home and teacher Home; no file there changed.
+
+**For the owner,** if not already answered: may My Math Path keep what a student typed or chose on that device until the question closes, so that a refresh does not empty it? There is no switch; no grade changes.
+
+**Not run by me:** the emulator drive with two students, CI's Path jobs (the lane has both running), Safari and Firefox, the whole suite.
+
 ## 24 December 2026, 15:19 UTC: the editor's two together, on the firm base: CONFIRMED
 
 **Covers:** `EDITOR-TWO-TOGETHER` (rows 547 and 342), `claude/lane-polish-fixes-assignments-library` at `22304a6d98`, sha256 `bd043224ca1d` (was `bdf9e138bb0c`), on `0ebb7031917e`, tree `62ee00308b54` (not main). My tree is the lane's, `cf50f2fe72f7`. **CONFIRMED.**
