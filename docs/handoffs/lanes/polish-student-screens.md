@@ -90,6 +90,18 @@ index fe0a20b55..44d853c8e 100644
 
 **With the row 167 lane** (its report, 24 December): it rebuilt both trees and gets the same. Its A, B and Bell Schedule go on top of set one, tree `d627fc2d9c7c`, ledger 0. Set one first, then its `69da9a6ad96c`. If its own lands first (`2f34fc6f6ddb`), it expects ROW-23 to clash in the ledger record `QuestionEngine.jsx.json` only; nobody has tried that order.
 
+**What a TEACHER sees, classic view and new view** (the lanes lead's rule of 01:16 UTC). **Read in the code only; not yet seen in a browser in either view on `498674247c56`. No patch in this table is READY until it is.** The code to look for: the new view's own style sheet, `teacherNext.css`, has no rule for anything these patches draw, and the new view draws the same shared files.
+
+| Patch | Where a teacher meets it | Classic | New |
+| --- | --- | --- | --- |
+| INTERVAL-KEEPS-BOTH-ENDS | every place mathematics is drawn: the review before assigning, answers, reports | to check | to check |
+| ROW-24-YOUR-ANSWER, ROW-246-RADICAL-FACTORS, ROW-23-ONE-CONTINUE | a question shown to a teacher as a student has it (review panel, Path simulator) | to check | to check |
+| PATH-MENU-AT-THE-LEFT | Students, a student, My Math Path: 8px above and below the title. The menu itself is not drawn for a teacher | to check | to check |
+| ROW-55-DUE-TODAY-ONCE, ROW-168-ASSIGNMENTS-OPENS-ON-WORK | the simulated student | to check | to check |
+| ROW-368, ROW-235 | the Path simulator and preview, if a session is played there | to check | to check |
+| Set two: REWARDS-WAITING-BUTTON | rewards settings, requests and a student's rewards | when the owner answers | the same |
+| Set two: the others in shared student files | as above | when the owner answers | the same |
+
 **The browser jobs on set one: a short list of 19, by the lanes lead's ruling.** An import comparison names nearly every job, because nearly every one draws `QuestionEngine.jsx`. Run here: `submit-and-finish`, `app-urls`, `student-teaching`, `every-question-renders`, `student-runtime` 1 to 4, `radical-workshop`, `pass3-student-screens` 1 and 2, `question-family-cases`, student large text 1 to 3, contrast and targets, keyboard and names, focus not obscured, and `pass3-student-journeys`, for main's new `calculatorKeypadJourneys.mjs`, which opens the Path player and a lesson. The 19 hold every browser check of the nine patches, and the label patch's. Main's own CI on `498674247c56` had not finished at 00:59 UTC. **The risk: a red in a job left out shows first on the pull request, not here.** CI's own run there is the last word.
 
 **Row 416, the rest** (two rows of buttons and two of tabs on a phone): this lane takes it. What it changes comes back for its own yes.
