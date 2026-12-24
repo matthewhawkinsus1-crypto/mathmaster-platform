@@ -229,7 +229,7 @@ What I ran:
 
 ### Escape closes the graphing calculator from its own button (`GRAPHING-CALCULATOR-ESCAPE-FROM-ITS-BUTTON`, no switch)
 
-`85092c2c0569`, on main `498674247`, tree `5382b2d6fa30`. **TAKE, with the owner's yes** (the lane reports it is given; the integrator should confirm it). Nothing is owed.
+`85092c2c0569`, on main `498674247`, tree `5382b2d6fa30`. **TAKE.** The owner's yes is in (Q370). Nothing is owed.
 
 - **What a student sees:** on a question, pressing Escape right after opening the graphing calculator closes it, even before the keyboard has moved into it. Today that first Escape is lost.
 - **The two things I was asked to look at hardest:**
@@ -244,7 +244,11 @@ What I ran:
 
 ### Grades 6 to 8, patch 8: 60 money questions (drafts, all inactive)
 
-`GRADES-6-8-8-money`, second cut `13e573d591da`, tree `1aefcc2a4b06`, on patch 7's second cut. Drafts and one test, no app or server code. **TAKE WITH CHANGES: three questions need their words fixed.** The answer keys are audit ten's, and the facts are for the person the owner named (Q363).
+`GRADES-6-8-8-money`, second cut `13e573d591da`, tree `1aefcc2a4b06`, on patch 7's second cut. Drafts and one test, no app or server code.
+
+**The fourth cut (`5acdfd42939f`, tree `9b2522e9be0d`): TAKE,** once the lane's full suite is clean and a person has checked the facts. All three points below are fixed. I read the six questions that changed. The debit statement now says the money leaves right away, which is not so of a check. Three questions in 7.13D were rebuilt to use the hours in a month, 120 or 160, so they can be done by hand; each is plain and has one answer. Ledger 0, lint 0, 370 of 370 tests in the money, picture and display files.
+
+What follows is about the second cut: **TAKE WITH CHANGES: three questions need their words fixed.** The answer keys are audit ten's, and the facts are for the person the owner named (Q363).
 
 - **Owed 1, two fair answers:** `8.12E good-and-bad`, the version about paying by check. "You owe nothing later. But you need enough money in the account now." is keyed for the debit card, and is just as true of a check. The hint "Each statement is true of one way to pay" is then not so. Name something only a debit card does, such as the money leaving right away.
 - **Owed 2, a hint that points the wrong way:** `6.14A feature-match`. Its table has the banks across the top and the features down the side. Both hints tell the student to find the *column* about what the student does. It is a row. "New card" also needs a word in the note: it is the fee for a new card.
@@ -308,6 +312,8 @@ What follows is about the first cuts: **TAKE WITH CHANGES** for both, three smal
 - **What else a mark at the close does.** Today unfinished work leaves no trace. Marked, it also becomes evidence for the student's mastery and for common mistakes, and it counts toward finishing the classwork. One box filled out of five would then read as a wrong answer to a skill the student hardly tried. Say whether only the grade gets it, or all of these.
 - **"Assignments that are already closed do not change" needs a date.** A saved draft the job has not reached yet is still waiting when the switch goes on, though its assignment closed earlier. Compare the closing time with the time the switch went on, and test it.
 - **Finished work after a try.** Today the close also marks finished work saved after a first try. "If one was, its result stands" must be about unfinished work only, or those students lose that second mark.
+
+**All three are answered in the version at `05d879367`,** each with a case of its own in test 9. Only the grade gets the mark, if the owner confirms it. The second button is with the owner (Q380). Nothing more is owed before it is built.
 
 Two smaller points. The button's words tell a student what to do, but they still press it, so a screen reader must not hear it as switched off. And the names read aloud ("a₁") need words. The blank-answer patch must be on main first, with its own yes.
 
