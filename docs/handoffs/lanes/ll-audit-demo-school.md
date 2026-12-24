@@ -18,6 +18,8 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **The preview's head is `c8b6caff9e92` now:** two files more under `slice-patches/`, nothing else. All 26 patches apply with the same bytes: the 25 end at `ccad23f3c20946c5054d7d38b2b2f32ee2b30dfa`, with the Test Cycle at `dd00fc61b9f770f3dc1a9286561362873c9a1da3`. What ran on `564db06320fa` stands.
 
+**`main` `df50a21a8c9c`** (nine merges after #965): on a scratch join with the preview, for testing only, all 26 patches apply with the same bytes, trees `2c3461bd63c7b3077f608d500aef9603a38f3de2` and, with the Test Cycle, `c560356d0b22a960f6b104cf265881c493faab7f`. **The demo tests there: 143 of 143.** Seven ledger records clash, the same without the set. Shared files: `package.json` and `fakeFunctions.js`; both join by themselves.
+
 **The full platform suite on `564db06320fa`, run by the lane:** 22,868 tests, 22,866 pass, 0 fail, 2 skipped; `tests/tools` 2,031 of 2,031; 17 of CI's 18 plain checks, `audit:theme-colors` red as on the bare preview.
 
 **Mine, on the same tree:** the 29 browser jobs that open the teacher harness this set changes are running, 14 in at 05:06 UTC: 13 pass, and `teams-family-emails` is the known local red. Of CI's 38 emulator suites `test:rules` is in, 481 of 481; the other 37 follow the browser jobs, one at a time, in a sealed network. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
