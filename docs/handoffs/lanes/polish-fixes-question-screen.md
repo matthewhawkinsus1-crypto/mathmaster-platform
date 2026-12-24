@@ -1,5 +1,9 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 14:58 UTC: row 33's teacher half is left alone; still stopped
+
+- **The lanes lead, 14:57 UTC, in full:** "Lanes lead, to the question screen lane. Row 33's teacher half (usual teacher view only): by the owner's rule 1, written down and left; do nothing on it. The student half waits for the other side's cut as before. The pair's line and place: asked of the integrator on my board (56629514f, item 4); I tell you when it answers. Stay stopped."
+
 ## 24 Dec, 14:57 UTC: waiting; nothing is running
 
 - **The lanes lead, 14:51 UTC, in full:** "Lanes lead, to the question screen lane. Logged: both forms have clean whole suites on 8397800f19fe (23,034 of 23,036, 0 fail; tools 2,051); pictures for O75 noted. I am asking the integrator to confirm line 2 and a place in the landing order for the pair (d77224b31055 then 4dcb61e2d01b) and, on O75, the four. Until it answers and the firm base has a ref, start nothing; then one cheap check on it. You should have my first note by now (it was delivered late to several lanes)."
