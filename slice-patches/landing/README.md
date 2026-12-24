@@ -4,13 +4,13 @@
 
 **Groups 5 to 9 are NOT cut on it.** Their files are the cut of 23 December (on tree `015254d46c12`, never landed) and so are their trees below. Tried on `main` `6bb850097`, applying only: every change outside the ledger's records applies, but for one hunk of `tests/platform/secureResultsWiring.test.mjs` in file 72. They are cut again when groups 2 to 4 are in.
 
-- **STATUS, groups 2 to 4 on the firm base:** ledger 0, switched-off build identical to the base's (805 files), lint 0; the platform tests these groups change, with the ledger's own: 110 of 110. Browser checks: BarText, Frame and SecureTest (193) pass; **Question 271 of 272, one real fault, so DO NOT OPEN YET.**
-  **The fault** (new view only, phone, keyboard): after Escape closes the calculator, focus is lost instead of going back to Tools. #969 made `GraphingCalculatorPanel` note where focus was in a layout effect, so it notes the button inside the closing Tools sheet. With only that line back as an effect the check passes. The fix is the question-frame lane's.
-  **Owed before they are opened:** the full suite, when their turn nears (the integrator's rule), and another check that they apply on the real `main`.
+- **STATUS, groups 2 to 4 on the firm base, files 21 to 47: every check run so far passes; NOT YET AUDITED with 46 and 47.** Ledger 0, switched-off build identical to the base's (805 files), lint 0; the platform tests these groups change, with the ledger's own, 110 of 110. Browser checks: BarText 12, Frame 100, Question 287 of 287, SecureTest 193, all pass.
+  **Owed before they are opened:** audit eight's word on 46 and 47, the full suite when the integrator asks for it by name, and another check that they apply on the real `main`.
+- **46 and 47 are new.** 46 is the question-frame lane's fix for a fault these checks found on the firm base: on a phone, by keyboard, focus was lost after the calculator closed, because #969 has the calculator note where focus is while the Tools sheet is still closing. 47 is its `05-I` with the ledger record cut for this place. Groups 5 to 9 need their ledger records for `StudentQuestionFrame.jsx` and `studentQuestion.css` cut again.
 - **Against the cut before:** 22, 31, 41, 42 and 44 changed, in the ledger's records only; 21, 23, 32, 43 and 45 are the same files. `950-join.diff` changed.
 - **The cut before, on tree `015254d46c12`:** every check passed on every group, the browser checks after each one. The full suite passed on #954's join before that: 22,809 tests, 22,807 pass, 0 fail, 2 skipped. Audit eleven confirmed it.
 - **File 71 changed: one line of `newStudentViewPlaces.mjs`.** #954 renames Recovery's per-question button from "Submit ..." to "Save answer". The driver looked for the old name, so 6 Places checks failed on the end tree. It now looks for exactly "Save answer". Nothing under `src/` changed. Group 7 is the first with this driver, so groups 2 to 6 are not affected.
-- **Groups 2 to 4 are now ONE pull request.** Alone, group 2 fails CI (#950) and so would group 3: with the switch on, a phone loses its way to Tests, because the new Home takes away the old menu and the frame's More button came only with group 4. With the switch off nothing was wrong. #950 can keep its three commits: merge this `main` into it; git stops at two record files, `App.jsx.json` and `components/student/StudentDashboardView.jsx.json` in `docs/plans/switch-ledger/src/`. Take `main`'s for both (`git checkout <main> -- <files>`), then `git apply --index 950-join.diff` (sha256 `da742a82110803a1104a37da510acc4cfb99fb9273c101c47548985eba57b7bd`), and commit. The tree is then the one after `23` below. Then add 31 to 45.
+- **Groups 2 to 4 are now ONE pull request.** Alone, group 2 fails CI (#950) and so would group 3: with the switch on, a phone loses its way to Tests, because the new Home takes away the old menu and the frame's More button came only with group 4. With the switch off nothing was wrong. #950 can keep its three commits: merge this `main` into it; git stops at two record files, `App.jsx.json` and `components/student/StudentDashboardView.jsx.json` in `docs/plans/switch-ledger/src/`. Take `main`'s for both (`git checkout <main> -- <files>`), then `git apply --index 950-join.diff` (sha256 `da742a82110803a1104a37da510acc4cfb99fb9273c101c47548985eba57b7bd`), and commit. The tree is then the one after `23` below. Then add 31 to 47.
 - **How it was missed:** the browser checks had been run on the end tree only, not after each group. They now run after every group.
 - **Outside the ledger's records every patch but `71` (one driver line, above) is, line for line, the one its audit took** (compared by script). "As read" means the very file.
 - **"Records cut again":** only `docs/plans/switch-ledger/src/` differs. Each group's records are cut against the group before it, because the ledger
@@ -22,7 +22,7 @@
 
 | Group | What | Patches | Size | Tree after |
 | --- | --- | --- | --- | --- |
-| 2 to 4 | Home, the question frame, the frame and one full screen | 10 | 75 files, 4944 added, 123 removed | `1a39e4fe77a298ae197d3e197d8442c6fdd98aca` |
+| 2 to 4 | Home, the question frame, the frame and one full screen | 12 | 75 files, 4994 added, 123 removed | `9d543f05f0468ae87388816f566abf01c66de467` |
 | 5 | Late Pass copy, Grades, "Hide grade" | 3 | 47 files, 1971 added, 34 removed | `e545313f92cc43b495e93c7c01999cc120d6884e` |
 | 6 | Late Passes, the way out, live rounds, a refused full screen | 6 | 36 files, 901 added, 66 removed | `5226d3ef273149ae89e59c138a6f25ace53c3561` |
 | 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1420 added, 33 removed | `d1e239a20ce635a8becbb900a27f56f5a7dbbe51` |
@@ -43,6 +43,8 @@
 | `43-05-E-short-window.patch` | `2d21db48c91f66f86b2026ea96d86cab51187ce2e00a69a59f19e36a0f01d6a8` | records cut again; as read: `880a2bc75603` | `42d82d9cceac` |
 | `44-05-F-follow-ups.patch` | `80f0834d0914cdb7950136e5336a15a38f8ab9340be937cc3c458f0e6457c7f4` | records cut again; as read: `13363c8f0505` | `386148b5af7e` |
 | `45-05-H-three-owed-checks.patch` | `c94c8abb8010e841357d4c882fa405984a3605e7388a59084d01ec5604250a0f` | records cut again; as read: `9c54ef192b22` | `1a39e4fe77a2` |
+| `46-TOOLS-SHEET-CLOSES-FIRST.patch` | `76288d78a549dddeb6154d271701d8f1112f68f9efbdab0eac352a2a1c436e45` | as sent by the question-frame lane | `56df60d1bf38` |
+| `47-05-I-way-on-is-whole.patch` | `082d27eb3ba8f7f695adcd43685c723cbe38ad432b4ceb07413dc3c64a673645` | as sent by the question-frame lane | `9d543f05f046` |
 
 ## Group 5: Late Pass copy, Grades, "Hide grade"
 
