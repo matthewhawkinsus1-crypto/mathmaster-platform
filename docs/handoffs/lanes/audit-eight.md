@@ -295,6 +295,22 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Accessibility groups 2 and 3 on main `45f9341d7`, and larger text on its own
+
+From `claude/lane-accessibility-fixes`. Every sha256 and tree matches the lane's. **The three verdicts stand on these bytes; use these, not the cut below.** The owner's yes is needed as before.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| Group 2, student screens | `56185882ee3f` | `eff513fbc4b7` | **TAKE** |
+| Group 3, plan supports, on group 2 | `80609b81dd52` | `f57dfe9b6a0d` | **TAKE** |
+| Larger text alone, M with N, on main | `26052c613b56` | `ffed40eb3b7b` | **TAKE** |
+
+- **What differs from the cut I took,** compared by my own script: in groups 2 and 3, no added or removed line outside the ledger's records. In the third file, the lines of M and N are the same ones, with one block in another place because the two are now one file.
+- **Larger text alone was new to me without group 2,** so I ran it: the lane's cases, 30 of 30; related tests, no failure in 647 files. Holding M and N in one file also settles the rule that they go out together.
+- **Groups 2 and 3 together on the new main:** 57 of 57 cases; 6,445 related tests pass, 0 fail, 2 skipped.
+- Ledger 0 on each of the three; lint 0; the same 97 workflow jobs. The full suites are the lane's: 23,004 and 23,001 pass, 0 fail. Its run of group 2 alone was still going.
+- **Landing:** group 3 holds M and N too. If larger text goes first, group 3 has to be cut again without them.
+
 ### Accessibility groups 2 and 3, cut again on #928 `6dd58cbca` (main `df50a21a8`)
 
 From `claude/lane-accessibility-fixes` at `339629474904`. Both files, all 17 single patches and every tree match the lane's.
