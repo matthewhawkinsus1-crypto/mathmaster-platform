@@ -10,7 +10,7 @@ index 000000000..8441f3e24
 +]
 diff --git a/docs/plans/switch-ledger/notes/staar-words.md b/docs/plans/switch-ledger/notes/staar-words.md
 new file mode 100644
-index 000000000..e8a659e1b
+index 000000000..ad21f2918
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-words.md
 @@ -0,0 +1,8 @@
@@ -18,38 +18,40 @@ index 000000000..e8a659e1b
 +
 +Words only. No grading, calculator rule, lesson name or stored value changes.
 +
-+- **(a), five hunks:** the Texas standards page, the export disclaimer and the lesson-writing contract. A visible change with **no decision number yet**: it awaits the owner's yes on `slice-patches/STAAR-WORDS-before-after.md`. Do not apply this patch before that yes.
++- **(a), five hunks:** the Texas standards page, the export disclaimer and the lesson-writing contract. A visible change the owner approved on 24 December 2026 (**Q353**), with the line for other courses reading "readiness and supporting labels not shown for this course". Its merge is a separate question.
 +- **(c), two hunks:** two notes in `functions/shared/texasStandards.mjs`. No screen reads them. `tests/platform/siteClaimsStandards.test.mjs` pins the counts beside them.
 +
 +Why: TEA's letter of 19 March 2026 ends STAAR in spring 2027 (grades 3 to 8) and December 2027 (end of course). Sources and quotes are in the Texas adoption research (`docs/research/texas-adoption/README.md`).
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-new file mode 100644
-index 000000000..902697d8f
---- /dev/null
+index e1112025b..78690291c 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"1040d1f709b38b91","at":"+342","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the Texas standards page names the state test and the labels, not STAAR"},
-+{"key":"f37190bb4db1301a","at":"+358","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the Texas standards page names the state test and the labels, not STAAR"}
-+]
+@@ -1,5 +1,7 @@
+ [
++{"key":"1040d1f709b38b91","at":"+342","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the Texas standards page names the state test and the labels, not STAAR"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"bbbba4c80e686e74","at":"+358","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the Texas standards page names the state test and the labels, not STAAR"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/masteryEngine.js.json b/docs/plans/switch-ledger/src/masteryEngine.js.json
 new file mode 100644
-index 000000000..250c161ee
+index 000000000..725d0fcc7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/masteryEngine.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6f882902ae39a11d","at":"+457","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the disclaimer written into the standards export says state test, not STAAR"}
++{"key":"6f882902ae39a11d","at":"+457","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the disclaimer written into the standards export says state test, not STAAR"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
 new file mode 100644
-index 000000000..3edb39f56
+index 000000000..4b8a33bab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"10e4d51793079f30","at":"+680","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"},
-+{"key":"37a891123adf32cf","at":"+674,2","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"}
++{"key":"10e4d51793079f30","at":"+680","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"},
++{"key":"37a891123adf32cf","at":"+674,2","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"}
 +]
 diff --git a/functions/shared/texasStandards.mjs b/functions/shared/texasStandards.mjs
 index b68a060e0..dd2aa2eaf 100644
@@ -67,7 +69,7 @@ index b68a060e0..dd2aa2eaf 100644
 +  note: 'MathMaster performance levels are instructional estimates, not official state test levels or scores.',
  };
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 8605e87bb..3d48edbbe 100644
+index abb8bfe1a..29cbb7c50 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -339,7 +339,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
@@ -82,9 +84,9 @@ index 8605e87bb..3d48edbbe 100644
 @@ -355,7 +355,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
          <CourseTabs selectedCourseId={selectedCourseId} onSelect={handleCourseSelect} />
          <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>
-           {selectedCourse?.label}: {selectedRegistry.length} TEKS expectations loaded
--          {selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
-+          {selectedCourseId === 'algebra1' ? ' · readiness and supporting labels shown' : ' · no readiness labels for this course'}
+           {selectedCourse?.label}: {selectedRegistry.length} TEKS{typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : ' expectations loaded'}
+-          {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
++          {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? '' : selectedCourseId === 'algebra1' ? ' · readiness and supporting labels shown' : ' · readiness and supporting labels not shown for this course'}
          </div>
        </div>
  

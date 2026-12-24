@@ -6,23 +6,22 @@ Not legal advice.
 
 | Patch | Base | Tree after | sha256 |
 |---|---|---|---|
-| `STAAR-WORDS-product-main.patch` (needs the owner's yes) | `main` `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` | `a0d166f86887f112884c2b6b312be1b5d7fc5a00` | `a9cb500749f57b2ae0ed684d1ed1de5d4937f16a1f2ae56c0911387fe0eaf79d` |
+| `STAAR-WORDS-product-main.patch` (wording approved, Q353; merge not yet asked) | `main` `498674247c569b94e9da6727ccc016f237c7aba6` | `82ba9e7a64aa98597d78213f8715cb356ea935a3` | `db513b90dab279dd8796b32b6e0859f51357105a0a86512b9b3b8b7468fea45d` |
 | `STAAR-WORDS-pages-main.patch` | `main` `32a5b9bb4` | `0e09dae184bd92ea32afc49f44beaa8960a7f60c` | `180e3e41206e7d383365f16046d34578abb4ae8589015b3e5d7d94e1ebe10bb9` |
 | `STAAR-WORDS-pages-spine.patch` | `claude/district-platform-phase2` `4cf7b6329` | `5d3122e723f352b4a86a570ac3fa79b08fbca2d5` | `7e6ca3405d6fe153b629eb681e61a8be2564cbdbe2dd9528405c41d1352886b9` |
 
 - The third patch exists because three of the pages (legal research 6, the lawyer packet, the grades 6 to 8 plan) are not on `main`.
-- All three pass `git apply --check` on the spine at `4cf7b6329` (it moved during this work).
+- The two pages patches pass `git apply --check` on the spine at `4cf7b6329`. The product patch was recut on the newer `main` and was not checked against the spine. It replaces `a9cb500749f5`.
 - The `main` pages patch carries one line of context (`-U1`), to keep an internal district id on a nearby line out of it.
 - The product patch touches `functions/shared/texasStandards.mjs` (two notes). A release will therefore pick the functions that import it. Drop that file's part if that is not wanted.
 
 ## Checks
 
-Product patch, on the tree above:
+Product patch, on the tree above (recut 24 December 2026):
 
-- Full platform suite (`npm run test:platform`): 22,101 tests, **22,098 pass, 1 fail, 2 skipped**.
-- The one failure was `testsAffected.test.mjs` ("a real sample was checked (0)"): this clone was shallow. It failed the same way on untouched `main`. With full history that file passes 5 of 5, on `main` and with the patch. The whole suite was not run a second time.
-- Lint: no errors. Build: passes. First-load budget: within baseline. Switch ledger: 7 hunks, 5 (a), 2 (c), none unexplained.
-- Box (a) normally cites a decision number. There is none yet; the owner's yes is pending.
+- Full platform suite (`npm run test:platform`), full history: 22,549 tests, **22,547 pass, 0 fail, 2 skipped**.
+- Lint: no errors. Build: passes. First-load budget: within baseline. Switch ledger: 7 hunks, 5 (a, Q353), 2 (c), none unexplained.
+- `main` had wrapped the Algebra I line in the new teacher view's condition. The condition is kept; only the words change.
 
 Pages patches: `writingStandard`, `demoSchoolSeed`, `siteClaimsStandards` and `switchLedger` tests, run with both page patches on the spine at `4cf7b6329`: 31 of 31 pass. Lint, build and budget were not run for them (Markdown only).
 

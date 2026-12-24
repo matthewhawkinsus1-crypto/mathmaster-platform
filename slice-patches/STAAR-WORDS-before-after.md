@@ -1,6 +1,6 @@
 # STAAR words: before and after
 
-**Your yes is needed before the product patch is applied.** Words only. No grade, calculator rule, lesson name or saved record changes.
+**Approved by you on 24 December 2026 (Q353), with section 3 as written below.** Merging is a separate question. Words only. No grade, calculator rule, lesson name or saved record changes.
 
 Why: the state says the last STAAR is spring 2027 (grades 3 to 8) and December 2027 (end of course). A new test, SST, follows.
 
@@ -22,7 +22,9 @@ Not legal advice.
 
 **Before:** course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels
 
-**After:** no readiness labels for this course
+**After:** readiness and supporting labels not shown for this course
+
+Sections 2 and 3 show on the current teacher view only; the new view leaves this line out.
 
 ## 4. A line inside the standards export file (teachers)
 
