@@ -2,6 +2,37 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 11:34 UTC: ten new cuts on main 45f9341d7e24, nine CONFIRMED and the landing set's looks TAKE
+
+**Covers:** main `45f9341d7e24` (its CI not green when I read these). Every tree is the lane's. For each: the added and removed lines outside the ledger records are those of the cut I took, unless said; the records differ only in their place; ledger 0 and the order test; its own tests pass. Where an earlier verdict waits for the owner or for another patch, it still does.
+
+| Patch | Was | Now | Tree | |
+| --- | --- | --- | --- | --- |
+| `01-SCREEN-LOOKS` (landing) | `2fa89781c472` | `d469bdde3d20` | `eee3f2f16a80` | **TAKE,** see below |
+| `TEST-CHECKS-WORDS-BOTH-SCREENS` (row 147) | `b89200a11094` | `8e60c3ccabf3` | `79fcb52577f4` | CONFIRMED; two lines of its own note reworded; waits for O28 |
+| `classes-before-repairs` (row 159) | `55db92441fe7` | `6d8cbf8fd7ad` | `d0311654cd4a` | CONFIRMED |
+| `graded-means-finished` (row 374) | `5652f4fce5b7` | `24e3a52fd64f` | `8e83b42ee83c` | CONFIRMED |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37) | `04a732819a55` | `f29288115706` | `06a76bd0309b` | CONFIRMED |
+| `LATE-TEST-ANSWERS-4-STUDENT-WORDS` | `b75b00e38cae` | `0a7ea5298e85` | `603f0beddfea` | CONFIRMED, on slices 1 to 3 |
+| `WARMUP-CLOSED-WORDS` | `359df050a499` | `21437f2af273` | `ebd7642bfac8` | CONFIRMED |
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `29e0e064f972` | `df2ac5f6a0f2` | `befc488932d3` | CONFIRMED, still held |
+
+The other two, held, went to the lead by message.
+
+**Same file, new tree, also CONFIRMED:** late Test answers 1 `23ed250f2609` (`9b6747c795ec`), 2 `b238ae0a6f21` (`d662f199ac0d`), 3 `52da1b54e8f5` (`1aa7492c9da4`); the on-hold test `e5b743a749f5` (`747a09dcd8f6`); `PATH-KEEPS-TYPED-ANSWER` `a916fb11e5f8` (`928d08d99e87`). The slices land as one pull request: the ledger is 0 for the four against main, and 1 for slices 2, 3 and 4 each on its own parent.
+
+**The landing set's looks.** Two long lines were joined by hand, with #928's and #954's. I compared all 16 files of `src` word by word: what the patch changes on this main is exactly what it changed on `df50a21a8c9c`.
+
+*The test edit,* `secureExamsButtons.test.mjs`: the student now starts the test before the monitor is read, because #954 offers Pause only for a test in progress. It is as strict: the four buttons, their order, the danger colour, the gap and the one line are all still asked for. Mine, each red: Pause never drawn; Pause not styled; main's own monitor; the new line taken out. Pause always drawn stays green in this file, and #954's own test goes red for it.
+
+*In the browser* (teacher harness, made-up school): the repository's own check of the monitor's Submit passes in the classic and the new view, at 1366 and at 390. For a test not started the row is "+5 min" and "Submit", on one line, the gap kept. In the new view Submit is not red until `teacherNext.css:439-441` is mended, which is why it still lands after that.
+
+818 tests in the 84 files about what it touches pass. First load by content, names held still: sign-in 0, student Home -10, teacher Home -1,784. Row 147: 0, 0, 0, no file changed.
+
+**#954 beside the others.** It changed other lines of the same screens. The tests about each patch's files pass, none skipped: the slices together 912, Warm-Up words 554, row 159 237, row 374 479, row 37 112. Row 37's sentence and #954's new one on the same screen do not disagree: one says which questions count, the other how much.
+
+**Not run:** the full suite and CI's browser jobs on this main; the browser for any but the monitor; the emulator suites; the first load for the eight others.
+
 ## 24 December 2026, 11:03 UTC: a contact closes its follow-up, second cut: TAKE once the owner says yes; the Gradebook keeps its lesson, new cut: CONFIRMED
 
 **Covers:** `claude/lane-polish-top-twenty` at `533cb6a42`, two patches, each on main `96734c77e0d3`. Both trees are the lane's.
