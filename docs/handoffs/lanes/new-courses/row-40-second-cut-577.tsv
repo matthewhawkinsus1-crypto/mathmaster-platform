@@ -1,0 +1,578 @@
+by value	typed	key
+same	y=g(log(n*x*t)-1yx)^2*log(2ln(34)Xx)4	y=log(2ln(34)Xx)4*g(log(n*x*t)-1yx)^2
+same	cabs(-5y*24)*2abs(Xy)	cabs(-5y*24)*abs(2Xy)
+same	5xh(3abs(yc))*exp(nt)	5xh(abs(3yc))*exp(nt)
+same	h 3ys(arcsin(X)-csc(x)*P(n))	h(3y)s(arcsin(X)-csc(x)*P(n))
+same	cos(c1)5*-arcsin(25cs)-t	cos(c1)5*arcsin(-25cs)-t
+same	y=tan(ct(X*c)+ln(t*3y)x^2)*st	y=tan(t(cX*c)+ln(t*3y)x^2)*st
+same	5x-n*(5abs(sc1)y)*log((-cX)+cf(-X*4^2)*s^2)	5x-n*(abs(5sc1)y)*log((-cX)+cf(-X*4^2)*s^2)
+same but capitals	exP(sIN(x+T)*loG(ScC-sX))g((3cXn)t*(Ty-3n^2)-5cos(-4nn*y))-N2	exp(sin(X+t)*log(scc-sx))g((3cXn)t*(ty-3n^2)-5cos(-4nn*y))-n2
+same	y=2sin 4y*f(5yxt^2)s+4*6	y=2sin(4y)*f(5yxt^2)s+4*6
+same	narcsin^2(5t)	narcsin(5t)^2
+same	3abs^2(35^2)+5s	3abs(35^2)^2+5s
+same but capitals	f(4tan(tXN+x*35))+tsh(Arcsin(5s*ns)Log(n5X)y-4(2sc))	f(4tan(tXn+x*35))+tsh(arcsin(5s*ns)log(n5X)y-4(2sc))
+same	2Abs(2s)abs(nt*n)^2	2abs(2s)abs(nt*n)^2
+same	y=n*abs^2(y66)	y=n*abs(y66)^2
+same	(s*arcsin yt)	(s*arcsin(yt))
+same	nP(c*c)sin(4y)x	P(nc*c)sin(4y)x
+same	ln(2xyX^2)+ycsc^2(s*yy)	ln(2xyX^2)+ycsc(s*yy)^2
+DIFFERENT	cos(5(2x)(43X*x))*sin(3h yt3)	cos(5(2x)(43X*x))*sin(3h(yt3))
+same	P(5nx)+t*log(4sxn)exp(4X)	t*log(4sxn)exp(4X)+P(5nx)
+same	xyh(3)-abs(2x*t)csc(3)h(abs(42))	yh(x3)-abs(2x*t)csc(3)h(abs(42))
+same	4Xtan^2(3nxc)+3cos(2c^2)arcsin(n)ln(tn1)	3cos(2c^2)arcsin(n)ln(tn1)+4Xtan^2(3nxc)
+same	5y^2+x*cos(4abs(n3)abs(-3s*3)^2-(c*n)(y6)^2)	5y^2+x*cos(abs(4n3)abs(-3s*3)^2-(c*n)(y6)^2)
+same	xsin(ty)5P(yy)	xsin(ty)P(5yy)
+same	xsqrt(4t^2)X^2+n6	n6+xsqrt(4t^2)X^2
+same but capitals	53abs(-lOg(Xc-tt)+2G(yx)ln(2tc*n))*c+ln(c*csC(XtX^2)*s-h(s*n)Xy)*csc(5*(2ct-ys^2)-4tsqrt(tN))^2	53abs(-log(Xc-tt)+2g(yx)ln(2tc*n))*c+ln(c*csc(xtX^2)*s-h(s*n)Xy)*csc(5*(2ct-ys^2)-4tsqrt(tn))^2
+same	((n)xf(s)-3c*c)*sqrt(3t(xX))^2	((n)xf(s)-3c*c)*sqrt(t(3xX))^2
+same	Xarcsin(x^2)+X	X+Xarcsin(x^2)
+same	y=csc(P 2n2tan(nx1))^2+X	y=csc(P(2n2)tan(nx1))^2+X
+same	y=cos(t*c*c)(4y*nt)+nt	y=nt+cos(t*c*c)(4y*nt)
+same	3xcos sytan(t)	3xcos(sy)tan(t)
+same	y=y*t+4csc(yy)*(sln(y^2))t	y=4csc(yy)*(sln(y^2))t+y*t
+same	6-2sarcsin 6nx	6-2sarcsin(6nx)
+same but capitals	(g(-32nT+4s*n)*t*y-P(-52*1)(n)s)Log(1^2)((2Xy)*ns-5EXp(y3n^2))-Tan(2)P(Cos(25)6^2)	(g(-32nt+4s*n)*t*y-P(-52*1)(n)s)log(1^2)((2Xy)*ns-5exp(y3n^2))-tan(2)P(cos(25)6^2)
+same	sqrt(2log(c3*t)h(3t))X*X+2s	2s+sqrt(2log(c3*t)h(3t))X*X
+same	csc(Xs)*-csc(tx^2)	csc(Xs)*csc(-tx^2)
+same	1*ysqrt^2(2Xc)	1*ysqrt(2Xc)^2
+same	y=5ny+46xsin^2((s6)*log(3yn)n)	y=46xsin^2((s6)*log(3yn)n)+5ny
+same	y=(c4X^2)*-csc(xsy^2)	y=(c4X^2)*csc(-xsy^2)
+same	5(5+Xyt)cos(t4n)1P(X)	5(5+Xyt)cos(t4n)P(1X)
+same	y=abs(3abs(x*sn)(c))g(h(2y*n)^2)	y=abs(abs(3x*sn)(c))g(h(2y*n)^2)
+same	c*csc(3y6X)*sin(x)	sin(x)*c*csc(3y6X)
+same	2c*1x+3cos(-exp(X6)5*x)ln(4c*4P(s)abs(4s*x^2)+2ln(55)(s*ct^2))	2c*1x+3cos(-exp(X6)5*x)ln(4c*P(4s)abs(4s*x^2)+2ln(55)(s*ct^2))
+same	(2exp(sn)*5P(t2x^2))	(2exp(sn)*P(5t2x^2))
+same	t*arcsin tns	t*arcsin(tns)
+same	x*(4yh(n5)*tan(c^2)P(-s))+21	x*(4h(yn5)*tan(c^2)P(-s))+21
+same	y+(arcsin(4c)*ln(y*n*y))3	(arcsin(4c)*ln(y*n*y))3+y
+same but capitals	f(3log(-C4-s*y)cos(-5t6)*x-4x)*4Log(4h(-nCX)*ln(4X+cY1)5+5exp(X43-y)g(c4*y))	f(3log(-c4-s*y)cos(-5t6)*x-4x)*4log(4h(-ncX)*ln(4X+cy1)5+5exp(X43-y)g(c4*y))
+same	4ln(nx)abs(-sn)c+4log(n)ccsc(n*c*1)	4log(n)ccsc(n*c*1)+4ln(nx)abs(-sn)c
+same but capitals	4csc(5loG(-3x)4n)+6exp(g(y4)(2)4^2-2S6exp(n*5-c)^2)	4csc(5log(-3X)4n)+6exp(g(y4)(2)4^2-2s6exp(n*5-c)^2)
+same	narcsin^2(c*cos(t*t^2)+(5*5^2))*csc(csc(2xnc)t+n21)	csc(csc(2xnc)t+n21)*narcsin^2(c*cos(t*t^2)+(5*5^2))
+same but capitals	lOG(Y5*h(-14*n))arcsIn(-55(-2X-2)cos(n*X^2))+g(31-4y)	log(y5*h(-14*n))arcsin(-55(-2X-2)cos(n*X^2))+g(31-4y)
+same	4abs(52^2+(1)(xs)*-arcsin(ss^2))X	4abs(52^2+(1)(xs)*arcsin(-ss^2))X
+same but capitals	3g(31^2+(Xy-X*t6)(3yXx+4n^2))lOg(3EXp(y)(4x*46)*4)6+x*sqrt(6*ln(s)-f(2y*N)c*Csc(2yx))	3g(31^2+(Xy-X*t6)(3yXX+4n^2))log(3exp(y)(4x*46)*4)6+x*sqrt(6*ln(s)-f(2y*n)c*csc(2yx))
+same	log(t*clog(2*n)-5tan(c)(2Xn*n)*x)X+(2log(5X*n^2)^2)t	(2log(5X*n^2)^2)t+log(t*clog(2*n)-5tan(c)(2Xn*n)*x)X
+same	xP(53n)*-2arcsin(-5x)	-2arcsin(-5x)*xP(53n)
+same	y+-csc(4-5txx)h(34cc)3	-csc(4-5txx)h(34cc)3+y
+same	tP(xn)s*5-4(-y*yc^2)*sin(t)csc(syx^2)	P(txn)s*5-4(-y*yc^2)*sin(t)csc(syx^2)
+same	y+xcos(tcos nycsc(2))^2	y+xcos(tcos(ny)csc(2))^2
+same	5nsin^2(34*t)	5nsin(34*t)^2
+same	y=3exp(log(2n)arcsin(3t)2+(tn)*-tan(cc4)sin^2(-5n*5*c))t	y=3exp(log(2n)arcsin(3t)2+(tn)*tan(-cc4)sin^2(-5n*5*c))t
+same	56*P(cos(yn)X)t+54exp(-arcsin(sy*2)*tan^2(4cct^2))6^2	54exp(-arcsin(sy*2)*tan^2(4cct^2))6^2+56*P(cos(yn)X)t
+same	1+ln(xXX)xg(-4h(y)X2)	1+ln(xXX)xg(-h(4y)X2)
+power of a power	csc xn^2^2-abs(5t)yg(23c^2)	csc(xn^2)^2-abs(5t)yg(23c^2)
+same	y=exp(3)ln(cos(cyt)-(52t*X)arcsin(Xxs)c)+s3	y=s3+exp(3)ln(cos(cyt)-(52t*X)arcsin(Xxs)c)
+same	log(5h(sn)arcsiN(-ctt)+abs(2ns^2)6)3+5abS((-sc)X)	log(5h(sn)arcsin(-ctt)+abs(2ns^2)6)3+5abs((-sc)X)
+same	ct+cos(4xsX)Xabs(5y)	cos(4xsX)Xabs(5y)+ct
+same	ln sn+arcsin(3ss)*arcsin(3ny)5^2	ln(sn)+arcsin(3ss)*arcsin(3ny)5^2
+same	y=x+ln(arcsin txn)	y=x+ln(arcsin(txn))
+same	y=3f(-csc(3)sin(5x*c*y)-exp^2(nXs))	y=3f(-csc(3)sin(5x*c*y)-exp(nXs)^2)
+same	X-5(-4ccy)*5cabs(t*2s)	X-5(-4ccy)*cabs(5t*2s)
+same	y=41abs(4ln(nct)x+arcsin(x*c*X)*4P(cct))	y=41abs(4ln(nct)x+arcsin(x*c*X)*P(4cct))
+same	3abs(-4*P 3yexp(ccx))sin(P(5yct^2)(nt*4))	3abs(-4*P(3y)exp(ccx))sin(P(5yct^2)(nt*4))
+same	t*abs(3P(4)cos(4ts1))	abs(3P(4)cos(4ts1))*t
+same	-tan(y*ts)nexp(4c)	tan(-y*ts)nexp(4c)
+same	y=4h(syc)arcsin(c*yx)s	y=h(4syc)arcsin(c*yx)s
+same	(yX^2)*3arcsin(-3sy)h(t)	3arcsin(-3sy)h(t)*(yX^2)
+same	f(y)abS(X*ct)*n-n	f(y)abs(X*ct)*n-n
+same but capitals	5C+g(2-21)s(ch(n-5*Xt)*c+abs(3n+X^2)*Log(s))	5c+g(2-21)s(ch(n-5*Xt)*c+abs(3n+X^2)*log(s))
+same	3c-arcsin(y nn)	3c-arcsin(y(nn))
+same	3(3cos^2(4tc*3)-t*6)*arcsin(-n tyX)-abs(n^2)	3(3cos^2(4tc*3)-t*6)*arcsin(-n(ty)X)-abs(n^2)
+same	P(-ln(3yt*x)t6)*(t*s)+5y1^2	5y1^2+P(-ln(3yt*x)t6)*(t*s)
+same	3log(-csc(c)4abs(x))*y^2	3log(-csc(c)abs(4x))*y^2
+same	y=cg(5)*exp(2f(xyt)P(2t*X)n)+-log(4X)	y=-log(4X)+cg(5)*exp(2f(xyt)P(2t*X)n)
+same	4sin(yh(nc)arcsin(n)+X*h(x*n)t)^2	4sin(h(ync)arcsin(n)+X*h(x*n)t)^2
+same	arcsin(5s(X*yn)*n)	arcsin(s(5X*yn)*n)
+same	Abs(3n)xExp(s)	abs(3n)xexp(s)
+same	y=cos(4cos^2(y)-4(25-xs*n)X)t-2*4exp^2(3t2*y)	y=cos(4cos^2(y)-4(25-xs*n)X)t-2*4exp(3t2*y)^2
+same	-xln(-t*4tabs(cc))c	-xln(-t*tabs(4cc))c
+same	y=c*ln(2ccy)abs(y)	y=ln(2ccy)abs(y)*c
+same	(2t)2^2+3x*y*arcsin(yyy)	3x*y*arcsin(yyy)+(2t)2^2
+same	ylog 4sqrt((5y-Xsy)*exp(-2y)2)	ylog(4)sqrt((5y-Xsy)*exp(-2y)2)
+same	-tan(nt)*arcsin(-cn)	tan(-nt)*arcsin(-cn)
+same	exp(2g(2y))X*4((3ytx))	4((3ytx))*exp(2g(2y))X
+same	y=4t+(3P(nX*c)*ytan(-3*x)+n*csc(-snn^2)y)*c6	y=4t+(P(3nX*c)*ytan(-3*x)+n*csc(-snn^2)y)*c6
+same	-2ln(tan y*(5c)-2Xytan(cs^2)^2)^2	-2ln(tan(y)*(5c)-2Xytan(cs^2)^2)^2
+same	y=ln(-X*y)*yh(y)+log(2x*s)ng(yX)^2	y=ln(-X*y)*h(yy)+log(2x*s)ng(yX)^2
+same	-xarcsin(5ssx)t-x*(3*t)	xarcsin(-5ssx)t-x*(3*t)
+same	sin(ysin^2(t*t)-abs(cX)n)	sin(ysin(t*t)^2-abs(cX)n)
+same	cabs(46*5abs(y*y^2)*X)*6	cabs(46*abs(5y*y^2)*X)*6
+unread	3+clog -11x	3+clog(-11)x
+same	ssin(y ntP(5nx)^2)	ssin(y(nt)P(5nx)^2)
+same	3ln(g(2X-4cxn)*cSC(t)+sc6)*f(4)exp(Ln(52)*loG(4x+3y*s*5)n)^2+3t	3ln(g(2X-4cxn)*csc(t)+sc6)*f(4)exp(ln(52)*log(4x+3y*s*5)n)^2+3t
+same	f(4y43)+4X*abs(g(2y^2)arcsin(3nX)*6)n^2	4X*abs(g(2y^2)arcsin(3nX)*6)n^2+f(4y43)
+same but capitals	3(-sin(sx+x*XX)(cX)4-XtaN(nnc+sy*3)arcsin(c-2X6))lOg(2sexp(4NyX-xxn)6^2+G(y))f(4log(-X+cxx)(2x*yt^2-t*6c)^2+ln(S)(x))+sin(arcsin(tny))	3(-sin(sx+x*XX)(cX)4-Xtan(nnc+sy*3)arcsin(c-2X6))log(2sexp(4nyX-xxn)6^2+g(y))f(4log(-X+cxx)(2X*yt^2-t*6c)^2+ln(s)(x))+sin(arcsin(tny))
+same	-P(c*6X)(-s*s)abs(56x)	P(-c*6X)(-s*s)abs(56x)
+same	54cos(n*5P(x*y)log(t*x*s))*y	54cos(n*P(5x*y)log(t*x*s))*y
+same	xX2-nabs^2(n)	xX2-nabs(n)^2
+same	y=5h(n)c-(-2arcsin(4)+6P(n)*-csc(5snX))*(abs(ct)*t4)	y=5h(n)c-(-2arcsin(4)+6P(n)*csc(-5snX))*(abs(ct)*t4)
+same	-arcsin(X3)5+sin(-4)log(2ln(5t)*g(-X))abs(2^2)	arcsin(-X3)5+sin(-4)log(2ln(5t)*g(-X))abs(2^2)
+same	3P(t*cos(4X))*n*t+-1(-5abs(4y*y)ctan(6n))	-1(-5abs(4y*y)ctan(6n))+3P(t*cos(4X))*n*t
+same	narcsin((X*cx)^2)*c	c*narcsin((X*cx)^2)
+same	exp(ABs(n*xx)*t*4)(5(2x)t)	exp(abs(n*xx)*t*4)(5(2x)t)
+same	arcsin((ts*s)sin^2(st)+4arcsin(2tsX^2)c5)*1*3	3*arcsin((ts*s)sin^2(st)+4arcsin(2tsX^2)c5)*1
+same	x X^2-exp(t*cX)h(2*y)s	x(X)^2-exp(t*cX)h(2*y)s
+same	h(23)*3(2arcsin(X)c+n)	3(2arcsin(X)c+n)*h(23)
+same	-csc(x^2)c*exp(51cy)-(1x)	csc(-x^2)c*exp(51cy)-(1x)
+same	abs^2(-3*4)	abs(-3*4)^2
+same but capitals	y=XloG(4(3y+s*Sn)X-coS(5*X*y^2)P(5s5*t^2)2)*(abs(XY)+ty)	y=Xlog(4(3y+s*sn)X-cos(5*X*y^2)P(5s5*t^2)2)*(abs(Xy)+ty)
+same	y=ylog 1*g(2s*tn)-2(2-4cn)*sin(4*tx+3s*t)sqrt(4s)	y=ylog(1)*g(2s*tn)-2(2-4cn)*sin(4*tx+3s*t)sqrt(4s)
+same	3csabs(3abs(nnn))	3csabs(abs(3nnn))
+same	-4log(P yn^2*2*ln(nc))	-4log(P(yn^2)*2*ln(nc))
+same	-ln cttan(-nt)	-ln(ct)tan(-nt)
+same	y=n*(5P(n))3-g(csc(y)(s*tc))*x	y=n*(P(5n))3-g(csc(y)(s*tc))*x
+same	-t+5s 2nyxexp(4tn)	-t+5s(2nyx)exp(4tn)
+same	-arcsin(X2t)ncsc(4Xt)	arcsin(-X2t)ncsc(4Xt)
+same	y=arcsin(-5nX(s)+c4cos(c*3))sin(-csin(4*nt)t)	y=arcsin(-nX(5s)+c4cos(c*3))sin(-csin(4*nt)t)
+same	2xx*loG(-x)-tg(sin(4n*n*y)exp(3Xn)(x*y+xXc))g(ccos(n^2))	2xx*log(-x)-tg(sin(4n*n*y)exp(3Xn)(x*y+xXc))g(ccos(n^2))
+same	y=cos n*h(2P(3x*ys)y+4X2)-4	y=cos(n)*h(2P(3x*ys)y+4X2)-4
+same	4(4t^2)*n5+1P(4x)arcsin(3X)	1P(4x)arcsin(3X)+4(4t^2)*n5
+same	abs(-55(xt*y))*-cos(33(tn)s+4)	-cos(33(tn)s+4)*abs(-55(xt*y))
+same	tarcsin((2Xs*s)arcsin tx*1)^2	tarcsin((2Xs*s)arcsin(tx)*1)^2
+same	csc(h 4nn*c*f(cy)-5X)*n^2	csc(h(4nn*c)*f(cy)-5X)*n^2
+same but capitals	loG(tY)x-5g(3x*sX)xarcsIn(2X3S)	log(ty)x-5g(3x*sX)xarcsin(2x3s)
+same	arcsin(5yyc(t3))-(xtn)*c^2	arcsin(5yc(yt3))-(xtn)*c^2
+same	n*tsqrt(x*h(tXX))+n25	n25+n*tsqrt(x*h(tXX))
+same	ln(c*x)*tcsc(-2s)	tcsc(-2s)*ln(c*x)
+same	y=abs(2csc(2x*t)6exp(c*1n^2))*c+4tan(2xn)(2y)6^2	y=4tan(2xn)(2y)6^2+abs(2csc(2x*t)6exp(c*1n^2))*c
+same	2log(52+4n*3abs(X*n))x-3tan(cos(4XX)*n*csc(3ty)-34*5)	2log(52+4n*abs(3X*n))x-3tan(cos(4XX)*n*csc(3ty)-34*5)
+same	sqrt(y*g(6s)s)csc(3exp(cx5))^2*4x	4x*sqrt(y*g(6s)s)csc(3exp(cx5))^2
+same	cos^2(5xP nX*(s*n)^2)*abs(h(2yc)arcsin(Xs)^2)-2n	cos^2(5xP(nX)*(s*n)^2)*abs(h(2yc)arcsin(Xs)^2)-2n
+same	-3cos c*ln(y)*(x)-4g(2xnx)abs(nsn)	-3cos(c)*ln(y)*(x)-4g(2xnx)abs(nsn)
+same	4ln t*abs(c^2)^2	4ln(t)*abs(c^2)^2
+same	5ln(5cos^2(xc)*2s)log(3g(X)5+(33t)*n)(-(1s)2x(nn))	5ln(5cos^2(xc)*2s)log(3g(X)5+(33t)*n)(-(1s)x(2nn))
+same	(arcsin(y^2)^2)f(arcsin(yys)*x)+ccos(x(s)t^2)	ccos(x(s)t^2)+(arcsin(y^2)^2)f(arcsin(yys)*x)
+same	y=2sqrt(tan^2(5X)*5P(s4)*sin(tx))	y=2sqrt(tan^2(5X)*P(5s4)*sin(tx))
+same	-exp(XP Xyc)arcsin(4c*tsqrt(x)+4P(-s*4))-ln(-ln(5))cos(2nsx)	-exp(XP(Xy)c)arcsin(4c*tsqrt(x)+4P(-s*4))-ln(-ln(5))cos(2nsx)
+same	--csc(2X)csc(c6)c	-csc(-2X)csc(c6)c
+same	-3tan^2(abs^2(Xt))	-3tan^2(abs(Xt)^2)
+same	X*arcsin n^2	X*arcsin(n^2)
+same	ln(2X(s*X))ln(-X*(n)s)	ln(X(2s*X))ln(-X*(n)s)
+same	y=2ln(-x13)t+xsin(ysn)^2	y=xsin(ysn)^2+2ln(-x13)t
+same	y=tan(5s1X)*ln(5t*n)*1	y=1*tan(5s1X)*ln(5t*n)
+same	X*P((s)exp(x4X))*y	y*X*P((s)exp(x4X))
+same	Xcos(xc3)*(yXc^2)+x	x+Xcos(xc3)*(yXc^2)
+same	4arcsin(2)csc(-tan(c*t))exp^2(3t5n)	4arcsin(2)csc(-tan(c*t))exp(3t5n)^2
+same	36^2+yarcsin(tP xcn)exp(4^2)	36^2+yarcsin(tP(xcn))exp(4^2)
+same	h(y4x^2)arcsin(5c(Xc)2)	h(y4x^2)arcsin(c(5Xc)2)
+same	arcsin(-X)exp(2y*y)+sns	sns+arcsin(-X)exp(2y*y)
+same	2n*log((xtn)5*P s)	2n*log((xtn)5*P(s))
+same	y=csqrt(3t(Xc)*csc(s)+44s*g(23^2)^2)	y=csqrt(t(3Xc)*csc(s)+44s*g(23^2)^2)
+same	y=-sarcsin(n)*csc(5nn*2^2)	y=sarcsin(-n)*csc(5nn*2^2)
+same	y=arcsin(5x*sin x^2csc(n*Xn))^2	y=arcsin(5x*sin(x^2)csc(n*Xn))^2
+same	ln 4cn3exp(5n*X)+exp(5t3)n	ln(4cn)3exp(5n*X)+exp(5t3)n
+same	y=arcsin 4t*x(tt*y)+y	y=arcsin(4t)*x(tt*y)+y
+same	log(Xcy)*3sabs(Xx^2)-exp(-s)	log(Xcy)*sabs(3Xx^2)-exp(-s)
+same	-5h(-log(5cny-4nss)Log(2s+Xx)-ln(-y)*csc(3yy-21))	-5h(-log(5cny-4nss)log(2s+Xx)-ln(-y)*csc(3yy-21))
+same	5cos(ct*X)exp^2(-n)	5cos(ct*X)exp(-n)^2
+same but capitals	y=5(5P(5xs)t)^2+2sLOg(3(nx*c-X4)(3^2)*(1tX)-(3ys-2tX))(abs(yN*2+xX*x)6*x)	y=5(5P(5xs)t)^2+2slog(3(nX*c-X4)(3^2)*(1tX)-(3ys-2tX))(abs(yn*2+XX*x)6*X)
+same	-f(sin(-2x-t*c^2)*3*Log(Xs)+log(4X*n)*(y*n^2-yy*1))x((-3x-3t)*(s))-n	-f(sin(-2x-t*c^2)*3*log(Xs)+log(4X*n)*(y*n^2-yy*1))x((-3x-3t)*(s))-n
+same	y=ncsc c-h(y*c*X)arcsin(4x)*5^2	y=ncsc(c)-h(y*c*X)arcsin(4x)*5^2
+same	P(h(X)*5t)*abs(-4abs(c*cn)*abs(5xn))t	P(h(X)*5t)*abs(-abs(4c*cn)*abs(5xn))t
+same	ycos^2(23)	ycos(23)^2
+same	2*lOg((5X))-g(2Xtan(c))Ln(52)4	2*log((5X))-g(2Xtan(c))ln(52)4
+same but capitals	y=Log((5x-yX)*G(-2XX)t+3eXp(2s*st-s)sin(xn+xns))s-abs(2s^2+Xy)f(tan(2Y*t)+n*c)*1	y=log((5x-yX)*g(-2XX)t+3exp(2s*st-s)sin(xn+xns))s-abs(2s^2+Xy)f(tan(2y*t)+n*c)*1
+same	X ysss+P(5s)ln(-4*62+2)log(n)^2	X(yss)s+P(5s)ln(-4*62+2)log(n)^2
+same	y=carcsin cy*(1)	y=carcsin(cy)*(1)
+same	-tan(ct)*exp(-c*sX)	tan(-ct)*exp(-c*sX)
+same	3y Xsn^2ln(2nx*1^2)	3y(Xsn^2)ln(2nx*1^2)
+same	abs(yP(y)*(-ys)*t)*ny	abs(P(yy)*(-ys)*t)*ny
+same	x*log(tan(3n)x4)+(-(2x6*x))	(-(2x6*x))+x*log(tan(3n)x4)
+same	ln(-2(-2c)*abS(snt)-ss)(xabs(x))6	ln(-2(-2c)*abs(snt)-ss)(xabs(x))6
+same	y=csc(3P t*y)*((-Xts^2)*4*arcsin(y))	y=csc(3P(t*y))*((-Xts^2)*4*arcsin(y))
+same	y=-g(c)-5sqrt(4abs(X*x)*tan(n*cc^2)*s^2)	y=-g(c)-5sqrt(abs(4X*x)*tan(n*cc^2)*s^2)
+same	siN(5yg(X))Log(t3y-n*(2t))*cos(3abs(Xt+nx)*tan(-5t*n)^2)	sin(5yg(X))log(t3y-n*(2t))*cos(3abs(Xt+nx)*tan(-5t*n)^2)
+same	sqrt(3P(sn)ln(35*t^2)^2)exp((4+5y*45)-4^2)+4cn*2	sqrt(P(3sn)ln(35*t^2)^2)exp((4+5y*45)-4^2)+4cn*2
+same	cos(P ts(4tt)-3log(Xt))x	cos(P(ts)(4tt)-3log(Xt))x
+same	cln(4P 4n4Xtan(nct)-tan(y))+24	cln(4P(4n4X)tan(nct)-tan(y))+24
+same	((-yn)x^2+slog 2y*t)log(log(n*sy))log(-abs(t)(cs)^2)	((-yn)x^2+slog(2y)*t)log(log(n*sy))log(-abs(t)(cs)^2)
+same but capitals	X*Log(Sin(n*c-445*y)1+(-snX))log(4log(yY)log(XN^2))-6*clog(3eXp(5Xyc^2)log(c*yx)*(3*tt))	X*log(sin(n*c-445*y)1+(-snx))log(4log(yy)log(Xn^2))-6*clog(3exp(5Xyc^2)log(c*yx)*(3*tt))
+same	4lOg(2s3+log(3n*2+3y)*c*5)loG((tn+Xn))-4(Log(5y-n)g(-s*5^2)*c)Log(3-6y)y	4log(2s3+log(3n*2+3y)*c*5)log((tn+Xn))-4(log(5y-n)g(-s*5^2)*c)log(3-6y)y
+same	y=n*2P(nc)*log(4x*t)	y=n*P(2nc)*log(4x*t)
+same	4(log 3t*x^2)^2	4(log(3t)*x^2)^2
+same	2log(clog(1)^2)log(nx^2)X+log(X)*tx	log(X)*tx+2log(clog(1)^2)log(nx^2)X
+same	log(f(Xy)csc(s4X)*log(34*s*X))log(loG(5ty)+t)+53texp(slog(-s*nc))^2	log(f(Xy)csc(s4X)*log(34*s*X))log(log(5ty)+t)+53texp(slog(-s*nc))^2
+same	46*t^2+x(n Xlog(Xy*X)-6log(-y^2)^2)y	46*t^2+x(n(X)log(Xy*X)-6log(-y^2)^2)y
+same	y=arcsin y*(2x)^2-log(n*66)*s^2	y=arcsin(y)*(2x)^2-log(n*66)*s^2
+same	y=-4log(nloG(Xc^2-scx)lOg(tX)^2)^2	y=-4log(nlog(Xc^2-scx)log(tX)^2)^2
+same	Log(cos(32y)*5)+4(c1log(t^2)+ylog(-n)^2)^2	log(cos(32y)*5)+4(c1log(t^2)+ylog(-n)^2)^2
+same but capitals	tCos(LoG(3nc)tlog(x1+4)+lOg(txX)sqrt(-tC+y*t*y)^2)log(5(2X*x))	tcos(log(3nc)tlog(x1+4)+log(txX)sqrt(-tc+y*t*y)^2)log(5(2X*x))
+same	X*nlog n	X*nlog(n)
+same	y=-(6*c+2abs(44*n*n))*2+slog(4log(tn)*1+2LOg(5scX-y*t*t)(5yXy))	y=-(6*c+2abs(44*n*n))*2+slog(4log(tn)*1+2log(5scX-y*t*t)(5yXy))
+same	y=5Xlog(2lOg(sX)+2(5cnn)*log(4Xc)t^2)-c*3	y=5Xlog(2log(sX)+2(5cnn)*log(4Xc)t^2)-c*3
+same	xlog t-log(y)*tan(2-cy)	xlog(t)-log(y)*tan(2-cy)
+same	y=Xtlog s	y=Xtlog(s)
+same but capitals	5s*1log(loG(5tt^2-n2)G(3y*X)(N+4c*ty)+x^2)^2	5s*1log(log(5tt^2-n2)g(3y*X)(n+4c*ty)+x^2)^2
+same but capitals	log(Tan(ty)Log(t*4*s-1)log(2yx*y))tlog((cX-c1x)y^2)+3(G(-s3y-4X*x)*5+6)log((n*Xx)log(-5X*c*n)log(Xt*t-3Xnn))	log(tan(ty)log(t*4*s-1)log(2yx*y))tlog((cX-c1x)y^2)+3(g(-s3y-4X*x)*5+6)log((n*xx)log(-5X*c*n)log(Xt*t-3Xnn))
+same but capitals	g(s)*loG(st-x6)c-nX(2tc*4+sn)	g(s)*log(st-x6)c-nx(2tc*4+sn)
+same but capitals	y=3log(3Y+2log(6*x)^2)log(-3xlog(-5y-C*2c))	y=3log(3y+2log(6*x)^2)log(-3xlog(-5y-c*2c))
+same but capitals	4slog(t+y)loG(-2(4*t)log(5c)csc(5ntn-5s*t)+sqrt(ns*X)*(-xyT))+h(6y^2)	4slog(t+y)log(-2(4*t)log(5c)csc(5ntn-5s*t)+sqrt(ns*X)*(-xyt))+h(6y^2)
+same	y=tlog x*4+X	y=tlog(x)*4+X
+same	tlog n1	tlog(n)1
+same	tlog 5c	tlog(5c)
+same but capitals	y=lOg(1y)ylog(cY*x)^2-5(-n1s)loG(3sy+x)	y=log(1y)ylog(cy*x)^2-5(-n1s)log(3sy+x)
+same	clog 255-1	clog(255)-1
+same	n*g(log 4sc^2*log(yy*c^2))	n*g(log(4sc^2)*log(yy*c^2))
+same	5c(-4g(3t*xy+y*xy)log(4t*1x-3)-log(-6*y*s^2+x^2)*6s)t+3log(lOg(x+x4^2)(3X-44)-h(y*4))*slog(32h(s4*4+X))^2	5c(-4g(3t*xy+y*xy)log(4t*1x-3)-log(-6*y*s^2+x^2)*6s)t+3log(log(x+x4^2)(3X-44)-h(y*4))*slog(32h(s4*4+X))^2
+same	y=log xclog(Xns)	y=log(xc)log(Xns)
+same	(X^2+3ln(nyX)^2)^2+ylog(x(XX)Log(x))lOg(2^2)	(X^2+3ln(nyX)^2)^2+ylog(x(XX)log(x))log(2^2)
+same	c2+g(4log(s))^2	g(4log(s))^2+c2
+same	log(3t*y)ylog(cn)^2+log(yc)c2	log(yc)c2+log(3t*y)ylog(cn)^2
+same	y=2tan(x*s*c)*cos(2s)x+-log(x)n4	y=-log(x)n4+2tan(x*s*c)*cos(2s)x
+same	y=log(log(ts))X5+4c3y	y=4c3y+log(log(ts))X5
+same	s*arcsin(5y*c^2)y+3sn	3sn+s*arcsin(5y*c^2)y
+same	y=2log(y)exp(s)1sin(X)^2	y=2log(y)exp(s)sin(1X)^2
+same	log(tan(2n)f(y)ln(-6))*log(4xlog^2(n))*log(log(y)h(X*2^2))-log(3ylog(c)^2)log(-x)	log(tan(2n)f(y)ln(-6))*log(4xlog(n)^2)*log(log(y)h(X*2^2))-log(3ylog(c)^2)log(-x)
+same	(-X*tan(X6*X)sin(yx))*x3+x	x+(-X*tan(X6*X)sin(yx))*x3
+same	-2log(X*loG(t+s^2))*(g(X*n+yy))	-2log(X*log(t+s^2))*(g(X*n+yy))
+same but capitals	-4log(log(x*5)lOG(5x*t-2T*6)^2)*x(clog(1*y)y)	-4log(log(x*5)log(5x*t-2t*6)^2)*x(clog(1*y)y)
+same	5t(tx*3)-5log(t)log(s6n)log(2X)	t(5tx*3)-5log(t)log(s6n)log(2X)
+same	y=log(5tx^2)4*tP(t)	y=log(5tx^2)4*P(tt)
+same but capitals	y(ys-xs*C)+loG(-t*t)log(6^2)g(-s*X)^2	y(ys-xs*c)+log(-t*t)log(6^2)g(-s*X)^2
+same	n+5y6log(log(X*nt)-log(3)*4log(c2s))^2	5y6log(log(X*nt)-log(3)*4log(c2s))^2+n
+same	3log(4log nx)-cos((tXt)t*n)*(sin(t)*s)	3log(4log(nx))-cos((tXt)t*n)*(sin(t)*s)
+same	5xlog s	5xlog(s)
+same	6g(3Xcos^2(2x*t))	6g(3Xcos(2x*t)^2)
+same	y=log(n*yc)*log(t)c	y=log(t)c*log(n*yc)
+same but capitals	y=(5log(ts)-5tlog(5s))T^2-5log(log(4sy+35)loG(x+t^2)log(s^2))	y=(5log(ts)-5tlog(5s))t^2-5log(log(4sy+35)log(x+t^2)log(s^2))
+same	log(X*c*n)2P(ns)-P(X*n*s)	log(X*c*n)P(2ns)-P(X*n*s)
+same	3nlog n1	3nlog(n1)
+same	tlog(-tX)lOg(54^2)	tlog(-tX)log(54^2)
+same	log(xlog(t3))*Xlog((-cy))	Xlog((-cy))*log(xlog(t3))
+same	y=tXexp(3+nlog(x*3*s)^2)^2-log(log(cx)+2tlog(tnc))g(5P(x1*n)*3)	y=tXexp(3+nlog(x*3*s)^2)^2-log(log(cx)+2tlog(tnc))g(P(5x1*n)*3)
+same	y=5*log c^2*log(3nx)	y=5*log(c^2)*log(3nx)
+same but capitals	-3P(slog(n)log(y2-X))*c*x-Sqrt(log(3XX)*(5y*y*x+X*s*x))log(5(-yC-nt)*1^2)g(t*loG(cX))	-3P(slog(n)log(y2-X))*c*x-sqrt(log(3XX)*(5y*y*x+X*s*x))log(5(-yc-nt)*1^2)g(t*log(cX))
+same	2log 5tclog(t)	2log(5tc)log(t)
+same but capitals	2loG(lOg(n-Xc3^2))*2(log(Xx)*X^2+xlog(-y*s)^2)	2log(log(n-Xc3^2))*2(log(Xx)*X^2+Xlog(-y*s)^2)
+same but capitals	4log(Ln(n))*X-log(3ylog(sX+n*Tc)*sin(nnt-4cX*n)+2loG(n*c+35n)log(-tt*4))	4log(ln(n))*x-log(3ylog(sX+n*tc)*sin(nnt-4cX*n)+2log(n*c+35n)log(-tt*4))
+same	clog(lOg(s)6)-(3(sc)+t)5	clog(log(s)6)-(3(sc)+t)5
+same	LN((3y*c-1^2)c)lOg(4Xlog(2s)y)n	ln((3y*c-1^2)c)log(4Xlog(2s)y)n
+same but capitals	slog(y-4yXx)-log(3C6*t+5cn)lOg(-tn)(yxX)	slog(y-4yxx)-log(3c6*t+5cn)log(-tn)(yXX)
+same but capitals	2Csc(3yLog(ny+t)-g(c+Y*c)*4)*f(s)LOg(g(5S)(XX1+N))-(31*n5-nlog(-Xt5))s*(3(c+s4*y)*arcsIn(n*n5-5X)(y))^2	2csc(3ylog(ny+t)-g(c+y*c)*4)*f(s)log(g(5s)(XX1+n))-(31*n5-nlog(-Xt5))s*(3(c+s4*y)*arcsin(n*n5-5X)(y))^2
+same but capitals	2lOg(2nc+1*nX^2)g(Yx+Nx)	2log(2nc+1*nX^2)g(yx+nx)
+same but capitals	y=4(3ln(-X*y)*(s*cc^2-T*X))log(4*aRcsin(xs*2))exp(csc(3s*sc)5)+clog(5*h(2y3^2)*f(x)+csc(X*X^2-2c1s))	y=4(3ln(-X*y)*(s*cc^2-t*X))log(4*arcsin(xs*2))exp(csc(3s*sc)5)+clog(5*h(2y3^2)*f(x)+csc(x*X^2-2c1s))
+same	y=xlog^2(-3X)-5x	y=xlog(-3X)^2-5x
+same but capitals	loG(tlog(5N^2-4*3^2)X+t)	log(tlog(5n^2-4*3^2)X+t)
+same	log(log(23)^2-4log(2x6)*log(5yx^2)6)*x	x*log(log(23)^2-4log(2x6)*log(5yx^2)6)
+same	35ylog s	35ylog(s)
+same	(3clog 5y)x	(3clog(5y))x
+same	-slog ys	-slog(ys)
+same	(log n*g(4sy)-(6)log(s*3x)4)*s^2	(log(n)*g(4sy)-(6)log(s*3x)4)*s^2
+same	y=-2-5xlog c	y=-2-5xlog(c)
+same	Xlog 45	Xlog(45)
+same but capitals	5*P(y)+log(3yXt-tcLOg(Cc+t))lOg(X^2)	5*P(y)+log(3yXt-tclog(cc+t))log(x^2)
+same	5s+2cos^2(X^2)exp(X)2	2cos^2(X^2)exp(X)2+5s
+same	t 5X3^2g(5ysin(sy)*s+t)	t(5X3^2)g(5ysin(sy)*s+t)
+same but capitals	s-log(abS(6)n(5sxS))c	s-log(abs(6)n(5sxs))c
+same	y=-2f(c^2)*exp^2(4Xs*c)	y=-2f(c^2)*exp(4Xs*c)^2
+same	t5*log(s2X)+arcsin(tx^2)f(n*5)*5^2	arcsin(tx^2)f(n*5)*5^2+t5*log(s2X)
+same	(P s*log(54)arcsin(t)+314)*log(cos(2X))	(P(s)*log(54)arcsin(t)+314)*log(cos(2X))
+same but capitals	loG(lOg(3c*x+n^2)-t)*g(4(-c*2+4ycx)(n)*log(s^2-S*3)-4*h(yx)Sin(2xx))4+abs(Xlog(SSx)+P(5cn))^2	log(log(3c*x+n^2)-t)*g(4(-c*2+4ycx)(n)*log(s^2-s*3)-4*h(yx)sin(2xx))4+abs(Xlog(ssx)+P(5cn))^2
+same	y=xlog(3log(yt)log(2xX)*s)*x	y=x*xlog(3log(yt)log(2xX)*s)
+same	y=x*log t*(log(2yy))^2	y=x*log(t)*(log(2yy))^2
+same but capitals	s-(LoG(5*y)log(sS)*(3Y)+g(2s*C+y))	s-(log(5*y)log(ss)*(3y)+g(2s*c+y))
+same but capitals	y=xXloG(5log(sx)*x+cln(2yX*1))-2log(ln(s+5n)log(5y5*y^2+3s)*t+5c)*log(-(c6+Xc)loG(X+X*4))	y=xXlog(5log(sX)*x+cln(2yx*1))-2log(ln(s+5n)log(5y5*y^2+3s)*t+5c)*log(-(c6+Xc)log(X+X*4))
+same	t*log(log(s^2)*56)+tx	tx+t*log(log(s^2)*56)
+same but capitals	lOg(slog(c+C*c*X))n*(log(5s^2+n*s)X5-2log(-5STt))	log(slog(c+c*c*X))n*(log(5s^2+n*s)X5-2log(-5stt))
+same	y=sxlog^2(5)	y=sxlog(5)^2
+same	sqrt(f(5s1)*log(2c))4*P(2yn)	P(2yn)*sqrt(f(5s1)*log(2c))4
+same	-5lOg(4X*Log(cs))slog(3log(-1y*n-xt5)*c+log(3x4^2+6)arcsin(y1))+5F(txy)y	-5log(4X*log(cs))slog(3log(-1y*n-xt5)*c+log(3x4^2+6)arcsin(y1))+5f(txy)y
+same	-slog(log 4nc)^2	-slog(log(4nc))^2
+same but capitals	(2s-log(n*t)*yX)X*Log(log(4X+s*t*n)g(cXX)s)	(2s-log(n*t)*yX)X*log(log(4X+s*t*n)g(cXx)s)
+same	log(6(5n*sn)+x)*log(2(t)-log n*log(n5n)*(y^2))*x	log(6(5n*sn)+x)*log(2(t)-log(n)*log(n5n)*(y^2))*x
+same	2log(yy*n)*(33c)5abs(xs)	2log(yy*n)*(33c)abs(5xs)
+same but capitals	(4n*log(2sc)lOg(5Ss-c)+ln(3y*X*n-3x))Log(y*c^2)-ylog(-6)	(4n*log(2sc)log(5ss-c)+ln(3y*X*n-3X))log(y*c^2)-ylog(-6)
+same	y=cln(loG(2X*t^2)abS(3x*s))	y=cln(log(2X*t^2)abs(3x*s))
+same	nlog(log(ysc^2)*11)+5(2)lOG(3log(4*s+2c)+n4)t	nlog(log(ysc^2)*11)+5(2)log(3log(4*s+2c)+n4)t
+same	h(6)+2x*arcsin(-46xlog(t))	2x*arcsin(-46xlog(t))+h(6)
+same but capitals	3loG(-abs(s+yC)+X*nlog(-Ct)^2)*loG((syT+y)XarCsin(n))	3log(-abs(s+yc)+X*nlog(-ct)^2)*log((syt+y)Xarcsin(n))
+same	5log cn*sy+abs(Xexp(3s)t-log(5X6))	5log(cn)*sy+abs(Xexp(3s)t-log(5X6))
+same	4(log slog(x))X2-log(s)	4(log(s)log(x))X2-log(s)
+same	slog(5log(y^2)*5*log(x)^2)^2*5	5*slog(5log(y^2)*5*log(x)^2)^2
+same	6arcsin(2tst)+x*c	x*c+6arcsin(2tst)
+same but capitals	y=log((cy*x)Log(x-Scc)^2)log(4g(2N))g(t)-5abs((5X*y))*T*6	y=log((cy*x)log(x-scc)^2)log(4g(2n))g(t)-5abs((5X*y))*t*6
+power of a power	(t^2)*log 1y^2^2	(t^2)*log(1y^2)^2
+same	y=3log(sin ty*(sx^2)*s)	y=3log(sin(ty)*(sx^2)*s)
+same but capitals	2loG(-46^2+sx)-Log(x*c-tY*S)tLog(xy*y)	2log(-46^2+sX)-log(x*c-ty*s)tlog(xy*y)
+same	y=arcsin(slog(tcc)3)+3(x*5log(t))*log(5-33)5	y=3(x*5log(t))*log(5-33)5+arcsin(slog(tcc)3)
+same	log(X)X*log(4x)	log(4x)*log(X)X
+same but capitals	y=5ylOg(Log(5XS+5n))	y=5ylog(log(5Xs+5n))
+same	1log(4exp(X)^2)n+n*ln((x)log(-3cc)x^2)log(log(5yn)*log(Xyx)log(sy*n))	n*ln((x)log(-3cc)x^2)log(log(5yn)*log(Xyx)log(sy*n))+1log(4exp(X)^2)n
+same	-sin(n43)log(xxs)(ss)	sin(-n43)log(xxs)(ss)
+same	y=carcsin(-cX)P(22-2n2)+3X	y=3X+carcsin(-cX)P(22-2n2)
+same	((4*s)*sin 4yn*(1*2c))^2	((4*s)*sin(4yn)*(1*2c))^2
+same	y=c+xlog(x)exp(5t)	y=xlog(x)exp(5t)+c
+same	log(2x)31+2slog(3s*sXP(t))^2	log(2x)31+2slog(3s*XP(st))^2
+same	log(3log(t5x^2)sln(1+5n))*-55	-55*log(3log(t5x^2)sln(1+5n))
+same	Xlog x1n	Xlog(x1)n
+same but capitals	1*loG(Clog(Cs)-h(-sn)*y)4	1*log(clog(cs)-h(-sn)*y)4
+same but capitals	ln(-tg(xyn+n)*n+y*lOg(26c*y-4x5*y))*log(log(4c)csc(xxs))x	ln(-tg(xyn+n)*n+y*log(26c*y-4X5*y))*log(log(4c)csc(xxs))x
+same	y=3xcsc(-log(5y)-2t)*y+tan(4^2)*clog((2t)-log(Xx6)X)	y=tan(4^2)*clog((2t)-log(Xx6)X)+3xcsc(-log(5y)-2t)*y
+same but capitals	2log(Log(2s24^2))(log(y*c-n))*s+(2tln(2xx)(-Ct))log(4slog(xtx)-2Log(-6*x*s+t)s)	2log(log(2s24^2))(log(y*c-n))*s+(2tln(2xx)(-ct))log(4slog(xtx)-2log(-6*x*s+t)s)
+same	y=Log(5y+s)-tloG(31*xX)	y=log(5y+s)-tlog(31*xX)
+same	2n 2Xs1+log(sn)log(ny*n)	2n(2Xs)1+log(sn)log(ny*n)
+same	y=n+cos n^2*log(t*3)^2	y=n+cos(n^2)*log(t*3)^2
+same	5(-4n(x*y^2)log(-ny))c	5(-n(4x*y^2)log(-ny))c
+same	y=nG(-5tt+lOg(5n)*x)	y=ng(-5tt+log(5n)*x)
+same	3log(56*2t)n(x)+-t*log(t(3t*t*n^2)n)	-t*log(t(3t*t*n^2)n)+3log(56*2t)n(x)
+same	log(log(4)(4yxc))log(cos(3s*t)^2)(P(1)-2(xx))+nlog(y*log(y))	nlog(y*log(y))+log(log(4)(4yxc))log(cos(3s*t)^2)(P(1)-2(xx))
+same	y=n*csc(cos(2xs)t)+4log(6)*x2	y=4log(6)*x2+n*csc(cos(2xs)t)
+same	y=-csc(ssX)(n*c*t)(2)-x	y=csc(-ssX)(n*c*t)(2)-x
+same	4tlog^2(x)	4tlog(x)^2
+same but capitals	LOg(tlog(-4sx-5*3)*(x*x*S^2))log(3log(5cX)3*lOg(4c*y*S+xy6)-tS*(4))	log(tlog(-4sx-5*3)*(x*x*s^2))log(3log(5cX)3*log(4c*y*s+xy6)-ts*(4))
+same	4nlog^2(2t*3)+log(2X)	4nlog(2t*3)^2+log(2X)
+same	5xloG(2s*t+5n*tx)loG(2ts-X*c*5)	5xlog(2s*t+5n*tx)log(2ts-X*c*5)
+same	log(c*s)4log(c4)+4P(yxX)tan(3)	4P(yxX)tan(3)+log(c*s)4log(c4)
+same	y=log(4sn)P(3Xn5^2)^2+clog(-3*n^2)log(3tn*c^2)	y=clog(-3*n^2)log(3tn*c^2)+log(4sn)P(3Xn5^2)^2
+same	log(2nn c*3)n+3*c(-log(x)log(y*xx))	log(2nn(c*3))n+3*c(-log(x)log(y*xx))
+same	cos 2xlog(t6s)	cos(2x)log(t6s)
+same	y=(n^2)*sin(3log 6*1tan(4*c*y)+2log(X*cs))s^2	y=(n^2)*sin(3log(6*1)tan(4*c*y)+2log(X*cs))s^2
+same	X*(ts(Xy))-2(y)log(44+1)sin(3+6*(-5tn))^2	X*(s(tXy))-2(y)log(44+1)sin(3+6*(-5tn))^2
+same	X^2+4log(-(s)log(ty^2)*t)abs(log(xs*X)*y*log(n))	4log(-(s)log(ty^2)*t)abs(log(xs*X)*y*log(n))+X^2
+same	y=log(5(n)*log(X*y*x^2)*1log(x)+yn)c	y=log(5(n)*log(X*y*x^2)*log(1x)+yn)c
+same but capitals	lOg(ln(Y*c+s)*lOg(5y5X^2-x)^2-Xlog(-3tx-css))*loG(log(nx)^2)	log(ln(y*c+s)*log(5y5X^2-x)^2-Xlog(-3tx-css))*log(log(nX)^2)
+same	log 2y*log(5sy)	log(2y)*log(5sy)
+same	lOg(nx)-(2y)ylog(xsn-nX)^2	log(nx)-(2y)ylog(xsn-nX)^2
+same	4(slog(c)+5n^2)ln(-1*log(s-x)*log(5n))Log(4*y*log(x*s^2+3Xxt))	4(slog(c)+5n^2)ln(-1*log(s-x)*log(5n))log(4*y*log(x*s^2+3Xxt))
+same	y=log(n*log(c*s)-3log(5ssy)*x*log(24))*y+5(3n)	y=5(3n)+log(n*log(c*s)-3log(5ssy)*x*log(24))*y
+same	log xlog(-n)*c	log(x)log(-n)*c
+same	t+3xarcsin((3tx*s)csc xslog(-5t5s))	t+3xarcsin((3tx*s)csc(xs)log(-5t5s))
+no argument	-4(5c(5*X*X-2X4)*log(t2X)+4log(sc-4tx)*X)slog(n^2+2log(sy1)^2)+5csc(-2n*(5C)(n)+4)lN(6)lOg(2(-csc)*2)	-4(5c(5*X*X-2X4)*log(t2x)+4log(sc-4tx)*X)slog(n^2+2log(sy1)^2)+5csc(-2n*(5c)(n)+4)ln(6)log(2(-csc)*2)
+same	g(log(2X*y)clog^2(-x*3))	g(log(2X*y)clog(-x*3)^2)
+same but capitals	cos^2(c*g(t-yy)-Log(S))6-t(2nlog(3cs*X))*P(-exP(4s*n+T4)n)	cos^2(c*g(t-yy)-log(s))6-t(2nlog(3cs*X))*P(-exp(4s*n+t4)n)
+unread	(s*t+5tt*1)-clog -6x	(s*t+5tt*1)-clog(-6)x
+same but capitals	-tLog(t*X)t-5ln(X*ct)*loG(-t*4)	-tlog(t*x)t-5ln(X*ct)*log(-t*4)
+same but capitals	5clog(log(y^2)Y2^2-sc*Log(2*N))*4	5clog(log(y^2)y2^2-sc*log(2*n))*4
+same	log n^2log(X)-X^2	log(n^2)log(X)-X^2
+same but capitals	4Log((2c*n-3)*Tan(6)6-xLog(tss^2-x))*log(-34-(6x+c1^2))	4log((2c*n-3)*tan(6)6-xlog(tss^2-x))*log(-34-(6X+c1^2))
+same	5tlog y	5tlog(y)
+same	X*5log(3s1(yx)-log(4s))X	5log(3s1(yx)-log(4s))X*X
+same	Abs(s4*1^2)*log(nc)	abs(s4*1^2)*log(nc)
+same but capitals	c+2log(log(-y*x-5s*Y4))sqrt(clog(y)+Log(2T5*4))^2	c+2log(log(-y*x-5s*y4))sqrt(clog(y)+log(2t5*4))^2
+same	s3+abs(cos(5n*xc))*log(X*(cs*c))*x	abs(cos(5n*xc))*log(X*(cs*c))*x+s3
+same	4tlog sc	4tlog(sc)
+same	y=log(log(ts*s^2)Xf(n)^2-4x(1))*-x	y=-x*log(log(ts*s^2)Xf(n)^2-4x(1))
+same	5c(5log 4sn^2*csc(2n5s))X	5c(5log(4sn^2)*csc(2n5s))X
+same	5abs^2(t)-4log(3yxs)^2	5abs(t)^2-4log(3yxs)^2
+same	33-3P(yt)log(log(1)*5*t)log(5n)	33-P(3yt)log(log(1)*5*t)log(5n)
+same	y=-arcsin(4x*log 5nxlog(n)-(sc))+5(ty*2)	y=-arcsin(4x*log(5nx)log(n)-(sc))+5(ty*2)
+same	(2X)5abs(x)log(2t)	(2X)abs(5x)log(2t)
+same but capitals	y=2P((x+y*t*6^2)*s*X)+tlog((4Tn-5y)*6*log(2s^2+Cc)^2)(5(4tX))	y=2P((x+y*t*6^2)*s*X)+tlog((4tn-5y)*6*log(2s^2+cc)^2)(5(4tX))
+same	5log 5ty*exp(n)log(2y*s)+x(-2tt)	5log(5ty)*exp(n)log(2y*s)+x(-2tt)
+same	-xnlog 4xsx^2	-xnlog(4xsx^2)
+same but capitals	-5lOg(Xcos(s*Sy))(3N)*x-ln(log(xx*6+t)tlog(53-4s*3*x^2))(3slog(X^2)3)*X	-5log(Xcos(s*sy))(3n)*x-ln(log(xx*6+t)tlog(53-4s*3*x^2))(3slog(X^2)3)*X
+same	55c+x*(cos t*n*4)log(slog(x)c-log(-t*n*n)c)	55c+x*(cos(t)*n*4)log(slog(x)c-log(-t*n*n)c)
+same	csc(2y6*x)*log(4cs)+-s*n	-s*n+csc(2y6*x)*log(4cs)
+same but capitals	y=xlog(4(c))loG((4cs*n+ytt)f(5xy+2c*n3))-log((5n4s^2)*s)	y=xlog(4(c))log((4cs*n+ytt)f(5Xy+2c*n3))-log((5n4s^2)*s)
+same but capitals	nloG(g(4yc-5x*t)+(XXx)2s)-Log(c*x)log(5tan(s)loG(2y*y+yXc^2)arcsin(55+43^2))*log(abs(-c1N+4x)c)	nlog(g(4yc-5x*t)+(XXx)2s)-log(c*x)log(5tan(s)log(2y*y+yXc^2)arcsin(55+43^2))*log(abs(-c1n+4x)c)
+same but capitals	exp(log(x*yX^2)*1c-yLog(2s*cn))*ylog(-ns*C+3csc(Xy*c)4)	exp(log(x*yX^2)*1c-ylog(2s*cn))*ylog(-ns*c+3csc(Xy*c)4)
+same	slog 4y	slog(4y)
+same	-sin(24P 5^2)exp(log(5c*X))log(log(x*x))	-sin(24P(5^2))exp(log(5c*X))log(log(x*x))
+same	xlog cy	xlog(cy)
+same	abs(-2ln(yn)y-(5t5y))*log(sin(c)6*c-54)*X	X*abs(-2ln(yn)y-(5t5y))*log(sin(c)6*c-54)
+same but capitals	log(log(t*cX))*lOg((s+x*t)tlog(C)+3sx)*tan^2(log(x*n)+X)+(log(s*n+44)-c*(sXn^2+6s))csC(loG(t)(X+y)(c*s-s4*c)-31log(nX)log(3st^2+5t))	log(log(t*cX))*log((s+x*t)tlog(c)+3sX)*tan^2(log(x*n)+X)+(log(s*n+44)-c*(sxn^2+6s))csc(log(t)(X+y)(c*s-s4*c)-31log(nX)log(3st^2+5t))
+same	-2slog(3*log(y+311)*lOg(c))	-2slog(3*log(y+311)*log(c))
+same	y=n*log(-log(X*n)(5xx))+n4	y=n4+n*log(-log(X*n)(5xx))
+same	log(2(x*6*x)*y)^2+log(4log(2sc*y)1*1)*n*log(abs(c*5))	log(4log(2sc*y)1*1)*n*log(abs(c*5))+log(2(x*6*x)*y)^2
+same	(-4clog(2))2t+1*(-5f(3X*2)log(3ct*x^2))log(-g(X)t^2)	1*(-5f(3X*2)log(3ct*x^2))log(-g(X)t^2)+(-4clog(2))2t
+same	y=abs(lOg(t)-13*n)log((5n^2+snc)*g(6c))	y=abs(log(t)-13*n)log((5n^2+snc)*g(6c))
+DIFFERENT	slog 5nX^2	slog(5n)X^2
+same but capitals	3Tan(3log(5xX^2)x*log(X*C-t*y*X)+5)+nlog(-sin(4s)log(5X-1y)t-y)lOg(2log(3x-sN)Cos(t*Xy+xy^2)-exp(c-Xyt^2))	3tan(3log(5xX^2)x*log(X*c-t*y*X)+5)+nlog(-sin(4s)log(5X-1y)t-y)log(2log(3x-sn)cos(t*Xy+xy^2)-exp(c-xyt^2))
+same	5arcsin(clog 3s)-log(P(3t)^2)	5arcsin(clog(3s))-log(P(3t)^2)
+same	y=22clog(4x4)+5abs(2nX6)sin(2s*s)	y=5abs(2nX6)sin(2s*s)+22clog(4x4)
+same	5log(3(sc4)Xsin x)	5log(3(sc4)Xsin(x))
+same	y=Xlog x6	y=Xlog(x)6
+same	g((6*ys)log s4)*exp((x)n+yt)*X	g((6*ys)log(s)4)*exp((x)n+yt)*X
+same but capitals	-3loG(log(n2-4yn)-2csc(tss+yn*t)*s^2)ln(-S)x+lOg(loG(sy*c+2)c-4slog(nx)*log(S))*tan(3loG(5x))	-3log(log(n2-4yn)-2csc(tss+yn*t)*s^2)ln(-s)x+log(log(sy*c+2)c-4slog(nx)*log(s))*tan(3log(5x))
+same	2log 3ylog(26-tst)^2	2log(3y)log(26-tst)^2
+same but capitals	-(5x)*log(log(n6*1)X-2log(3s+syt)log(c1n+6*5))loG(4yLog(3y)+5t*(yy+3)5)-log(2c*log(4X)+2n)3	-(5X)*log(log(n6*1)X-2log(3s+syt)log(c1n+6*5))log(4ylog(3y)+5t*(yy+3)5)-log(2c*log(4X)+2n)3
+same but capitals	Log(5n*p(n*s)*s)f(33xlog(-x-3x*2)-lOg(3t))	log(5n*P(n*s)*s)f(33xlog(-x-3X*2)-log(3t))
+same but capitals	y=clog(y^2)h(xs*n-6s*t)-5lOg(-c+x*sN)x	y=clog(y^2)h(xs*n-6s*t)-5log(-c+x*sn)x
+same	2(loG(4ct))*lOg(4cLog(4X*st+46yX)(x)+2log(nt*x)*1*x)	2(log(4ct))*log(4clog(4X*st+46yX)(x)+2log(nt*x)*1*x)
+same	csc(tan(4snt)n2^2+yg(xx)cos(44))loG(-log(ny*1-t))6	csc(tan(4snt)n2^2+yg(xx)cos(44))log(-log(ny*1-t))6
+same but capitals	y=2log(f(5+nc)*g(X)*S)*f((X))x+ln(-lOg(-4yX*c+1)log(4x*3+5s*x*x)*log(ys-ys^2))*g(log(2c^2)^2)3	y=2log(f(5+nc)*g(X)*s)*f((X))x+ln(-log(-4yX*c+1)log(4x*3+5s*x*x)*log(ys-ys^2))*g(log(2c^2)^2)3
+same	log x^2log(6nX)	log(x^2)log(6nX)
+same	4log(P cy*(Xt*X))y+x	4log(P(cy)*(Xt*X))y+x
+same	y=3(-5)clog(5lOg(-s*ny)log(56y))	y=3(-5)clog(5log(-s*ny)log(56y))
+same but capitals	-5(loG(c*t*4)2)*4*sqrt(5Y-c)+33*g(5log(x))log(5csC(5y)(5X))	-5(log(c*t*4)2)*4*sqrt(5y-c)+33*g(5log(x))log(5csc(5y)(5x))
+same	(cs)*c*t+ylog(5s)log(-cs)	ylog(5s)log(-cs)+(cs)*c*t
+same	log(ccsc ns)*5	log(ccsc(ns))*5
+same	3lOg(551*log(23-5yX*n)-log(-s)log(t^2+nn))arcsin(ylog(yX*x^2+5Xx^2)+2n*log(cx-4sXn)t)+csc(log(1-2cnn)t(X*c+4n*t6))*Xt	3log(551*log(23-5yX*n)-log(-s)log(t^2+nn))arcsin(ylog(yX*x^2+5Xx^2)+2n*log(cx-4sXn)t)+csc(log(1-2cnn)t(X*c+4n*t6))*Xt
+same but capitals	4log((-5t*X*4)2)-f(-lOg(2n*t)*Log(-1x-3Y)*4+xnlog(c*X*n^2-4C)^2)sin(h(4n+c*y)Cos(54tx)y)^2	4log((-5t*X*4)2)-f(-log(2n*t)*log(-1x-3y)*4+xnlog(c*X*n^2-4c)^2)sin(h(4n+c*y)cos(54tx)y)^2
+same but capitals	log(t)(csC(y+2tx3)XLoG(-t*x)+log(5Xx*3)lOG(tX+x^2)(21+5t*s*4))	log(t)(csc(y+2tx3)Xlog(-t*x)+log(5Xx*3)log(tx+x^2)(21+5t*s*4))
+same but capitals	y=-(log(35)log(T)^2-3f(x*n)tan(2-sy3))*X+lOg(g(N*s^2+nsc^2)sqrt(yn*c)^2-4log(3nn)(y*c+yt2)*log(2xxy))P(arcsin(x*C)x(s2y)+P(-cn^2-xyX)*y*t)	y=-(log(35)log(t)^2-3f(x*n)tan(2-sy3))*X+log(g(n*s^2+nsc^2)sqrt(yn*c)^2-4log(3nn)(y*c+yt2)*log(2xxy))P(arcsin(X*c)x(s2y)+P(-cn^2-XyX)*y*t)
+same	log(1x1)log(XX)1-3n*aBs(1n*t)5	log(1x1)log(XX)1-3n*abs(1n*t)5
+same	y=(sx(2n*cc))+3g(6(1*6+Xc)+Log(3s)t)*log(32log(n*4))sin((y-sx))	y=(sx(2n*cc))+3g(6(1*6+Xc)+log(3s)t)*log(32log(n*4))sin((y-sx))
+same but capitals	52*x(5(t)-2(-5Ns-y*y))+Slog(lOg(y-yx))	52*x(5(t)-2(-5ns-y*y))+slog(log(y-yx))
+same	log(log y*log(c)*X)y	log(log(y)*log(c)*X)y
+same but capitals	loG(nlog(2*s-1*n*5)*arcsin(sns^2-s)-log(yC4-3sY))(3+4log(nX6^2)P(y)log(5Yn*x))5	log(nlog(2*s-1*n*5)*arcsin(sns^2-s)-log(yc4-3sy))(3+4log(nX6^2)P(y)log(5yn*x))5
+same	6cf(Log(t^2)log(3s6-5y)(nt^2+s*X))^2	6cf(log(t^2)log(3s6-5y)(nt^2+s*X))^2
+same	-5(-4ss(2*s)-ln(-t*cy)3*log(-Xt^2))-X1^2	-5(-4s(s2*s)-ln(-t*cy)3*log(-Xt^2))-X1^2
+same	log(2log 3xcy)*X-s	log(2log(3xcy))*X-s
+same but capitals	2*loG(log(X*xX-4ns2))*3+2tlog((2c-XX*x)log(5s*st)h(x)-s)	2*log(log(x*xX-4ns2))*3+2tlog((2c-XX*x)log(5s*st)h(x)-s)
+same but capitals	lOg(xty^2-(3t)*5^2)Y+5ttlog(2th(n-nyx))^2	log(xty^2-(3t)*5^2)y+5ttlog(2th(n-nyX))^2
+same	4xlog((s)n-3(5y^2))LOg((-c*t))	4xlog((s)n-3(5y^2))log((-c*t))
+same	y=2+5x t*x*tlog(ct)	y=2+5x(t*x*t)log(ct)
+same but capitals	loG(Xarcsin(-5Xn*x)^2)*log(y*H(sy3^2+2y*n)+xlog(c)*log(x-5yX))^2-lOG(x*x(-yxt+c))^2	log(Xarcsin(-5xn*X)^2)*log(y*h(sy3^2+2y*n)+xlog(c)*log(x-5yx))^2-log(x*x(-yxt+c))^2
+same but capitals	Tan^2(4log(sc*n))nlog(2cSc(C*c+c*X2)h(5scX^2))	tan^2(4log(sc*n))nlog(2csc(c*c+c*X2)h(5scX^2))
+same	3g(t1-2X)*loG(cXc-X1)x	3g(t1-2X)*log(cXc-X1)x
+same	tlog x-4(xs)6	tlog(x)-4(xs)6
+same but capitals	y=-55^2-(xlog(s)^2)Log(-yS)	y=-55^2-(xlog(s)^2)log(-ys)
+same	P 3n^2*(-ss)exp(s1)	P(3n^2)*(-ss)exp(s1)
+same	y=-g(-log(-21Xc)*nlog(-X-5*c))35-3LoG(2n*6)	y=-g(-log(-21Xc)*nlog(-X-5*c))35-3log(2n*6)
+same	nlog 5ss	nlog(5ss)
+same	4c4+(1nlog(XX))c*log(X)	4c4+(nlog(1XX))c*log(X)
+same but capitals	LoG(yX)g(-5t)(y)-log(-2y)stan(3Ts*2-53s^2)	log(yX)g(-5t)(y)-log(-2y)stan(3ts*2-53s^2)
+same	Xlog(s*1c)^2+3(5y-yc)Log(4y+s^2)	Xlog(s*1c)^2+3(5y-yc)log(4y+s^2)
+same	y*log(log(n^2)y-(5)*c*y)*c	c*y*log(log(n^2)y-(5)*c*y)
+same	log(2s(xc*y)y^2)	log(s(2xc*y)y^2)
+same but capitals	y=t*slog(Sy-3s*XC)	y=t*slog(sy-3s*Xc)
+same	log s*c(log(X)^2+log(y))-log(64)	log(s)*c(log(X)^2+log(y))-log(64)
+same but capitals	s+X*clOg((3tT)X(s*x*s))	s+X*clog((3tt)X(s*x*s))
+same but capitals	-exp(log(26xX)*(464y)log(c))exp(-log(-x)Xlog(n^2-y*y*Y)+log(34*x+23*cc^2))*(log(Ct)*3)+Log(5(-2st)exp(4n+t))(-2(2n^2+y)log(x))	-exp(log(26xX)*(464y)log(c))exp(-log(-x)Xlog(n^2-y*y*y)+log(34*x+23*cc^2))*(log(ct)*3)+log(5(-2st)exp(4n+t))(-2(2n^2+y)log(x))
+same	5*3X(c)+tlog(cy*2)log(y)	5*X(3c)+tlog(cy*2)log(y)
+same but capitals	y=2f(3log(X*n+n)*Log(s*y*x)+P(-5^2))*log(log(y*n+N^2)4*sqrt(tx))*s	y=2f(3log(X*n+n)*log(s*y*x)+P(-5^2))*log(log(y*n+n^2)4*sqrt(tx))*s
+same	yXs+1*log(xc)log(-xX*y)	1*log(xc)log(-xX*y)+yXs
+DIFFERENT	ylog 44y	ylog(44)y
+same	y=log y^2*log(-n2)-P(X*t)y*abs(1)	y=log(y^2)*log(-n2)-P(X*t)y*abs(1)
+same but capitals	p(f(y+n*C))xlog(lOg(-s*s*x)-26Log(t+y*3))	P(f(y+n*c))xlog(log(-s*s*x)-26log(t+y*3))
+same	(X*cy)abs^2(-s1*y)	(X*cy)abs(-s1*y)^2
+same	y=sin(-log 2ny*2)X	y=sin(-log(2ny)*2)X
+same	h(2cx)*xlog(X6*t)+4log(1*xX-s*4)lOg(5tn)*x	h(2cx)*xlog(X6*t)+4log(1*xX-s*4)log(5tn)*x
+same	3log((5sX)slog(x*ys-X)+tan(-3yxX))5LOg(-x)+2y	3log((5sX)slog(x*ys-X)+tan(-3yxX))5log(-x)+2y
+same but capitals	y=(4LOg(Ntc)*Log(X-2C^2))(N(sn^2)*G(sn*4+yt^2))sin(2(3s*s^2)X2^2)-4log(c*tloG(s*c^2)^2)log(-3y+log(5)x(Xyx))log(y*log(ytt-t)(x2x-2tX))	y=(4log(ntc)*log(X-2c^2))(n(sn^2)*g(sn*4+yt^2))sin(2(3s*s^2)X2^2)-4log(c*tlog(s*c^2)^2)log(-3y+log(5)x(Xyx))log(y*log(ytt-t)(x2x-2tX))
+same	5log(xns)(-5sy)1+2tan(n)*yln(st)	2tan(n)*yln(st)+5log(xns)(-5sy)1
+same but capitals	c+log(X*sx+x*y)Log(log(T*n)Xlog(sc6-y*t*c)+6)X	c+log(X*sx+X*y)log(log(t*n)xlog(sc6-y*t*c)+6)X
+same	5nc*3-36*log nxarcsin(-2nc*X^2)	5nc*3-36*log(nx)arcsin(-2nc*X^2)
+same but capitals	lOg(yloG(5n1^2+sc*1)(-2Xtn+X*xt)+loG(4X*x-Xn)c)	log(ylog(5n1^2+sc*1)(-2xtn+X*xt)+log(4X*x-Xn)c)
+same	26+sqrt(-(s^2))log((41-Xsc)log xy-Xx*log(3y))s	26+sqrt(-(s^2))log((41-Xsc)log(xy)-Xx*log(3y))s
+same	arcsin((xx*c^2)log(3y*yx))*log(c6X)	log(c6X)*arcsin((xx*c^2)log(3y*yx))
+same	y=5s*tan(3sX)+log(5yt)log(Xt)abs(56s*n)	y=log(5yt)log(Xt)abs(56s*n)+5s*tan(3sX)
+same	4log(3abs(c*c))^2-(sin(t)*y)*log(-51*1)*3	4log(abs(3c*c))^2-(sin(t)*y)*log(-51*1)*3
+same	4*2tan((y1c)1t-clog 4xt*3)	4*2tan((y1c)1t-clog(4xt)*3)
+same but capitals	-Xlog(35*n3+5xcy^2)Log(yX4)^2+y	-xlog(35*n3+5xcy^2)log(yX4)^2+y
+same	2log(-(X5c)+4t*log yx*log(35*sn))^2	2log(-(X5c)+4t*log(yx)*log(35*sn))^2
+same but capitals	cos(g(y)n*X)h(c-lOg(X+T*x)*log(32*Y*c-25s))*X-s	cos(g(y)n*X)h(c-log(X+t*x)*log(32*y*c-25s))*X-s
+same	log cycos(2x)	log(cy)cos(2x)
+same	y=3tan(log 3tlog(x^2))	y=3tan(log(3t)log(x^2))
+same	(log(n*1n))+log(ccsc(yc))2	log(ccsc(yc))2+(log(n*1n))
+same but capitals	lOG(3log(yS-5nXs^2)*loG(2))*(2)loG(-3log(2sc5)(y+t))+exp(c^2+nlog(x6c)Y)	log(3log(ys-5nXs^2)*log(2))*(2)log(-3log(2sc5)(y+t))+exp(c^2+nlog(x6c)y)
+same	(-(1*xt-3c)+loG(X*s^2+t)log(33*n+yxt)log(y*x-c))-5log(log(nX1)-P(c)*eXp(X*4)n)G(x)	(-(1*xt-3c)+log(X*s^2+t)log(33*n+yxt)log(y*x-c))-5log(log(nX1)-P(c)*exp(X*4)n)g(x)
+same	log 3y*log(2-nsc^2)^2	log(3y)*log(2-nsc^2)^2
+same	log(xx^2)*xlog(2t^2)	xlog(2t^2)*log(xx^2)
+same	clog(-4n*1)log(X)+arcsin^2(y)P(4t)3	arcsin^2(y)P(4t)3+clog(-4n*1)log(X)
+same	4(2x(t6)s+log(-s*x)t4^2)+(log(Xc))log(-ln(yc)*6log(-nx*5))	4(x(2t6)s+log(-s*x)t4^2)+(log(Xc))log(-ln(yc)*6log(-nx*5))
+same	clog(t*2)*lOg(-tX^2)	clog(t*2)*log(-tX^2)
+same	(log(5t-c))f(5Log(5c-x)*X)	(log(5t-c))f(5log(5c-x)*X)
+same but capitals	tlog(y+s*log(5sc-n*t*C))P(5*sin(X*tY-4*Ny)^2)	tlog(y+s*log(5sc-n*t*c))P(5*sin(X*ty-4*ny)^2)
+same	y-exp^2(s*c)	y-exp(s*c)^2
+same	2(4n^2)^2+(Xlog 5x)	2(4n^2)^2+(Xlog(5x))
+same	log(tclog 5-(n*sc)t(3ss))log((xX-5x*yy)*(t^2)(X))	log(tclog(5)-(n*sc)t(3ss))log((xX-5x*yy)*(t^2)(X))
+same but capitals	y=3log(loG(-2N)n1+loG(3s-4sx*x)*log(Xn*X)(2n))log(-4cOS(Xs))*log(ylog(-2t*n-X)Exp(ynX))	y=3log(log(-2n)n1+log(3s-4sx*x)*log(Xn*X)(2n))log(-4cos(Xs))*log(ylog(-2t*n-X)exp(ynX))
+same	log(x)*abs(2yX^2)*s	s*log(x)*abs(2yX^2)
+same	y=P yn(2Xlog(yX4)4)P(-x*4)-3s*X	y=P(yn)(2Xlog(yX4)4)P(-x*4)-3s*X
+same	5X*lOg(g(-s*X*n)P(4tx+X)x)log(3loG(t^2)x^2+5nlog(3x*3))	5X*log(g(-s*X*n)P(4tx+X)x)log(3log(t^2)x^2+5nlog(3x*3))
+same	x((sX)4)-log(-log yn*abs(ncc^2))	x((sX)4)-log(-log(yn)*abs(ncc^2))
+same	s*cc^2+-arcsin(y*n*s)	s*cc^2+arcsin(-y*n*s)
+same	log(t*log 4n*s)(s1)^2	log(t*log(4n)*s)(s1)^2
+same	t(3log 5c^2*xlog(s))	t(3log(5c^2)*xlog(s))
+same	log(5*log(cx)^2+abs(t)log(x))*-2	-2*log(5*log(cx)^2+abs(t)log(x))
+same but capitals	(g(4t+41nX)*2y)*Log(-2s+3log(cx)log(3nxX^2-1*c*x)*t)-arCsiN(3log(S+6)*(-5n6t)6+log(-1*ct))log(tan^2(c^2-5*x*c^2)log(Nc+s)-S(3x*s)3)s	(g(4t+41nX)*2y)*log(-2s+3log(cx)log(3nxX^2-1*c*x)*t)-arcsin(3log(s+6)*(-5n6t)6+log(-1*ct))log(tan^2(c^2-5*x*c^2)log(nc+s)-s(3x*s)3)s
+same	3log synlog(s*6)	3log(syn)log(s*6)
+same but capitals	y=2(arcsin(xn*y+c))lOG(-2(N4n)*(5+n*2))(3nlog(n)(33)^2+4log(y^2)*cos(TN)taN^2(yy+csn^2))	y=2(arcsin(Xn*y+c))log(-2(n4n)*(5+n*2))(3nlog(n)(33)^2+4log(y^2)*cos(tn)tan^2(yy+csn^2))
+same	4abs(nx)log(4*X)log(syy)+3(2s*s*5^2)	abs(4nx)log(4*X)log(syy)+3(2s*s*5^2)
+same	sin(5ylog(t)-(-c*n)*log(2s)*ln(xX))log(5)log(f(x^2))+4t	4t+sin(5ylog(t)-(-c*n)*log(2s)*ln(xX))log(5)log(f(x^2))
+same but capitals	c+(log(3xN-s2))log(3Log(s)-g(yy^2))	c+(log(3xn-s2))log(3log(s)-g(yy^2))
+same but capitals	s*Log(n)n^2+2g(log(-nX)LoG(-c*2)*x+xy5)arcSin(sqrt(33c))*log(nlog(N+c)+31*2)	s*log(n)n^2+2g(log(-nX)log(-c*2)*x+xy5)arcsin(sqrt(33c))*log(nlog(n+c)+31*2)
+same	y=Csc((-c))Log(3slog(-3ss5^2-x*5c))-2(2s+log(x*X+y*5)s)	y=csc((-c))log(3slog(-3ss5^2-x*5c))-2(2s+log(x*X+y*5)s)
+same	log(4*nf(c))log((36*yt)1log(n)6)	log(4*nf(c))log((36*yt)log(1n)6)
+same	2ny-3*log(-2t)*P(4*xlog^2(yt)-3log(4csX))	2ny-3*log(-2t)*P(4*xlog(yt)^2-3log(4csX))
+same	y=ylog ylog(5-Xy)	y=ylog(y)log(5-Xy)
+same but capitals	-n*ylog((t+sx*y^2)*6(xy+s*C)+cos(xs*s-X*cs^2))	-n*ylog((t+sx*y^2)*6(xy+s*c)+cos(xs*s-X*cs^2))
+same	-nlog 2s^2	-nlog(2s^2)
+same	(1*cos^2(t))-log(yh(y)X-clog(4ts))*log(-5sX)log(4log(Xc)^2)	(1*cos^2(t))-log(h(yy)X-clog(4ts))*log(-5sX)log(4log(Xc)^2)
+same	5t4-3Log(55)*xlog(xc)	5t4-3log(55)*xlog(xc)
+same but capitals	4+lOg(log(t)log(4)*2)sin(tlog(-21-Xtt))(-c-(-2scX)*log(SY*x)*P(S^2))	4+log(log(t)log(4)*2)sin(tlog(-21-Xtt))(-c-(-2scX)*log(sy*x)*P(s^2))
+same but capitals	5f(ylog(X)+5exp(44^2-c)abs(2+txC)^2)+5(t(32))h(-2lOg(-ny)y6^2)c	5f(ylog(X)+5exp(44^2-c)abs(2+txc)^2)+5(t(32))h(-2log(-ny)y6^2)c
+same	y=log(4g c(n)(X))^2	y=log(4g(c)(n)(X))^2
+same	4sin ys+tcsc(3(3X)ylog(ssn)+4X*2^2)*h(sin(41st)*2)	4sin(ys)+tcsc(3(3X)ylog(ssn)+4X*2^2)*h(sin(41st)*2)
+same but capitals	Xlog(-log(t)*log(x1)+log(4x)*log(-c4+3Xs*X^2)(432X))log(2tlog(s+X*X)+32LoG(ty6^2-c)x)	Xlog(-log(t)*log(X1)+log(4x)*log(-c4+3xs*X^2)(432X))log(2tlog(s+X*X)+32log(ty6^2-c)x)
+same	2g(sx)lOg(cc6)(5Xx^2)-log(x6*x)*x(26*y*n^2-n)^2	2g(sx)log(cc6)(5Xx^2)-log(x6*x)*x(26*y*n^2-n)^2
+same but capitals	y=lOg(xs*n)*Tlog(6t)	y=log(xs*n)*tlog(6t)
+same	c*log(45+5log t*t*2)	c*log(45+5log(t)*t*2)
+same	2slog(log nxlog(cn)+2s(yX^2))	2slog(log(nx)log(cn)+2s(yX^2))
+same	arcsin(2y*t)*4log(xts)5	4log(xts)5*arcsin(2y*t)
+same	ylog(-log(x*t)4)*y	y*ylog(-log(x*t)4)
+same	2log(2y 4t32*tan(4X))	2log(2y(4t32)*tan(4X))
+DIFFERENT	(Xlog 62)2	(Xlog(6)2)2
+same but capitals	-(3(y)*s5)2-(Tlog(-s)(yX))*log(4log(3ccy)LOg(23s)5)	-(3(y)*s5)2-(tlog(-s)(yX))*log(4log(3ccy)log(23s)5)
+same	y=clog 3ns2	y=clog(3ns)2
+same	n+(4t3)slog y	n+(4t3)slog(y)
+same	log(log(Xc)X)*1c	1c*log(log(Xc)X)
+same	log(3s x*s(X2*x))(y)-yexp(3log(4sc)log(xsy))	log(3s(x*s)(X2*x))(y)-yexp(3log(4sc)log(xsy))
+same but capitals	y*nlog(log(-x2)xX-5log(x*X1)1*loG(x+4CT*X))+2nexp(5(2c+36)*(x*T+ccs)^2)^2	y*nlog(log(-x2)xX-5log(x*x1)1*log(x+4ct*X))+2nexp(5(2c+36)*(x*t+ccs)^2)^2
+same	y=2(x)-log n^2*log(3-4)*(tXc)	y=2(x)-log(n^2)*log(3-4)*(tXc)
+same	(ss^2)*(4t)+X*arcsin(c*s)	X*arcsin(c*s)+(ss^2)*(4t)
+same	y=log(log t*x)c*y-y	y=log(log(t)*x)c*y-y
+same but capitals	(t*log(x)loG(4t*S*y))(lOg(4N4^2)yG(tyy)-4T)	(t*log(x)log(4t*s*y))(log(4n4^2)yg(tyy)-4t)
+same but capitals	4slog(loG(xcX-2T)+4aRcSiN(T*s+x*Xn)(2s^2)c^2)-3exp(N-3y*tan^2(n*n3))	4slog(log(xcX-2t)+4arcsin(t*s+x*Xn)(2s^2)c^2)-3exp(n-3y*tan^2(n*n3))
+same	4log tx^2*log(3)	4log(tx^2)*log(3)
+same	t1+X*log(cf(x)*(4c*tc))	X*log(cf(x)*(4c*tc))+t1
+same	(t*log(yx*x^2)+4lOg(2y2X-3t4)*(-1*xs)lOg(n*Xs))s*loG(5*g(t1+cX))	(t*log(yx*x^2)+4log(2y2X-3t4)*(-1*xs)log(n*Xs))s*log(5*g(t1+cX))
+same but capitals	y=2lOg(5loG(t+xX*Y)g(3s*y*s-s^2)*tan(-y*c-4)+log(tn-t*y*X))*(cx-(tcy-sYc)log(2c)lOg(4433^2-2y*N*X)^2)+s	y=2log(5log(t+xX*y)g(3s*y*s-s^2)*tan(-y*c-4)+log(tn-t*y*X))*(cX-(tcy-syc)log(2c)log(4433^2-2y*n*X)^2)+s
+same	4log tlog(c5y)	4log(t)log(c5y)
+same	y=2log(X)1f(yy)*log(4)-2(-t*n*s^2)log(5c*sy)	y=2log(X)f(1yy)*log(4)-2(-t*n*s^2)log(5c*sy)
+same but capitals	log(4nylog(x*1c))(5(-y5+t*X*6))((t+Xx))-52f(-45lOg(X)*x)((xNn+c)(3*y-x)s^2+tlog(6X5)1)^2	log(4nylog(x*1c))(5(-y5+t*X*6))((t+Xx))-52f(-45log(X)*x)((xnn+c)(3*y-x)s^2+tlog(6X5)1)^2
+same	y=ylog(5Xt)*g(X*t6^2)^2+log(5X)	y=log(5X)+ylog(5Xt)*g(X*t6^2)^2
+same but capitals	3log((ns)*log(t*tx^2)+sloG(-32)S)*sin(-log(sts)*log(t45+21*1)^2)4^2+45Log(y*c)*3	3log((ns)*log(t*tx^2)+slog(-32)s)*sin(-log(sts)*log(t45+21*1)^2)4^2+45log(y*c)*3
+same	ylog 3xyy	ylog(3xyy)
+same	-log((5s)x+6*log 3yy)^2	-log((5s)x+6*log(3yy))^2
+same	log(ylog(n)log(sXt))*log(3arcsin^2(2Xn)-s1^2)exp(5xlog(tXX)4)+c2s^2	c2s^2+log(ylog(n)log(sXt))*log(3arcsin^2(2Xn)-s1^2)exp(5xlog(tXX)4)
+same but capitals	2log(4tlog(c*t)-c)*lOg(sqrt(2s^2+1x)6+34^2)c-sqrt(1-4(Xys+cs^2)*(c*X+n*NX)exp(XXc)^2)ln(t-C)*3	2log(4tlog(c*t)-c)*log(sqrt(2s^2+1x)6+34^2)c-sqrt(1-4(Xys+cs^2)*(c*X+n*nX)exp(XXc)^2)ln(t-c)*3
+same	-log(3*sin^2(-6c)lOg(X5t)-4x*t^2)nlog(-5g(s*6-2)-4xP(yX3)(-y))	-log(3*sin^2(-6c)log(X5t)-4x*t^2)nlog(-5g(s*6-2)-4xP(yX3)(-y))
+same but capitals	ylog(3N+Xs*x)4+Log(-4t-s)(s*x2)	ylog(3n+Xs*X)4+log(-4t-s)(s*x2)
+same but capitals	-lOg(XX^2+yC)g(x^2)3	-log(XX^2+yc)g(x^2)3
+same but capitals	(nLog(2tSX-xx))s((xy^2)Log(c+xx*s)+26x)-(log(n1*4)Log(1*nc^2+4y)1)*tan(-4log(y*t+2c*Cs)loG(x*n*X)*2)*sin(n)	(nlog(2tsX-Xx))s((xy^2)log(c+xx*s)+26x)-(log(n1*4)log(1*nc^2+4y)1)*tan(-4log(y*t+2c*cs)log(x*n*X)*2)*sin(n)
+same but capitals	5xlog(5loG(ns)*Sin(2x2+cy*n)*c)*(1*(33n-3cn))^2-log(6^2)(log(C*cY)+(n)X*(-tty))*csc(log(-3yxx+txs^2)Xt+loG(y*n)c1)	5xlog(5log(ns)*sin(2x2+cy*n)*c)*(1*(33n-3cn))^2-log(6^2)(log(c*cy)+(n)X*(-tty))*csc(log(-3yxx+txs^2)Xt+log(y*n)c1)
+same	sloG(ts+41*n)Log(2n-3y)	slog(ts+41*n)log(2n-3y)
+same but capitals	X*log(4abS(s*Cc)*3+log(X*sc)4)*x	X*log(4abs(s*cc)*3+log(X*sc)4)*x
+same	log xylog(3xcn)	log(xy)log(3xcn)
+same	Log(-3*log(5c+x*X))s*h(2*(t^2)+33tlog(x-2yXt))+43	log(-3*log(5c+x*X))s*h(2*(t^2)+33tlog(x-2yXt))+43
+same	4xc--arcsin(s*X)*c1	4xc-arcsin(-s*X)*c1
+same	3(4c)-lOg(1*x-t3^2)sqrt(ts+5ny)g(y*x1^2-3c)^2	3(4c)-log(1*x-t3^2)sqrt(ts+5ny)g(y*x1^2-3c)^2
+same	4log(c)t-3P(y^2)ysin^2(-yc)	4log(c)t-P(3y^2)ysin^2(-yc)
+same	log y*sin(log(tXX))	log(y)*sin(log(tXX))
+same	y=f(log c*xlog(ys))*t*6-5*c	y=f(log(c)*xlog(ys))*t*6-5*c
+same but capitals	log(xLOg(x*1)lOg(2-5Xn))log((2yt^2)x(c5)+log(s^2)abs(-ctn-3c*X))-log(log(y^2)t(c)-X*(1*Nn)*(s*Xc))	log(xlog(x*1)log(2-5Xn))log((2yt^2)x(c5)+log(s^2)abs(-ctn-3c*X))-log(log(y^2)t(c)-X*(1*nn)*(s*Xc))
+same but capitals	-(-2-x*(2xt))cloG(5csin(-cs*X-xx)+log(-4y^2-n3))-log(3lOg(4tCc^2))log(4n6^2)c^2	-(-2-x*(2xt))clog(5csin(-cs*X-xx)+log(-4y^2-n3))-log(3log(4tcc^2))log(4n6^2)c^2
+same but capitals	loG(Log(yt*6)(ccc+X))*c-tlog(x(41)+3*log(XY+xy*Y)(4Nc))	log(log(yt*6)(ccc+x))*c-tlog(x(41)+3*log(Xy+xy*y)(4nc))
+same	log(-4yy*log 3yyn)log(36-y^2)	log(-4yy*log(3yyn))log(36-y^2)
+same	c-cos 2c*ccsc(-y)	c-cos(2c)*ccsc(-y)
+same	log(log n^2log(y*X1)n+4(4s)x)-4c	log(log(n^2)log(y*X1)n+4(4s)x)-4c
+same	y=slog 5nty^2	y=slog(5nty^2)
+same	y=2*log(35log(s)tan(Xs)-5exp(3cns))6	y=log(35log(s)tan(Xs)-5exp(3cns))6*2
+same	y=log(4ylog(2X)+log(ts))*Xc	y=Xc*log(4ylog(2X)+log(ts))
+same	-xslog x-(-X)	-xslog(x)-(-X)
+same	log(Xy)4*csc(X)+X(y*s)	X(y*s)+log(Xy)4*csc(X)
+same	5xslog^2(-x)	5xslog(-x)^2
+same	y=4lOg(4(-X+n))lOg(3nLog(-x*c-2cy)lN(X))-y*c	y=4log(4(-X+n))log(3nlog(-x*c-2cy)ln(X))-y*c
+same	(5xs)*5arcsin^2(2n)(-3s)	5arcsin^2(2n)(-3s)*(5xs)
+same	4x*log(3s(y*X*X)*ln(5nt*n))	4x*log(s(3y*X*X)*ln(5nt*n))
+same	24loG(ct-4y)f(nny)-2log(ts)g(5t)	24log(ct-4y)f(nny)-2log(ts)g(5t)
+same	Xlog(x)lOg(h(t)(3x)5-(tt3+ct)*3)+5s	Xlog(x)log(h(t)(3x)5-(tt3+ct)*3)+5s
+same	n*tan xn+4sin((ss)*log(cX))log(cos(y*ns))	n*tan(xn)+4sin((ss)*log(cX))log(cos(y*ns))
+same but capitals	log(X*abs(c-S*x*x)-5XloG(-sN))^2-3p(c*Cos(yx1)-5G(-y1))sin(2(x*X)Log(2y*X*y-c*6n)-t*c*log(5c)^2)*(-X(Ty)(xx)+log(1Xy)3*exp(5ys)^2)	log(X*abs(c-s*x*X)-5Xlog(-sn))^2-3P(c*cos(yx1)-5g(-y1))sin(2(x*X)log(2y*X*y-c*6n)-t*c*log(5c)^2)*(-X(ty)(xx)+log(1Xy)3*exp(5ys)^2)
+same	-1-ylog(3t yxt(3yxy))*X	-1-ylog(3t(yxt)(3yxy))*X
+same	t*log(log t51)-3*(X*log(s)tan(xx1)+5n)*1	t*log(log(t)51)-3*(X*log(s)tan(xx1)+5n)*1
+same but capitals	ln(5(n)+52t)(-(tX^2+4x*x)(tn)+arcsiN(nn)log(5xt)^2)loG(-t)-ln(xlog(n)*tan^2(n-y*T*y))y(234+tan(ss+t*5))	ln(5(n)+52t)(-(tX^2+4x*x)(tn)+arcsin(nn)log(5xt)^2)log(-t)-ln(xlog(n)*tan^2(n-y*t*y))y(234+tan(ss+t*5))
+same but capitals	y=log(2)ylog(eXp(ysn)P(s))-3loG(loG(x)*P(Xy))log((YXs)(yx^2))	y=log(2)ylog(exp(ysn)P(s))-3log(log(x)*P(Xy))log((yXs)(yx^2))
+same but capitals	XloG(x1y-C)(-Xc)^2+(s)loG(3nX)*log(-2yc)	Xlog(X1y-c)(-Xc)^2+(s)log(3nX)*log(-2yc)
+same	-X*log(3sP(sn))^2	-X*log(sP(3sn))^2
+same but capitals	5LoG(5sin(2s+2yS)-log(Xs))(tlog(5n*nx^2+2SsY)+s*exp(4X))	5log(5sin(2s+2ys)-log(Xs))(tlog(5n*nx^2+2ssy)+s*exp(4X))
+same	X*xlog(log 5xy1)+y	X*xlog(log(5xy)1)+y
+same	log ctlog(yXc)	log(ct)log(yXc)
+same	(csc yxslog(4xc)*(2y))*x-c(n)*log(abs(4s2n)6^2)	(csc(yxs)log(4xc)*(2y))*x-c(n)*log(abs(4s2n)6^2)
+same	215*log(P c*nn^2*6c)^2	215*log(P(c*nn^2)*6c)^2
+same	log(5abs(tn^2))5+c	c+log(5abs(tn^2))5
+same	c*1+nlog(ss)f(n*n*s)	nlog(ss)f(n*n*s)+c*1
