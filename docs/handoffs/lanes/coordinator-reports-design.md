@@ -11,7 +11,13 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 > So, now: if your current work serves none of lines 1, 1b, 2 or 3, stop it, including runs under way, and tell me in one message what you stopped and where it stood (hashes, trees, what had finished). Keep your branch and status page as they are; push your page once so nothing is lost. If your work is for a screen only the old view has, write the fault down and leave it, unless it is wrong marking, lost work or a privacy fault; say which.
 > The report I asked for at 14:46 (old view / new view / both; what repeats another lane or an open pull request; what is running; what you would stop) is now due in at most three lines per item, as soon as you can. [...]
 
-The note of 14:46, with its five rules, never reached this lane. The five rules on the integrator's priority list do bind it.
+**The note of 14:46 reached me two minutes after I had answered,** so my message to the lead said it had not come. What it adds:
+
+> (1) Polish goes to the NEW teacher view and the NEW student view. A fault that shows only on a screen the new views replace is written down and left, unless it is wrong marking, lost work or a privacy fault. (2) One owner per row. Before you build, check the polish walk page and the open pull requests for the same fault, and name what you checked. (3) One lane builds the next base tree; the others only check that their cuts apply. Do not rerun full suites for a base that differs only in tests. (4) Do not cut for a base the integrator has not called firm. The firm base for every waiting cut is main after polish set A with #993 in, tree 62ee00308b54. Main is not there yet. (5) No full run for work that is not on the priority list.
+> SO, FROM NOW, replacing my rule of 13:12 for main moves: On this move and the next ones do ONLY the cheap check (apply, ledger, order test, own tests) and only for patches that are audited and waiting. Do NOT cut again for 0949942742b6 or any main before the firm base, unless I ask for that patch by name. Record "needs a new cut" and leave it. Do NOT start a new whole platform suite, emulator set or browser list unless the work is on the priority list or I have asked for that run by name today. [...]
+> A fix for wrong marking, lost work or a privacy fault keeps its priority: say which of the three it is. [...] a ledger record never reads as further along than the decisions page; times from `date -u`.
+
+My answer already follows it: only the cheap check was run on this move, and EV-1 is recorded as needing a new cut and left.
 
 | What | Line | View | State |
 |---|---|---|---|
