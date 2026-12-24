@@ -14,7 +14,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **The set, in the order of the lane's `slice-patches/README.md`, on the preview `00ad99a0daa2`:** the 25 end at tree `564db06320fa746f704449c2cf0c758062215c64`; with `HELD-DEMO-TEST-CYCLE` `da3c2cda7663`, which stays HELD, `e5a68f675ed1dc694b963b87ff776af98ee99210`.
 
-**A correction to the entry below on shot 1.** The worked example opens first only in the new-view preview's build, the one I ran. By the lane's page, `demoSchoolJourneys.mjs` is green, every shot, on the video's own build (`npm run demo:school`). The shot list needs no change. I have not run that build.
+**A correction to the entry below on shot 1.** The worked example opens first only in the new-view preview's build, the one I ran. By the lane's page, `demoSchoolJourneys.mjs` is green, every shot, on the video's own build (`npm run demo:school`). The shot list needs no change. **Run by me too, 04:05 UTC:** the video's own build (`--production`) of `564db06320fa`: no example lies over the board, the one-side move is flagged as the shot list says, and `demoSchoolJourneys.mjs` is exit 0. Only somebody who films from the new-view preview's page of links must press **Skip to my question** first.
 
 **Running on `564db06320fa`:** by the lane, the full platform suite. By me, 29 browser jobs, the ones that open the teacher harness this set changes, and then the emulator suites. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
 
