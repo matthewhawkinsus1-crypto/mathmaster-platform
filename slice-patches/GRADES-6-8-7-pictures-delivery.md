@@ -50,7 +50,7 @@ The colors, the label, the line wrap and the number line moved from `DataDisplay
 - **On screen:** all 24 at 1366 wide; at least one of each kind at 390 and 320, in dark mode, in a contrast theme, and with 150% text. Not tried with a real screen reader.
 - **Off build:** all 783 files are byte for byte patch 5's.
 - **Lint**, the **switch ledger** and the **first-load budget:** pass.
-- **Full platform suite:** runs next; added here when it ends.
+- **Full platform suite:** 22,317 tests: 22,315 pass, 0 fail, 2 skipped (run at `d31e239a7015`).
 
 ## Turning it on
 
