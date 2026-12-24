@@ -1,13 +1,13 @@
 OFFERED, NOT DELIVERED: index.html is the integrator's file. HELD DRAFT, not for landing: its sentence is a placeholder for the owner.
-Base commit: e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
-Tree after:  a04a833d8f68c5e1e3c825c0bce7843bf54cf32b (alone); 1b4d75a5f77112d850d1154dbd234c8db397ef9a (over open-on-older-safari.patch)
+Base commit: 498674247c569b94e9da6727ccc016f237c7aba6
+Tree after:  285fa85ea5182e364b93c588e6c1b6ffe5e5d29e (alone); 4e2dc712ea527a44e6a7c6adf94b0aaa48ef5c1e (over open-on-older-safari.patch)
 Details: docs/handoffs/lanes/safari-firefox-walk/older-safari.md
 
 diff --git a/index.html b/index.html
-index 9ae264178..59d1642ce 100644
+index 6fd222c1c..fab814840 100644
 --- a/index.html
 +++ b/index.html
-@@ -50,6 +50,17 @@
+@@ -52,6 +52,20 @@
          </section>
        </main>
      </div>
@@ -17,6 +17,9 @@ index 9ae264178..59d1642ce 100644
 +        var runs;
 +        try { runs = new RegExp('(?<!a)b').test('b') && !!Object.hasOwn; } catch (e) { runs = false; }
 +        if (runs) return;
++        // The stand-in for look-behind was asked for and did not arrive: a weak connection, not an old device. A reload may bring it.
++        var asked = document.scripts || [];
++        for (var i = 0; i < asked.length; i += 1) if (asked[i].src.indexOf('/look-behind-for-old-safari.js') >= 0 && Object.hasOwn) return;
 +        var root = document.getElementById('root');
 +        root.id = 'device-too-old'; // main.jsx starts nothing without #root
 +        root.innerHTML = '<main class="mm-boot" role="alert">[OWNER TO WRITE: this device is too old for MathMaster]</main>';
@@ -27,10 +30,10 @@ index 9ae264178..59d1642ce 100644
          const showRecovery = (detail) => {
 diff --git a/tests/platform/deviceTooOldNotice.test.mjs b/tests/platform/deviceTooOldNotice.test.mjs
 new file mode 100644
-index 000000000..d8d4b24b3
+index 000000000..61c0edd3b
 --- /dev/null
 +++ b/tests/platform/deviceTooOldNotice.test.mjs
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,74 @@
 +/*
 + * A DEVICE TOO OLD TO RUN THE APP SAYS SO BEFORE ANYONE TYPES A PIN.
 + *
@@ -54,10 +57,10 @@ index 000000000..d8d4b24b3
 +const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => ({ code: match[1], at: match.index }));
 +const notice = scripts.find(({ code }) => code.includes("'device-too-old'"));
 +
-+/** What a browser shows: `before` makes it older. */
-+const open = (before = '') => {
++/** What a browser shows: `before` makes it older; `asked` is the scripts the page holds by then. */
++const open = (before = '', asked = []) => {
 +  const root = { id: 'root', innerHTML: 'the page as it was' };
-+  const realm = vm.createContext({ document: { getElementById: (id) => (id === root.id ? root : null) } });
++  const realm = vm.createContext({ document: { getElementById: (id) => (id === root.id ? root : null), scripts: asked.map((src) => ({ src })) } });
 +  vm.runInContext(before, realm); vm.runInContext(notice.code, realm);
 +  return root;
 +};
@@ -80,6 +83,15 @@ index 000000000..d8d4b24b3
 +  assert.equal(open(SUPPLIED).id, 'root');
 +  const file = path.join(repo, 'public/look-behind-for-old-safari.js');
 +  if (existsSync(file)) assert.equal(open(NO_LOOK_BEHIND.replace('return new Native(p, f); };', 'return new Native(p, f); }; globalThis.RegExp.prototype = Native.prototype;') + readFileSync(file, 'utf8')).id, 'root');
++});
++
++test('where the stand-in was asked for and did not arrive, a device it can serve is not called too old', () => {
++  // A weak connection. The app then fails to start and offers its own Reload, which may bring the file.
++  const lost = ['', 'https://school.example/look-behind-for-old-safari.js?0'];
++  assert.equal(open(NO_LOOK_BEHIND, lost).innerHTML, 'the page as it was'); assert.equal(open(NO_LOOK_BEHIND, lost).id, 'root');
++  told(open(NO_LOOK_BEHIND + NO_HAS_OWN, lost)); told(open(NO_LOOK_BEHIND, ['', 'https://school.example/other.js']));
++  // The name it looks for is the name the page asks for, where the page asks for one.
++  const wanted = notice.code.match(/indexOf\('([^']+)'\)/)[1]; if (/document\.write/.test(html)) assert.ok(html.includes(`src="${wanted}?`)); if (existsSync(path.join(repo, 'public/look-behind-for-old-safari.js'))) assert.equal(wanted, '/look-behind-for-old-safari.js');
 +});
 +
 +test('it is asked after the page is there and before the app starts, and the app starts nowhere else', () => {

@@ -210,10 +210,10 @@ index 000000000..9fef7636e
 +}(typeof window === 'undefined' ? globalThis : window));
 diff --git a/tests/platform/lookBehindForOldSafari.test.mjs b/tests/platform/lookBehindForOldSafari.test.mjs
 new file mode 100644
-index 000000000..c15820c40
+index 000000000..b84dabc54
 --- /dev/null
 +++ b/tests/platform/lookBehindForOldSafari.test.mjs
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,182 @@
 +/*
 + * A LOOK-BEHIND THE BROWSER CANNOT READ MUST NOT STOP THE APP FROM OPENING.
 + *
@@ -373,6 +373,8 @@ index 000000000..c15820c40
 +  assert.equal(ask("const r = /x/g; RegExp(r) === r && new RegExp(r) !== r && new RegExp(r, 'i').flags === 'i'"), true);
 +  assert.equal(ask("const l = new RegExp('(?<!a)b', 'g'); new RegExp(l).source === '(?<!a)b' && new RegExp(l.source, l.flags).test('cb') && String(l) === '/(?<!a)b/g'"), true);
 +  assert.equal(ask("const m = new RegExp('(?<!a)b'); const one = m.exec('cb'); one[0] = 'changed'; m.exec('cb')[0]"), 'b');
++  // No pattern in the source is sticky today. Where one is, it matches at lastIndex or not at all.
++  assert.equal(ask("const s = new RegExp('(?<!a)b', 'y'); const no = s.test('cb'); s.lastIndex = 1; !no && s.test('cb') && s.lastIndex === 2 && !s.test('cbab') && s.lastIndex === 0"), true);
 +  assert.throws(() => ask("new RegExp('c(?:x|(?<!a)b)')"), /look-behind this browser cannot read/);
 +});
 +

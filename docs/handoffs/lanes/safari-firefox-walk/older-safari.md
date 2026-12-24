@@ -1,6 +1,19 @@
 # The app on Safari before 16.4: re-checked, and a held cure
 
-**On `main` `498674247c56` (24 December):** both patches apply as they are, trees `2794564aedc8` (cure alone) and `efabb50eb4f6` (with the notice), the ledger is clean, their own tests pass, 15 of 15. Owed on it: the full suites, CI's plain checks, the first load again, CI's browser jobs, an audit of this cut.
+**THE CUT NOW (24 December, on `main` `498674247c56`), after its audit.** It replaces the hashes, trees and byte counts further down, which name older bases.
+
+| Patch | sha256 | Tree after |
+|---|---|---|
+| `open-on-older-safari.patch` | `ee7f4fb78406cb6b7e0b049a301fb454f29579974d9ed2ff8336472519811e0d` | `66f27f737e51` |
+| `device-too-old-notice.patch`, over it | `2b702b34552774aab2fec3c7df6fea3f0208ae79e9d27f102bc897b89a83f765` | `4e2dc712ea52` (alone, without the cure: `285fa85ea518`) |
+
+- **The cure:** the app's files are as the audit read them. One line more in its test: the "sticky" setting, which no pattern in the source uses today.
+- **The notice: a fault the audit found, cured with its three lines.** An iPad the cure can serve was told "too old" when only the stand-in's file failed to arrive, on weak Wi-Fi. Now it goes on, and the app's own Reload may bring the file. A device before 15.4 is still told. One new test case.
+- **Ran on this cut:** both tests, 16 of 16; lint; the ledger. Broken on purpose, each red: sticky ignored, the three lines gone, a device before 15.4 excused, the wrong file name.
+- **Owed on it:** the full platform suite, the emulator suites, CI's plain checks, the first load again, CI's browser jobs. The audit's word on the two new test pieces.
+- **The audit went further than Chromium pretending:** the real JavaScriptCore, the engine inside Safari, from before it knew look-behind, run on Linux. It refused 25 of 693 built files; with the cure, none. 5.07 million calls through the stand-in and the browser's own: no difference. It is not Safari and not an iPad. Page: `ll-audit-student-polish.md`.
+- **First load, as the audit measured it on `5083a3cd6aac`:** sign-in 0, student and teacher Home +114 with the cure, `index.html` +108, with the notice +343 (before the three lines).
+- **For the owner to know:** by the audit's reading, a secure Test on such an iPad opens without full screen, as on an iPhone.
 
 **Not for landing: two offered drafts.** The cure opens the app on iPadOS 15.4 to 16.3. The notice tells everyone the app still cannot serve. The lanes lead ruled on 23 December that both are kept as drafts and audited; the owner decides.
 
