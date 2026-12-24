@@ -1,0 +1,593 @@
+diff --git a/scripts/explain-test-failures.mjs b/scripts/explain-test-failures.mjs
+index 60317043d..c1bc7ca6e 100755
+--- a/scripts/explain-test-failures.mjs
++++ b/scripts/explain-test-failures.mjs
+@@ -51,8 +51,13 @@ const args = process.argv.slice(2);
+ const flags = args.filter((arg) => arg.startsWith('-'));
+ const files = args.filter((arg) => !arg.startsWith('-'));
+ 
++// No test reaches outside this machine: the guard is loaded into every test
++// process, refuses any connection that is not to localhost, and fails the test
++// that tried (tests/platform/helpers/outsideConnectionsGuard.mjs).
++const OUTSIDE_CONNECTIONS_GUARD = '--import=./tests/platform/helpers/outsideConnectionsGuard.mjs';
++
+ const run = () => new Promise((resolve) => {
+-  const child = spawn('node', ['--test', ...flags, ...(files.length ? files : ['tests/platform/*.test.mjs'])], {
++  const child = spawn('node', ['--test', OUTSIDE_CONNECTIONS_GUARD, ...flags, ...(files.length ? files : ['tests/platform/*.test.mjs'])], {
+     shell: true,
+     encoding: 'utf8',
+   });
+diff --git a/tests/platform/helpers/appModuleLoader.mjs b/tests/platform/helpers/appModuleLoader.mjs
+index 32acb9b46..2f8c6a881 100644
+--- a/tests/platform/helpers/appModuleLoader.mjs
++++ b/tests/platform/helpers/appModuleLoader.mjs
+@@ -10,6 +10,7 @@
+ // resolve to an empty module, so nothing connects anywhere and a function that
+ // would read or write Firebase fails if a test calls it. Only for code whose
+ // behaviour under test is its own (navigation, state), never for a read.
++import './outsideConnectionsGuard.mjs'; // first: no test reaches outside this machine
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+diff --git a/tests/platform/helpers/appScreens.mjs b/tests/platform/helpers/appScreens.mjs
+index a733e77f9..4a47c7258 100644
+--- a/tests/platform/helpers/appScreens.mjs
++++ b/tests/platform/helpers/appScreens.mjs
+@@ -13,6 +13,7 @@
+  * still checked in the file that makes the call: no-undef covers src/**,
+  * and the import assertions in these tests name the workspace's own paths.
+  */
++import './outsideConnectionsGuard.mjs'; // first: no test reaches outside this machine
+ import { readFileSync } from 'node:fs';
+ 
+ const read = (repoPath) => readFileSync(new URL(`../../../${repoPath}`, import.meta.url), 'utf8');
+diff --git a/tests/platform/helpers/componentImport.mjs b/tests/platform/helpers/componentImport.mjs
+index 0080e0691..eced8cca7 100644
+--- a/tests/platform/helpers/componentImport.mjs
++++ b/tests/platform/helpers/componentImport.mjs
+@@ -27,6 +27,7 @@
+  * `importsComponent(sourcePath, name, componentPath)` answers 'static',
+  * 'onDemand' or null. Paths are repo-relative ('src/App.jsx').
+  */
++import './outsideConnectionsGuard.mjs'; // first: no test reaches outside this machine
+ import { readFileSync } from 'node:fs';
+ import path from 'node:path';
+ 
+diff --git a/tests/platform/helpers/outsideConnectionsGuard.mjs b/tests/platform/helpers/outsideConnectionsGuard.mjs
+new file mode 100644
+index 000000000..51c4809e2
+--- /dev/null
++++ b/tests/platform/helpers/outsideConnectionsGuard.mjs
+@@ -0,0 +1,233 @@
++// NO TEST REACHES OUTSIDE THIS MACHINE.
++//
++// A test that mounts a real screen loads src/firebase.js, and that file names
++// the live project. If the screen then reads and the test has not answered the
++// read, the test asks the live project, and it used to pass all the same: the
++// Firebase SDK takes a failed connection for being offline and carries on.
++//
++// With this file loaded, every connection that is not to this machine is
++// refused before anything leaves, and THE TEST THAT TRIED FAILS, naming the
++// host. It covers what fetch, XMLHttpRequest, WebSocket and the Firebase SDK's
++// channels (gRPC, long polling, WebSocket) all come down to in node: a TCP
++// socket (net.Socket.prototype.connect) and a name lookup (dns.lookup). It
++// also refuses UDP (dgram) and direct DNS queries (dns.resolve*).
++//
++// Allowed: localhost, 127.0.0.0/8, ::1 and local pipes. The emulators run on
++// localhost, so they are allowed by that and by nothing else: an emulator
++// variable that names another machine does not open the way to it. A proxy
++// named in the environment (HTTPS_PROXY and the like) is OUTSIDE even when it
++// listens on 127.0.0.1: everything sent to it leaves.
++//
++// How it is loaded:
++//   - `npm run test:platform` loads it into every test process
++//     (scripts/explain-test-failures.mjs, `--import`);
++//   - the helpers that load the app's own modules import it first
++//     (appScreens.mjs, componentImport.mjs, appModuleLoader.mjs), so a single
++//     file run with `node --test` is guarded whenever it mounts a screen;
++//   - a process it is loaded in passes it on to the node processes it starts
++//     (NODE_OPTIONS), and what those try is failed in the test that started them.
++//
++// What it cannot do: stop a program that is not node (curl, a browser), or a
++// child started with an environment that leaves NODE_OPTIONS out.
++import net from 'node:net';
++import dns from 'node:dns';
++import dgram from 'node:dgram';
++import os from 'node:os';
++import path from 'node:path';
++import { appendFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { syncBuiltinESMExports } from 'node:module';
++
++const KEY = Symbol.for('mathmaster.outsideConnectionsGuard');
++export const OUTSIDE_CONNECTION_CODE = 'EOUTSIDECONNECTION';
++const LOG_VARIABLE = 'MATHMASTER_OUTSIDE_CONNECTIONS_LOG';
++
++/** Is this host this machine? Nothing else is allowed. */
++export function isThisMachine(host) {
++  if (host === undefined || host === null) return true; // node's default is localhost
++  const name = String(host).trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
++  if (name === '' || name === 'localhost' || name.endsWith('.localhost')) return true;
++  if (name === '::1' || name === '::' || name === '0.0.0.0') return true;
++  const v4 = name.startsWith('::ffff:') ? name.slice(7) : name;
++  return net.isIPv4(v4) && v4.split('.')[0] === '127';
++}
++
++/** The proxies named in an environment, as "host:port". Each leads outside. */
++export function proxyEndpoints(env = process.env) {
++  const endpoints = new Set();
++  for (const [name, value] of Object.entries(env)) {
++    if (!/^(https?|all|grpc|npm_config_https?|global_agent_https?)_proxy$/i.test(name) || !value) continue;
++    try {
++      const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `http://${value}`);
++      const port = url.port || (url.protocol === 'https:' ? '443' : '80');
++      endpoints.add(`${url.hostname.replace(/^\[|\]$/g, '').toLowerCase()}:${port}`);
++    } catch { /* not a URL: nothing can be sent to it */ }
++  }
++  return endpoints;
++}
++
++/** Where a TCP connect call is going: node's own reading of (options | port, host | path). */
++export function tcpTarget(args) {
++  let first = args[0];
++  if (Array.isArray(first)) first = first[0];
++  if (first && typeof first === 'object') return { host: first.host, port: first.port, path: first.path };
++  if (typeof first === 'string' && !/^\d+$/.test(first)) return { path: first };
++  return { port: first, host: typeof args[1] === 'string' ? args[1] : undefined };
++}
++
++/** Where a UDP send is going: send(msg, [offset, length,] port, [address], [callback]). */
++export function udpTarget(args) {
++  const rest = args.slice(1).filter((arg) => typeof arg !== 'function');
++  const numbers = rest.filter((arg) => typeof arg === 'number');
++  return { port: numbers.length >= 3 ? numbers[2] : numbers[0], host: rest.find((arg) => typeof arg === 'string') };
++}
++
++export const refusal = ({ channel, host, port }) => Object.assign(
++  new Error(`A test tried to reach outside this machine: ${channel} to ${host}${port ? `:${port}` : ''}. It was refused. A test may reach localhost and the emulators only; answer the call in the test.`),
++  { code: OUTSIDE_CONNECTION_CODE, host, port, channel },
++);
++
++export const describeAttempts = (attempts) => {
++  const lines = [...new Set(attempts.map(({ channel, host, port, from }) => `${channel} to ${host}${port ? `:${port}` : ''}${from ? ` (from ${from})` : ''}`))];
++  return `Outside connection${lines.length === 1 ? '' : 's'} tried and refused:\n  ${lines.join('\n  ')}\nA test may reach localhost and the emulators only. Answer the call in the test: an unanswered read of src/firebase.js goes to the live project.`;
++};
++
++function install() {
++  const state = { attempts: [], reported: 0, logRead: 0 };
++  const proxies = proxyEndpoints();
++  // A test process: one test file, run by `node --test` or by itself. The
++  // processes it starts inherit NODE_TEST_CONTEXT, so that alone does not tell
++  // them apart: a test process names a file for its children to report to, and
++  // a process that finds that file named is a child, not a test.
++  const parentLog = process.env[LOG_VARIABLE] || '';
++  const isTestProcess = !parentLog && (Boolean(process.env.NODE_TEST_CONTEXT) || /\.test\.[cm]?js$/.test(process.argv[1] || ''));
++
++  // The node processes this one starts are guarded too, and tell this one what they tried.
++  const self = fileURLToPath(import.meta.url);
++  if (isTestProcess) {
++    state.log = path.join(os.tmpdir(), `mathmaster-outside-connections-${process.pid}-${Date.now()}.log`);
++    process.env[LOG_VARIABLE] = state.log;
++  }
++  const flag = `--import=${self}`;
++  if (!(process.env.NODE_OPTIONS || '').includes(flag)) {
++    process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS || ''} ${/\s/.test(self) ? `--import="${self}"` : flag}`.trim();
++  }
++
++  const note = (channel, host, port) => {
++    const attempt = { channel, host: String(host), port: port ?? null, from: isTestProcess ? null : path.basename(process.argv[1] || 'node') };
++    state.attempts.push(attempt);
++    if (parentLog) {
++      try { appendFileSync(parentLog, `${JSON.stringify(attempt)}\n`); } catch { /* the refusal still stands */ }
++    }
++    return refusal(attempt);
++  };
++
++  // TCP: fetch, http and https (XMLHttpRequest), WebSocket, HTTP/2 and gRPC all open one.
++  const connect = net.Socket.prototype.connect;
++  net.Socket.prototype.connect = function guardedConnect(...args) {
++    const { host, port, path: pipe } = tcpTarget(args);
++    if (pipe) return connect.apply(this, args);
++    const viaProxy = proxies.has(`${String(host ?? 'localhost').toLowerCase()}:${port}`);
++    if (isThisMachine(host) && !viaProxy) return connect.apply(this, args);
++    const error = note(viaProxy ? 'a connection through the proxy' : 'a connection', viaProxy ? `${host} (the proxy, which leads outside)` : host, port);
++    process.nextTick(() => this.destroy(error));
++    return this;
++  };
++
++  // Name lookups: the Firebase SDK looks a name up and then connects by address,
++  // so the lookup is where the host can be named, and nothing is asked of DNS.
++  const guardLookup = (target, method) => {
++    const real = target[method];
++    target[method] = function guardedLookup(hostname, ...rest) {
++      if (isThisMachine(hostname) || net.isIP(String(hostname))) return real.call(this, hostname, ...rest);
++      const error = note('a name lookup', hostname, null);
++      const callback = rest.find((arg) => typeof arg === 'function');
++      if (!callback) return Promise.reject(error);
++      process.nextTick(callback, error);
++      return {};
++    };
++  };
++  guardLookup(dns, 'lookup');
++  guardLookup(dns.promises, 'lookup');
++
++  // Direct DNS queries.
++  const guardQueries = (target) => {
++    for (const method of Object.getOwnPropertyNames(target)) {
++      if (!/^(resolve|reverse)/.test(method) || typeof target[method] !== 'function') continue;
++      const real = target[method];
++      target[method] = function guardedQuery(name, ...rest) {
++        if (isThisMachine(name)) return real.call(this, name, ...rest);
++        const error = note('a DNS query', name, null);
++        const callback = rest.find((arg) => typeof arg === 'function');
++        if (!callback) return Promise.reject(error);
++        process.nextTick(callback, error);
++        return {};
++      };
++    }
++  };
++  for (const target of [dns, dns.promises, dns.Resolver.prototype, dns.promises.Resolver.prototype]) guardQueries(target);
++
++  // UDP.
++  const udpSend = dgram.Socket.prototype.send;
++  dgram.Socket.prototype.send = function guardedSend(...args) {
++    const { host, port } = udpTarget(args);
++    if (isThisMachine(host)) return udpSend.apply(this, args);
++    const error = note('a UDP packet', host, port);
++    const callback = args.find((arg) => typeof arg === 'function');
++    if (callback) process.nextTick(callback, error);
++    else process.nextTick(() => this.emit('error', error));
++    return undefined;
++  };
++  const udpConnect = dgram.Socket.prototype.connect;
++  dgram.Socket.prototype.connect = function guardedUdpConnect(port, address, callback) {
++    const host = typeof address === 'string' ? address : undefined;
++    if (isThisMachine(host)) return udpConnect.call(this, port, address, callback);
++    const error = note('a UDP connection', host, port);
++    const done = typeof address === 'function' ? address : callback;
++    if (done) process.nextTick(done, error);
++    else process.nextTick(() => this.emit('error', error));
++    return undefined;
++  };
++
++  // A module that wrote `import { lookup } from 'node:dns'` holds node's own
++  // function unless the built-in modules' named exports are brought up to date.
++  syncBuiltinESMExports();
++
++  // What has been tried and not yet charged to a test: this process's own, and its children's.
++  state.fresh = () => {
++    const own = state.attempts.slice(state.reported);
++    state.reported = state.attempts.length;
++    let fromChildren = [];
++    if (state.log && existsSync(state.log)) {
++      const lines = readFileSync(state.log, 'utf8').split('\n').filter(Boolean);
++      fromChildren = lines.slice(state.logRead).map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean);
++      state.logRead = lines.length;
++    }
++    return [...own, ...fromChildren];
++  };
++  state.isTestProcess = isTestProcess;
++  return state;
++}
++
++const fresh = !globalThis[KEY];
++const state = globalThis[KEY] || (globalThis[KEY] = install());
++
++/** Every outside connection tried in this process so far (refused, all of them). */
++export const outsideConnectionAttempts = () => state.attempts.map((attempt) => ({ ...attempt }));
++
++if (fresh && state.isTestProcess) {
++  // The test that tried fails, by name. An attempt made after its test ended is
++  // charged to the next test, and one made after the last test fails the file.
++  const { afterEach } = await import('node:test');
++  afterEach(() => {
++    const tried = state.fresh();
++    if (tried.length) throw new Error(describeAttempts(tried));
++  });
++  process.on('exit', () => {
++    const tried = state.fresh();
++    try { rmSync(state.log, { force: true }); } catch { /* a temporary file */ }
++    if (!tried.length) return;
++    process.stderr.write(`\n${describeAttempts(tried)}\n(tried after the last test of ${path.basename(process.argv[1] || 'this file')} had ended)\n`);
++    if (!process.exitCode) process.exitCode = 1;
++  });
++}
+diff --git a/tests/platform/outsideConnectionsGuard.test.mjs b/tests/platform/outsideConnectionsGuard.test.mjs
+new file mode 100644
+index 000000000..eb47a650b
+--- /dev/null
++++ b/tests/platform/outsideConnectionsGuard.test.mjs
+@@ -0,0 +1,293 @@
++// No test reaches outside this machine (tests/platform/helpers/outsideConnectionsGuard.mjs).
++//
++// Each case below is a small test file run in its own `node --test`, as the
++// suite runs one. The file tries one way out and swallows the error, as the
++// Firebase SDK does. With the guard it must FAIL, the failing test must be the
++// one that tried, and the output must name the host. Every target is a name
++// that cannot exist (.invalid) or an address kept for documentation
++// (192.0.2.0/24), so a guard that failed to refuse would still reach no one.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawn } from 'node:child_process';
++import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++import {
++  OUTSIDE_CONNECTION_CODE, describeAttempts, isThisMachine, proxyEndpoints, refusal, tcpTarget, udpTarget,
++} from './helpers/outsideConnectionsGuard.mjs';
++
++const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const GUARD = path.join(REPO, 'tests/platform/helpers/outsideConnectionsGuard.mjs');
++const GUARD_URL = pathToFileURL(GUARD).href;
++
++const HEAD = `
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { pathToFileURL } from 'node:url';
++const fromRepo = async (name) => import(pathToFileURL(createRequire(process.env.FIXTURE_REPO + '/package.json').resolve(name)).href);
++const within = (promise, ms = 4000) => Promise.race([Promise.resolve(promise).then(() => 'answered', (error) => 'error: ' + (error?.code || error?.message)), new Promise((done) => setTimeout(() => done('no answer'), ms))]);
++test('before: nothing tried', () => {});
++`;
++const TAIL = `
++test('after: nothing tried', () => {});
++test('the file ends', () => { setTimeout(() => process.exit(process.exitCode || 0), 100).unref(); });
++`;
++
++// Run a fixture as the suite would. `load`: 'preload' (--import, the runner's way), 'import' (a helper's way) or 'none'.
++function runFixture(body, { load = 'preload', env = {}, plain = false, tail = TAIL } = {}) {
++  const dir = mkdtempSync(path.join(os.tmpdir(), 'outside-guard-'));
++  const file = path.join(dir, plain ? 'script.mjs' : 'fixture.test.mjs');
++  writeFileSync(file, `${load === 'import' ? `import ${JSON.stringify(GUARD_URL)};\n` : ''}${plain ? body : HEAD + body + tail}`);
++  const childEnv = { ...process.env, FIXTURE_REPO: REPO, ...env };
++  // A test file started from inside a test file runs nothing unless this is taken out.
++  delete childEnv.NODE_TEST_CONTEXT;
++  delete childEnv.MATHMASTER_OUTSIDE_CONNECTIONS_LOG;
++  childEnv.NODE_OPTIONS = '';
++  for (const name of Object.keys(childEnv)) if (/_proxy$/i.test(name) && !(name in env)) delete childEnv[name];
++  const args = [...(load === 'preload' ? [`--import=${GUARD}`] : []), ...(plain ? [] : ['--test']), file];
++  return new Promise((resolve) => {
++    const child = spawn(process.execPath, args, { env: childEnv, cwd: dir });
++    let out = '';
++    child.stdout.on('data', (chunk) => { out += chunk; });
++    child.stderr.on('data', (chunk) => { out += chunk; });
++    const timer = setTimeout(() => child.kill('SIGKILL'), 60_000);
++    child.on('close', (code) => { clearTimeout(timer); rmSync(dir, { recursive: true, force: true }); resolve({ code, out }); });
++  });
++}
++
++const result = (out, name) => {
++  const line = out.split('\n').find((text) => new RegExp(`^(not ok|ok) \\d+ - ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`).test(text));
++  return line ? line.split(' - ')[0].replace(/ \d+$/, '') : 'missing';
++};
++
++// Every way out, each tried inside a test named 'tries'. The error is always swallowed.
++const WAYS_OUT = [
++  ['fetch', 'outside.invalid:443', "await fetch('https://outside.invalid/read').catch(() => {});"],
++  ['fetch by address', '192.0.2.10:8080', "await fetch('http://192.0.2.10:8080/read').catch(() => {});"],
++  ['http.request, which XMLHttpRequest comes down to', 'xhr.outside.invalid:80', "const http = await import('node:http'); await new Promise((done) => http.get('http://xhr.outside.invalid/x', done).on('error', done));"],
++  ['https.request', 'tls.outside.invalid:443', "const https = await import('node:https'); await new Promise((done) => https.get('https://tls.outside.invalid/x', done).on('error', done));"],
++  ['the built-in WebSocket', 'socket.outside.invalid', "await new Promise((done) => { const socket = new WebSocket('wss://socket.outside.invalid/live'); socket.onerror = done; socket.onopen = done; setTimeout(done, 3000); });"],
++  ['the ws package', 'ws.outside.invalid:443', "const { default: WS } = await fromRepo('ws'); await new Promise((done) => { const socket = new (WS.WebSocket || WS)('wss://ws.outside.invalid/live'); socket.on('error', done); socket.on('open', done); });"],
++  ['an HTTP/2 session, which gRPC rides on', 'grpc.outside.invalid:443', "const http2 = await import('node:http2'); await new Promise((done) => { const session = http2.connect('https://grpc.outside.invalid'); session.on('error', done); session.on('connect', done); });"],
++  ['a bare TCP socket', '192.0.2.44:5000', "const net = await import('node:net'); await new Promise((done) => net.connect(5000, '192.0.2.44').on('error', done).on('connect', done));"],
++  ['a TLS socket', 'direct.outside.invalid:8443', "const tls = await import('node:tls'); await new Promise((done) => tls.connect({ host: 'direct.outside.invalid', port: 8443 }).on('error', done).on('secureConnect', done));"],
++  ['a name lookup', 'lookup.outside.invalid', "const dns = await import('node:dns'); await new Promise((done) => dns.lookup('lookup.outside.invalid', done));"],
++  ['a name lookup imported by name', 'named.outside.invalid', "const { lookup } = await import('node:dns'); const { resolve4 } = await import('node:dns/promises'); await new Promise((done) => lookup('named.outside.invalid', done)); await resolve4('named.outside.invalid').catch(() => {});"],
++  ['a name lookup with options', 'lookup4.outside.invalid', "const dns = await import('node:dns'); await new Promise((done) => dns.lookup('lookup4.outside.invalid', { family: 4 }, done));"],
++  ['a name lookup by promise', 'lookup-p.outside.invalid', "const dns = await import('node:dns'); await dns.promises.lookup('lookup-p.outside.invalid').catch(() => {});"],
++  ['a DNS query', 'query.outside.invalid', "const dns = await import('node:dns'); await new Promise((done) => dns.resolve4('query.outside.invalid', done));"],
++  ['a DNS query through a resolver', 'resolver.outside.invalid', "const dns = await import('node:dns'); await new dns.promises.Resolver().resolveTxt('resolver.outside.invalid').catch(() => {}); await new Promise((done) => new dns.Resolver().resolve('resolver.outside.invalid', done));"],
++  ['a UDP packet', '192.0.2.53:53', "const dgram = await import('node:dgram'); await new Promise((done) => { const socket = dgram.createSocket('udp4'); socket.send('x', 53, '192.0.2.53', () => { socket.close(); done(); }); });"],
++  ['the Firestore client SDK', 'firestore.outside.invalid', "const { initializeApp } = await fromRepo('firebase/app'); const { initializeFirestore, doc, getDocFromServer } = await fromRepo('firebase/firestore'); const db = initializeFirestore(initializeApp({ projectId: 'guard-fixture', apiKey: 'none' }), { host: 'firestore.outside.invalid', ssl: true }); await within(getDocFromServer(doc(db, 'made-up/none')));"],
++  ['the Firestore client SDK on long polling', 'poll.outside.invalid', "const { initializeApp } = await fromRepo('firebase/app'); const { initializeFirestore, doc, getDocFromServer } = await fromRepo('firebase/firestore'); const db = initializeFirestore(initializeApp({ projectId: 'guard-fixture', apiKey: 'none' }), { host: 'poll.outside.invalid', ssl: true, experimentalForceLongPolling: true }); await within(getDocFromServer(doc(db, 'made-up/none')));"],
++  ['the Firebase Auth SDK', 'auth.outside.invalid:9099', "const { initializeApp } = await fromRepo('firebase/app'); const { initializeAuth, connectAuthEmulator, signInAnonymously } = await fromRepo('firebase/auth'); const auth = initializeAuth(initializeApp({ projectId: 'guard-fixture', apiKey: 'none' })); connectAuthEmulator(auth, 'http://auth.outside.invalid:9099', { disableWarnings: true }); await within(signInAnonymously(auth));"],
++  ['the Realtime Database SDK', 'rtdb.outside.invalid', "const { initializeApp } = await fromRepo('firebase/app'); const { getDatabase, ref, get } = await fromRepo('firebase/database'); const db = getDatabase(initializeApp({ projectId: 'guard-fixture', apiKey: 'none' }), 'https://rtdb.outside.invalid'); await within(get(ref(db, 'made-up')), 3000);"],
++  ['the Admin SDK Firestore', 'admin.outside.invalid', "const { Firestore } = await fromRepo('@google-cloud/firestore'); const db = new Firestore({ projectId: 'guard-fixture', servicePath: 'admin.outside.invalid', port: 443, credentials: { client_email: 'x@y.invalid', private_key: 'none' } }); await within(db.doc('made-up/none').get(), 3000);", { FIXTURE_REPO: path.join(REPO, 'functions') }],
++];
++
++for (const [way, host, code, env] of WAYS_OUT) {
++  test(`${way}: the test that tried fails, and the host is named`, async () => {
++    const { code: exit, out } = await runFixture(`test('tries', async () => { ${code} });`, { env });
++    assert.notEqual(exit, 0, `the run must fail\n${out}`);
++    assert.equal(result(out, 'tries'), 'not ok', `the test that tried must be the one that fails\n${out}`);
++    assert.equal(result(out, 'before: nothing tried'), 'ok', out);
++    assert.equal(result(out, 'after: nothing tried'), 'ok', `a quiet test after it must not be blamed\n${out}`);
++    assert.ok(out.includes(host.split(':')[0]), `the output must name ${host}\n${out}`);
++    assert.match(out, /Outside connections? tried and refused:/);
++    assert.match(out, /A test may reach localhost and the emulators only/);
++  });
++}
++
++test('with no guard the same file passes: the fault the guard is for', async () => {
++  // The lookup of a name that cannot exist fails by itself, the error is swallowed, and nothing is red.
++  const { code, out } = await runFixture("test('tries', async () => { await fetch('https://outside.invalid/read').catch(() => {}); });", { load: 'none' });
++  assert.equal(code, 0, out);
++  assert.equal(result(out, 'tries'), 'ok');
++});
++
++test('loaded the way a helper loads it (an import in the file), it fails the test as well', async () => {
++  const { code, out } = await runFixture("test('tries', async () => { await fetch('https://helper.outside.invalid/read').catch(() => {}); });", { load: 'import' });
++  assert.notEqual(code, 0, out);
++  assert.equal(result(out, 'tries'), 'not ok', out);
++  assert.ok(out.includes('helper.outside.invalid'), out);
++});
++
++test('this machine is allowed: a local server by address and by name, a pipe, and an emulator port with nothing on it', async () => {
++  const { code, out } = await runFixture(`
++test('local', async () => {
++  const http = await import('node:http'); const net = await import('node:net'); const os = await import('node:os'); const path = await import('node:path');
++  const server = http.createServer((request, response) => response.end('here')).listen(0, '127.0.0.1');
++  await new Promise((done) => server.once('listening', done));
++  const { port } = server.address();
++  assert.equal(await (await fetch('http://127.0.0.1:' + port + '/')).text(), 'here');
++  assert.equal(await (await fetch('http://localhost:' + port + '/')).text(), 'here');
++  server.close(); server.closeAllConnections();
++  const pipe = path.join(os.tmpdir(), 'outside-guard-' + process.pid + '.sock');
++  const listener = net.createServer((socket) => socket.end('pipe')).listen(pipe);
++  await new Promise((done) => listener.once('listening', done));
++  assert.equal(await new Promise((done) => net.connect(pipe).on('data', (data) => done(String(data)))), 'pipe');
++  listener.close();
++  // Where the Firestore emulator would be: refused by the machine, not by the guard.
++  const refused = await new Promise((done) => net.connect(8080, '127.0.0.1').on('error', (error) => done(error.code)).on('connect', () => done('open')));
++  assert.notEqual(refused, 'EOUTSIDECONNECTION');
++  const dgram = await import('node:dgram');
++  await new Promise((done) => { const socket = dgram.createSocket('udp4'); socket.send('x', 9, '127.0.0.1', () => { socket.close(); done(); }); });
++});`);
++  assert.equal(code, 0, out);
++  assert.equal(result(out, 'local'), 'ok', out);
++  assert.doesNotMatch(out, /Outside connection/);
++});
++
++test('a proxy named in the environment is outside, though it listens on this machine', async () => {
++  const body = "test('tries', async () => { const net = await import('node:net'); await new Promise((done) => net.connect(45291, '127.0.0.1').on('error', done).on('connect', done)); });";
++  for (const name of ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'ALL_PROXY', 'grpc_proxy']) {
++    const { code, out } = await runFixture(body, { env: { [name]: 'http://127.0.0.1:45291' } });
++    assert.notEqual(code, 0, `${name}\n${out}`);
++    assert.equal(result(out, 'tries'), 'not ok', `${name}\n${out}`);
++    assert.match(out, /a connection through the proxy to 127\.0\.0\.1 \(the proxy, which leads outside\):45291/, name);
++  }
++  const { code, out } = await runFixture(body);
++  assert.equal(code, 0, `with no proxy named, the same port is only a local port\n${out}`);
++});
++
++test('an emulator variable that names another machine does not open the way to it', async () => {
++  const { code, out } = await runFixture(
++    "test('tries', async () => { const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':'); const net = await import('node:net'); await new Promise((done) => net.connect(Number(port), host).on('error', done).on('connect', done)); });",
++    { env: { FIRESTORE_EMULATOR_HOST: 'emulator.outside.invalid:8080', FIREBASE_AUTH_EMULATOR_HOST: 'emulator.outside.invalid:9099' } },
++  );
++  assert.notEqual(code, 0, out);
++  assert.ok(out.includes('emulator.outside.invalid:8080'), out);
++});
++
++test('an attempt made after its test has ended is charged to the next test', async () => {
++  const { code, out } = await runFixture("test('starts it and ends', () => { setTimeout(() => fetch('http://192.0.2.77:81/late').catch(() => {}), 150); });\ntest('waits', async () => { await new Promise((done) => setTimeout(done, 600)); });");
++  assert.notEqual(code, 0, out);
++  assert.equal(result(out, 'waits'), 'not ok', out);
++  assert.ok(out.includes('192.0.2.77:81'), out);
++});
++
++test('an attempt made after the last test fails the file and names the host', async () => {
++  const { code, out } = await runFixture("test('last', () => { setTimeout(() => fetch('http://192.0.2.78:82/late').catch(() => {}), 150); });", { tail: '' });
++  assert.equal(result(out, 'last'), 'ok', 'the test itself had ended');
++  assert.notEqual(code, 0, out);
++  assert.ok(out.includes('192.0.2.78:82'), out);
++  assert.match(out, /tried after the last test of fixture\.test\.mjs had ended/);
++});
++
++test('what a node process started by a test tries is refused there and failed here', async () => {
++  const { code, out } = await runFixture(`
++test('tries', async () => {
++  const { spawnSync } = await import('node:child_process');
++  const child = spawnSync(process.execPath, ['-e', "fetch('https://child.outside.invalid/x').then(() => console.log('REACHED'), (error) => console.log('child saw: ' + (error.cause?.code || error.message)))"], { encoding: 'utf8' });
++  assert.match(child.stdout, /child saw: EOUTSIDECONNECTION/);
++});`);
++  assert.notEqual(code, 0, out);
++  assert.equal(result(out, 'tries'), 'not ok', out);
++  assert.ok(out.includes('child.outside.invalid:443'), out);
++  assert.equal(result(out, 'after: nothing tried'), 'ok', out);
++});
++
++test('a node process started by a test is not taken for a test itself', async () => {
++  // It inherits the test runner's own mark; it must report to its parent and print no test output of its own.
++  const { code, out } = await runFixture(`
++test('quiet child', async () => {
++  const { spawnSync } = await import('node:child_process');
++  const child = spawnSync(process.execPath, ['-e', "console.log('child ran')"], { encoding: 'utf8' });
++  assert.equal(child.stdout, 'child ran\\n');
++  assert.equal(child.stderr, '');
++  assert.equal(child.status, 0);
++});`);
++  assert.equal(code, 0, out);
++  assert.equal(result(out, 'quiet child'), 'ok', out);
++});
++
++test('in a process that is not a test it refuses, names the host in the error, and starts no test runner', async () => {
++  const { code, out } = await runFixture("const error = await fetch('https://script.outside.invalid/x').then(() => null, (failure) => failure.cause);\nconsole.log(JSON.stringify({ code: error?.code, host: error?.host, port: error?.port, message: error?.message }));", { plain: true });
++  assert.equal(code, 0, out);
++  const seen = JSON.parse(out.trim().split('\n').at(-1));
++  assert.equal(seen.code, OUTSIDE_CONNECTION_CODE);
++  assert.equal(seen.host, 'script.outside.invalid');
++  assert.equal(seen.port, 443);
++  assert.match(seen.message, /tried to reach outside this machine: a connection to script\.outside\.invalid:443/);
++  assert.doesNotMatch(out, /TAP version|# tests/);
++});
++
++// ---- the parts ---------------------------------------------------------------
++
++test('only this machine counts as this machine', () => {
++  for (const host of [undefined, null, '', 'localhost', 'LOCALHOST', 'localhost.', 'emulator.localhost', '127.0.0.1', '127.9.8.7', '::1', '[::1]', '::ffff:127.0.0.1', '0.0.0.0', '::']) {
++    assert.equal(isThisMachine(host), true, `${host} is this machine`);
++  }
++  for (const host of [
++    'firestore.googleapis.com', 'mathmaster-aleks.firebaseapp.com', 'example.com', '192.0.2.1', '10.0.0.5', '192.168.1.1', '169.254.169.254',
++    '128.0.0.1', '1.127.0.0', '127.0.0.1.example.com', 'localhost.example.com', 'notlocalhost', '::2', 'fe80::1', '::ffff:10.0.0.1', '2001:db8::1', '0.0.0.1',
++  ]) assert.equal(isThisMachine(host), false, `${host} is not this machine`);
++});
++
++test('the proxies named in an environment are read from every spelling, and nothing else is', () => {
++  assert.deepEqual([...proxyEndpoints({
++    HTTPS_PROXY: 'http://127.0.0.1:45291', http_proxy: 'http://user:secret@proxy.example:3128/', ALL_PROXY: 'localhost:1080', grpc_proxy: 'https://[::1]/',
++    npm_config_https_proxy: 'http://127.0.0.1:7', NO_PROXY: 'localhost,127.0.0.1', HTTPS_PROXY_NOTE: 'http://127.0.0.1:1', EMPTY_PROXY: '', https_proxy: '',
++  })].sort(), ['127.0.0.1:45291', '127.0.0.1:7', '::1:443', 'localhost:1080', 'proxy.example:3128']);
++  assert.deepEqual([...proxyEndpoints({})], []);
++});
++
++test('where a connect call is going is read as node reads it', () => {
++  assert.deepEqual(tcpTarget([{ host: 'a.example', port: 443 }]), { host: 'a.example', port: 443, path: undefined });
++  assert.deepEqual(tcpTarget([[{ host: 'b.example', port: 80 }, null]]), { host: 'b.example', port: 80, path: undefined });
++  assert.deepEqual(tcpTarget([8080, 'c.example']), { port: 8080, host: 'c.example' });
++  assert.deepEqual(tcpTarget([8080]), { port: 8080, host: undefined });
++  assert.deepEqual(tcpTarget([8080, () => {}]), { port: 8080, host: undefined });
++  assert.deepEqual(tcpTarget(['8080', 'd.example']), { port: '8080', host: 'd.example' });
++  assert.deepEqual(tcpTarget(['/tmp/a.sock']), { path: '/tmp/a.sock' });
++  assert.deepEqual(tcpTarget([{ path: '/tmp/b.sock' }]), { host: undefined, port: undefined, path: '/tmp/b.sock' });
++});
++
++test('where a UDP packet is going is read from every form of send', () => {
++  const done = () => {};
++  assert.deepEqual(udpTarget(['x', 53, '192.0.2.1', done]), { port: 53, host: '192.0.2.1' });
++  assert.deepEqual(udpTarget(['x', 0, 1, 53, '192.0.2.2', done]), { port: 53, host: '192.0.2.2' });
++  assert.deepEqual(udpTarget(['x', 53, done]), { port: 53, host: undefined });
++  assert.deepEqual(udpTarget([Buffer.from('x'), 0, 1, 53]), { port: 53, host: undefined });
++});
++
++test('the refusal and the report say who was tried, and what to do', () => {
++  const error = refusal({ channel: 'a connection', host: 'firestore.googleapis.com', port: 443 });
++  assert.equal(error.code, OUTSIDE_CONNECTION_CODE);
++  assert.match(error.message, /a connection to firestore\.googleapis\.com:443\. It was refused\./);
++  const report = describeAttempts([
++    { channel: 'a name lookup', host: 'firestore.googleapis.com', port: null },
++    { channel: 'a name lookup', host: 'firestore.googleapis.com', port: null },
++    { channel: 'a connection', host: '192.0.2.1', port: 443, from: 'seed.mjs' },
++  ]);
++  assert.match(report, /^Outside connections tried and refused:\n {2}a name lookup to firestore\.googleapis\.com\n {2}a connection to 192\.0\.2\.1:443 \(from seed\.mjs\)\n/);
++  assert.match(report, /an unanswered read of src\/firebase\.js goes to the live project/);
++});
++
++// ---- where it is loaded --------------------------------------------------------
++
++test('the suite runner loads the guard into every test process', () => {
++  const runner = readFileSync(path.join(REPO, 'scripts/explain-test-failures.mjs'), 'utf8');
++  assert.match(runner, /const OUTSIDE_CONNECTIONS_GUARD = '--import=\.\/tests\/platform\/helpers\/outsideConnectionsGuard\.mjs';/);
++  assert.match(runner, /spawn\('node', \['--test', OUTSIDE_CONNECTIONS_GUARD, \.\.\.flags, /);
++  const scripts = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8')).scripts;
++  assert.match(scripts['test:platform'], /^node scripts\/explain-test-failures\.mjs /);
++});
++
++test('the helpers that load the app\'s own modules import the guard before anything else', () => {
++  for (const helper of ['appScreens.mjs', 'componentImport.mjs', 'appModuleLoader.mjs']) {
++    const source = readFileSync(path.join(REPO, 'tests/platform/helpers', helper), 'utf8');
++    const firstImport = source.split('\n').find((line) => /^import\b/.test(line));
++    assert.match(firstImport, /^import '\.\/outsideConnectionsGuard\.mjs';/, `${helper}: the guard is the first import`);
++  }
++});
++
++test('this very run is guarded', async () => {
++  // Under `npm run test:platform` the runner loaded it; run alone, the import at the top of this file did.
++  const error = await fetch('https://this-run.outside.invalid/x').then(() => null, (failure) => failure.cause);
++  assert.equal(error?.code, OUTSIDE_CONNECTION_CODE);
++  // Take the attempt off the books, or this test would fail itself.
++  globalThis[Symbol.for('mathmaster.outsideConnectionsGuard')].fresh();
++});
