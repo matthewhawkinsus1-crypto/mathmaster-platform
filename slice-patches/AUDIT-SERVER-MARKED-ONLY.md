@@ -6,12 +6,12 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
 
 | | |
 | --- | --- |
-| Base | DOL-QUIZ-SERVER-MARKED-ONLY (tree `667c7760129470ac80de4b57c9f8dc7f74465c81`) |
-| Tree after it | `7a527fb6d6ed48e9119b28a92be7fd190f79c514` |
+| Base | The end of the landing order: main with #954, #988, #990, LATE-ANSWER-MOVES, HOME-SAYS-LATE-ANSWERS-WAIT, #955, #960, #962 and polish set A (tree `c8c7f3daa0b0b8f90c34019446260c81ce04a128`) |
+| Tree after it | `844bb580283bcbf4a3fb43a6d1d774288126038f` |
 | Patch | `AUDIT-SERVER-MARKED-ONLY.patch` |
-| sha256 | `99b1e9ec8a5a297f85c0f4313fc3a8faaa7b9cf9c6566f533ae38fccb3474f03` |
-| Switch ledger | box (a), Q235; measure from its base |
-| The cut the auditors read | `6220acbbe6da`; every added and removed line is the same, only the lines around them moved |
+| sha256 | `4045252e2d640f5fee592a5a015544231d732369b8f016794028e7ca800718a4` |
+| Switch ledger | box (a), Q235, clean from its base |
+| Against the cut before (`99b1e9ec8a5a`) | Every added and removed line outside the ledger is the same |
 
 - Server files touched: `functions/authoringFunctions.js` and
   `functions/shared/serverGrading/serverMarkedSections.mjs`. No new file under `functions/lib`.
@@ -19,9 +19,13 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
   be repaired elsewhere.
 - The message starts "Nothing was changed.", then Pre-Flight's sentence for each question.
 
-**Landing:** after DOL-QUIZ-SERVER-MARKED-ONLY, not beside it. Its ledger records count from there.
+**Landing:** DOL-QUIZ-SERVER-MARKED-ONLY (#945) is on main, so this one can follow. It needs the two functions
+deployed with a release.
 
 ## Checks
+
+- On this cut: its own platform files, 4 of 4; the signed-in callables of `serverMarkedRepair.test.mjs`, 10 of 10; lint 0.
+  The full suite has not been run on this cut. The lines below are from the cuts before.
 
 - Full platform suite, once on all of this lane's patches together: 22,166 tests, 22,164 pass, 2 skipped,
   0 failed.
