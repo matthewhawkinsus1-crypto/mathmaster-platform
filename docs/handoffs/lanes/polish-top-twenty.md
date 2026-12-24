@@ -6,7 +6,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 Main took #966 and #965. None of these patches is on main. **Fourteen apply with the same sha256;** each alone: ledger exit 0, its own platform tests exit 0.
 
-**`administration/reset-pin-looks-off` (row 471) no longer applied and is cut again:** sha256 `4b275051ff927f9e581b29ef97c382b8ac6973da90d85c8e021ca0662f16653c` (was `049fb35d4272`, which audit three confirmed), tree after `b6afc9eecdbfd9a4528dec7552ee28435107c6af`. Main put two records into the same ledger file, one of them beside this one. **Only the place of the ledger record and its line number differ; code, test and note are the same, line for line.** Ledger exit 0; its test passes, and is red with the fix taken out. It needs audit three's word again. It has no yes from the owner yet.
+**`administration/reset-pin-looks-off` (row 471) no longer applied and is cut again:** sha256 `4b275051ff927f9e581b29ef97c382b8ac6973da90d85c8e021ca0662f16653c` (was `049fb35d4272`, which audit three confirmed), tree after `b6afc9eecdbfd9a4528dec7552ee28435107c6af`. Main put two records into the same ledger file, one of them beside this one. **Only the place of the ledger record and its line number differ; code, test and note are the same, line for line.** Ledger exit 0; its test passes, and is red with the fix taken out. **Audit three has CONFIRMED it** (`1d8d85bdb`, 24 December, 02:44 UTC). It has no yes from the owner yet.
 
 | Patch, alone on `60a4f37aa616` | Tree |
 | --- | --- |
