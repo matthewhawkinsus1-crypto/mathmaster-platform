@@ -7,8 +7,8 @@ To read one: `git fetch slice-patches/administrator-address/<file> refs/tags/<ta
 
 | File | Tag | Commit | Tree | On | State |
 | --- | --- | --- | --- | --- | --- |
-| `0-test-addresses.bundle` | `fadm-0` | `29f5e924d831efcf2717b5b336366b6224f8fa39` | `e2aff1af48a3a3bfc5e0cc76a0c76ae2f1203b73` | `main` 60a4f37aa | Audited: take |
-| `1-browser-uses-the-servers-answer.bundle` | `fadm-1` | `566f371263ced8a718a66e2156d61223c6846bd6` | `e33eb1b3ddb4fae78e52f5ede8c574e5d2a6a7ca` | `fadm-0` (fetch file 0 first) | Audited: take, on this tree |
+| `0-test-addresses.bundle` | `xadm-0` | `02b005605b20b4d41fab28854d6fd60aa945f52b` | `90e313436f91d5d7fceedf131866c079ae7bdd7f` | `main` df50a21a8 | Audited: take. The same change, moved to this `main` |
+| `1-browser-uses-the-servers-answer.bundle` | `xadm-1` | `fa33f3d124fe500086f0e8935a35355dd313268b` | `57efa63f8bfcfde3a2e715092e213c83b015f2d4` | `xadm-0` (fetch file 0 first) | Audited: take. The same change, moved to this `main` |
 
 **0. Test addresses.** 55 files: tests and two certification scripts, no program code. Made-up people now have `example.com` addresses.
 On the earlier `main` 5083a3cd6: full platform suite 22,485 tests, 22,483 passed, 0 failed, 2 skipped; integration 710, rules 481, deletion 48, district guard 11,
@@ -21,10 +21,11 @@ an ordinary teacher sees no Administration, tested, and the server refuses them 
 New tests run the sign-in itself, and draw the Test controls from the dashboard down for an administrator and a teacher.
 **Joined by hand** after #964, #925 and #926: `TeacherWorkspace.jsx` keeps #926's administrator labels beside the server's answer; the
 dashboard keeps #926's heading and passes the answer on; the browser tests' stand-in functions keep both sides.
-Before the move past #966 and #965, files 0 and 1 together: full platform suite 22,555 tests, 22,553 passed, 0 failed, 2 skipped; callable
-boundaries 113 passed; 8 of 8 planted faults caught. The audit's full run with #966 in: 22,561 tests, 22,559 passed, 0 failed, 2 skipped, and
-10 of 10 of its own faults caught. On this tree: 420 related tests passed; lint 0; switch ledger 0. No full run on this exact tree yet.
-First load as written / as downloaded, in bytes, before to after: sign-in 431,838 / 137,019 to 431,833 / 137,019;
-student home 2,169,887 / 706,569 to 2,169,730 / 706,426; teacher home 2,518,584 / 821,140 to 2,518,403 / 820,995.
+Moved from 60a4f37aa to `main` df50a21a8 on 24 December, after nine merges. Every added and removed line of code and tests is the same as in
+the audited files; only the switch-ledger record `docs/plans/switch-ledger/src/App.jsx.json` was joined by hand.
+On this tree: 1,263 related platform tests passed, 0 failed; lint 0; switch ledger 0 for each file. The full platform suite is running.
+The audit's full run was on an earlier tree: 22,561 tests, 22,559 passed, 0 failed, 2 skipped, and 10 of 10 of its own faults caught.
+First load as written / as downloaded, in bytes, before to after: sign-in 431,876 / 137,039 to 431,871 / 137,039;
+student home 2,170,790 / 707,027 to 2,170,633 / 706,906; teacher home 2,519,860 / 821,721 to 2,519,679 / 821,579.
 
 Nothing here is merged or released.
