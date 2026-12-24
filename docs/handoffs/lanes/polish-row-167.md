@@ -140,7 +140,7 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | B on a phone in the real app | the verdict is on the screen 4 times of 4 |
 | `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `student-runtime-2`, `keyboard-and-names` | 6 of 6 pass, none was red |
 
-- **Which rig:** the old rig, for these and for the 28 and the 7 before them. No log of the 41 jobs has a `REACHED` line. My next browser run takes rig `fc02cf5eb`.
+- **Which rig:** the old rig, for these and for the 28 and the 7 before them. No log of the 41 jobs has a `REACHED` line. My next browser run takes rig `c37cab0f2`, the commit the lead corrected to.
 - **Not repeated here, by the lead's rule (05:56):** the full platform suite, the other browser jobs and the emulator suites. They stand on the trees named below.
 
 ## The main before it, `60a4f37aa616` (tree `65da90c03a85`, told 02:38 on 24 December)
