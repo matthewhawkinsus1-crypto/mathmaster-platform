@@ -51,6 +51,14 @@ The first contradicts the page's words on small phones. The other three are left
 
 **Owed, on the approved set without the strip, on the newest main:** one full suite with the tools tests and plain checks, the emulator commands, the browser jobs that load a file the strip or the scratchpad patch changes, `secureExamNavigation` as CI runs it and with the still window (main alone too), and first-load bytes.
 
+**The 27 browser jobs to repeat on the approved set,** decided by following each check's imports to the three files that differ (`AssignmentReferenceSheet.jsx`, `SecureExamContainer.jsx`, `RichQuestionRuntime.jsx`). A job is in if its page loads the scratchpad files at once, or if it opens a secure Test or the STAAR screen, which load one of the files when opened:
+- every `accessibility-certification` job but the keyboard sweeps and the teacher accessibility sweeps
+- `student-runtime-4`, `pass3-student-screens-2`, `pass3-secure-screens`
+- `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-student-journeys`
+- every `theme-certification` job, and `work-view-opener-cover`
+
+**No CI browser check opens an ordinary assignment's reference sheet.** The other jobs can load that file only by opening it, so they are not repeated. The sheet itself is held by platform tests, and by `assignmentReferenceSheetRoom.mjs`, which is run by hand.
+
 **Later, if the owner says yes to row 353:** patch 1 clashes with the scratchpad patch in one test page once that is in, so it needs a new cut.
 
 ## Deliveries
