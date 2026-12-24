@@ -1799,6 +1799,37 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 
 **Pictures.** `review-accessibility/owner-sheet.md` has before and after for Default in both themes and for each of the nine choices, taken on 22 December on the made-up school, on main `c874fbe1d87f`. The patches' stylesheet lines are the same today. They are taken again on the newest main, behind the rig, when the browser list has ended: one rig at a time on this machine.
 
+# Part 37: the owner's answers (Q356), and row 521 cut again without row 510 (24 December, 01:26 UTC)
+
+Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
+
+| Row | Answer | What it means here |
+|---|---|---|
+| 377 | Yes, as described | TEKS-PATHWAY-WORDS `895788c09796` lands once audit three confirms the second cut and its runs are clean |
+| 510 | Not approved; row 521 is to go without it | QUESTION `6b7eff81b5ac` and TEST-QUESTION `024987bce24c` are held |
+| 521 | Cut again: no button behaviour changes on other screens, nothing added to the first load | Done, below. **The old pair is retired:** REPEATED-MESSAGE `980fc0664d75` and SHARE-ONE-MESSAGE `354c91e9128b`. Do not use them |
+| 226 | Held until the owner has seen pictures | Being taken on this main, with row 491's `0f2e8ab1ca89` under it |
+| 491 (question-screen lane) | Yes | Goes under 226 |
+
+**`ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK.patch`**, sha256 `da85919f7356`, box a, on row 469's patch. Tree on `498674247c56`: `edf5c52b1a5a`, ledger against 469 exit 0. Landing in the same pull request as 469, add `records-joins/FIRST-MARK+ONE-MESSAGE.patch` `c19654b5625f`: tree `b8f5670c0062`, ledger against main exit 0.
+
+**The two conditions**
+
+| Condition | Met? | How it is known |
+|---|---|---|
+| No behaviour changes on any other screen | **Yes** | `src/ui/Toast.jsx`, where every screen's messages are drawn, is not touched, and neither is `App.jsx`. Only a saved attendance mark's own message is taken down. A test says the same words twice for another screen and still finds two messages |
+| Nothing added to the first load | **Yes** | Against main, 469 and this together, names held still: sign-in 0, student Home 0, teacher Home **61 fewer**. As built: 0, 14 fewer, 81 fewer |
+
+**So the wider effect of the old cut is gone:** a repeated message on another screen stacks as it does today.
+
+- **What a teacher sees:** one message for saved marks at a time, up for its own five seconds. A mark that failed keeps its own message, and so does each extension that would have shortened.
+- **One new rule:** if the keyboard is on the message, it stays and the next is added, so the keyboard's place is not lost.
+- **Where:** Attendance History, the new view's Attendance, and the live room's attendance.
+- **How:** the words moved into a file that is already fetched when a mark is saved. A first try with two small files of their own added 25 bytes to student Home, by their names alone, so it was dropped.
+- **Tests:** 8 new, all pass. Five breaks each turn them red: message not taken down, keyboard rule gone, a warning tracked, the last message forgotten, a screen not wired. CI's `private-controls` gets journey P9, five marks and one with the keyboard on the message.
+- **With the other patches:** LIVE-ATTENDANCE-KEEPS-PLACE `8feb607943de` meets it in the code of `LiveAttendancePanel.jsx`, and ATTENDANCE-HISTORY-KEEPS-PLACE `958c4ae38679` in the ledger record only. Whichever lands second is cut again.
+- **Not yet:** the browser checks, both teacher views, the platform and emulator suites, and the audit. It is not ready.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
