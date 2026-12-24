@@ -19,6 +19,22 @@
 | B5 | the same file | `e0c52d6e22d04440f03ae43ad9b2bd4f933439a0` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
 | B6 | the same file | `caad5addd312a65251b67165afdea26ce2ee2f9d` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
+## A patch of its own: REVIEW-CLEAR-OF-SUBMIT (polish walk row 577)
+
+Asked for by the lanes lead, 24 December, 05:38 UTC. It stands alone on main `60a4f37aa616`, needs none of the ten, and also applies on top of them.
+
+| Patch | Tree it gives | sha256 of the file |
+|---|---|---|
+| REVIEW-CLEAR-OF-SUBMIT | `8a11ac8782231677ca1e52b5818e0dab5a422d0d` | `f803603e87b07c58be921d234a269952345dc03e5ec7ae8abab47da4dbc313b7` |
+
+- **What a teacher sees:** in "View as Student" on a phone, "Teacher review" stands just above the bar instead of on top of Submit. The same on a tablet or low window when a question fills the screen. The open panel no longer runs off the top of a small screen. **On a laptop of 1366 by 768 nothing moves** (four pairs of pictures equal pixel for pixel).
+- **Both views:** the same in the classic and the new. No file of the new view is edited.
+- **The cost:** on a phone the button can lie over a corner of the answer area, for example the edge of the delete key, until the work is scrolled.
+- **Files:** `src/components/teacher/TeacherQuestionReviewPanel.jsx`, a new `reviewButtonClearance.js` beside it, tests, records. No server function. No student screen draws the button.
+- **Its browser check runs inside a driver CI already runs** (`createAndAssignWordsJourneys.mjs`, job `teacher-case-review`), because this lane may not edit `.github/`. If the integrator prefers a step of its own, `previewSubmitUncovered.mjs` also runs alone.
+- **Beside REPAIR-ANSWER-BESIDE-BUTTON** (`lane-polish-fixes`, sha256 `cce791e14a73…`), which edits the same file: the product changes apply in either order. Both add the same ledger record file, so whichever lands second needs its records joined.
+- **Pictures**, left before, right after: `docs/handoffs/lanes/checker-findings-build/pictures/teacher-review-clear-of-submit-phone.png` (390, light classic then dark new), `-small-phone.png` (320), `-laptop-no-change.png`.
+
 ### What a teacher sees, by view
 
 The lanes lead's rule of 24 December, 01:16 UTC. No patch here edits a teacher screen or a stylesheet. The six files changed are three shared marking files, the answer box's hold (`answerShapeGuard.js`), the "practice like this" maker and one record. A teacher meets them where a question can be tried or its key is checked: the lesson preview's question panel, the Path simulator, Pre-Flight and the response inspector. **From reading the code on `498674247c56`, not from a screen:** each of these is one component, with no second copy in the new view's files; whether the new view's stylesheet changes how it looks is not known.

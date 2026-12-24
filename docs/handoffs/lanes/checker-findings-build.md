@@ -108,6 +108,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-24, 02:50 UTC, the lanes lead, to every lane.** A re-cut in another lane joined a ledger record and left its entries out of key order: `ledger:switches` exited 0 and `tests/platform/switchLedger.test.mjs` was red, hours later. "For every second form you cut on 498674247c56 or 60a4f37aa616 (any patch whose ledger record you joined by hand or by script), run tests/platform/switchLedger.test.mjs on the tree after that patch, now, before any long run. If it is green, send me nothing."
 - **2026-12-24, 05:06 UTC, the lanes lead, to every lane.** "1. Do not put the word "asvab" in the name of a checkout's folder: one of main's tests (ccmrV21ProductionReleaseContent.test.mjs) reads each file's whole path and goes red on it. It is not a fault in any patch. 2. main is still 60a4f37aa6169f4d318b66ae6d9a402c39324525 (green). The preview branch claude/preview-new-student-view moved to c8b6caff9e92; lanes cut on it, try your patches there and tell me what changed. 3. The decisions page is read through Q429 (c06c552eb). None of our open questions is answered there yet. Keep working on what does not wait." (This lane is cut on main, not on the preview branch.)
+- **2026-12-24, 05:38 UTC, the lanes lead.** "Thank you; logged, and your two needs stand on my board (the five files by name for the integrator; O34 for the owner, with the three new pictures). Do not sit idle. Take the phone fault you found: on a phone (390 wide), "View as Student" has "Teacher review" lying over Submit (TeacherQuestionReviewPanel.jsx:844), both teacher views. First read docs/handoffs/lanes/polish-walk/ on claude/lane-polish-walk (rows 577 and 578, gather of 04:55) to see whether a lane on the integrator's side already holds a fix; if one does, stop and tell me. If not: a draft patch of its own on main 60a4f37aa616, smallest change that leaves Submit and "Teacher review" both whole and pressable at 320, 390 and 1366 wide, light and dark, classic and new view, without editing any new-view file (if the cure needs one, stop and name the file for the integrator). Its own browser check, proved red without the fix; ledger 0 and tests/platform/switchLedger.test.mjs; first-load bytes; before-and-after pictures. Then to audit one. It changes what a teacher sees, so it is a question for the owner before it can land; write the one-line question for me."
 
 ## Audit verdicts
 
@@ -139,6 +140,19 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 24 December, 05:49 UTC: REVIEW-CLEAR-OF-SUBMIT is drafted; its suites are running
+
+Row 577 of the polish walk names nobody as holding a fix. The draft, its tree and sha256 are in `slice-patches/wip/README.md`.
+
+| Check, on `60a4f37aa616` | Result |
+| --- | --- |
+| `previewSubmitUncovered.mjs`, the page reached by a lesson's menu, "View as Student", on the made-up teacher, sealed rig: 320, 390, 1366 wide, light and dark, both views; 820 by 600; 390 at 200% text; real taps on both buttons | with the fix 56 of 56; without it 25 findings |
+| `reviewButtonClearance.test.mjs` | 5 of 5; each of six changes to the fix turns one red |
+| Near platform tests | 852 of 852, on the first form of the patch; the whole suite below covers the last |
+| `switch-ledger.mjs`, `switchLedger.test.mjs` | exit 0; pass |
+
+The check caught a fault of the first form: the open panel's top was 16 pixels off a phone's screen. Cured before the cut. **Running, no result yet:** the platform suite, the plain checks, and CI's `teacher-case-review` and `teacher-new-view`. **Not run:** first load by content; the emulator suites, as no server file changes.
 
 ### 24 December, 05:37 UTC: every check of this lane is green on `60a4f37aa616`
 
