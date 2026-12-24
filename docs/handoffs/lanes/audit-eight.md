@@ -314,6 +314,8 @@ Base `0ebb7031917e` (tree `62ee00308b54`). Both **TAKE**; these replace every ea
 
 sha256 `b8c6e0b7818a`, on PRECALCULUS-F4-WAVES (tree `cb3c5e562299`), tree `94e07d079bbe`, 5 commits. **TAKE. One test is owed before the courses are turned on.** It settles both things I raised on F4.
 
+**The final cut is `2393a480533e`, tree `47a6247cc809`: TAKE, and the owed test is in it.** It adds tests only: one question with numbers in the thousands to each browser check, and what each sent to its platform test. Both browser checks pass at five sizes, and the four faults that stayed green below now go red, with a fifth, the piecewise graph's frame. Lint 0, ledger 0. What follows was read on `b8c6e0b7818a`.
+
 - **Off:** the build is the same as the base's, 784 files.
 - **Numbers, measured by me** at 1366, 768, 390, 360 and 320 wide, on seven questions, two of them mine with numbers in the thousands: 11.9 or 12.0 px on every phone width, none touching another, none outside the drawing. Turned sideways, the same. On a crowded axis fewer numbers stand, counted from zero.
 - **Pressing the grid:** the drawing's frame now moves to make room for wide numbers, so I pressed 72 places on each question at each width. All 2,520 landed on the right point.
