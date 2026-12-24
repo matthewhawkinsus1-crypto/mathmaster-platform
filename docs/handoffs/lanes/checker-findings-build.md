@@ -135,6 +135,20 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, 02:48 UTC: the last full browser pass is done, and no red is a patch's
+
+On `5083a3cd6aac`, tree `6c7196092922` (the ten patches with join A1 to B6), all 70 of CI's browser jobs that these patches start, no filter, CI's fonts, rig `5b720c821`, two at a time: **65 passed, 5 red, 0 not run; exit 1 because of the five.**
+
+| Red job | What its log shows | Known row |
+|---|---|---|
+| `student-teacher-journeys/teams-family-emails` | 139 `ok`, none failed; two drivers end with exit 9 and `REACHED`, the third exit 0 | yes: `teamsEmailPage.mjs`, `teamsReportCardPage.mjs` |
+| `theme-certification/forced-colours/desktop`, `/phone` | certification exit 0, 97 scenes each; the self-test failed one case, `math-fixed-colour`, light | yes: "in all four `forced-colours` jobs" |
+| `theme-certification/forced-colours-lab/desktop`, `/phone` | certification exit 0, 85 scenes each; the same one case | yes, the same row |
+
+None of the five was run again on main alone here. CI's own run is the last word on them.
+
+**Running since 02:46 on `60a4f37aa616`, tree `47751a763eb4`:** the platform suite, `tests/tools`, the plain checks and 42 emulator suites. Then first load, both teacher views, and the browser jobs main's moves reach.
+
 ### 24 December, 02:46 UTC: main is `60a4f37aa616` (#966 and #965), and no patch clashes
 
 | On `60a4f37aa616` | Result |
