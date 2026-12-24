@@ -2,6 +2,60 @@
 
 Newest first.
 
+## 2026-12-24, 00:50 UTC: the owner's yes, read against each patch
+
+**The lead, 00:47 UTC, in short:** the owner said yes to the eight polish groups (Q347, 00:37 UTC); each row may merge once its checks are clean and an audit's TAKE stands; the integrator merges; no release, deploy or switch. Mine: rows 53, 342 and 547. Read the owner's page against the present patches, list anything a person sees that the page does not say, say which patch carries 547, confirm that the other held cuts still wait, one table. Nothing lands before the 72 browser jobs end and the lead writes the ready row.
+
+I read the answer itself on `docs/commercial/owner-decisions.md`, and the long list as it stood before the answer (`c3bb04704`). Group G and H give row numbers only; the words are in group 39 of the long list, which the page points to.
+
+**In Q347's yes: three patches**
+
+| Row | Patch | sha256 | Audit and verdict | What the owner's page says against the patch |
+| --- | --- | --- | --- | --- |
+| 547 | EDITOR-SHOWS-THE-QUESTION | `8a0f0d0d5e36` | three: TAKE, CONFIRMED on this hash | The same words and the same hash. **Not said there:** long wording on a card is cut at four lines; today it is cut at 240 characters |
+| 342, last part | EDITOR-COUNTS-QUESTIONS | `68511efb5e64` | three: TAKE | The same words and hash. **Not said there:** with a question left out it reads "36 of 37 questions included · grade weights add up to 58"; today "36 included · 1 excluded · 37 stored · 58 total grade-weight units" |
+| 53, a part | EDITOR-NAMES-GRADE-EXPORT | `bdd4f1023a2b` | three: TAKE | The same words and hash. Nothing more changes |
+
+- **The two "not said there" are for the lead to rule on:** covered, or a new yes. I count neither as covered. Recommendation: ask the owner for both in one line; they follow from what the owner approved and no student sees them.
+- **547 is EDITOR-SHOWS-THE-QUESTION**, which the lead's message lists among those still waiting. By the page it has its yes.
+- **The three write one ledger record,** so the second and third clash there, whatever the order. New: `EDITOR-THREE-TOGETHER` `c5e46b44e995`, the same six commits with that record joined. On main `5083a3cd6aac` it applies by plain `git am`, tree `19e786584b84`; `ledger:switches` 0; every product, test and note line is the three patches' own; 177 of 177 tests in the 22 files that name these files or the ledger. **Its audit has not seen this file.** No server function. First load of these three alone was not measured: the six word cuts together were 0 bytes on `716113f5d045`, and all twenty-one on `5083a3cd6aac` change no first-load file of theirs.
+
+**Already in the yes of 23 December, about 05:25 UTC ("Yes to polish 1-5 and 7-9"), group 3: nine patches I was still listing as waiting**
+
+| Row | Patch | sha256 now | On the owner's page as | Audit two unless said |
+| --- | --- | --- | --- | --- |
+| 32 | ASSIGNMENT-MENU-FITS | `8303e9a1fd55` | `c6cbdd515e64` | TAKE, confirmed on `5083a3cd6aac` |
+| 32 | ASSIGNMENT-MENU-EDIT-QUESTIONS | `fe26a2397e74` | the same | TAKE |
+| 12, part | REVIEW-ASKS-FIRST | `bc55a033d922` | `2fc0674915e5` | TAKE, confirmed on `5083a3cd6aac` |
+| 28 | REVIEW-FIRST-BOX-QUIET | `f613ec960deb` | the same | TAKE |
+| 28 | REVIEW-FIRST-BOX-WORDS | `c8b54a4b7a7f` | the same | TAKE |
+| 340 | REVIEW-TITLE-ONCE | `43c23a6a2379` | `e367349e2095` | TAKE, confirmed on `5083a3cd6aac` |
+| 44 | OLDER-LESSON-WORDS | `e3ec1512ebf3` | the same | TAKE |
+| 156 | PACING-PLAIN-WORDS | `dcaa79376df0` | the same | TAKE |
+| 392 | EXIT-TICKET-TIMING-ENDS | `06b166a78146` | `864c9a38683a` | three: CONFIRMED on `5083a3cd6aac` |
+
+- For the four whose hash moved, I compared the cut the page names with today's: **every product line is the same.**
+- The oldest copy of that page my clone holds is of 06:38 UTC, already marked answered. The copy the owner read at 05:25 I have not seen.
+- **One sentence on that page says more than the patch does:** "All sixteen actions show on a laptop screen". True of a window 768 high. In a window 600 high, nearer a real Chromebook with the browser's own bars, Archive and Delete still need a scroll. The page says so only for "a much shorter window". For the lead: tell the owner, or not.
+
+**No yes found: nine patches wait**
+
+| Row | Patch | sha256 | Audit | Owed |
+| --- | --- | --- | --- | --- |
+| 170 | CLIPBOARD-REFUSED-IN-WORDS | `31c06bd9c4ce` | three: TAKE | The owner; lands with the repair pair |
+| 548 | REPAIR-SAYS-WHAT-CHANGED | `93ea12a25912` | three: TAKE | The owner |
+| 548 | REPAIR-CENTER-PLAIN-WORDS | `e1e9714dcac3` | three: TAKE | The owner |
+| 432, part | LIBRARY-FILTERS-SAID | `627bef8f9b88` | three: TAKE | The owner |
+| none | PASTED-QUESTION-KEEPS-ITS-SECTION | `cc5b33397b99` | three: TAKE | The owner; on no page of theirs that I found |
+| none | REPAIR-IMPORT-KEEPS-SECTION | `d1f79850bc56` | three: CONFIRMED | The same |
+| none | EXIT-TICKET-BACK-UNTIMED | `b341b76b5989` | three: CONFIRMED | The same; goes on top of TIMING-ENDS |
+| none | HELD-LIBRARY-OPENS-ITS-LESSON | `6805efceefd8` | three: CONFIRMED, held | The same |
+| 393 | HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `270aa3cd0a9d` | three: CONFIRMED, held | The integrator by file, then the owner, then a deploy |
+
+**What ran, for all of the above joined:** platform suite 22,545 pass of 22,547, 0 fail, 2 skipped, and all 38 emulator suites, on `716113f5d045` (tree `8ef3225b8f4e`). First load by content and the browser jobs on `5083a3cd6aac` (tree `dfa160d014e5`): sign-in 0, both Homes 4 bytes smaller; 49 of 72 browser jobs pass, one is red as below, the rest are running.
+
+- **`student-teacher-journeys/teams-family-emails` is red here by the rig, not by a patch.** Every check in it passes; `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` end with exit 9 because they answer an outside address themselves inside the browser and the rig cannot tell that from a real answer. It is the known row in KNOWN-LOCAL-RESULTS.md, word for word. I read both drivers: the one address is answered by the test's own page. No patch touches these files. CI's run decides.
+
 ## 2026-12-23, 21:32 UTC: platform suite, first load and the five journeys, all clean
 
 - **Platform suite on `716113f5d045`, all twenty-one joined, tree `8ef3225b8f4e`:** 22,547 run, 22,545 pass, 0 fail, 2 skipped. npm's own exit code was not captured (I stopped the script that would have written it down); the totals are the suite's own.

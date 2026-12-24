@@ -1,5 +1,7 @@
 # Assignment making and the Library: patches for audit
 
+**The owner's yes, 24 December: twelve patches have it, nine wait; the tables are at the top of the lane's page (docs/handoffs/lanes/polish-fixes-assignments-library.md) and replace any "waits" below.** Rows 53, 342 and 547 go in as one file, `EDITOR-THREE-TOGETHER` (`c5e46b44e995e7a726e27f2f069909346bb5e0da1b970f3acfb8a9b79621768d`, main `5083a3cd6aac`, tree `19e786584b84`, ledger 0): the three patches' own commits with their one shared ledger record joined.
+
 **Every patch here changes what a teacher sees today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger; there is no switch). None touches a rule or an index, and only `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` touches a server function. Each stands alone on its base, but `EXIT-TICKET-BACK-UNTIMED` goes on top of `EXIT-TICKET-TIMING-ENDS`; apply with `git am`.
 
 | Patch | Walk row | What a teacher sees change | Kind |
