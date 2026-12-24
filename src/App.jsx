@@ -3722,8 +3722,8 @@ function App() {
     profileDrawerStudentDetail, setProfileDrawerStudentDetail, studentSupportEvents, teacherKit,
     studentSessionSummaries, pacingByClass, skillOverrides, weeklyGoalsByClass, weeklyPathCompletionsByStudent,
     profileDrawerStudentId, profileSupportHistory, setProfileSupportHistory, weeklyPathTruncated, setQuickSearchOpen,
-    weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles, teacherWeeklyRoster,
-    teacherWeeklyGoalsByStudent, setGradebookFilter,
+    weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles,
+    weeklyPathGoalSnapshotsByStudent, setGradebookFilter,
   );
 
   /*
