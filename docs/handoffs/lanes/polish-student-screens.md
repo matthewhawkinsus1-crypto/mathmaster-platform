@@ -67,7 +67,16 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 **Main moved to `60a4f37aa616`** (02:39 UTC; #966 deletion leftovers, #965 the calculator's Escape). No file of set one changed. All nine patches keep their sha256. The label patch clashes in the same two lists as before. Label patch with both sides kept: tree `854f8e30ed30`; set one: tree **`4d09c8b56c4c31890f8bf4edb7dfab70e98d538a`**, ledger 0 from there. By the lanes lead's rule of 02:38 UTC, what finished on `498674247c56` stands: that main is green (its own run, 102 of 102), and no file of set one moved. So the plain checks, the platform suite, the bytes and the build are not repeated. **What had not finished runs on `4d09c8b56c4c`:** the 38 emulator suites (they had only begun), the 19 browser jobs (student question screens draw the calculator that #965 changed), and both teacher views.
 
 - 03:28 UTC, on `4d09c8b56c4c`: **the 38 emulator suites, 38 of 38 exit 0, 1735 tests pass, none skipped** ([by name](polish-student-screens/set-one-emulator-suites.md)). `switchLedger.test.mjs` 14 of 14 after each of the nine and after the one-pull-request file.
-- Left: the 19 browser jobs, running; both teacher views.
+- **05:42 UTC, the 19 browser jobs on `4d09c8b56c4c`: 19 of 19 PASS**, none left out, in CI's fonts. PROVISIONAL, like everything here, on row 414's label patch as this lane joined it.
+- **06:15 UTC, both teacher views seen in a browser**, on the same tree: the table below. No difference between the two views in anything these patches draw.
+
+**Main moved to `df50a21a8c9c`** (05:54 UTC; nine pull requests, 539 files). Tried there, not run there:
+
+- The label patch still does not apply as it was sent: the same two lists (`.github/workflows/student-teacher-journeys.yml`, `tests/platform/pass3BrowserDriversInCi.test.mjs`). This lane's join of it carries over with no clash: tree `c4b25173d4aa`.
+- All nine apply on top with no clash, and keep their sha256: tree **`f5ed22fc5e45a71263fd36938f99e7815e5ad555`**, ledger 0 from the label commit, `switchLedger.test.mjs` 14 of 14. The nine's own platform tests: 95 of 95.
+- One file is changed by both main and set one, `tests/platform/submitAndFinish.test.mjs`, in different places. No file under `src/` is changed by both.
+- That main's own checks had not finished at 06:20 UTC. The long checks above are on `60a4f37aa616`, not on this main.
+- Left: row 414's real cut; the owner's answer on row 235; the lead's word on what, if anything, to repeat on `df50a21a8c9c`.
 
 **For the integrator: LABEL-BESIDE-ITS-BOX on `498674247c56`, both sides kept.** Tree `32f8985554d1`. These are its only two places that clashed, as they stand on this main; its other four files go on as they are in `7cef6ad5f5bb`. **Every result on `344495a4528b` is PROVISIONAL** until the integrator's own cut gives this tree. If it gives another, only what the difference reaches runs again.
 
@@ -105,17 +114,22 @@ index fe0a20b55..44d853c8e 100644
 
 **With the row 167 lane** (its report, 24 December): it rebuilt both trees and gets the same. Its A, B and Bell Schedule go on top of set one, tree `d627fc2d9c7c`, ledger 0. Set one first, then its `69da9a6ad96c`. If its own lands first (`2f34fc6f6ddb`), it expects ROW-23 to clash in the ledger record `QuestionEngine.jsx.json` only; nobody has tried that order.
 
-**What a TEACHER sees, classic view and new view** (the lanes lead's rule of 01:16 UTC). **Read in the code only; not yet seen in a browser in either view on `498674247c56`. No patch in this table is READY until it is.** The code to look for: the new view's own style sheet, `teacherNext.css`, has no rule for anything these patches draw, and the new view draws the same shared files.
+**What a TEACHER sees, classic view and new view** (the lanes lead's rule of 01:16 UTC). Seen in a browser on tree `4d09c8b56c4c` (main `60a4f37aa616`), sealed rig, CI's fonts, the made-up teacher harness, at 1366 and at 390 wide. **Both views show the same thing for every patch.** The new view's own style sheet, `teacherNext.css`, has no rule for anything these patches draw.
 
 | Patch | Where a teacher meets it | Classic | New |
 | --- | --- | --- | --- |
-| INTERVAL-KEEPS-BOTH-ENDS | every place mathematics is drawn: the review before assigning, answers, reports | to check | to check |
-| ROW-24-YOUR-ANSWER, ROW-246-RADICAL-FACTORS, ROW-23-ONE-CONTINUE | a question shown to a teacher as a student has it (review panel, Path simulator) | to check | to check |
-| PATH-MENU-AT-THE-LEFT | Students, a student, My Math Path: 8px above and below the title. The menu itself is not drawn for a teacher | to check | to check |
-| ROW-55-DUE-TODAY-ONCE, ROW-168-ASSIGNMENTS-OPENS-ON-WORK | the simulated student | to check | to check |
-| ROW-368, ROW-235 | the Path simulator and preview, if a session is played there | to check | to check |
-| Set two: REWARDS-WAITING-BUTTON | rewards settings, requests and a student's rewards | when the owner answers | the same |
-| Set two: the others in shared student files | as above | when the owner answers | the same |
+| INTERVAL-KEEPS-BOTH-ENDS | the review before assigning, the student preview, Inverse Linear Functions, Warm-Up question 3 | 1366: `[0, ∞)` and `[2, ∞)` keep both ends, and `(0, ∞)`, `(−∞, ∞)` are as before | 1366: the same |
+| ROW-24-YOUR-ANSWER | Assignments, View as Student | 1366 and 390: "Your answer" over the box, "Type your answer" in it | the same |
+| ROW-23-ONE-CONTINUE | View as Student, after a right answer | 1366: "You finished the Warm-Up question.", "Next: Classwork" on the gold card, one "Continue to Classwork →" in the bar | 1366: the same |
+| ROW-246-RADICAL-FACTORS | Math Tools, Radical Workshop | 390: both boxes on one line in steps 1 and 2. 1366: not reached in this view, my script opened another tool | 390 and 1366: both boxes on one line |
+| PATH-MENU-AT-THE-LEFT | Students, a student, My Math Path | 1366 and 390: the title in line, nothing cut off or overlapping. The menu itself is not drawn for a teacher | the same; at 1366 the tabs sit beside the title, because the new view is wider |
+| ROW-368-PATH-SAYS-NOT-CORRECT | Demo, Student Paths, a live path, after a wrong answer | 1366 and 390: "Not correct · 2 tries left" | the same |
+| ROW-55-DUE-TODAY-ONCE | only the Path Simulator's "Assignments" view | the screen opens at both widths, but the made-up student has no work due there, so the changed line was not on it | the same |
+| ROW-168-ASSIGNMENTS-OPENS-ON-WORK | nowhere: only the student's own app opens that screen | not shown | not shown |
+| ROW-235-PATH-COULD-NOT | nowhere: the simulator and the demo do not use that service | not shown | not shown |
+| Set two | as its files are met | when the owner answers | the same |
+
+Not walked in either view: the end of a question at 390 wide (ROW-23). The floating "Teacher review" button lies over Submit there; that is on main today and is in the notes below.
 
 **The browser jobs on set one: a short list of 19, by the lanes lead's ruling.** An import comparison names nearly every job, because nearly every one draws `QuestionEngine.jsx`. Run here: `submit-and-finish`, `app-urls`, `student-teaching`, `every-question-renders`, `student-runtime` 1 to 4, `radical-workshop`, `pass3-student-screens` 1 and 2, `question-family-cases`, student large text 1 to 3, contrast and targets, keyboard and names, focus not obscured, and `pass3-student-journeys`, for main's new `calculatorKeypadJourneys.mjs`, which opens the Path player and a lesson. The 19 hold every browser check of the nine patches, and the label patch's. Main's own CI on `498674247c56` had not finished at 00:59 UTC. **The risk: a red in a job left out shows first on the pull request, not here.** CI's own run there is the last word.
 
@@ -540,6 +554,8 @@ Every existing test or CI check that any of the 26 patches edits, with old and n
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| View as Student on a phone (390 wide), any question | The teacher's floating "Teacher review" button lies over Submit, so the teacher cannot press it | yes | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:844` | teacher harness |
+| An equation question whose lesson gives no formula | A small empty grey box above "y =", where the formula would be | yes | student, teacher | `src/LiteralGrader.jsx:48`, on main | teacher harness |
 | Any equation question on a laptop | "y =" stands far to the left of its answer box, with a wide gap between | yes | student, visitor | `src/LiteralGrader.jsx:52` | demo school |
 | Any question that is not the section's last, after it closes | A big blue "Next Question" card, and "Next question →" in the bar just under it | yes | student | `src/QuestionEngine.jsx:3825`; read in the code | none |
 | My Math Path, a skill's name | "Recognising linear data": British spelling | no | student | `functions/shared/pathSkillLabels.mjs:90` | none; read in the code |
