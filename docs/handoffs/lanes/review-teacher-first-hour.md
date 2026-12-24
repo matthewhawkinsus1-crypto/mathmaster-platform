@@ -671,6 +671,24 @@ Read at 00:47 UTC on `docs/commercial/owner-decisions.md` (`claude/district-plat
 - **Trees:** the six sign-in patches together `e1137dd2e240`; with 438, 451, the assignment panel and the cursor, ten in all, `93f41b6e27af`. `ledger:switches` 0 on main and on each join; lint and build 0.
 - **On `93f41b6e27af`:** the plain checks, `tests/tools` and the full unit suite are clean (top of this page). The browser list goes on beside it on `5083a3cd6aac`, one job at a time so that no more than two things run; 47 of 79 PASS there, none red.
 
+### This lane's teacher-facing patches in both teacher views, 24 December, 03:28 to 03:41 UTC
+
+Walked in the teacher harness (invented school, sealed network, 0 requests refused) at 1366 by 768, on `60a4f37aa616`: with all fourteen patches, tree `310b6c04cf3a`, and, for the rows marked *, on main alone too. "Classic" is the usual view, "new" the new teacher view.
+
+| Patch | Classic | New |
+|---|---|---|
+| `bell-schedule-save-words` (451) | "Saved, but "Meets" is not ticked for Period 7", with the approved second sentence | The same. The message sits at the bottom right and does not cover the Save button |
+| `assignment-panel-presence` * | A class at work: 21 working now, 1 stuck, 1 on other work, 8 not signed in. Main alone: 0, 0, 0 and 30 | The same numbers, and the same fault on main |
+| `new-view-no-class-says-why-BAR-over-926` * | Changes nothing here: the sentence is on main already | Class page, Weekly Path and Pacing say "No classes yet. You are not the teacher of any class yet. Ask your administrator to give you your class." **On main alone the three pages are empty** |
+| `open-administration-form-f-over-926` | No button to an Administration the teacher does not have. Home: "Only an administrator can create one." A student's page: "Your administrator manages class membership" | The same on a student's page. #926's new Home already says "Only an administrator can create one." by itself |
+| `weekly-path-no-class-words` * | "They appear here once you have a class." Main: "Create a class first." | The same |
+| `assign-to-class-focus-over-926` | The keyboard is in the Regular due box | The same |
+
+- **Their own browser checks, with all fourteen:** `journeys.mjs`, every journey at both widths, M (form F) and N (focus) among them, passes; `colleagueClassJourneys.mjs`, C1 to C12, passes.
+- **Not walked in both views:** a failed save of the bell times, and form F's sentence about students on no roster.
+- **A difference between the views, on main, not from these patches:** in a school with no classes at all, the new view's Class page shows eight cards, "Period 1" to "Period 8", with student counts, and nothing says that no class exists. The classic view says "No classes yet. Ask your administrator to create a class so rosters, pacing and grades have somewhere to live." above the same page. The new view's Students page does not say it either; its Home does.
+- The fix for students' screens (438), the sign-in patches and the cursor fix show a teacher's screen nothing new.
+
 ### Main moved to `60a4f37aa616` (#965, #966), 02:41 UTC 24 December
 
 - **One re-cut, its ledger record only:** `teacher-form-after-failed-sign-in-over-966` (`7e5fa3c950f3`). #966 changed `src/auth/authService.js` in other lines: a longer wait for deleting a student. **Every other patch applies with the same sha256.**
