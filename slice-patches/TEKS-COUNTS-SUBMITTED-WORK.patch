@@ -1,4 +1,4 @@
-From 0aaa0398a880ef0cf0d3ba58f5b6fea6898ff019 Mon Sep 17 00:00:00 2001
+From bebec47a931f99b03843e33a8b13f469fecf3572 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:08:09 +0000
 Subject: [PATCH 1/2] TEKS & Mastery counts what a student submitted, not what
@@ -41,7 +41,7 @@ index 0000000000..51b70d9234
 +
 +Held by `tests/platform/teksCountsSubmittedWork.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index abb8bfe1a2..a6e70b1bbd 100644
+index f7fcefb598..1d5c725ab5 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -15,6 +15,7 @@ import {
@@ -280,9 +280,9 @@ index 0000000000..74d8fd03e9
 2.43.0
 
 
-From 052fe9265201c90708591ba53654ea4bd818a600 Mon Sep 17 00:00:00 2001
+From 770fcd3d5e003f4e0757d4dbd9b79e45c71fae86 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 01:00:03 +0000
+Date: Thu, 24 Dec 2026 11:20:42 +0000
 Subject: [PATCH 2/2] Ledger: TEKS & Mastery counts what a student submitted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -293,15 +293,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index e1112025b7..a68042fd14 100644
+index 0b772f325f..a10d7f7670 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,5 +1,9 @@
+@@ -1,6 +1,10 @@
  [
 +{"key":"0065f40c89c906bf","at":"+315","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
 +{"key":"2e5a2cf0f706d31b","at":"+178,3","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
 +{"key":"32aeb2248017258f","at":"+18","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 +{"key":"f87746bd540fb405","at":"+182","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
  {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}

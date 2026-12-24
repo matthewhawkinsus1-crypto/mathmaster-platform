@@ -2,6 +2,40 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 11:21 UTC: `main` moved to `45f9341d7e24`; three cut again, records only
+
+Pull request 954, 218 files. Its own CI has not finished, so it is not known green.
+
+**Cut again: three.** 954 added one record to `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, where these three add theirs. Every line of code, test and note is the same as before; the only lines that differ are a record's position in the file. Each goes back to its audit as "ledger order only".
+
+| Patch | Was | Now, on `45f9341d7e24` | Tree after | Own tests, with the ledger's | Audit |
+| --- | --- | --- | --- | --- | --- |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37, the owner's yes) | `04a732819a55` | `f29288115706392c7d649c8d7ac70607ed25f3beec5f742e75a1d717cac42a73` | `06a76bd0309b2770831d4d9c2784bf4bfca7fa37` | 16 of 16 | Three |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `9a8b7253a7fbac0a3772ede3bdf7aac9a9bd8b8f4b6e6d4f51fd0eca53c75748` | `cf5b4880c7489575f4e02c11248cca3120baf159` | 24 of 24 | One |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `8ad88ecd6b0a7b61e0c5abe2c1695ead61dc28ae67cb0f7ee70318843142973a` | `89d03c1c9ca9273c8c74e8602e015a7f0047a2da` | 36 of 36 | Two |
+
+**Thirteen apply with the same sha256.** For each: ledger exit 0, the ledger's own test green, own tests as below.
+
+| Patch | sha256 | Tree after, on `45f9341d7e24` | Own platform tests |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | `d9fbc8f15cda` | 1 of 1 |
+| `ACTION-CENTER-GRADE-EXPORT-BUTTON` | `2e5c0ced9c7e` | `7733e7212979` | 1 of 1 |
+| `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b5` | `fc899d3f55ee` | 1 of 1 |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `96bd1c59a34c` | `6e2ab95bea14` | 3 of 3 |
+| `CASE-REVIEW-SUPPORT-LINE` | `1bb4302295d3` | `1418257e37a9` | 3 of 3 |
+| `CASE-REVIEW-ANSWERS-WAITING` | `09ee7b8ad8bd` | `5b813887dbc3` | 6 of 6 |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe4` | `6a118078909b` | 3 of 3 |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `0e23fa7210d7` | 3 of 3 |
+| `HONORS-MIX-READS-SECTIONS` | `aa73e0debb1b` | `7b4fa798df51` | 4 of 4 |
+| `QUESTION-BENCH-READS-SECTIONS` | `156fedfe668d` | `49757c4fee5e` | 8 of 8 |
+| `RECEIVED-COUNTS-QUESTIONS` | `159c0c5172f4` | `13b2394d1bb7` | 4 of 4 |
+| `HELD-CASE-REVIEW-READS-HELD-RECEIPTS`, on CASE-REVIEW-ANSWERS-WAITING | `e8316b2548e8` | `8ebb0b2c87b3` | 6 of 6 |
+| `QUESTION-BENCH-SUBMIT-COUNTS`, on QUESTION-BENCH-READS-SECTIONS | `af92b432e522` | `dc97bd5e8059` | 10 of 10 |
+
+- **Files both change:** `src/TexasStandardsDashboard.jsx`, in other lines, by those three. No other patch here shares a file with 954.
+- **The question on unanswered questions is WITHDRAWN.** `main` now says it on TEKS & Mastery: "Only questions a student answered count here. A grade also counts a question left blank as 0." The class grid says the other half. That cures the polish row on mastery against the Gradebook. Row 37's sentence, about weights, does not repeat it or contradict it.
+- **Runs.** Row 37's new cut goes first, on this `main`: its full suite and its 9 browser jobs. **It is not ready until they finish.** Then the Grade Export button on this `main`. The joint tree had started, so it stays on `96734c77e0d3`: plain checks exit 0, three of four suite shards pass; its emulator suites and browser set follow.
+
 ## 24 December 2026, 10:50 UTC: row 37 alone, the whole run on `df50a21a8c9c`, no new red
 
 `MASTERY-MATRIX-SAYS-WEIGHTED`, `04a732819a55`, by itself on `main` `df50a21a8c9c` (green in CI), tree `5ec6cef6b2276184360ff0c3464b962fc15c1c3c`, rig `ea9fbd901`:
@@ -159,7 +193,7 @@ The lanes lead asked for these at 06:53 UTC. **Each patch is a DRAFT, on its own
 - A support that was available but never used now reads "available on 1", without "0 recorded uses".
 - The Supports tab and the printed table keep every zero and every "n/a".
 
-**3. TEKS & Mastery, unanswered questions. No code.** A student who answered 9 of 29 questions can read "Meets", while the Gradebook shows 26%. Both are right: mastery counts only the questions a student answered. Should one sentence say so?
+**3. WITHDRAWN: `main` says this since 954.** TEKS & Mastery, unanswered questions. No code. A student who answered 9 of 29 questions can read "Meets", while the Gradebook shows 26%. Both are right: mastery counts only the questions a student answered. Should one sentence say so?
 - *Proposed sentence:* "Questions a student has not answered are left out, so a student who finished little of a lesson can still read high here."
 - *Where:* above the Student Matrix, straight after the sentence of `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37). It fits after that patch, not inside it: row 37 is with the owner's yes as it is.
 
@@ -1453,7 +1487,7 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | Action Center, a grade export row after the export, before it is marked uploaded | "Exported package still needs upload acknowledgement." Our words, not a teacher's | yes | teacher, visitor | `src/platform/teacher/teacherActionCenter.js:188` | seen by the teacher first hour lane, the real app on the emulators, `main` `2e9ff54b9`; not seen by me |
 | Home (today's view) and the live room, the badge by each student | "Establishing Baseline" for everyone, however much they have done: the levels are not loaded there | yes | teacher, visitor | `src/components/common/StudentPerformanceBadge.jsx:54` | demo school on `main` `2e9ff54b9`, not the preview's own build |
 | Grading → To review (today's view: Home) and Case review, one student with answers waiting | The list says Morgan Garza's Questions 1, 2 and 3 on Variables on Both Sides wait for the teacher ([picture](demo-evidence-screens/45-late-list.jpg)). Case review calls that lesson "Missing", "no answers", and offers this fact to copy: "MathMaster records no answers on 1 assigned activity whose final cutoff has passed" ([picture](demo-evidence-screens/46-case-facts-with-late-answers.jpg)). Nothing there says answers wait | yes | teacher, visitor | `functions/shared/caseReviewEvidence.mjs:203` counts a waiting answer as "other", which no screen shows; `src/platform/caseReview/narrativeFacts.js:27` | the same, with three late answers put in by hand |
-| TEKS & Mastery (Grading → Mastery), Algebra II, against the Gradebook, one student | Uri Flores: "Meets", High confidence, 77% on A2.7D. The Gradebook has 26% on that lesson: 9 of 29 answered. The matrix never says that questions not answered are left out | yes | teacher, visitor | `src/masteryEngine.js`; the sentence would go in `src/TexasStandardsDashboard.jsx` | demo school's files on `main` `df50a21a8c9c` |
+| **Cured on `main` `45f9341d7e24` (954).** TEKS & Mastery (Grading → Mastery), Algebra II, against the Gradebook, one student | Uri Flores: "Meets", High confidence, 77% on A2.7D. The Gradebook has 26% on that lesson: 9 of 29 answered. The matrix never says that questions not answered are left out | yes | teacher, visitor | `src/masteryEngine.js`; the sentence would go in `src/TexasStandardsDashboard.jsx` | demo school's files on `main` `df50a21a8c9c` |
 | Case review → What needs attention?, and → Supports, one support | "Text-to-speech / read aloud · available on 0 · provided on 0 · 1 recorded use". The Supports tab says provided "n/a" for the same support | yes | teacher, visitor | `src/platform/caseReview/attentionSummary.js:100`; `src/components/teacher/caseReview/CaseSupportTab.jsx:41` | demo school's files on `main` `df50a21a8c9c` |
 | Case review → Skills, and → Summary | Skills shows a trend for A2.7D, "75% → 91%", from two days of one lesson. Summary says a trend needs "4 dated values across two or more weeks" | yes | teacher, visitor | `src/platform/caseReview/skillAnalysis.js:86`; `src/platform/caseReview/studentCaseReview.js:76` | demo school's files on `main` `df50a21a8c9c` |
 | Case review → Timeline | On 16 December it lists "Dec 18 — Solving Inequalities assigned. Released to the student's class", as a direct record. It has not opened | yes | teacher, visitor | `src/platform/caseReview/caseTimeline.js:116` | demo school's files on `main` `df50a21a8c9c` |
