@@ -43,6 +43,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Needs a Functions deploy, with or before Hosting |
 | ROW-555, third cut `954ac47963a4…`, fractions in three more list boxes | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Replaces `bba1e1a63585…`. Needs a Functions deploy, with or before Hosting |
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
+| ROW-BRIDGE-SMALL-VALUES, third cut `c4faa1424b22…`, small answers in the exponent and logarithm tool, on main `45f9341d7` | **TAKE**, once the lane's full run is clean. An answer exactly 5% off is now right. Replaces `038f3d21efdc…`. Functions with or before Hosting |
+| ROW-SEQUENCE-SMALL-VALUES, second cut `3012ad87fc91…`, the same rule in the Sequence Explorer, on top of the bridge | **TAKE**, once the lane's full run is clean. Replaces `1c3c5cbe3dd6…`. If both land as one pull request, three ledger records must be cut again (below) |
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **DO NOT TAKE this cut: my TAKE is withdrawn.** An answer exactly 5% off is sometimes refused (0.07 for 1/15). The lane found it and is cutting again. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **DO NOT TAKE this cut: my TAKE is withdrawn.** Same fault, in the helper both share. Functions with or before Hosting |
 | ROW-556, recut `1983d2f0f7fa…`, every tool's number box takes a fraction | **TAKE**, final: **full run clean** on tree `ff5e51244836` (23,038 tests, 0 fail; the lane's browser check of the boxes 173 of 173). Same code and tests as `a499653ec383…`. Functions with or before Hosting |
@@ -1606,6 +1608,17 @@ Asked for: a case each for the misconception reader's input, the axis step's "re
 The edited old expectations: `1/2` for 0.5 and `-1/2` for -0.5 were the fault itself. A space alone no longer counts as 0: stricter. A blank value where the key is 0 no longer listed as correct: stricter.
 
 Not run by me: the full suite, the ledger.
+
+## ROW-BRIDGE-SMALL-VALUES, third cut (`c4faa1424b22…`, tree `db6559174373`), and ROW-SEQUENCE-SMALL-VALUES, second cut (`3012ad87fc91…`, tree `059b273ea51d`), on main `45f9341d7`: TAKE
+
+- **What changed since the last cuts:** the twentieth is multiplied by (1 + 1e-9), one new test, one added line in another, the ledger record and a sentence in the note. I compared the trees: nothing else.
+- **On the line:** the same 816 pairs that are exactly 5% apart: 407 refused before, 0 now.
+- **Through both tools' real graders:** 60,000 typed answers, about half to each tool. 5,742 that the old cuts refused are now right (I aimed many at the line). None of them is beyond 5%, and no answer the old cuts took is lost.
+- **Against main:** no answer becomes right. 17,657 become wrong, and every one is more than 5% off a small value. That is the rule the owner chose.
+- **Gates:** 2,095 of 2,095 tool and marking tests, lint 0. With #988 the trees are the ones the lane states (`415417411107`, `5206885e116d`).
+- **Ledger:** 0 for the bridge on main, 0 for the sequence on the bridge. Both together against main: 1, with three hunks without a record. That only matters if they land as one pull request.
+- **Faults of mine:** taking the factor out, or turning it the other way, is red in both files. Raised, not owed: making the allowance 1% wider (`* 1.01`) turns neither small-values file red.
+- **Not run by me:** the full suite. The lane's is queued.
 
 ## ROW-BRIDGE-SMALL-VALUES, second cut (`038f3d21efdc…`), and ROW-SEQUENCE-SMALL-VALUES (`1c3c5cbe3dd6…`): TAKE withdrawn, DO NOT TAKE these cuts
 
