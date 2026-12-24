@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| YOUR-SCHOOL-FIRST-SLICE, third cut (screens lane); replaces `769c21a5…` and `76720684…` | `f35e11dbb74874951ee0a3bdb2d1826601ea05af7295e3a18436f50847486610` | after the skill cards, `a198ffbee4db` | `eb78a4835a08` (matches) | **TAKE when the lane's full suite is clean** (box b: it ships off). Both changes made and each red when undone; the marker's free line is pinned too. Switched off: byte for byte the base's build, 799 files, 0 bytes (fifty-ninth round) |
 | QUESTION-BENCH-LESSONS, second cut (screens lane) | `4c9d2f359a59…` | after ROW-480 on the queue's new end, `f340908c7f6e` | `9c719b949727` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (box a). Both changes made, each red when put back; first load 0 bytes normalised (fifty-eighth round) |
 | The screens lane's stack on the queue's new end `54a731990e62`: STANDARDS-TEXT `1108b6243836`, ROW-236-233 `0d8f43f95c9d`, ROW-480 `fd9525660d34`, the bench, EXAM-SKILL-CARDS-FIT `10ac62698862`, YOUR-SCHOOL `7672068470b2` | as named | each on the one before | `b0d41ace64f6`, `caf037a06414`, `f340908c7f6e`, `9c719b949727`, `a198ffbee4db`, `b20baa52c81a` (all match) | Trees confirmed, ledger 0 at each step, workflows parse. ROW-480, the cards and Your school are line for line the cuts I read, so their verdicts stand: **Your school is still TAKE WITH CHANGES**, its two changes not yet made |
 | YOUR-SCHOOL-FIRST-SLICE (screens lane; behind a switch that is off) | `769c21a5595b2d4164c821288bcdaae16c03be042f240030d09fe2e0c355ae4c` | the lane's queue's end, then the standards text and rows 236/233: `fd13f58afc3c` (built on #954's join before its newest head) | `64617795e8ee` (matches) | **TAKE WITH CHANGES** (fifty-seventh round): (1) Enter on "Open Accounts & sign-in" drops keyboard focus to the top of the page; (2) the walk's "a teacher who is not the administrator cannot open it" stays green with every client gate opened. Switched off: byte for byte the base's build, 799 files, 0 bytes. No full suite yet |
@@ -3829,6 +3830,46 @@ The lane's "72 and 161 bytes" is what importing the server's function would have
 **Not checked this round:** any full suite (none has run on these six cuts); the browser checks of ROW-480, the
 cards and Your school on the new base (same code as I drove before); Your school's two changes, which are not in
 this cut.
+
+## Fifty-ninth round, 24 December: "Your school", third cut
+
+Lane branch at `215485ff8`, sha256 `f35e11dbb74874951ee0a3bdb2d1826601ea05af7295e3a18436f50847486610`, on
+`a198ffbee4db` (the stack of the fifty-eighth round, after the skill cards). Tree `eb78a4835a08`, as stated.
+Against the cut I read, four files change: the page, its record, the walk, and the marker.
+
+| Check | Result |
+| --- | --- |
+| Ledger; lint | exit 0; exit 0 |
+| Workflow | parses; 25 jobs to 25, none with fewer steps, 172 steps to 173 |
+| Switched off, two exact builds | `diff -r` finds nothing in 799 files; no built file names the page; first load the same on all three: **0 bytes** |
+| The test files that use the marker helper, with the page's own | 2,242 of 2,242 |
+| The walk, switch on, CI's fonts | exit 0, 104 of 104 |
+
+**Change 1, focus.** Made. The page, as it leaves, puts focus on the Administration section it opened, or on the
+main region of a teacher screen. By my own keyboard at 1366 by 768 and 390 wide, each of the four buttons reached
+by Tab and pressed with Enter:
+
+| Button | Focus lands on | Next Tab |
+| --- | --- | --- |
+| Open Grades | the main region, in view | the class chooser |
+| Open Class & Bell Schedule | the main region, in view | Save Course Settings |
+| Open Classes & rosters | that section's panel, in view | Refresh |
+| Open Accounts & sign-in | that section's panel, in view | its first field |
+
+The same at both sizes; nothing scrolls sideways. With the focus line taken out the walk is red: 16 findings.
+
+**Change 2, the plain teacher.** Made. The walk now looks for the Administration button on a plain teacher's
+Home, and then for the button, the tab and the page at the address. With the workspace's gate open: red, 8
+findings. With every browser gate open (green last round): red, 8 findings.
+
+**The marker.** Its free line is now the switch's own line. `return null;` there: 125 tests red (green last
+round). The result not returned: 125 red.
+
+**TAKE when the lane's full suite on `eb78a4835a08` is clean.** It ships off and adds nothing to the first load.
+
+**Not checked:** a full suite (none has run on this cut); the real server and rules; a screen reader, which is
+where landing on a whole panel matters most: I saw where focus goes, not what is announced; dark theme by my own
+eye; the bell note of the fifty-seventh round stands, unchanged.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
