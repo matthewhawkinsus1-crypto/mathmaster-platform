@@ -1,9 +1,21 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 14:23 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 14:46 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
-**`main` is `8397800f19fe`** (tree `e27e20318380`; #988, who teaches a student now; from `git ls-remote`). Not green yet: its own CI, run 51591620183, had only started (the lead, 13:12 UTC). It changes the server file and the teacher panel that late-answer slices 1 to 3 also change, in other places.
+**`main` is `0949942742b6`** (#990 to #993; from `git ls-remote`).
+
+**The late-answer work is stopped and waiting, by the lanes lead's order (14:44 UTC).** No run is under way in this lane and none is queued. Late answers, slices 1 to 4, stand as recorded for `8397800f19fe` below: cut, audited, not tried on a newer `main`. What finished and what was stopped is said there.
+
+**Kept, audited and waiting, on `0949942742b6` with the same sha256.** Each: ledger 0, `switchLedger.test.mjs` and its own platform tests exit 0. No full suite or browser run on this `main`. Each changes both student views: the new view (off as shipped) puts its frame round these same screens. That is from reading the code; none was driven in the new view.
+
+| Patch | sha256 | Tree | Own tests |
+|---|---|---|---|
+| `PATH-KEEPS-TYPED-ANSWER` (O40) | `a916fb11e5f8` | `f123a5fead98` | 37 of 37 |
+| `TEST-TIME-WARNING-WORDS` (Q215) | `5ab63357e475` | `44a8a177f6f7` | 20 of 20 |
+| `on-45f9341d/WARMUP-CLOSED-WORDS` (Q217) | `21437f2af273` | `e3e6389ad7a3` | 15 of 15 |
+
+**`main` was `8397800f19fe`** (tree `e27e20318380`; #988, who teaches a student now; from `git ls-remote`). Not green yet: its own CI, run 51591620183, had only started (the lead, 13:12 UTC). It changes the server file and the teacher panel that late-answer slices 1 to 3 also change, in other places.
 - **Cut again, `slice-patches/on-8397800f/`; every added and removed line of code, test and note is the same.** **Audit three: all three CONFIRMED** (24 December, by message 13:23 UTC), with slice 4 and the on-hold test on top; it did not check the trees of the other patches on this `main`:
   - `LATE-TEST-ANSWERS-1-CALLABLE` `ac03985b0a860f4f6b8e3a32eaa906961a5a552fbddd71e3e4663075351628b7` (only lines around it moved)
   - `LATE-TEST-ANSWERS-2-TEACHER-ROW` `5298576a984a812246fee07761d8fa33d2ef483135fcc2f72752cc5c8ff5ec91` (ledger rows of `TestCycleControls.jsx` moved)
@@ -11,8 +23,8 @@ applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answ
 - **The same sha256:** slice 4, the on-hold test, Q215, Warm-Up, own numbers, both retry forms and their join, `PATH-KEEPS-TYPED-ANSWER`. The bell words are withdrawn, do not apply, and are not cut again before the owner's answer.
 - **Trees:** slices 1 to 4 in order `dc6f2b533df9`, `d1d44fcc8096`, `b9506cb053fc`, `13e0f9a61b49`; with the on-hold test `426851b54beb`; slices with the retry and its join `89020222e1a0`; own numbers `acfa1e936243`; retry alone, filled in, `55210c385467`; Q215 `e88a7bfe9bba`; Warm-Up `48a1a8705e83`; Path `a4607e84b745`; **everything but the bell words `5cb65d794658`**. Ledger 0 against `main` for each. `switchLedger.test.mjs` with each patch's own platform tests exit 0; on everything, those and every platform test naming the Test Cycle or secure Test files: 666 of 666.
 - **On everything (`5cb65d794658`), the four emulator suites that reach the Test functions: exit 0.** `test:challenge-finish` 760 of 760, `test:callable-isolation:emulator` 5, `test:test-cycle-certification` 41, `test:secure-exam-navigation` 26.
-- **New, tests only: `LATE-TEST-ANSWERS-MOVED-STUDENT-TEST.patch`.** After slices 1 to 4: a student who has another teacher now is not on the former teacher's list, nor is their late answer. The same check passed in a first form (759 of 759); the file as cut and its mutation check are queued, so it is not offered yet.
-- **Still to run here, once:** on everything, the full suite (running) and the browser commands; first load; then the full suite of each cut alone.
+- **New, tests only: `LATE-TEST-ANSWERS-MOVED-STUDENT-TEST.patch`.** After slices 1 to 4: a student who has another teacher now is not on the former teacher's list, nor is their late answer. The same check passed in a first form (759 of 759); the file as cut has not run and its mutation check was stopped before it began, so it is **not offered**.
+- **Stopped on 24 December by the lead's order, not finished:** the full suite of everything (11,154 passed and none failed when it was stopped; no result). **Not begun:** the browser commands, first load, the full suite of each cut alone. All are still owed before late answers can be called ready.
 
 **`main` was `45f9341d7e24`** (tree `91a552ff0ea1`; #954; from `git ls-remote`). Green by its own CI, run 51573339698 (read by the lead, 11:56 UTC). #954 changes three code files this lane's patches also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `secureExamNavigationModel.js`), in other places.
 - **Cut again, `slice-patches/on-45f9341d/`, ledger rows only; every added and removed line of code, test and note is the same.** **Audit three: all CONFIRMED** (24 December, by message 11:34 UTC), with slices 1 to 3, the on-hold test and the Path patch as they are; Q215's tree not checked by it:
