@@ -4,7 +4,7 @@ As of 2026-12-24 13:17 UTC. Findings: `../review-student-chromebook-day.md` (29)
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `8397800f19fe`** (tree `e27e20318380`; #988, who teaches a student now; from `git ls-remote`). Not green yet: its own CI, run 51591620183, had only started (the lead, 13:12 UTC). It changes the server file and the teacher panel that late-answer slices 1 to 3 also change, in other places.
-- **Cut again, `slice-patches/on-8397800f/`; every added and removed line of code, test and note is the same.** Waiting for audit three:
+- **Cut again, `slice-patches/on-8397800f/`; every added and removed line of code, test and note is the same.** **Audit three: all three CONFIRMED** (24 December, by message 13:23 UTC), with slice 4 and the on-hold test on top; it did not check the trees of the other patches on this `main`:
   - `LATE-TEST-ANSWERS-1-CALLABLE` `ac03985b0a860f4f6b8e3a32eaa906961a5a552fbddd71e3e4663075351628b7` (only lines around it moved)
   - `LATE-TEST-ANSWERS-2-TEACHER-ROW` `5298576a984a812246fee07761d8fa33d2ef483135fcc2f72752cc5c8ff5ec91` (ledger rows of `TestCycleControls.jsx` moved)
   - `LATE-TEST-ANSWERS-3-DEVICE-COPY` `2bf24731263780a0f0991a23e9e3b0f3f99f1b995fb3aa81e65da62d2696ba7d` (only lines around it moved)
