@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 24 December 2026 (UTC), later again: 22 goes in after 21, so five after it are cut again
+
+Same code in all five. Withdrawn: `17.ON-21.R7` (`9f960e7b`), `13.ON-17.R14` (`0871ca45`), `4D.ON-13.R12` (`b9a82446`), `4B.ON-4D.R11` (`2f175758`), `4C.ON-4B.R8` (`2c46698a`), and the join 1 to 21 (`5019ca80`), which 1 to 22 replaces. The join 1 to 13 keeps its name and is new (`f24488ef` before).
+
 ## 24 December 2026 (UTC), later: 20 is cut again, and 21, 17, 13 and 4D above it
 
 20 told a picture by its name alone, so on a long question with two graphs a page named the wrong one or said nothing. Now each picture has a number, kept by a copy or a cut. Withdrawn: 20 (`180bd972`), 21 (`df2b50ad`), `17.ON-21.R6` (`14ada396`), `13.ON-17.R13` (`cf6bdf97`), `4D.ON-13.R11` (`6992382c`). The four above 20 have the same code. 4B and 4C are the same files. The joins 1 to 21 and 1 to 13 keep their names and are new (`aec7c097`, `c8b8a325` before).

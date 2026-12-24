@@ -2,6 +2,93 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): questions nobody can answer on paper, counted; 22, new
+
+**On `main`, 641 of the 1,729 built-in questions cannot be answered from the paper: 502 print without their choices, 82 without their cards or tiles, 57 without the graph they ask about. 467 more ask more than is printed. After this lane's patches: none.** 4 cures most, then 5, 7, 8 and 15; the count after each is in `slice-patches/README.md`. 1 to 3 cure none of it.
+
+**A correction.** "Every question prints whole" was true of the built-in lessons only. A teacher can write kinds of question that no built-in lesson holds, and some of those still lost a part without a word: a system's three planes, cards that match forms of a line, a scatterplot to run a regression on, a matrix to reduce.
+
+**22 mends that. It waits for the owner's yes.**
+
+- A question about three planes prints its choices. The lesson files in this repository hold six of these questions; the demo school's "Three Equations, Three Unknowns" has four.
+- Any kind of question that nobody has read on paper gets one line. The list of those that have been read is in `worksheetScreenOnly.js`. A kind added to the platform later gets the line by itself, and a new built-in lesson that holds one turns a test red until somebody has read it.
+- No built-in question gets a line.
+
+**The headings alone at the foot of a page,** "Practice" on page 3 and "Exit ticket (DOL)" on page 6 of the demo lesson: on `main` as the walk saw them; after 3 none.
+
+![One question of the demo lesson, before and after](worksheet-whole/three-planes-before-after.png)
+
+The picture is drawn in the browser. In the PDF the work boxes have no lines, before or after, until 13.
+
+**Words for the owner to choose:**
+
+| Where | Proposed |
+| --- | --- |
+| A question about three planes | The 3D model is on the screen only. Open this question in MathMaster to turn it. |
+| A kind of question not yet read on paper | Part of this question may be on the screen only. Open it in MathMaster to see all of it. |
+
+**By lesson, on `main`:**
+
+| Lesson | Questions | Choices not printed | Cards or tiles not printed | Its graph not printed | Asks more than is printed |
+| --- | --- | --- | --- | --- | --- |
+| District DOL1 Technology Graph Analysis Review | 35 | 19 | 3 |  | 10 |
+| Algebra1 DOL3 Review | 13 | 6 | 2 |  | 2 |
+| Algebra1 DOL3 Review Honors | 16 | 8 | 2 |  | 3 |
+| Algebra1 DOL5 Review | 26 |  |  |  | 12 |
+| Algebra1 DOL5 Review Honors | 33 |  |  |  | 18 |
+| Algebra1 DOL5 STAAR Format Practice | 14 | 7 | 7 |  |  |
+| Algebra1 DOL5 STAAR Format Practice Honors | 18 | 8 | 10 |  |  |
+| L2 Vertical and Horizontal Transformations of Linear Functions | 29 | 12 | 1 | 14 |  |
+| L3 Slopes of Perpendicular Lines and Horizontal Vertical Lines | 29 | 12 | 2 |  | 12 |
+| L3 Slopes of Perpendicular Lines and Horizontal Vertical Lines Honors | 29 | 13 | 1 |  | 12 |
+| T1 L1 Solving Linear Equations | 37 | 13 | 2 |  |  |
+| T1 L1 Solving Linear Equations Honors | 38 | 15 | 1 |  | 3 |
+| T1 L3 Modeling and Solving Linear Inequalities | 41 | 17 | 6 |  |  |
+| T1 L3 Modeling and Solving Linear Inequalities Honors | 39 | 19 | 4 |  | 2 |
+| T2 L1 Solving Systems by Graphing | 34 | 15 | 4 |  |  |
+| T2 L1 Solving Systems by Graphing Honors | 38 | 19 | 3 |  | 3 |
+| T2 L2 Solving Systems by Substitution | 40 | 18 |  |  | 6 |
+| T2 L2 Solving Systems by Substitution Honors | 39 | 14 | 1 |  | 6 |
+| T2 L4 Graphing Inequalities in Two Variables | 35 | 11 |  |  | 6 |
+| T2 L4 Graphing Inequalities in Two Variables Honors | 39 | 13 |  |  | 7 |
+| T2 L5 Systems of Linear Inequalities | 33 | 14 |  | 1 | 4 |
+| T2 L5 Systems of Linear Inequalities Honors | 38 | 16 | 1 | 1 | 5 |
+| T1 L1-2 Properties of Integer Exponents | 21 | 6 | 1 |  | 9 |
+| T1 L1-2 Properties of Integer Exponents Honors | 26 | 9 | 1 |  | 10 |
+| T1 L3 Geometric Sequences and Exponential Functions | 18 | 6 | 1 |  | 3 |
+| T1 L3 Geometric Sequences and Exponential Functions Honors | 23 | 7 | 1 |  | 6 |
+| T1 L4 Rewriting Square Roots | 19 | 2 | 1 |  | 8 |
+| T1 L4 Rewriting Square Roots Honors | 24 | 5 | 1 |  | 10 |
+| District DOL2 Absolute Value and 3x3 Systems Review | 40 | 7 |  | 5 | 10 |
+| L1 Absolute Value Transformations Bridge 20260828 | 20 | 7 |  | 12 | 1 |
+| L1 Day1 Interval Domain Range | 17 | 2 | 1 |  |  |
+| L1 Day2 Function Attributes Relations | 18 | 8 | 1 |  | 1 |
+| L2 Day1 Parent Functions Key Attributes | 19 | 6 |  |  |  |
+| L2 Day2 Transformations | 20 | 11 |  | 9 |  |
+| L3 Inverse Linear Functions | 19 | 16 |  |  | 1 |
+| L4 Operations on Functions Composition | 20 | 14 |  |  |  |
+| T2 L3 Solving Systems with Matrices | 28 | 3 | 1 |  | 2 |
+| L1 Operations on Polynomials | 32 | 7 | 2 |  | 14 |
+| L2 Dividing Polynomials | 33 | 11 |  |  | 7 |
+| L1 nth Roots | 35 | 12 | 1 |  | 20 |
+| L2 Operations with Radical Expressions | 33 | 9 | 1 |  | 22 |
+| L3 Rational Exponents | 31 | 8 |  |  | 20 |
+| 1 Factoring Polynomials Honors | 31 | 7 | 1 |  | 23 |
+| 2 Remainder and Factor Theorems Honors | 31 | 6 |  |  | 13 |
+| 3 Radical Expressions Honors | 31 | 9 | 1 |  | 18 |
+| 4 Rational Exponents Honors | 29 | 9 | 1 |  | 18 |
+| 5 Solving Radical Equations Honors | 30 | 8 | 1 |  | 11 |
+| 5 Solving Radical Equations Honors Step Algebra | 30 | 8 | 1 |  | 11 |
+| 6 Unit Test Polynomials Radicals Honors | 19 | 1 | 1 |  | 14 |
+| 1 Factoring Polynomials | 32 | 5 | 2 |  | 20 |
+| 2 Remainder and Factor Theorems | 29 | 3 |  |  | 12 |
+| 3 Radical Expressions | 28 | 1 | 2 |  | 21 |
+| 4 Rational Exponents | 26 | 1 | 2 |  | 16 |
+| 5 Solving Radical Equations | 27 | 4 |  |  | 3 |
+| Algebra1 Thanksgiving Packet | 54 | 6 | 2 | 4 | 5 |
+| Algebra1 Thanksgiving Packet Honors | 65 | 6 | 2 | 5 | 7 |
+| Algebra2 Honors Thanksgiving Packet | 78 | 3 | 3 | 6 | 20 |
+
 ## 2026-12-24 (UTC): `main` is `df50a21a8c9c`, with 42 lessons changed; 20 is cut again
 
 - **`main`** brought nine pull requests, among them new words in 42 built-in lessons (#959), which is what a sheet prints. Every patch from 1 to 4D applies, same files. Laid out again on the changed lessons, all 171 sheets: the same page counts, no sheet fails, nothing over a page's foot, and all 1,729 questions have an answer on the key after 2 with 2B.

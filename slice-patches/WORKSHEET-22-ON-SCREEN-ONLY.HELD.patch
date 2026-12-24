@@ -1,0 +1,284 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 072ccc4fd4924eb4973326c615d71331c816f764..909623cbc2439c8a73ce207f86d3d390acae896a 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -98,3 +98,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 20, where the graph is** (on top of patch 19). Every hunk is box (d) and **waits for the owner's yes**. Patches 3 and 4 let a long question run over several pages, and some of its pieces then stand on a page without the graph, cards or table they ask about. `main` never parts a question. `assignmentWorksheetPdf.js` and `worksheetPageFlow.js`: such a piece says "Its graph is on page 5." under its title. Held by `tests/platform/worksheetPagesAsRead.test.mjs`, on all 171 sheets, and `worksheetPageFlow.test.mjs`.
+ 
+ **Patch 21, a typed root** (on top of patch 20). Every hunk is box (d) and **waits for the owner's yes**. `answerLineWords.js` and `assignmentWorksheetPdf.js`: "sqrt(x + 4)" and "nthRoot(x - 6, 4)" in a formula print as roots, as the screen draws them. Ten built-in equations, one of them printed with its dollar signs. Held by `tests/platform/worksheetPagesAsRead.test.mjs`, on all 171 sheets.
++
++**Patch 22, what is on the screen only** (on top of patch 21). Every hunk is box (d) and **waits for the owner's yes**; its two sentences are the owner's to choose. `assignmentWorksheetModels.js`: a question about a system's three planes prints what it asks and its choices, in the screen's order. `worksheetScreenOnly.js` (new) lists the kinds of question that have been read on paper and print whole; any other kind, one added later among them, gets the line "Part of this question may be on the screen only. Open it in MathMaster to see all of it." `assignmentWorksheetPdfModel.js`: an equation a tool holds as numbers is not printed as "[object Object]". No built-in question gets a line. Held by `tests/platform/worksheetScreenOnly.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
+index 109e7afa2096d58a52ce16af162f1c6f77d079d3..669e8643ec17fa44dc8b24d41fea705993e1fd45 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetModels.js.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"8e103e2ad43363a5","at":"+1,217 (added)","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."}
++{"key":"14d4e7f60a4a26d8","at":"+19","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
++{"key":"7850bb81bce92251","at":"+217,2","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
++{"key":"8e103e2ad43363a5","at":"+1,217 (added)","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
++{"key":"96faff437a91cb91","at":"+210","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
++{"key":"c6f9276db08065db","at":"+224,2","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
++{"key":"db84462f3e252b44","at":"+194,5","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 94ae5c1775f775305c8e8587893f927f617554cb..95212bd171c638c41dc0a16b876a34d0c3d45370 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -30,6 +30,7 @@
+ {"key":"26dc61ce23d43fe2","at":"+63,44","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"26e304fae428b348","at":"+17,4","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+ {"key":"2cb2872953276883","at":"+180","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"2df5308892448dbb","at":"+451,4","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
+ {"key":"31c0b2c7dde1e65d","at":"+378","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"3297b85f5549fd27","at":"+190","box":"d","what":"Worksheet lane, patch 20: a piece of a question on a further page, without the graph, cards or table it asks about, says which page they are on. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"35b2bb002298f918","at":"+193,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 38c457f0c1c35103c091b89ecb957a1bac5deb05..a91ef434f0ad706c849762d44f018d2ef851b386 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -30,6 +30,7 @@
+ {"key":"b81b8be10e09a504","at":"+450,7","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"bc8060a727ab5dc5","at":"+470","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"c845f25a7d13972d","at":"+488","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"dc1cd4efada1b8a8","at":"+276,2","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."},
+ {"key":"ddbfab92b056021f","at":"+529,6","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"e784818949b86705","at":"+542,4","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"ff242ccdf561dd8d","at":"+478","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..17583839059c7a213baf5996872f496c3bc6a85a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/worksheetScreenOnly.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1158e30cda96c518","at":"+1,48 (added)","box":"d","what":"Worksheet lane, patch 22: a question about three planes prints its choices, and a question the paper may not hold all of says so in one line. Waits for the owner's yes. Test: worksheetScreenOnly.test.mjs."}
++]
+diff --git a/src/platform/resources/assignmentWorksheetModels.js b/src/platform/resources/assignmentWorksheetModels.js
+index ce1e6520a94ad41d7cc68007d6ee3b1e4d7dbbd0..0efc3c756a9002c8c345ff2e35b5ee4364053aac 100644
+--- a/src/platform/resources/assignmentWorksheetModels.js
++++ b/src/platform/resources/assignmentWorksheetModels.js
+@@ -16,6 +16,7 @@ import { choiceBankFor, EXPRESSION_MEANING_DIMENSIONS } from '../../../functions
+ import { deriveLinearMultipleRepresentations, describeGivenRepresentation, resolveLinearMultipleRepresentationsGraphBounds } from '../../../functions/shared/toolMath/representationBridge/linearMultipleRepresentationsMath.mjs';
+ import { relationAnalysisFieldsOf, relationAskOf } from '../../../functions/shared/serverGrading/tools/relationMapping.mjs';
+ import { FUNCTION_CHOICES } from '../../../functions/shared/relationFunctionChoice.mjs';
++import { MODEL_ON_SCREEN, screenOnly } from './worksheetScreenOnly.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const words = (text) => ({ text: String(text ?? '') });
+@@ -190,6 +191,11 @@ const matrices = (question) => {
+   ];
+ };
+ 
++// What is asked of a system's three planes, with its choices as ThreePlaneWorkspace.jsx draws them: as they are written.
++const planes = (question) => (screenOnly(question) === MODEL_ON_SCREEN ? list(question.answerFields).map(({ id, label, options }, index, all) => ({
++  ...(all.length > 1 ? { mark: letter(index) } : {}), ...asked(label || id), ...(list(options).length ? { choices: lettered(options) } : {}),
++})) : []);
++
+ const READERS = {
+   functionCharacteristics: steps,
+   relationshipModel: steps,
+@@ -201,17 +207,20 @@ const READERS = {
+   expressionMeaning,
+   dataModelingLab: dataModel,
+   matrixLab: matrices,
++  systemsWorkspace: planes,
+ };
+ 
+ /**
+  * `{ parts }` as assignmentWorksheetParts.js and assignmentWorksheetCards.js
+  * give them, with a `table` (its first row its headings, a blank cell one to
+  * fill in), a `mapping` with no arrows, and `matrices`. A line given as a
+- * situation gives it as the sheet's `scenario`, above everything.
++ * situation gives it as the sheet's `scenario`, above everything. `screenNote`
++ * is the line a question needs that the paper may not hold all of.
+  */
+ export const printedModels = (question = {}) => {
+   const read = READERS[question?.type || question?.toolId];
+   const parts = typeof read === 'function' ? read(question) : [];
+   const situation = question.source?.kind === 'scenario' && read === lineBoard ? String(question.source.prompt ?? '').trim() : '';
+-  return parts.length ? { parts, ...(situation ? { scenario: situation } : {}) } : {};
++  const screenNote = screenOnly(question);
++  return { ...(parts.length ? { parts, ...(situation ? { scenario: situation } : {}) } : {}), ...(screenNote ? { screenNote } : {}) };
+ };
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index b545bd27038715936f9f4e54ecd86d3c04ff605c..6fb7530c3ccaa4b18ab9d9a4289787315db9443d 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -448,6 +448,10 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+     card.appendChild(givenBox);
+   }
+ 
++  if (question.screenNote && outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
++    Object.assign(appendRichText(card, question.screenNote, { size: 12, weight: 400 }).style, { marginTop: '8px', fontStyle: 'italic' });
++  }
++
+   if (question.choices?.length) {
+     const choices = el('div', { display: 'grid', gap: '7px', marginTop: '11px' });
+     choices.dataset.flowLead = '0';
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 7392912c13269955a95a2155965314754b580f94..f96d951f91d67b2a602cd99c250d9c70bfe68dcd 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -273,7 +273,8 @@ export const structuredGivenLinesFromResolvedQuestion = (question = {}) => {
+   // (assignmentBlueprint.js), so reading `equation` alone printed the card
+   // with no equation to solve. A generated equation is engine text with
+   // explicit products, `(5/4) * x`; paper shows `(5/4)x`.
+-  const equation = clean(question.equation || question.equationLatex).replace(/\s*\*\s*(?=[A-Za-z(])/g, '');
++  // A tool may hold its equation as numbers, which is not a line to print.
++  const equation = clean([question.equation, question.equationLatex].find((text) => text && typeof text !== 'object')).replace(/\s*\*\s*(?=[A-Za-z(])/g, '');
+   // An inequality is called one; it was printed twice, once as an equation.
+   if (equation) add(mathLine(/[<>≤≥]|\\(?:l|g)(?:e|eq|t)(?![a-zA-Z])/.test(equation) ? 'Inequality' : 'Equation', equation));
+   if (question.expression && question.expression !== question.equation) add(mathLine('Expression', question.expression));
+diff --git a/src/platform/resources/worksheetScreenOnly.js b/src/platform/resources/worksheetScreenOnly.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f18b09a0066e5ac5e76c141090a45bf019002325
+--- /dev/null
++++ b/src/platform/resources/worksheetScreenOnly.js
+@@ -0,0 +1,48 @@
++/*
++ * WHAT THE PAPER CANNOT HOLD, SAID ON THE PAPER.
++ *
++ * A question prints whole, or the sheet says plainly that some of it is on the
++ * screen. Below are the kinds of question it prints whole, by type and mode:
++ * each has been read on paper against its screen, and a built-in lesson holds
++ * most of them. Any other kind gets the line. A kind goes on the list once it
++ * has been read, not before, so one added to the platform later is never
++ * printed in part without a word.
++ */
++import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
++
++const PLAIN = [''];
++export const PRINTED_WHOLE = Object.freeze({
++  algebra: PLAIN, literal: PLAIN, orderedPair: PLAIN, numberLine: PLAIN, table: PLAIN, graphStory: PLAIN, system: PLAIN, fraction: PLAIN,
++  multiAnswer: PLAIN, functionCharacteristics: PLAIN, relationshipModel: PLAIN, relationMapping: PLAIN, figureMatch: PLAIN,
++  graphChoicePreview: PLAIN, graphAnalysis: PLAIN, functionGraph: PLAIN, contextInterpretation: PLAIN, expressionMeaning: PLAIN,
++  intervalNumberLine: PLAIN, stepAlgebra: ['', 'rigorous'], stepAlgebra2: ['', 'rigorous'], openSortBoard: ['', 'controlled'],
++  linearTableWorkbench: ['deriveEquation', 'constantRate'], representationBridge: ['linearMultipleRepresentations'], dataModelingLab: ['lineFit'],
++  sequenceExplorer: ['fullBridge', 'analyze'], graphing2: ['slopeIntercept', 'verticalHorizontal', 'pointSlope', 'standardForm'],
++  systemsWorkspace: ['linear', 'algebraic', 'inequalities'], responseFormats: ['tileBoxes', 'multiselect', 'inlineChoice', 'matchTable'],
++  transformationsLab: ['', 'match', 'plotTransform', 'pointMap', 'describe', 'identify'], radicalWorkshop: ['simplify'],
++  matrixLab: ['solve', 'operate', 'locate', 'equation', 'completeSystem'], inverseCompositionLab: ['inverse', 'composition', 'deriveInverse'],
++  polynomialWorkshop: ['multiplyArea', 'addSubtract', 'longDivision', 'syntheticDivision', 'synthetic', 'division', 'factorQuadratic', 'factorZero'],
++  signSolutionAnalyzer: ['radicalSolve', 'radicalCheck'],
++});
++
++export const MODEL_ON_SCREEN = 'The 3D model is on the screen only. Open this question in MathMaster to turn it.';
++export const PART_ON_SCREEN = 'Part of this question may be on the screen only. Open it in MathMaster to see all of it.';
++
++const isWritten = (list) => Array.isArray(list) && list.length > 0 && list.every((text) => typeof text === 'string');
++// Of those, the kinds that are whole or not by what their author wrote.
++const BY_CONTENT = {
++  system: ({ equations }) => isWritten(equations),
++  fraction: ({ n1 }) => n1 === undefined,
++  // A region its author shaded, with a point to judge: the plane on paper is empty.
++  systemsWorkspace: ({ interaction, sourceConstraints }) => interaction !== 'analyze' || isWritten(sourceConstraints),
++};
++
++/** The line this question needs on paper, or '' for one that prints whole. */
++export const screenOnly = (question = {}) => {
++  const type = String(question?.type || question?.toolId || '');
++  const mode = type === 'systemsWorkspace' ? resolveSystemsWorkspaceMode(question) : String(question?.mode || '');
++  if (mode === 'spatial') return MODEL_ON_SCREEN;
++  // Words with choices, whatever their type is called.
++  if (!type || isWritten(question.choices) || isWritten(question.options)) return '';
++  return PRINTED_WHOLE[type]?.includes(mode) && (BY_CONTENT[type]?.(question) ?? true) ? '' : PART_ON_SCREEN;
++};
+diff --git a/tests/platform/worksheetScreenOnly.test.mjs b/tests/platform/worksheetScreenOnly.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3f86f31b6422ff26c00a265ac5ae77b80960e5b
+--- /dev/null
++++ b/tests/platform/worksheetScreenOnly.test.mjs
+@@ -0,0 +1,91 @@
++/*
++ * THE PAPER HOLDS A QUESTION WHOLE, OR SAYS SO.
++ *
++ * "Spin it, and switch planes off and on. Which points solve the whole system?"
++ * printed with no model, no choices and no word about either.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { parseAssignmentBlueprintText, SUPPORTED_QUESTION_TYPES } from '../../src/assignmentBlueprint.js';
++import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
++import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { MODEL_ON_SCREEN, PART_ON_SCREEN, PRINTED_WHOLE, screenOnly } from '../../src/platform/resources/worksheetScreenOnly.js';
++import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
++import { openPrinter } from './helpers/printedPages.mjs';
++import { PATH_TOOL_QUESTIONS } from './fixtures/pathToolQuestions.mjs';
++import { REGISTRY_TOOL_QUESTIONS } from './fixtures/registryToolQuestions.mjs';
++
++let printer;
++before(async () => { printer = await openPrinter(); });
++after(async () => { await printer?.close(); });
++
++const planes = (answerFields) => ({
++  type: 'systemsWorkspace', mode: 'spatial', prompt: 'Turn this model. How many points are on all three planes?', variables: ['x', 'y', 'z'],
++  equations: ['x + y + z = 2', 'x + y + z = 6', 'x - y + z = 0'], spatialModel: { kind: 'threePlanes' }, studentActions: ['connectRepresentations'], answerFields,
++});
++const COUNT = { id: 'count', label: 'Choose one', type: 'choice', options: ['None', 'One', 'Every point on one line'], answer: 'None' };
++const modelOf = (questions, outputMode = PRINT_OUTPUT_MODES.STUDENT) => buildAssignmentWorksheetModel({
++  assignment: { title: 'Made up' }, outputMode, answerLinesFor: answerKeyLines, entries: questions.map((question, sourceIndex) => ({ question, sourceIndex, sectionRole: 'practice', sectionLabel: 'Practice' })),
++});
++const printedOf = async (question, outputMode) => (await modelOf([question], outputMode)).sections[0].questions[0];
++const wordsOn = async (model) => (await printer.print(model)).nodes.filter(({ style, parentNode }) => style?.minHeight === '1056px' && parentNode).map(({ textContent }) => textContent).join(' ');
++
++test('a question about three planes prints its choices, in the order the screen has them, and says where the model is', async () => {
++  const one = await printedOf(planes([COUNT]));
++  assert.deepEqual(one.parts.map(({ mark, label, choices }) => [mark, label.text, choices.map(({ label: letter, text }) => `${letter} ${text}`)]), [[undefined, 'Choose one', ['A None', 'B One', 'C Every point on one line']]]);
++  assert.equal(one.screenNote, MODEL_ON_SCREEN);
++  assert.equal(one.answerLines, undefined);
++
++  // Two asked, one of them to be written.
++  const two = await printedOf(planes([COUNT, { id: 'why', label: 'Say why', answer: 'two of the planes never meet' }]));
++  assert.deepEqual(two.parts.map(({ mark, label, choices }) => [mark, label.text, choices?.length]), [['a.', 'Choose one', 3], ['b.', 'Say why', undefined]]);
++  assert.doesNotMatch(JSON.stringify(two), /never meet/);
++});
++
++test('the lesson on three planes in this repository asks nothing it does not print', async () => {
++  const text = readFileSync(new URL('../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json', import.meta.url), 'utf8');
++  const assignment = { id: 'planes', ...parseAssignmentBlueprintText(text).assignmentV5 };
++  const { sections } = await buildTeacherAssignmentWorksheetModel({ assignment, student: { id: 'viewer-one' }, outputMode: PRINT_OUTPUT_MODES.STUDENT });
++  const about = sections.flatMap(({ questions }) => questions).filter(({ screenNote }) => screenNote);
++  assert.equal(about.length, 4);
++  about.forEach(({ prompt, parts, screenNote }) => { assert.equal(screenNote, MODEL_ON_SCREEN); assert.ok(parts?.length && parts.every(({ choices }) => choices?.length >= 3), prompt); });
++});
++
++test('the line is on the page of the student and of the teacher, and not on the key', async () => {
++  for (const [question, line] of [[planes([COUNT]), MODEL_ON_SCREEN], [REGISTRY_TOOL_QUESTIONS.representationMatch, PART_ON_SCREEN]]) {
++    assert.ok((await wordsOn(await modelOf([question]))).includes(line));
++    assert.ok((await wordsOn(await modelOf([question], PRINT_OUTPUT_MODES.TEACHER))).includes(line));
++    assert.ok(!(await wordsOn(await modelOf([question], PRINT_OUTPUT_MODES.ANSWER_KEY))).includes(line));
++  }
++});
++
++test('no built-in question needs the line', () => {
++  const every = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
++  assert.ok(every.length >= 1729);
++  every.forEach(({ question, where }) => assert.equal(screenOnly(question), '', where));
++});
++
++test('a kind of question nobody has read on paper gets the line, whatever is added to the platform', () => {
++  SUPPORTED_QUESTION_TYPES.forEach((type) => assert.equal(screenOnly({ type, mode: 'a mode added later', prompt: 'Do it.' }), PART_ON_SCREEN, type));
++  SUPPORTED_QUESTION_TYPES.filter((type) => !PRINTED_WHOLE[type]).forEach((type) => assert.equal(screenOnly({ type, prompt: 'Do it.' }), PART_ON_SCREEN, type));
++  assert.equal(screenOnly({ type: 'a type added later', prompt: 'Do it.' }), PART_ON_SCREEN);
++  Object.keys(PRINTED_WHOLE).forEach((type) => assert.ok(SUPPORTED_QUESTION_TYPES.includes(type), `${type} is a kind of question`));
++});
++
++test('one that loses what it gives says so, and one that is whole does not', () => {
++  const { system, regressionCalculator, systemsWorkspaceMatrix3, systemsWorkspaceInequalities, systemsWorkspaceInequalityConstruct, algebra, relationMapping, graphing2 } = PATH_TOOL_QUESTIONS;
++  // Its data, its matrix, its shaded region, its equations and its table are on the screen alone.
++  [regressionCalculator, systemsWorkspaceMatrix3, systemsWorkspaceInequalities, system, REGISTRY_TOOL_QUESTIONS.representationBridge, { type: 'fraction', prompt: 'Add.', n1: 3, d1: 2, n2: 2, d2: 1 }]
++    .forEach((question) => assert.equal(screenOnly(question), PART_ON_SCREEN, question.type));
++  [algebra, relationMapping, graphing2, systemsWorkspaceInequalityConstruct, { ...system, equations: ['y = 2x + 1', 'y = -x + 4'] }, { type: 'fraction', prompt: 'Simplify 14/4.' }, { prompt: 'Explain it.' }, { type: 'anything', prompt: 'Which?', choices: ['A', 'B'] }]
++    .forEach((question) => assert.equal(screenOnly(question), '', question.type));
++});
++
++test('an equation a tool holds as numbers is not printed as one', async () => {
++  const { givens } = await printedOf({ type: 'exponentialLogBridge', mode: 'solveExponential', prompt: 'Solve.', equation: { base: 2, m: 2, c: -1, rhs: 16 } });
++  assert.deepEqual(givens, []);
++  assert.deepEqual((await printedOf({ type: 'algebra', prompt: 'Solve.', equation: { m: 2 }, equationLatex: '2x = 4' })).givens, ['Equation: $2x = 4$']);
++});

@@ -2,7 +2,7 @@
 
 **The owner's yes (Q347, 24 December 2026) covers 1, 2, 2B and 3, and nothing else here.** Each may merge once its checks are clean. Every other patch **waits for the owner's yes**, and 4 and all after it wait for 20 as well.
 
-**The worksheet audit's word on every patch and join here is TAKE.** **Still owed:** CI's own run on each pull request; CI's browser list on the tree after 13 (the audit's machine); P's word from the integrator.
+**The worksheet audit's word is TAKE on every patch and join but these, new since: 22, and 17, 13, 4D, 4B, 4C and two joins as cut again above it (same code).** **Still owed:** CI's own run on each pull request; CI's browser list on the tree after 13 (the audit's machine); P's word from the integrator.
 
 Laid in this order on `main` `df50a21a8c9c`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
 
@@ -43,18 +43,19 @@ They are cut on 4E.
 | 19 | `WORKSHEET-19-PUT-BACK-TEST.patch` | A test only, for 9: a formula measured for its air is put back as it was. Red with that step taken out | `4d0a742e2ebce3f7eaf8cc5eceb3b6eecde1e6e1` | `69c38ac483fb2f5a3779194b84bd917f62c0f16b0c01058a9dc7c76f74a3f4bf` |
 | **20** | `WORKSHEET-20-WHERE-THE-GRAPH-IS.R2.HELD.patch` | **New. It mends a fault of this lane's own** (3 and 4): a further page of a long question says "Its graph is on page 5." where it goes on without its graph, cards or table. **Cut again (R2)** for what the audit found on a long made-up question: with two graphs, or a table over several pages, it named the wrong one or none. The built-in sheets come out the same 24 pages of the student sheets, 46 of the teacher's, 4 of the key; 4 teacher pages more | `5ffd37b1bf4d57d9a6b1c3a6539bf61b5409fffe` | `4bb7e233b07ce93b042b0432d6088878c914326203912a78cc70eaf89fe32ad8` |
 | **21** | `WORKSHEET-21-TYPED-ROOTS.R2.HELD.patch` | **New.** "sqrt(x + 4)" under "Given" prints as a root, as the screen draws it: 10 equations, one of them printed with its dollar signs. `main` does the same | `7ce748a53f6d6500089427a19aeaabdc6606b8b6` | `50622426f45a7a55fb9d3bd50a8e10166f14f9b69742c80351f37f3860d9a76d` |
+| **22** | `WORKSHEET-22-ON-SCREEN-ONLY.HELD.patch` | **New. The two sentences are the owner's to choose.** A question about a system's three planes prints its choices, and a line says the 3D model is on the screen. Any other kind of question that nobody has read on paper gets a line too. No built-in question gets one | `5c0d6734f26707dbd8f56a8b313fd31fe3d0ff78` | `1758d5472b07a60f34090b3405549c1041af13161274c9b2db636df2260fcba6` |
 
-## After 21, in this order
+## After 22, in this order
 
-The order proposed: **1 to 21, then 17, 13, 4D, 4B, 4C, one on another.** 4 to 21 wait for the owner alone (and P for the integrator's word on `vite.config.js`). 17 and 13 are choices, so nothing before them leans on them. 4D, 4B and 4C wait for other lanes' patches, so they come last. If one is left out, those after it keep their code and have their change-ledger records cut again.
+The order proposed: **1 to 22, then 17, 13, 4D, 4B, 4C, one on another.** 4 to 22 wait for the owner alone (and P for the integrator's word on `vite.config.js`). 17 and 13 are choices, so nothing before them leans on them. 4D, 4B and 4C wait for other lanes' patches, so they come last. If one is left out, those after it keep their code and have their change-ledger records cut again.
 
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| 17 | `WORKSHEET-17-FRACTIONS-APART.ON-21.R7.HELD.patch` | **The owner's to take or leave.** On 21. The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `af329e5ed4634a317889216a0e955de87208aade` | `9f960e7b18f3acd0c6d2d3ad6fdb299fd16fc6be9b239d5e6df8c43e69761e7c` |
-| 13 | `WORKSHEET-13-WRITING-LINES.ON-17.R14.HELD.patch` | Lines in the work boxes: **the owner's to decide.** On 17 | `bb04be83b866eb0a464ccb1326f3a8d079448dd1` | `0871ca45c11158310bf84c6036a18b4e9ead272a4e4e1c5c9cfe50932d47c09e` |
-| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-13.R12.HELD.patch` | "[0, ∞)" prints with both ends. On 13 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `5d53e88e2d04`), never before it | `4de66f3d0501835afc1e1f4fa5af7d82313ba00f` | `b9a824463c3334367c28b93052a30d58b137c576ea40bbf4aeb89ec32dedbcb2` |
-| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R11.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`623f969f…`) and `-2C-NOTHING-ADDED` (`05b4de48…`), tree `9aa9e52bfec4`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. `2C-MIN` is withdrawn; the same file served both | `bdf41d87e633531776c5bb0c561b1cb69edf0273` | `2f1757586c42ac783a590e437b655cb3640835f6668c598988940f905a6dd35a` |
-| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R8.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `57b73bf2569d100393d7ae2ed7f02b196f884dd8` | `2c46698ab6289ebda20218d3f018ebbe10674c5e7a301d81f28115f131e55fd7` |
+| 17 | `WORKSHEET-17-FRACTIONS-APART.ON-22.R8.HELD.patch` | **The owner's to take or leave.** On 22. The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `d3a837835cbcb09d76c02ab43f01be1d8c5a6f43` | `5df3c5c3c3b3bfff2f2bcaf7237fb8531aebdc565835f64041b3cccc110c6cdc` |
+| 13 | `WORKSHEET-13-WRITING-LINES.ON-17.R15.HELD.patch` | Lines in the work boxes: **the owner's to decide.** On 17 | `c357ca6bcd1d9eff61244fec528bc0f066f8a24a` | `fb5b58599a69a48979f30ec67a9722e8a225ed5ffb6c88a893d9c82ccb1c6051` |
+| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-13.R13.HELD.patch` | "[0, ∞)" prints with both ends. On 13 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `6347570885be`), never before it | `c5922e7706483bfe7cee8118e8cc16a7b21b66eb` | `7d03b36cffba7ea51f3e8d07181b21e8429d0b29953f0fe3932e873742e6f024` |
+| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R12.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`623f969f…`) and `-2C-NOTHING-ADDED` (`05b4de48…`), tree `fa1a95c46142`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. `2C-MIN` is withdrawn; the same file served both | `3bf47703fffce1f2a2bed8a7a0373121b23ae80c` | `d7f5d79df26e8f53a885d3f4745a40ae9a975530f587660f823a7b22c54c7b42` |
+| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R9.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `9cade36ce6780f23589986f2c6675736bd71e157` | `c8e846aac7b762208d61b7e09e931c02c6cddbe45c3f2d2701f7258a46c22c0e` |
 
 4B edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays. The code of all five is what the audit read on 16; their names say what they stand on now.
 
@@ -70,8 +71,8 @@ The order proposed: **1 to 21, then 17, 13, 4D, 4B, 4C, one on another.** 4 to 2
 | join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `2f9b8889e05cf00425574ef299e194e016611c24` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
 | join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `059620fc9253cf7fa30749a2cbf1b3e2b1c2b2f7` | `38e3201d33528865a77238c2a1cd9027b214df554711c8e47f1dabad2977dca7` |
 | join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `9fd45df5f3b4150b8a1924c540753e3470d50b58` | `b532ed72f90b0ea14eba700c48443007fb66c55e9c848af0fb4f35e1a618cc3b` |
-| join | `WORKSHEET-JOIN-1-TO-21.RECORDS-ONLY.patch` | 1 to 21 as one pull request, on 21 | `74bfe5fe6a62b9f91ccebfff4e4d57794df386f7` | `5019ca80fc57d27342034a4673aeb1042b9c0b0033d74012c4ea11d747f4a06d` |
-| join | `WORKSHEET-JOIN-1-TO-13.RECORDS-ONLY.patch` | 1 to 21 with 17 and 13 as one pull request, on 13 | `5412cdf3c55995eb04ea0c55efe852f8222de7f5` | `f24488ef54cffed1e2b2c5f4d491ba7d6df37408cb2d8af41d5ebc77e728b047` |
+| join | `WORKSHEET-JOIN-1-TO-22.RECORDS-ONLY.patch` | 1 to 22 as one pull request, on 22 | `b934f721dbd195c5cf3f6bbaafd8fc21baf52f05` | `ad4532da1b3ddac855ed9c91293cf433065704f3463e07cfce5962c382144fb1` |
+| join | `WORKSHEET-JOIN-1-TO-13.RECORDS-ONLY.patch` | 1 to 22 with 17 and 13 as one pull request, on 13 | `e06f8a038e94934e61592a8659a667a89eb54216` | `59f290fa7d6d68ac15a8932977b5dec8a07a9a5bfecb1d567ed294dfa6fd0b46` |
 
 4D, 4B and 4C have no join: each lands by itself, after its partner from another lane.
 
@@ -116,6 +117,21 @@ The order proposed: **1 to 21, then 17, 13, 4D, 4B, 4C, one on another.** 4 to 2
 - **What 16 takes away:** empty planes on the key, which `main` prints there too; answers and work boxes under a graph instead of beside it; and some ten pixels of a card with a plane, which kept two from sharing a page.
 - **The long Honors packet,** after 16: **41** student pages (accepted by the lead as the target), teacher 49, key 27. `main` has 33 student pages, and prints neither the parts nor anywhere to draw for these 65 questions. The graphs lesson: 31 to 30, teacher 37 to 36, key 28 to 16.
 - **The graphs lesson,** 35 questions: `main` 28 student pages, without the parts; 40 before this cut, **31** now; teacher 48 to 37. **The long Honors packet,** 65 questions: `main` 33 student pages; 34 after 4; 51 before this cut, **50** now; teacher 65 to 56. Its growth is patches 5 to 8, somewhere to draw and every step. How much of it is waste is not worked out yet.
+
+## What cannot be answered from the paper, and which patch cures it
+
+All 1,729 built-in questions, student sheet, counted against the fullest sheet this lane prints. The table by lesson is in the status file.
+
+| After | Its choices are not printed | Its cards or tiles are not | Its graph is not | It asks more than is printed |
+| --- | --- | --- | --- | --- |
+| `main`, and after 3 | 502 | 82 | 57 | 467 |
+| 4 | 76 | 82 | 57 | 29 |
+| 5 | 76 | 82 | 2 | 29 |
+| 7 | 54 | 13 | 2 | 29 |
+| 8 | 0 | 0 | 2 | 0 |
+| 15 | 0 | 0 | 0 | 0 |
+
+The first three columns, **641 questions, cannot be answered from `main`'s paper at all.** The last can in part. 22 is for what no built-in lesson holds.
 
 ## Existing tests of `main`'s that the stack edits
 
