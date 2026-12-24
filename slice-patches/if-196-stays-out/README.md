@@ -11,6 +11,7 @@ The owner answered on 24 December 2026: the other lane's Weekly Path words win, 
 | `16-RIGHT-ANSWER-NO-STAMP.patch` | `1c8fae4228cdc1f730391f5fae71c3a313d55304d8489c06947e7162bcba270b` | `1cca690d1291d796ce207822d4cb3d2c4ec72232` |
 | `17-DELETION-IN-THE-CHECK.patch` | `49963a7b368d1afc7d42a018b8fffe2c98b10e9bd097987d83438cd6dd576dc4` | `1cd5b9dff69b5b4a74f2773cbf1c54cc15abfe5c` |
 | `18-REFUSED-CONTROLS-IN-WORDS.patch` | `0a0095035233a1c3a4d854825579958320d4e60f75ca09becb55847f0f801ccc` | `91293afa303e207b2fcb84e416db288cb6777d69` |
+| `19-TEACHER-ACCOUNTS-WORDS.patch` | `4e0b914f4023f9ad5d1eeb57fb6237035719cb49056188e4430e0a46fb9b6433` | `dada1564dfa0ee2379e8e6f466de5e41d4896d6d`, or `013d58ef38bee7b5fc156abc2680eec57647c016` without file 18 |
 
 The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 
@@ -19,6 +20,9 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 - **File 16** is row 23. The large tilted "CORRECT" is no longer drawn over a right answer. When the student comes back to that question, a small green "Correct" stands where a missed question says "Incorrect". It shows on every kind of question, on a laptop and a phone. It is not shown right after answering, when the page already says "Correct! This question is complete.", nor where results are held.
 - **File 17** is tests only; nothing a person sees changes. The check that Administration's answers are seen now also deletes a student. With main's page it fails at all three widths: the words land about 5,000 pixels above a laptop's window. With `ADMIN-ANSWER-IN-SIGHT` (in `../landing-approved/04-BATCH-EIGHT.patch`) it passes.
 - **File 18** is part of row 241, and **the owner has not answered it yet: do not land it.** When a class control does not save, the pop-up says so in the app's own words. See batch nineteen in `../README.md`.
+- **File 19** is row 576. Under Teacher accounts, the owner's own words (Q421, Q425) say what a listed teacher sees. Words only. Its merge is a later yes. It goes on after file 17, or after file 18 with `git am -3`.
+
+![Teacher accounts, before and after](../pictures/teacher-accounts-words.jpg)
 
 ## Checks
 
@@ -31,7 +35,8 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | Full platform run on the tree after file 15 | 22,866 of 22,868 pass, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
 | File 17: ledger, browser check at three widths, the 40 tests that read the pretend server | Pass |
 | File 18: ledger, lint, color check, 102 related tests, its browser check (14 of 14) | Pass |
-| Full platform run with files 16 to 18 | After file 16's |
+| File 19: ledger, lint, 242 related tests, its browser check (fails on the old words) | Pass; first load unchanged |
+| Full platform run and plain checks with files 16 to 19 | Running, or waiting its turn |
 | Full platform run with file 16 | Waiting its turn |
 
 First load for file 16, against file 15: no change as written on any page.

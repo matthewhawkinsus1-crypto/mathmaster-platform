@@ -1,0 +1,118 @@
+From 79b225fdec88a6cf03970ea9cc8d7e2342a784c9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 04:47:41 +0000
+Subject: [PATCH 1/2] Teacher accounts says what a listed teacher sees
+
+It said every listed teacher gets the full roster, every grade and every
+student's work. A teacher sees their own students. The owner's words.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/notes/teacher-accounts-words.md | 13 +++++++++++++
+ src/SignInAccess.jsx                              |  4 ++--
+ .../teacherWorkflow/accountsTabNamedJourneys.mjs  | 15 +++++++++++++++
+ tests/browser/teacherWorkflow/fakeFunctions.js    |  6 +++++-
+ 4 files changed, 35 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-accounts-words.md
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-accounts-words.md b/docs/plans/switch-ledger/notes/teacher-accounts-words.md
+new file mode 100644
+index 000000000..a2e52031f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-accounts-words.md
+@@ -0,0 +1,13 @@
++# Teacher accounts says what a listed teacher sees (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner chose the words on 24 December 2026 (Q421, Q425). The merge waits for a yes of its own.
++
++**What was wrong:** Administration → Accounts & sign-in said that anyone listed under Teacher accounts gets "the full roster, every grade and every student's work". That has not been so since teachers were limited to the students assigned to them.
++
++**What it says now:** "Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of their own students, and the lessons other teachers have made. Only the root administrator sees every student."
++
++**What does not change:** who can sign in, and what anyone can see. Words only.
++
++**To look at again:** if district administrators are ever switched on, the last sentence is no longer true.
++
++Held by `tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs`.
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 1d24906c9..b33d629ca 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -593,8 +593,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       {adminMode && isRootAdmin && <section style={card}>
+         <h3 style={{ margin: '0 0 6px' }}>Teacher accounts</h3>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
+-          Anyone listed here gets the instructor dashboard when they sign in with that Google account — the full
+-          roster, every grade and every student&apos;s work. Add colleagues deliberately.
++          Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of
++          their own students, and the lessons other teachers have made. Only the root administrator sees every student.
+         </p>
+ 
+         <form
+diff --git a/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
+index 7bcdd98f3..22856955b 100644
+--- a/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
++++ b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
+@@ -45,6 +45,21 @@ const said = (await note.innerText()).match(/under (.+?), and/)?.[1];
+ check(names.includes(said), 'the tab it names is a tab', `"${said}" is not one of ${names.join(' | ')}`);
+ check(!/Sign-in access/.test(await page.locator('main').last().innerText()), 'the old name is gone');
+ await shot(page, 'accounts-tab');
++
++// What a listed teacher sees, in the owner's words (Q425). The list keeps a
++// revoked teacher, so the words must not say everyone on it can sign in.
++await page.evaluate(() => {
++  window.__mmHarnessStore.set('teacherDirectory/first@harness.example', { active: true });
++  window.__mmHarnessStore.set('teacherDirectory/second@harness.example', { active: false });
++});
++await tabs.getByRole('tab', { name: /Accounts/ }).click();
++const section = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Teacher accounts', exact: true }) }).last();
++await section.getByText('second@harness.example').waitFor({ timeout: 30000 });
++const words = (await section.locator('p').first().innerText()).replace(/\s+/g, ' ').trim();
++check(words === 'Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of their own students, and the lessons other teachers have made. Only the root administrator sees every student.', 'Teacher accounts says what a listed teacher sees', words);
++check(await section.getByText('Revoked', { exact: true }).count() === 1, 'one teacher listed is marked Revoked');
++await section.scrollIntoViewIfNeeded();
++await shot(page, 'teacher-accounts');
+ await browser.close();
+ if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
+ console.log('\nEvery tab the page names is there.');
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index d7a0a9cfd..8aec8fd39 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -714,7 +714,11 @@ const handlers = {
+       students,
+       classes,
+       authority: { accessLevel: isRootAdmin ? 'rootAdmin' : 'teacher', isRootAdmin, email: TEACHER_EMAIL },
+-      teachers: [],
++      // Every record, a revoked one too; none unless a check puts one there.
++      teachers: isRootAdmin ? collectionDocs('teacherDirectory').map(({ id, data }) => ({
++        email: id, active: data.active !== false, assignmentRepairer: data.assignmentRepairer === true,
++        accessLevel: 'teacher', hasSignedIn: Boolean(data.uid), lastSignInAt: null,
++      })) : [],
+       bootstrapTeachers: [],
+     };
+   },
+
+From 15b4185fb5113bd1d2ac0904c0357117717e5090 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 04:47:57 +0000
+Subject: [PATCH 2/2] Ledger: Teacher accounts says what a listed teacher sees,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/SignInAccess.jsx.json | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 66f51a3fe..5b034acbd 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"46775b090642cd8c","at":"+596,2","box":"a","what":"Teacher accounts says what a listed teacher sees, in the owner's words (Q421, Q425)"},
+ {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
