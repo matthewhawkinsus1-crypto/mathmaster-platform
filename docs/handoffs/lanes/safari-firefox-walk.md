@@ -2,6 +2,14 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 13:20 UTC: the rig: `--only` with a wrong name ran nothing and ended with 0
+
+Found by the new-teacher lane; the fault is this rig's. Until the cure is in: **after `ci.mjs --only`, read the line "N browser job(s)" and say N when you report.**
+
+- **`rig-only-NOT-IN-USE.patch`, sha256 `34ef8bc690bde58948aeb6a1122598b8382b24f8ecc5e609d3a90b4cb628912f`,** on this branch. A name that matches no job is refused, exit 2, nothing run. So is a list `a|b` where only one matches, and a job CI would not run for the change, with the reason. Not in use, not audited yet.
+- **Tried:** a wrong name, a right and a wrong one together, an empty name, a job CI would skip: all exit 2. A right name: as before. The rig as it is: exit 0 on the wrong name.
+- **My own results since 24 December from `--only`, looked at again:** none was empty. Jobs that ran: 4, 10 times 1, 5 in Chromium, 5 in Firefox, and 1 in each of three reruns.
+
 ## 2026-12-24, 13:14 UTC: `main` is `8397800f19fe`; all three patches apply
 
 Unchanged, same sha256 (#988, 168 files): trees `611e6fbb6433`, with the notice `8cb9cf87c96a`; the held certification patch alone `bf424a8d640f`. They touch none of its files. For the two older-iPad patches the ledger check is clean and the 30 tests pass. Nothing else was run on them there, and the first load was not measured again.

@@ -1,0 +1,29 @@
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/README.md b/docs/handoffs/lanes/safari-firefox-walk/rig/README.md
+index 9ce275af7..bfe4f9549 100644
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/README.md
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/README.md
+@@ -27,6 +27,7 @@ node ci.mjs <your checkout> --base origin/main --only 'work-view|liveChallengeSh
+ node ci.mjs <your checkout> --base origin/main --report        # exit code, seconds and command, for each
+ ```
+ 
++- **`--only` with a name that matches nothing is refused, exit 2,** and so is a list `a|b` where one of the two matches nothing. Before 24 December it ran nothing and ended with 0. Say how many jobs ran when you report.
+ - **Your checkout needs `node_modules` and `functions/node_modules`** (links are fine). It is never written to: each job works in a copy of the files as they are at that moment, uncommitted ones too.
+ - **Stopped? Run the same line again.** What passed on exactly these files is not run again. Change one file and everything is new, on purpose.
+ - **Each job has its own sealed network, `/tmp`, set of programs and build caches,** all gone when it ends, so jobs cannot meet on a port or in a cache. It sees your `node_modules` under a layer of its own: nothing is written to your copy. If `node_modules/node_modules` exists (a stray link to itself, which gives pages two copies of React), nothing is run. Before its first step a job proves that an outside address is refused, by the network and by the page block. If not, it runs nothing.
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs
+index 6a9954921..95eadcaff 100644
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/ci.mjs
+@@ -27,6 +27,12 @@ const read = await readJobs({ tree, modules, event, files, baseSha: from || '' }
+ // The second run of a job is a job of its own, with a name, a folder and a result of its own: it can never stand in for the plain one.
+ const jobs = flag('--still-window') ? read.jobs.flatMap((j) => [j, { ...j, plain: j.name, name: `${j.name} STILL WINDOW, NOT CI`, pretend: 'stillwindow' }]) : read.jobs;
+ const only = new RegExp(value('--only', '.')); const chosen = jobs.filter((j) => j.runs && (only.test(j.name) || j.steps.some((s) => s.commands.some((c) => only.test(c)))));
++// A name that matches nothing runs nothing, and that must not look like a pass. Each name between bars is asked for on its own ("a|b" with b misspelt ran only a).
++if (flag('--only') && !flag('--list')) {
++  const asked = value('--only', ''); const names = /[()[\]\\]/.test(asked) ? [asked] : asked.split('|'); const hit = (list, name) => list.some((j) => new RegExp(name).test(j.name) || j.steps.some((s) => s.commands.some((c) => new RegExp(name).test(c))));
++  const missing = names.filter((name) => !name || !hit(chosen, name));
++  if (missing.length) { for (const name of missing) console.error(name && hit(jobs, name) ? `REFUSED: "${name}" names a job CI would not run for this change (--list says why). Without --base it runs.` : `REFUSED: --only "${name}" matches no job and no command. A job's name holds its workflow's: --list shows them.`); console.error('Nothing was run.'); process.exit(2); }
++}
+ const out = `${work}/ci/${state.slice(0, 12)}${event === 'schedule' ? '-nightly' : event === 'push' ? '-main' : ''}-cifonts`; /* results from before the runner drew in CI's fonts are not taken for these */ const folder = (j) => `${out}/${j.name.replace(/[^\w.-]+/g, '-')}`;
+ const rows = (file) => { try { return fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('\t')); } catch { return []; } };
+ const status = (j) => { try { return fs.readFileSync(`${folder(j)}/exit`, 'utf8').trim(); } catch { return ''; } };
