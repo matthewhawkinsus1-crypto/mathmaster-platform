@@ -6411,6 +6411,13 @@ Told to the screens lane.
 Q502's wording: the lane points to line 477 of the spine's decisions page. At the spine's head as fetched
 here that line is about pull request #994, and I still do not find the words there.
 
+## Q502 read, 24 December
+
+My mistake above: the words are on the spine's decisions page, line 479, inside the paragraph "Owner's
+answers to Q495 to Q510", which I had cut short when searching. Q502: in the Mastery box "Record 100% ·
+Secure" becomes "With My Path and tests: 100% · Secure". The patch's words are those, letter for letter, and
+the owner's answer is "Yes to 495 to 510". Row 609's TAKE has its owner's yes.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
