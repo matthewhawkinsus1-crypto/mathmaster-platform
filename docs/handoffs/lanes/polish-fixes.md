@@ -278,3 +278,5 @@ Seen while fixing, and not fixed here. New ones go to the polish walk lane.
 Row 241's next part, `REFUSED-CONTROLS-IN-WORDS` (batch nineteen), is published: with audit nine, and it waits for the owner. Row 576, the Teacher accounts words (Q421, Q425), is cut as `if-196-stays-out/19`: with audit nine, and its merge is a later yes.
 
 Row 577, "Teacher review" over Submit, is cut as `if-196-stays-out/20`: with audit nine, and it waits for the owner. Row 578, the "recent work" sentence, is not built: the facts and two wordings are with the lead for the owner. The sentence is given to every skill that is not current, blocking, due, or mastered, with no look at whether there is any work in it.
+
+The owner chose row 578's words (Q442). Its label is a second patch (Q451): "Extra practice" in place of "Review" for a skill the class has not reached. Both are in `slice-patches/after-928/`, files 3 and 4, and each merge waits for the owner. That folder is the one to land after #928.

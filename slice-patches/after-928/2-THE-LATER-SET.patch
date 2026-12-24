@@ -1,4 +1,4 @@
-From 2cf30b90960148ed4d19f094ed7d9a969357e53b Mon Sep 17 00:00:00 2001
+From adb494668d3f57d7608526f0ae6975b17cda4a35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:44:28 +0000
 Subject: [PATCH 01/47] One Next button on a closed question
@@ -569,7 +569,7 @@ index dec181aaf..18c6cc0f0 100644
  
  
 
-From 9ff26c88874caa2124a81e570c3d47ae18aab9b6 Mon Sep 17 00:00:00 2001
+From 1a59d64dc3fc067fbf5691732d2edb3a7ba83cef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:44:50 +0000
 Subject: [PATCH 02/47] Ledger: One Next button on a closed question, box a
@@ -642,7 +642,7 @@ index 000000000..04fadb958
 +{"key":"7154d69b18fa4638","at":"+16,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
 +]
 
-From 060fb1440f3dd36a78fec36aa0dae081a1cbbf9c Mon Sep 17 00:00:00 2001
+From 8847085e3dfc4a5feb069548b5de835bfcca214a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:11:32 +0000
 Subject: [PATCH 03/47] A wrong choice on My Math Path has no tick
@@ -1021,7 +1021,7 @@ index 30ec4fc9d..539a00871 100644
    const { markup, root } = await render();
    const [group] = findAll(root, (node) => node.attrs.role === 'radiogroup');
 
-From f9e4f0770f68a4503b3d0a5b819139fcff0c2a53 Mon Sep 17 00:00:00 2001
+From eae46ac57990189ecc7c98bcb8e72559c3de6a10 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:11:32 +0000
 Subject: [PATCH 04/47] Ledger: A wrong choice on My Math Path has no tick, box
@@ -1062,7 +1062,7 @@ index 846c7c574..b6e17a09b 100644
 +{"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
  ]
 
-From 9dc1e0e367f827be016e103acd05e7ce0d84decf Mon Sep 17 00:00:00 2001
+From d90edacbc6a2217a0e8a4f1d727bd6ff5bab92ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:58:04 +0000
 Subject: [PATCH 05/47] Home shows a level only when it knows one
@@ -1237,7 +1237,7 @@ index 26ede481e..396c559a3 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 7f457891bbb29fca89d0c12fca87cb17f6fd039f Mon Sep 17 00:00:00 2001
+From bff50c1c24f9f2189f741dc29638785ae5c612d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:58:05 +0000
 Subject: [PATCH 06/47] Ledger: Home shows a level only when it knows one, box
@@ -1261,7 +1261,7 @@ index bea3ff371..a0830e8ba 100644
  {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
  {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
 
-From 27c834ad3e24e403b54bf201dfc966b5a7bece74 Mon Sep 17 00:00:00 2001
+From 3b6f8b0a28c4e3542248887ac4d32574f717c823 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:08:21 +0000
 Subject: [PATCH 07/47] The reference sheet's Close fits its button
@@ -1437,7 +1437,7 @@ index 396c559a3..69d19b00b 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 9635ae0dc8e789e4f3c60b86de8dba234928cc31 Mon Sep 17 00:00:00 2001
+From 6da4134ffa30839475095e371c8ea6465e01027c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:08:22 +0000
 Subject: [PATCH 08/47] Ledger: The reference sheet's Close fits its button,
@@ -1470,7 +1470,7 @@ index 000000000..aee84bece
 +{"key":"bca7804ed165ea74","at":"+49","box":"a","what":"The reference sheet's Close fits its button, for the owner's yes (notes/reference-close-fits.md)"}
 +]
 
-From 7c01e16f3b0174dcd63ee1334041b4812b976093 Mon Sep 17 00:00:00 2001
+From 4b19eb8462b87bd0496a8a90ff58ef1d337484e1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:14:40 +0000
 Subject: [PATCH 09/47] One student is student on Analytics
@@ -1625,7 +1625,7 @@ index 69d19b00b..8ddffa801 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From f75bd136b2d4f6e8326885b3126a03f0f9eb7702 Mon Sep 17 00:00:00 2001
+From 905fce1fea9129d2d45b9b16cf7689e7c099d5e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:14:41 +0000
 Subject: [PATCH 10/47] Ledger: One student is student on Analytics, box a
@@ -1646,7 +1646,7 @@ index 000000000..7982a24a1
 +{"key":"1a5de56fb4c77eba","at":"+8","box":"a","what":"One student is student on Analytics, for the owner's yes (notes/one-unique-student.md)"}
 +]
 
-From 04dbf88dc0a4cb7dabd6ad59dd61832441a29739 Mon Sep 17 00:00:00 2001
+From b9fc7c84b06dcc8f554c4db9aa381b53e29cdef0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:17:50 +0000
 Subject: [PATCH 11/47] The inspector names a teacher's result only when there
@@ -1839,7 +1839,7 @@ index 8ddffa801..31a777cb6 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From bd42752d19637f74a009f9ac3942bbb1db2abaf1 Mon Sep 17 00:00:00 2001
+From 095c7f7a6b4b7de37888cd661af9ebfc8ae1eef1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:17:52 +0000
 Subject: [PATCH 12/47] Ledger: The inspector names a teacher's result only
@@ -1862,7 +1862,7 @@ index 000000000..21692ce80
 +{"key":"b9708d33a9268c66","at":"+53,2","box":"a","what":"The inspector names a teacher's result only when there is one, for the owner's yes (notes/inspector-says-who-graded.md)"}
 +]
 
-From 461a27fb49f4fbdfcd230decd6ca86f215fb7d92 Mon Sep 17 00:00:00 2001
+From 6be9e657e049c847d19a20cd36763f53526f78f6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:25:02 +0000
 Subject: [PATCH 13/47] The Discipline Tracker says the district's conduct form
@@ -2020,7 +2020,7 @@ index 31a777cb6..e3ffd1d5e 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From a93b3e831e836ebfdcd737aed3e3a1615d984244 Mon Sep 17 00:00:00 2001
+From 1b35352a5524f8c5b13e6789199cccc54822508c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:25:04 +0000
 Subject: [PATCH 14/47] Ledger: The Discipline Tracker says the district's
@@ -2042,7 +2042,7 @@ index c00415877..31bb9b7e7 100644
  {"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
 
-From 9c9a30b46f8cc7ae274ae0c4baf20318200405c5 Mon Sep 17 00:00:00 2001
+From 1b2a37f97e12d602bf347504b6fba8d195c4ed63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:16:07 +0000
 Subject: [PATCH 15/47] Home and the class page do not explain the program
@@ -2261,7 +2261,7 @@ index e40bbb0b6..8e9650c16 100644
  
  test('Parent Contacts opts into complete academic detail only while that tab is open', () => {
 
-From d526efecfadb28ccf53eb36e6b0aa5d01f5d858e Mon Sep 17 00:00:00 2001
+From c06454aa87b7c7e649e9a6189999fd4c9e3fbad8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:16:08 +0000
 Subject: [PATCH 16/47] Ledger: Home and the class page do not explain the
@@ -2303,7 +2303,7 @@ index bab00e346..f88f57ce8 100644
  {"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"}
  ]
 
-From a5435af3ba0350cf1d6ec8a643b409f552f13f18 Mon Sep 17 00:00:00 2001
+From 23f1e23dce0b0dd099aed4e71dcbcbdef25460b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 12:33:39 +0000
 Subject: [PATCH 17/47] Grades opens on a lesson the class has begun
@@ -2660,7 +2660,7 @@ index a993458d9..2ea60e511 100644
    // The Grades tab is the teacher's screen, its own module since G2.
    const app = teacherWorkspaceSource();
 
-From b8fab96cb4278929536e563de9f9043658307ab4 Mon Sep 17 00:00:00 2001
+From 0bd0c85c36707059d1c04880477e6d62467fd12b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 12:33:40 +0000
 Subject: [PATCH 18/47] Ledger: Grades opens on a lesson the class has begun,
@@ -2755,7 +2755,7 @@ index 000000000..813a04c09
 +{"key":"ab73c59d52bbcc1f","at":"+27,0","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"}
 +]
 
-From 20af5dfff7df6c7f7a2e00dcc6bb7159576782a7 Mon Sep 17 00:00:00 2001
+From 595f1e3850fd75837543c19740e0c424061eca15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:18:02 +0000
 Subject: [PATCH 19/47] Student Access reads as a list
@@ -2965,7 +2965,7 @@ index 4ba1a1185..fc8fb5276 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From c04afdc1694733c9ac8854ed97cc53099aff566b Mon Sep 17 00:00:00 2001
+From b3258d3f486c54969146dbc83bd382358072b689 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:18:04 +0000
 Subject: [PATCH 20/47] Ledger: Student Access reads as a list, box a
@@ -2998,7 +2998,7 @@ index 80169ca26..9353c9ab5 100644
  {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
  {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
 
-From 35c55ddd14f40602a502a1ddc33ea3c852c43772 Mon Sep 17 00:00:00 2001
+From f92226aeb0c36a3d358179edc2f1ace0e1efbb83 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:25:40 +0000
 Subject: [PATCH 21/47] Grade Export says what its files are for
@@ -3166,7 +3166,7 @@ index fc8fb5276..7b04b28cf 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 8c40dec3348383f09e7cc4dcbbbdae1748ca944b Mon Sep 17 00:00:00 2001
+From 9c709428a80fdf586a72930422c94978ac451f51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:25:42 +0000
 Subject: [PATCH 22/47] Ledger: Grade Export says what its files are for, box a
@@ -3196,7 +3196,7 @@ index eb6ea0cbf..30985c19b 100644
 +{"key":"f40f99b5b0a4ce72","at":"+884","box":"a","what":"Grade Export says what its files are for, for the owner's yes (notes/grade-export-words.md)"}
  ]
 
-From b696afd36ea890ca2519ea662ff60bab34d37149 Mon Sep 17 00:00:00 2001
+From d414cdca19778edfe6523790dd2c906aade3fca2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:06:56 +0000
 Subject: [PATCH 23/47] The game-over prize line can be read
@@ -3317,7 +3317,7 @@ index bc49d6078..6c420f412 100644
  }
  
 
-From 35ad37518044eb541eba5a0df949009c79d9223f Mon Sep 17 00:00:00 2001
+From faeec03c7c736b94e119ccd55eaef0ac8ac635e2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:06:57 +0000
 Subject: [PATCH 24/47] A page printed from the dark theme prints dark words on
@@ -3621,7 +3621,7 @@ index 7b04b28cf..91cd5883c 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From b871ff44f3ebb2197bb12fc7a2ae1e673efef3f9 Mon Sep 17 00:00:00 2001
+From 846d07b010fbb4e2d5e1558e2114efada999019b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:07:10 +0000
 Subject: [PATCH 25/47] A weekly session with no published practice says so and
@@ -4060,7 +4060,7 @@ index a85d6f37b..64d64cd66 100644
    const last = describeWeeklySessionEnd({ goal, completions: [completion(1), completion(2)], finishedSession: pathSession(3) });
    assert.equal(last.goalComplete, true);
 
-From c941218255bc8df56a2cb64bd294d8ab04e21307 Mon Sep 17 00:00:00 2001
+From c2967c86bd59c50f3d1e8d68b23d0f988485779f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:32:49 +0000
 Subject: [PATCH 26/47] Start Challenge can be reached at large text
@@ -4295,7 +4295,7 @@ index c19e0c660..86a6ddeab 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 6f536a768de9e15ccc90bcac79c53c3b1c27066e Mon Sep 17 00:00:00 2001
+From a5352909342dcae8c9a4a34448957692beaaaed2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:32:51 +0000
 Subject: [PATCH 27/47] Ledger: Start Challenge can be reached at large text,
@@ -4321,7 +4321,7 @@ index 000000000..36f9a5882
 +{"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"}
 +]
 
-From 922a238e16497b864dbbdedbbdf69eaefd7c99cf Mon Sep 17 00:00:00 2001
+From 2a61f147e0b045cfad96fbf5bbb91508319da75f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:40:15 +0000
 Subject: [PATCH 28/47] The review before assigning shows each question with
@@ -4692,7 +4692,7 @@ index 86a6ddeab..8cf66cf58 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 0c9d016178dc28ada5184dbef9d809cf0c825d1f Mon Sep 17 00:00:00 2001
+From 900fc84aa48115ee839b2fb65c510dc0431efce8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:40:16 +0000
 Subject: [PATCH 29/47] A teacher whose email is not added yet is told so
@@ -4992,7 +4992,7 @@ index 8cf66cf58..1e3c0fa79 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 9855d9cf2770336e2829355cfbbea55b74e658ca Mon Sep 17 00:00:00 2001
+From e8db826472891367afec805dd42b76e490248a09 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 30/47] Polish group 1: TEKS & Mastery, Analytics, Students
@@ -5943,7 +5943,7 @@ index 000000000..86f7130e2
 +  assert.match(await row({ purpose: 'retention', targetReason: 'something_new' }), /something new/);
 +});
 
-From 1c996325648a64930f226e915454c4f8a05ab519 Mon Sep 17 00:00:00 2001
+From 1d1b30cd32caeb6168ed9dc59e18486d1a67ab7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 31/47] Polish group 2: Grades
@@ -6342,7 +6342,7 @@ index 000000000..b5353808a
 +};
 diff --git a/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
 new file mode 100644
-index 000000000..a8bf953ca
+index 000000000..913a66864
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
 @@ -0,0 +1,73 @@
@@ -6398,7 +6398,7 @@ index 000000000..a8bf953ca
 +  await page.waitForTimeout(1500);
 +  const read = await frame.evaluate((region) => {
 +    const words = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
-+    const heads = [...region.querySelectorAll('th')].filter((th) => !th.querySelector('.mm-visually-hidden')).map((th) => ({ text: th.textContent, box: words(th) }));
++    const heads = [...region.querySelectorAll('thead th')].filter((th) => !th.querySelector('.mm-visually-hidden')).map((th) => ({ text: th.textContent, box: words(th) }));
 +    const touching = heads.slice(1).filter((head, index) => head.box.left - heads[index].box.right < 6).map((head) => head.text);
 +    const pills = [...region.querySelectorAll('td span')].filter((span) => /ANSWERED$|ON THOSE$/.test(span.textContent));
 +    const broken = pills.filter((span) => new Set([...(() => { const range = document.createRange(); range.selectNodeContents(span); return range.getClientRects(); })()].map((rect) => Math.round(rect.top))).size > 1).length;
@@ -6571,7 +6571,7 @@ index 000000000..e0cb9c354
 +  assert.match(region(source, 'model.auditHistory.map(', '</li>', 'the history\'s line'), /<li key=\{[^>]*\}>\{when\(event\.at\)\} · /);
 +});
 
-From 06dbd7b370b226bd99aa36b1ae1fb5f86d58d904 Mon Sep 17 00:00:00 2001
+From ca8bffcbb4a0eb2fd75c16bb7f97957103ec6359 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 32/47] Polish group 3: Assignments, and the review before
@@ -8003,7 +8003,7 @@ index ebd34e165..3968b96c6 100644
  
  test('the teacher Preflight panel also counts a compiled 3×3 algebraic systemsWorkspace question (substitution or elimination) as visual', () => {
 
-From cc53012629acd2d5bb7c7003d1f7b0f4bbcc2856 Mon Sep 17 00:00:00 2001
+From 02e383b637f0b5c1708c6af775522b85775d5841 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 33/47] Polish group 4: Action Center, Parent Contacts, Secure
@@ -8770,7 +8770,7 @@ index 000000000..5a0ce8d95
 +  assert.match(css, /\.mm-skip-link:focus \{ top: 8px; \}/);
 +});
 
-From 8e78d33aed723749003e1fb1014d6dd835ad762e Mon Sep 17 00:00:00 2001
+From 966c1c1680f4115de6d7fa6680a3839429dd433e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 34/47] Polish group 5: Administration, Demo Experience, the AI
@@ -9630,7 +9630,7 @@ index cc6c8ebbc..455779c50 100644
    ['src/TexasStandardsDashboard.jsx', 'Prerequisite support levels', "overflowX: 'auto'"],
    // Found when Accounts & sign-in had its audit log to show (fakeAdminScreens.js): on a phone the table overflows.
 
-From 05657b94aa798e1d51fabffdf889813d6a97eac7 Mon Sep 17 00:00:00 2001
+From b8ea864fc5be6912035a66fde01c4838519582e8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 35/47] Polish group 7: question screens students use
@@ -10419,7 +10419,7 @@ index 6c420f412..ed739854e 100644
  if (wanted('sections')) {
    const { context, page } = await openLesson(CHROMEBOOK, {
 
-From 8d86d0f4e3a6b69da5184570d64d7214cf72d4ae Mon Sep 17 00:00:00 2001
+From c78c713ddf9c8472a0d3ce17387239189a97a5a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 36/47] Polish group 8: student grades, worksheets, the number
@@ -13327,7 +13327,7 @@ index 000000000..48c84145e
 +  assert.deepEqual(printableQuestionFromResolved(solve).givens, ['Inequality: $2x + 1 < 7$']);
 +});
 
-From ca4adc6dcfb2fa69072f5f42b35df291f08429cc Mon Sep 17 00:00:00 2001
+From 371e3f7e4e5e12799f8ddf14511690e69c1a17df Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:43:09 +0000
 Subject: [PATCH 37/47] Polish group 9: two lesson files
@@ -13973,7 +13973,7 @@ index 000000000..579fa00fb
 +  assert.doesNotMatch('A high school sells tickets for its games.', NAMED);
 +});
 
-From b90cac0b1b57a90d5c1599d48da2248ba677cdc3 Mon Sep 17 00:00:00 2001
+From a1a1f18a3ad039ab92d3a5645074906cb9f74631 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:56:12 +0000
 Subject: [PATCH 38/47] Ledger: polish groups joined with the queue's lines,
@@ -14063,7 +14063,7 @@ index 90752a722..10c82b62d 100644
  {"key":"dbbc828651e31824","at":"+331,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
  ]
 
-From 1ebecfb0b04b8df8a2a3d9eda7dac2c013c2cf95 Mon Sep 17 00:00:00 2001
+From ed700ec90728bc79ab3dd2ab0fde00c14fb0e57f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:45:40 +0000
 Subject: [PATCH 39/47] No CORRECT stamp over a right answer; it says "Correct"
@@ -14371,7 +14371,7 @@ index cc6676356..03c59b4d2 100644
    // The milestone is said inside the result's own region.
    assert.match(engine, /const sectionMilestoneWords = locked && sectionComplete && \(isCorrect \|\| isExpired\) \? `\$\{sectionLabel \|\| 'Section'\} complete\.` : '';/);
 
-From c16fe4361ee27aea6e3dfca8cb2ac9ac96e4e284 Mon Sep 17 00:00:00 2001
+From dc5a916ec7fb147139c468bd099d3fd8c1ee64d6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 04:00:51 +0000
 Subject: [PATCH 40/47] The administration check also erases a student
@@ -14449,7 +14449,7 @@ index 6b3759e95..d7a0a9cfd 100644
    // no Google Form: Send now marks taps sent, and nothing leaves the browser.
    recordDisciplineIncident: ({ classId, studentId, type, detail = '', tapId, source = '' } = {}) => {
 
-From 9b5e8fc569cb129512963a22ec39314af9d1c666 Mon Sep 17 00:00:00 2001
+From 1c448b8bf02038648030557899f1b66de75dbd0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 04:57:41 +0000
 Subject: [PATCH 41/47] A class control that is refused says so in words
@@ -14843,7 +14843,7 @@ index 000000000..bb67e9055
 +  assert.equal(refusedInWords(undefined), teacherErrorSentence(undefined));
 +});
 
-From 8163c16af8105deff4a04f634dc5f827c27b89c7 Mon Sep 17 00:00:00 2001
+From 22bd399eb5c93a57f34208de5a06ca2da25d18d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 04:57:41 +0000
 Subject: [PATCH 42/47] Ledger: A refused control says so in words, not the
@@ -14907,7 +14907,7 @@ index 000000000..9c7d9b1ca
 +{"key":"3992dcd4c2293790","at":"+1,19 (added)","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
 +]
 
-From 802a9a058462759460eb9a88d0814ce709ad6651 Mon Sep 17 00:00:00 2001
+From 08b7131131f92d19914e2a12614f50777d78a485 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 04:47:41 +0000
 Subject: [PATCH 43/47] Teacher accounts says what a listed teacher sees
@@ -15002,7 +15002,7 @@ index d7a0a9cfd..8aec8fd39 100644
      };
    },
 
-From 4ebf590ed07318de3da97d03068050d49613f034 Mon Sep 17 00:00:00 2001
+From 2a8d490d3ba7e523cfe93be001d2197e1b69c28f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 04:47:57 +0000
 Subject: [PATCH 44/47] Ledger: Teacher accounts says what a listed teacher
@@ -15026,7 +15026,7 @@ index 9353c9ab5..a06c6ffa6 100644
  {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
 
-From 0ccf1c99bfab11368478e061ebd9864b6c0f7025 Mon Sep 17 00:00:00 2001
+From 6e1f24fd89feea64aca31093347aac3a08528a0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 05:14:58 +0000
 Subject: [PATCH 45/47] Teacher review never covers Submit in View as Student
@@ -15356,7 +15356,7 @@ index 000000000..39d7d9427
 +  assert.equal(liftAbove({ corner, controls: [row(792), row(740)], screenHeight: 844 }), 112);
 +});
 
-From 9a6a2e620fbcd8e84b3f15a77463577467402501 Mon Sep 17 00:00:00 2001
+From d4737b56d41eb9ad60dc95ad65aa1e875482232b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 05:15:01 +0000
 Subject: [PATCH 46/47] Ledger: Teacher review never covers Submit, box a
@@ -15397,7 +15397,7 @@ index 000000000..55483b3f3
 +{"key":"3d913e95de54a726","at":"+1,60 (added)","box":"a","what":"Teacher review never covers Submit in View as Student, for the owner's yes (notes/teacher-review-clears-submit.md)"}
 +]
 
-From 7f583af2a04cbf3f80a47a0b7283ef9195ff07b1 Mon Sep 17 00:00:00 2001
+From 1236cac774345d1f8cd0fb2c220e0b45f009b5fb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:02:19 +0000
 Subject: [PATCH 47/47] Ledger: the later set joined on the main of the day

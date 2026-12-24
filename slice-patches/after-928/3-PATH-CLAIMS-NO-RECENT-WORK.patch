@@ -1,4 +1,4 @@
-From 8c363f4832f66cd92ae4bb86ed3b56d2a9e65589 Mon Sep 17 00:00:00 2001
+From 3a50a4825ae90c3cdf5fb0a8fa8af1f6588c8e45 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:08:29 +0000
 Subject: [PATCH 1/2] My Math Path claims no recent work a student has not done
@@ -247,7 +247,7 @@ index 000000000..0cfea700f
 +  assert.match(view, /responsiveReview: 'Extra practice with a skill from the course\.'/);
 +});
 
-From baac07a57dbd7877a35105f0f1affb8bea144768 Mon Sep 17 00:00:00 2001
+From f77d6b544d031eec1ddb263bb2f7cff66b4227ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:08:32 +0000
 Subject: [PATCH 2/2] Ledger: My Math Path claims no recent work, box a

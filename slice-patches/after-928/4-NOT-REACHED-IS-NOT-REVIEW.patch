@@ -1,0 +1,460 @@
+From e6016243608ac5d879072da9f99106e70c6cb682 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:02:22 +0000
+Subject: [PATCH 1/2] A skill the class has not reached is not called Review
+
+The week called a skill "Review" when no other reason fitted. One the class has
+not come to is "Extra practice" (Q451), on the card and on the practice itself.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/not-reached-is-not-review.md        | 11 ++++
+ src/components/student/MyMathPathApp.jsx      |  1 +
+ .../student/MyMathPathProductionContainer.jsx |  4 +-
+ src/components/student/PathSessionPlayer.jsx  |  7 ++-
+ src/platform/path/pathSessionLaunch.js        |  1 +
+ src/platform/path/recommendationV2.js         |  3 +-
+ src/platform/path/weeklyPathChoice.js         |  2 +-
+ .../notReachedIsNotReview.html                |  8 +++
+ .../notReachedIsNotReviewJourneys.mjs         | 57 +++++++++++++++++++
+ .../notReachedIsNotReviewMain.jsx             | 36 ++++++++++++
+ tests/platform/notReachedIsNotReview.test.mjs | 49 ++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 13 files changed, 181 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/not-reached-is-not-review.md
+ create mode 100644 tests/browser/teacherWorkflow/notReachedIsNotReview.html
+ create mode 100644 tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/notReachedIsNotReviewMain.jsx
+ create mode 100644 tests/platform/notReachedIsNotReview.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 33123c00a..a83ec16b6 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -895,6 +895,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
++      - name: A skill the class has not reached is not called Review
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
+       - name: My Math Path, when the server refuses
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/not-reached-is-not-review.md b/docs/plans/switch-ledger/notes/not-reached-is-not-review.md
+new file mode 100644
+index 000000000..3096e5dec
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/not-reached-is-not-review.md
+@@ -0,0 +1,11 @@
++# A skill the class has not reached is not called "Review" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner chose the words (Q451, 24 December 2026); the merge waits for the owner's own yes.
++
++**What was wrong.** My Math Path called a skill "Review" when no other reason fitted, even one the class had not come to yet. In Grades 6 to 8, which have no calendar, that was every such skill.
++
++**What changes.** That skill is labelled "Extra practice" on the week's card, at the head of the practice, and on the page that ends it. A skill swapped in brings its own label. A teacher reads the same label on the student's profile.
++
++**What does not change.** A skill the class has covered is still "Review". The skills chosen, their order, what counts and every grade are the same, and nothing on the server changes. A week keeps the labels it was given, so a student sees the new one from their next week.
++
++Held by `tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs` and `tests/platform/notReachedIsNotReview.test.mjs`.
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index e3dde83a1..3256447ee 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -718,6 +718,7 @@ export const MyMathPathExperience = ({
+       intendedDok: options.intendedDok ?? null,
+       intendedDifficultyBand: options.intendedDifficultyBand ?? null,
+       weeklyPurpose: options.weeklyPurpose || null,
++      weeklyLabel: options.weeklyLabel || null,
+       weeklyGoalRequired: options.weeklySlotKey
+         ? (weeklyProgress?.required ?? weeklyGoal?.goalSessions ?? null)
+         : null,
+diff --git a/src/components/student/MyMathPathProductionContainer.jsx b/src/components/student/MyMathPathProductionContainer.jsx
+index 5f2430a94..3d1703345 100644
+--- a/src/components/student/MyMathPathProductionContainer.jsx
++++ b/src/components/student/MyMathPathProductionContainer.jsx
+@@ -77,6 +77,7 @@ export const MyMathPathProductionContainer = ({
+   intendedDok = null,
+   intendedDifficultyBand = null,
+   weeklyPurpose = null,
++  weeklyLabel = null, // as the week's card named it
+   weeklyGoalRequired = null,
+   completesWeeklyGoal = false,
+   studentProfile,
+@@ -697,7 +698,7 @@ export const MyMathPathProductionContainer = ({
+     const goalSessions = nextStep.required || weeklyGoalRequired;
+     const recapHasItems = recap.status === 'ready' && Array.isArray(recap.data?.items) && recap.data.items.length > 0;
+     const weeklyPurposeLabel = session?.weeklySlotKey
+-      ? (PURPOSE_LABEL[session?.weeklyPurpose] || 'Weekly Path')
++      ? (weeklyLabel || PURPOSE_LABEL[session?.weeklyPurpose] || 'Weekly Path')
+       : null;
+     const courseChallengeIntent = !weeklyPurposeLabel
+       && !directAssessment
+@@ -834,6 +835,7 @@ export const MyMathPathProductionContainer = ({
+         </div>
+       )}
+       <PathSessionPlayer
++        weeklyLabel={weeklyLabel}
+         mainLandmark={mainLandmark}
+         onExit={onReturnToDashboard}
+         session={session}
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index 0a6244e9c..6f46e309e 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -107,7 +107,7 @@ const skillNameFor = (questionInstance, session) => {
+  * on a practice session turns every question into a grade, which is the
+  * opposite of what practice is for.
+  */
+-function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowed, assessmentFramework = null, weeklyGoalRequired = null, onExit = null, reviewing = false }) {
++function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowed, assessmentFramework = null, weeklyGoalRequired = null, weeklyLabel = null, onExit = null, reviewing = false }) {
+   const total = Number(session?.requiredQuestions) || 5;
+   const done = Number(session?.summary?.completedQuestions) || 0;
+   // While a closed question and its review are on screen, the server has
+@@ -137,7 +137,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
+   const challenge = describeChallengeTier(challengeTier, directFramework);
+   const experience = directFramework ? frameworkExperience(directFramework) : null;
+   const weeklyPurposeLabel = session?.weeklySlotKey
+-    ? (PURPOSE_LABEL[session?.weeklyPurpose] || String(session?.weeklyPurpose || 'Weekly Path'))
++    ? (weeklyLabel || PURPOSE_LABEL[session?.weeklyPurpose] || String(session?.weeklyPurpose || 'Weekly Path'))
+     : null;
+   const courseChallengeIntent = !weeklyPurposeLabel
+     && !directFramework
+@@ -325,6 +325,7 @@ export const PathSessionPlayer = ({
+   continueLabel = 'Next question',
+   assessmentFramework = null,
+   weeklyGoalRequired = null,
++  weeklyLabel = null,
+   studentProfile,
+   onSubmitAnswer,
+   onContinue = null,
+@@ -564,6 +565,7 @@ export const PathSessionPlayer = ({
+           attemptsAllowed={attemptsAllowed}
+           assessmentFramework={assessmentFramework}
+           weeklyGoalRequired={weeklyGoalRequired}
++          weeklyLabel={weeklyLabel}
+           onExit={onExit}
+           reviewing={reviewing}
+         />
+@@ -695,6 +697,7 @@ export const PathSessionPlayer = ({
+         attemptsAllowed={attemptsAllowed}
+         assessmentFramework={assessmentFramework}
+         weeklyGoalRequired={weeklyGoalRequired}
++        weeklyLabel={weeklyLabel}
+         onExit={onExit}
+         reviewing={reviewing}
+       />
+diff --git a/src/platform/path/pathSessionLaunch.js b/src/platform/path/pathSessionLaunch.js
+index 560261e2d..21f264f16 100644
+--- a/src/platform/path/pathSessionLaunch.js
++++ b/src/platform/path/pathSessionLaunch.js
+@@ -72,6 +72,7 @@ export const weeklySessionLaunchOptions = (session = null, { weekKey = null } =
+     intendedDok: session.dok ?? null,
+     intendedDifficultyBand: session.difficultyBand ?? null,
+     weeklyPurpose: session.purpose || null,
++    weeklyLabel: session.purposeLabel || null,
+     framework: session.context && session.context !== 'course' ? session.context : null,
+     sessionKind,
+     ...(sessionKind === RETENTION_PROBE ? { requiredQuestions: RETENTION_PROBE_QUESTIONS } : {}),
+diff --git a/src/platform/path/recommendationV2.js b/src/platform/path/recommendationV2.js
+index 2da9319e5..e4cf59e2d 100644
+--- a/src/platform/path/recommendationV2.js
++++ b/src/platform/path/recommendationV2.js
+@@ -609,7 +609,8 @@ export const buildWeeklyRecommendations = ({
+       lifecycle,
+       eligibility,
+       purpose,
+-      purposeLabel: PURPOSE_LABEL[purpose],
++      // A skill the class has not reached is not a review of anything (Q451).
++      purposeLabel: purpose === PURPOSE.RESPONSIVE_REVIEW && row.curriculumTiming === 'ahead' ? 'Extra practice' : PURPOSE_LABEL[purpose],
+       studentExplanation: transferExplanationFor(transferChoice) || STUDENT_EXPLANATION[purpose],
+       context: purpose === PURPOSE.TRANSFER ? (transferChoice?.framework || transferGapFramework || 'course') : 'course',
+       // Why this transfer slot uses this test's format (teacher, test date,
+diff --git a/src/platform/path/weeklyPathChoice.js b/src/platform/path/weeklyPathChoice.js
+index a52b0905f..a3ce6ab6b 100644
+--- a/src/platform/path/weeklyPathChoice.js
++++ b/src/platform/path/weeklyPathChoice.js
+@@ -174,7 +174,7 @@ export const chooseWeeklyAlternative = (session = null, alternativeSkillId = nul
+     slot: session.slot,
+     weeklySlotKey: session.weeklySlotKey,
+     purpose: session.purpose,
+-    purposeLabel: session.purposeLabel,
++    purposeLabel: option.purposeLabel || session.purposeLabel,
+     context: session.context,
+     dok: session.dok,
+     difficultyBand: session.difficultyBand,
+diff --git a/tests/browser/teacherWorkflow/notReachedIsNotReview.html b/tests/browser/teacherWorkflow/notReachedIsNotReview.html
+new file mode 100644
+index 000000000..41b627b0c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/notReachedIsNotReview.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>A skill the class has not reached</title></head>
++  <body style="margin:0">
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/teacherWorkflow/notReachedIsNotReviewMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs b/tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
+new file mode 100644
+index 000000000..ac6c3035d
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
+@@ -0,0 +1,57 @@
++// A SKILL THE CLASS HAS NOT REACHED IS "EXTRA PRACTICE", NOT "REVIEW".
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// My Math Path called a skill "Review" on the week's card and at the head of
++// the practice itself, though the class had not come to it yet. Here, for a new
++// Grade 8 student: both say "Extra practice", and a current skill keeps its name.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/notReachedIsNotReview.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  const cards = page.locator('li').filter({ hasText: /Weekly session \d of \d/ });
++  await cards.first().waitFor({ timeout: 40000 }).catch(async (error) => { console.log((await page.locator('body').innerText()).slice(0, 900)); throw error; });
++  await page.waitForTimeout(800);
++  const names = await cards.evaluateAll((all) => all.map((card) => card.innerText.split('\n')[0]));
++  check(names.includes('Current learning'), `${label}: the class's own skills keep their name`, names.join(', '));
++  check(names.includes('Extra practice') && !names.includes('Review'), `${label}: a skill the class has not reached is Extra practice on the week`, names.join(', '));
++  const card = cards.filter({ hasText: 'Extra practice with a skill from your course.' }).first();
++  await card.evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 120));
++  await shot(page, `week-${label}`);
++  await card.getByRole('button', { name: /^Start session/ }).click();
++  const head = page.getByText(/WEEKLY PATH ·/).first();
++  await head.waitFor({ timeout: 60000 });
++  check(/WEEKLY PATH · Extra practice ·/.test(await head.innerText()), `${label}: and at the head of the practice`, await head.innerText());
++  check(await page.getByText('What is', { exact: false }).count() > 0 && await page.getByText('This question could not be displayed').count() === 0, `${label}: over a question that opens`);
++  await shot(page, `practice-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nOnly what the class has covered is called Review.');
+diff --git a/tests/browser/teacherWorkflow/notReachedIsNotReviewMain.jsx b/tests/browser/teacherWorkflow/notReachedIsNotReviewMain.jsx
+new file mode 100644
+index 000000000..886f4619c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/notReachedIsNotReviewMain.jsx
+@@ -0,0 +1,36 @@
++// The real My Math Path for a new Grade 8 student, on the Path Simulator's own runtime with made-up questions:
++// Grade 8 has no calendar, so every skill but the current ones is one the class has not reached.
++// HOW TO RUN: see notReachedIsNotReviewJourneys.mjs.
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import '../../../src/index.css';
++import { MyMathPathExperience } from '../../../src/components/student/MyMathPathApp.jsx';
++import { getSkillGraph, teksCodeFromSkillId } from '../../../src/platform/path/skillGraph.js';
++import { buildStudentPathOptions } from '../../../src/platform/path/studentPathOptions.js';
++import { createTeacherPathRuntime } from '../../../src/platform/simulation/teacherPathRuntime.js';
++
++const courseId = 'grade8';
++const learner = { id: 'new-student', displayName: 'New Student', gradesByAssignment: {} };
++const pathBankQuestions = getSkillGraph(courseId).flatMap((skill) => Array.from({ length: 8 }, (_, index) => ({
++  id: `${skill.skillId}-${index}`, active: true, courseId, questionType: 'response', teks: teksCodeFromSkillId(skill.skillId),
++  prompt: `What is ${index + 2} + 3?`, choices: ['a', 'b', 'c'].map((id, step) => ({ id, label: String(index + 5 + step) })), responseFields: [{ id: 'answer', label: 'Choose the correct answer', inputProfile: 'choice', expected: 'a' }], dok: 2, difficultyBand: 3,
++})));
++const coverage = { courseId, skills: Object.fromEntries(getSkillGraph(courseId).map((skill) => [teksCodeFromSkillId(skill.skillId), { studentReady: true }])) };
++const runtime = createTeacherPathRuntime({ assignments: [], pathBankQuestions, courseId, learner });
++const pathOptions = buildStudentPathOptions({ student: learner, assignments: [], courseId });
++
++createRoot(document.getElementById('root')).render(
++  <MyMathPathExperience
++    studentId={learner.id}
++    studentName={learner.displayName}
++    assignments={[]}
++    pathOptions={pathOptions}
++    courseId={courseId}
++    studentRecord={learner}
++    masteryData={{ masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} }}
++    sessionProvider={runtime}
++    coverageOverride={coverage}
++    evidenceEvents={[]}
++    loading={false}
++  />,
++);
+diff --git a/tests/platform/notReachedIsNotReview.test.mjs b/tests/platform/notReachedIsNotReview.test.mjs
+new file mode 100644
+index 000000000..d89052311
+--- /dev/null
++++ b/tests/platform/notReachedIsNotReview.test.mjs
+@@ -0,0 +1,49 @@
++// The week calls a skill "Review" when no other reason fits. One the class has not reached is "Extra practice" (Q451).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { attachWeeklyAlternatives, chooseWeeklyAlternative } from '../../src/platform/path/weeklyPathChoice.js';
++import { weeklySessionLaunchOptions } from '../../src/platform/path/pathSessionLaunch.js';
++import { PURPOSE } from '../../src/platform/path/recommendationV2.js';
++
++const weekOf = (courseId, day) => {
++  const now = Date.parse(`${day}T15:00:00Z`);
++  const options = buildStudentPathOptions({ student: {}, assignments: [], courseId, nowValue: now });
++  const plan = buildWeeklyPathPlan({ options, courseId, sessions: 4, now });
++  const timing = Object.fromEntries(Object.values(options).flat().filter((row) => row?.skillId).map((row) => [row.skillId, row.curriculumTiming]));
++  return { plan, timing };
++};
++
++test('the label follows whether the class has reached the skill, and nothing else moves', () => {
++  const seen = new Set();
++  for (const [courseId, day] of [['algebra1', '2026-08-20'], ['algebra1', '2026-09-15'], ['algebra1', '2026-12-24'], ['algebra2', '2026-09-15'], ['grade8', '2026-09-15']]) {
++    const { plan, timing } = weekOf(courseId, day);
++    plan.considered.filter((entry) => entry.purpose === PURPOSE.RESPONSIVE_REVIEW).forEach((entry) => {
++      const label = timing[entry.skillId] === 'ahead' ? 'Extra practice' : 'Review';
++      assert.equal(entry.purposeLabel, label, `${courseId} ${day} ${entry.teksCode}`);
++      seen.add(label);
++    });
++    plan.considered.filter((entry) => entry.purpose === PURPOSE.CURRENT_LEARNING).forEach((entry) => assert.equal(entry.purposeLabel, 'Current learning'));
++  }
++  assert.deepEqual([...seen].sort(), ['Extra practice', 'Review']);
++});
++
++test('a swap brings its own label, and the practice opens under the label on its card', () => {
++  const session = {
++    skillId: 'teks:A.2A', teksCode: 'A.2A', slot: 3, weeklySlotKey: 'k', purpose: PURPOSE.RESPONSIVE_REVIEW, purposeLabel: 'Review',
++    alternatives: [{ skillId: 'teks:A.9A', teksCode: 'A.9A', purposeLabel: 'Extra practice' }, { skillId: 'teks:A.3A', teksCode: 'A.3A' }],
++  };
++  const swapped = chooseWeeklyAlternative(session, 'teks:A.9A');
++  assert.equal(swapped.purposeLabel, 'Extra practice');
++  assert.equal(weeklySessionLaunchOptions(swapped).weeklyLabel, 'Extra practice');
++  assert.equal(weeklySessionLaunchOptions(swapped).weeklyPurpose, PURPOSE.RESPONSIVE_REVIEW);
++  assert.equal(chooseWeeklyAlternative(session, 'teks:A.3A').purposeLabel, 'Review', 'an option with no label keeps the slot\'s');
++});
++
++test('a planned swap across the two carries the right label', () => {
++  const { plan, timing } = weekOf('algebra1', '2026-12-24');
++  attachWeeklyAlternatives({ sessions: plan.sessions, considered: plan.considered }).forEach((session) => (session.alternatives || []).forEach((option) => {
++    if (option.purpose === PURPOSE.RESPONSIVE_REVIEW) assert.equal(option.purposeLabel, timing[option.skillId] === 'ahead' ? 'Extra practice' : 'Review');
++  }));
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index dba166a94..2e86ad93f 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -115,6 +115,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teacherReviewClearsSubmitJourneys']],
+   // My Math Path told a new student how their recent work went.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reviewClaimsNoRecentWorkJourneys']],
++  // A skill the class had not reached was called Review.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/notReachedIsNotReviewJourneys']],
+   // A refused My Math Path read is said in words.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
+   // A finished Recovery says its limit
+
+From 5cbb43779945b84ebbd04c59e8d4831d4aa7d355 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:02:25 +0000
+Subject: [PATCH 2/2] Ledger: a skill the class has not reached, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/student/MyMathPathApp.jsx.json            | 1 +
+ .../student/MyMathPathProductionContainer.jsx.json           | 5 +++++
+ .../src/components/student/PathSessionPlayer.jsx.json        | 5 +++++
+ .../src/platform/path/pathSessionLaunch.js.json              | 3 +++
+ .../switch-ledger/src/platform/path/recommendationV2.js.json | 1 +
+ .../switch-ledger/src/platform/path/weeklyPathChoice.js.json | 1 +
+ 6 files changed, 16 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/pathSessionLaunch.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index cd13b09b5..36c137b67 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -7,6 +7,7 @@
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"3eedbb9bd80f30cc","at":"+350","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"3f8deeec2deac194","at":"+721","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"45dc151f5d7fcc55","at":"+1103","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+new file mode 100644
+index 000000000..7ed719e76
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"d84c64091d510255","at":"+701","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"da0bdd0926fa792f","at":"+838","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"da0eab4d8b2bf371","at":"+80","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index b6e17a09b..1e3ba7512 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -1,6 +1,11 @@
+ [
++{"key":"1b38eacd933e5d46","at":"+700","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"221ae7a133e9c651","at":"+110","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"50d1094e0dfd9a7c","at":"+354,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"75f06a8324bba73b","at":"+568","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"939604f25220e38b","at":"+328","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"ababd8299398401d","at":"+140","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathSessionLaunch.js.json b/docs/plans/switch-ledger/src/platform/path/pathSessionLaunch.js.json
+new file mode 100644
+index 000000000..ceac2d4e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathSessionLaunch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2aa825897179be02","at":"+75","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+index 8f5e75ef7..d528536e7 100644
+--- a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"3826f37face6dc7e","at":"+612,2","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"4c686f87f417e86e","at":"+62","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+index 63f34f07f..b39c96ede 100644
+--- a/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"8950ecf2d8c80bda","at":"+177","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"911a7f0facef0c55","at":"+49","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
+ ]
