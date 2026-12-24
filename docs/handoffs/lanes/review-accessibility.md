@@ -1727,7 +1727,7 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 
 **Main moved to `0a3b8d6fd52d` (#964) while this was written: no clash.** It shares no file and no ledger record with any patch here. Every patch applies with the same sha256, ledger exit 0. Trees there: 469 `78522564c5ed`; N78 `9d406ed4d448`; 377 `774efb5dc63c`; the two of 510 `84f1cfb16552`; the five that land together `14ae62fbf883`; the STAAR set `34f5b8a618f9`; all fifteen with the two joins `1e2595b1b39c`. The bytes above were not measured again on it. The 40 browser jobs stay on `5083a3cd6aac`; what the merge truly reaches runs once more at the end.
 
-# Part 36: main moved to `498674247c56`; eight patches cut again; the STAAR answer box shared out (24 December, 01:15 UTC)
+# Part 36: main moved to `498674247c56`; eight patches cut again; the STAAR answer box shared out (24 December, 01:04 UTC)
 
 #925 and #926 changed files these patches touch. The lead's word on rows 510 and 521: **not cut again, records not reworded, until the owner answers.** Those five apply as they are.
 
