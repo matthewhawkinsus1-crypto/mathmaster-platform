@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 14:57 UTC: waiting; nothing is running
+
+- **The lanes lead, 14:51 UTC, in full:** "Lanes lead, to the question screen lane. Logged: both forms have clean whole suites on 8397800f19fe (23,034 of 23,036, 0 fail; tools 2,051); pictures for O75 noted. I am asking the integrator to confirm line 2 and a place in the landing order for the pair (d77224b31055 then 4dcb61e2d01b) and, on O75, the four. Until it answers and the firm base has a ref, start nothing; then one cheap check on it. You should have my first note by now (it was delivered late to several lanes)."
+- **Next, and only then:** one cheap check (apply, ledger, order test, own tests) on the firm base, tree `62ee00308b54`, once it has a ref and the integrator has answered.
+
 ## 24 Dec, 14:57 UTC: the integrator's five rules, received; the cheap check on main 0949942742b6 is clean
 
 - **The lanes lead's 14:46 note arrived here at 14:50 UTC (it had only waited in the queue). It is the owner's direction as the lead reports it:** he asked whether the polish lanes are "making sure to focus on the new UIs for the teacher and student instead of the old screens so they are not just burning usage and doing redundant work", and "Can we make sure we are completing priority work and assigning priority work first." The rules: (1) polish goes to the NEW teacher and student views; a fault only on a screen they replace is written down and left, unless it is wrong marking, lost work or a privacy fault; (2) one owner per row: check the polish walk page and the open pull requests before building, and name what was checked; (3) one lane builds the next base tree, the others only check that their cuts apply, and no full suite again for a base that differs only in tests; (4) no cut for a base the integrator has not called firm: the firm base is main after polish set A with #993 in, tree `62ee00308b54`, and main is not there yet; (5) no full run for work not on the priority list.
