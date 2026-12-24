@@ -240,7 +240,7 @@ What I ran:
 - **Raised, not owed:** grades 6 and 7 have no calculator. `7.13D` asks for sums such as a year of costs divided by 2,080 hours, by hand; someone who teaches grade 7 should say if that is fair. Some tables write 27,000 and others 1400.
 - Ledger 0, lint 0, workflow files parse, 393 of 393 tests in the picture, display and money files. Not run: the full suite.
 
-**Patch 7, second cut (`f3cdb07d4a9c`, tree `33fc093d46cb`):** the server now sends each kind of picture only its own parts, which is stricter than before. What a student sees is unchanged. It came before my three points reached the lane, so they are still owed: my two faults in the screen reader's table are still green, and lettered points may still stand half a mark apart.
+**The third cut (`f74ba7afb5df`, tree `3dce3ba9c847`):** `6.14A feature-match` is a new question, so owed 2 is gone. It now gives the balance and the ATM visits and asks which bank can be used for the lowest fees. It has one fair answer, its table fits at 390, and "Must keep" is explained under it. It takes more steps than any other in the set, but each is plain. Owed 1 and 3 are still open in this cut, which was made before they reached the lane.
 
 ### A tap of Escape stays in a secure Test (`EXAM-ESCAPE-KEY-PROTOTYPE`, a prototype, not for merge)
 
@@ -263,7 +263,12 @@ What I ran:
 
 On main `d542afea7b2f` with patches 1, 2, 3 and 5. Both sha256s (`b9c68b8ad7f2`, `1e732d3dc485`) and trees (`af7808b964df`, `abe3b92dc572`) match. Ledger 0 and lint 0 on each, workflow files parse. Off build: 783 of 783 files the same as patch 5's. All 180 tests in the picture and display files pass. The answer keys are audit ten's.
 
-**Patch 6, 18 questions: TAKE WITH CHANGES. Patch 7, five pictures and 24 questions: TAKE WITH CHANGES.** Three small things are owed, none in a question's answer.
+**Both are now TAKE, together with patch 7's third cut (`0a67ab4b7f89`, tree `f502911ad4b8`), once the lane's full suite is clean.** All three things below are fixed there. Patch 6 is unchanged (`b9c68b8ad7f2`) and may land first: nothing shows until the switch is on, and the switch waits for all of them.
+
+- I drew 210 cases again at the same widths and text sizes, now with patch 2's displays too: 1,908 drawings. The two titles and the last label are whole. Both of my screen reader faults are now red, and so are the other nine I ran again. Off build: 783 of 783 files the same as patch 5's. 418 of 418 tests, ledger 0, lint 0.
+- **Raised, not owed:** at 200% text on a 360 or 320 screen, in GitHub's wide font, "Drama" in `7.6G fraction-of-total` still reaches a little past the right edge, and "Comics" in `bar-total` comes against the 0 beside the axis. The code guesses a letter's width as 0.62 of its height; words with a "m" are wider. Every letter can still be read.
+
+What follows is about the first cuts: **TAKE WITH CHANGES** for both, three small things, none in a question's answer.
 
 - **Owed 1 (patch 6, words cut off with large text).** The title under the two box plots in `7.12C overlap-interpretation`, "Minutes to get to school", loses its first and last letters: at 320 wide with 150% text, and at 360 and 320 with 200%. In the histogram of `6.12B shape-symmetric` the last label, "40–49", is cut at the right edge: at 320 with 150%, and at 390, 360 and 320 with 200%. Wrap the title as the graph titles already are, and keep the last label inside. The drawing code is patch 2's; these are the first questions I saw reach it.
 - **Owed 2 (patch 7, a test for what a screen reader is told).** I made the hidden table say a point was one mark further on than it is, and then made it name the wrong box in the set diagram. Its tests stayed green both times. A student who cannot see the picture has only that table, so the test should work out the answer from it too.
