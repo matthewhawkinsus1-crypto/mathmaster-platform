@@ -4,7 +4,7 @@
 
 - **7 and 20 are left.** They change only the menu and heading of the classic teacher view, which the new view replaces. They no longer apply and will not be cut again unless the lead asks.
 - **33** is for the classic teacher view and the sign-in page. Only its sign-in half would still serve a visitor. The lead: keep only the sign-in part, low priority. Not started.
-- **22, 46 and 48** show in both teacher views, so they serve line 2 of the list. The lead took them for after the Home patches; the files are in [after-set-a](after-set-a/README.md). None is on main. The combined patch is dropped, as it holds 7 and 20.
+- **22, 46 and 48** show in both teacher views, so they serve line 2 of the list. The lead took them for after the Home patches; 22 and 46 are in [after-set-a](after-set-a/README.md), 48 in [after-row-639](after-row-639/README.md). None is on main. The combined patch is dropped, as it holds 7 and 20.
 
 Base: main `e9327740c` (tree `d66b9a01062e`). Every patch stands alone on it. 7, 46 and the combined one were cut again there on 23 December; 20, 22, 33 and 48 are the same files as before and go in unchanged (ledger exit 0 on each).
 
