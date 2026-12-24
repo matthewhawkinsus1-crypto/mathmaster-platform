@@ -1,0 +1,5 @@
+Thu Dec 24 08:34:43 UTC 2026
+[rig] CI starts particular servers for its drivers: ci.mjs starts the same. Here, 5199 is the plain server; the accessibility drivers (secure exam pages) need AUDIT_ORIGIN=http://127.0.0.1:5197
+[rig] warmed http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html: 2244 files, 10.0 s, math fonts served
+passed: A@1440, B@1440, C@1440, D@1440, E@1440, F@1440, G@1440, H@1440, I@1440, J@1440, K@1440, L@1440, retry@1440, A@1024, B@1024, C@1024, D@1024, E@1024, F@1024, G@1024, H@1024, I@1024, J@1024, K@1024, L@1024, retry@1024
+All teacher-workflow journeys passed.

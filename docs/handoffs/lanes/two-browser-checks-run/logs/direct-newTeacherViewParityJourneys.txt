@@ -1,0 +1,101 @@
+Thu Dec 24 08:36:56 UTC 2026
+[rig] CI starts particular servers for its drivers: ci.mjs starts the same. Here, 5199 is the plain server; the accessibility drivers (secure exam pages) need AUDIT_ORIGIN=http://127.0.0.1:5197
+[rig] warmed http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html: 2244 files, 4.1 s, math fonts served
+ok   build 1366 light: the account menu says which build this browser runs
+ok   roster 1366 light: Home names the students who are on no class roster, and one press shows who (this teacher is not an administrator)
+ok   productivity 1366 light: To review reads the class's sessions: the quiet one is listed, and Dismiss settles it
+ok   completed 1366 light: To review lists what is completed, folded
+ok   titles 1366 light: A page is titled as the tab that opens it
+ok   switchOpen 1366 light: A screen left open through a switch of view takes the words, and the opening tool, of the view it is now in, both ways
+ok   mathTools 1366 light: Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen
+ok   teks 1366 light: The lesson review lists each question's TEKS once asked, and beside the question previewed; in the classic view it has neither
+ok   newcomer 1366 light: Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student
+ok   heldHome 1366 light: With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits
+ok   bells 1366 light: Classes with no bell times: Home names them, opens each, and opens the bell times
+ok   openWork 1366 light: Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour
+ok   firstHour 1366 light: First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus
+ok   attendance 1366 light: Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away
+ok   homeFetch 1366 light: Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection
+ok   settings 1366 light: Class settings: one list, and a row opens the screen that holds the setting
+ok   plan 1366 light: Assignments and Library share one filter, and the Repair Center is one press from the Library
+ok   strip 1366 light: in class, the lesson strip has every control in a quarter less room, and Home fits two screens of a laptop
+ok   taps 1366 light: on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24
+ok   attention 1366 light: Home: what needs a check opens under its line, with the reason, and closes again
+ok   routes 1366 light: Routes & make-ups is a short line a lesson: found by name, and a route set from its line is saved
+ok   held 1366 light: To review lists a Recovery held for the teacher, then the answers that arrived after the close, and one press opens the held work
+ok   tidy 1366 light: Grading: gradebook rows are short, and Tests and Mastery read from the left with controls drawn
+ok   roster 1366 dark: Home names the students who are on no class roster, and one press shows who (this teacher is not an administrator)
+ok   files 1366 light: Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export; the classic list keeps its groups
+ok   build 1366 dark: the account menu says which build this browser runs
+ok   productivity 1366 dark: To review reads the class's sessions: the quiet one is listed, and Dismiss settles it
+ok   completed 1366 dark: To review lists what is completed, folded
+ok   titles 1366 dark: A page is titled as the tab that opens it
+ok   switchOpen 1366 dark: A screen left open through a switch of view takes the words, and the opening tool, of the view it is now in, both ways
+ok   mathTools 1366 dark: Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen
+ok   teks 1366 dark: The lesson review lists each question's TEKS once asked, and beside the question previewed; in the classic view it has neither
+ok   newcomer 1366 dark: Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student
+ok   heldHome 1366 dark: With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits
+ok   bells 1366 dark: Classes with no bell times: Home names them, opens each, and opens the bell times
+ok   openWork 1366 dark: Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour
+ok   firstHour 1366 dark: First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus
+ok   attendance 1366 dark: Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away
+ok   homeFetch 1366 dark: Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection
+ok   settings 1366 dark: Class settings: one list, and a row opens the screen that holds the setting
+ok   plan 1366 dark: Assignments and Library share one filter, and the Repair Center is one press from the Library
+ok   strip 1366 dark: in class, the lesson strip has every control in a quarter less room, and Home fits two screens of a laptop
+ok   taps 1366 dark: on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24
+ok   attention 1366 dark: Home: what needs a check opens under its line, with the reason, and closes again
+ok   routes 1366 dark: Routes & make-ups is a short line a lesson: found by name, and a route set from its line is saved
+ok   held 1366 dark: To review lists a Recovery held for the teacher, then the answers that arrived after the close, and one press opens the held work
+ok   tidy 1366 dark: Grading: gradebook rows are short, and Tests and Mastery read from the left with controls drawn
+ok   roster 390 light: Home names the students who are on no class roster, and one press shows who (this teacher is not an administrator)
+ok   files 1366 dark: Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export; the classic list keeps its groups
+ok   build 390 light: the account menu says which build this browser runs
+ok   productivity 390 light: To review reads the class's sessions: the quiet one is listed, and Dismiss settles it
+ok   completed 390 light: To review lists what is completed, folded
+ok   titles 390 light: A page is titled as the tab that opens it
+ok   switchOpen 390 light: A screen left open through a switch of view takes the words, and the opening tool, of the view it is now in, both ways
+ok   mathTools 390 light: Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen
+ok   teks 390 light: The lesson review lists each question's TEKS once asked, and beside the question previewed; in the classic view it has neither
+ok   newcomer 390 light: Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student
+ok   heldHome 390 light: With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits
+ok   bells 390 light: Classes with no bell times: Home names them, opens each, and opens the bell times
+ok   openWork 390 light: Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour
+ok   firstHour 390 light: First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus
+ok   homeFetch 390 light: Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection
+ok   attendance 390 light: Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away
+ok   settings 390 light: Class settings: one list, and a row opens the screen that holds the setting
+ok   plan 390 light: Assignments and Library share one filter, and the Repair Center is one press from the Library
+ok   strip 390 light: in class, the lesson strip has every control in a quarter less room, and Home fits two screens of a laptop
+ok   routes 390 light: Routes & make-ups is a short line a lesson: found by name, and a route set from its line is saved
+ok   attention 390 light: Home: what needs a check opens under its line, with the reason, and closes again
+ok   tidy 390 light: Grading: gradebook rows are short, and Tests and Mastery read from the left with controls drawn
+ok   taps 390 light: on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24
+ok   held 390 light: To review lists a Recovery held for the teacher, then the answers that arrived after the close, and one press opens the held work
+ok   roster 390 dark: Home names the students who are on no class roster, and one press shows who (this teacher is not an administrator)
+ok   files 390 light: Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export; the classic list keeps its groups
+ok   build 390 dark: the account menu says which build this browser runs
+ok   productivity 390 dark: To review reads the class's sessions: the quiet one is listed, and Dismiss settles it
+ok   completed 390 dark: To review lists what is completed, folded
+ok   titles 390 dark: A page is titled as the tab that opens it
+ok   switchOpen 390 dark: A screen left open through a switch of view takes the words, and the opening tool, of the view it is now in, both ways
+ok   mathTools 390 dark: Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen
+ok   teks 390 dark: The lesson review lists each question's TEKS once asked, and beside the question previewed; in the classic view it has neither
+ok   heldHome 390 dark: With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits
+ok   newcomer 390 dark: Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student
+ok   bells 390 dark: Classes with no bell times: Home names them, opens each, and opens the bell times
+ok   openWork 390 dark: Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour
+ok   firstHour 390 dark: First clicks: with no class chosen the class is chosen on the page; Home says when it runs another class; a grid heading is whole; paper has no menus
+ok   homeFetch 390 dark: Home does not fetch the classic Home until it draws a part of it; a question that arrives is shown, and the live room waits for the connection
+ok   attendance 390 dark: Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away
+ok   settings 390 dark: Class settings: one list, and a row opens the screen that holds the setting
+ok   plan 390 dark: Assignments and Library share one filter, and the Repair Center is one press from the Library
+ok   strip 390 dark: in class, the lesson strip has every control in a quarter less room, and Home fits two screens of a laptop
+ok   routes 390 dark: Routes & make-ups is a short line a lesson: found by name, and a route set from its line is saved
+ok   attention 390 dark: Home: what needs a check opens under its line, with the reason, and closes again
+ok   tidy 390 dark: Grading: gradebook rows are short, and Tests and Mastery read from the left with controls drawn
+ok   taps 390 dark: on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24
+ok   held 390 dark: To review lists a Recovery held for the teacher, then the answers that arrived after the close, and one press opens the held work
+ok   files 390 dark: Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export; the classic list keeps its groups
+
+96 journeys passed, 0 findings.

@@ -1,0 +1,394 @@
+
+===== 2026-12-24T08:09:35.129Z student-teacher-journeys/teacher at 1219022437d207805610eaa78e33c4acf79bf1bd
+[rig] sealed network and page block proved
+[rig] fonts, as Chromium draws them: system-ui -> DejaVu Sans; sans-serif -> Liberation Sans; "Segoe UI", sans-serif -> Liberation Sans; "Segoe UI", system-ui, sans-serif -> DejaVu Sans; Inter, ui-sans-serif, system-ui, sans-serif -> DejaVu Sans; serif -> Liberation Serif; monospace -> DejaVu Sans Mono
+
+[rig] step 2: Start the teacher harness (clock: UTC)
+curl: (7) Failed to connect to 127.0.0.1 port 5188 after 0 ms: Couldn't connect to server
+
+[rig] step 3: Teacher workflow journeys (clock: UTC)
+[rig] warmed http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html: 2244 files, 10.1 s, math fonts served
+passed: A@1440, B@1440, C@1440, D@1440, E@1440, F@1440, G@1440, H@1440, I@1440, J@1440, K@1440, L@1440, retry@1440, A@1024, B@1024, C@1024, D@1024, E@1024, F@1024, G@1024, H@1024, I@1024, J@1024, K@1024, L@1024, retry@1024
+All teacher-workflow journeys passed.
+
+[rig] step 4: Support evidence journeys (clock: UTC)
+ok   T1 @ 1440x900
+ok   T2 @ 1440x900
+ok   T3 @ 1440x900
+ok   T4 @ 1440x900
+ok   T5 @ 1440x900
+ok   T6 @ 1440x900
+ok   S1 @ 1440x900
+ok   S2 @ 1440x900
+ok   S3 @ 1440x900
+ok   T8 @ 1440x900
+ok   T7 @ 1440x900
+ok   T1 @ 1024x768
+ok   T2 @ 1024x768
+ok   T3 @ 1024x768
+ok   T4 @ 1024x768
+ok   T5 @ 1024x768
+ok   T6 @ 1024x768
+ok   S1 @ 1024x768
+ok   S2 @ 1024x768
+ok   S3 @ 1024x768
+ok   T8 @ 1024x768
+ok   T7 @ 1024x768
+
+22 journey runs passed.
+
+[rig] step 5: Walkthrough offers only the selected class's live work (clock: UTC)
+  ok   W1 1440x900 Assignment selector lists exactly the class's live work
+  ok   W1 1440x900 nothing from another class, an earlier marking period, the archive, drafts or the future
+  ok   W1 1440x900 today's lesson is first and selected
+  ok   W1 1440x900 overdue work still inside its late window is offered
+  ok   W1 1440x900 "Lesson to teach" offers the same list
+  ok   W2 1440x900 switching class recomputes the list
+  ok   W2 1440x900 still in Walkthrough, on the Lab's lesson
+  ok   W2 1440x900 the Lab's whole Walkthrough roster is shown
+  ok   W2 1440x900 the Lab's own students are listed
+  ok   W2 1440x900 the Lab's Walkthrough roster has no Period 3 (Algebra II) student
+  ok   W3 1440x900 a class with no live work says so
+  ok   W3 1440x900 and offers nothing — no global fallback
+  ok   W4 1440x900 Live Teaching starts for the class the panel showed
+  ok   W4 1440x900 archiving the lesson ends the live session
+  ok   W4 1440x900 the saved session is retired
+  ok   W4 1440x900 after a reload the stale lesson is not restored or offered
+  ok   1440x900 no page errors
+  ok   W1 390x844 Assignment selector lists exactly the class's live work
+  ok   W1 390x844 nothing from another class, an earlier marking period, the archive, drafts or the future
+  ok   W1 390x844 today's lesson is first and selected
+  ok   W1 390x844 overdue work still inside its late window is offered
+  ok   W1 390x844 "Lesson to teach" offers the same list
+  ok   W2 390x844 switching class recomputes the list
+  ok   W2 390x844 still in Walkthrough, on the Lab's lesson
+  ok   W2 390x844 the Lab's whole Walkthrough roster is shown
+  ok   W2 390x844 the Lab's own students are listed
+  ok   W2 390x844 the Lab's Walkthrough roster has no Period 3 (Algebra II) student
+  ok   W3 390x844 a class with no live work says so
+  ok   W3 390x844 and offers nothing — no global fallback
+  ok   W4 390x844 Live Teaching starts for the class the panel showed
+  ok   W4 390x844 archiving the lesson ends the live session
+  ok   W4 390x844 the saved session is retired
+  ok   W4 390x844 after a reload the stale lesson is not restored or offered
+  ok   390x844 no page errors
+
+34 passed, 0 failed. Screenshots: tests/browser/artifacts/walkthrough
+
+[rig] step 6: A prerequisite met early opens Classwork and Practice (and nothing timed) (clock: UTC)
+ran   1366x768
+ran   390x844
+
+All prerequisite-early journeys passed.
+
+[rig] step 7: Extra time on the exit ticket (D7) — the student's own window, and the teacher's Live view (clock: UTC)
+ran   1366x768
+ran   390x844
+
+All extra-time DOL journeys passed.
+
+[rig] step 8: Recovery answers saved on one Chromebook, submitted from another (clock: UTC)
+ok   cross 1366x768 Chromebook 1: Theo starts with an in-progress Recovery of three questions
+ok   cross 1366x768 Chromebook 1: every pin replays against the lesson (all three questions render)
+ok   cross 1366x768 Chromebook 1: no server copy of his answers yet
+ok   cross 1366x768 Chromebook 1: Q1 says "Answer saved to your MathMaster account — you can change it until you submit."
+ok   cross 1366x768 Chromebook 1: Q1's save is announced (role=status)
+ok   cross 1366x768 Chromebook 1: Q2 says "Answer saved to your MathMaster account — you can change it until you submit."
+ok   cross 1366x768 Chromebook 1: Q2's save is announced (role=status)
+ok   cross 1366x768 Chromebook 1: nothing scrolls sideways
+ok   cross 1366x768 Chromebook 1: the server copy holds exactly the two answers
+ok   cross 1366x768 Chromebook 1: one entry per answered question, keyed recovery-answer:dol:o1:<item>
+ok   cross 1366x768 Chromebook 1: no answer-key, solution or grading key anywhere in it
+ok   cross 1366x768 Chromebook 1: its only answer values are the ones Theo typed
+ok   cross 1366x768 Chromebook 1: nothing of Q3's answer is in it
+ok   cross 1366x768 Chromebook 1: no question text (field labels) in it
+ok   cross 1366x768 Chromebook 1: it is a plain working draft, not a grade
+ok   cross 1366x768 Chromebook 1: no draft guard error names a Recovery answer
+ok   cross 1366x768 Chromebook 1: no page errors
+ok   cross 1366x768 Chromebook 1: every callable reached is implemented
+ok   cross 1366x768 Chromebook 2: a fresh Chromebook: no Recovery answers of its own
+ok   cross 1366x768 Chromebook 2: Submit reads "(2/3 saved)"
+ok   cross 1366x768 Chromebook 2: Q1 and Q2 are saved to his account
+ok   cross 1366x768 Chromebook 2: Q3 is still open
+ok   cross 1366x768 Chromebook 2: Q1 shows the answer he saved on the other Chromebook
+ok   cross 1366x768 Chromebook 2: and that it is saved to his account
+ok   cross 1366x768 Chromebook 2: nothing scrolls sideways
+ok   cross 1366x768 Chromebook 2: Submit reads "(3/3 saved)"
+ok   cross 1366x768 Chromebook 2: Submit does not warn about unanswered questions
+ok   cross 1366x768 Chromebook 2: the result screen shows Recovery 100%
+ok   cross 1366x768 Chromebook 2: nothing scrolls sideways
+ok   cross 1366x768 Chromebook 2: stored: completed
+ok   cross 1366x768 Chromebook 2: Q1 graded correct on the server, with credit
+ok   cross 1366x768 Chromebook 2: Q1 was never unanswered
+ok   cross 1366x768 Chromebook 2: Q2 graded correct on the server, with credit
+ok   cross 1366x768 Chromebook 2: Q2 was never unanswered
+ok   cross 1366x768 Chromebook 2: Q3 graded correct on the server, with credit
+ok   cross 1366x768 Chromebook 2: Q3 was never unanswered
+ok   cross 1366x768 Chromebook 2: stored: Recovery score 100
+ok   cross 1366x768 Chromebook 2: no draft guard error names a Recovery answer
+ok   cross 1366x768 Chromebook 2: no page errors
+ok   cross 1366x768 Chromebook 2: every callable reached is implemented
+ran cross 1366x768 in 27 s
+ok   offline 1366x768: offline, Q1 says "Answer saved on this device only — it will sync to your MathMaster account when you are back online."
+ok   offline 1366x768: still only on this device while offline
+ok   offline 1366x768: it never said "saved to your account" while offline
+ok   offline 1366x768: nothing reached the server
+ok   offline 1366x768: nothing scrolls sideways
+ok   offline 1366x768: back online, Q1 says "Answer saved to your MathMaster account — you can change it until you submit."
+ok   offline 1366x768: and the server copy has its answer
+ok   offline 1366x768: no draft guard error names a Recovery answer
+ok   offline 1366x768: no page errors
+ok   offline 1366x768: every callable reached is implemented
+ran offline 1366x768 in 16 s
+ok   cross 390x844 Chromebook 1: Theo starts with an in-progress Recovery of three questions
+ok   cross 390x844 Chromebook 1: every pin replays against the lesson (all three questions render)
+ok   cross 390x844 Chromebook 1: no server copy of his answers yet
+ok   cross 390x844 Chromebook 1: Q1 says "Answer saved to your MathMaster account — you can change it until you submit."
+ok   cross 390x844 Chromebook 1: Q1's save is announced (role=status)
+ok   cross 390x844 Chromebook 1: Q2 says "Answer saved to your MathMaster account — you can change it until you submit."
+ok   cross 390x844 Chromebook 1: Q2's save is announced (role=status)
+ok   cross 390x844 Chromebook 1: nothing scrolls sideways
+ok   cross 390x844 Chromebook 1: the server copy holds exactly the two answers
+ok   cross 390x844 Chromebook 1: one entry per answered question, keyed recovery-answer:dol:o1:<item>
+ok   cross 390x844 Chromebook 1: no answer-key, solution or grading key anywhere in it
+ok   cross 390x844 Chromebook 1: its only answer values are the ones Theo typed
+ok   cross 390x844 Chromebook 1: nothing of Q3's answer is in it
+ok   cross 390x844 Chromebook 1: no question text (field labels) in it
+ok   cross 390x844 Chromebook 1: it is a plain working draft, not a grade
+ok   cross 390x844 Chromebook 1: no draft guard error names a Recovery answer
+ok   cross 390x844 Chromebook 1: no page errors
+ok   cross 390x844 Chromebook 1: every callable reached is implemented
+ok   cross 390x844 Chromebook 2: a fresh Chromebook: no Recovery answers of its own
+ok   cross 390x844 Chromebook 2: Submit reads "(2/3 saved)"
+ok   cross 390x844 Chromebook 2: Q1 and Q2 are saved to his account
+ok   cross 390x844 Chromebook 2: Q3 is still open
+ok   cross 390x844 Chromebook 2: Q1 shows the answer he saved on the other Chromebook
+ok   cross 390x844 Chromebook 2: and that it is saved to his account
+ok   cross 390x844 Chromebook 2: nothing scrolls sideways
+ok   cross 390x844 Chromebook 2: Submit reads "(3/3 saved)"
+ok   cross 390x844 Chromebook 2: Submit does not warn about unanswered questions
+ok   cross 390x844 Chromebook 2: the result screen shows Recovery 100%
+ok   cross 390x844 Chromebook 2: nothing scrolls sideways
+ok   cross 390x844 Chromebook 2: stored: completed
+ok   cross 390x844 Chromebook 2: Q1 graded correct on the server, with credit
+ok   cross 390x844 Chromebook 2: Q1 was never unanswered
+ok   cross 390x844 Chromebook 2: Q2 graded correct on the server, with credit
+ok   cross 390x844 Chromebook 2: Q2 was never unanswered
+ok   cross 390x844 Chromebook 2: Q3 graded correct on the server, with credit
+ok   cross 390x844 Chromebook 2: Q3 was never unanswered
+ok   cross 390x844 Chromebook 2: stored: Recovery score 100
+ok   cross 390x844 Chromebook 2: no draft guard error names a Recovery answer
+ok   cross 390x844 Chromebook 2: no page errors
+ok   cross 390x844 Chromebook 2: every callable reached is implemented
+ran cross 390x844 in 31 s
+ok   offline 390x844: offline, Q1 says "Answer saved on this device only — it will sync to your MathMaster account when you are back online."
+ok   offline 390x844: still only on this device while offline
+ok   offline 390x844: it never said "saved to your account" while offline
+ok   offline 390x844: nothing reached the server
+ok   offline 390x844: nothing scrolls sideways
+ok   offline 390x844: back online, Q1 says "Answer saved to your MathMaster account — you can change it until you submit."
+ok   offline 390x844: and the server copy has its answer
+ok   offline 390x844: no draft guard error names a Recovery answer
+ok   offline 390x844: no page errors
+ok   offline 390x844: every callable reached is implemented
+ran offline 390x844 in 18 s
+
+100 checks passed in 92 s.
+No findings: saved Recovery answers follow the student to any Chromebook.
+
+[rig] step 9: Teacher signals — facts only, not conclusive, in Live view, the assignment's results and the case review (clock: UTC)
+ok   S0 1366x768 the lesson's two-part question is marked band 3
+ok   S0 1366x768 the question opens part by part
+ok   S1 1366x768 the paste landed in a math box
+ok   S1 1366x768 a paste is recorded: the fact and the part
+ok   S1 1366x768 at the fact's own document
+ok   S1 1366x768 nothing of what was pasted
+ok   S2 1366x768 three facts, one of each
+ok   S2 1366x768 left the page, then two right parts: the count and the time away
+ok   S2 1366x768 right first time on a band-3 question, no tool work
+ok   S2 1366x768 every record is positions and counts
+ok   S2 1366x768 beside each: in the class's scheduled time, and the supports in effect (none)
+ok   S2 1366x768 the section is named
+ok   S2 1366x768 the heartbeat carries the count, and only the count
+ok   S3 1366x768 nothing on the student's screen
+ok   S3 1366x768 the question is marked right on its first try
+ok   S3 1366x768 the grade record carries no signal
+ok   S3 1366x768 the queued attempt and drafts carry no signal
+ok   S4 1366x768 a paste of the page's own text and no absence: only "right first time"
+ok   S4 1366x768 marked exactly as the student who raised three
+ok   S5 1366x768 See every part at once shows both boxes
+ok   S5 1366x768 a support that explains leaving and a burst raises no "left the page"
+ok   S5 1366x768 the signal that is raised names the supports in effect
+ok   S5 1366x768 a word-processed response raises no "pasted"
+ok   T1 1366x768 the Live tile says "Worth a conversation"
+ok   T1 1366x768 the facts, as facts
+ok   T1 1366x768 where each happened
+ok   T1 1366x768 never a verdict, and labelled not conclusive
+ok   T1 1366x768 class time and supports beside each
+ok   T1 1366x768 reviewed: it leaves the tile
+ok   T1 1366x768 Mark reviewed does not open the student
+ok   T1 1366x768 the review names the teacher, keeps their note and changes nothing else
+ok   T1 1366x768 reviewed is not deleted
+ok   T1 1366x768 only on tiles that have some
+ok   T3 1366x768 the student's results list what is still open
+ok   T3 1366x768 each names its assignment and question
+ok   T3 1366x768 the reviewed signal is kept, with who reviewed it and their note
+ok   T3 1366x768 only the teacher sees them, and they are not a grade
+ok   T3 1366x768 reviewed there too, without a note
+ok   T2 1366x768 not on the projector
+ok   T2 1366x768 nor in a drawer opened over the projected tiles
+ok   T4 1366x768 the assignment's results show the signals beside their question
+ok   T4 1366x768 what happened, in which part, and not conclusive
+ok   T4 1366x768 when, with class time and supports
+ok   T4 1366x768 the reviewed ones stay, marked reviewed with the note; one still needs attention
+ok   T4 1366x768 no other question carries a note
+ok   T6 1366x768 the student's results have "Worked examples, by skill", beside the worth-a-conversation notes
+ok   T6 1366x768 none opened is said as none
+ok   T6 1366x768 an example the student asked for is shown under its skill, with the question and how it was marked
+ok   T6 1366x768 and what followed on the next question on the skill, as recorded
+ok   T6 1366x768 it says what was recorded, not why
+ok   T6 1366x768 the class's results name who opened an example, per skill
+ok   T6 1366x768 a name opens that student's results, with the notes
+ok   T5 1366x768 the case review has a Work-pattern signals section, labelled not conclusive
+ok   T5 1366x768 patterns over the window: how often, and how many are reviewed
+ok   T5 1366x768 the denominator is stated: classroom answers since the first signal on record
+ok   T5 1366x768 month by month: answers counted and answers with a signal
+ok   T5 1366x768 each signal is listed with its review and the teacher's note
+ok   T5 1366x768 on the case timeline
+ok   T5 1366x768 no narrative fact is written from a signal
+ok   S0 1024x768 the lesson's two-part question is marked band 3
+ok   S0 1024x768 the question opens part by part
+ok   S1 1024x768 the paste landed in a math box
+ok   S1 1024x768 a paste is recorded: the fact and the part
+ok   S1 1024x768 at the fact's own document
+ok   S1 1024x768 nothing of what was pasted
+ok   S2 1024x768 three facts, one of each
+ok   S2 1024x768 left the page, then two right parts: the count and the time away
+ok   S2 1024x768 right first time on a band-3 question, no tool work
+ok   S2 1024x768 every record is positions and counts
+ok   S2 1024x768 beside each: in the class's scheduled time, and the supports in effect (none)
+ok   S2 1024x768 the section is named
+ok   S2 1024x768 the heartbeat carries the count, and only the count
+ok   S3 1024x768 nothing on the student's screen
+ok   S3 1024x768 the question is marked right on its first try
+ok   S3 1024x768 the grade record carries no signal
+ok   S3 1024x768 the queued attempt and drafts carry no signal
+ok   S4 1024x768 a paste of the page's own text and no absence: only "right first time"
+ok   S4 1024x768 marked exactly as the student who raised three
+ok   S5 1024x768 See every part at once shows both boxes
+ok   S5 1024x768 a support that explains leaving and a burst raises no "left the page"
+ok   S5 1024x768 the signal that is raised names the supports in effect
+ok   S5 1024x768 a word-processed response raises no "pasted"
+ok   T1 1024x768 the Live tile says "Worth a conversation"
+ok   T1 1024x768 the facts, as facts
+ok   T1 1024x768 where each happened
+ok   T1 1024x768 never a verdict, and labelled not conclusive
+ok   T1 1024x768 class time and supports beside each
+ok   T1 1024x768 reviewed: it leaves the tile
+ok   T1 1024x768 Mark reviewed does not open the student
+ok   T1 1024x768 the review names the teacher, keeps their note and changes nothing else
+ok   T1 1024x768 reviewed is not deleted
+ok   T1 1024x768 only on tiles that have some
+ok   T3 1024x768 the student's results list what is still open
+ok   T3 1024x768 each names its assignment and question
+ok   T3 1024x768 the reviewed signal is kept, with who reviewed it and their note
+ok   T3 1024x768 only the teacher sees them, and they are not a grade
+ok   T3 1024x768 reviewed there too, without a note
+ok   T2 1024x768 not on the projector
+ok   T2 1024x768 nor in a drawer opened over the projected tiles
+ok   T4 1024x768 the assignment's results show the signals beside their question
+ok   T4 1024x768 what happened, in which part, and not conclusive
+ok   T4 1024x768 when, with class time and supports
+ok   T4 1024x768 the reviewed ones stay, marked reviewed with the note; one still needs attention
+ok   T4 1024x768 no other question carries a note
+ok   T6 1024x768 the student's results have "Worked examples, by skill", beside the worth-a-conversation notes
+ok   T6 1024x768 none opened is said as none
+ok   T6 1024x768 an example the student asked for is shown under its skill, with the question and how it was marked
+ok   T6 1024x768 and what followed on the next question on the skill, as recorded
+ok   T6 1024x768 it says what was recorded, not why
+ok   T6 1024x768 the class's results name who opened an example, per skill
+ok   T6 1024x768 a name opens that student's results, with the notes
+ok   T5 1024x768 the case review has a Work-pattern signals section, labelled not conclusive
+ok   T5 1024x768 patterns over the window: how often, and how many are reviewed
+ok   T5 1024x768 the denominator is stated: classroom answers since the first signal on record
+ok   T5 1024x768 month by month: answers counted and answers with a signal
+ok   T5 1024x768 each signal is listed with its review and the teacher's note
+ok   T5 1024x768 on the case timeline
+ok   T5 1024x768 no narrative fact is written from a signal
+
+118 checks passed, 0 findings.
+
+[rig] step 10: A teacher's code that cannot load reaches "MathMaster was just updated" (clock: UTC)
+ok   C1 the idle prefetch asks for the authoring code once Home has drawn
+ok   C1 its failure shows nothing
+ok   C1 and Home stays
+ok   C2 Assignments: AppErrorBoundary takes the screen
+ok   C2 Assignments: AppErrorBoundary says MathMaster was just updated
+ok   C2 Assignments: it offers the new version
+ok   C2 Assignments: nothing blames the screen or a bug
+ok   C2 after the new version loads, Assignments draws
+ok   C3 a device saving data does not fetch the authoring code ahead
+ok   C3 Review / edit setup: AppErrorBoundary takes the screen
+ok   C3 Review / edit setup: AppErrorBoundary says MathMaster was just updated
+ok   C3 Review / edit setup: it offers the new version
+ok   C3 Review / edit setup: nothing blames the screen or a bug
+ok   C3 the action asked for the authoring code
+ok   C4 Classes: AppErrorBoundary takes the screen
+ok   C4 Classes: AppErrorBoundary says MathMaster was just updated
+ok   C4 Classes: it offers the new version
+ok   C4 Classes: nothing blames the screen or a bug
+ok   C5 the idle prefetch asks for an assignment's details once Home has drawn
+ok   C5 its failure shows nothing
+ok   C5 and Home stays
+ok   C5 an assignment's details: AppErrorBoundary takes the screen
+ok   C5 an assignment's details: AppErrorBoundary says MathMaster was just updated
+ok   C5 an assignment's details: it offers the new version
+ok   C5 an assignment's details: nothing blames the screen or a bug
+ok   C6 in class, Home counts the waiting question
+ok   C6 the prompts' math is asked for as soon as a question waits
+ok   C6 while only the count needs drawing, its failure shows nothing
+ok   C6 and Home stays
+ok   C6 the class ends, the list needs the math: AppErrorBoundary takes the screen
+ok   C6 the class ends, the list needs the math: AppErrorBoundary says MathMaster was just updated
+ok   C6 the class ends, the list needs the math: it offers the new version
+ok   C6 the class ends, the list needs the math: nothing blames the screen or a bug
+ok   C6 after the new version loads, the question draws, its prompt's mathematics typeset
+ok   C7 a device saving data asks for Find's code as the workspace draws
+ok   C7 its failure shows nothing
+ok   C7 Find: AppErrorBoundary takes the screen
+ok   C7 Find: AppErrorBoundary says MathMaster was just updated
+ok   C7 Find: it offers the new version
+ok   C7 Find: nothing blames the screen or a bug
+ok   C8 Find's code is asked for as the workspace draws, on a device that saves data too
+ok   C8 what is typed after Ctrl+K goes to Find's box
+ok   C8 and not to the box that had focus
+ok   C9 opened offline, a note says the student's details open once the device is back online
+ok   C9 nothing replaces the app
+ok   C9 back online, the details open
+ok   C9 and the note is gone
+ok   C9 with focus on their Close
+ok   C10 AppErrorBoundary takes the screen
+ok   C10 it says the screen could not load and to check the connection
+ok   C10 it does not say MathMaster was updated
+ok   C10 its button does not reload while the device is offline
+ok   C10 back online, its button loads a page whose screen draws
+ok   C11 the idle prefetch asked for a student's details, and the Wi-Fi cut it off
+ok   C11 that shows nothing
+ok   C11 opened offline, no note promises the details will open
+ok   C11 AppErrorBoundary takes the screen at once
+ok   C11 it says to check the connection, not that MathMaster was updated
+ok   C11 back online, its button loads a page where the details open
+ok   C11 with focus on their Close
+ok   C12 Escape puts the note away
+ok   C12 and so does its button
+ok   C12 back online, details the teacher put away stay closed
+ok   C12 asked for again, they open
+ok   C12 with focus on their Close
+ok   C13 back online while the teacher types in a box, the details do not open over it
+ok   C13 and their note is gone
+ok   C13 the rest of the name goes into the box
+ok   C14 the note is as wide as the screen allows, not squeezed
+ok   C14 it covers no navigation
+ok   C14 a tap on its button puts it away
+
+teacher code recovery: 71 checks passed.

@@ -1,0 +1,99 @@
+ok   the very first request is a stand-in: no alarm ["standIn"]
+ok   nothing set: blocked, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   page stand-in: no alarm {"alarm":false,"blocked":0,"standIn":1,"hits":0,"exit":0}
+ok   context stand-in: no alarm {"alarm":false,"blocked":0,"standIn":1,"hits":0,"exit":0}
+ok   stand-in page opened as a document: no alarm {"alarm":false,"blocked":0,"standIn":1,"hits":0,"exit":0}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: driver lets it on: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: stand-in first, then the same address for real: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: fetched by the driver, then handed on: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/r
+ok   REAL: a stand-in that redirects to a server: alarm {"alarm":true,"blocked":0,"standIn":1,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/redirected
+ok   REAL: a local address that redirects out: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: fetched by the driver, only its body handed on: alarm {"alarm":true,"blocked":0,"standIn":1,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/other
+ok   REAL: page.request, its body handed on: alarm {"alarm":true,"blocked":0,"standIn":1,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/alone
+ok   REAL: a program asks through page.request, nothing handed on: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+ok   a local page.request: no alarm {"alarm":false,"blocked":0,"standIn":0,"hits":0,"exit":0}
+!!! REACHED http://10.99.0.1:5999/w
+ok   REAL: asked by a worker: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/f
+ok   REAL: asked by a frame: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/p
+ok   REAL: asked by a new window: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/b
+ok   REAL: a beacon: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/second
+ok   REAL: in a second context: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/hop
+!!! REACHED http://10.99.0.1:5999/hop2
+!!! REACHED http://10.99.0.1:5999/end
+ok   REAL: two redirects, server to server: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":3,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: the page rule falls back to one that lets it on: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/another
+ok   REAL: another address, fetched by the driver: alarm {"alarm":true,"blocked":0,"standIn":1,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/kept
+!!! REACHED http://10.99.0.1:5999/kept
+ok   REAL: an answer the browser kept from before: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":0,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: the block itself taken off: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+ok   nothing set, a worker: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, a frame: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, a new window: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, a beacon: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, a websocket: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, a shared worker: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, a shared worker made in a frame: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+!!! REACHED ws://10.99.0.1:5999/s
+!!! REACHED ws://10.99.0.1:5999/s
+ok   REAL: a websocket the driver connects to its server: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+ok   a websocket the driver answers itself: no alarm {"alarm":false,"blocked":0,"standIn":0,"hits":0,"exit":0}
+ok   a local websocket: no alarm {"alarm":false,"blocked":0,"standIn":0,"hits":0,"exit":0}
+!!! REACHED ws://10.99.0.1:5999/w
+ok   REAL: a websocket made by a worker: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+ok   a local websocket made by a worker: no alarm {"alarm":false,"blocked":0,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, SharedWorker from a page: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, SharedWorker from an empty new window: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, SharedWorker from an empty frame: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, RTCPeerConnection from a page: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, RTCPeerConnection from an empty new window: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, RTCPeerConnection from an empty frame: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, WebTransport from a page: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, WebTransport from an empty new window: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   nothing set, WebTransport from an empty frame: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+!!! REACHED http://10.99.0.1:5999/sw
+ok   REAL: asked by a service worker: alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+ok   nothing set, a service worker: refused, logged, no alarm {"alarm":false,"blocked":1,"standIn":0,"hits":0,"exit":0}
+ok   Node's own fetch: refused and logged by the Node guard refused
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: let on, then a late stand-in, heard at once (1): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: let on, then a late stand-in, heard at once (2): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: let on, then a late stand-in, heard at once (3): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: let on, then a late stand-in, heard at once (4): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: let on, then a late stand-in, heard at once (5): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: a stand-in that fails, then let on, heard at once (1): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: a stand-in that fails, then let on, heard at once (2): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: a stand-in that fails, then let on, heard at once (3): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: a stand-in that fails, then let on, heard at once (4): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+!!! REACHED http://10.99.0.1:5999/a
+ok   REAL: a stand-in that fails, then let on, heard at once (5): alarm {"alarm":true,"blocked":0,"standIn":0,"hits":1,"exit":9}
+all as wanted
+ok   the alarm rang and the driver ended itself with 0: exit 9
+ok   no alarm, passed: exit 0
+ok   no alarm, failed: its own number is kept: exit 3
+the alarm is proved
