@@ -1,5 +1,23 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **THE SECURE TEST RED IS MAIN'S OWN, 08:14 UTC, 24 December.** `newStudentViewSecureTest.mjs`, six runs on main alone and six with all four patches (tree `8414ae023d92`), both on `df50a21a8c9c`, rig `c37cab0f2`, taken in turn, nothing else running beside them. **Main alone: 3 of 6 runs red. With the patches: 3 of 6 red.** No outside request.
+
+  | Run | Main alone | With the four patches |
+  | --- | --- | --- |
+  | 1 | 192 pass | 192 pass |
+  | 2 | 192 pass | 2 red: ways out, practice 390 (today 0, new 1), practice 1366 (1, 0) |
+  | 3 | 4 red: ways out, course 1366 (1, 0), practice 1366 (0, 1); saved words, practice 1366, both pauses | 6 red: ways out, practice 390, course 390, course 1366, practice 1366 (all 0, 1); saved words, course 1366, both pauses |
+  | 4 | 192 pass | 192 pass |
+  | 5 | 3 red: ways out, practice 390 (0, 1), course 1366 (1, 0), practice 1366 (0, 1) | 7 red: ways out, course 390, course 1366, practice 1366 (all 0, 1); saved words, practice 390 and course 390, both pauses |
+  | 6 | 2 red: ways out, practice 390 and course 390 (0, 1) | 192 pass |
+
+  "Ways out" is "trying every way out is as many integrity events as today", with today's count and the new view's. "Saved words" is "the saved words are today's", once for the teacher's pause and once for the integrity pause. The driver has no seed. Inside one run it plays both views side by side, and both kinds of Test at once.
+  - **What it does and does not show.** The red needs none of this lane's patches, and none of them touches the secure Test's screen. Single red checks were 9 on main and 15 with the patches, over three runs each: six runs a side cannot rule out a small difference, and nothing points to one.
+  - **For the integrator, whose check it is.** Two separate races, on main `df50a21a8c9c`:
+    1. **"Saved words".** The extra line is the message "Your test is still open. Use Submit test when you are finished. Your answers are saved as you type." (`useStudentBrowserHistory.js`, line 125), shown after Back. The driver reads every line with "saved" in it while that message is still up in one view and gone in the other. Read from the code and the words in the red.
+    2. **"Ways out".** The count is off by one, in either view, after three typed addresses that the student refuses to leave for. The likely source is the window losing focus as the browser's own question opens or closes: `examIntegrityLogger.js`, `handleBlur`, records that as an event. NOT proved: the driver keeps the number, not the kind of event. Printing the kinds beside the count would settle it.
+    3. **Worth a look apart from the check:** if (2) is right, a student who types an address and then answers "stay" is sometimes given an integrity event and sometimes not. Not checked on a real Chromebook.
+- **The lanes lead to every lane, 08:12 UTC, 24 December, in full:** "MAIN df50a21a8c9c63e1d60e53d56339f216e6e459f3 IS GREEN: its own CI run 51521541943, attempt 1, completed success: 102 success, 0 failed, 3 skipped; all 105 jobs read by me in pages of 20 at 08:12. You may cite it as a green base. Results you made on it stand; nothing needs running again for this. For a new browser run take rig ea9fbd901 on claude/lane-safari-firefox-walk and say which rig in each result."
 - **CI list on the nine with row 491, 07:22 UTC, 24 December (tree `e073e44cb816`, main `498674247c56`, old rig): 29 of 37 jobs done.** One red not explained (the secure Test check, below). Two known local reds: the forced-colours self-test case `math-fixed-colour light`, desktop and phone, red here on main alone too. Every other step exit 0; no outside request. Left: two forced-colours Lab jobs and six emulator jobs.
 - **The new alarm (rig `c37cab0f2`) is proved in this lane's box, 07:23 UTC:** the rig's own alarm test through this lane's wrapper, 58 lines ok, none failed, exit 0. The six-and-six started then, alone.
 - **Audit two, 07:15 UTC, 24 December, in full:** "CONFIRMED on df50a21a8c9c, records only: ANSWER-BOX-EMPTY-UNDER-EXAMPLE 5fcf3a5b0d97 (tree 91a08cc06d48) and ONE-SUBMIT-IN-WORK-VIEW b281bc2fe977 (tree 412865fd9325). All four that land: 8414ae023d92 here too. On the newStudentViewSecureTest red: agreed, not to be called chance yet. I hold no ruling until your six runs of each side are in; please send both counts."
