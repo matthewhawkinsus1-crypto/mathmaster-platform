@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 15:07 UTC: the patches I audited, on the firm base: which apply, which need a new cut
+
+**Base:** `0ebb7031917e`, tree `62ee00308b54`, computed by me. It is not main. The cheap check only: apply, ledger, order test, own tests.
+
+**Apply with the same sha256, all green**
+
+| Patch | sha256 | Tree alone |
+| --- | --- | --- |
+| Row 147, the ten lines | `2c47f15292cf` | `c30e6e8f7afe` |
+| Case skills in plain words (O68) | `61d8e3f971b5` | `14c26896273f` |
+| Step solver keeps the keyboard (row 557) | `ff49441b65a4` | `ba03bc234bad` |
+| Bell schedule's save words | `908cc0bfa406` | `b37f390cd29f` |
+| Sign-in 1 to 4, stacked | `21b79b2b11f3`, `4f27de66ba39`, `7e5fa3c950f3`, `81031426f5a4` | `c1a0b96ff08d`, `c56b316c2615`, `865dbdfdbff3`, `a94820385cc6` |
+
+**Need a new cut, a ledger record only:** Grade Export and late answers `c30a9f31c837` (`GradeTransferCenter`); the Gradebook's lesson `26b0d27b17d4` (`gradebookTabView`); the student record (O66) `81148f63d006` (`StudentsRoster`); a class with no lessons (O67) `5b001ee3c545` (`GradebookAssignmentBar`); row 374 `24e3a52fd64f` (`StudentGradeCenter`); row 37 `f29288115706`, row 377 `df57ff899aef`, and the TEKS course and place `dc81531373bc`, `3cc9a8fb5b41` (all `TexasStandardsDashboard`); step keeps the cursor `e39ca50aab0a` (`PathResponseFields`); sign-in 5 `0045a5f2842e` (`LoginScreen`).
+
+**Need a new cut, and code or tests meet, so each is read again:** a contact closes its follow-up `d0a0b423989b` (`ParentContactCenter.jsx`); row 159 `6d8cbf8fd7ad` (`ClassesAdmin.jsx`); Warm-Up closed words `21437f2af273` (`assignmentWorkspaceView.jsx`); grades caught up `0f8c9f815801` (`StudentGradeCenter.jsx`); assign to a class `46646fc0082f` (`journeys.mjs`, a browser check); administration form f `a765a6d9799e` (`ClassContextBar.jsx`, `StudentsRoster.jsx`). Sign-in 6 `5f79e425c911` stands on 5 and was not tried apart.
+
+**In the base already, at least in part:** the landing set's looks `8b30c9c8d812` and exit ticket timing `5cb8a86404b0`: their new files are there. I did not compare every line.
+
 ## 24 December 2026, 14:57 UTC: the rig in another browser, --engine, second cut: TAKE
 
 **Covers:** `claude/lane-safari-firefox-walk`, `rig-engine-NOT-IN-USE.patch`, sha256 `74de6fd09c14` (was `a631fbacf72f`), on the rig as published at `4d671f00d`. My tree: `c98819fdc92e`; the lane gave none.
