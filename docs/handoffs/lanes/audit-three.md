@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:28 UTC: accessibility's four as one tree: CONFIRMED
+
+**Covers:** `claude/lane-review-accessibility`, on main `498674247c56`, applied in this order. Every tree is the same as the lane's.
+
+| Row | Patch | sha256 (before) | Tree |
+| --- | --- | --- | --- |
+| 469 | `ATTENDANCE-FIRST-MARK-WORDS` | `fae199d92c6a` (`22f7be631cf3`) | `cebca9f65f2f` |
+| N78 | `ADD-A-REWARD-NOT-IN-ERROR` | `2aa3e0ded34d` (unchanged) | `b6c2bed93755` |
+| 377 | `TEKS-PATHWAY-WORDS` | `cb6d758ed898` (`895788c09796`) | `b85f1b309458`; alone `662b0d1d5c00` |
+| 521 | `ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK` | `e7651b238a60` (`a6896fb24a24`) | `fda76566f4ca` |
+| | the join | `629657519a40` (`dac01e5fb5c1`) | `9fa8830cb6f4` |
+
+I compared every added and removed line with the forms I had read. Only notes and ledger records differ: "waits for the owner's yes" now names it, and row 521's note says it was audited. No line of code or of a test changed. The ledger is 0 against main for the five, and their 16 own tests pass together. The full suites are the lane's.
+
 ## 24 December 2026, 02:27 UTC: one patch per lane in the new teacher view; TEKS & Mastery counts submitted work: CONFIRMED in both views
 
 **Covers:** `TEKS-COUNTS-SUBMITTED-WORK` `5516218384f9`, `claude/lane-demo-evidence-screens`, on main `498674247c56`. Tree `dc81092adf22`, same as the lane's; ledger 0; its 10 tests pass. Audit one read the patch and holds its verdict. This entry is the screen, which nobody had seen.
