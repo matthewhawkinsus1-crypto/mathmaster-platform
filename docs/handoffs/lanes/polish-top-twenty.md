@@ -23,8 +23,8 @@ Browser check, both views: main 7 and 5 wrong, patched 0. First load 0, 0, 0 eac
 | --- | --- | --- | --- |
 | 1 | `mark-contacted-once` | `3ca14b47114b`, unchanged | two: TAKE |
 | 2 | `take-off-the-follow-up-list` (row 6), on 1 | `fb8a449a61f5`, unchanged | two: CONFIRMED, on the owner's yes |
-| 3 | `gradebook-keeps-its-lesson` (row 10) | `26b0d27b17d4`, **new cut**, ledger record only | two and three: TAKE on the old cut |
-| 4 | `contact-closes-its-follow-up` | `d0a0b423989b`, **new cut**, with audit three's change | three, to confirm |
+| 3 | `gradebook-keeps-its-lesson` (row 10) | `26b0d27b17d4`, **new cut**, ledger record only | three: CONFIRMED, on the owner's yes |
+| 4 | `contact-closes-its-follow-up` | `d0a0b423989b`, **new cut**, with audit three's change | three: TAKE, on the owner's yes; its full suite is running |
 
 Browser checks on all four together, both views, rig `ea9fbd901`: 0 wrong. First load 0, 0, -14 bytes. The suite above ran with the contact patch's earlier cut; the new one has 1,081 related tests green, not the full suite. Row 13 is mended on main by #928.
 

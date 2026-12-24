@@ -22,7 +22,7 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 
 **Question for the owner:** *A teacher chooses a lesson in the Gradebook, looks at another screen and comes back. Today the Gradebook is on a different lesson and does not say so. May it stay on the lesson they were on? It also stays on a lesson the Gradebook picked itself or a link opened, so a lesson that opens later that day shows only when the teacher picks it or loads the page again. Yes or no.*
 
-**Audit three, 24 December: TAKE once the owner says yes.** The question's third sentence is theirs.
+**Audits two and three, 24 December: TAKE once the owner says yes;** this cut CONFIRMED by audit three. The question's third sentence is theirs.
 
 - Both views. No word, button or grade changes.
 - Each class keeps its own lesson until the page is loaded again. The first time a class is opened, the Gradebook picks the lesson as today. A student who was open is closed, as today.
@@ -137,6 +137,7 @@ No rule, index or server function. **Nothing stored is repaired.**
 **Question for the owner:** *A teacher opens a parent follow-up, records the contact, and the follow-up stays on the list as if nothing was done. May it be marked completed when the contact is saved? Follow-ups already answered stay as they are. A teacher who leaves the screen without saving and comes back finds the form empty, not filled in. Yes or no.*
 
 - **A second fault in the same place, mended with it:** opened for one student and saved for another chosen in the form, today it writes "Parent follow-up completed by recorded parent contact." in the other student's history. With only the first mend, that would also have closed the first student's follow-up. Now it does neither.
+- **Audit three, 24 December: TAKE once the owner says yes.**
 - **Audit three's change is in:** a follow-up opened and walked away from is no longer closed by a later contact about something else, a "Positive contact" for one. It ends only what the form was opened for: a follow-up opened as the teacher leaves is kept.
 - Its test runs the form's hand-over and the page's own save over the real support log, and draws the form: 6 of 6; on main 5 red; five breaks, each red.
 - With row 6 on as well, a student whose contact is saved also leaves the Parent Follow-Up card.
