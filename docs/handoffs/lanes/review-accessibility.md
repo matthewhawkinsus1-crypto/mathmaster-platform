@@ -1798,7 +1798,7 @@ Driven on `498674247c56` at 1366 by 768 and 390 by 844, made-up school, behind t
 
 **Row 492 is a second overlap.** `STAAR-EVERY-WORD-COLOURS` (`119ec289ae50`) sets most of the same colours as 226's second and third patches. It is on the "still to answer" list. Agreed with that lane: 226 goes first, and 492 is cut again with only what 226 leaves out, or dropped.
 
-**Pictures.** `review-accessibility/owner-sheet.md` has before and after for Default in both themes and for each of the nine choices, taken on 22 December on the made-up school, on main `c874fbe1d87f`. The patches' stylesheet lines are the same today. They are taken again on the newest main, behind the rig, when the browser list has ended: one rig at a time on this machine.
+**Pictures.** Taken again on this main with 491 under 226: `review-accessibility/owner-sheet-498.md`. The older `owner-sheet.md` shows 226 without 491.
 
 # Part 37: the owner's answers (Q356), and row 521 cut again without row 510 (24 December, 01:33 UTC)
 
@@ -1809,7 +1809,7 @@ Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 | 377 | Yes, as described | TEKS-PATHWAY-WORDS `895788c09796` lands once audit three confirms the second cut and its runs are clean |
 | 510 | Not approved; row 521 is to go without it | QUESTION `6b7eff81b5ac` and TEST-QUESTION `024987bce24c` are held |
 | 521 | Cut again: no button behaviour changes on other screens, nothing added to the first load | Done, below. **The old pair is retired:** REPEATED-MESSAGE `980fc0664d75` and SHARE-ONE-MESSAGE `354c91e9128b`. Do not use them |
-| 226 | Held until the owner has seen pictures | Being taken on this main, with row 491's `0f2e8ab1ca89` under it |
+| 226 | Held until the owner has seen pictures | **Taken, 02:17 UTC:** [review-accessibility/owner-sheet-498.md](review-accessibility/owner-sheet-498.md), on this main, with row 491's `0f2e8ab1ca89` under a draft of 226 (made for the pictures only) |
 | 491 (question-screen lane) | Yes | Goes under 226 |
 
 **`ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK.patch`**, sha256 `a6896fb24a24`, box a, on row 469's patch. Tree on `498674247c56`: `92106f66e83d`, ledger against 469 exit 0. Landing in the same pull request as 469, add `records-joins/FIRST-MARK+ONE-MESSAGE.patch` `dac01e5fb5c1`: tree `2f67590ebfe2`, ledger against main exit 0. (`da85919f7356` was on this page for a few minutes and is replaced: two of main's own tests were red on it. The patch was changed, not the tests.)
