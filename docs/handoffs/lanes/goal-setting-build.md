@@ -41,6 +41,25 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 06:40 UTC: READY: row 417, first half, WEEKLY-PATH-NO-EMPTY-CHOICE-after-437
+
+| | |
+| --- | --- |
+| Files, in order | 1. `slice-patches/weekly-path-settings/WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS.patch` (row 437). 2. `slice-patches/weekly-path-settings/WEEKLY-PATH-NO-EMPTY-CHOICE-after-437.patch` |
+| sha256 | 1. `55ed974b8c059a3fa352bf6c641df66bb40f4268be7cc91c27c5463aa8d81537`. 2. `cc3e8a2cb0be0e73595c018b82cb02b5ee44e9cb346ce67026497ad044a9759d` |
+| Owner's yes | Q388, its first half. The second half, the pointer to Curriculum Pacing, is held and is not in this patch |
+| Audit | two: TAKE on `838bdd7160d9` once the owner says yes; `cc3e8a2cb0be` CONFIRMED (records only) |
+| Tree | main `60a4f37aa616` (green): `3b41dbabdc315cf4d2f98d29f96324c0875bb893` (what ran). Main `df50a21a8c9c`: `156bffbaa2acd91c02180cb0b7d4fdf52de7d3ef` (applies, ledger 0, 289 nearby tests pass; no long run there: the nine merges touched none of its files or screens) |
+| Ran on the exact tree `3b41dbabdc31` | all 61 commands of `full-platform-suite.yml`, exit 0 (tests/platform 22,562 pass, 0 fail, 2 skipped) |
+| Browser jobs, same tree, CI's fonts, ended 06:39 UTC | 11 of the same 12 pass. `forced-colours/desktop` is red by its known local row only; its screen walk passes |
+| First load, by content | 0 bytes on sign-in, student home and teacher home |
+| Server functions | none |
+| Both teacher views | the same words and list in each |
+| Existing checks edited | none |
+| Order | its sentence is true while a student's app does not read "who selects". Row 436's patch keeps it true (audit two ran the two together). A later patch that passes "who selects" to a student must deal with this sentence and with an empty week |
+
+These runs hold row 437 under it, so 437 has now run in full on two mains.
+
 ## 2026-12-24 05:58 UTC: main moved a long way, to `df50a21a8c9c` (nine merges); all three patches apply as they are
 
 | Row and patch | sha256 | Tree on `df50a21a8c9c` | Ledger | Tests |
