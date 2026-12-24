@@ -2,6 +2,24 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## On the firm base, and inside the new views (24 December)
+
+The integrator's firm base is commit `0ebb7031917e` on `claude/lane-blank-submit` (tree `62ee00308b54`). All eight files apply there by plain `git am` with the same sha256s. The content fixes lane's lesson patch is already in that base, so it is not applied again before patch 7. Trees: `3fbf17e7946e`, `cf29aadc4680`, `da4803bae9bc`, `17135e85e67b`, `3b8255f6c226`, `4b353c20689c`, `5e6ac0d462ad`, and `d674224facc9` after patch 8. The ledger check for the whole branch exits 0. No suite was run there.
+
+The tool was then opened in the real app, in the teacher-workflow test harness with both switches on, at 1366 by 768, with the harness's made-up school. A teacher on the new teacher view pasted the real lesson, Pre-Flight said it was ready, it was assigned, and a student opened it on the new student view. Marking there is the harness's copy of the server's marking, not the real function. Nothing was fixed; these are findings.
+
+1. New student view only: keyboard focus goes behind the sticky task card. Tabbing into the tool, the Plane A, B and C buttons and the first row take focus fully hidden. The classic view scrolls them into sight. The cause is the new view's own scroll padding (`studentNext.css`), so any tool under that card would have it. Not this lane's file.
+2. Both views: with a "Warm-Up active" banner showing, the tool is 7 pixels taller than the room and the five View buttons sit 13 pixels under the bottom bar. The picture, the steppers and Submit stay in sight.
+3. Both views: for the harness student with large text and heavy borders the bottom bar is 133 pixels tall, and in Turn the planes the lower 27 pixels of Submit are under it.
+4. Both views: after Submit the page jumps and the top of the tool goes under the bars; the verdict and the Next button stay in sight.
+5. Both teacher views: the student preview inside Pre-Flight's dialog is too small for the tool, so the picture and Submit are never on screen together, and the Build it number labels are clipped there.
+6. Both teacher views, and a claim of this page that was wrong: the Gradebook button named "View Student Work" opens the scratchpad and shows nothing about planes. What the student built (the three equations, every move) is shown under "Inspect Response / Override Grade". The tool's own note to the teacher says "View Student Work shows…", which is not true of that button. The owner's decision named View Student Work, so this is a gap, not yet built.
+7. Both teacher views, general to tools: cards are headed with the internal name `planeSpace`; record-only parts get the same green tick as marked parts; a "Why was this marked wrong?" heading shows on a right answer.
+
+What worked in the new student view: the tool mounts in the frame with no sideways scroll and nothing under the side rail; the lowest text contrast measured was 4.51 to 1; mouse drag; keyboard alone to a right answer; both questions marked right and saved; no page errors.
+
+Not checked there: an Honors class (the harness has no stand-in for it), wrong answers and later tries, an exit ticket, dark themes, other widths, a screen reader.
+
 ## Cut for the joined tree (23 December, evening): a straight line, no merge step
 
 Pull request 954 is to be joined with main once pull requests 925, 926 and 958 are on it (joined tree `29a1c4f6fc05d3c5e0627e929a9b9e672d97c8a7`, rebuilt here from the teacher view lane's and the tool-sample lane's own recipes). On that tree only patch 1 needed cutting again, in its ledger records only: two records that main now also writes (`src/dev/MathToolsLab.jsx.json`, which pull request 926 adds, and `functions/shared/submissionIngestion.mjs.json`). The base's entries are kept byte for byte (43 entries in the shared records, none lost). Patches 2 to 8 are the same files as before. No source line and no test changed: the lines added and removed outside the ledger are the same, patch 1 alone and all seven together, as on the cut before.
