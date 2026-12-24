@@ -1,4 +1,4 @@
-From 1f3128483cf4bf8ba76d09dbf182735cf7141052 Mon Sep 17 00:00:00 2001
+From 10d64caf4be483d12a20e852ea97ad8d09f57cca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:29 +0000
 Subject: [PATCH 01/18] A question's graph can be seen whole on a Chromebook
@@ -74,10 +74,10 @@ index 1d7937705..7fd2e43b6 100644
 +  }
 +}
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..f94b5eee9 100644
+index bc49d6078..f341cbdc5 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+@@ -129,6 +129,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
    return Boolean(hit && (hit === element || element.contains(hit)));
  }, selector);
@@ -104,7 +104,7 @@ index 1996c4fa9..f94b5eee9 100644
  const clearLesson = ({ lesson, student }) => {
    const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
    window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -167,6 +187,41 @@ if (wanted('room')) {
+@@ -180,6 +200,41 @@ if (wanted('room')) {
    }
  }
  
@@ -150,7 +150,7 @@ index 1996c4fa9..f94b5eee9 100644
 2.43.0
 
 
-From d134694dff3b9a6fcab020c59489f60137be5308 Mon Sep 17 00:00:00 2001
+From efd70ee91933c76d85ee1c05e47283ad12990a17 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:30 +0000
 Subject: [PATCH 02/18] Ledger: A question's graph can be seen whole on a
@@ -187,7 +187,7 @@ index 000000000..1d13a2103
 2.43.0
 
 
-From 92745be9891fbef4fd66c2151577485a803c553f Mon Sep 17 00:00:00 2001
+From d50a561e61a5cbd0a637de682e8d0878a1645fd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 03/18] No empty box when a question to solve has no formula
@@ -238,10 +238,10 @@ index 385f67d4d..e49dbfedb 100644
        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '20px' }}>
          {displayedSolveFor ? (
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index f94b5eee9..cb0a8618b 100644
+index f341cbdc5..83104fad9 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -281,6 +281,28 @@ if (wanted('phoneRow')) {
+@@ -294,6 +294,28 @@ if (wanted('phoneRow')) {
    await context.close();
  }
  
@@ -274,7 +274,7 @@ index f94b5eee9..cb0a8618b 100644
 2.43.0
 
 
-From afbd91837303ce6f6b36620110e50b33e1efd444 Mon Sep 17 00:00:00 2001
+From 20ba2de50334bee3314a3214438c0846ff5f0163 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 04/18] Ledger: No empty box when a question to solve has no
@@ -299,7 +299,7 @@ index 000000000..50f22a7df
 2.43.0
 
 
-From ddbf86162cb23c3d5bd54dc53ec1f880dbe6ea3d Mon Sep 17 00:00:00 2001
+From 40ed45096ee7759ef3f5dea0c1528dc9ab4128dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:33 +0000
 Subject: [PATCH 05/18] Complex Plane writes i and 3 + i, with axes Re and Im
@@ -330,10 +330,10 @@ index 000000000..79c9587d6
 +
 +The notation is content, so it is the owner's to choose. Held by `complexWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
 diff --git a/src/tools/complexPlane/ComplexPlaneLab.jsx b/src/tools/complexPlane/ComplexPlaneLab.jsx
-index ccad3a01a..462bb42b2 100644
+index 4430b7f83..c45fe9afa 100644
 --- a/src/tools/complexPlane/ComplexPlaneLab.jsx
 +++ b/src/tools/complexPlane/ComplexPlaneLab.jsx
-@@ -24,6 +24,12 @@ import {
+@@ -25,6 +25,12 @@ import {
    toComplex,
  } from './complexMath';
  
@@ -346,7 +346,7 @@ index ccad3a01a..462bb42b2 100644
  const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
  const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
  const hintProps = (onAction, hints) => ({ hints, onHintUsed: () => onAction?.('HINT_USED') });
-@@ -70,6 +76,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
+@@ -71,6 +77,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
    const bound = Math.min(20, Math.ceil(largest + 2));
    return <Panel title={title}>
      <CoordinatePlane
@@ -354,7 +354,7 @@ index ccad3a01a..462bb42b2 100644
        xMin={-bound}
        xMax={bound}
        yMin={-bound}
-@@ -80,7 +87,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
+@@ -81,7 +88,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
      >
        {({ sx, sy }) => <>{items.map((item) => <line key={item.label} x1={sx(0)} y1={sy(0)} x2={sx(item.value.re)} y2={sy(item.value.im)} stroke={item.color} strokeWidth="2" opacity="0.7" data-mm-plane-part="line" />)}</>}
      </CoordinatePlane>
@@ -363,22 +363,23 @@ index ccad3a01a..462bb42b2 100644
    </Panel>;
  }
  
-@@ -114,7 +121,7 @@ function Features({ questionData, feedback, submit, onAction }) {
+@@ -115,7 +122,7 @@ function Features({ questionData, feedback, submit, onAction }) {
      <ToolGrid min={340}>
        <ComplexVisual values={[{ value: z, label: 'z' }, { value: conjugate, label: 'z̄', color: '#8a3ffc', isAnswer: true }]} title="z and its conjugate" />
        <Panel title="Analyze z">
 -        <p><strong>z = {formatComplex(z)}</strong></p>
 +        <p><strong>z = {complexText(z)}</strong></p>
          <p style={{ color: 'var(--mm-text-muted)' }}>Its direction angle is approximately {Number.isFinite(angle) ? `${round(angle, 1)}°` : 'undefined at the origin'}. The conjugate reflects z across the real axis.</p>
+         <NumberFormsLine />
          <label>|z|<input value={magnitudeAnswer} onChange={(event) => setMagnitudeAnswer(event.target.value)} style={inputStyle} /></label>
-         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}><label>Re(z̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(z̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label></div>
-@@ -146,11 +153,11 @@ function Operations({ questionData, feedback, submit, onAction }) {
+@@ -148,12 +155,12 @@ function Operations({ questionData, feedback, submit, onAction }) {
      <ToolGrid min={340}>
        <ComplexVisual values={[{ value: z, label: 'z' }, { value: w, label: 'w', color: '#d93025' }, { value: expected, label: 'result', color: '#137333', isAnswer: true }]} title="Operands + result geometry" />
        <Panel title="Compute the result">
 -        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) {symbol} ({formatComplex(w)})</p>
 +        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>({complexText(z)}) {symbol} ({complexText(w)})</p>
          {operation === 'multiply' ? <p style={{ color: 'var(--mm-text-muted)' }}>Use i² = −1 when combining the cross-products.</p> : null}
+         <NumberFormsLine />
          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
          <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check operation</SubmitText></button>
 -        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Result: ${formatComplex(expected)}.` : 'Keep real terms and imaginary terms organized; replace i² with −1.'}</ResultPill></div> : null}
@@ -386,13 +387,14 @@ index ccad3a01a..462bb42b2 100644
                <HintPanel {...hintProps(onAction, ['Treat i like a variable while you expand, and only afterwards use the fact that i² = −1.', 'For (a + bi)(c + di), the four products are ac, adi, bci and bd·i².', 'bd·i² becomes −bd, which moves into the real part.'])} />
        </Panel>
      </ToolGrid>
-@@ -177,11 +184,11 @@ function Division({ questionData, feedback, submit, onAction }) {
+@@ -180,12 +187,12 @@ function Division({ questionData, feedback, submit, onAction }) {
      <ToolGrid min={330}>
        <ComplexVisual values={[{ value: z, label: 'numerator' }, { value: w, label: 'denominator', color: '#d93025' }, { value: quotient, label: 'quotient', color: '#137333', isAnswer: true }]} title="Division on the complex plane" />
        <Panel title="Rationalize and divide">
 -        <p style={{ fontSize: 'calc(19 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) ÷ ({formatComplex(w)})</p>
 +        <p style={{ fontSize: 'calc(19 * var(--mm-px))', fontWeight: 900 }}>({complexText(z)}) ÷ ({complexText(w)})</p>
          <p style={{ color: 'var(--mm-text-muted)' }}>Multiply numerator and denominator by the denominator’s conjugate. Then w·w̄ = |w|² is real.</p>
+         <NumberFormsLine />
          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Re(w̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(w̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label><label>Quotient real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Quotient imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
          <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button>
 -        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `The quotient is ${formatComplex(quotient)}.` : 'First conjugate the divisor correctly, then divide both real and imaginary numerator parts by |w|².'}</ResultPill></div> : null}
@@ -400,13 +402,14 @@ index ccad3a01a..462bb42b2 100644
                <HintPanel {...hintProps(onAction, ['Dividing by a complex number is awkward, so we turn the denominator into a real number first.', 'Multiplying w by its own conjugate gives |w|², which has no i in it at all.', 'Whatever you multiply the bottom by, you must also multiply the top by, so the value does not change.'])} />
        </Panel>
      </ToolGrid>
-@@ -207,12 +214,12 @@ function Powers({ questionData, feedback, submit, onAction }) {
+@@ -211,13 +218,13 @@ function Powers({ questionData, feedback, submit, onAction }) {
      <ToolGrid min={330}>
        <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `z^${exponent}`, color: '#137333', isAnswer: true }]} title="Base and power" />
        <Panel title={`Compute z^${exponent}`}>
 -        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {formatComplex(z)}</p>
 +        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {complexText(z)}</p>
          <p style={{ color: 'var(--mm-text-muted)' }}>For integer powers, multiply complex factors carefully. Magnitudes multiply too: |zⁿ| = |z|ⁿ.</p>
+         <NumberFormsLine />
          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
          <label style={{ display: 'block', marginTop: 10 }}>|z<sup>{exponent}</sup>|<input value={magnitude} onChange={(event) => setMagnitude(event.target.value)} style={inputStyle} /></label>
          <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check power</SubmitText></button>
@@ -415,7 +418,7 @@ index ccad3a01a..462bb42b2 100644
                <HintPanel {...hintProps(onAction, ['A power just means repeated multiplication — do it one step at a time rather than all at once.', 'After each multiplication, tidy the result back into a + bi form before multiplying again.', 'Magnitudes multiply: |zⁿ| = |z|ⁿ, so you can check your answer independently.'])} />
        </Panel>
      </ToolGrid>
-@@ -236,9 +243,9 @@ function Rotation({ questionData, feedback, submit, onAction }) {
+@@ -241,9 +248,9 @@ function Rotation({ questionData, feedback, submit, onAction }) {
    return <ToolShell title="Complex Plane Lab" subtitle="Explore what multiplying by powers of i does to a point." badge="Algebra II · Multiplication as Rotation">
      <TaskCard question={questionData} task='Multiply by the power of i, give the result, and name the net rotation.' steps={['Reduce the exponent on i modulo 4.', 'Apply that many 90° counterclockwise quarter-turns to the point.', 'Enter the new coordinates and pick the matching rotation.']} />
      <ToolGrid min={330}>
@@ -429,10 +432,10 @@ index ccad3a01a..462bb42b2 100644
              written on the work: the task card's steps carry the method, and are
              withheld where the method is (R-10; owner decision 2026-12-03). */}
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index cb0a8618b..36b1de292 100644
+index 83104fad9..ce5b9cd78 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -335,6 +335,24 @@ if (wanted('focusView')) {
+@@ -348,6 +348,24 @@ if (wanted('focusView')) {
    }
  }
  
@@ -461,7 +464,7 @@ index cb0a8618b..36b1de292 100644
 2.43.0
 
 
-From 0429cf666c8c2c8c8cc33dfd012cb1bdb96cd90f Mon Sep 17 00:00:00 2001
+From a8412b2e0893735666b2baac04f09be882ca64db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:34 +0000
 Subject: [PATCH 06/18] Ledger: Complex Plane writes i and 3 + i, with axes Re
@@ -469,34 +472,36 @@ Subject: [PATCH 06/18] Ledger: Complex Plane writes i and 3 + i, with axes Re
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../src/tools/complexPlane/ComplexPlaneLab.jsx.json | 13 +++++++++++++
- 1 file changed, 13 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+ .../src/tools/complexPlane/ComplexPlaneLab.jsx.json | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
-new file mode 100644
-index 000000000..8e671d617
---- /dev/null
+index cf8451a13..71def1d61 100644
+--- a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
-@@ -0,0 +1,13 @@
-+[
+@@ -5,5 +5,16 @@
+ {"key":"0aaa42619534e2df#4","at":"+216","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+ {"key":"0aaa42619534e2df#5","at":"+250","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+ {"key":"0aaa42619534e2df#6","at":"+282","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+-{"key":"6dfe91b43200f47b","at":"+8","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."}
 +{"key":"1e564537879ee6c0","at":"+124","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"240e9126b589d2af","at":"+191","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"2ae53719b86ae6ad","at":"+90","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"37740e0e3f508400","at":"+160","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"42681118059d58d2","at":"+217","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"48dad525038cb57f","at":"+79","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"6dfe91b43200f47b","at":"+8","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
 +{"key":"9711770c39459354","at":"+187","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"a67ae18302364000","at":"+222","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"a6b391e86800e44d","at":"+246,3","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"bc15d1af5d98fd6b","at":"+156","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
 +{"key":"f9ca3b004e7809bc","at":"+27,6","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"}
-+]
+ ]
 -- 
 2.43.0
 
 
-From 71ccd74eb4995ab00a859074e5f174e2645581ab Mon Sep 17 00:00:00 2001
+From 66e9cba0ca7112096ba3f47765ef7cae6366061d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:35 +0000
 Subject: [PATCH 07/18] Function Operations: whole sample words, four cards two
@@ -551,10 +556,10 @@ index 6c6ad8d67..dd2bb0428 100644
                  />
                </label>
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 36b1de292..6d0f84312 100644
+index ce5b9cd78..554db2b6d 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -414,6 +414,34 @@ if (wanted('tabClear')) {
+@@ -427,6 +427,34 @@ if (wanted('tabClear')) {
    await context.close();
  }
  
@@ -593,7 +598,7 @@ index 36b1de292..6d0f84312 100644
 2.43.0
 
 
-From 04147be7128d052fad5735a51574712eb08c0235 Mon Sep 17 00:00:00 2001
+From 45d8b41e170033f0a90e658b9fd45355b183a212 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:36 +0000
 Subject: [PATCH 08/18] Ledger: Function Operations: whole sample words, four
@@ -619,7 +624,7 @@ index 000000000..85162a0b2
 2.43.0
 
 
-From 8ea14fff84d703e89a6971550b7ed5e1c8a30b59 Mon Sep 17 00:00:00 2001
+From b8e11d1d83ca4ab56299a7eb1a5d21b36b9cd161 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 09/18] Compare the Sequences: Submit stays beside the plotting
@@ -698,10 +703,10 @@ index beed7edf2..774aaa553 100644
      </EnlargeableFigure>
    </ToolShell>;
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 6d0f84312..56a0fa83a 100644
+index 554db2b6d..50f727ae8 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -473,6 +473,39 @@ if (wanted('warmup')) {
+@@ -591,6 +591,39 @@ if (wanted('cleanEdges')) {
    await context.close();
  }
  
@@ -745,7 +750,7 @@ index 6d0f84312..56a0fa83a 100644
 2.43.0
 
 
-From 21cce926c36631d802007f8e2710eee43264de44 Mon Sep 17 00:00:00 2001
+From c71ecc39f833610be35d820f2f5a7aef8e738896 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 10/18] Ledger: Compare the Sequences: Submit stays beside the
@@ -783,7 +788,7 @@ index 000000000..3fb667357
 2.43.0
 
 
-From 9df3237693879468508598fcd7439fa453f5fb60 Mon Sep 17 00:00:00 2001
+From 9894c150a81c909cb1ce49dceefc253115dfe05e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 11/18] Modeling Lab: Submit is in Work View's side list
@@ -847,10 +852,10 @@ index 6fa17ff99..f7914f8ee 100644
    const result = modelingLabResultView({ evaluation, revealEvaluation });
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 56a0fa83a..1fb60075d 100644
+index 50f727ae8..3a0cb60b1 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -530,6 +530,33 @@ if (wanted('warmupWarnings')) {
+@@ -648,6 +648,33 @@ if (wanted('warmupWarnings')) {
    await context.close();
  }
  
@@ -888,7 +893,7 @@ index 56a0fa83a..1fb60075d 100644
 2.43.0
 
 
-From 80cc5ef54a85a446fa9dbaea49568c66812ab8a7 Mon Sep 17 00:00:00 2001
+From 3c16aac69cc548bf41586e3fb0ddbb06799ad8b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 12/18] Ledger: Modeling Lab: Submit is in Work View's side
@@ -915,7 +920,7 @@ index 000000000..563d5ee84
 2.43.0
 
 
-From 10c29523d653f1d4410eb46f0cc2f3c5cfe83759 Mon Sep 17 00:00:00 2001
+From cec621151a86a69d874e09092d605768d8db23b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:27 +0000
 Subject: [PATCH 13/18] Modeling Lab: a student is not told "No TEKS alignment"
@@ -957,10 +962,10 @@ index f7914f8ee..9a6c861a0 100644
          <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.5 }}>{lab.scenarioDescription}</p>
        </header>
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1fb60075d..da3f20c24 100644
+index 3a0cb60b1..8d69553f2 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -607,6 +607,22 @@ if (wanted('statusChip')) {
+@@ -725,6 +725,22 @@ if (wanted('statusChip')) {
    await desktop.context.close();
  }
  
@@ -987,7 +992,7 @@ index 1fb60075d..da3f20c24 100644
 2.43.0
 
 
-From cca8a033760de1f8eaabf44a74dbe27654d2e44c Mon Sep 17 00:00:00 2001
+From 5d2b3768166a3ef5a540f9bde25f509d6f0ce102 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:28 +0000
 Subject: [PATCH 14/18] Ledger: Modeling Lab: a student is not told "No TEKS
@@ -1012,7 +1017,7 @@ index 563d5ee84..b73428075 100644
 2.43.0
 
 
-From 905c49bc088c3972d7fdd33a17d60e44db3fe2a0 Mon Sep 17 00:00:00 2001
+From ed8d4c9df7b60a74f533be2a011be965233ef532 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:39 +0000
 Subject: [PATCH 15/18] The regression table has the page's own boxes and
@@ -1084,10 +1089,10 @@ index 3f7d2b611..2e846b5ea 100644
      {stats && <output style={{ display: 'block', padding: 10 }}>m = {Number(stats.m.toFixed(8))} · b = {Number(stats.b.toFixed(8))} · r = {Number(stats.r.toFixed(8))}</output>}
    </details>;
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index da3f20c24..dd12326f6 100644
+index 8d69553f2..14b088096 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -715,6 +715,28 @@ if (wanted('dolTimer')) {
+@@ -833,6 +833,28 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -1120,7 +1125,7 @@ index da3f20c24..dd12326f6 100644
 2.43.0
 
 
-From 9bd04677a247580d6c5ac0b74881fab5cf86eb5f Mon Sep 17 00:00:00 2001
+From 9a9b2a134d2539e44f33bfc1883d5ef5088ef730 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:40 +0000
 Subject: [PATCH 16/18] Ledger: The regression table has the page's own boxes
@@ -1148,7 +1153,7 @@ index 000000000..8ebb4317c
 2.43.0
 
 
-From 2098463d78b207d54809c0dbfca1175c02106c1b Mon Sep 17 00:00:00 2001
+From 439d721984ab2de45118fa6089142ee7f90ecaf7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:57 +0000
 Subject: [PATCH 17/18] In dark mode the sample in a math box is paler than an
@@ -1201,10 +1206,10 @@ index 7fd2e43b6..92d7c83d3 100644
   * ONE ROW OF WORK VIEW CONTROLS ON A PHONE.
   *
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index dd12326f6..1065a7cc9 100644
+index 14b088096..8893bae7b 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -737,6 +737,26 @@ if (wanted('regressionBoxes')) {
+@@ -855,6 +855,26 @@ if (wanted('regressionBoxes')) {
    await context.close();
  }
  
@@ -1235,7 +1240,7 @@ index dd12326f6..1065a7cc9 100644
 2.43.0
 
 
-From 68e5dba5bb89420ab99735503527e969b0a59d93 Mon Sep 17 00:00:00 2001
+From 13e21b466121bc3904bd864d1f4c9113b05415bc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:59 +0000
 Subject: [PATCH 18/18] Ledger: In dark mode the sample in a math box is paler

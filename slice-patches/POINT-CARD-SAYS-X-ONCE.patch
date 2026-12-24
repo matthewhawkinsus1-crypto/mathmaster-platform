@@ -1,4 +1,4 @@
-From dfe0126e4ffcbb897493a163ae2ccb97cd36c845 Mon Sep 17 00:00:00 2001
+From 6ca0ecff856dd8b26b0a9c1e239923ee4a08ee61 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:45 +0000
 Subject: [PATCH 1/2] A point card says its x once
@@ -38,7 +38,7 @@ index 000000000..3e0f31a39
 +
 +Held by `pointCardSaysXOnce` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
-index 4c49f10e2..b937ad9c5 100644
+index f003aa7ef..208b4e8b3 100644
 --- a/src/InteractiveGraphWorkspace.jsx
 +++ b/src/InteractiveGraphWorkspace.jsx
 @@ -64,6 +64,9 @@ import { useDrawnUnit } from './platform/graph/useDrawnUnit.js';
@@ -51,7 +51,7 @@ index 4c49f10e2..b937ad9c5 100644
  // Matched to CoordinatePlane's zoom buttons so the two planes a student meets
  // in one assignment do not have different-looking controls for the same act.
  const ZOOM_BUTTON = {
-@@ -1571,7 +1574,7 @@ export default function InteractiveGraphWorkspace({
+@@ -1572,7 +1575,7 @@ export default function InteractiveGraphWorkspace({
                            The aria-label above deliberately keeps the plain string —
                            a screen reader should hear the source, not markup — but
                            the visible label is mathematics and renders as such. */}
@@ -60,7 +60,7 @@ index 4c49f10e2..b937ad9c5 100644
                        <span style={{ display: 'block', color: placement ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', marginTop: '3px' }}>{taskPlacementLabel(placement)}</span>
                      </button>
                      {task.studentChoosesX && <label style={{ display: 'block', marginTop: '7px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 'bold', color: 'var(--mm-text-muted)' }}>Choose x<input type="number" step={xSnapStep} value={xValue} onChange={(event) => constructionHistory.setValue((current) => ({ ...current, chosenXValues: { ...current.chosenXValues, [task.id]: event.target.value }, placements: { ...current.placements, [task.id]: undefined } }))} style={{ width: '100%', marginTop: '4px', padding: '7px', boxSizing: 'border-box', borderRadius: '6px', border: '1px solid var(--mm-primary-border)' }} /></label>}
-@@ -1583,7 +1586,7 @@ export default function InteractiveGraphWorkspace({
+@@ -1584,7 +1587,7 @@ export default function InteractiveGraphWorkspace({
                      <p data-points-graded-on-submit style={{ margin: '12px 0 0', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45, color: 'var(--mm-text-muted)' }}>
                        {pointOnly
                          ? 'Your points are graded when you submit. You can move any of them until then.'
@@ -70,10 +70,10 @@ index 4c49f10e2..b937ad9c5 100644
                      </p>
                    )}
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..ca662cb59 100644
+index bc49d6078..08d55fdfc 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -116,6 +116,18 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+@@ -129,6 +129,18 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
    return Boolean(hit && (hit === element || element.contains(hit)));
  }, selector);
@@ -92,7 +92,7 @@ index 1996c4fa9..ca662cb59 100644
  const clearLesson = ({ lesson, student }) => {
    const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
    window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +528,25 @@ if (wanted('dolTimer')) {
+@@ -634,6 +646,25 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -158,28 +158,29 @@ index 4b3172d62..95ed1b94b 100644
 2.43.0
 
 
-From 124dd2acd0a78ef18a5fd2f33eca51ccc609845c Mon Sep 17 00:00:00 2001
+From 6a0440928fafd0991b38e1679d88516045b5a7dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:30:46 +0000
 Subject: [PATCH 2/2] Ledger: A point card says its x once, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/src/InteractiveGraphWorkspace.jsx.json     | 5 +++++
- 1 file changed, 5 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+ .../switch-ledger/src/InteractiveGraphWorkspace.jsx.json     | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
-new file mode 100644
-index 000000000..f29aeec7f
---- /dev/null
+index 52b34d6b0..675d93213 100644
+--- a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,4 +1,7 @@
+ [
 +{"key":"06d6360f0e312ee7","at":"+67,3","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
 +{"key":"0a183890c9a0a943","at":"+1589","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
+ {"key":"5b0f66925f0aa5ab","at":"+274,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+-{"key":"6123dd18c8731072","at":"+1690,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
++{"key":"6123dd18c8731072","at":"+1690,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
 +{"key":"67be7034646a01d5","at":"+1577","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"}
-+]
+ ]
 -- 
 2.43.0
 
