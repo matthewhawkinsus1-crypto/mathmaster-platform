@@ -41,6 +41,17 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 06:50 UTC: the "0 of 4" follow-up is cut: TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED
+
+HELD: it changes what a teacher sees, so it needs the owner's yes. `slice-patches/given-week/TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED.patch`, sha256 `679743dd05403eac3d4eeef7d62699c672b4f71184ecdc935714d8f46b124dec`. Alone on main `df50a21a8c9c`: tree `39de20d5244a9cbeeeb1f4dcd77ec6d92bd3a9db`, ledger 0. It also applies on rows 437 and 417.
+
+- **What a teacher sees.** Students, a student whose account is disabled, My Math Path. Before: "0 of 4 sessions complete" and "Grade so far 0 / 100", whatever the student had done. After: no weekly box, on the Mastery Overview and on the Path tab. No new words. An active student who has done nothing still reads "0 of 4". The student's own page does not change.
+- **Why.** The server counts the class's active accounts and gives each a list, empty or not. A disabled account has no entry, and the page took that as none done. (I called this "a student in no class" before. That student was already right: the server refuses the question, and no box is shown.)
+- **Both views, driven:** `df50a21a8c9c` before and after, active and disabled, classic and new, 1366 and 390 wide, CI's fonts, no page error: the same in both views. Picture and script: `slice-patches/given-week/not-counted/`.
+- **Tests.** One new test and one more check in `teacherSeesTheGivenWeek.test.mjs`, red first. Seven planted faults, each red: the mark not set; the mark ignored; an empty list taken as not counted; another student's list read; the Path tab not asked; the tab hidden after a refusal, which would lose "Try again"; the box hidden for a student.
+- **No expectation of an existing check is changed.** The browser harness's stand-in (`tests/browser/teacherWorkflow/fakeFunctions.js`) now answers as the server does: a list for every active student, no entry for a disabled one.
+- **Ran:** 852 nearby tests with `switchLedger.test.mjs`, lint: clean. **Running on the exact tree:** first load, the 61 commands, 13 browser jobs. That main was not known green when they started.
+
 ## 2026-12-24 06:40 UTC: READY: row 417, first half, WEEKLY-PATH-NO-EMPTY-CHOICE-after-437
 
 | | |

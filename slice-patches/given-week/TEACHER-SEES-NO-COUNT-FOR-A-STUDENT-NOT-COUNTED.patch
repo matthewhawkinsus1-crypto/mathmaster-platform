@@ -1,0 +1,141 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-sees-no-count-for-a-student-not-counted.md b/docs/plans/switch-ledger/notes/teacher-sees-no-count-for-a-student-not-counted.md
+new file mode 100644
+index 000000000..8f1287638
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-sees-no-count-for-a-student-not-counted.md
+@@ -0,0 +1,18 @@
++# A teacher sees no weekly count for a student the server does not count
++
++Lane `claude/lane-goal-setting-build`. A follow-up to the given-week patch (on main, #964). Both audits raised it.
++
++**Where.** Students, a student, My Math Path: the Mastery Overview and the Path tab. Both teacher views.
++
++**What was wrong.** The server counts the active accounts of the class and gives each a list of finished sessions, empty or not. A
++student whose account is disabled has no entry. The page took no entry as none done and said "0 of 4 sessions complete", grade 0.
++
++**What changes, for a teacher only.** The week's box is left out for that student. A counted student who has done nothing still reads
++"0 of 4". While the answer loads, or when it fails, nothing changes: the overview shows no box, and the Path tab says so itself and
++offers to try again. No new words. The student's own page does not change.
++
++**Test stand-in.** `tests/browser/teacherWorkflow/fakeFunctions.js` now answers as the server does: a list for every active student of
++the class, and no entry for a disabled one. Before, it left out every student with no session.
++
++Held by `tests/platform/teacherSeesTheGivenWeek.test.mjs`. Planted faults, each red: the mark not set, the mark ignored, an empty list
++taken as not counted, another student's list read, the Path tab not asked, the tab hidden after a refusal, the box hidden for a student.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index fb570fc1f..966624ca6 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,9 +1,13 @@
+ [
++{"key":"0556b9c650ae447a","at":"+479,4","box":"d","what":"A fix: a teacher sees no weekly count for a student the server does not count (a disabled account), in place of '0 of 4'"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"94440354cb7c81bb","at":"+494,3","box":"d","what":"A fix: a teacher sees no weekly count for a student the server does not count (a disabled account), in place of '0 of 4'"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+-{"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
++{"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
++{"key":"e9e9f864854db320","at":"+859","box":"d","what":"A fix: a teacher sees no weekly count for a student the server does not count (a disabled account), in place of '0 of 4'"},
++{"key":"f75d7fe129290e3c","at":"+452","box":"d","what":"A fix: a teacher sees no weekly count for a student the server does not count (a disabled account), in place of '0 of 4'"}
+ ]
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 777e8e011..ed2454ec6 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -449,7 +449,7 @@ export const MyMathPathExperience = ({
+     let cancelled = false;
+     setWeeklySessionFacts((current) => (current.status === 'loading' ? current : { ...current, status: 'loading' }));
+     const ready = (facts) => {
+-      if (!cancelled) setWeeklySessionFacts({ weekKey: weeklyGoalWeekKey, completions: facts.completions || [], inProgress: facts.inProgress || [], status: 'ready' });
++      if (!cancelled) setWeeklySessionFacts({ weekKey: weeklyGoalWeekKey, completions: facts.notCounted ? null : facts.completions || [], inProgress: facts.inProgress || [], status: 'ready' });
+     };
+     const failed = (caught) => {
+       console.error('Could not load weekly Path completions:', caught);
+@@ -476,7 +476,10 @@ export const MyMathPathExperience = ({
+         ? fetchTeacherWeeklyPathCompletions({ classId: studentRecord?.classId || studentProfile?.classId || null, weekKey: weeklyGoalWeekKey })
+           .then((result) => {
+             if (!cancelled) setGivenGoal(result.goalsByStudentId?.[studentId] || null);
+-            return { completions: result.byStudentId?.[studentId] || [], inProgress: [] };
++            // Every student the server counts has a list, empty or not. With none (a disabled account) what they did
++            // is not known, and no count is shown (countUnknown, below).
++            const completions = result.byStudentId?.[studentId];
++            return { completions, notCounted: !completions, inProgress: [] };
+           })
+         : fetchMyWeeklyPathCompletions({ weekKey: weeklyGoalWeekKey });
+     load.then(ready).catch(failed);
+@@ -488,6 +491,9 @@ export const MyMathPathExperience = ({
+   // A teacher's overview states a count about a student: until the server has
+   // answered, or when it cannot, no count is shown rather than "0 of 4".
+   const countUnknown = readOnly && !weeklyCompletions;
++  // Answered, and with nothing on this student: the Path tab leaves the week out too. While it loads, or when it
++  // fails, that tab says so itself and offers to try again.
++  const weekNotCounted = countUnknown && weeklyFactsStatus === 'ready';
+   const retryWeeklyFacts = useCallback(() => setWeeklyRefreshKey((value) => value + 1), []);
+   const weeklyProgress = useMemo(
+     () => (weeklyGoal && weeklyCompletions ? evaluateWeeklyGoalProgress({ goal: weeklyGoal, completions: weeklyCompletions }) : null),
+@@ -850,7 +856,7 @@ export const MyMathPathExperience = ({
+       )}
+       {activeTab === 'path' && (
+         <>
+-          {weeklyGoal && (
++          {weeklyGoal && !weekNotCounted && (
+             <div style={{ maxWidth: '940px', margin: '0 auto', padding: '20px 16px 0' }}>
+               <WeeklyPathGoalPanel
+                 goal={weeklyGoalWithChoices}
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 471782aae..f4e8831ad 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1355,7 +1355,8 @@ const handlers = {
+     return { answers, truncated: false };
+   },
+   // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
+-  // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
++  // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. Every active student has a
++  // list, empty or not, and a disabled one has no entry, as the server answers.
+   getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
+     if (harness.weeklyPathFails) throw Object.assign(new Error('internal'), { code: 'functions/internal' });
+     const byStudentId = {};
+@@ -1364,7 +1365,7 @@ const handlers = {
+     harnessStore.paths('grades/').filter((path) => path.split('/').length === 2 && harnessStore.get(path)?.classId === classId).forEach((path) => {
+       const studentId = path.split('/').pop();
+       const own = sessions.filter((entry) => entry.data?.studentId === studentId);
+-      if (own.length) byStudentId[studentId] = collectWeeklyPathSessions({ sessions: own, weekKey }).completions;
++      if (harnessStore.get(path).status !== 'disabled') byStudentId[studentId] = collectWeeklyPathSessions({ sessions: own, weekKey }).completions;
+       const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
+       if (goal) goalsByStudentId[studentId] = goal;
+     });
+diff --git a/tests/platform/teacherSeesTheGivenWeek.test.mjs b/tests/platform/teacherSeesTheGivenWeek.test.mjs
+index 810a41f13..a29f1d1be 100644
+--- a/tests/platform/teacherSeesTheGivenWeek.test.mjs
++++ b/tests/platform/teacherSeesTheGivenWeek.test.mjs
+@@ -83,9 +83,26 @@ test('no count is shown until the server has answered, or when it cannot', async
+     const { before: first, now } = await open(async () => { throw new Error('made up: refused'); });
+     assert.equal(hasBox(first), false, 'before the answer');
+     assert.equal(hasBox(now()), false, 'after a refusal');
++    const { view } = await open(async () => { throw new Error('made up: refused'); }, { initialTab: 'path' });
++    assert.equal(findElement(view.output, (node) => node.type === Panel)?.props.factsStatus, 'failed', 'the Path tab says so itself, and offers to try again');
+   } finally { console.error = quiet; }
+ });
+ 
++test('a student the server does not count shows no weekly box, not "0 of 4"', async () => {
++  // The server counts the class's active accounts and gives each a list, empty or not. A disabled account has no entry.
++  const { now } = await open(answered({ byStudentId: { 'student-2': [] } }));
++  assert.equal(now().weeklyProgress, null, 'nothing is known of what they did');
++  assert.equal(hasBox(now()), false);
++  const { now: none } = await open(answered({ byStudentId: { 'student-1': [] } }));
++  assert.deepEqual([none().weeklyProgress.completed, none().weeklyProgress.required], [0, 3], 'a counted student who has done nothing is told so');
++  assert.equal(hasBox(none()), true);
++
++  // The Path tab draws the same week.
++  const onPathTab = async (byStudentId) => { const { view } = await open(answered({ byStudentId }), { initialTab: 'path' }); return Boolean(findElement(view.output, (node) => node.type === Panel)); };
++  assert.equal(await onPathTab({ 'student-2': [] }), false, 'nor on the Path tab');
++  assert.equal(await onPathTab({ 'student-1': [] }), true);
++});
++
+ test('nothing changes for the student: their own week shows while its sessions load', async () => {
+   const here = globalThis.window;
+   const history = { state: null, replaceState() {}, pushState() {} };
