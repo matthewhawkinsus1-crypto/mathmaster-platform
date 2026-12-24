@@ -57,3 +57,5 @@ The ledger is clean for each. The one source file the two new patches share with
 | `planePointLabels` | "the Correct watermark is not drawn over a math tool" | Rewritten: nothing is drawn over any right answer |
 | `questionNavigationHierarchy` | "...exposes a large next-question action" | Rewritten: exactly one next-question action |
 | `day1V5FinalAssignment` | "PR4 stands alone and DOL2 asks..." | Rewritten for the new DOL2 question |
+
+**14:20 UTC: LATE-ANSWERS-ON-RESULTS was cut again (`770f174d30e3`).** It shares no file with these sets, and both still apply unchanged. The three trees above become `dd508debc3b3df99d87e5b123bac2110128bf92c`, `e583a335b045875cc7761329a02ed67aa8c96029` and `8de8dd489162a5c65902466435307d649f88ca19`. #993, once in, adds one test file to each.
