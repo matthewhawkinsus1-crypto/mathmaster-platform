@@ -20,34 +20,31 @@ index 0000000000..7c47dde28e
 +
 +Held by `tests/platform/attendanceMarksOneMessage.test.mjs` and journey P9 of `tests/browser/teacherWorkflow/privateControlsJourneys.mjs`, which CI runs.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
-index 8709a8230f..3b551d97c0 100644
+index 8709a8230f..226fe06eb3 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
-@@ -1,6 +1,7 @@
+@@ -1,5 +1,7 @@
  [
++{"key":"032c7cf14dc3b661","at":"+260,2","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
  {"key":"285ec4e018822bf7","at":"+253","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"},
++{"key":"2d91322f9979678f","at":"+251,7","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
  {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"ab6c22ff904ca915","at":"+252,2","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
  {"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"dc024cb31fb3f5c1","at":"+256,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; waits for the owner's yes; notes/attendance-first-mark-words.md"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
-index 5d27ff803a..da81a037ca 100644
+index 5d27ff803a..7a2caa8bd6 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
-@@ -1,7 +1,12 @@
+@@ -1,4 +1,9 @@
  [
++{"key":"12e7aface41310d1","at":"+70,7","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
 +{"key":"1899f02a9fb4932e","at":"+2","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
-+{"key":"1f2ee47812311f3a","at":"+70,7","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
 +{"key":"4329e523e7326fc7","at":"+14","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
 +{"key":"62f9ae73a28266a1","at":"+215","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
++{"key":"6ffaddf059d30a74","at":"+384","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
  {"key":"75b7b6c9d652cbaa","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
  {"key":"a254ba3e31ff965c","at":"+333,44","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
  {"key":"c13f9bfa75e8860d","at":"+4,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
- {"key":"c1d630451726337f","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
-+{"key":"d9bba81de61d0783","at":"+384","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
- {"key":"f47283b6c73e83c4","at":"+15,4","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 index 7c66a466a9..af4b2aba3a 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
@@ -62,22 +59,30 @@ index 7c66a466a9..af4b2aba3a 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/attendance/extensionReconciliation.js.json b/docs/plans/switch-ledger/src/platform/attendance/extensionReconciliation.js.json
 new file mode 100644
-index 0000000000..a1138bee16
+index 0000000000..1577224701
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/attendance/extensionReconciliation.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e3a1899175f3cebb","at":"+298,31","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"}
++{"key":"f8be70199820953b","at":"+298,27","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"}
 +]
 diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
-index 2929b3c012..6a7e90dd83 100644
+index 2929b3c012..3a94e52f3a 100644
 --- a/src/app/teacher/controls/attendanceExtensionControls.js
 +++ b/src/app/teacher/controls/attendanceExtensionControls.js
-@@ -249,15 +249,8 @@ export function createAttendanceExtensionControls(
+@@ -248,15 +248,17 @@ export function createAttendanceExtensionControls(
+           );
            return record;
          }
++        // Already here: the reconciliation above came from this file.
++        const { markSavedTitle, sayMarkSaved } = await import('../../../platform/attendance/extensionReconciliation.js');
++        // Nothing to look at: one such message at a time. An extension to look at keeps its own.
++        if (!quiet && !reviewCount) {
++          sayMarkSaved(toastSuccess, event);
++          return record;
++        }
          if (!quiet || reviewCount > 0) {
--          toastSuccess(
+           toastSuccess(
 -            event.evidence?.priorMark ? 'Attendance correction saved' : 'Attendance recorded',
 -            reviewCount > 0
 -              ? `${reviewCount} extension${reviewCount === 1 ? '' : 's'} would have shortened — review before changing.`
@@ -85,14 +90,13 @@ index 2929b3c012..6a7e90dd83 100644
 -              : event.evidence?.priorMark
 -                ? 'The prior mark stays in the record; any earned extension was reconciled.'
 -                : 'Any earned extension was reconciled.',
--          );
-+          // Already here: the reconciliation above came from this file.
-+          (await import('../../../platform/attendance/extensionReconciliation.js')).sayMarkSaved(toastSuccess, event, reviewCount);
++            markSavedTitle(event),
++            `${reviewCount} extension${reviewCount === 1 ? '' : 's'} would have shortened — review before changing.`,
+           );
          }
          return record;
-       }
 diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
-index 0b7ce17f3f..3d7bf035d9 100644
+index 0b7ce17f3f..13fa6053cf 100644
 --- a/src/components/teacher/AttendanceHistoryPanel.jsx
 +++ b/src/components/teacher/AttendanceHistoryPanel.jsx
 @@ -1,4 +1,5 @@
@@ -114,11 +118,11 @@ index 0b7ce17f3f..3d7bf035d9 100644
    );
  }
  
-+/** Drawn with this screen and with the new view's, and shows nothing: how the last saved mark's message is taken down. */
-+function OneMarkMessage() {
++/** Around this screen's marks and the new view's: how the last saved mark's message is taken down when the next is saved. */
++function OneMarkMessage({ children = null }) {
 +  const { dismissToast } = useToast();
 +  useEffect(() => { takeMarkMessagesDownWith(dismissToast); }, [dismissToast]);
-+  return null;
++  return <Suspense fallback={null}>{children}</Suspense>;
 +}
 +
  /**
@@ -137,7 +141,7 @@ index 0b7ce17f3f..3d7bf035d9 100644
  /** `nv`: what the new view's screens read (null in the classic view, which draws the screen above as it always was). */
  export default function AttendanceHistoryPanel({ nv = null, ...props }) {
 -  return nv ? <Suspense fallback={null}><NewViewScreens w={nv} part="attendance" given={{ ...props, rulesFor: classAttendanceRules }} /></Suspense> : <ClassicAttendanceHistory {...props} />;
-+  return nv ? <Suspense fallback={null}><NewViewScreens w={nv} part="attendance" given={{ ...props, rulesFor: classAttendanceRules }} /><OneMarkMessage /></Suspense> : <ClassicAttendanceHistory {...props} />;
++  return nv ? <OneMarkMessage><NewViewScreens w={nv} part="attendance" given={{ ...props, rulesFor: classAttendanceRules }} /></OneMarkMessage> : <ClassicAttendanceHistory {...props} />;
  }
 diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
 index ac23c9aa74..922aaf6686 100644
@@ -165,10 +169,10 @@ index ac23c9aa74..922aaf6686 100644
    // always the secondary line here, never the name.
    const sorted = roster
 diff --git a/src/platform/attendance/extensionReconciliation.js b/src/platform/attendance/extensionReconciliation.js
-index 8b8b6a2022..d052169104 100644
+index 8b8b6a2022..52183999d0 100644
 --- a/src/platform/attendance/extensionReconciliation.js
 +++ b/src/platform/attendance/extensionReconciliation.js
-@@ -295,4 +295,35 @@ export const openAttendanceCorrectionReviewsForStudent = ({
+@@ -295,4 +295,31 @@ export const openAttendanceCorrectionReviewsForStudent = ({
      ))
  );
  
@@ -188,17 +192,13 @@ index 8b8b6a2022..d052169104 100644
 +/** How a message is taken down, from the attendance screen that is open. */
 +export const takeMarkMessagesDownWith = (dismiss) => { takeDown = dismiss; };
 +
-+export const sayMarkSaved = (toastSuccess, event, reviewCount) => {
-+  // A live mark does not say whether there was one before it, so it is not told of one.
-+  const corrected = Boolean(event.evidence?.priorMark);
-+  const title = corrected ? 'Attendance correction saved' : 'Attendance recorded';
-+  if (reviewCount > 0) {
-+    toastSuccess(title, `${reviewCount} extension${reviewCount === 1 ? '' : 's'} would have shortened — review before changing.`);
-+    return;
-+  }
++/** A live mark does not say whether there was one before it, so it is not told of one. */
++export const markSavedTitle = (event) => (event.evidence?.priorMark ? 'Attendance correction saved' : 'Attendance recorded');
++
++export const sayMarkSaved = (toastSuccess, event) => {
 +  // One the keyboard is on stays, so its place is not lost.
 +  if (!globalThis.document?.activeElement?.closest?.('.mm-toast')) takeDown(last);
-+  last = toastSuccess(title, corrected
++  last = toastSuccess(markSavedTitle(event), event.evidence?.priorMark
 +    ? 'The prior mark stays in the record; any earned extension was reconciled.'
 +    : 'Any earned extension was reconciled.');
 +};
@@ -282,10 +282,10 @@ index 12636cb591..ca68b77837 100644
  for (const [name, run] of runs) {
 diff --git a/tests/platform/attendanceMarksOneMessage.test.mjs b/tests/platform/attendanceMarksOneMessage.test.mjs
 new file mode 100644
-index 0000000000..51d3469101
+index 0000000000..93ca1385fa
 --- /dev/null
 +++ b/tests/platform/attendanceMarksOneMessage.test.mjs
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,152 @@
 +// SAVED ATTENDANCE MARKS SHOW ONE MESSAGE AT A TIME (accessibility review, F63; platform/attendance/extensionReconciliation.js).
 +//
 +// Marks one after another piled their messages over the students still to mark. A saved mark's message now takes the
@@ -433,7 +433,8 @@ index 0000000000..51d3469101
 +test('each attendance screen hands over the way to take a message down: today\'s, the new view\'s and the live one', () => {
 +  const read = (file) => fs.readFileSync(path.join(root, `src/components/teacher/${file}.jsx`), 'utf8');
 +  const history = read('AttendanceHistoryPanel');
-+  assert.equal(history.split('<OneMarkMessage />').length - 1, 2);
++  assert.match(history, /<section style=\{\{ marginBottom: 24 \}\}>\s*<OneMarkMessage \/>/, 'the screen teachers use today');
++  assert.match(history, /return nv \? <OneMarkMessage><NewViewScreens /, 'the new view\'s');
 +  assert.match(history, /useEffect\(\(\) => \{ takeMarkMessagesDownWith\(dismissToast\); \}/);
 +  assert.match(read('LiveAttendancePanel'), /said\.takeMarkMessagesDownWith\(dismissToast\)/);
 +});

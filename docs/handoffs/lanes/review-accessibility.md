@@ -1799,7 +1799,7 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 
 **Pictures.** `review-accessibility/owner-sheet.md` has before and after for Default in both themes and for each of the nine choices, taken on 22 December on the made-up school, on main `c874fbe1d87f`. The patches' stylesheet lines are the same today. They are taken again on the newest main, behind the rig, when the browser list has ended: one rig at a time on this machine.
 
-# Part 37: the owner's answers (Q356), and row 521 cut again without row 510 (24 December, 01:26 UTC)
+# Part 37: the owner's answers (Q356), and row 521 cut again without row 510 (24 December, 01:33 UTC)
 
 Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 
@@ -1811,24 +1811,26 @@ Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 | 226 | Held until the owner has seen pictures | Being taken on this main, with row 491's `0f2e8ab1ca89` under it |
 | 491 (question-screen lane) | Yes | Goes under 226 |
 
-**`ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK.patch`**, sha256 `da85919f7356`, box a, on row 469's patch. Tree on `498674247c56`: `edf5c52b1a5a`, ledger against 469 exit 0. Landing in the same pull request as 469, add `records-joins/FIRST-MARK+ONE-MESSAGE.patch` `c19654b5625f`: tree `b8f5670c0062`, ledger against main exit 0.
+**`ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK.patch`**, sha256 `a6896fb24a24`, box a, on row 469's patch. Tree on `498674247c56`: `92106f66e83d`, ledger against 469 exit 0. Landing in the same pull request as 469, add `records-joins/FIRST-MARK+ONE-MESSAGE.patch` `dac01e5fb5c1`: tree `2f67590ebfe2`, ledger against main exit 0. (`da85919f7356` was on this page for a few minutes and is replaced: two of main's own tests were red on it. The patch was changed, not the tests.)
 
 **The two conditions**
 
 | Condition | Met? | How it is known |
 |---|---|---|
 | No behaviour changes on any other screen | **Yes** | `src/ui/Toast.jsx`, where every screen's messages are drawn, is not touched, and neither is `App.jsx`. Only a saved attendance mark's own message is taken down. A test says the same words twice for another screen and still finds two messages |
-| Nothing added to the first load | **Yes** | Against main, 469 and this together, names held still: sign-in 0, student Home 0, teacher Home **61 fewer**. As built: 0, 14 fewer, 81 fewer |
+| Nothing added to the first load | **Yes, by content** | Against main, 469 and this together, names held still: sign-in 0, student Home 0, teacher Home **10 fewer**. As built, where new file names move the sum by a few bytes either way: +1, +5, and 12 fewer |
 
 **So the wider effect of the old cut is gone:** a repeated message on another screen stacks as it does today.
 
 - **What a teacher sees:** one message for saved marks at a time, up for its own five seconds. A mark that failed keeps its own message, and so does each extension that would have shortened.
-- **One new rule:** if the keyboard is on the message, it stays and the next is added, so the keyboard's place is not lost.
+- **One new rule:** if the keyboard is on a message, the last mark's message stays and the next is added, so the keyboard's place is not lost.
 - **Where:** Attendance History, the new view's Attendance, and the live room's attendance.
 - **How:** the words moved into a file that is already fetched when a mark is saved. A first try with two small files of their own added 25 bytes to student Home, by their names alone, so it was dropped.
-- **Tests:** 8 new, all pass. Five breaks each turn them red: message not taken down, keyboard rule gone, a warning tracked, the last message forgotten, a screen not wired. CI's `private-controls` gets journey P9, five marks and one with the keyboard on the message.
-- **With the other patches:** LIVE-ATTENDANCE-KEEPS-PLACE `8feb607943de` meets it in the code of `LiveAttendancePanel.jsx`, and ATTENDANCE-HISTORY-KEEPS-PLACE `958c4ae38679` in the ledger record only. Whichever lands second is cut again.
-- **Not yet:** the browser checks, both teacher views, the platform and emulator suites, and the audit. It is not ready.
+- **Tests on this tree:** 8 new ones, and five breaks each turn them red. 1,238 of 1,238 related platform tests pass, lint and the theme-colour audit pass. CI's `private-controls` gets journey P9, which has not run yet.
+- **With the other patches:** LIVE-ATTENDANCE-KEEPS-PLACE `8feb607943de` meets it in the code of `LiveAttendancePanel.jsx`, and ATTENDANCE-HISTORY-KEEPS-PLACE `958c4ae38679` in the ledger record. Whichever lands second is cut again.
+- **Not yet:** its browser checks, both teacher views, the platform and emulator suites, and the audit. It is not ready.
+
+**Browser jobs on `5083a3cd6aac`:** `forced-colours/desktop` exits 1 on one case, `math-fixed-colour` in `forcedColorsSelfTest.mjs`, the row already in the rig's `KNOWN-LOCAL-RESULTS.md`; its real check, `forcedColorsCertification.mjs`, passes. The other three `forced-colours` jobs are expected to say the same. Every other job finished so far passed.
 
 # Comparison, all parts
 
