@@ -116,6 +116,7 @@ export default function AdaptivePreview({
                         type="button"
                         onClick={() => setOpenRow(expanded ? null : row.questionId)}
                         aria-expanded={expanded}
+                        aria-label={`${expanded ? 'Hide' : 'Why'}, question ${row.index + 1}`}
                         style={{ padding: '5px 9px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(11.5 * var(--mm-px))', cursor: 'pointer' }}
                       >
                         {expanded ? 'Hide' : 'Why'}
