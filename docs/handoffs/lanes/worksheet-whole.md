@@ -11,7 +11,8 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 **22 mends that. It waits for the owner's yes.**
 
 - A question about three planes prints its choices. The lesson files in this repository hold six of these questions; the demo school's "Three Equations, Three Unknowns" has four.
-- **Cut again (R2) after its audit:** a tool question with bare words ("Solve and classify the system.") printed without its equations and got no line. It gets one now, in each of the 26 kinds the built-in lessons have; so does a picture or an expression beside a question that the sheet cannot draw.
+- **Cut again after its audit, now R3.** A tool question with short words ("Solve and classify the system.", "Factor the quadratic as (x + p)(x + q).") printed without its equations and got no line. The tool's own numbers are looked for in the words now; if they are not there, the line. Thirteen short prompts, on every built-in tool question of 25 kinds: all get it. A word problem with no formula does not, nor does any built-in question. **Known limit:** where a tool holds a single whole number and nothing else, the same number in the words by chance hides the loss.
+- **Three built-in questions still lost something, also after 4C.** They ask to follow a value through a function machine, and "x = 5" was on the screen alone. It prints under "Given" now.
 - Any kind of question that nobody has read on paper gets one line. The list of those that have been read is in `worksheetScreenOnly.js`. A kind added to the platform later gets the line by itself, and a new built-in lesson that holds one turns a test red until somebody has read it.
 - No built-in question gets a line.
 

@@ -2,7 +2,7 @@
 
 **The owner's yes (Q347, 24 December 2026) covers 1, 2, 2B and 3, and nothing else here.** Each may merge once its checks are clean. Every other patch **waits for the owner's yes**, and 4 and all after it wait for 20 as well.
 
-**The worksheet audit's word is TAKE on every patch and join but these, new since: 22, and 17, 13, 4D, 4B, 4C and two joins as cut again above it (same code).** **Still owed:** CI's own run on each pull request; CI's browser list on the tree after 13 (the audit's machine); P's word from the integrator.
+**The worksheet audit's word is TAKE on every patch and join but 22 (being read). 17, 13, 4D, 4B, 4C and two joins are cut again above it, same code.** **Still owed:** CI's own run on each pull request; CI's browser list on the tree after 13 (the audit's machine); P's word from the integrator.
 
 Laid in this order on `main` `df50a21a8c9c`; each tree was made again from these files, strictly, and matches. Server functions touched: none. Earlier cuts and how they were checked: `EARLIER-CUTS.md`.
 
@@ -43,7 +43,7 @@ They are cut on 4E.
 | 19 | `WORKSHEET-19-PUT-BACK-TEST.patch` | A test only, for 9: a formula measured for its air is put back as it was. Red with that step taken out | `4d0a742e2ebce3f7eaf8cc5eceb3b6eecde1e6e1` | `69c38ac483fb2f5a3779194b84bd917f62c0f16b0c01058a9dc7c76f74a3f4bf` |
 | **20** | `WORKSHEET-20-WHERE-THE-GRAPH-IS.R2.HELD.patch` | **New. It mends a fault of this lane's own** (3 and 4): a further page of a long question says "Its graph is on page 5." where it goes on without its graph, cards or table. **Cut again (R2)** for what the audit found on a long made-up question: with two graphs, or a table over several pages, it named the wrong one or none. The built-in sheets come out the same 24 pages of the student sheets, 46 of the teacher's, 4 of the key; 4 teacher pages more | `5ffd37b1bf4d57d9a6b1c3a6539bf61b5409fffe` | `4bb7e233b07ce93b042b0432d6088878c914326203912a78cc70eaf89fe32ad8` |
 | **21** | `WORKSHEET-21-TYPED-ROOTS.R2.HELD.patch` | **New.** "sqrt(x + 4)" under "Given" prints as a root, as the screen draws it: 10 equations, one of them printed with its dollar signs. `main` does the same | `7ce748a53f6d6500089427a19aeaabdc6606b8b6` | `50622426f45a7a55fb9d3bd50a8e10166f14f9b69742c80351f37f3860d9a76d` |
-| **22** | `WORKSHEET-22-ON-SCREEN-ONLY.R2.HELD.patch` | **New. The two sentences are the owner's to choose.** A question about a system's three planes prints its choices, and a line says the 3D model is on the screen. A question the sheet may not hold all of gets a line too: a kind nobody has read on paper, or a tool question whose words do not say what the tool holds. No built-in question gets one. **Cut again (R2):** the audit found bare tool questions that got none | `ff0a2f1eba58c4fb4381e97d2ff7d0ca6a78a87a` | `188bd76f126a729845561c6df45c12474ed87dc97f4086183565214a086302b9` |
+| **22** | `WORKSHEET-22-ON-SCREEN-ONLY.R3.HELD.patch` | **New. The two sentences are the owner's to choose.** A question about a system's three planes prints its choices, and a line says the 3D model is on the screen. A question the sheet may not hold all of gets a line too: a kind nobody has read on paper, or a tool question whose words do not say what the tool holds. No built-in question gets one. The value a function machine starts with prints under "Given" (three built-in questions). **Cut twice again (R3)** for what the audit found: tool questions with short words that got no line, and word problems that got one for nothing | `598049d306a999d6d6a94ca2166e32aad2957b7b` | `dda154ac3054b8521ac21539243faa3b6f3107ec9a899946b6491340b867c6f9` |
 
 ## After 22, in this order
 
@@ -51,11 +51,11 @@ The order proposed: **1 to 22, then 17, 13, 4D, 4B, 4C, one on another.** 4 to 2
 
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| 17 | `WORKSHEET-17-FRACTIONS-APART.ON-22.R9.HELD.patch` | **The owner's to take or leave.** On 22. The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `ea10bf96f075304592438a9d536a240155c56506` | `ec5e6b9c25e2b91db4feed509876dd667bf56ae7c6f123c5771523aab6e6ddfd` |
-| 13 | `WORKSHEET-13-WRITING-LINES.ON-17.R16.HELD.patch` | Lines in the work boxes: **the owner's to decide.** On 17 | `6a1b28a24fdcd3c25e57f976a5b483ee27ba71bd` | `195cb184c8914c30ca0d050c9f2f95903d5da92adeaa3a276baca58d02576dd6` |
-| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-13.R14.HELD.patch` | "[0, ∞)" prints with both ends. On 13 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `007180cc19b4`), never before it | `4464f944d12ef812f2631bdedb50d780c00d1170` | `4592239cf5b6a3cb834e636375ad0ed3d5eb043f540e90c307128cb4647208b7` |
-| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R13.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`623f969f…`) and `-2C-NOTHING-ADDED` (`05b4de48…`), tree `b49b2d983084`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. `2C-MIN` is withdrawn; the same file served both | `be6b8603648d043c4bfe840464818badfb40707c` | `afea2bbedae80a481e78489d3472a927362caf5fbfb1291338d52dba5b223484` |
-| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R10.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `db7f22dffa830d8f3637cd8852a7f04bcc4992c6` | `9d695858dd8b5d70aaebd9b30b764d1497f3d2e22d2e6c403581b91e1e3a86fa` |
+| 17 | `WORKSHEET-17-FRACTIONS-APART.ON-22.R10.HELD.patch` | **The owner's to take or leave.** On 22. The tightest three without it: `fractions-tightest-at-2px.png`. On the key, two stacked fractions one under the other stand 8.5 px apart, where they had 4.5; under 1 px without the air | `51534378869107184516f3ddd7efba5d7f0d92c1` | `80b9717b35334452e606969dab5f3a208ffa5950e46a8eb9c87dc8b0215cc812` |
+| 13 | `WORKSHEET-13-WRITING-LINES.ON-17.R17.HELD.patch` | Lines in the work boxes: **the owner's to decide.** On 17 | `53a9ac7cb12527230194e79c859852ced6645b0e` | `9ed8db58d2ee17e8c81dc9cb7a4af0edfa1869577d7da8a34ac6dd522f14b486` |
+| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-13.R15.HELD.patch` | "[0, ∞)" prints with both ends. On 13 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `9dee687a6c06`), never before it | `2eb130fd82f3fdd997554d4420c2dc8cb3839e30` | `b0303e96c9e2f79b19bb2db3da45a63f2c27e0164c8d6c82ccf2519ff9280ac6` |
+| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R14.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`623f969f…`) and `-2C-NOTHING-ADDED` (`05b4de48…`), tree `47b6200b380a`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. `2C-MIN` is withdrawn; the same file served both | `f7a4830857579fa73289f5eb9b70d1c54f7ca3e0` | `5f54dd3386ebd82e9a149ebbd77bbfa499a4e63c54079f41b3156e144c5f0952` |
+| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R11.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `d36a795c909bcb9fd4992663dfdcea118394d50c` | `135e15fcba778e22f4de2b3fd9c08fc86119a35092d2cee46f084102745e1266` |
 
 4B edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays. The code of all five is what the audit read on 16; their names say what they stand on now.
 
@@ -71,8 +71,8 @@ The order proposed: **1 to 22, then 17, 13, 4D, 4B, 4C, one on another.** 4 to 2
 | join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `2f9b8889e05cf00425574ef299e194e016611c24` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
 | join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `059620fc9253cf7fa30749a2cbf1b3e2b1c2b2f7` | `38e3201d33528865a77238c2a1cd9027b214df554711c8e47f1dabad2977dca7` |
 | join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `9fd45df5f3b4150b8a1924c540753e3470d50b58` | `b532ed72f90b0ea14eba700c48443007fb66c55e9c848af0fb4f35e1a618cc3b` |
-| join | `WORKSHEET-JOIN-1-TO-22.RECORDS-ONLY.patch` | 1 to 22 as one pull request, on 22 | `14ed1683ecfb7a76dc7e1cede8267c183d7a6b99` | `ad4532da1b3ddac855ed9c91293cf433065704f3463e07cfce5962c382144fb1` |
-| join | `WORKSHEET-JOIN-1-TO-13.RECORDS-ONLY.patch` | 1 to 22 with 17 and 13 as one pull request, on 13 | `75758ede2161fc4205d74601ce471b3882a797d2` | `59f290fa7d6d68ac15a8932977b5dec8a07a9a5bfecb1d567ed294dfa6fd0b46` |
+| join | `WORKSHEET-JOIN-1-TO-22.RECORDS-ONLY.patch` | 1 to 22 as one pull request, on 22 | `5af09220c02c8f554c4f7a13a1fc17df983fa23a` | `e6daffae5a7cc49505d5b401c1bad5a8b9339946c94b0b08c9721ae4f77791a8` |
+| join | `WORKSHEET-JOIN-1-TO-13.RECORDS-ONLY.patch` | 1 to 22 with 17 and 13 as one pull request, on 13 | `a3cdcfbe07957bc7977d8faf4fcfcf5a7b5f58a9` | `336a923c2c7e0ef988bb9c49a36aa5cd55dd834dd5527b43b950a44bb77bfc66` |
 
 4D, 4B and 4C have no join: each lands by itself, after its partner from another lane.
 
@@ -130,6 +130,8 @@ All 1,729 built-in questions, student sheet, counted against the fullest sheet t
 | 7 | 54 | 13 | 2 | 29 |
 | 8 | 0 | 0 | 2 | 0 |
 | 15 | 0 | 0 | 0 | 0 |
+
+One thing this count did not see, found later: three questions ask to follow a value through a function machine, and the value is not printed. 22 prints it.
 
 The first three columns, **641 questions, print without something the screen shows.** Not all of them are lost: the audit read 60 of its 587 without choices or cards, and 29 cannot be answered, 8 can in part and 23 can in the student's own words. 13 of the 57 graphs are not needed for the answer. Of the 467, 151 lose only a word such as "Simplified". 22 is for what no built-in lesson holds.
 
