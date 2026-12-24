@@ -121,6 +121,8 @@ Trees after 1 to 4: `d7621cafb33d1cdcf7b9dd76e20ee8b49bd7e985`, `e227f75416a3308
 
 **The lead's ruling (24 December, 11:44 UTC by its message):** patch 3's new cut goes to audit one, told by this lane with the old and new hashes (done). The assignments lane's approved eleven carry EXIT-TICKET-TIMING-ENDS and this stack does not; the landing order is the integrator's. The README says "patch 5 goes on after EXIT-TICKET-TIMING-ENDS is on main"; patch 5 is still tested on a scratch tree that has it; the trees are given with and without. Without it, patches 1 to 5 make `4a083a25d0dc3f3144f51f3aecf5b6c318548a4e`. Still owed: the teacher-new-view red run again alone, on main and on this cut.
 
+**The lead's ruling (24 December, 12:14 UTC):** the plan for this main is right; for browser jobs here run question-editor, pass3-student-screens-2 and teacher-new-view, one at a time; send the outcome of the three-and-three rerun first.
+
 **The lead's rule (24 December, 11:18 UTC):** the same as at the last move; also say so if a patch touches a file #954 changed. This lane's does: the two files above.
 
 ### A fifteenth time: `96734c77e0d3` (#928)
