@@ -1,17 +1,17 @@
-From c4e6589adfbbd7c73466c3d963d1f85239d1296b Mon Sep 17 00:00:00 2001
+From 1f90b2d2fa79e84d917b4d4a6d7401f221ddc453 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:30:00 +0000
+Date: Thu, 24 Dec 2026 01:15:00 +0000
 Subject: [PATCH] Commercial guides, drafts for the owner, with the check that
  each claim matches the product
 
-A state rubric map, a leader's first week, a family page and its Spanish draft; the 55 facts they state, each with its mark, the product's words and its screen or test; and a test that fails when a guide and the product part ways.
+A state rubric map, a leader's first week, a family page and its Spanish draft; the 56 facts they state, each with its mark, the product's words and its screen or test; and a test that fails when a guide and the product part ways.
 
 https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 ---
  docs/commercial/family-guide.es.md            |  52 ++
- docs/commercial/family-guide.md               |  83 ++
- docs/commercial/guides-claims.json            | 754 ++++++++++++++++++
- .../guides-sentences-for-the-owner.md         |  53 ++
+ docs/commercial/family-guide.md               |  84 ++
+ docs/commercial/guides-claims.json            | 771 ++++++++++++++++++
+ .../guides-sentences-for-the-owner.md         |  33 +
  docs/commercial/leader-guide.md               | 149 ++++
  .../pictures/leader-guide/1-teacher-home.png  | Bin 0 -> 455298 bytes
  .../leader-guide/2-student-matrix.png         | Bin 0 -> 411222 bytes
@@ -19,9 +19,9 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  .../pictures/leader-guide/4-class-grades.png  | Bin 0 -> 397694 bytes
  .../leader-guide/5-student-grades.png         | Bin 0 -> 144061 bytes
  docs/commercial/state-rubric-map.md           | 166 ++++
- docs/handoffs/lanes/commercial-guides.md      |  99 +++
- .../platform/commercialGuidesClaims.test.mjs  | 263 ++++++
- 13 files changed, 1619 insertions(+)
+ docs/handoffs/lanes/commercial-guides.md      | 103 +++
+ .../platform/commercialGuidesClaims.test.mjs  | 272 ++++++
+ 13 files changed, 1630 insertions(+)
  create mode 100644 docs/commercial/family-guide.es.md
  create mode 100644 docs/commercial/family-guide.md
  create mode 100644 docs/commercial/guides-claims.json
@@ -38,7 +38,7 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 
 diff --git a/docs/commercial/family-guide.es.md b/docs/commercial/family-guide.es.md
 new file mode 100644
-index 000000000..be2148425
+index 000000000..2a4492f7c
 --- /dev/null
 +++ b/docs/commercial/family-guide.es.md
 @@ -0,0 +1,52 @@
@@ -69,7 +69,7 @@ index 000000000..be2148425
 +
 +**¿Qué información se guarda sobre mi hijo o hija?** Nombre, número de identificación escolar, clase y maestro. Su trabajo de matemáticas: respuestas, pasos, trabajo de borrador, intentos, tiempo dedicado a una pregunta, puntajes y calificaciones. Si la escuela los ha registrado, apoyos de aprendizaje como tiempo adicional o lectura en voz alta. Si el maestro usa estas funciones: la asistencia que el maestro ha registrado en el registro de calificaciones de la escuela, las fechas de una ausencia cuando se cambió una fecha de entrega por ella, notas de conducta en clase, y notas de los contactos y mensajes con su familia.
 +
-+**¿Quién puede verla?** Su hijo o hija, su maestro o maestros de matemáticas, y la cuenta de administrador de MathMaster, que opera la plataforma.
++**¿Quién puede verla?** Su hijo o hija, su maestro o maestros de matemáticas, y la cuenta de administrador de MathMaster, que opera la plataforma. Otros estudiantes no pueden abrir las calificaciones de su hijo o hija. En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida; el maestro elige si se muestran nombres de juego o nombres reales.
 +
 +**¿Hay anuncios?** No. MathMaster no muestra publicidad. MathMaster no vende información de los estudiantes.
 +
@@ -96,10 +96,10 @@ index 000000000..be2148425
 +- **Not done:** no fluent reader has seen it; no family has read it; no reading-level check.
 diff --git a/docs/commercial/family-guide.md b/docs/commercial/family-guide.md
 new file mode 100644
-index 000000000..b01b70b50
+index 000000000..299c257e9
 --- /dev/null
 +++ b/docs/commercial/family-guide.md
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,84 @@
 +# MathMaster: a page for families
 +
 +> **DRAFT, 23 December 2026. Not published. Every sentence here is the owner's to approve.**
@@ -126,7 +126,7 @@ index 000000000..b01b70b50
 +
 +**What is kept about my child?** Name, school ID number, class and teacher. Their math work: answers, steps, scratch work, tries, time spent on a question, scores and grades. If the school has entered them, learning supports such as extra time or read aloud. If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family.
 +
-+**Who can see it?** Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform.
++**Who can see it?** Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform. Other students cannot open your child's grades. In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown.
 +
 +**Are there ads?** No. MathMaster shows no advertising. MathMaster does not sell student information.
 +
@@ -145,13 +145,13 @@ index 000000000..b01b70b50
 +
 +## Proof
 +
-+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
++*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `bf7f15a47688`; the test looks for the words, not the line.
 +
 +| | The guide says | Mark | Where the product shows it | Screen or test |
 +|---|---|---|---|---|
 +| F1 | A lesson can have a Warm-Up, Classwork, Practice, and a short check at the end called an exit ticket. | On main | `functions/shared/activityPolicies.mjs:62` | `tests/platform/commercialGuidesClaims.test.mjs` |
 +| F2 | Extra practice, a few short sessions a week. | On main | `src/components/teacher/WeeklyPathControls.jsx:123` | Screen: A student's menu: My Math Path |
-+| F3 | Some teachers give tests in MathMaster. | On main | `src/App.jsx:4562` | Screen: A student's menu: Tests & Exams |
++| F3 | Some teachers give tests in MathMaster. | On main | `src/App.jsx:4569` | Screen: A student's menu: Tests & Exams |
 +| F4 | On the Grades page your child sees a Current MathMaster grade. | On main | `src/components/student/StudentGradeCenter.jsx:100` | Screen: A student's Grades page; picture 5 |
 +| F5 | Most questions allow up to 3 tries. | On main | `functions/shared/attemptPolicy.mjs:5` | `tests/platform/commercialGuidesClaims.test.mjs` |
 +| F6 | A question on an exit ticket allows 1. | On main | `functions/shared/activityPolicies.mjs:62` | `tests/platform/commercialGuidesClaims.test.mjs` |
@@ -164,6 +164,7 @@ index 000000000..b01b70b50
 +| F14 | The teacher may send scores from MathMaster to the school's gradebook. | On main | `functions/shared/districtFeatures.mjs:25` | `tests/platform/gradeTransfer.test.mjs` |
 +| F15 | MathMaster does not sell student information. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | **A document only. No screen or test was found.** |
 +| F16 | If the teacher uses these features: attendance the teacher has posted in the school's gradebook, the dates of an absence when a deadline was moved for it, classroom conduct notes, and notes of contacts and messages with your family. | On main | `docs/commercial/data-map.md:128`; `docs/commercial/data-map.md:83`; `docs/commercial/privacy-at-a-glance-draft.md:19` | **A document only. No screen or test was found.** |
++| F17 | In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown. | On main | `docs/commercial/privacy-at-a-glance-draft.md:38`; `src/components/liveChallenge/LiveChallengeTeacher.jsx:1378` | Screen: Teacher: Live Challenge, the names setting; `tests/platform/liveChallenge.test.mjs` |
 +| F13 | Students do not chat with AI in MathMaster, and AI does not grade their work. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:100`; `docs/commercial/2026-12-11-site-claims-ledger.md:99` | **A document only. No screen or test was found.** |
 +
 +## Left out on purpose
@@ -177,7 +178,7 @@ index 000000000..b01b70b50
 +
 +## Not verified
 +
-+- **A sentence about classmates is left out** until the owner chooses its words. In a class game a classmate can see a score, and a teacher can show a student's work to the class if the student agrees.
++- **The sentence about classmates** is the longer one the owner chose on 24 December. It does not mention that a teacher can show a student's work to the class if the student agrees; the Privacy draft covers that.
 +- **"MathMaster does not sell student information"** is the owner's promise (question group 13). The code cannot show it. The page says nothing about renting or the future.
 +- **The page does not say that a former teacher has no access.** That rule is not built.
 +- A teacher a child had before may still be able to open some records (`docs/commercial/data-map.md:150`). The page says "teacher or teachers" and does not say "only".
@@ -185,10 +186,10 @@ index 000000000..b01b70b50
 +- The Spanish page is a draft by a writer who is not a checked fluent reader. See its own note.
 diff --git a/docs/commercial/guides-claims.json b/docs/commercial/guides-claims.json
 new file mode 100644
-index 000000000..c8d193a6e
+index 000000000..8f6eb214b
 --- /dev/null
 +++ b/docs/commercial/guides-claims.json
-@@ -0,0 +1,754 @@
+@@ -0,0 +1,771 @@
 +{
 + "_": "The facts the three commercial guides state about the product. tests/platform/commercialGuidesClaims.test.mjs reads this file: a guide sentence listed here must still be in its guide, and the product must still show it. documentOnly: an earlier document says it and no screen or test was found.",
 + "guides": {
@@ -925,6 +926,23 @@ index 000000000..c8d193a6e
 +    "documentOnly": true
 +   },
 +   {
++    "id": "F17",
++    "says": "In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown.",
++    "mark": "on main",
++    "text": [
++     {
++      "file": "docs/commercial/privacy-at-a-glance-draft.md",
++      "has": "the teacher chooses whether game names or real names are shown"
++     },
++     {
++      "file": "src/components/liveChallenge/LiveChallengeTeacher.jsx",
++      "has": "Code Names (default)"
++     }
++    ],
++    "screen": "Teacher: Live Challenge, the names setting",
++    "test": "tests/platform/liveChallenge.test.mjs"
++   },
++   {
 +    "id": "F13",
 +    "says": "Students do not chat with AI in MathMaster, and AI does not grade their work.",
 +    "mark": "on main",
@@ -945,66 +963,46 @@ index 000000000..c8d193a6e
 +}
 diff --git a/docs/commercial/guides-sentences-for-the-owner.md b/docs/commercial/guides-sentences-for-the-owner.md
 new file mode 100644
-index 000000000..7f99aed4a
+index 000000000..7e6f57146
 --- /dev/null
 +++ b/docs/commercial/guides-sentences-for-the-owner.md
-@@ -0,0 +1,53 @@
-+# The guides: every sentence that still needs the owner
+@@ -0,0 +1,33 @@
++# The guides: what the owner has decided, and what is left
 +
-+**All four pages are DRAFTS. Nothing is published.** 23 December 2026, after your yes to question groups 10, 11 and 12 and part of 13.
++**All four pages are still DRAFTS. Nothing is published.** Approving the words does not send a page to anyone.
 +
-+## Settled by your answers, and written in
++## Decided on 24 December 2026: "yes to all fourteen"
 +
-+- Who gets each guide: the rubric map only to a teacher who asks, after a certified appraiser reads it; the district hands out the family guide; a Spanish page exists.
-+- Groups 11 and 12, as you accepted them: the state's review, the goal-setting words, "built, switch off" for student goals, no leader sign-in, no campus report, "MathMaster does not rate teachers", the state test sentence, no family account, the report card and gradebook sentences, no advertising.
-+- Group 13: "MathMaster does not sell student information", and no more.
-+- The family guide no longer has a blank: every question goes to the teacher or the school.
++Said by the owner in the public pages lane's own chat, to the fourteen numbered items sent to the integrator that day.
 +
-+## Still yours: one blank
++1. **How a leader reaches MathMaster:** the one company contact address chosen on 16 December, in the leader guide's last line and nowhere else. No person's name, no phone.
++2. to 6. **The five sentences about the administrator account**, as written in the leader guide.
++7. **What to call who runs MathMaster:** "the MathMaster administrator account". Who holds that account is not said.
++8. **"What is kept" on the family page:** the full list.
++9. **The classmates sentence**, the longer one: "Other students cannot open your child's grades. In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown."
++10. to 14. **The sentences with only a document behind them**, which the owner stands behind as written:
++   - **M1, M14** (rubric map): the counts of standards with practice, of 10 December, with the date kept beside them until the outside curriculum specialist checks them.
++   - **F10** (family page): "Name, school ID number, class and teacher."
++   - **F13** (family page): "Students do not chat with AI in MathMaster, and AI does not grade their work."
++   - **F15** (family page): "MathMaster does not sell student information." Exactly so; nothing about renting or the future.
++   - **F16** (family page): the longer "what is kept" sentence.
 +
-+- Leader guide: "To reach MathMaster: [TO BE DECIDED BY THE OWNER]"
++Decided earlier: who gets each guide (group 10), the guide sentences of groups 11 and 12, and "does not sell" (group 13).
 +
-+## Still yours: five sentences about the administrator account
++## Nothing is left for the owner to answer on these pages
 +
-+All in the leader guide. You ruled that the guide says this plainly; these are the words.
++## People still needed before a page goes out
 +
-+1. "Today MathMaster has one administrator account, for the whole platform."
-+2. "It can open every student's records in every class: work, grades and supports."
-+3. "It can also change a student's record directly."
-+4. "Some of what it changes is written to an administrator log, and some is not. The application does not log who opens a record."
-+5. "Please do not ask for it to be used to look into a teacher's class."
-+
-+## Yours to choose
-+
-+- **What to call who runs MathMaster.** The code has one administrator account for the whole platform, so a second district has no administrator of its own. Both guides now say "the MathMaster administrator account". The family page: "…and the MathMaster administrator account, which runs the platform." Choose the words you want families and leaders to read.
-+- **How much the family page lists under "What is kept".** It now also names scratch work, time spent on a question, attendance posted in the gradebook, absence dates behind a moved deadline, conduct notes, and notes of contacts and messages with the family (row F16). The privacy draft and the data map list them. Keep the full list, or shorten it and say it is not complete.
-+
-+## Waiting on your choice
-+
-+- **A sentence about classmates** in the family guide. It is left out until you choose its words. In a class game a classmate can see a score.
-+
-+## Sentences with the weakest proof
-+
-+A document says each of these. No screen or test was found for them.
-+
-+- **M1, M14** (rubric map): the counts of standards with practice, from the summary of 10 December.
-+- **F10** (family guide): what is kept about a child, from the privacy draft.
-+- **F13** (family guide): "Students do not chat with AI in MathMaster, and AI does not grade their work", from the claims ledger.
-+- **F16** (family guide): the longer list of what is kept, from the privacy draft and the data map.
-+- **F15** (family guide): "MathMaster does not sell student information." This is your promise. The code cannot show it.
-+
-+## People you still need
-+
-+- **A certified appraiser**, for the rubric map.
-+- **A fluent Spanish reader**, for the Spanish page. It was written by an AI assistant.
-+- **The district**, which reads the family guide before it goes home.
++- **A certified appraiser**, for the rubric map, before any teacher is given it.
++- **A fluent Spanish reader**, for the Spanish page. It was written by an AI assistant, and the classmates sentence in it is new.
++- **The district**, which reads the family page before it goes home.
 +
 +## What the check does, and does not
 +
-+It fails when a listed sentence leaves a guide, when the product's words change, or when a switch the guides call off is turned on. It cannot tell whether a sentence is wise, lawful or well put. That is still you.
++It fails when a listed sentence leaves a guide, when the product's words change, or when a switch the guides call off is turned on. It cannot tell whether a sentence is wise, lawful or well put.
 diff --git a/docs/commercial/leader-guide.md b/docs/commercial/leader-guide.md
 new file mode 100644
-index 000000000..d77701282
+index 000000000..08b264174
 --- /dev/null
 +++ b/docs/commercial/leader-guide.md
 @@ -0,0 +1,149 @@
@@ -1120,13 +1118,13 @@ index 000000000..d77701282
 +
 +Ask the teacher first.
 +
-+To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
++To reach MathMaster: contact@mathmasterlearning.org
 +
 +---
 +
 +## Proof
 +
-+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
++*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `bf7f15a47688`; the test looks for the words, not the line.
 +
 +| | The guide says | Mark | Where the product shows it | Screen or test |
 +|---|---|---|---|---|
@@ -32040,7 +32038,7 @@ HcmV?d00001
 
 diff --git a/docs/commercial/state-rubric-map.md b/docs/commercial/state-rubric-map.md
 new file mode 100644
-index 000000000..aaa192a4b
+index 000000000..db0a94e4f
 --- /dev/null
 +++ b/docs/commercial/state-rubric-map.md
 @@ -0,0 +1,166 @@
@@ -32172,7 +32170,7 @@ index 000000000..aaa192a4b
 +
 +## Proof
 +
-+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
++*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `bf7f15a47688`; the test looks for the words, not the line.
 +
 +| | The guide says | Mark | Where the product shows it | Screen or test |
 +|---|---|---|---|---|
@@ -32194,8 +32192,8 @@ index 000000000..aaa192a4b
 +| M16 | No. There are two kinds of account: student and teacher | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
 +| M17 | The product's words still say STAAR | On main | `src/TexasStandardsDashboard.jsx:342` | Screen: Teacher: TEKS & Mastery, the line under the title |
 +| M18 | An action the teacher took in class, such as "Small-group candidate" | On main | `src/components/teacher/LiveClassMonitor.jsx:345` | Screen: Teacher: Live Class |
-+| M19 | Dated actions and notes for one student | On main | `src/components/teacher/StudentProfileDrawer.jsx:281` | Screen: Teacher: a student's page; `tests/platform/studentSupportMonitoring.test.mjs` |
-+| M20 | One student's work, grades and supports over a period | On main | `src/components/teacher/StudentProfileDrawer.jsx:249` | Screen: Teacher: a student's page, Open case review |
++| M19 | Dated actions and notes for one student | On main | `src/components/teacher/StudentProfileDrawer.jsx:282` | Screen: Teacher: a student's page; `tests/platform/studentSupportMonitoring.test.mjs` |
++| M20 | One student's work, grades and supports over a period | On main | `src/components/teacher/StudentProfileDrawer.jsx:250` | Screen: Teacher: a student's page, Open case review |
 +| M21 | Each logged contact, with an export | On main | `src/components/teacher/ParentContactCenter.jsx:130` | Screen: Teacher: Parent Contacts; `tests/platform/parentContactCenter.test.mjs` |
 +| M22 | A grade change with its reason | On main | `src/components/teacher/StudentResponseInspector.jsx:21` | Screen: Teacher: a student's answer, Inspect Response; `tests/platform/applyCorrectedGradeNeverLowers.test.mjs` |
 +| M23 | It can only raise a grade | On main | `docs/RECOVERY_V2_TEACHER_GUIDE.md:19` | `tests/platform/recoveryV2StudentJourney.test.mjs` |
@@ -32212,10 +32210,10 @@ index 000000000..aaa192a4b
 +- The legal research says not to print a T-TESS dimension number in the product or in sales material (R4's lane page). This page names dimensions, which is why it is not sales material.
 diff --git a/docs/handoffs/lanes/commercial-guides.md b/docs/handoffs/lanes/commercial-guides.md
 new file mode 100644
-index 000000000..74d917a6c
+index 000000000..422261016
 --- /dev/null
 +++ b/docs/handoffs/lanes/commercial-guides.md
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,103 @@
 +# Lane page: rubric map, leader guide and family guide
 +
 +**These are DRAFTS for the owner. Nothing is published, merged or deployed.** Documents, pictures and one test. No product code, no switch.
@@ -32240,8 +32238,8 @@ index 000000000..74d917a6c
 +| `docs/commercial/leader-guide.md` | A principal or coordinator: the administrator account, then the first week, day by day, with five pictures |
 +| `docs/commercial/family-guide.md` | One page the district hands to families |
 +| `docs/commercial/family-guide.es.md` | The same page in Spanish. **Draft for a fluent reader's check** |
-+| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the five sentences still open and the weakest proofs |
-+| `docs/commercial/guides-claims.json` | The 55 facts the guides state: sentence, mark, the product's words, and the screen or test |
++| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: what the owner decided, and who must still read each page |
++| `docs/commercial/guides-claims.json` | The 56 facts the guides state: sentence, mark, the product's words, and the screen or test |
 +| `tests/platform/commercialGuidesClaims.test.mjs` | The check, 14 tests |
 +| `docs/commercial/pictures/leader-guide/` | The five pictures |
 +
@@ -32255,6 +32253,10 @@ index 000000000..74d917a6c
 +6. The test reads the teacher menu's names from `src/platform/teacher/teacherTabLabels.js` when that file exists, and from the sidebar otherwise.
 +
 +Also, from audit nine's own faults that the test missed: it now fails if Warm-Up, Classwork or Practice stops allowing 3 tries, if a family page claims its list is complete, and if the menu gains "All Teachers". Picture 3 still ends before the Eventual column; the guide says so. It was not retaken.
++
++## The owner's "yes to all fourteen" (24 December)
++
++The fourteen items are listed in `docs/commercial/guides-sentences-for-the-owner.md`. Written in: the company contact address in the leader guide's last line, and only there (the check allows that one address in that one place); the longer classmates sentence on the family page in both languages (claim F17). The other twelve were already the pages' words. No blank is left in any guide.
 +
 +## The check
 +
@@ -32282,7 +32284,7 @@ index 000000000..74d917a6c
 +
 +## Checks
 +
-+- **Every claim's words were found by a script** in the named file, on this branch and on `main` at `e9327740ce0d`. The proof tables' line numbers are that `main`'s.
++- **Every claim's words were found by a script** in the named file, on this branch and on `main` at `bf7f15a47688`. The proof tables' line numbers are that `main`'s.
 +- **The pictures.** The demo school was run on this machine only. Its files are on `claude/district-platform-phase2` at `f5ce6a633`. `main`'s `src/` and `functions/` at `870b3d781` were put under them, with one module the demo's set-up needs (`src/platform/algebra/committedWorkSteps.js`, which `main` lacks). Chromium, 1366 by 768, at double resolution. The browser's clock was set to a school morning so the class times read as a school day. Each picture was looked at.
 +- **No picture shows a real person, school or district.** The names are the demo school's invented ones.
 +- **No email address, phone number or street address** is in any of the files (searched).
@@ -32317,10 +32319,10 @@ index 000000000..74d917a6c
 +- A leader has nowhere to start. There is no page in the product that says what a principal can and cannot see.
 diff --git a/tests/platform/commercialGuidesClaims.test.mjs b/tests/platform/commercialGuidesClaims.test.mjs
 new file mode 100644
-index 000000000..0e6ab749c
+index 000000000..ff0d0c8cc
 --- /dev/null
 +++ b/tests/platform/commercialGuidesClaims.test.mjs
-@@ -0,0 +1,263 @@
+@@ -0,0 +1,272 @@
 +// THE COMMERCIAL GUIDES SAY ONLY WHAT THE PRODUCT SHOWS
 +// (docs/commercial/state-rubric-map.md, leader-guide.md, family-guide.md and
 +// its Spanish draft; docs/handoffs/lanes/commercial-guides.md).
@@ -32368,6 +32370,9 @@ index 000000000..0e6ab749c
 +const OWNER_PAGE = `${DIR}guides-sentences-for-the-owner.md`;
 +const SPANISH = `${DIR}family-guide.es.md`;
 +const OWNER_BLANK = '[TO BE DECIDED BY THE OWNER]';
++// The one published company address (the owner's choice of 16 December, and his yes of 24 December to
++// its use in the leader guide). No person's own address is ever on a page.
++const COMPANY_ADDRESS = 'contact@mathmasterlearning.org';
 +const MARKS = ['on main', 'built, switch off', 'not built'];
 +
 +const { guides } = JSON.parse(read(`${DIR}guides-claims.json`));
@@ -32444,7 +32449,7 @@ index 000000000..0e6ab749c
 +});
 +
 +test('every listed sentence is in its guide, and names its mark and its proof', () => {
-+  assert.ok(allClaims.length >= 55, 'the list has lost claims');
++  assert.ok(allClaims.length >= 56, 'the list has lost claims');
 +  const ids = new Set();
 +  for (const claim of allClaims) {
 +    assert.ok(!ids.has(claim.id), `${claim.id} is listed twice`);
@@ -32513,18 +32518,21 @@ index 000000000..0e6ab749c
 +  }
 +});
 +
-+test('no guide holds a contact detail, and only the leader guide leaves a blank', () => {
++test('the only contact detail in any guide is the company address, once, in the leader guide', () => {
 +  for (const path of [...guideNames.map((guide) => DIR + guide), SPANISH, OWNER_PAGE]) {
-+    const text = read(path);
-+    assert.doesNotMatch(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/, `${path}: an email address`);
++    const text = read(path).split(COMPANY_ADDRESS).join('');
++    assert.doesNotMatch(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/, `${path}: an email address that is not the company's`);
 +    assert.doesNotMatch(text, /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/, `${path}: a phone number`);
 +    assert.doesNotMatch(text, /https?:\/\/|www\./, `${path}: a web address`);
 +  }
-+  assert.equal(read(`${DIR}leader-guide.md`).split(OWNER_BLANK).length - 1, 1, 'the leader guide leaves one blank: how to reach MathMaster');
++  assert.equal(read(`${DIR}leader-guide.md`).split(COMPANY_ADDRESS).length - 1, 1, 'the leader guide gives the company address once');
++  assert.match(read(`${DIR}leader-guide.md`), new RegExp(`\\nTo reach MathMaster: ${COMPANY_ADDRESS.replace('.', '\\.')}\\n`));
 +  for (const path of [`${DIR}family-guide.md`, SPANISH, `${DIR}state-rubric-map.md`]) {
++    assert.ok(!read(path).includes(COMPANY_ADDRESS), `${path}: the owner allowed the address in the leader guide only`);
++  }
++  for (const path of [...guideNames.map((guide) => DIR + guide), SPANISH]) {
 +    assert.ok(!read(path).includes(OWNER_BLANK), `${path}: a blank nobody listed`);
 +  }
-+  assert.ok(read(OWNER_PAGE).includes(OWNER_BLANK), 'the owner\'s page names the blank');
 +});
 +
 +test('no guide uses a phrase the state wording rules forbid', () => {
@@ -32566,11 +32574,14 @@ index 000000000..0e6ab749c
 +    assert.doesNotMatch(visitorPart(read(path)), /\brent|never sell|will not sell|will never|alquil|nunca vender/i, path);
 +    // The list of what is kept never claims to be complete.
 +    assert.doesNotMatch(visitorPart(read(path)), /nothing else|no other (data|information|records)|only these|nada más|ninguna otra/i, path);
-+    // No sentence about classmates until he chooses one, and none about former teachers until that rule is built.
-+    assert.doesNotMatch(visitorPart(read(path)), /other students|classmate|former teacher|otros estudiantes|compañeros/i, path);
++    // None about former teachers until that rule is built.
++    assert.doesNotMatch(visitorPart(read(path)), /former teacher|maestros? anterior/i, path);
 +    assert.doesNotMatch(visitorPart(read(path)), /\bgoal|\bmeta\b|\bmetas\b|parent (account|login|portal)|new student view/i, path);
 +  }
 +  for (const claim of guides['family-guide.md']) assert.equal(claim.mark, 'on main', `${claim.id} is not on main`);
++  // The sentence about classmates is the longer one the owner chose: never the short half alone.
++  assert.ok(plain(visitorPart(read(`${DIR}family-guide.md`))).includes('Other students cannot open your child\'s grades. In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown.'));
++  assert.ok(read(SPANISH).includes('En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida'));
 +});
 +
 +test('every picture a guide shows is in the repository', () => {

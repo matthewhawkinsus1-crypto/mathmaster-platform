@@ -734,6 +734,23 @@
     "documentOnly": true
    },
    {
+    "id": "F17",
+    "says": "In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/privacy-at-a-glance-draft.md",
+      "has": "the teacher chooses whether game names or real names are shown"
+     },
+     {
+      "file": "src/components/liveChallenge/LiveChallengeTeacher.jsx",
+      "has": "Code Names (default)"
+     }
+    ],
+    "screen": "Teacher: Live Challenge, the names setting",
+    "test": "tests/platform/liveChallenge.test.mjs"
+   },
+   {
     "id": "F13",
     "says": "Students do not chat with AI in MathMaster, and AI does not grade their work.",
     "mark": "on main",

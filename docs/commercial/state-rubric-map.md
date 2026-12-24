@@ -126,7 +126,7 @@ The pilot rubric is still being changed [R3]. The same evidence would sit under 
 
 ## Proof
 
-*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `bf7f15a47688`; the test looks for the words, not the line.
 
 | | The guide says | Mark | Where the product shows it | Screen or test |
 |---|---|---|---|---|
@@ -148,8 +148,8 @@ The pilot rubric is still being changed [R3]. The same evidence would sit under 
 | M16 | No. There are two kinds of account: student and teacher | On main | `functions/shared/rolePolicy.mjs:15` | `tests/platform/rolePolicy.test.mjs` |
 | M17 | The product's words still say STAAR | On main | `src/TexasStandardsDashboard.jsx:342` | Screen: Teacher: TEKS & Mastery, the line under the title |
 | M18 | An action the teacher took in class, such as "Small-group candidate" | On main | `src/components/teacher/LiveClassMonitor.jsx:345` | Screen: Teacher: Live Class |
-| M19 | Dated actions and notes for one student | On main | `src/components/teacher/StudentProfileDrawer.jsx:281` | Screen: Teacher: a student's page; `tests/platform/studentSupportMonitoring.test.mjs` |
-| M20 | One student's work, grades and supports over a period | On main | `src/components/teacher/StudentProfileDrawer.jsx:249` | Screen: Teacher: a student's page, Open case review |
+| M19 | Dated actions and notes for one student | On main | `src/components/teacher/StudentProfileDrawer.jsx:282` | Screen: Teacher: a student's page; `tests/platform/studentSupportMonitoring.test.mjs` |
+| M20 | One student's work, grades and supports over a period | On main | `src/components/teacher/StudentProfileDrawer.jsx:250` | Screen: Teacher: a student's page, Open case review |
 | M21 | Each logged contact, with an export | On main | `src/components/teacher/ParentContactCenter.jsx:130` | Screen: Teacher: Parent Contacts; `tests/platform/parentContactCenter.test.mjs` |
 | M22 | A grade change with its reason | On main | `src/components/teacher/StudentResponseInspector.jsx:21` | Screen: Teacher: a student's answer, Inspect Response; `tests/platform/applyCorrectedGradeNeverLowers.test.mjs` |
 | M23 | It can only raise a grade | On main | `docs/RECOVERY_V2_TEACHER_GUIDE.md:19` | `tests/platform/recoveryV2StudentJourney.test.mjs` |

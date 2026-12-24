@@ -45,6 +45,9 @@ const THIS_TEST = 'tests/platform/commercialGuidesClaims.test.mjs';
 const OWNER_PAGE = `${DIR}guides-sentences-for-the-owner.md`;
 const SPANISH = `${DIR}family-guide.es.md`;
 const OWNER_BLANK = '[TO BE DECIDED BY THE OWNER]';
+// The one published company address (the owner's choice of 16 December, and his yes of 24 December to
+// its use in the leader guide). No person's own address is ever on a page.
+const COMPANY_ADDRESS = 'contact@mathmasterlearning.org';
 const MARKS = ['on main', 'built, switch off', 'not built'];
 
 const { guides } = JSON.parse(read(`${DIR}guides-claims.json`));
@@ -121,7 +124,7 @@ test('the owner\'s rulings on who gets each guide are at the top of it', () => {
 });
 
 test('every listed sentence is in its guide, and names its mark and its proof', () => {
-  assert.ok(allClaims.length >= 55, 'the list has lost claims');
+  assert.ok(allClaims.length >= 56, 'the list has lost claims');
   const ids = new Set();
   for (const claim of allClaims) {
     assert.ok(!ids.has(claim.id), `${claim.id} is listed twice`);
@@ -190,18 +193,21 @@ test('the rubric map marks every row of what the product does', () => {
   }
 });
 
-test('no guide holds a contact detail, and only the leader guide leaves a blank', () => {
+test('the only contact detail in any guide is the company address, once, in the leader guide', () => {
   for (const path of [...guideNames.map((guide) => DIR + guide), SPANISH, OWNER_PAGE]) {
-    const text = read(path);
-    assert.doesNotMatch(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/, `${path}: an email address`);
+    const text = read(path).split(COMPANY_ADDRESS).join('');
+    assert.doesNotMatch(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/, `${path}: an email address that is not the company's`);
     assert.doesNotMatch(text, /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/, `${path}: a phone number`);
     assert.doesNotMatch(text, /https?:\/\/|www\./, `${path}: a web address`);
   }
-  assert.equal(read(`${DIR}leader-guide.md`).split(OWNER_BLANK).length - 1, 1, 'the leader guide leaves one blank: how to reach MathMaster');
+  assert.equal(read(`${DIR}leader-guide.md`).split(COMPANY_ADDRESS).length - 1, 1, 'the leader guide gives the company address once');
+  assert.match(read(`${DIR}leader-guide.md`), new RegExp(`\\nTo reach MathMaster: ${COMPANY_ADDRESS.replace('.', '\\.')}\\n`));
   for (const path of [`${DIR}family-guide.md`, SPANISH, `${DIR}state-rubric-map.md`]) {
+    assert.ok(!read(path).includes(COMPANY_ADDRESS), `${path}: the owner allowed the address in the leader guide only`);
+  }
+  for (const path of [...guideNames.map((guide) => DIR + guide), SPANISH]) {
     assert.ok(!read(path).includes(OWNER_BLANK), `${path}: a blank nobody listed`);
   }
-  assert.ok(read(OWNER_PAGE).includes(OWNER_BLANK), 'the owner\'s page names the blank');
 });
 
 test('no guide uses a phrase the state wording rules forbid', () => {
@@ -243,11 +249,14 @@ test('the family pages promise nothing that is switched off, and nothing the own
     assert.doesNotMatch(visitorPart(read(path)), /\brent|never sell|will not sell|will never|alquil|nunca vender/i, path);
     // The list of what is kept never claims to be complete.
     assert.doesNotMatch(visitorPart(read(path)), /nothing else|no other (data|information|records)|only these|nada más|ninguna otra/i, path);
-    // No sentence about classmates until he chooses one, and none about former teachers until that rule is built.
-    assert.doesNotMatch(visitorPart(read(path)), /other students|classmate|former teacher|otros estudiantes|compañeros/i, path);
+    // None about former teachers until that rule is built.
+    assert.doesNotMatch(visitorPart(read(path)), /former teacher|maestros? anterior/i, path);
     assert.doesNotMatch(visitorPart(read(path)), /\bgoal|\bmeta\b|\bmetas\b|parent (account|login|portal)|new student view/i, path);
   }
   for (const claim of guides['family-guide.md']) assert.equal(claim.mark, 'on main', `${claim.id} is not on main`);
+  // The sentence about classmates is the longer one the owner chose: never the short half alone.
+  assert.ok(plain(visitorPart(read(`${DIR}family-guide.md`))).includes('Other students cannot open your child\'s grades. In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown.'));
+  assert.ok(read(SPANISH).includes('En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida'));
 });
 
 test('every picture a guide shows is in the repository', () => {

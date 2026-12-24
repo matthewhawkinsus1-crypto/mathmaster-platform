@@ -25,7 +25,7 @@ Puede pedirle a su hijo o hija: "Muéstrame una pregunta que contestaste bien de
 
 **¿Qué información se guarda sobre mi hijo o hija?** Nombre, número de identificación escolar, clase y maestro. Su trabajo de matemáticas: respuestas, pasos, trabajo de borrador, intentos, tiempo dedicado a una pregunta, puntajes y calificaciones. Si la escuela los ha registrado, apoyos de aprendizaje como tiempo adicional o lectura en voz alta. Si el maestro usa estas funciones: la asistencia que el maestro ha registrado en el registro de calificaciones de la escuela, las fechas de una ausencia cuando se cambió una fecha de entrega por ella, notas de conducta en clase, y notas de los contactos y mensajes con su familia.
 
-**¿Quién puede verla?** Su hijo o hija, su maestro o maestros de matemáticas, y la cuenta de administrador de MathMaster, que opera la plataforma.
+**¿Quién puede verla?** Su hijo o hija, su maestro o maestros de matemáticas, y la cuenta de administrador de MathMaster, que opera la plataforma. Otros estudiantes no pueden abrir las calificaciones de su hijo o hija. En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida; el maestro elige si se muestran nombres de juego o nombres reales.
 
 **¿Hay anuncios?** No. MathMaster no muestra publicidad. MathMaster no vende información de los estudiantes.
 

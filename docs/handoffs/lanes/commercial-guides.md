@@ -22,8 +22,8 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 | `docs/commercial/leader-guide.md` | A principal or coordinator: the administrator account, then the first week, day by day, with five pictures |
 | `docs/commercial/family-guide.md` | One page the district hands to families |
 | `docs/commercial/family-guide.es.md` | The same page in Spanish. **Draft for a fluent reader's check** |
-| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: the blank, the five sentences still open and the weakest proofs |
-| `docs/commercial/guides-claims.json` | The 55 facts the guides state: sentence, mark, the product's words, and the screen or test |
+| `docs/commercial/guides-sentences-for-the-owner.md` | One phone-sized page: what the owner decided, and who must still read each page |
+| `docs/commercial/guides-claims.json` | The 56 facts the guides state: sentence, mark, the product's words, and the screen or test |
 | `tests/platform/commercialGuidesClaims.test.mjs` | The check, 14 tests |
 | `docs/commercial/pictures/leader-guide/` | The five pictures |
 
@@ -37,6 +37,10 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 6. The test reads the teacher menu's names from `src/platform/teacher/teacherTabLabels.js` when that file exists, and from the sidebar otherwise.
 
 Also, from audit nine's own faults that the test missed: it now fails if Warm-Up, Classwork or Practice stops allowing 3 tries, if a family page claims its list is complete, and if the menu gains "All Teachers". Picture 3 still ends before the Eventual column; the guide says so. It was not retaken.
+
+## The owner's "yes to all fourteen" (24 December)
+
+The fourteen items are listed in `docs/commercial/guides-sentences-for-the-owner.md`. Written in: the company contact address in the leader guide's last line, and only there (the check allows that one address in that one place); the longer classmates sentence on the family page in both languages (claim F17). The other twelve were already the pages' words. No blank is left in any guide.
 
 ## The check
 
@@ -64,7 +68,7 @@ Also, from audit nine's own faults that the test missed: it now fails if Warm-Up
 
 ## Checks
 
-- **Every claim's words were found by a script** in the named file, on this branch and on `main` at `e9327740ce0d`. The proof tables' line numbers are that `main`'s.
+- **Every claim's words were found by a script** in the named file, on this branch and on `main` at `bf7f15a47688`. The proof tables' line numbers are that `main`'s.
 - **The pictures.** The demo school was run on this machine only. Its files are on `claude/district-platform-phase2` at `f5ce6a633`. `main`'s `src/` and `functions/` at `870b3d781` were put under them, with one module the demo's set-up needs (`src/platform/algebra/committedWorkSteps.js`, which `main` lacks). Chromium, 1366 by 768, at double resolution. The browser's clock was set to a school morning so the class times read as a school day. Each picture was looked at.
 - **No picture shows a real person, school or district.** The names are the demo school's invented ones.
 - **No email address, phone number or street address** is in any of the files (searched).

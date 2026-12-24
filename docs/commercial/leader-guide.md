@@ -110,13 +110,13 @@ Ask a student to show you their own **Grades** page. A teacher cannot open that 
 
 Ask the teacher first.
 
-To reach MathMaster: **[TO BE DECIDED BY THE OWNER]**
+To reach MathMaster: contact@mathmasterlearning.org
 
 ---
 
 ## Proof
 
-*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `e9327740ce0d`; the test looks for the words, not the line.
+*For the reviewer. Take this part out before the page is given to anyone.* Every row is also in `docs/commercial/guides-claims.json`, and `tests/platform/commercialGuidesClaims.test.mjs` fails if a sentence here leaves the guide or the product stops showing it. Line numbers are `main`'s at `bf7f15a47688`; the test looks for the words, not the line.
 
 | | The guide says | Mark | Where the product shows it | Screen or test |
 |---|---|---|---|---|
