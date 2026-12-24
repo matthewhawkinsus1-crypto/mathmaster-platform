@@ -101,6 +101,13 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 10:21 UTC: Live Challenge is clean, on the labels, as it would land after them.** `a5fe6f5cbc20666db5ee5a2d5a8599fadedf8702613938dbbebcfe66a2038679`, main `df50a21a8c9c`, tree `9473ba41d6031f905e10ee162c2bfa56a784b5fa`.
+  - Platform suite 22,907 tests, 0 fail, 2 skipped; tools 2,035 pass; 16 plain checks and lint exit 0; ledger 0, `switchLedger.test.mjs` 14 of 14. First load against `df50a21a8c9c`: 0, -14 and -24 bytes.
+  - All 38 emulator suites: 1,783 tests, 0 fail. The 27th was cut off by my run's time limit and was run again whole; the rest ran once.
+  - Browser, rig `ea9fbd901`, no alarm: `live-challenge-option-b/browser` and `student-pass3-emulator-journeys/pass3-live-challenge-shell` pass.
+  - Audit two: TAKE. **It waits for the owner's yes, for the labels to land first, and for no round or dry run to be open at the deploy.**
+  - **The empty-list trap:** my scripts are checked. Three old ones gave a computed list to `node --test`; they now go through one guard that refuses an empty list, a name that is no file, and any emulator or integration suite. Each refusal was tried.
+
 - **2026-12-24 09:43 UTC: the labels patch is clean, alone, as it would land.** Main moved to `96734c77e0d3` (#928); every patch still applies there.
   - **Labels** `d62fd23b6659e27049e2db869c1689e71d5968266b7c3c04e168cce7b6a05e34`, on main `df50a21a8c9c` (green on its own CI), tree `955b4156e917709e124fb0162da37432f616bd2b`: platform suite 22,899 tests, 0 fail, 2 skipped; tools 2,035 pass; 16 plain checks and lint exit 0; ledger 0, `switchLedger.test.mjs` 14 of 14; `every-question-renders` passes, rig `ea9fbd901`, no alarm.
   - Its first load against `df50a21a8c9c`: sign-in 137,041 to 137,039 bytes, student Home 707,037 to 707,002, teacher Home 821,741 to 821,706. No server function, rule or index changes, so no emulator suite is owed. Audit two: TAKE. **It waits for the owner's yes and nothing else.**
