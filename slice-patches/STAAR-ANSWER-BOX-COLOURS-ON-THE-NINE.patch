@@ -1,0 +1,192 @@
+From ce5bf5495d2c5ffe118262311986d8dbb983af15 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:32 +0000
+Subject: [PATCH 1/2] STAAR view: an answer box takes the student's colour
+ choice
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/staar-answer-box-colours.md         | 25 +++++++++
+ src/components/staar/StaarShell.css           | 11 ++++
+ .../assignmentChromeJourneys.mjs              | 53 +++++++++++++++++++
+ tests/platform/staarShell.test.mjs            | 21 ++++++++
+ 4 files changed, 110 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/staar-answer-box-colours.md
+
+diff --git a/docs/plans/switch-ledger/notes/staar-answer-box-colours.md b/docs/plans/switch-ledger/notes/staar-answer-box-colours.md
+new file mode 100644
+index 000000000..4f03cd2a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-answer-box-colours.md
+@@ -0,0 +1,25 @@
++# STAAR view: an answer box takes the student's colour choice (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. **Held: it waits for the owner's own yes.** Colours only.
++
++**What was wrong:** STAAR view lets a student choose colours. The question took them and the answer box did not, so what a student typed stayed dark gray. Words need 4.5 to 1:
++
++| Choice | Typed, before | Typed, after | Sample, before | Sample, after |
++| --- | --- | --- | --- | --- |
++| White on Black | 1.30 | 21.00 | 4.34 | 13.08 |
++| White on Red | 1.61 | 10.01 | 2.07 | 6.64 |
++| Yellow on Blue | 1.01 | 14.91 | 3.31 | 9.32 |
++| Gray on Green | 14.37 | 10.15 | 4.31 | 5.73 |
++| Black on Light Blue | 11.96 | 15.60 | 3.59 | 10.32 |
++| Black on Light Magenta | 11.61 | 15.14 | 3.49 | 10.11 |
++| Black on Light Yellow | 15.66 | 20.43 | 4.70 | 12.41 |
++| Red on White | 16.10 | 7.38 | 4.83 | 5.59 |
++| Black on White | 16.10 | 21.00 | 4.83 | 12.63 |
++
++These are worked out from the colours, in a light browser.
++
++**What changes:** the box, what is typed, its sample and its cursor take the choice. The sample is the same colour, paler. **A marked box keeps the choice's ground too:** its pale red or green fill would sit under white or yellow words. The box's edge and the words beside it still tell the verdict.
++
++**What does not:** the standard colours, the ordinary screen, the tools' own windows, marking.
++
++Held by `staarShell.test.mjs`, for all nine, and by `staarBoxColours` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, in a light and a dark browser, while answering, marked wrong and marked right.
+diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
+index 15beac01e..e9c617ff7 100644
+--- a/src/components/staar/StaarShell.css
++++ b/src/components/staar/StaarShell.css
+@@ -82,8 +82,19 @@
+   --mm-border: var(--staar-fg);
+   --mm-border-strong: var(--staar-fg);
+   --mm-tint-border: var(--staar-fg);
++  /* An answer box too: it kept its own dark text, 1.01 to 1 against Yellow on Blue. Its sample is the same colour, paler. */
++  --mm-input-bg: var(--staar-bg);
++  --mm-input-text: var(--staar-fg);
++  --mm-input-placeholder: color-mix(in srgb, var(--staar-fg) 80%, var(--staar-bg));
+   color: var(--staar-fg);
+ }
++/* Marked right or wrong, the box stays on that ground: the pale fill it takes would sit under white or yellow words. Its
++   edge and the words beside it tell the verdict. */
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll :is(math-field, input, textarea) {
++  --caret-color: var(--staar-fg);
++  --mm-error-subtle: var(--staar-bg);
++  --mm-success-subtle: var(--staar-bg);
++}
+ .staar-shell[data-staar-scheme='blackOnWhite'] { --staar-bg: #ffffff; --staar-fg: #000000; }
+ .staar-shell[data-staar-scheme='grayOnGreen'] { --staar-bg: #ccffcc; --staar-fg: #3a3a3a; }
+ .staar-shell[data-staar-scheme='lightBlue'] { --staar-bg: #c6e2f5; --staar-fg: #000000; }
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1065a7cc9..9c497c090 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -757,6 +757,59 @@ if (wanted('sampleIsPaleInDark')) {
+   }
+ }
+ 
++/* --------------------------------------------------- staarBoxColours */
++// staarBoxColours: in STAAR view, whatever colours the student has chosen, what they type in an answer box, its sample
++// and its cursor can be read: 4.5 to 1 for words and 3 to 1 for the cursor, in a light and a dark browser.
++if (wanted('staarBoxColours')) {
++  for (const colorScheme of ['light', 'dark']) {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, colorScheme });
++    const page = await context.newPage();
++    await page.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++    const field = page.locator('.staar-scroll math-field').first();
++    await field.waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(800);
++    // A sample in the box to read, as an author writes one; then an answer.
++    const read = () => field.evaluate((box) => {
++      const rgb = (value) => { const pad = document.createElement('canvas'); pad.width = 1; pad.height = 1; const pen = pad.getContext('2d'); pen.fillStyle = value; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data]; };
++      const light = ([r, g, b]) => { const part = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4); return 0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b); };
++      const against = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100; };
++      let ground = [0, 0, 0, 0];
++      for (let node = box; node && ground[3] < 255; node = node.parentElement) ground = rgb(getComputedStyle(node).backgroundColor);
++      const style = getComputedStyle(box);
++      const probe = document.createElement('i');
++      box.parentElement.append(probe);
++      const named = (name) => { probe.style.color = `var(${name})`; return rgb(getComputedStyle(probe).color); };
++      const seen = { typed: against(rgb(style.webkitTextFillColor), ground), sample: against(named('--mm-input-placeholder'), ground) };
++      // Read beside the box, never in it: anything added inside a math box makes it start again, empty.
++      probe.style.color = style.getPropertyValue('--caret-color');
++      seen.caret = against(rgb(getComputedStyle(probe).color), ground);
++      probe.remove();
++      return { ...seen, holds: box.value };
++    });
++    // While the student answers, then marked wrong, then marked right: a marked box takes a pale fill of its own.
++    const submit = async () => { await page.locator('.staar-scroll .mathmaster-desktop-action-bar-primary button').first().click(); await page.waitForTimeout(1800); };
++    for (const [answer, state] of [['25', 'answering'], ['25', 'marked wrong'], ['11', 'marked right']]) {
++      if (state === 'answering' || state === 'marked right') {
++        await field.click();
++        await page.keyboard.press('ControlOrMeta+a');
++        await page.keyboard.type(answer);
++      }
++      if (state !== 'answering') await submit();
++      for (const choice of ['default', 'blackOnWhite', 'grayOnGreen', 'lightBlue', 'lightMagenta', 'lightYellow', 'redOnWhite', 'whiteOnBlack', 'whiteOnRed', 'yellowOnBlue']) {
++        await page.getByRole('button', { name: /Settings/ }).first().click();
++        await page.locator(`.staar-shell input[value="${choice}"]`).check();
++        await page.keyboard.press('Escape');
++        await page.waitForTimeout(250);
++        const at = await read();
++        check(at.typed >= 4.5 && at.sample >= 4.5 && at.caret >= 3 && at.holds === answer, `${colorScheme}, ${choice}, ${state}: the answer is kept, and it, its sample and the cursor can be read`, JSON.stringify(at));
++        if (process.env.SCREENSHOTS && choice === 'yellowOnBlue') await page.screenshot({ path: `${process.env.SCREENSHOTS}/scheme-${colorScheme}-${state.replace(' ', '-')}.png`, caret: 'initial' });
++      }
++    }
++    check(await page.getByText('Correct', { exact: false }).count() > 0, `${colorScheme}: and the last answer was marked right`);
++    await context.close();
++  }
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/staarShell.test.mjs b/tests/platform/staarShell.test.mjs
+index 1ca098946..393b9785e 100644
+--- a/tests/platform/staarShell.test.mjs
++++ b/tests/platform/staarShell.test.mjs
+@@ -231,3 +231,24 @@ test('on the STAAR screen the work bar draws no second calculator, scratchpad or
+   const shell = read('src/components/staar/StaarShell.jsx');
+   assert.match(shell, /<StaarHostContext\.Provider value=\{hostContext\}>\{children\}<\/StaarHostContext\.Provider>/);
+ });
++
++test('in every colour choice an answer box takes the choice, and its words and sample are at least 4.5 to 1', () => {
++  const sheet = readFileSync(new URL('../../src/components/staar/StaarShell.css', import.meta.url), 'utf8');
++  const block = sheet.match(/\.staar-shell:not\(\[data-staar-scheme='default'\]\) \.staar-floating \{([\s\S]*?)\n\}/)[1];
++  assert.match(block, /--mm-input-bg: var\(--staar-bg\);/);
++  assert.match(block, /--mm-input-text: var\(--staar-fg\);/);
++  const share = Number(block.match(/--mm-input-placeholder: color-mix\(in srgb, var\(--staar-fg\) (\d+)%, var\(--staar-bg\)\);/)[1]) / 100;
++  const box = sheet.match(/\.staar-scroll :is\(math-field, input, textarea\) \{([\s\S]*?)\n\}/)[1];
++  assert.match(box, /--caret-color: var\(--staar-fg\);/);
++  assert.match(box, /--mm-error-subtle: var\(--staar-bg\);\s*--mm-success-subtle: var\(--staar-bg\);/, 'a marked box stays on the same ground');
++  const rgb = (hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
++  const light = (parts) => parts.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, v, at) => sum + v * [0.2126, 0.7152, 0.0722][at], 0);
++  const against = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
++  const choices = [...sheet.matchAll(/\[data-staar-scheme='(\w+)'\] \{ --staar-bg: (#\w{6}); --staar-fg: (#\w{6});/g)];
++  assert.equal(choices.length, 9);
++  for (const [, name, bg, fg] of choices) {
++    const [ground, ink] = [rgb(bg), rgb(fg)];
++    assert.ok(against(ink, ground) >= 4.5, `${name}: what is typed`);
++    assert.ok(against(ink.map((v, at) => v * share + ground[at] * (1 - share)), ground) >= 4.5, `${name}: its sample`);
++  }
++});
+-- 
+2.43.0
+
+
+From a46d332c48a77bc291ad5651e6e2695743962456 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:34 +0000
+Subject: [PATCH 2/2] Ledger: STAAR view: an answer box takes the student's
+ colour choice, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+new file mode 100644
+index 000000000..13bbd418f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
++{"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
++]
+-- 
+2.43.0
+
