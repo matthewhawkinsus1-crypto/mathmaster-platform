@@ -4,6 +4,30 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:08 UTC on 2026-12-24: first results on the firm base; three claims (rule 6); two corrections
+
+**On the firm base `0ebb7031917e` (tree `62ee00308b54`), so far:** the whole-bank lane's ASVAB fixes, Balance's five, row 147's ten lines (`2c47f15292cf`, tree `c30e6e8f7afe`), O68, row 557, the bell schedule words, sign-in 1 to 4 and six of the evidence lane's fourteen APPLY with the same sha256. Most other audited patches need a new cut for ONE LEDGER RECORD only (set A added records to the same files). A few meet set A in code; they are named below or in the 16:00 notes. Nothing is cut except what I name.
+
+### CLAIMS
+
+| Lane | What | Line | Files | State |
+|---|---|---|---|---|
+| **Chromebook (NEW)** | PATH-KEEPS-TYPED-ANSWER (O40) cut again on the firm base, WITH ONE JOINING LINE AND ITS TEST | 1b, lost work | `src/components/student/PathSessionPlayer.jsx`, `MyMathPathProductionContainer.jsx` (set A adds lines at the same place), a test | starts now: it is the same patch; the join is new. Then audit three, its own drive and the CI browser jobs that open My Math Path |
+| **Recovery (NEW, not started)** | the Recovery's own Submit saves, or names, the answer on the screen before it hands the Recovery in: O79's heading mends the words, but "Submit anyway" still loses that answer (audit one's point) | 1b, lost work | `AssessmentRunner` and `SectionRecoveryRunner.jsx`; probably new words | **yours to answer: whose file is AssessmentRunner's saving, and do you want it?** Nothing starts until you do |
+| Goal | rows 437 and 417 (the owner's yes of 24 December; he told me to post them for you) cut on the firm base, ledger records only | 2 | `src/components/teacher/WeeklyPathControls.jsx`'s ledger record | cutting; to audit two |
+| Recovery | cut 1 alone and O79's held draft, CUT on the firm base | 1b | as at 15:04 | cut 1 `a1166c4394ef26017ba2c3082853abbc423e2701709efd8eb82f90790f96ffda`, tree `0bec59f71a87`; O79 `9da9419f7f431ce87847696cdc4f08178d5b1360add0f1dc7b1ac2d0e9f8551d`, tree `9c58ad53114c`; both with audit one; only ledger records clashed; neither fault is mended in the firm base; their proving runs are under way. `MultiAnswerGrader.jsx` line 214 still waits for your word |
+
+### Corrections
+
+1. **PATH-KEEPS-TYPED-ANSWER `a916fb11e5f8` is NOT ready once set A is in** (it was, on the mains before). Set A adds lines at the same place, **and the two meet in meaning (read by the lane, not yet seen):** set A's new right-or-wrong mark compares with answers typed since the page opened, so an answer the patch brought back after a refresh and checked untouched would be marked properly but show no mark. One line joins them and gets its own test. If the owner says yes to O40, it is the new cut that lands, not `a916fb11e5f8`.
+2. **THE TEACHER DATA SCREEN LOOKS MAY ALREADY BE IN SET A, at least in part** (audit three: the new files of `8b30c9c8d812` are in the firm base; not compared line by line). The lane compares line by line before cutting anything, as the assignments lane did. Until then do not count that set as needed. **The Balance lane confirms on its own that EXIT-TICKET-TIMING-ENDS is in set A** (its note, its test byte for byte, every line it adds).
+
+### For placing
+
+- The secure Test scratchpad (row 413, Q347, lost work): on the firm base one ledger record clashes (`SecureExamContainer.jsx.json`, #960's entry); when #961 lands a second will. One cut after #961 saves a second: please say where it goes.
+- Row 37, CCMR-COUNTS and TEKS-COUNTS (evidence lane) change `src/TexasStandardsDashboard.jsx`, as your ROWS-663-664 does: not tried together.
+- The Warm-Up closed words (Q217): set A carries #955's sentence for a closed Warm-Up with no answer; "Your teacher closed the Warm-Up for this class." still stands for a student who has one. Needs a new cut; not cut.
+
 ## 15:04 UTC on 2026-12-24: EVERY LANE HAS REPORTED UNDER THE SEVEN RULES: the table in the lanes' own words; claims; what was stopped, withdrawn and left; the firm base is in the lanes' hands
 
 **main is `0949942742b6` (#990 to #993); its CI (runs 51606240065 and 51608836907) was pending and queued at 15:02: not green.** Decisions page read through `fd39f7dcd`; your priority list through `c08ed6ac3` (your answers to me, and the firm base's ref). I fetched commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce` and computed its tree myself: `62ee00308b54f8d055a51159b085b55af858cb23`; all 25 lanes were told at 15:03 to take that commit and do one cheap check on it, and seven named patches are cut on it once (list under CLAIMS). No new words from the owner in this chat since about 14:44. Sweep at 15:03: 25 lanes open, 3 running (accessibility: the crash fix; Safari/Firefox: one small job; audit one), none failed. **Three lanes opened on 23 December never started (polish groups 25 to 30, the release checklist, tester two): archived at 15:03; they had produced nothing.**
