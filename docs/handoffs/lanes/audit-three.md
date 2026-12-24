@@ -2,6 +2,35 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 13:29 UTC: screens that say when a late answer waits, second versions (P82, P81): both TAKE once the owner says yes
+
+**Covers:** `claude/lane-review-teacher-first-hour` at `ea5546ec2`, on main `8397800f19fe`. They replace `b0b2fc9a865e` and `2d3ede31c492`. Trees alone are the lane's.
+
+| Draft | sha256 | Tree alone | Verdict |
+| --- | --- | --- | --- |
+| P82 `export-says-late-answers-wait-2` | `ad53a1698906` | `98ba08607cd3` | **TAKE once the owner says yes** |
+| P81 `grades-say-late-answer-waits-3` | `9a947594d8e3` | `0eac0728bfba` | **TAKE once the owner says yes** |
+| Both (mine; the lane gives none on this main) | | `09c160d320f8` | |
+
+**My three notes are answered:** a test for the list cut short; "on Home after class" in the usual view; an assignment with more time given. And the results page now follows Grades.
+
+**Seen,** both together, in the real app on the emulators (rig `c9c920b3c9`, no alarm), 1366 by 768, made-up school, the server's own decisions:
+
+- **Results page.** Only a late answer: "Waiting for your teacher", "Nothing counted yet", "The grade above can still change: your teacher will decide if your late answer counts." One in time: 50%, and the same sentence. Nothing sent, and all in time: word for word main's.
+- **Grades** as before. With more time given and no decision: "Waiting for your teacher", counted as pending and not as missing.
+- **Grade Export** in the classic and the new view, as in my first reading, with the new place in the classic one. The number of grades and of files is the same. Refused, it says "Late answers could not be checked."
+
+**Tests:** ledger 0, order test and own tests on each. Six breaks of mine, each red. First load by content: 0, 0, 0, no file changed.
+
+**For the owner to know, none a condition**
+
+1. When the teacher gives more time before deciding, one page of Grades says two things: the row says the answer is waiting, and "Ways to raise your grade" still says the lesson "is missing. Late work is open until …". The second is main's, and the student may use it.
+2. On the results page the list of questions still says "No answer recorded" for the answer that waits, as the lane says. It comes from the server.
+3. The lane saw, once, the first Grades after a student reconnects show the device's own mark beside "is not in this grade yet". The number is main's. For that one view the sentence is untrue; a reload cures it. I did not see it.
+4. An Export screen opened before the answer arrives says "ready to export" until it is opened again.
+
+**Not run:** the full suite and browser jobs on this main (the lane's nine jobs are on `45f9341d7e24`), 390 wide, the classic Home during a class.
+
 ## 24 December 2026, 13:23 UTC: main 8397800f19fe: the landing set and the late Test answers CONFIRMED; row 147's earlier confirmation VOID
 
 **Row 147, my mistake.** I confirmed `8e60c3ccabf3` and wrote that its records differed only in place. I had not compared what each record says. One, for a sentence the owner has not answered (O28), said the owner had said yes. The lane found it, not I. That confirmation is void. By the lane's word the patch is being cut again, and I hold my reading of `c59aa1e82dce`.
