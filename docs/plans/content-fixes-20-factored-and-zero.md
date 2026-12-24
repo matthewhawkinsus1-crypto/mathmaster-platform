@@ -15,6 +15,8 @@
 
 The first cut only removed the entry. Audit ten found that it lost a right answer, `(10+x)8`. The setting keeps it, and also `8(1*x+10)`, which main refuses.
 
+The setting is a little kinder than main: `4(3x+2+1)` and `2*2(3x+3)` are right for `4(3x+3)`. Audit ten accepts both. Its final verdict comes on the last cut, with a full run that has 0 failed.
+
 **Proof**
 
 - Marked by the server's own code, before and after, with the key, six other factored forms and eight wrong answers. The new tests are red on the old bank.
