@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WEEKLY-PATH-NO-EMPTY-CHOICE `838bdd7160d9…` (polish row 417) | **TAKE**, once the owner says yes to the words and the list. One question for the owner: the choice that stays, "Your picks first, then MathMaster", does nothing either |
+| WEEKLY-PATH-PRACTICE-EXISTS (Q253), cut with my change `8d75f6153d32…` | **CONFIRMED: TAKE**, once the owner says yes. On the newest main `0a3b8d6fd52d` it **needs a re-cut**: two record files clash, no code |
 | COMBINED-NINETEEN `d2a546340d01…` and ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…` | **TAKE stands**, once the owner says yes to the look and the last 45 browser jobs on `5083a3cd6aac` are green. Four red so far, red on main alone too; they must be green in GitHub's CI on the pull request |
 | LETTER-ALONE-FINISHES `7dcef7d59c60…` and its words `6cda862d4f9a…`, cut with both my changes, on `5083a3cd6aac` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in. **The only cut of the pair to use** |
 | LETTER-ALONE-FINISHES `3f9f5fec53fa…` and its words `66224dc54f1a…`, new cut on `5083a3cd6aac` | **TAKE WITH CHANGES**, two, both tried here. The marking rule is as confirmed. The owner's yes and CI's browser jobs still stand |
@@ -48,7 +50,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | TEST-SCRATCHPAD-KEEPS-DRAWING `3b2dc93ef8b0…` | **TAKE**, once the owner says yes; the lane's full suite is now in |
 | CCMR-COUNTS-LESSON-EXAM-QUESTIONS, re-cut `73f6db796908…` | **CONFIRMED: TAKE**, once the owner says yes; best after EV-1C |
 | The same patch, first cut `8f80f5aca99a…` | TAKE WITH CHANGES (one); replaced by the re-cut |
-| WEEKLY-PATH-PRACTICE-EXISTS (Q253), re-cut `235f060adbdc…` | **TAKE WITH CHANGES** (one, tried; without it a CI browser check goes red), once the owner says yes |
 | WHOLE-BANK-CHECKER, second cut `26d70388881e…` | TAKE WITH CHANGES (two lines); replaced by the last cut |
 | WHOLE-BANK-CHECKER, first cut `1ec5a6f52ad0…` | TAKE WITH CHANGES (two); replaced by the last cut |
 | ASVAB-1, 2, 3, 5, 6 (`cd2942f8bb35…` to `8ff0a56f818b…`) and ASVAB-FIVE-OVER-CONTENT-FIXES `606283a70be3…` | **TAKE**, each, once the owner says yes |
@@ -107,6 +108,60 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## WEEKLY-PATH-NO-EMPTY-CHOICE: TAKE, once the owner says yes
+
+**Covers:** `claude/lane-goal-setting-build` at `4102f825c`, `slice-patches/weekly-path-settings/WEEKLY-PATH-NO-EMPTY-CHOICE.patch`, sha256 `838bdd7160d9cc15a565b34fc45bde910a30ba975b8dba71a4dedf3b0997faf1`. Rebuilt here: tree `8cf535fa61f7` on main `5083a3cd6aac`, the lane's, and `75c23591797d` on the newest main `0a3b8d6fd52d` (#964 merged), which is also the tree the lane named on #964. Ledger 0. Everything below ran on the newest main.
+
+**What a teacher sees.** On Weekly Path, "Who selects the standards" no longer offers "You select every session". I opened the screen at 1366 by 768 in the made-up school, from the Weekly Path button in the side menu:
+- Nothing saved: the list has two choices.
+- Saved with "You select every session": it still shows, chosen, and under it "You cannot pick the sessions here yet. For now, MathMaster picks them for this class." Each student below has a goal of 4.
+
+**Is the sentence true?** The lane asked me to look hardest here. Yes, today and with the count patch:
+- **On main,** only a teacher's app reads the class settings. A student's app never sees the choice, so its week is planned as usual.
+- **With WEEKLY-COUNT-AS-SET** `cd4a1d7caaa2…`, I joined the two: a class saved with this choice and 3, 4 or 6 sessions gives a student's app a week MathMaster picks, with 3, 4 or 6 sessions. That patch passes on the count and the first day, nothing else. The 324 weekly path tests pass on the two together.
+- **It would stop being true** if a student's app ever read "who selects", as the patch's note says. Then such a class gets an empty week. The note names the guard to add first.
+
+**For the owner.** Two things, in plain words:
+1. May "You select every session" leave the list, with the sentence above for a class that already chose it?
+2. "Your picks first, then MathMaster" stays on the list, and choosing it changes nothing: no code reads it. What does work is Curriculum Pacing, where a teacher can recommend, prioritise or hide a skill. Should this choice go too, or its words point there? This patch does not make it worse, so it does not hold the patch.
+
+**Tests.** Its 3 tests pass. I broke the screen four ways, and each goes red: the stored choice hidden as well; the choice still offered; the old line under it; the setting rewritten when the screen opens. 400 nearby tests pass, 0 fail. The 17 plain checks exit 0. First load by content: 0 bytes on all three pages. No existing check is edited.
+
+**Not run here:** the whole platform suite and CI's browser jobs. The student's side was checked by code and tests, not on a student's screen.
+
+**When joined with others:** it shares a record file with WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS and with WEEKLY-PATH-PRACTICE-EXISTS, so whichever lands second needs its records made again.
+
+## WEEKLY-PATH-PRACTICE-EXISTS (Q253), with my change: CONFIRMED, but it needs a re-cut for the newest main
+
+**Covers:** the same branch, `slice-patches/q253/WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `8d75f6153d323b8c2f3a1845bb7faa436b28f083b2bcb09da35c1c014728777b`. On `5083a3cd6aac` my tree is `85a865e929cf`, ledger 0. **On `0a3b8d6fd52d` it does not apply:** #964 brought the record files of `MyMathPathApp.jsx` and `StudentLearningProfileView.jsx`. All its other files apply.
+
+**The change I asked for is in:** an index with nothing ready in it counts as no index. The lane also uses it for quick practice, which I had not asked for and which is right: the same question, answered the same way.
+
+**Run on the newest main, with its code and without its record papers:**
+- `myPathFreezeFailure`, the CI check the earlier cut turned red, passes. `myMathPathProgress` passes. No outside call.
+- 628 tests, 0 fail. With my change taken back out, two of its own tests go red.
+
+**One thing the note now says, for the owner to know with the yes:** when a student has practised nearly every skill of the course in 17 days, short weeks become more common, 31 of 288 made-up weeks in place of 12. Those are the lane's figures; I did not count them again. In return, no week holds a session that cannot start; before, 65 of the 288 did.
+
+I read the re-cut as a difference when it comes.
+
+## Main moved to `0a3b8d6fd52d` (#964): what still applies
+
+Only Q253 needs a re-cut, above. The rest apply with the same hash, ledger 0. Nothing was run there but the trees and the ledger, except as said above.
+
+| Patch | Tree |
+| --- | --- |
+| COMBINED-NINETEEN; ONE-SUBMIT alone | `081212fae17c`; `da7b457c79e2` |
+| LETTER-ALONE-FINISHES with its words | `a61f43dcc688` |
+| REVIEW-ASKS-FIRST; REVIEW-TITLE-ONCE; ASSIGNMENT-MENU-FITS | `82c83be6e27f`; `e3b6e92e08fc`; `d0d7bbfe5224` |
+| The two secure-test patches; with the checker | `a75357a98543`; `a633ffb73168` |
+| The regression patch on SIMILAR-PROBLEM | `707c2d6c7877` |
+| PATH-A with PATH-B; the exam sentence alone | `a89e6aea2373`; `831ba37d19e5` |
+| REPORT-SAVED-PATH-SETTINGS; the repair pair with its record | `3118ba951b00`; `c182e3f5165c` |
+| WEEKLY-PATH-SETTINGS; CASE-REVIEW; RECEIVED-COUNTS | `180582c34e5f`; `e3b3bfeed483`; `5fcf8911007e` |
+
+The question screen lane's other single patches, and the rest of the goal lane's, were not rebuilt there.
 
 ## COMBINED-NINETEEN: four of the 70 browser jobs are red here, on main too. The TAKE stands
 
