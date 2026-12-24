@@ -2,6 +2,29 @@
 
 **Use this set if main gets, in this order:** #954 (`ae3003d920f7`), #988, #990, LATE-ANSWER-MOVES, HOME-SAYS-LATE-ANSWERS-WAIT (sha256 `7453e1fca5ec`), then #955, #960, #962. #928 is on main already. If the two late-answer patches do not land first, use `slice-patches/after-988/`.
 
+## New trees: #988 has one more line
+
+#988 is now at `9e2fbd236634`: one line more in `tests/browser/classRewardsQaClientStub.js`, a browser test's stand-in. No patch or join here touches that file, so none is cut again. Every tree below in this page moves by that line:
+
+| After | Tree on this page | Tree now |
+|---|---|---|
+| Main after #954 and #988 | `1429c922c794` | `e27e203183803cd03c9e0d183449ab699053570f` |
+| Main before the three joins | `a41397f0590a` | `970b418ca9c1e8f68db674cd800a79b8313aa440` |
+| After #955 | `18f13daa87b2` | `e430e057adf88eeb2a8b7fd5e63b39cf6c8b6351` |
+| After #960 | `2568d055b7a1` | `7227db2fee125c42603c47440d1fa04812a4e330` |
+| After #962 | `2ce0d630789f` | `fe80a054c4ce19cc43c6b9030189011f1597ca2b` |
+| The three, without the Home patch | `0f7be71e27d0` | `e7199fd9caae2aabba5338b72accab18b986ab50` |
+| Row 405 | `9b19c08d86b3` | `6a0d9dc24c00484bc14936fd8b4d6eb2ba265dbe` |
+| Standards' wording | `e8365970ed4b` | `761464a4d2a0d3b5bb9a73171ab780ca69597b5b` |
+| Rows 236 and 233 | `3f73501ac8f2` | `692b93c009ea138d78ce2d110e237ed5a947900a` |
+| Row 480 | `5cec382a1e7a` | `421576eee47cc757ed7095df13501dd7933ed942` |
+| Question bench | `88a046873a91` | `53f2ca690c80a8d2a98f50a12fbf1154b312f32c` |
+| Skill cards | `acc7d675a830` | `ca172b2e6d25e81f97541cc29fedd631959da343` |
+| "Your school" | `3f8cc34cedb1` | `bc4cb31c1d09ad1d1098c944ca14589e69343691` |
+| Row 459 | `71e130e08062` | `917cfafda7341b3954eadebd70eebeb6b385c623` |
+| Test tiles | `85197faaf4a9` | `362f1d5ac8d77362ecb696cad5f934bee631a595` |
+| Rows 663 and 664 | `c5bc387d1586` | `606890ef93022d6761f6ea912a6ed5f4c12ca894` |
+
 ## The three joins: the files do not change
 
 The steps and files of `slice-patches/joins-91a552ff/README.md`, with `JOIN-PR960-after-988.diff` for #960. Tried here step by step on main at tree `a41397f0590a`.
