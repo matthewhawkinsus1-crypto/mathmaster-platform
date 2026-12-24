@@ -2,6 +2,41 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 02:00 UTC: MAIN 498674247c56: Gate Rider 9F READ RIGHT; six second forms CONFIRMED; Recovery cut 3 ON HOLD
+
+Every tree below was rebuilt by me on main 498674247c56. The ledger is 0 for each patch on the one before it, except where said, and switchLedger.test.mjs passes after each.
+
+**1. GATE RIDER 9F 0b46f66a8e07 (Start over keeps the focus) and the join f3bf1bc6d451: READ RIGHT.** My change is in. TAKE for the stack when the lane's full suites and browser jobs are in.
+- claude/lane-build-gate-rider, patches as at 0bc2ac7ab. Trees: 9E 44b414c99643, 9F 70645efa4a5b, EXIT-TICKET-TIMING-ENDS 04cf2ba9bded, 5 b4d709142ec3, with the join 8809f3e8b876. Whole stack against main 0; the join on the patch before it 1, as before.
+- The join differs from the one with 9E in two records only, GateRider.jsx and gateRider.css.
+- Broken by me, the plain button put back: 4 of the 18 KEYS checks fail, at both sizes. As cut, the whole of gateRiderApp.mjs: 341 checks, 0 failed, in CI's fonts with the math fonts loading.
+- Switched off, 1 to 9F: main's build byte for byte, 789 files, by my own build of both.
+- 2,137 tests (the tool's, tests/tools, the button words, Undo, switchLedger) pass, 0 fail. 17 plain checks 0. No expectation of an existing test is changed.
+- The dimming fades the focus ring as it does on The Balance: seen, paler, and only on a button with nothing left to do. Not measured again here.
+
+**2. SECOND FORMS, only the ledger differs: CONFIRMED.** Added and removed lines compared by me with the cut I had read.
+| Patch | New sha256 starts | Was | Record that differs | Tree |
+|---|---|---|---|---|
+| Gate Rider 3 | 9105c99cede2 | e10029f6080b | MathToolsLab.jsx | 3e9ae63b08b8 |
+| The Balance 3 | ab0667eb05cb | 7ca4379b3bef | MathToolsLab.jsx | 694c985329e6; whole stack c4cc70588205 |
+| The choice shuffle is made even, 1 | aeeedf96e9db | 070c01df9e9f | QuestionEngine.jsx | 867aca867534 |
+| with 2C | 05b4de48d6f4 | 3a71548a6895 | QuestionEngine.jsx, assignmentWorkspaceView.jsx | c787cf9f67aa |
+| with 2C-MIN | 255da690e49c | 39ca8017d699 | the same two | 2f8d7aeacaab |
+| TEKS-COUNTS-SUBMITTED-WORK | 5516218384f9 | f3043914ffda | TexasStandardsDashboard.jsx | dc81092adf22 |
+- The shuffle's second patch on patch 1 alone: ledger 1, so still one pull request. Its lines and #925's in the same two files do not meet.
+- Ran: The Balance 932 tests, the shuffle 3,329 with each second patch, TEKS 123, all pass; 17 plain checks 0 on each.
+- My earlier words on each stand, with what each still waits for. TEKS-COUNTS changes numbers a teacher sees. I have not looked at it in either teacher view on this main.
+
+**3. RECOVERY**
+- Cut 6 alone 62f8c7911c29: the same file, tree 71e24956ef3e.
+- Cuts 1, 1C and 1D on top of cut 6, 3e77011d2064: CONFIRMED, tree e336f6819c84, ledger 0, and 0 for the two together against main. The app's code after it is the same as when cut 6 goes on top of the three. 676 nearest tests pass, 17 plain checks 0.
+- Whole stack 776041824246, as the lane gives it; as one branch its ledger is 1, as before.
+- Cut 3, second form 21375ce07af6: ON HOLD, as the lane asks. The words are the ones I took and only the ledger record differs, but on this main it turns newTeacherView.test.mjs red ("the room counts who needs the teacher…"). I saw the same red on the whole stack: 5,613 pass, 1 fail. Do not land it.
+
+**4. THE 16 LESSON-PDF TESTS** can run here now. The owner said yes to npm ci in this chat, and I ran it in a scratch copy of this main. lessonDraftFunction and lessonPdfText: 32 pass, 0 fail, on main 498674247c56. The 16 reds I named before were only the missing package.
+
+Not run by me on this main: the full platform suite and the emulator suites on any of these stacks, and any browser job but Gate Rider's.
+
 ## 2026-12-24 01:02 UTC: RECOVERY CUT 6 ALONE ON MAIN 62f8c791: READ RIGHT. And two of record
 
 **1. RECOVERY CUT 6, the form that stands on main alone (row 420): READ RIGHT.** TAKE once the lane's browser jobs for it are in and the owner has answered on the Warm-Up's 85%.
