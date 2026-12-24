@@ -41,6 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
 const favourableMastery = require("./lib/favourableMastery");
 const weeklyPathSync = require("./lib/weeklyPathSync");
 const ccmrAssignmentBank = require("./lib/ccmrAssignmentBank");
+const { PRACTICE_BANK_WINDOW, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
 const {
   ASVAB_PATH_SEED_FILE,
   CLASS_COLLECTION,
@@ -1154,6 +1155,8 @@ function normalizePathAssessmentFramework(value) {
 }
 
 function pathQuestionMatchesFramework(question = {}, assessmentFramework = null) {
+  // A secure Test question is never practice, and never counts as practice coverage.
+  if (isTestOnlyQuestion(question)) return false;
   const authoredFramework = String(question?.assessmentContext?.framework || "course");
   if (assessmentFramework) {
     return authoredFramework === assessmentFramework && question?.assessmentContext?.examStyle !== false;
@@ -2387,11 +2390,9 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
   // exam-style families. The ordinary TEKS coverage index is intentionally not
   // enough: crosswalk overlap is not direct assessment evidence.
   if (assessmentFramework) {
-    const frameworkSnapshot = await db.collection("pathQuestionBank")
-      .where("alignmentKeys", "array-contains", targetAlignmentKey)
-      .limit(40)
-      .get();
-    const frameworkRecords = frameworkSnapshot.docs
+    const frameworkDocs = await practiceBankWindow(db.collection("pathQuestionBank")
+      .where("alignmentKeys", "array-contains", targetAlignmentKey), PRACTICE_BANK_WINDOW);
+    const frameworkRecords = frameworkDocs
       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
       .filter((question) => question.active !== false)
       .filter((question) => pathQuestionMatchesFramework(question, assessmentFramework));
@@ -2605,11 +2606,9 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
     // not from a remediation excursion. A course bridge inside SAT/ACT/TSIA2
     // must not make the session look untracked. Read a broad bounded slice so
     // legacy and replacement families are both visible during a bank refresh.
-    const targetReleaseSnapshot = await db.collection("pathQuestionBank")
-      .where("alignmentKeys", "array-contains", session.target.alignmentKey)
-      .limit(200)
-      .get();
-    const targetFrameworkRecords = targetReleaseSnapshot.docs
+    const targetReleaseDocs = await practiceBankWindow(db.collection("pathQuestionBank")
+      .where("alignmentKeys", "array-contains", session.target.alignmentKey), PRACTICE_BANK_WINDOW);
+    const targetFrameworkRecords = targetReleaseDocs
       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
       .filter((question) => question.active !== false)
       .filter((question) => pathQuestionMatchesFramework(question, session.assessmentFramework));
@@ -2682,8 +2681,8 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
   // exactly the bug that made live sessions non-adaptive.
   const activeDisplayCode = mathPath.displayAlignmentKey(session.currentSkillCode || targetDisplayCode);
   const activeAlignmentKey = mathPath.canonicalAlignmentKey(activeDisplayCode);
-  const [bankSnapshot, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
-    db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey).limit(40).get(),
+  const [bankDocs, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
+    practiceBankWindow(db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey), PRACTICE_BANK_WINDOW),
     db.collection("studentMasteryProfiles").doc(studentId).get(),
     db.collection("grades").doc(studentId).get(),
     getSharedSetting(db, "courseProfiles"),
@@ -2691,7 +2690,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
   // Every candidate is screened by the Path Tool Contract before it can be
   // chosen. A question whose tool has no server grader is skipped here rather
   // than issued in a weaker form.
-  const bankRecords = bankSnapshot.docs
+  const bankRecords = bankDocs
     .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
     .filter((question) => question.active !== false);
   const buildFrameworkPlans = async (framework) => Promise.all(bankRecords

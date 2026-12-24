@@ -855,12 +855,21 @@
     z-index: 72;
     margin: 0 auto 10px;
     padding: 2px 0 1px;
-    background: linear-gradient(
-      to bottom,
-      var(--mm-sticky-fade-strong) 0%,
-      var(--mm-sticky-fade) 82%,
-      var(--mm-sticky-fade-clear) 100%
-    );
+    /* The work passes under one clean edge, the width of the question: the
+       page's grey, faded out at the foot, let half-cut words show below and
+       beside the card. */
+    background: var(--mm-surface);
+  }
+
+  .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed) {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--mm-border-soft);
+  }
+
+  /* The STAAR test screen pins the card lower, over the line after it: no taller there. */
+  .staar-shell .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed) {
+    padding-bottom: 1px;
+    border-bottom: 0;
   }
 
   .mathmaster-desktop-question-content
@@ -869,13 +878,8 @@
     box-shadow: 0 5px 14px rgba(32, 33, 36, 0.12);
   }
 
-  /* The anchor's background fades out over its last ~18% so the sticky stack
-     does not end in a hard edge. "Current question" is the anchor's last
-     child, so it sat in that fade with no surface of its own, and whatever
-     scrolled beneath read straight through its text — the guided-notes card
-     printed across "Write a function that models this situation" (live QA,
-     Algebra I DOL #2, 1400×1000). It gets the task card's column and an
-     opaque card of its own. */
+  /* "Current question" is the anchor's last child: the task card's column and
+     an opaque card of its own (live QA, Algebra I DOL #2, 1400×1000). */
   .mathmaster-desktop-question-content
     .mathmaster-desktop-question-anchor
     .mathmaster-current-question {
@@ -1967,8 +1971,14 @@
   cursor: pointer;
 }
 
+/* The STAAR test screen says it in its own line. Drawn unseen behind it, this
+   one's height still pushed the question's pinned card down. */
+body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
+  display: none !important;
+}
+
 @media (max-width: 768px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
-  .mathmaster-assignment-screen .mathmaster-warmup-banner {
+  .mathmaster-warmup-banner.is-in-assignment {
     display: none !important;
   }
 
@@ -2658,16 +2668,14 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 16px;
-  max-width: 900px;
-  margin: 18px auto 0;
+  /* As wide as the question, so nothing shows beside it as it passes under;
+     its buttons keep a 900px column in the middle. */
+  margin: 18px 0 0;
   /* An iPad in landscape reports a bottom safe area (the home indicator);
      the bar's buttons stay above it. */
-  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  padding: 10px max(14px, calc(50% - 436px)) max(10px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--mm-tint-border);
-  border-radius: 14px 14px 0 0;
-  background: var(--mm-surface-frosted);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 -6px 18px rgba(32, 33, 36, 0.1);
+  background: var(--mm-surface);
 }
 
 .mathmaster-desktop-action-bar-tools {
@@ -2688,13 +2696,6 @@
 /* The submit button carries its own top margin for the old inline position. */
 .mathmaster-desktop-action-bar-primary > * {
   margin-top: 0 !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mathmaster-desktop-action-bar {
-    backdrop-filter: none;
-    background: var(--mm-surface);
-  }
 }
 
 /* THE WIDE WORK VIEW (student UX pass, R-13).

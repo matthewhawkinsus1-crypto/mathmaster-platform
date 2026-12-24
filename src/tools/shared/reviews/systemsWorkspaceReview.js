@@ -78,6 +78,7 @@ import { PLANE_RELATIONSHIP_OPTIONS, planePairs } from '../../../../functions/sh
 import {
   classifyFeasibleRegion,
   feasibleRegionVertices,
+  isQuestionsOwnPoint,
   modelingEntryCorrect,
   pointMembership,
   pointOnBoundaryIndex,
@@ -1115,12 +1116,14 @@ const studentBuildReview = (question) => {
 
   // 6. A point of the student's own: open, so the criterion and a worked example.
   if (task.testPointReasoningEnabled && task.allowStudentTestPoint) {
-    const grid = latticePoints(bounds);
+    // Never the marked point: it is not one of the student's own.
+    const grid = latticePoints(bounds).filter((point) => !isQuestionsOwnPoint(task.teacherTestPoint, point));
     const inside = grid.filter(([x, y]) => working.every((constraint) => evaluatePoint(normalizeLinearInequality(constraint), x, y) === 'inside'));
+    if (task.studentPointMustSolve && !inside.length) unwritable();
     const example = (inside.length ? inside : grid.filter(([x, y]) => pointOnBoundaryIndex(working, [x, y]) < 0)).sort(byDistanceTo([0, 0]))[0];
     if (!example) unwritable();
     const membership = pointMembership(working, example);
-    steps.push(`Test a point of your own the same way. Any point works, as long as each answer matches it — for example ${pointText(example)}: ${working.map((constraint, index) => `constraint ${index + 1}: ${pointCheckText(constraint, names, example, membership[index])}`).join('; ')}.`);
+    steps.push(`Test a point of your own the same way. ${task.studentPointMustSolve ? 'It must be a solution' : 'Any point works, as long as each answer matches it'}${task.teacherTestPoint ? `, but not ${pointText([task.teacherTestPoint.x, task.teacherTestPoint.y])}` : ''} — for example ${pointText(example)}: ${working.map((constraint, index) => `constraint ${index + 1}: ${pointCheckText(constraint, names, example, membership[index])}`).join('; ')}.`);
     items.push(
       { label: 'Your own test point (example)', value: pointText(example) },
       { label: `Your point: ${said('each inequality')}`, value: membership.map(yesNo).join(', ') },

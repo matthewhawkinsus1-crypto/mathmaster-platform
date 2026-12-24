@@ -32,6 +32,10 @@ export const MyMathPathDashboard = ({
   // dashboard still render — the week is an addition, never a gate.
   weeklyGoal = null,
   weeklyProgress = null,
+  // A teacher's view before the server has answered, or when it cannot: no weekly box, rather than "0 of 4".
+  weeklyCountUnknown = false,
+  // A teacher is looking: the heading names the student instead of greeting them.
+  teacherView = false,
   weeklyCompletions = null,
   completedSlots = [],
   weeklyInProgress = [],
@@ -69,8 +73,8 @@ export const MyMathPathDashboard = ({
   return (
     <section style={{ maxWidth: '980px', margin: '0 auto', padding: '24px 18px 42px' }}>
       <header style={{ marginBottom: '20px', textAlign: 'left' }}>
-        <h1 style={{ margin: 0, fontSize: 'calc(28 * var(--mm-px))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>Welcome back, {studentName}!</h1>
-        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Your {courseLabel} skills, and what to work on next.</p>
+        <h1 style={{ margin: 0, fontSize: 'calc(28 * var(--mm-px))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>{teacherView ? studentName : `Welcome back, ${studentName}!`}</h1>
+        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{teacherView ? courseLabel : `Your ${courseLabel}`} skills, and what to work on next.</p>
       </header>
 
       <RetentionQuickCheckBanner pendingProbes={report.pendingProbes} onLaunchQuickCheck={onStartSession} />
@@ -79,7 +83,7 @@ export const MyMathPathDashboard = ({
           what should I do now — and the skills map, useful as it is, answers a
           different one. It sits directly under the retention banner, above the
           map, because that is the order the student's own attention runs in. */}
-      {weeklyGoal && (
+      {weeklyGoal && !weeklyCountUnknown && (
         <div style={{ margin: '0 0 22px' }}>
           <WeeklyPathGoalPanel
             goal={weeklyGoal}
@@ -88,6 +92,7 @@ export const MyMathPathDashboard = ({
             completedSlots={completedSlots}
             inProgress={weeklyInProgress}
             onStartSession={onStartWeeklySession}
+            teacherView={teacherView}
             compact
           />
           {onOpenPath && (
@@ -96,7 +101,7 @@ export const MyMathPathDashboard = ({
               onClick={onOpenPath}
               style={{ marginTop: 9, minHeight: 44, padding: '9px 14px', border: '1px solid var(--mm-tint-border)', borderRadius: 9, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' }}
             >
-              View and continue this week&apos;s Path
+              {teacherView ? 'View' : 'View and continue'} this week&apos;s Path
             </button>
           )}
         </div>
@@ -106,7 +111,7 @@ export const MyMathPathDashboard = ({
           focus card would drift down the page with it. */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '22px', alignItems: 'start' }}>
         <div style={{ minWidth: 0, padding: '18px', border: '1px solid var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
-          <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>Your skills map</h2>
+          <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>{teacherView ? 'Skills map' : 'Your skills map'}</h2>
           <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} />
         </div>
 

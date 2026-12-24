@@ -505,7 +505,7 @@ const practiceRegular = (P) => [
   }),
   item({
     id: `${P}-pr-5`,
-    alignment: GRAPH,
+    alignment: teks('A.9C', 'A.9B'),
     taskType: 'modeling',
     dok: 2,
     band: 2,

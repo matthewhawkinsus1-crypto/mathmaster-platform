@@ -563,49 +563,66 @@ export async function retryPendingLiveChallengeAchievementJobs(db, { walkDistric
 }
 
 /**
- * Permanent student deletion lifecycle hook with safe batch renewal.
+ * A job without one student's awards: null when none is theirs, { deleted: true } when none is
+ * left, else { patch } with everyone else's kept. Pure: the deletion writes it, and the batch's
+ * dry run asks it what several students together leave (functions/lib/studentDeletionShared.js).
  */
-export async function cleanupStudentLiveChallengeAchievements(db, studentId) {
+export function jobWithoutStudent(data, studentId) {
+  const awards = Array.isArray(data?.awards) ? data.awards : [];
+  const filtered = awards.filter((award) => award?.studentId !== studentId);
+  if (filtered.length === awards.length) {
+    // Listed, with no award: only the list names them, and everybody's awards stay as they are.
+    const listed = Array.isArray(data?.studentIds) ? data.studentIds : [];
+    return listed.includes(studentId) ? { deleted: false, patch: { studentIds: listed.filter((id) => id !== studentId) } } : null;
+  }
+  if (filtered.length === 0) return { deleted: true };
+  return {
+    deleted: false,
+    patch: {
+      awards: filtered,
+      awardsCount: filtered.length,
+      studentIds: [...new Set(filtered.map((award) => award?.studentId).filter(Boolean))],
+    },
+  };
+}
+
+/**
+ * One student out of one job, in its own transaction: an award staged, delivered or removed on it
+ * since it was last read is read again, never written over. Gives { deleted }, or null when none is theirs.
+ * `onJob({ path, data, studentId, deleted })`, optional, is told of the change, once committed.
+ */
+export async function removeStudentFromAchievementJob(db, ref, studentId, { onJob = null } = {}) {
+  const changed = await db.runTransaction(async (transaction) => {
+    const latest = await transaction.get(ref);
+    if (!latest.exists) return null;
+    const data = latest.data() || {};
+    const change = jobWithoutStudent(data, studentId);
+    if (!change) return null;
+    if (change.deleted) transaction.delete(ref);
+    else transaction.update(ref, { ...change.patch, updatedAt: FieldValue.serverTimestamp() });
+    return { data, deleted: change.deleted };
+  });
+  if (!changed) return null;
+  onJob?.({ path: ref.path, data: changed.data, studentId, deleted: changed.deleted });
+  return { deleted: changed.deleted };
+}
+
+/** Permanent student deletion lifecycle hook: the student out of every job that lists them. */
+export async function cleanupStudentLiveChallengeAchievements(db, studentId, { onJob = null } = {}) {
   if (!db || !studentId) return { jobsUpdated: 0, jobsDeleted: 0 };
 
   const jobsSnap = await db.collection(JOBS_COLLECTION)
     .where('studentIds', 'array-contains', studentId)
     .get();
-  if (jobsSnap.empty) return { jobsUpdated: 0, jobsDeleted: 0 };
-
-  let batch = db.batch();
-  let ops = 0;
   let jobsUpdated = 0;
   let jobsDeleted = 0;
 
-  for (const doc of jobsSnap.docs) {
-    const data = doc.data() || {};
-    const awards = Array.isArray(data.awards) ? data.awards : [];
-    const filtered = awards.filter((award) => award.studentId !== studentId);
-    if (filtered.length === awards.length) continue;
-
-    if (filtered.length === 0) {
-      batch.delete(doc.ref);
-      jobsDeleted += 1;
-    } else {
-      batch.update(doc.ref, {
-        awards: filtered,
-        awardsCount: filtered.length,
-        studentIds: [...new Set(filtered.map((award) => award.studentId).filter(Boolean))],
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-      jobsUpdated += 1;
-    }
-
-    ops += 1;
-    if (ops >= 450) {
-      // eslint-disable-next-line no-await-in-loop
-      await batch.commit();
-      batch = db.batch();
-      ops = 0;
-    }
+  for (const { ref } of jobsSnap.docs) {
+    // eslint-disable-next-line no-await-in-loop
+    const changed = await removeStudentFromAchievementJob(db, ref, studentId, { onJob });
+    if (!changed) continue;
+    if (changed.deleted) jobsDeleted += 1;
+    else jobsUpdated += 1;
   }
-
-  if (ops > 0) await batch.commit();
   return { jobsUpdated, jobsDeleted };
 }

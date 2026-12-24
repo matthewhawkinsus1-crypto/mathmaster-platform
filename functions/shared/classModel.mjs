@@ -352,7 +352,8 @@ export const studentsInClass = ({ students = [], classes = [], classId = null, c
   const record = active.find((entry) => entry?.classId === classId) || null;
   const period = record?.period || classPeriod || null;
   const periodIsAmbiguous = Boolean(period)
-    && active.filter((entry) => entry?.period === period).length > 1;
+    // `sharesPeriod`: a teacher's screens hold only their own classes (src/platform/teacher/teacherScreenClasses.js).
+    && (record?.sharesPeriod === true || active.filter((entry) => entry?.period === period).length > 1);
   return roster.filter((student) => (
     student?.classId
       ? student.classId === classId

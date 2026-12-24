@@ -198,6 +198,12 @@ test('a pair key that is not two constants matches its own text on every grader'
   assert.equal(matchesFieldAnswer('none', { answer: 'none', answerFormat: 'orderedPair' }), false);
 });
 
+// The prompt writes the line as a textbook does: `x`, `-x` and no `+ 0`.
+const lineOf = (prompt) => {
+  const [, m, b] = /\$y=(-?\d*)x\s*([+-]\s*\d+)?\$/.exec(prompt);
+  return [m === '' ? 1 : m === '-' ? -1 : Number(m), Number((b || '0').replace(/\s+/g, ''))];
+};
+
 test('quadratic-formula-exact, drawn from the real Algebra II seed and graded by the secure grader', async () => {
   const seed = JSON.parse(readFileSync(new URL('../../functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json', import.meta.url), 'utf8'));
   const documents = Array.isArray(seed) ? seed : (seed.documents || seed.items || seed.questions);
@@ -205,7 +211,7 @@ test('quadratic-formula-exact, drawn from the real Algebra II seed and graded by
   const document = compilePathRecordForStorage({ ...family, active: true }).document;
   for (const draw of ['p-sweep-0', 's1', 's2']) {
     const question = generatePathInstanceWithRetries(document, draw, 4).question;
-    const [, m, b] = /\$y=(-?\d+)x([+-]\s*\d+)\$/.exec(question.prompt).map((part) => part?.replace(/\s+/g, ''));
+    const [m, b] = lineOf(question.prompt);
     const grading = mathPath.privateGradingDefinition(question);
     for (const [id, sign] of [['minus', -1], ['plus', 1]]) {
       const expected = question.responseFields.find((field) => field.id === id).expected;
@@ -238,7 +244,7 @@ test('quadratic-formula-exact: natural answers in all four fields are right on e
   const seenP = new Set();
   for (let draw = 0; draw < 60; draw += 1) {
     const question = generatePathInstanceWithRetries(document, `natural-${draw}`, 4).question;
-    const [, m, b] = /\$y=(-?\d+)x([+-]\s*\d+)\$/.exec(question.prompt).map((part) => part?.replace(/\s+/g, '')).map(Number);
+    const [m, b] = lineOf(question.prompt);
     const [, p, d] = /\(-\((-?\d+)\)[-+]sqrt\((\d+)\)\)\/2/.exec(question.responseFields.find((field) => field.id === 'minus').expected).map(Number);
     seenP.add(p);
     const h = -p / 2;

@@ -107,7 +107,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -116,7 +116,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "modeling",
-      "prompt": "A device is worth ${{v0}} initially and loses {{pct}}% of its value each year. Formulate the explicit exponential value model AND an equivalent recursive model beginning at year 0.",
+      "prompt": "A device is worth {{v0}} dollars at first and loses {{pct}}% of its value each year. Formulate the explicit exponential value model AND an equivalent recursive model beginning at year 0.",
       "responseFields": [
         {
           "id": "factor",
@@ -206,7 +206,7 @@
           "difficultyBand": 4,
           "taskType": "modeling",
           "representation": "context",
-          "prompt": "An asset is worth ${{v0}} initially and loses {{pct}}% of its value EVERY QUARTER. Formulate an explicit model V(t) with t measured in years and an equivalent recursive model with n measured in quarters.",
+          "prompt": "An asset is worth {{v0}} dollars at first and loses {{pct}}% of its value EVERY QUARTER. Formulate an explicit model V(t) with t measured in years and an equivalent recursive model with n measured in quarters.",
           "responseFields": [
             {
               "id": "factor",
@@ -524,7 +524,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -533,7 +533,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student models {{pct}}% annual growth from {{p0}} by writing $P={{p0}}({{wrongFactor}})^t$ and recursively $P_n={{wrongFactor}}P_(n-1)$. Diagnose the factor error, then write BOTH corrected models.",
+      "prompt": "A student models {{pct}}% annual growth from {{p0}} by writing $P={{p0}}({{wrongFactor}})^t$ and recursively $P_n={{wrongFactor}}P_{n-1}$. Diagnose the factor error, then write BOTH corrected models.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's models",

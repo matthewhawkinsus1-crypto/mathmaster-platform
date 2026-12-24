@@ -165,7 +165,7 @@ warmup = [
         'parentPoint': ['{{px}}', '{{py}}'],
         'graphBounds': {'xMin': -8, 'xMax': 8, 'yMin': -12, 'yMax': 12},
         'hints': [
-            'x’s lie: the change inside the bars moves x. Add h to the x-coordinate.',
+            'Inside the bars, the sign is the opposite: x + 2 means h = −2. Add h to the x-coordinate.',
             'y’s tell the truth: multiply the y-coordinate by a, then add k.',
         ],
         'scaffold': scaffold('Which part of g changes the x-coordinate of a point?',
@@ -768,7 +768,7 @@ practice = [
                 'Range on the interval: [{{mn}}, {{k}}].',
             ],
             'Maximum {{k}} at x = {{h}}; minimum {{mn}} at x = {{xmn}}; range [{{mn}}, {{k}}].',
-            'Assuming the minimum is at the left endpoint — compare both endpoints.',
+            'Taking one endpoint as the minimum without comparing: find f at both endpoints.',
         ),
         'questionFamily': fam(),
         'generator': gen(
@@ -962,11 +962,11 @@ practice = [
         'solutionReview': review(
             'Isolate, then let the sign of the other side decide.',
             [
-                'Subtract {{k}} and divide by {{a}}: |x {{mh|signed}}| = {{d}}.',
+                'Undo {{k|signed}}, then divide by {{a}}: |x {{mh|signed}}| = {{d}}.',
                 'An absolute value is a distance, so it is never negative: a negative right side means no solution.',
                 'A positive right side means two solutions, one on each side of {{h}} at that distance.',
             ],
-            'After isolating, |x {{mh|signed}}| = {{d}}; the sign of {{d}} decides the number of solutions.',
+            '|x {{mh|signed}}| = {{d}}: two solutions if {{d}} is positive, none if it is negative.',
             'Splitting |x {{mh|signed}}| equal to a negative number and reporting two “solutions” that do not check.',
         ),
         'questionFamily': fam(),
@@ -991,7 +991,7 @@ practice = [
         'solutionReview': review(
             'Isolate (reversing the symbol), then write a between statement.',
             [
-                'Subtract {{k}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.',
+                'Undo {{k|signed}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.',
                 'Divide by −{{a}} and reverse: |x {{mh|signed}}| ≤ {{d}}.',
                 'Between: -{{d}} ≤ x {{mh|signed}} ≤ {{d}}, so {{lo}} ≤ x ≤ {{hi}}.',
                 'Closed circles at {{lo}} and {{hi}}: [{{lo}}, {{hi}}].',
@@ -1021,7 +1021,7 @@ practice = [
         'solutionReview': review(
             'Isolate, then write an outside (OR) statement.',
             [
-                'Subtract {{k}}: |{{m}}x {{n|signed}}| > {{B}}.',
+                'Undo {{k|signed}}: |{{m}}x {{n|signed}}| > {{B}}.',
                 'Outside: {{m}}x {{n|signed}} < -{{B}} or {{m}}x {{n|signed}} > {{B}}.',
                 'Solve: x < {{lo}} or x > {{hi}}.',
                 'Open circles and arrows pointing outward: (-∞, {{lo}}) ∪ ({{hi}}, ∞).',

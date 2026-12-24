@@ -257,6 +257,19 @@ const toolTriesJourney = async (context, device) => {
     let text = await runtime.innerText();
     check(!TRIES_WORDS.test(text), label('the tool item counts no tries before Save answer'), (text.match(TRIES_WORDS) || [''])[0]);
     check(await page.locator('.mathmaster-question-attempt-strip').count() === 0, label('no tries strip over the item'));
+    // The button says what it holds here: how the tool is worked, never a
+    // lesson's notes. Nothing is taken away, Scratchpad included.
+    const directions = runtime.locator('[data-notes-control]');
+    check(await directions.count() === 1 && await directions.getAttribute('aria-label') === 'How to use this tool' && !/\bNotes\b/.test(await runtime.innerText()), label('the button is "How to use this tool", not "Notes"'), await directions.getAttribute('aria-label').catch(() => 'no button'));
+    const spokenOrShown = await directions.locator('.mathmaster-action-label').evaluate((node) => node.getBoundingClientRect().width > 1);
+    if (device.id === 'chromebook') check(spokenOrShown && /How to use this tool/.test(await directions.innerText()), label('and it is written on it'));
+    check(await runtime.getByRole('button', { name: /Scratchpad/ }).count() === 1, label('Scratchpad stays'));
+    await directions.click();
+    const steps = page.locator('[data-notes-sheet] [data-notes-directions]');
+    check(/Place an endpoint/.test(await steps.innerText()) && await page.locator('[data-notes-sheet] [data-reference-card]').count() === 0, label('it opens the tool\'s own steps and nothing of a lesson'));
+    check(await page.locator('[data-notes-sheet]').getByRole('heading', { name: 'How to use this tool' }).count() === 1, label('under the same name as its button'));
+    await shot(page, device, `toolTries-${exam}-directions`);
+    await page.locator('[data-notes-done]').click();
     const notation = page.locator('math-field').first();
     await notation.click();
     await page.keyboard.type('[-3,5)');
@@ -752,6 +765,33 @@ const toolGoneJourney = async (context, device) => {
   await openTool(page, 'graphingCalculator');
   let state = await toolState(page);
   check(state.panels.includes('graphingCalculator') && state.inert === Boolean(device.mobile), label('the calculator is open on the graphing item'), JSON.stringify(state));
+  // An Escape the page receives, on the calculator's own toolbar button or inside it, neither leaves nor pauses the
+  // Test. On the button it closes a phone's sheet; a laptop's drawer, beside the question, stays.
+  // NOT SHOWN HERE: in full screen the browser keeps a student's Escape for itself. It leaves full screen, which the
+  // Test counts, and the page never gets the key. This walk has no full screen, and its keys go straight to the page.
+  const testState = () => page.evaluate(async () => {
+    const session = await window.__secureHarness.session();
+    return JSON.stringify({ screen: document.querySelector('[data-secure-exam-status]')?.getAttribute('data-secure-exam-status'), server: session.status, violations: session.violationCount || 0, notice: Boolean(document.querySelector('[data-secure-integrity-warning]')), dialogs: document.querySelectorAll('[role="alertdialog"]').length, at: document.querySelector('[data-secure-navigator-toggle]')?.textContent });
+  });
+  const running = await testState();
+  check(/"screen":"in_progress","server":"in_progress","violations":0,"notice":false,"dialogs":0/.test(running), label('(set-up) the Test is running'), running);
+  const calculatorButton = page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]');
+  await calculatorButton.focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(state.panels.includes('graphingCalculator') === !device.mobile, label('Escape on the calculator\'s button closes a phone\'s sheet, and leaves a laptop\'s drawer'), JSON.stringify(state));
+  check(await testState() === running, label('Escape on the calculator\'s button: the Test runs on'), await testState());
+  if (device.mobile) await openTool(page, 'graphingCalculator');
+  await page.locator('[data-exam-tool-panel="graphingCalculator"] input').first().focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(!state.panels.length && await calculatorButton.evaluate((button) => button === document.activeElement), label('Escape inside the calculator closes it, focus back on its button'), JSON.stringify(state));
+  check(await testState() === running, label('Escape inside the calculator: the Test runs on'), await testState());
+  await page.keyboard.press('Escape');
+  check(await testState() === running, label('a second Escape: the Test runs on'), await testState());
+  await openTool(page, 'graphingCalculator');
   if (!device.mobile) {
     await next(page);
     await at(page, 2);

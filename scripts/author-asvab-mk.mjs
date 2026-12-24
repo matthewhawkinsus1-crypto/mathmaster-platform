@@ -392,6 +392,7 @@ mk('6.2C', 'value-between-two-points', {
 });
 
 mk('6.2C', 'order-three-values', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'Which ordering is correct, from least to greatest?',
   generator: {
@@ -404,10 +405,10 @@ mk('6.2C', 'order-three-values', {
     constraints: [],
   },
   choices: [
-    { label: plain('-{{a}},\; -{{b}},\; {{c}}'), correct: true },
-    { label: plain('-{{b}},\; -{{a}},\; {{c}}'), error: 'signError' },
-    { label: plain('{{c}},\; -{{b}},\; -{{a}}'), error: 'ratioReversed' },
-    { label: plain('-{{b}},\; {{c}},\; -{{a}}'), error: 'operationInverted' },
+    { label: plain('-{{a}}, -{{b}}, {{c}}'), correct: true },
+    { label: plain('-{{b}}, -{{a}}, {{c}}'), error: 'signError' },
+    { label: plain('{{c}}, -{{b}}, -{{a}}'), error: 'ratioReversed' },
+    { label: plain('-{{b}}, {{c}}, -{{a}}'), error: 'operationInverted' },
   ],
   reasoning: ['$-{{a}}$ is further below zero than $-{{b}}$.', 'Both are below the positive ${{c}}$.'],
   answerSummary: { headline: 'Least to greatest runs left to right on the number line.', text: 'The order is $-{{a}}$, $-{{b}}$, ${{c}}$.' },
@@ -570,6 +571,7 @@ mk('6.2D', 'closest-to-zero', {
 });
 
 mk('6.2D', 'order-mixed-signs', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'representationTranslation', representation: 'verbal',
   prompt: 'Which ordering runs from least to greatest?',
   generator: {
@@ -583,10 +585,10 @@ mk('6.2D', 'order-mixed-signs', {
     constraints: [],
   },
   choices: [
-    { label: plain('-{{a}},\; -{{b}},\; \\frac{{{num}}}{{{d}}}'), correct: true },
-    { label: plain('-{{b}},\; -{{a}},\; \\frac{{{num}}}{{{d}}}'), error: 'signError' },
-    { label: plain('\\frac{{{num}}}{{{d}}},\; -{{a}},\; -{{b}}'), error: 'ratioReversed' },
-    { label: plain('-{{a}},\; \\frac{{{num}}}{{{d}}},\; -{{b}}'), error: 'operationInverted' },
+    { label: plain('-{{a}}, -{{b}}, \\frac{{{num}}}{{{d}}}'), correct: true },
+    { label: plain('-{{b}}, -{{a}}, \\frac{{{num}}}{{{d}}}'), error: 'signError' },
+    { label: plain('\\frac{{{num}}}{{{d}}}, -{{a}}, -{{b}}'), error: 'ratioReversed' },
+    { label: plain('-{{a}}, \\frac{{{num}}}{{{d}}}, -{{b}}'), error: 'operationInverted' },
   ],
   reasoning: ['Both negatives are below the positive fraction.', '$-{{a}}$ is further below zero than $-{{b}}$.'],
   answerSummary: { headline: 'Signs decide the grouping; distance from zero decides the order within it.', text: 'The order is $-{{a}}$, $-{{b}}$, $\\frac{{{num}}}{{{d}}}$.' },
@@ -644,6 +646,7 @@ mk('6.2E', 'quotient-written-as-a-fraction', {
 });
 
 mk('6.2E', 'fraction-as-a-decimal', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'What is $\\frac{{{a}}}{{{b}}}$ as a decimal?',
   generator: {
@@ -653,11 +656,11 @@ mk('6.2E', 'fraction-as-a-decimal', {
     },
     derived: {
       answer: 'a/b',
-      d_ratioReversed: 'b/a',
+      d_ratioReversed: 'round(b/a*100)/100',
       d_unitConversion: 'a/b*10',
       d_convertedWrongWay: 'a/b/10',
     },
-    constraints: ['a!=b'],
+    constraints: ['a!=b', 'd_convertedWrongWay*1000==round(d_convertedWrongWay*1000)'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -809,6 +812,7 @@ mk('6.3A', 'dividing-by-a-unit-fraction', {
 });
 
 mk('6.3A', 'which-division-gives-more', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 3, taskType: 'errorAnalysis', representation: 'symbolic',
   rankAnalysisNotApplicable: true,
   prompt: 'Which of these has the greatest value?',
@@ -826,7 +830,7 @@ mk('6.3A', 'which-division-gives-more', {
     { label: plain('{{a}} \\div {{b}}'), error: 'operationInverted' },
     { label: plain('{{a}} \\times \\frac{1}{{{bPlus}}}'), error: 'ratioReversed' },
   ],
-  reasoning: ['Dividing by a unit fraction multiplies, so the first two grow the value.', 'Dividing by the larger count of parts gives the larger result.'],
+  reasoning: ['Dividing by $\\frac{1}{{{b}}}$ is multiplying by ${{b}}$, so the value grows.', 'Dividing by $\\frac{1}{{{bPlus}}}$ multiplies by ${{bPlus}}$, which is more.'],
   answerSummary: { headline: 'Dividing by a smaller fraction gives a larger result.', text: '${{a}} \\div \\frac{1}{{{bPlus}}}$ is the greatest.' },
   hint: 'Decide first which expressions make the value larger.',
   feedback: 'Dividing by a whole number makes the value smaller.',
@@ -879,6 +883,7 @@ mk('6.3A', 'multiply-by-a-reciprocal', {
 // would skew the draws.
 
 mk('6.3C', 'counters-after-zero-pairs', {
+  familyVersion: 3,
   difficultyBand: 1, dok: 2, taskType: 'representationTranslation', representation: 'verbal',
   prompt: 'A pile holds ${{p}}$ positive counters and ${{n}}$ negative counters. What is the value of the pile?',
   generator: {
@@ -906,7 +911,7 @@ mk('6.3C', 'counters-after-zero-pairs', {
   reasoning: ['Each positive counter cancels one negative counter.', '${{n}}$ pairs cancel, and the ${{answer}}$ positives that are left give the value.'],
   answerSummary: { headline: 'A positive and a negative counter cancel to nothing.', text: 'The pile is worth ${{answer}}$.' },
   hint: 'Pair each negative counter with a positive one.',
-  feedback: 'Counting every counter ignores the cancelling.',
+  feedback: 'Counting every counter ignores the canceling.',
 });
 
 mk('6.3C', 'move-along-the-number-line', {
@@ -1052,6 +1057,7 @@ mk('6.3D', 'sum-with-a-negative', {
 });
 
 mk('6.3D', 'product-then-sum', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: '$(-{{a}}) \\times {{b}} + {{c}}$ has what value?',
   generator: {
@@ -1074,7 +1080,7 @@ mk('6.3D', 'product-then-sum', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_arithmeticSlip}}'), error: 'arithmeticSlip' },
   ],
-  reasoning: ['A negative times a positive is negative, so the product is $-{{d_forgotFinalStep}}$ written as ${{d_forgotFinalStep}}$.', 'Adding ${{c}}$ gives ${{answer}}$.'],
+  reasoning: ['A negative times a positive is negative, so the product is ${{d_forgotFinalStep}}$.', 'Adding ${{c}}$ gives ${{answer}}$.'],
   answerSummary: { headline: 'Multiply before adding, and keep the sign with the product.', text: 'The value is ${{answer}}$.' },
   hint: 'Settle the sign of the product first.',
   feedback: 'The minus sign stays on the product, not on the number added to it.',
@@ -1210,6 +1216,7 @@ mk('6.3E', 'fraction-times-a-whole', {
 });
 
 mk('6.3E', 'product-of-two-decimals', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'What is the product of ${{a}}$ and ${{b}}$?',
   generator: {
@@ -1229,7 +1236,7 @@ mk('6.3E', 'product-of-two-decimals', {
       d_roundedWrong: 'p*q/10',
       d_operationInverted: '(p+q)/10',
     },
-    constraints: [],
+    constraints: ['p%10!=0', 'q%10!=0'],
   },
   choices: [
     { label: plain('{{answer}}'), correct: true },
@@ -1244,8 +1251,9 @@ mk('6.3E', 'product-of-two-decimals', {
 });
 
 mk('6.3E', 'cutting-a-decimal-length', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A board ${{a}}$ metres long is cut into ${{c}}$ equal pieces. How long is each piece?',
+  prompt: 'A board ${{a}}$ meters long is cut into ${{c}}$ equal pieces. How long is each piece?',
   generator: {
     parameters: {
       m: { type: 'int', min: 11, max: 99 },
@@ -1267,8 +1275,8 @@ mk('6.3E', 'cutting-a-decimal-length', {
     { label: plain('{{d_roundedWrong}}'), error: 'roundedWrong' },
     { label: plain('{{c}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['${{a}}$ shared between ${{c}}$ pieces is ${{a}} \\div {{c}}$.', 'That is ${{answer}}$ metres each.'],
-  answerSummary: { headline: 'Equal pieces means dividing the whole length by the count.', text: 'Each piece is ${{answer}}$ metres.' },
+  reasoning: ['${{a}}$ shared between ${{c}}$ pieces is ${{a}} \\div {{c}}$.', 'That is ${{answer}}$ meters each.'],
+  answerSummary: { headline: 'Equal pieces means dividing the whole length by the count.', text: 'Each piece is ${{answer}}$ meters.' },
   hint: 'The pieces are all the same length.',
   feedback: 'The full board is not the length of one piece.',
 });
@@ -1512,6 +1520,7 @@ mk('6.7A', 'evaluate-with-a-square', {
 });
 
 mk('6.7A', 'prime-factorization-of-a-number', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Which is the prime factorization of ${{n}}$?',
   generator: {
@@ -1527,13 +1536,13 @@ mk('6.7A', 'prime-factorization-of-a-number', {
     constraints: ['e1!=e2'],
   },
   choices: [
-    { label: plain('2^{{{e1}}} \\times 3^{{{e2}}} \\times {{p}}'), correct: true },
-    { label: plain('2^{{{e2}}} \\times 3^{{{e1}}} \\times {{p}}'), error: 'ratioReversed' },
+    { label: plain('2{{e1|pow}} \\times 3{{e2|pow}} \\times {{p}}'), correct: true },
+    { label: plain('2{{e2|pow}} \\times 3{{e1|pow}} \\times {{p}}'), error: 'ratioReversed' },
     { label: plain('2 \\times {{e1}} \\times 3 \\times {{e2}} \\times {{p}}'), error: 'exponentError' },
-    { label: plain('2^{{{e1p}}} \\times 3^{{{e2}}} \\times {{p}}'), error: 'offByOneStep' },
+    { label: plain('2^{{{e1p}}} \\times 3{{e2|pow}} \\times {{p}}'), error: 'offByOneStep' },
   ],
-  reasoning: ['Divide ${{n}}$ by $2$ while it stays even: that happens ${{e1}}$ times.', 'What is left divides by $3$ ${{e2}}$ times, leaving the prime ${{p}}$.'],
-  answerSummary: { headline: 'Strip one prime at a time and count how often each divides.', text: '${{n}} = 2^{{{e1}}} \\times 3^{{{e2}}} \\times {{p}}$.' },
+  reasoning: ['Divide ${{n}}$ by $2$ while it stays even: ${{e1}}$ time{{e1|plural}}.', 'Then divide by $3$ while you can: ${{e2}}$ time{{e2|plural}}. That leaves the prime ${{p}}$.'],
+  answerSummary: { headline: 'Strip one prime at a time and count how often each divides.', text: '${{n}} = 2{{e1|pow}} \\times 3{{e2|pow}} \\times {{p}}$.' },
   hint: 'Take out all the factors of two first.',
   feedback: 'An exponent counts repeated factors; it is not a factor itself.',
 });
@@ -1553,7 +1562,7 @@ mk('6.7A', 'expression-with-the-same-value', {
       c: { type: 'int', min: 2, max: 12 },
     },
     derived: {},
-    constraints: [],
+    constraints: ['a+b*c!=a*b+a*c'],
   },
   choices: [
     { label: plain('{{a}} \\times {{b}} + {{a}} \\times {{c}}'), correct: true },
@@ -1602,12 +1611,13 @@ mk('6.7A', 'left-to-right-with-a-subtraction', {
 });
 
 mk('6.7A', 'which-power-is-greatest', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'symbolic',
   rankAnalysisNotApplicable: true,
   prompt: 'Which expression has the greatest value?',
   generator: {
     parameters: { n: { type: 'int', min: 5, max: 10 } },
-    derived: {},
+    derived: { two: 'pow(2,n)', sq: 'n*n', mix: 'n+n*n',},
     constraints: [],
   },
   choices: [
@@ -1616,9 +1626,9 @@ mk('6.7A', 'which-power-is-greatest', {
     { label: plain('2 \\times {{n}}'), error: 'arithmeticSlip' },
     { label: plain('{{n}} + {{n}}^2'), error: 'orderOfOperations' },
   ],
-  reasoning: ['Doubling ${{n}}$ times grows faster than squaring once when ${{n}}$ is at least five.', 'So $2^{{{n}}}$ is the largest of the four.'],
+  reasoning: ['$2^{{{n}}} = {{two}}$, while ${{n}}^2 = {{sq}}$ and ${{n}} + {{n}}^2 = {{mix}}$.', 'So $2^{{{n}}}$ is the largest of the four.'],
   answerSummary: { headline: 'Repeated doubling outgrows squaring.', text: '$2^{{{n}}}$ is the greatest.' },
-  hint: 'Work out each one for the value of $n$ given.',
+  hint: 'Work out each one.',
   feedback: 'A base of two with a large exponent beats a square.',
 });
 
@@ -1671,6 +1681,7 @@ mk('6.6A', 'dependent-in-a-pay-table', {
 });
 
 mk('6.6A', 'independent-letter-in-a-rule', {
+  familyVersion: 3,
   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'A cost $c$ follows $c = {{r}}n$ for $n$ parts. Which letter stands for the independent quantity?',
   generator: {
@@ -1684,15 +1695,16 @@ mk('6.6A', 'independent-letter-in-a-rule', {
     { label: plain('{{r}}'), error: 'usedGivenValue' },
     { label: 'Both $n$ and $c$.', error: 'partialTotal' },
   ],
-  reasoning: ['The number of parts is chosen, and the cost follows from it.', 'Two parts cost $\\${{twice}}$ because $n$ was set to two, not the other way round.'],
+  reasoning: ['The number of parts is chosen, and the cost follows from it.', 'Two parts cost $\\${{twice}}$ because $n$ was set to two, not the other way around.'],
   answerSummary: { headline: 'The letter you substitute into is the independent one.', text: '$n$ is independent.' },
   hint: 'Which letter do you put a value into?',
   feedback: 'A fixed rate is not a quantity that varies.',
 });
 
 mk('6.6A', 'dependent-from-a-description', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'verbal',
-  prompt: 'A tank loses ${{r}}$ litres each minute. Which statement is correct?',
+  prompt: 'A tank loses ${{r}}$ liters each minute. Which statement is correct?',
   generator: {
     parameters: {
       r: { type: 'int', min: 2, max: 15 },
@@ -1702,13 +1714,13 @@ mk('6.6A', 'dependent-from-a-description', {
     constraints: [],
   },
   choices: [
-    { label: 'The litres lost depend on the minutes elapsed.', correct: true },
-    { label: 'The minutes elapsed depend on the litres lost.', error: 'ratioReversed' },
+    { label: 'The liters lost depend on the minutes elapsed.', correct: true },
+    { label: 'The minutes elapsed depend on the liters lost.', error: 'ratioReversed' },
     { label: 'Neither quantity depends on the other.', error: 'operationInverted' },
-    { label: 'The rate of ${{r}}$ litres a minute depends on the time.', error: 'usedGivenValue' },
+    { label: 'The rate of ${{r}}$ liters a minute depends on the time.', error: 'usedGivenValue' },
   ],
-  reasoning: ['Wait ${{m}}$ minutes and ${{lost}}$ litres have gone.', 'The time passing is what drives the loss, so the litres are the dependent quantity.'],
-  answerSummary: { headline: 'Time runs on its own; what it causes depends on it.', text: 'The litres lost depend on the minutes.' },
+  reasoning: ['Wait ${{m}}$ minutes and ${{lost}}$ liters have gone.', 'The time passing is what drives the loss, so the liters are the dependent quantity.'],
+  answerSummary: { headline: 'Time runs on its own; what it causes depends on it.', text: 'The liters lost depend on the minutes.' },
   hint: 'Which quantity would you measure first?',
   feedback: 'A steady rate stays the same as time passes.',
 });
@@ -1885,6 +1897,7 @@ mk('6.6B', 'equation-in-two-letters', {
 });
 
 mk('6.6B', 'row-that-breaks-the-rule', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Three rows obey $y = {{k}}x$ and one does not. Which row is wrong?',
   stimulus: {
@@ -1911,7 +1924,7 @@ mk('6.6B', 'row-that-breaks-the-rule', {
     { label: plain('({{x4}}, {{y4}})'), error: 'usedGivenValue' },
   ],
   reasoning: ['${{k}} \\times {{x3}}$ is not ${{bad}}$.', 'Every other row divides out to ${{k}}$ exactly.'],
-  answerSummary: { headline: 'Check each row against the rule, not against its neighbour.', text: 'The row $({{x3}}, {{bad}})$ breaks it.' },
+  answerSummary: { headline: 'Check each row against the rule, not against its neighbor.', text: 'The row $({{x3}}, {{bad}})$ breaks it.' },
   hint: 'Divide each $y$ by its $x$ and watch for the odd one.',
   feedback: 'That row does divide out to ${{k}}$.',
 });
@@ -1994,8 +2007,9 @@ mk('6.6C', 'situation-for-an-equation', {
 });
 
 mk('6.6C', 'value-from-a-start-and-a-rate', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A tank already holds ${{b}}$ litres and a pump adds ${{k}}$ litres a minute. How much is in it after ${{m}}$ minutes?',
+  prompt: 'A tank already holds ${{b}}$ liters and a pump adds ${{k}}$ liters a minute. How much is in it after ${{m}}$ minutes?',
   generator: {
     parameters: {
       b: { type: 'int', min: 10, max: 50 },
@@ -2016,8 +2030,8 @@ mk('6.6C', 'value-from-a-start-and-a-rate', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['${{m}}$ minutes add ${{k}} \\times {{m}}$ litres.', 'On top of the ${{b}}$ already there that is ${{answer}}$.'],
-  answerSummary: { headline: 'The starting amount is added once, not multiplied.', text: 'The tank holds ${{answer}}$ litres.' },
+  reasoning: ['${{m}}$ minutes add ${{k}} \\times {{m}}$ liters.', 'On top of the ${{b}}$ already there that is ${{answer}}$.'],
+  answerSummary: { headline: 'The starting amount is added once, not multiplied.', text: 'The tank holds ${{answer}}$ liters.' },
   hint: 'Only the inflow depends on the time.',
   feedback: 'The starting amount was already there before the clock started.',
 });
@@ -2318,8 +2332,9 @@ mk('6.10A', 'solve-a-one-step-sum', {
 });
 
 mk('6.10A', 'height-from-a-triangle-area', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A triangular plate has area ${{A}}$ square centimetres and base ${{b}}$ centimetres. What is its height?',
+  prompt: 'A triangular plate has area ${{A}}$ square centimeters and base ${{b}}$ centimeters. What is its height?',
   generator: {
     parameters: {
       b: { type: 'int', min: 3, max: 20 },
@@ -2341,7 +2356,7 @@ mk('6.10A', 'height-from-a-triangle-area', {
     { label: plain('{{b}}'), error: 'usedGivenValue' },
   ],
   reasoning: ['A triangle covers half of the ${{b}}$ by ${{answer}}$ rectangle.', 'So ${{A}}$ doubled is ${{d_forgotFinalStep}}$, and shared by the base ${{b}}$ that is ${{answer}}$.'],
-  answerSummary: { headline: 'A triangle is half its surrounding rectangle, so double before dividing.', text: 'The height is ${{answer}}$ centimetres.' },
+  answerSummary: { headline: 'A triangle is half its surrounding rectangle, so double before dividing.', text: 'The height is ${{answer}}$ centimeters.' },
   hint: 'What rectangle would the triangle be half of?',
   feedback: 'Leaving out the halving loses a factor of two.',
 });
@@ -2851,6 +2866,7 @@ mk('6.8A', 'angles-that-cannot-be-a-triangle', {
 // Where the area formulas come from: cutting a shape up and moving the pieces.
 
 mk('6.8B', 'parallelogram-cut-into-a-rectangle', {
+  familyVersion: 3,
   difficultyBand: 1, dok: 2, taskType: 'conceptual', representation: 'verbal',
   prompt: 'A triangle is cut from one end of a parallelogram and moved to the other. What results?',
   generator: {
@@ -2865,7 +2881,7 @@ mk('6.8B', 'parallelogram-cut-into-a-rectangle', {
     { label: 'A rectangle of the same base and height, and the same area.', correct: true },
     { label: 'A rectangle of the same base and height, but twice the area.', error: 'operationInverted' },
     { label: 'A triangle of half the area.', error: 'partialTotal' },
-    { label: 'A square with the same distance round the outside.', error: 'areaPerimeterSwap' },
+    { label: 'A square with the same distance around the outside.', error: 'areaPerimeterSwap' },
   ],
   reasoning: ['Nothing is added or thrown away, so the area cannot change.', 'A base of ${{b}}$ and a height of ${{h}}$ give ${{area}}$ either way.'],
   answerSummary: { headline: 'Rearranging pieces moves area about; it does not create or destroy it.', text: 'A rectangle of the same area.' },
@@ -2897,6 +2913,7 @@ mk('6.8B', 'two-triangles-make-a-parallelogram', {
 });
 
 mk('6.8B', 'why-a-triangle-is-half', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'verbal',
   prompt: 'Why does a triangle of base ${{b}}$ cm and height ${{h}}$ cm cover ${{half}}$ square cm?',
   generator: {
@@ -2911,7 +2928,7 @@ mk('6.8B', 'why-a-triangle-is-half', {
     { label: 'Two copies of it form a parallelogram of ${{rect}}$ square cm.', correct: true },
     { label: 'Its base and height are each halved before multiplying.', error: 'operationInverted' },
     { label: 'Half of the base is multiplied by half of the height.', error: 'partialTotal' },
-    { label: 'The distance round the outside is halved.', error: 'areaPerimeterSwap' },
+    { label: 'The distance around the outside is halved.', error: 'areaPerimeterSwap' },
   ],
   reasoning: ['Turning a second copy of the triangle upside down closes a parallelogram of ${{rect}}$ square cm.', 'The two copies are identical, so each holds ${{half}}$.'],
   answerSummary: { headline: 'The halving comes from pairing the triangle with a copy of itself.', text: 'Two copies make ${{rect}}$ square cm.' },
@@ -2920,8 +2937,9 @@ mk('6.8B', 'why-a-triangle-is-half', {
 });
 
 mk('6.8B', 'rearranging-does-not-change-area', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says cutting a parallelogram into a rectangle changes its area. What is wrong?',
+  prompt: 'A parallelogram has base ${{b}}$ and height ${{h}}$, and a student says cutting it into a rectangle changes its area. What is wrong?',
   generator: {
     parameters: {
       b: { type: 'int', min: 4, max: 24 },
@@ -2943,6 +2961,7 @@ mk('6.8B', 'rearranging-does-not-change-area', {
 });
 
 mk('6.8B', 'area-of-one-of-the-two-triangles', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A parallelogram plate of base ${{b}}$ cm and height ${{h}}$ cm is cut along a diagonal. What area does one piece cover?',
   generator: {
@@ -2968,8 +2987,8 @@ mk('6.8B', 'area-of-one-of-the-two-triangles', {
     { label: plain('{{d_areaPerimeterSwap}}'), error: 'areaPerimeterSwap' },
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
   ],
-  reasoning: ['The whole plate covers ${{d_forgotFinalStep}}$ square centimetres.', 'The diagonal splits it into two equal pieces, so one covers ${{answer}}$.'],
-  answerSummary: { headline: 'A diagonal halves a parallelogram.', text: 'One piece covers ${{answer}}$ square centimetres.' },
+  reasoning: ['The whole plate covers ${{d_forgotFinalStep}}$ square centimeters.', 'The diagonal splits it into two equal pieces, so one covers ${{answer}}$.'],
+  answerSummary: { headline: 'A diagonal halves a parallelogram.', text: 'One piece covers ${{answer}}$ square centimeters.' },
   hint: 'What does the whole plate cover first?',
   feedback: 'The whole plate is twice one of the pieces.',
 });
@@ -3055,6 +3074,7 @@ mk('6.7B', 'what-makes-it-an-equation', {
 });
 
 mk('6.7B', 'evaluating-rather-than-solving', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'What is ${{a}}x + {{b}}$ when $x = {{v}}$?',
   generator: {
@@ -3064,7 +3084,7 @@ mk('6.7B', 'evaluating-rather-than-solving', {
       b: { type: 'int', min: 2, max: 20 },
       v: { type: 'int', min: 2, max: 20 },
     },
-    derived: {
+    derived: { prod: 'a*v',
       answer: 'a*v+b',
       d_orderOfOperations: '(a+b)*v',
       d_operationInverted: 'a+b+v',
@@ -3078,7 +3098,7 @@ mk('6.7B', 'evaluating-rather-than-solving', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_arithmeticSlip}}'), error: 'arithmeticSlip' },
   ],
-  reasoning: ['Only $x$ is replaced, so ${{a}} \\times {{v}} = {{a}}{{v}}$ is worked out first.', 'Adding ${{b}}$ gives ${{answer}}$.'],
+  reasoning: ['Only $x$ is replaced, so ${{a}} \\times {{v}} = {{prod}}$ comes first.', 'Adding ${{b}}$ gives ${{answer}}$.'],
   answerSummary: { headline: 'An expression is evaluated, not solved.', text: 'It comes to ${{answer}}$.' },
   hint: 'Which number replaces $x$?',
   feedback: 'The coefficient and the constant are not added together first.',
@@ -3137,13 +3157,9 @@ mk('6.7C', 'combining-two-like-terms', {
 });
 
 mk('6.7C', 'which-pair-is-equivalent', {
-  difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'table',
+  familyVersion: 3,
+  difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'Which two expressions are equal for every value of $x$?',
-  stimulus: {
-    kind: 'expressions',
-    title: 'Values in play',
-    note: '$a = {{a}}$, $b = {{b}}$',
-  },
   generator: {
     parameters: {
       a: { type: 'int', min: 2, max: 9 },
@@ -3188,6 +3204,7 @@ mk('6.7C', 'expression-equal-to-a-bracket', {
 });
 
 mk('6.7C', 'where-two-plans-agree', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'Plan A costs $\\${{a}}$ an hour, and Plan B costs $\\${{b}}$ plus $\\$1$ an hour. At how many hours do they cost the same?',
   generator: {
@@ -3197,7 +3214,7 @@ mk('6.7C', 'where-two-plans-agree', {
       a: { type: 'int', min: 3, max: 9 },
       k: { type: 'int', min: 2, max: 10 },
     },
-    derived: {
+    derived: { more: 'a-1',
       b: 'k*(a-1)',
       answer: 'k',
       d_usedGivenValue: 'b',
@@ -3211,7 +3228,7 @@ mk('6.7C', 'where-two-plans-agree', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{a}}'), error: 'partialTotal' },
   ],
-  reasoning: ['Each hour Plan A gains $\\$1$ times ${{a}} - 1$ on Plan B.', 'Closing the $\\${{b}}$ head start therefore takes ${{answer}}$ hours.'],
+  reasoning: ['Plan A costs $\\${{more}}$ more each hour, and Plan B starts $\\${{b}}$ higher.', '${{b}} \\div {{more}} = {{answer}}$, so they agree at ${{answer}}$ hours.'],
   answerSummary: { headline: 'The two costs meet where the gap between the rates has closed the head start.', text: 'They agree at ${{answer}}$ hours.' },
   hint: 'How much does Plan A catch up each hour?',
   feedback: 'The head start is not itself a number of hours.',
@@ -3378,6 +3395,7 @@ mk('6.7D', 'subtracting-a-whole-bracket', {
 // Writing the equation an area or volume problem calls for.
 
 mk('6.8C', 'equation-for-a-rectangle-width', {
+  familyVersion: 3,
   difficultyBand: 1, dok: 1, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'A rectangle of length ${{L}}$ cm has area ${{A}}$ square cm. Which equation gives its width $w$?',
   generator: {
@@ -3397,7 +3415,7 @@ mk('6.8C', 'equation-for-a-rectangle-width', {
   reasoning: ['A rectangle covers its length times its width.', 'So ${{L}}$ times $w$ has to come to ${{A}}$.'],
   answerSummary: { headline: 'Write the area rule with the unknown left in place.', text: 'It is ${{L}}w = {{A}}$.' },
   hint: 'What are the two dimensions multiplied together?',
-  feedback: 'Adding the sides measures the way round, not the area.',
+  feedback: 'Adding the sides measures the distance around, not the area.',
 });
 
 mk('6.8C', 'equation-for-a-triangle-area', {
@@ -3424,8 +3442,9 @@ mk('6.8C', 'equation-for-a-triangle-area', {
 });
 
 mk('6.8C', 'equation-for-a-box-height', {
+  familyVersion: 3,
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A crate has a base ${{l}}$ by ${{w}}$ centimetres and holds ${{V}}$ cubic centimetres. Which equation gives its height $h$?',
+  prompt: 'A crate has a base ${{l}}$ by ${{w}}$ centimeters and holds ${{V}}$ cubic centimeters. Which equation gives its height $h$?',
   generator: {
     parameters: {
       l: { type: 'int', min: 3, max: 20 },
@@ -3441,9 +3460,9 @@ mk('6.8C', 'equation-for-a-box-height', {
     { label: plain('\\frac{{{base}}}{h} = {{V}}'), error: 'ratioReversed' },
     { label: plain('\\frac{{{base}}h}{2} = {{V}}'), error: 'partialTotal' },
   ],
-  reasoning: ['The base covers ${{base}}$ square centimetres.', 'Each centimetre of height adds another ${{base}}$, so ${{base}}h$ must reach ${{V}}$.'],
+  reasoning: ['The base covers ${{base}}$ square centimeters.', 'Each centimeter of height adds another ${{base}}$, so ${{base}}h$ must reach ${{V}}$.'],
   answerSummary: { headline: 'A prism stacks its base area through its height.', text: 'It is ${{base}}h = {{V}}$.' },
-  hint: 'What does one centimetre of height contribute?',
+  hint: 'What does one centimeter of height contribute?',
   feedback: 'Halving belongs to a triangle, not to a box.',
 });
 
@@ -3601,8 +3620,9 @@ mk('6.8D', 'total-area-of-two-plates', {
 });
 
 mk('6.8D', 'area-reported-in-the-wrong-unit', {
+  familyVersion: 3,
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student gives the volume of a crate as ${{V}}$ square centimetres. What is wrong?',
+  prompt: 'A student gives the volume of a crate as ${{V}}$ square centimeters. What is wrong?',
   generator: {
     parameters: {
       l: { type: 'int', min: 3, max: 15 },
@@ -3613,13 +3633,13 @@ mk('6.8D', 'area-reported-in-the-wrong-unit', {
     constraints: [],
   },
   choices: [
-    { label: 'Volume fills space in three directions, so the unit is cubic centimetres.', correct: true },
+    { label: 'Volume fills space in three directions, so the unit is cubic centimeters.', correct: true },
     { label: 'Nothing is wrong, because area and volume share the same unit.', error: 'operationInverted' },
     { label: 'The number should be ${{base}}$, the area of the base.', error: 'partialTotal' },
-    { label: 'The unit should be plain centimetres, because it is a measurement.', error: 'usedGivenValue' },
+    { label: 'The unit should be plain centimeters, because it is a measurement.', error: 'usedGivenValue' },
   ],
-  reasoning: ['Three lengths are multiplied together, so three units of length are too.', 'That gives cubic centimetres, not square ones.'],
-  answerSummary: { headline: 'The unit records how many lengths were multiplied.', text: 'It should be ${{V}}$ cubic centimetres.' },
+  reasoning: ['Three lengths are multiplied together, so three units of length are too.', 'That gives cubic centimeters, not square ones.'],
+  answerSummary: { headline: 'The unit records how many lengths were multiplied.', text: 'It should be ${{V}}$ cubic centimeters.' },
   hint: 'How many measurements were multiplied?',
   feedback: 'A base area is not the volume of the crate.',
 });
@@ -3687,6 +3707,7 @@ mk('7.2', 'set-containing-every-value', {
 });
 
 mk('7.2', 'whole-numbers-inside-integers', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'verbal',
   prompt: 'Which statement about the whole numbers and the integers is true?',
@@ -3705,7 +3726,7 @@ mk('7.2', 'whole-numbers-inside-integers', {
     { label: 'No value belongs to both sets.', error: 'partialTotal' },
   ],
   reasoning: ['${{sum}}$ is whole and is also an integer, and that holds for every whole number.', '${{neg}}$ is an integer but is not whole, so the integers reach further.'],
-  answerSummary: { headline: 'The whole numbers sit inside the integers, not the other way round.', text: 'Every whole number is an integer; the reverse fails.' },
+  answerSummary: { headline: 'The whole numbers sit inside the integers, not the other way around.', text: 'Every whole number is an integer; the reverse fails.' },
   hint: 'Think of a value in one set but not the other.',
   feedback: 'The negatives belong to only one of the two sets.',
 });
@@ -3805,7 +3826,7 @@ mk('7.3A', 'sum-of-two-fractions', {
       d: { type: 'choice', values: [5, 7, 11, 13] },
     },
     derived: { sum: 'a+b', prod: 'a*b', twoD: '2*d' },
-    constraints: ['gcd(a,d)==1', 'gcd(b,d)==1', 'sum!=prod'],
+    constraints: ['gcd(a,d)==1', 'gcd(b,d)==1', 'sum!=prod', 'prod!=2*sum'],
   },
   choices: [
     { label: plain('\\frac{{{sum}}}{{{d}}}'), correct: true },
@@ -3820,6 +3841,7 @@ mk('7.3A', 'sum-of-two-fractions', {
 });
 
 mk('7.3A', 'difference-of-two-decimals', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Work out ${{x}} - {{y}}$.',
@@ -3843,7 +3865,7 @@ mk('7.3A', 'difference-of-two-decimals', {
     { label: plain('{{d_ratioReversed}}'), error: 'ratioReversed' },
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
   ],
-  reasoning: ['Line the points up and subtract: ${{p}} - {{q}} = {{p}}$ minus ${{q}}$ in tenths.', 'That gives ${{answer}}$.'],
+  reasoning: ['Count in tenths: ${{x}}$ is ${{p}}$ tenths, and ${{y}}$ is ${{q}}$ tenths.', '${{p}} - {{q}}$ tenths is ${{answer}}$.'],
   answerSummary: { headline: 'Subtract in tenths, then put the point back.', text: 'It is ${{answer}}$.' },
   hint: 'Which value is larger?',
   feedback: 'Reversing the order flips the sign of the answer.',
@@ -3883,9 +3905,10 @@ mk('7.3A', 'negative-fraction-times-a-whole', {
 });
 
 mk('7.3A', 'balance-after-weekly-falls', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A tank holds ${{b}}$ litres and loses ${{fall}}$ litres a week for ${{w}}$ weeks. How much is left?',
+  prompt: 'A water level is ${{b}}$ cm above a mark and falls ${{fall}}$ cm a week for ${{w}}$ weeks. Where is it now, in cm from the mark?',
   generator: {
     parameters: {
       b: { type: 'int', min: 10, max: 50 },
@@ -3908,10 +3931,10 @@ mk('7.3A', 'balance-after-weekly-falls', {
     { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
     { label: plain('{{d_ratioReversed}}'), error: 'ratioReversed' },
   ],
-  reasoning: ['${{w}}$ weeks at ${{fall}}$ litres take ${{lost}}$ litres away.', 'Starting from ${{b}}$ that leaves ${{answer}}$.'],
-  answerSummary: { headline: 'Work out the total loss, then take it off the start.', text: 'It leaves ${{answer}}$ litres.' },
-  hint: 'How much goes in total?',
-  feedback: 'The amount lost is not the amount left.',
+  reasoning: ['${{w}}$ weeks at ${{fall}}$ cm lower the level by ${{lost}}$ cm.', 'Starting from ${{b}}$ that leaves ${{answer}}$.'],
+  answerSummary: { headline: 'Work out the total loss, then take it off the start.', text: 'It is at ${{answer}}$ cm. A negative value is below the mark.' },
+  hint: 'How far does it fall in total?',
+  feedback: 'The distance it fell is not where it ends.',
 });
 
 mk('7.3A', 'adding-the-denominators', {
@@ -4038,9 +4061,10 @@ mk('7.4A', 'how-far-ahead-the-faster-machine-is', {
 });
 
 mk('7.4A', 'drive-time-after-a-rest', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
-  prompt: 'A depot is open ${{rest}}$ hours a day. How long does a ${{d}}$ km drive at ${{r}}$ km an hour take?',
+  prompt: 'A depot is open ${{rest}}$ hours a day. At ${{r}}$ km an hour, how long does a drive of ${{d}}$ km take?',
   generator: {
     parameters: {
       r: { type: 'int', min: 30, max: 90, step: 5 },
@@ -4066,13 +4090,14 @@ mk('7.4A', 'drive-time-after-a-rest', {
   reasoning: ['${{d}}$ km at ${{r}}$ km an hour takes ${{d}} \\div {{r}} = {{answer}}$ hours.', 'When the depot is open has nothing to do with how long the drive takes.'],
   answerSummary: { headline: 'Time is distance divided by rate.', text: 'The drive takes ${{answer}}$ hours.' },
   hint: 'Which two quantities settle the driving time?',
-  feedback: 'The distance in kilometres is not a number of hours.',
+  feedback: 'The distance in kilometers is not a number of hours.',
 });
 
 mk('7.4A', 'doubling-the-speed', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says doubling the speed doubles the time for a fixed distance. What is wrong?',
+  prompt: 'A drive takes ${{t}}$ hours at ${{r}}$ km an hour, and a student says doubling the speed doubles the time. What is wrong?',
   generator: {
     parameters: {
       r: { type: 'int', min: 20, max: 60, step: 5 },
@@ -4220,6 +4245,7 @@ mk('7.5A', 'what-similarity-requires', {
 });
 
 mk('7.5A', 'right-angles-are-not-enough', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student says any two rectangles are similar because every corner is a right angle. What is wrong?',
@@ -4233,12 +4259,12 @@ mk('7.5A', 'right-angles-are-not-enough', {
     constraints: [],
   },
   choices: [
-    { label: 'The sides must also share one ratio, and a ${{a}}$ by ${{ka}}$ rectangle does not match a ${{a}}$ by ${{wide}}$ one.', correct: true },
+    { label: 'The sides must also share one ratio, and a rectangle ${{a}}$ by ${{ka}}$ does not match one ${{a}}$ by ${{wide}}$.', correct: true },
     { label: 'Nothing is wrong, because equal angles are all similarity needs.', error: 'partialTotal' },
     { label: 'Rectangles are never similar, because their sides differ.', error: 'operationInverted' },
     { label: 'The angles must be in one ratio as well as equal.', error: 'ratioReversed' },
   ],
-  reasoning: ['Equal angles are necessary but not sufficient.', 'A ${{a}}$ by ${{ka}}$ rectangle is a different shape from a ${{a}}$ by ${{wide}}$ one, though both have four right angles.'],
+  reasoning: ['Equal angles are necessary but not sufficient.', 'A rectangle ${{a}}$ by ${{ka}}$ is a different shape from one ${{a}}$ by ${{wide}}$, though both have four right angles.'],
   answerSummary: { headline: 'Equal angles alone do not fix a shape.', text: 'The side ratios must match too.' },
   hint: 'Picture a square beside a long thin rectangle.',
   feedback: 'Some rectangles are similar; the claim is that all of them are.',
@@ -4248,6 +4274,7 @@ mk('7.5A', 'right-angles-are-not-enough', {
 // Pi as the ratio of a circle's circumference to its diameter.
 
 mk('7.5B', 'what-pi-measures', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'verbal',
   prompt: 'What does $\\pi$ measure?',
@@ -4262,13 +4289,14 @@ mk('7.5B', 'what-pi-measures', {
     { label: 'The distance straight across a circle.', error: 'operationInverted' },
     { label: 'The area of a circle whose radius is one.', error: 'areaPerimeterSwap' },
   ],
-  reasoning: ['Three diameters laid round a circle of diameter ${{d}}$ reach ${{around}}$ cm, a little short of the way round.', 'That little bit over three is $\\pi$, and it is the same for every circle.'],
+  reasoning: ['Three diameters laid around a circle of diameter ${{d}}$ reach ${{around}}$ cm, a little short of the distance around.', 'That little bit over three is $\\pi$, and it is the same for every circle.'],
   answerSummary: { headline: 'Pi is a ratio, and the same one for every circle.', text: 'It counts diameters around the edge.' },
   hint: 'What two lengths is it comparing?',
   feedback: 'Radii would fit around twice as often as diameters.',
 });
 
 mk('7.5B', 'what-the-quotient-comes-to', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A wheel of diameter ${{d}}$ cm rolls ${{c}}$ cm in one full turn. What is ${{c}}$ divided by ${{d}}$ close to?',
@@ -4283,16 +4311,17 @@ mk('7.5B', 'what-the-quotient-comes-to', {
     { label: plain('2\\pi'), error: 'operationInverted' },
     { label: plain('\\pi^2'), error: 'exponentError' },
   ],
-  reasoning: ['One turn lays the edge of the wheel out flat, so ${{c}}$ is the way round.', 'The way round divided by the diameter is $\\pi$ for every circle.'],
+  reasoning: ['One turn lays the edge of the wheel out flat, so ${{c}}$ is the distance around.', 'The distance around divided by the diameter is $\\pi$ for every circle.'],
   answerSummary: { headline: 'One turn of a wheel covers its own circumference.', text: 'The quotient is $\\pi$.' },
   hint: 'What distance does one turn cover?',
   feedback: 'Dividing by the radius instead would give twice as much.',
 });
 
 mk('7.5B', 'circumference-of-a-pipe', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'Two pipes have diameters ${{d}}$ and ${{d2}}$ cm. What is the distance round the first?',
+  prompt: 'Two pipes have diameters ${{d}}$ and ${{d2}}$ cm. What is the distance around the first?',
   // The second pipe is drawn separately. Without it all four choices were
   // fixed multiples of one diameter, so their order never changed and the key
   // was the second smallest in every draw.
@@ -4310,10 +4339,10 @@ mk('7.5B', 'circumference-of-a-pipe', {
     { label: plain('{{dsq}}\\pi'), error: 'areaPerimeterSwap' },
     { label: plain('{{d2}}\\pi'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The way round is $\\pi$ times the diameter.', 'For the first pipe that is ${{d}}\\pi$ cm.'],
+  reasoning: ['The distance around is $\\pi$ times the diameter.', 'For the first pipe that is ${{d}}\\pi$ cm.'],
   answerSummary: { headline: 'Circumference is pi times the diameter.', text: 'It is ${{d}}\\pi$ cm.' },
   hint: 'Which length does $\\pi$ multiply?',
-  feedback: 'That belongs to the second pipe.',
+  feedback: 'Multiply the diameter of the first pipe by $\\pi$.',
 });
 
 mk('7.5B', 'diameter-from-the-circumference', {
@@ -4338,6 +4367,7 @@ mk('7.5B', 'diameter-from-the-circumference', {
 });
 
 mk('7.5B', 'pi-against-the-radius', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student says $\\pi$ is the circumference divided by the radius. What is wrong?',
@@ -4352,7 +4382,7 @@ mk('7.5B', 'pi-against-the-radius', {
     { label: 'That quotient comes to $\\frac{\\pi}{2}$, because the radius is smaller.', error: 'ratioReversed' },
     { label: 'The circumference should be divided by the area instead.', error: 'areaPerimeterSwap' },
   ],
-  reasoning: ['A circle of radius ${{r}}$ cm has diameter ${{d}}$ cm and a way round of about ${{c}}$ cm.', 'Dividing by ${{r}}$ rather than ${{d}}$ halves the divisor, so the quotient doubles to $2\\pi$.'],
+  reasoning: ['A circle of radius ${{r}}$ cm has diameter ${{d}}$ cm and a distance around of about ${{c}}$ cm.', 'Dividing by ${{r}}$ rather than ${{d}}$ halves the divisor, so the quotient doubles to $2\\pi$.'],
   answerSummary: { headline: 'Halving the divisor doubles the quotient.', text: 'It comes to $2\\pi$.' },
   hint: 'How does the radius compare with the diameter?',
   feedback: 'A smaller divisor gives a larger quotient, not a smaller one.',
@@ -4363,6 +4393,7 @@ mk('7.5B', 'pi-against-the-radius', {
 // Scale drawings and similar shapes in use.
 
 mk('7.5C', 'actual-length-from-a-drawing', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'On a drawing at $1$ cm to ${{s}}$ m, a wall measures ${{c}}$ cm and a door ${{c2}}$ cm. How long is the wall?',
@@ -4388,10 +4419,10 @@ mk('7.5C', 'actual-length-from-a-drawing', {
     { label: plain('{{d_operationInverted}}'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Each drawn centimetre stands for ${{s}}$ m.', '${{c}}$ cm therefore stands for ${{answer}}$ m.'],
+  reasoning: ['Each drawn centimeter stands for ${{s}}$ m.', '${{c}}$ cm therefore stands for ${{answer}}$ m.'],
   answerSummary: { headline: 'A scale multiplies every drawn length by the same amount.', text: 'The wall is ${{answer}}$ m long.' },
-  hint: 'What does one centimetre on the drawing stand for?',
-  feedback: 'That is the door, not the wall.',
+  hint: 'What does one centimeter on the drawing stand for?',
+  feedback: 'Use the measurement of the wall, not the door, and multiply by the scale.',
 });
 
 mk('7.5C', 'what-happens-to-area', {
@@ -4423,6 +4454,7 @@ mk('7.5C', 'what-happens-to-area', {
 });
 
 mk('7.5C', 'map-distance-from-a-real-one', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'context',
   prompt: 'A map is drawn at $1$ cm to ${{s}}$ km. Two towns ${{d}}$ km apart appear how far apart?',
@@ -4447,13 +4479,14 @@ mk('7.5C', 'map-distance-from-a-real-one', {
     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: plain('{{s}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Every ${{s}}$ km of ground takes one centimetre on the map.', '${{d}} \\div {{s}} = {{answer}}$ cm.'],
+  reasoning: ['Every ${{s}}$ km of ground takes one centimeter on the map.', '${{d}} \\div {{s}} = {{answer}}$ cm.'],
   answerSummary: { headline: 'Going from ground to map divides by the scale.', text: 'They appear ${{answer}}$ cm apart.' },
   hint: 'Which way does the scale run here?',
-  feedback: 'The real distance in kilometres is not a length on the map.',
+  feedback: 'The real distance in kilometers is not a length on the map.',
 });
 
 mk('7.5C', 'row-drawn-to-the-wrong-scale', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'table',
   prompt: 'Three of these are drawn to one scale and one is not. Which row is wrong?',
@@ -4483,16 +4516,17 @@ mk('7.5C', 'row-drawn-to-the-wrong-scale', {
     { label: plain('({{c2}}, {{a2}})'), error: 'operationInverted' },
     { label: plain('({{c4}}, {{a4}})'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Every other row divides out to ${{s}}$ m per centimetre.', '${{bad}} \\div {{c3}}$ does not.'],
+  reasoning: ['Every other row divides out to ${{s}}$ m per centimeter.', '${{bad}} \\div {{c3}}$ does not.'],
   answerSummary: { headline: 'One scale must hold for every row of a drawing.', text: 'The span row breaks it.' },
   hint: 'Divide each actual length by its drawn length.',
   feedback: 'That row does divide out to ${{s}}$.',
 });
 
 mk('7.5C', 'doubling-lengths-and-area', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says doubling every length of a shape doubles its area. What is wrong?',
+  prompt: 'A student says doubling every length of a rectangle measuring ${{a}}$ by ${{b}}$ doubles its area. What is wrong?',
   generator: {
     parameters: {
       a: { type: 'int', min: 2, max: 12 },
@@ -4511,7 +4545,7 @@ mk('7.5C', 'doubling-lengths-and-area', {
     { label: 'The area stays at ${{area}}$, because the shape is unchanged.', error: 'partialTotal' },
     { label: 'The area is doubled twice over, reaching ${{doubled}}$ each time.', error: 'arithmeticSlip' },
   ],
-  reasoning: ['A ${{a}}$ by ${{b}}$ rectangle covers ${{area}}$.', 'Doubled it is $2 \\times {{a}}$ by $2 \\times {{b}}$, covering ${{real}}$ — four times as much.'],
+  reasoning: ['A rectangle ${{a}}$ by ${{b}}$ covers ${{area}}$.', 'Doubled it is $2 \\times {{a}}$ by $2 \\times {{b}}$, covering ${{real}}$ — four times as much.'],
   answerSummary: { headline: 'A length factor acts once in each direction.', text: 'The area quadruples to ${{real}}$.' },
   hint: 'Try it on a rectangle you can picture.',
   feedback: 'Doubling both directions is not the same as doubling the area.',
@@ -4556,9 +4590,10 @@ mk('7.7', 'equation-that-fits-the-table', {
 });
 
 mk('7.7', 'what-the-constant-stands-for', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'verbal',
-  prompt: 'A hire costs $y = {{m}}x + {{b}}$ dollars for $x$ days. What does ${{b}}$ stand for?',
+  prompt: 'A rental costs $y = {{m}}x + {{b}}$ dollars for $x$ days. What does ${{b}}$ stand for?',
   generator: {
     parameters: {
       m: { type: 'int', min: 5, max: 40, step: 5 },
@@ -4569,12 +4604,12 @@ mk('7.7', 'what-the-constant-stands-for', {
     constraints: [],
   },
   choices: [
-    { label: 'A fixed charge that applies however many days the hire runs.', correct: true },
-    { label: 'The cost of one day of hire.', error: 'ratioReversed' },
-    { label: 'The total cost of the hire.', error: 'partialTotal' },
-    { label: 'The number of days the hire may run.', error: 'operationInverted' },
+    { label: 'A fixed charge that applies however many days the rental lasts.', correct: true },
+    { label: 'The cost of one day of rental.', error: 'ratioReversed' },
+    { label: 'The total cost of the rental.', error: 'partialTotal' },
+    { label: 'The number of days the rental may last.', error: 'operationInverted' },
   ],
-  reasoning: ['At ${{x}}$ days the daily part comes to $\\${{days}}$ and the total to $\\${{total}}$.', 'The extra $\\${{b}}$ is there whatever ${{x}}$ is, so it does not depend on the days.'],
+  reasoning: ['At ${{x}}$ days the daily part comes to $\\${{days}}$ and the total to $\\${{total}}$.', 'The extra $\\${{b}}$ is the same for any number of days.'],
   answerSummary: { headline: 'The constant is what you pay before any day is counted.', text: 'It is a fixed charge.' },
   hint: 'What happens to that term as $x$ changes?',
   feedback: 'The daily rate is the number multiplying $x$.',
@@ -4696,6 +4731,7 @@ mk('7.8A', 'how-the-two-volumes-compare', {
 });
 
 mk('7.8A', 'volume-of-the-pyramid-inside', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A pyramid of base ${{B}}$ square cm and height ${{h}}$ cm sits beside one of base ${{B2}}$ square cm at the same height. What is the volume of the first?',
@@ -4727,10 +4763,11 @@ mk('7.8A', 'volume-of-the-pyramid-inside', {
   reasoning: ['The surrounding prism would hold ${{B}} \\times {{h}} = {{d_forgotFinalStep}}$ cubic cm.', 'A pyramid holds a third of that: ${{answer}}$.'],
   answerSummary: { headline: 'Base area times height, then a third.', text: 'It holds ${{answer}}$ cubic cm.' },
   hint: 'What would the matching prism hold?',
-  feedback: 'That is the second pyramid, not the first.',
+  feedback: 'Use the base of the first pyramid, and take one third.',
 });
 
 mk('7.8A', 'prism-from-a-known-pyramid', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'One pyramid of base ${{B}}$ square cm is ${{h}}$ cm tall and a second is ${{h2}}$ cm tall. What does a prism matching the first hold?',
@@ -4762,7 +4799,7 @@ mk('7.8A', 'prism-from-a-known-pyramid', {
   reasoning: ['A prism holds its base area times its height: ${{B}} \\times {{h}} = {{answer}}$ cubic cm.', 'The pyramid inside it would hold only a third of that, ${{d_partialTotal}}$.'],
   answerSummary: { headline: 'The prism is the plain base-times-height; the third belongs to the pyramid.', text: 'It holds ${{answer}}$ cubic cm.' },
   hint: 'The prism needs no dividing.',
-  feedback: 'That is the prism around the second pyramid, not the first.',
+  feedback: 'Use the height of the first pyramid. The prism is its base times its height.',
 });
 
 mk('7.8A', 'expression-for-a-rectangular-pyramid', {
@@ -4791,9 +4828,10 @@ mk('7.8A', 'expression-for-a-rectangular-pyramid', {
 });
 
 mk('7.8A', 'halving-instead-of-thirding', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says a pyramid holds half of the prism around it. What is wrong?',
+  prompt: 'A prism holds ${{prism}}$ cubic units, and a student says the pyramid with the same base and height holds half. What is wrong?',
   generator: {
     parameters: {
       B: { type: 'int', min: 6, max: 40, step: 2 },
@@ -4808,7 +4846,7 @@ mk('7.8A', 'halving-instead-of-thirding', {
     constraints: [],
   },
   choices: [
-    { label: 'It holds a third: ${{right}}$ of the prism total of ${{prism}}$, not ${{claimed}}$.', correct: true },
+    { label: 'It holds a third: ${{right}}$ of the ${{prism}}$, not ${{claimed}}$.', correct: true },
     { label: 'Nothing is wrong, because a pyramid comes to a point halfway up.', error: 'operationInverted' },
     { label: 'It holds a quarter, because the base narrows in both directions.', error: 'exponentError' },
     { label: 'It holds the same as the prism, because the base and height match.', error: 'partialTotal' },
@@ -4902,6 +4940,7 @@ mk('7.8B', 'what-three-pours-show', {
 });
 
 mk('7.8B', 'extra-room-in-the-prism', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Two triangular pyramids of the same height hold ${{p}}$ and ${{p2}}$ cubic cm. How much more than the first does its matching prism hold?',
@@ -4929,13 +4968,14 @@ mk('7.8B', 'extra-room-in-the-prism', {
   reasoning: ['The prism holds three pyramids, or $3 \\times {{p}} = {{d_partialTotal}}$ cubic cm.', 'Beyond the pyramid itself that leaves ${{answer}}$ cubic cm spare.'],
   answerSummary: { headline: 'Three pyramids fill the prism, so two pyramids of room are spare.', text: 'It holds ${{answer}}$ cubic cm more.' },
   hint: 'The question asks for the gap, not the whole prism.',
-  feedback: 'That is what the prism holds altogether.',
+  feedback: 'Find what the matching prism holds, then subtract the first pyramid.',
 });
 
 mk('7.8B', 'forgetting-the-triangle', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'For a triangular prism a student multiplies base by height by length and stops. What is wrong?',
+  prompt: 'A prism of length ${{L}}$ has a triangular end of base ${{b}}$ and height ${{ht}}$, and a student gives the volume as ${{b}} \\times {{ht}} \\times {{L}}$. What is wrong?',
   generator: {
     parameters: {
       b: { type: 'int', min: 4, max: 16, step: 2 },
@@ -4965,6 +5005,7 @@ mk('7.8B', 'forgetting-the-triangle', {
 // Where the circle formulas come from.
 
 mk('7.8C', 'what-the-wedges-make', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'verbal',
   prompt: 'A circle is cut into thin wedges and laid alternately into a near-rectangle. What are the sides of that rectangle?',
@@ -4974,9 +5015,9 @@ mk('7.8C', 'what-the-wedges-make', {
     constraints: [],
   },
   choices: [
-    { label: 'Half the way round, by the radius.', correct: true },
-    { label: 'The whole way round, by the radius.', error: 'partialTotal' },
-    { label: 'Half the way round, by the diameter.', error: 'diameterForRadius' },
+    { label: 'Half the distance around, by the radius.', correct: true },
+    { label: 'The whole distance around, by the radius.', error: 'partialTotal' },
+    { label: 'Half the distance around, by the diameter.', error: 'diameterForRadius' },
     { label: 'The diameter, by the radius.', error: 'operationInverted' },
   ],
   reasoning: ['Half the wedges point up and half point down, so each long side takes half the edge: about ${{halfC}}$ for a radius of ${{r}}$.', 'The short side is one wedge tall, which is the radius.'],
@@ -4986,9 +5027,10 @@ mk('7.8C', 'what-the-wedges-make', {
 });
 
 mk('7.8C', 'area-from-the-near-rectangle', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
-  prompt: 'That near-rectangle has sides $\\pi r$ and $r$. What is its area?',
+  prompt: 'A circle cut into thin wedges and rearranged makes a near-rectangle with sides $\\pi r$ and $r$. What is its area?',
   generator: {
     parameters: { r: { type: 'int', min: 2, max: 20 } },
     derived: { rsq: 'r*r', twoR: '2*r', four: '4*r' },
@@ -5003,10 +5045,11 @@ mk('7.8C', 'area-from-the-near-rectangle', {
   reasoning: ['A rectangle covers one side times the other.', '$\\pi r \\times r$ is $\\pi r^2$, and with $r = {{r}}$ that is ${{rsq}}\\pi$.'],
   answerSummary: { headline: 'The wedge rectangle gives the circle formula directly.', text: 'It is $\\pi r^2$.' },
   hint: 'Multiply the two sides together.',
-  feedback: 'That expression measures a distance, not an area.',
+  feedback: 'An area comes from multiplying two lengths together.',
 });
 
 mk('7.8C', 'area-of-a-disc', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'Two discs have radii ${{r}}$ and ${{r2}}$ cm. What area does the first cover?',
@@ -5027,13 +5070,14 @@ mk('7.8C', 'area-of-a-disc', {
   reasoning: ['Area is $\\pi$ times the radius squared.', '${{r}} \\times {{r}} = {{rsq}}$, so the first disc covers ${{rsq}}\\pi$ square cm.'],
   answerSummary: { headline: 'Square the radius, then multiply by pi.', text: 'It covers ${{rsq}}\\pi$ square cm.' },
   hint: 'Which length gets squared?',
-  feedback: 'That is the second disc.',
+  feedback: 'Use the radius of the first disc, and square it.',
 });
 
 mk('7.8C', 'what-the-string-supports', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'context',
-  prompt: 'A string laid round a can of diameter ${{d}}$ cm measures about ${{c}}$ cm. Which formula does that support?',
+  prompt: 'A string laid around a can of diameter ${{d}}$ cm measures about ${{c}}$ cm. Which formula does that support?',
   generator: {
     parameters: { d: { type: 'int', min: 4, max: 40, step: 2 } },
     derived: { c: 'round(314*d/100)', r: 'd/2' },
@@ -5045,7 +5089,7 @@ mk('7.8C', 'what-the-string-supports', {
     { label: plain('C = 2\\pi d'), error: 'operationInverted' },
     { label: plain('C = \\pi d^2'), error: 'areaPerimeterSwap' },
   ],
-  reasoning: ['${{c}}$ divided by ${{d}}$ comes to about $3.14$.', 'That is $\\pi$, so the way round is $\\pi$ times the diameter.'],
+  reasoning: ['${{c}}$ divided by ${{d}}$ comes to about $3.14$.', 'That is $\\pi$, so the distance around is $\\pi$ times the diameter.'],
   answerSummary: { headline: 'The measured ratio is what the formula records.', text: 'It supports $C = \\pi d$.' },
   hint: 'Divide the string length by the diameter.',
   feedback: 'Using the radius would make the ratio about $6.28$.',
@@ -5107,6 +5151,7 @@ mk('7.9A', 'volume-of-a-crate', {
 });
 
 mk('7.9A', 'length-of-a-triangular-prism', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A triangular prism holds ${{V}}$ cubic cm and its end face covers ${{B}}$ square cm. How long is it?',
@@ -5132,9 +5177,9 @@ mk('7.9A', 'length-of-a-triangular-prism', {
     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: plain('{{B}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Each centimetre of length adds another ${{B}}$ cubic cm.', '${{V}} \\div {{B}} = {{answer}}$ cm.'],
+  reasoning: ['Each centimeter of length adds another ${{B}}$ cubic cm.', '${{V}} \\div {{B}} = {{answer}}$ cm.'],
   answerSummary: { headline: 'Volume divided by the end face gives the length.', text: 'It is ${{answer}}$ cm long.' },
-  hint: 'What does one centimetre of length contribute?',
+  hint: 'What does one centimeter of length contribute?',
   feedback: 'The whole volume is not a length.',
 });
 
@@ -5176,6 +5221,7 @@ mk('7.9A', 'two-containers-together', {
 });
 
 mk('7.9A', 'volume-of-a-rectangular-pyramid', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A pyramid has a rectangular base ${{l}}$ by ${{w}}$ cm and a height of ${{h}}$ cm. What is its volume?',
@@ -5203,13 +5249,14 @@ mk('7.9A', 'volume-of-a-rectangular-pyramid', {
   reasoning: ['The prism around it would hold ${{d_partialTotal}}$ cubic cm.', 'A pyramid holds a third of that: ${{answer}}$.'],
   answerSummary: { headline: 'Base area times height, then a third.', text: 'It holds ${{answer}}$ cubic cm.' },
   hint: 'What would the surrounding prism hold?',
-  feedback: 'That is the prism, not the pyramid.',
+  feedback: 'Multiply the base area by the height, then take one third.',
 });
 
 mk('7.9A', 'doubling-every-edge', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student doubles every edge of a crate and says the volume doubles. What is wrong?',
+  prompt: 'A student doubles every edge of a crate measuring ${{l}}$ by ${{w}}$ by ${{h}}$ cm and says the volume doubles. What is wrong?',
   generator: {
     parameters: {
       l: { type: 'int', min: 3, max: 10 },
@@ -5239,6 +5286,7 @@ mk('7.9A', 'doubling-every-edge', {
 // Circumference and area of circles.
 
 mk('7.9B', 'circumference-from-a-radius', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Two circles have radii ${{r}}$ and ${{r2}}$ cm. What is the circumference of the first?',
@@ -5256,13 +5304,14 @@ mk('7.9B', 'circumference-from-a-radius', {
     { label: plain('{{rsq}}\\pi'), error: 'areaPerimeterSwap' },
     { label: plain('{{twoR2}}\\pi'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The way round is $\\pi$ times the diameter, and the first diameter is ${{twoR}}$ cm.', 'So the circumference is ${{twoR}}\\pi$ cm.'],
+  reasoning: ['The distance around is $\\pi$ times the diameter, and the first diameter is ${{twoR}}$ cm.', 'So the circumference is ${{twoR}}\\pi$ cm.'],
   answerSummary: { headline: 'Circumference uses the diameter, so a radius must be doubled first.', text: 'It is ${{twoR}}\\pi$ cm.' },
   hint: 'Which length does $\\pi$ multiply?',
-  feedback: 'That belongs to the second circle.',
+  feedback: 'Use the first circle. Double its radius before multiplying by $\\pi$.',
 });
 
 mk('7.9B', 'area-from-a-diameter', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Two discs have diameters ${{d}}$ and ${{d2}}$ cm. What area does the first cover?',
@@ -5283,13 +5332,14 @@ mk('7.9B', 'area-from-a-diameter', {
   reasoning: ['The first radius is half of ${{d}}$, which is ${{r}}$ cm.', 'Area is $\\pi$ times the radius squared, or ${{rsq}}\\pi$ square cm.'],
   answerSummary: { headline: 'Halve the diameter before squaring.', text: 'It covers ${{rsq}}\\pi$ square cm.' },
   hint: 'Which length does the area formula square?',
-  feedback: 'That is the second disc.',
+  feedback: 'Halve the diameter of the first disc, then square the radius.',
 });
 
 mk('7.9B', 'circumference-with-a-fraction-for-pi', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
-  prompt: 'Taking $\\pi$ as $\\frac{22}{7}$, two pipes have diameters ${{d}}$ and ${{d2}}$ cm. What is the first one round?',
+  prompt: 'Taking $\\pi$ as $\\frac{22}{7}$, two pipes have diameters ${{d}}$ and ${{d2}}$ cm. What is the distance around the first one?',
   generator: {
     parameters: {
       // The second pipe's circumference is the crossing distractor: a separate
@@ -5312,10 +5362,10 @@ mk('7.9B', 'circumference-with-a-fraction-for-pi', {
     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The way round is $\\frac{22}{7}$ times ${{d}}$.', '${{d}} \\div 7 = {{k}}$, and ${{k}} \\times 22 = {{answer}}$ cm.'],
-  answerSummary: { headline: 'Cancel the seven before multiplying by twenty-two.', text: 'It is ${{answer}}$ cm round.' },
+  reasoning: ['The distance around is $\\frac{22}{7}$ times ${{d}}$.', '${{d}} \\div 7 = {{k}}$, and ${{k}} \\times 22 = {{answer}}$ cm.'],
+  answerSummary: { headline: 'Cancel the seven before multiplying by twenty-two.', text: 'It is ${{answer}}$ cm around.' },
   hint: 'Does seven divide the diameter?',
-  feedback: 'That is the second pipe, not the first.',
+  feedback: 'Multiply the diameter of the first pipe by $\\frac{22}{7}$.',
 });
 
 mk('7.9B', 'what-doubling-the-radius-does', {
@@ -5340,6 +5390,7 @@ mk('7.9B', 'what-doubling-the-radius-does', {
 });
 
 mk('7.9B', 'circumference-formula-used-for-area', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student gives the area of a circle of radius ${{r}}$ cm as ${{twoR}}\\pi$. What is wrong?',
@@ -5349,12 +5400,12 @@ mk('7.9B', 'circumference-formula-used-for-area', {
     constraints: [],
   },
   choices: [
-    { label: 'That is the way round; the area is ${{rsq}}\\pi$ square cm.', correct: true },
+    { label: 'That is the distance around; the area is ${{rsq}}\\pi$ square cm.', correct: true },
     { label: 'Nothing is wrong, because both formulas use $\\pi$ and the radius.', error: 'operationInverted' },
     { label: 'The area is ${{twoR}}\\pi$ but the unit should be cubic cm.', error: 'usedGivenValue' },
     { label: 'The radius should have been halved first, giving half of ${{twoR}}\\pi$.', error: 'diameterForRadius' },
   ],
-  reasoning: ['$2\\pi r$ measures a distance round the edge, not a region.', 'Area squares the radius: ${{r}} \\times {{r}} = {{rsq}}$, so it is ${{rsq}}\\pi$ square cm.'],
+  reasoning: ['$2\\pi r$ measures a distance around the edge, not a region.', 'Area squares the radius: ${{r}} \\times {{r}} = {{rsq}}$, so it is ${{rsq}}\\pi$ square cm.'],
   answerSummary: { headline: 'One formula measures an edge, the other a region.', text: 'The area is ${{rsq}}\\pi$ square cm.' },
   hint: 'Which of the two formulas squares the radius?',
   feedback: 'Sharing the same letters does not make two formulas interchangeable.',
@@ -5397,6 +5448,7 @@ mk('7.9C', 'rectangle-with-a-triangle-on-top', {
 });
 
 mk('7.9C', 'square-with-a-quarter-circle-removed', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A square of side ${{s}}$ cm has a quarter circle of radius ${{s}}$ cm cut from one corner. What is left?',
@@ -5414,10 +5466,11 @@ mk('7.9C', 'square-with-a-quarter-circle-removed', {
   reasoning: ['A full circle of radius ${{s}}$ covers ${{ssq}}\\pi$, so a quarter of it covers $\\frac{{{ssq}}\\pi}{4}$.', 'Taking that from the square leaves ${{ssq}} - \\frac{{{ssq}}\\pi}{4}$ square cm.'],
   answerSummary: { headline: 'Work out the piece removed, then subtract it.', text: 'It is ${{ssq}} - \\frac{{{ssq}}\\pi}{4}$ square cm.' },
   hint: 'What fraction of a circle is being cut away?',
-  feedback: 'That is the piece removed, not what remains.',
+  feedback: 'Take the area of the quarter circle away from the area of the square.',
 });
 
 mk('7.9C', 'rectangle-with-a-notch-cut-out', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'table',
   prompt: 'The notch is cut out of the first sheet. What area is left on it?',
@@ -5460,7 +5513,7 @@ mk('7.9C', 'rectangle-with-a-notch-cut-out', {
   reasoning: ['The first sheet covers ${{d_forgotFinalStep}}$ square cm and the notch ${{c}} \\times {{d}}$.', 'Taking one from the other leaves ${{answer}}$.'],
   answerSummary: { headline: 'Subtract the piece removed from the whole.', text: '${{answer}}$ square cm are left.' },
   hint: 'Work out the first sheet before the notch.',
-  feedback: 'That is the second sheet, which has no notch cut from it.',
+  feedback: 'Find the area of the first sheet, then take away the notch.',
 });
 
 mk('7.9C', 'semicircle-on-a-rectangle', {
@@ -5488,6 +5541,7 @@ mk('7.9C', 'semicircle-on-a-rectangle', {
 });
 
 mk('7.9C', 'adding-perimeters-instead-of-areas', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'To find a composite area a student adds the perimeters of the two shapes. What is wrong?',
@@ -5505,8 +5559,8 @@ mk('7.9C', 'adding-perimeters-instead-of-areas', {
     { label: 'The perimeters should be multiplied together instead of added.', error: 'areaPerimeterSwap' },
     { label: 'The perimeters are right but should then be halved.', error: 'partialTotal' },
   ],
-  reasoning: ['An ${{a}}$ by ${{b}}$ rectangle has a perimeter of ${{perim}}$ cm and an area of ${{area}}$ square cm.', 'The two measure different things, so no arrangement of perimeters produces an area.'],
-  answerSummary: { headline: 'Distance round and region covered are different measurements.', text: 'Areas must be added, not perimeters.' },
+  reasoning: ['A rectangle ${{a}}$ cm by ${{b}}$ cm has a perimeter of ${{perim}}$ cm and an area of ${{area}}$ square cm.', 'The two measure different things, so no arrangement of perimeters produces an area.'],
+  answerSummary: { headline: 'Distance around and region covered are different measurements.', text: 'Areas must be added, not perimeters.' },
   hint: 'What units does each measurement carry?',
   feedback: 'Multiplying two distances gives an area, but not the right one.',
 });
@@ -5546,6 +5600,7 @@ mk('7.9D', 'total-surface-of-a-box', {
 });
 
 mk('7.9D', 'lateral-surface-of-a-box', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A box ${{l}}$ by ${{w}}$ cm at the base stands ${{h}}$ cm tall. What is its lateral surface area?',
@@ -5570,15 +5625,16 @@ mk('7.9D', 'lateral-surface-of-a-box', {
     { label: plain('{{d_areaPerimeterSwap}}'), error: 'areaPerimeterSwap' },
   ],
   reasoning: ['Lateral surface leaves out the top and the bottom.', 'The four walls wrap a distance of $2({{l}} + {{w}})$ round, ${{h}}$ cm high: ${{answer}}$ square cm.'],
-  answerSummary: { headline: 'Lateral surface is the way round the base times the height.', text: 'It is ${{answer}}$ square cm.' },
+  answerSummary: { headline: 'Lateral surface is the distance around the base times the height.', text: 'It is ${{answer}}$ square cm.' },
   hint: 'Which faces does lateral surface leave out?',
-  feedback: 'That total includes the top and the bottom.',
+  feedback: 'Count only the four sides, not the top or the bottom.',
 });
 
 mk('7.9D', 'what-the-net-of-a-box-holds', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'verbal',
-  prompt: 'A net of a rectangular prism is laid flat. What does it show?',
+  prompt: 'A box measures ${{l}}$ by ${{w}}$ by ${{h}}$ cm, and its net is laid flat. What does it show?',
   generator: {
     parameters: {
       l: { type: 'int', min: 2, max: 10 },
@@ -5601,6 +5657,7 @@ mk('7.9D', 'what-the-net-of-a-box-holds', {
 });
 
 mk('7.9D', 'surface-of-a-square-pyramid', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 3, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'A square pyramid has base side $s$ and slant height $l$. Which expression gives its total surface area?',
@@ -5618,16 +5675,17 @@ mk('7.9D', 'surface-of-a-square-pyramid', {
     { label: plain('s^2 + \\frac{sl}{2}'), error: 'partialTotal' },
     { label: plain('4sl'), error: 'forgotFinalStep' },
   ],
-  reasoning: ['The base covers $s^2$, which is ${{base}}$ when $s = {{s}}$.', 'Each of the four triangles covers $\\frac{sl}{2}$, so together they cover $2sl$, or ${{sides}}$.'],
+  reasoning: ['The square base covers $s^2$, and each triangle covers $\\frac{sl}{2}$.', 'Four triangles cover $2sl$. With $s = {{s}}$ and $l = {{l}}$ that is ${{base}} + {{sides}} = {{total}}$.'],
   answerSummary: { headline: 'A square base and four triangles that pair into two rectangles.', text: 'It is $s^2 + 2sl$.' },
   hint: 'How many triangles, and what does each cover?',
   feedback: 'Four triangles come to $2sl$, because each is already halved.',
 });
 
 mk('7.9D', 'doubling-the-lateral-surface', {
+  familyVersion: 4,
   courseId: 'grade7',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student finds the lateral surface of a box as the base perimeter times the height, then doubles it. What is wrong?',
+  prompt: 'For a box ${{h}}$ cm tall with a base ${{l}}$ cm by ${{w}}$ cm, a student finds base perimeter times height, then doubles it for the lateral surface. What is wrong?',
   generator: {
     parameters: {
       l: { type: 'int', min: 2, max: 10 },
@@ -5647,8 +5705,8 @@ mk('7.9D', 'doubling-the-lateral-surface', {
     { label: 'The doubling is right but the top and bottom are still missing.', error: 'partialTotal' },
     { label: 'The height should have been doubled instead of the product.', error: 'arithmeticSlip' },
   ],
-  reasoning: ['Going once round the base already passes all four walls.', 'Doubling counts every wall twice: ${{wrong}}$ instead of ${{right}}$ square cm.'],
-  answerSummary: { headline: 'One trip round the base covers every wall exactly once.', text: 'It is ${{right}}$ square cm.' },
+  reasoning: ['Going once around the base already passes all four walls.', 'Doubling counts every wall twice: ${{wrong}}$ instead of ${{right}}$ square cm.'],
+  answerSummary: { headline: 'One trip around the base covers every wall exactly once.', text: 'It is ${{right}}$ square cm.' },
   hint: 'How many walls does one lap of the base pass?',
   feedback: 'The two pairs of walls are already inside the perimeter.',
 });
@@ -5657,9 +5715,10 @@ mk('7.9D', 'doubling-the-lateral-surface', {
 // Writing the two-step equation or inequality a problem sets up.
 
 mk('7.10A', 'equation-for-a-fee-plus-a-rate', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'context',
-  prompt: 'A hire costs $\\${{b}}$ plus $\\${{m}}$ a day. Which equation gives the days $x$ for a total of $\\${{t}}$?',
+  prompt: 'A rental costs $\\${{b}}$ plus $\\${{m}}$ a day. Which equation gives the days $x$ for a total of $\\${{t}}$?',
   generator: {
     parameters: {
       b: { type: 'int', min: 10, max: 90, step: 5 },
@@ -5710,6 +5769,7 @@ mk('7.10A', 'inequality-for-a-budget', {
 });
 
 mk('7.10A', 'equation-from-a-perimeter', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A rectangle has perimeter ${{P}}$ cm and width ${{w}}$ cm. Which equation gives its length $x$?',
@@ -5730,7 +5790,7 @@ mk('7.10A', 'equation-from-a-perimeter', {
   reasoning: ['A rectangle has two lengths and two widths.', 'Two widths come to ${{twoW}}$, so the two lengths must make up the rest of ${{P}}$.'],
   answerSummary: { headline: 'Every side appears twice in a perimeter.', text: 'It is $2x + {{twoW}} = {{P}}$.' },
   hint: 'How many of each side does the perimeter pass?',
-  feedback: 'One length and one width cover only half the way round.',
+  feedback: 'One length and one width cover only half the distance around.',
 });
 
 mk('7.10A', 'equation-for-a-two-step-phrase', {
@@ -5842,6 +5902,7 @@ mk('7.10B', 'endpoint-of-a-two-step-inequality', {
 });
 
 mk('7.10B', 'where-the-single-dot-sits', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Solving ${{m}}x - {{b}} = {{t}}$ puts one dot on the line. At what value?',
@@ -5867,21 +5928,23 @@ mk('7.10B', 'where-the-single-dot-sits', {
     { label: plain('{{m}}'), error: 'usedGivenValue' },
   ],
   reasoning: ['Adding ${{b}}$ to both sides leaves ${{m}}x = {{d_forgotFinalStep}}$.', 'Dividing by ${{m}}$ puts the dot at ${{answer}}$.'],
-  answerSummary: { headline: 'Undo the addition first, then the multiplication.', text: 'The dot sits at ${{answer}}$.' },
+  answerSummary: { headline: 'Undo the subtraction first, then the multiplication.', text: 'The dot sits at ${{answer}}$.' },
   hint: 'Which step is undone first?',
   feedback: 'The division has not been done yet.',
 });
 
 mk('7.10B', 'which-values-a-two-step-shades', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 1, dok: 2, taskType: 'interpretation', representation: 'verbal',
-  prompt: 'Which values does ${{m}}x \\le {{t}}$ shade?',
+  prompt: 'Which values does ${{m}}x + {{b}} \\le {{t}}$ shade?',
   generator: {
     parameters: {
       m: { type: 'int', min: 2, max: 9 },
       v: { type: 'int', min: 2, max: 20 },
+      b: { type: 'int', min: 2, max: 20 },
     },
-    derived: { t: 'm*v', below: 'v-1' },
+    derived: { t: 'm*v+b', left: 'm*v' },
     constraints: [],
   },
   choices: [
@@ -5890,9 +5953,9 @@ mk('7.10B', 'which-values-a-two-step-shades', {
     { label: 'Every value ${{t}}$ and below.', error: 'forgotFinalStep' },
     { label: 'Every value below ${{v}}$, but not ${{v}}$ itself.', error: 'offByOneStep' },
   ],
-  reasoning: ['Dividing both sides by ${{m}}$ leaves $x \\le {{v}}$.', 'The bar under the sign admits ${{v}}$, and everything smaller satisfies it too.'],
+  reasoning: ['Subtracting ${{b}}$ gives ${{m}}x \\le {{left}}$. Dividing by ${{m}}$ leaves $x \\le {{v}}$.', 'The bar under the sign admits ${{v}}$, and everything smaller satisfies it too.'],
   answerSummary: { headline: 'Solve first, then read the direction off the sign.', text: '${{v}}$ and everything below it.' },
-  hint: 'Divide before deciding what is shaded.',
+  hint: 'Solve the inequality before deciding what is shaded.',
   feedback: 'The total on the right is not the boundary value.',
 });
 
@@ -5982,9 +6045,10 @@ mk('7.11A', 'solve-a-two-step-inequality', {
 });
 
 mk('7.11A', 'rate-from-two-recorded-costs', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'table',
-  prompt: 'A hire has a fixed fee and a daily rate. What is the daily rate?',
+  prompt: 'A rental has a fixed fee and a daily rate. What is the daily rate?',
   stimulus: {
     kind: 'table',
     title: 'Recorded costs',
@@ -6085,6 +6149,7 @@ mk('7.11A', 'dividing-only-one-term', {
 // inequality" — that shape makes the key the large one and gives it away.
 
 mk('7.11B', 'substituting-into-a-two-step-difference', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'symbolic',
   prompt: 'What is ${{b}} - {{m}}x$ when $x = {{v}}$?',
@@ -6092,7 +6157,7 @@ mk('7.11B', 'substituting-into-a-two-step-difference', {
     parameters: {
       m: { type: 'int', min: 2, max: 9 },
       v: { type: 'int', min: 2, max: 12 },
-      // The crossing distractor is the subtraction done the other way round,
+      // The crossing distractor is the subtraction done the other way around,
       // so it only crosses where the key changes sign. b runs high enough to
       // make that a coin flip instead of sitting at the tolerance edge.
       b: { type: 'int', min: 5, max: 70 },
@@ -6114,13 +6179,14 @@ mk('7.11B', 'substituting-into-a-two-step-difference', {
   reasoning: ['Work out ${{m}} \\times {{v}}$ first.', 'Taking that from ${{b}}$ leaves ${{answer}}$.'],
   answerSummary: { headline: 'Multiply before subtracting, and keep the order.', text: 'It comes to ${{answer}}$.' },
   hint: 'Which operation comes first?',
-  feedback: 'Subtracting the other way round flips the sign.',
+  feedback: 'Subtracting the other way around flips the sign.',
 });
 
 mk('7.11B', 'does-the-load-fit', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'context',
-  prompt: 'A shelf holds at most ${{t}}$ kg. Do ${{v}}$ boxes of ${{m}}$ kg on a ${{b}}$ kg pallet fit?',
+  prompt: 'A shelf holds at most ${{t}}$ kg. Do ${{v}}$ boxes of ${{m}}$ kg on a pallet of ${{b}}$ kg fit?',
   generator: {
     parameters: {
       m: { type: 'int', min: 2, max: 9 },
@@ -6279,6 +6345,7 @@ mk('7.11C', 'angle-on-a-straight-line', {
 });
 
 mk('7.11C', 'solving-for-x-in-a-supplementary-pair', {
+  familyVersion: 3,
   courseId: 'grade7',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'An angle of $(2x + {{b}})^\\circ$ is supplementary to ${{a}}^\\circ$. What is $x$?',
@@ -6306,7 +6373,7 @@ mk('7.11C', 'solving-for-x-in-a-supplementary-pair', {
   reasoning: ['Supplementary angles total $180^\\circ$, so $2x + {{b}} = {{d_forgotFinalStep}}$.', 'Taking ${{b}}$ off and halving gives ${{answer}}$.'],
   answerSummary: { headline: 'Write the angle fact as an equation, then solve it.', text: '$x = {{answer}}$.' },
   hint: 'What do the two angles come to together?',
-  feedback: 'That is the whole angle, not the value of $x$.',
+  feedback: 'The two angles add to $180^\\circ$. Find the whole angle first, then solve for $x$.',
 });
 
 mk('7.11C', 'equation-for-angles-in-a-ratio', {
@@ -6461,6 +6528,7 @@ mk('8.2A', 'which-value-is-not-real', {
 });
 
 mk('8.2A', 'every-real-is-rational', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student says every real number is rational. What is wrong?',
@@ -6478,7 +6546,7 @@ mk('8.2A', 'every-real-is-rational', {
     { label: 'The claim fails only for negative numbers.', error: 'signError' },
     { label: 'It should say every rational number is real, which is also false.', error: 'operationInverted' },
   ],
-  reasoning: ['One counter-example settles it: $\\sqrt{{{n}}}$ lies between ${{a}}$ and ${{next}}$ without being a ratio.', 'The reverse claim, that every rational is real, is in fact true.'],
+  reasoning: ['One counter-example settles it: $\\sqrt{{{n}}}$ is real, but no fraction of whole numbers equals it.', 'The reverse claim, that every rational is real, is in fact true.'],
   answerSummary: { headline: 'The irrationals are the real numbers the rationals miss.', text: '$\\sqrt{{{n}}}$ is the counter-example.' },
   hint: 'Find one real number that is not a ratio.',
   feedback: 'A root that does come out exactly does not test the claim.',
@@ -6493,6 +6561,7 @@ mk('8.2A', 'every-real-is-rational', {
 // construction and no draw can produce a root that lands on a whole number.
 
 mk('8.2B', 'between-which-whole-numbers', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'numberLine',
   prompt: 'Between which two whole numbers does $\\sqrt{{{n}}}$ lie?',
@@ -6501,7 +6570,7 @@ mk('8.2B', 'between-which-whole-numbers', {
       a: { type: 'int', min: 3, max: 14 },
       off: { type: 'int', min: 1, max: 6 },
     },
-    derived: {
+    derived: { sq: 'a*a', sq1: '(a+1)*(a+1)',
       n: 'a*a+off',
       next: 'a+1',
       prev: 'a-1',
@@ -6517,7 +6586,7 @@ mk('8.2B', 'between-which-whole-numbers', {
     { label: '${{next}}$ and ${{nextNext}}$', error: 'arithmeticSlip' },
     { label: '${{halved}}$ and ${{halvedNext}}$', error: 'operationInverted' },
   ],
-  reasoning: ['${{a}} \\times {{a}} = {{n}}$ minus ${{off}}$, so ${{a}}$ squared is just below ${{n}}$.', '${{next}}$ squared is above ${{n}}$, so the root sits between them.'],
+  reasoning: ['${{a}} \\times {{a}} = {{sq}}$ is just below ${{n}}$.', '${{next}} \\times {{next}} = {{sq1}}$ is above it, so the root sits between them.'],
   answerSummary: { headline: 'Find the perfect squares that bracket the number.', text: 'It lies between ${{a}}$ and ${{next}}$.' },
   hint: 'Which whole numbers square to just below and just above ${{n}}$?',
   feedback: 'Halving a number is not the same as taking its root.',
@@ -6555,6 +6624,7 @@ mk('8.2B', 'best-estimate-of-a-root', {
 });
 
 mk('8.2B', 'what-is-true-of-pi', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'verbal',
   prompt: 'Which statement about $\\pi$ is true?',
@@ -6571,7 +6641,7 @@ mk('8.2B', 'what-is-true-of-pi', {
   ],
   reasoning: ['A circle of diameter ${{d}}$ measures about ${{c}}$ round, and ${{c}} \\div {{d}}$ is a little over $3$.', 'No fraction gives the value exactly, however many digits are used.'],
   answerSummary: { headline: 'Pi is a little over three and never terminates.', text: 'Between three and four, and not a fraction.' },
-  hint: 'What does the way round divided by the diameter come to?',
+  hint: 'What does the distance around divided by the diameter come to?',
   feedback: 'A fraction or a two-place decimal is an approximation, not the value.',
 });
 
@@ -6601,6 +6671,7 @@ mk('8.2B', 'root-against-a-half-way-mark', {
 });
 
 mk('8.2B', 'halving-instead-of-rooting', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student says $\\sqrt{{{n}}}$ is about ${{halved}}$, because that is half of ${{n}}$. What is wrong?',
@@ -6615,7 +6686,7 @@ mk('8.2B', 'halving-instead-of-rooting', {
       asq: 'a*a',
       next: 'a+1',
     },
-    constraints: [],
+    constraints: ['off<=a'],
   },
   choices: [
     { label: 'A root asks what squares to ${{n}}$, and ${{a}}^2 = {{asq}}$, so it is about ${{a}}$.', correct: true },
@@ -6663,6 +6734,7 @@ mk('8.2C', 'write-in-scientific-notation', {
 });
 
 mk('8.2C', 'back-to-a-plain-number', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'context',
   prompt: 'Two readings are ${{d1}}.{{d2}} \\times 10^{{{e}}}$ and ${{f1}}.{{f2}} \\times 10^{{{e}}}$. What is the first as a plain number?',
@@ -6692,7 +6764,7 @@ mk('8.2C', 'back-to-a-plain-number', {
   reasoning: ['The exponent ${{e}}$ moves the point ${{e}}$ places to the right.', 'That turns ${{d1}}.{{d2}}$ into ${{answer}}$.'],
   answerSummary: { headline: 'The exponent counts the places the point travels.', text: 'It is ${{answer}}$.' },
   hint: 'How many places does the point move, and which way?',
-  feedback: 'That is the second reading, not the first.',
+  feedback: 'Use the first reading. Check how far the point moves, and which way.',
 });
 
 mk('8.2C', 'which-of-two-is-larger', {
@@ -6935,9 +7007,10 @@ mk('8.2D', 'ordering-negatives-backwards', {
 // Corresponding sides of similar shapes, and dilation.
 
 mk('8.3A', 'scale-factor-of-a-dilation', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'orderedPairs',
-  prompt: 'A dilation centred at the origin sends $({{x}}, {{y}})$ to $({{kx}}, {{ky}})$. What is the scale factor?',
+  prompt: 'A dilation centered at the origin sends $({{x}}, {{y}})$ to $({{kx}}, {{ky}})$. What is the scale factor?',
   generator: {
     parameters: {
       // x and k share a range, so the original coordinate crosses the factor.
@@ -6990,6 +7063,7 @@ mk('8.3A', 'perimeters-of-similar-shapes', {
 });
 
 mk('8.3A', 'areas-of-similar-shapes', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A rectangle ${{a}}$ by ${{b}}$ cm is dilated by a factor of ${{k}}$, and a second measures ${{a2}}$ by ${{b2}}$ cm. What area does the image of the first cover?',
@@ -7020,7 +7094,7 @@ mk('8.3A', 'areas-of-similar-shapes', {
   reasoning: ['The rectangle covers ${{area}}$ square cm to begin with.', 'Both directions stretch by ${{k}}$, so the image covers ${{k}} \\times {{k}}$ times as much: ${{answer}}$.'],
   answerSummary: { headline: 'Area scales by the square of the length factor.', text: 'The image covers ${{answer}}$ square cm.' },
   hint: 'How many directions does the stretch act in?',
-  feedback: 'That is the second rectangle, which was not dilated.',
+  feedback: 'Use the first rectangle. Both of its sides are multiplied by the factor.',
 });
 
 mk('8.3A', 'image-of-a-second-point', {
@@ -7083,6 +7157,7 @@ mk('8.3A', 'does-a-dilation-change-angles', {
 // A shape and its dilation, side by side.
 
 mk('8.3B', 'what-a-dilation-leaves-alone', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'verbal',
   prompt: 'A shape is dilated about the origin by a factor of ${{k}}$. What is unchanged?',
@@ -7103,10 +7178,11 @@ mk('8.3B', 'what-a-dilation-leaves-alone', {
   reasoning: ['A side of ${{side}}$ becomes ${{kSide}}$ and an area of ${{area}}$ becomes ${{kArea}}$.', 'The angles are the one thing a dilation carries over untouched.'],
   answerSummary: { headline: 'A dilation changes size, not shape.', text: 'The angles.' },
   hint: 'What tells you two shapes are the same shape?',
-  feedback: 'Every distance from the centre is multiplied by the factor.',
+  feedback: 'Every distance from the center is multiplied by the factor.',
 });
 
 mk('8.3B', 'perimeter-after-a-dilation', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'Two panels have perimeters ${{p}}$ and ${{p2}}$ cm, and the first is dilated by a factor of ${{k}}$. What is its new perimeter?',
@@ -7133,7 +7209,7 @@ mk('8.3B', 'perimeter-after-a-dilation', {
   reasoning: ['Every side is multiplied by ${{k}}$, so the total round is too.', '${{k}} \\times {{p}} = {{answer}}$ cm.'],
   answerSummary: { headline: 'Perimeter scales by the factor itself.', text: 'It becomes ${{answer}}$ cm.' },
   hint: 'What happens to each side?',
-  feedback: 'That is the second panel, which was not dilated.',
+  feedback: 'Use the first panel. Every side is multiplied by the factor.',
 });
 
 mk('8.3B', 'area-after-a-dilation', {
@@ -7167,6 +7243,7 @@ mk('8.3B', 'area-after-a-dilation', {
 });
 
 mk('8.3B', 'image-under-a-reduction', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'orderedPairs',
   prompt: 'A dilation of factor $\\frac{1}{{{k}}}$ about the origin sends $({{kx}}, {{ky}})$ where?',
@@ -7189,16 +7266,17 @@ mk('8.3B', 'image-under-a-reduction', {
     { label: plain('({{subX}}, {{subY}})'), error: 'arithmeticSlip' },
     { label: plain('({{ky}}, {{kx}})'), error: 'ratioReversed' },
   ],
-  reasoning: ['A factor below one shrinks the shape towards the origin.', 'Dividing both coordinates by ${{k}}$ gives $({{x}}, {{y}})$.'],
+  reasoning: ['A factor below one shrinks the shape toward the origin.', 'Dividing both coordinates by ${{k}}$ gives $({{x}}, {{y}})$.'],
   answerSummary: { headline: 'A fractional factor divides both coordinates.', text: 'It goes to $({{x}}, {{y}})$.' },
   hint: 'Does a factor below one grow the shape or shrink it?',
   feedback: 'Multiplying by ${{k}}$ would enlarge it instead.',
 });
 
 mk('8.3B', 'every-point-moves-the-same-distance', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says a dilation about the origin moves every point the same distance. What is wrong?',
+  prompt: 'A student says a dilation by ${{k}}$ about the origin moves every point the same distance. What is wrong?',
   generator: {
     parameters: {
       near: { type: 'int', min: 2, max: 6 },
@@ -7212,12 +7290,12 @@ mk('8.3B', 'every-point-moves-the-same-distance', {
     constraints: [],
   },
   choices: [
-    { label: 'A point at ${{near}}$ moves ${{nearMove}}$, while one at ${{far}}$ moves ${{farMove}}$.', correct: true },
+    { label: 'A point ${{near}}$ units out moves ${{nearMove}}$, while one ${{far}}$ units out moves ${{farMove}}$.', correct: true },
     { label: 'Nothing is wrong, because every point is multiplied by ${{k}}$.', error: 'operationInverted' },
     { label: 'Every point does move equally, but only away from the origin.', error: 'partialTotal' },
     { label: 'Points move equally only when the factor is a whole number.', error: 'usedGivenValue' },
   ],
-  reasoning: ['A dilation multiplies each distance from the centre, so a larger distance gains more.', 'Multiplying by ${{k}}$ is not the same as adding a fixed amount.'],
+  reasoning: ['A dilation multiplies each distance from the center, so a larger distance gains more.', 'Multiplying by ${{k}}$ is not the same as adding a fixed amount.'],
   answerSummary: { headline: 'A dilation scales distances; a translation adds to them.', text: 'Far points move further.' },
   hint: 'Compare a point near the origin with one far from it.',
   feedback: 'The same multiplier does not mean the same movement.',
@@ -7252,6 +7330,7 @@ mk('8.3C', 'rule-for-a-dilation', {
 });
 
 mk('8.3C', 'what-a-fraction-below-one-does', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'A dilation about the origin uses the factor $\\frac{{{p}}}{{{q}}}$. What does it do to a figure?',
@@ -7266,13 +7345,13 @@ mk('8.3C', 'what-a-fraction-below-one-does', {
     constraints: [],
   },
   choices: [
-    { label: 'Shrinks it towards the origin, keeping its shape.', correct: true },
+    { label: 'Shrinks it toward the origin, keeping its shape.', correct: true },
     { label: 'Enlarges it away from the origin, keeping its shape.', error: 'ratioReversed' },
     { label: 'Shrinks it and changes its angles as well.', error: 'operationInverted' },
     { label: 'Leaves it the same size, because the factor is a fraction.', error: 'partialTotal' },
   ],
   reasoning: ['${{p}}$ is below ${{q}}$, so the factor is less than one.', 'A side of ${{side}}$ becomes ${{image}}$, shorter but in the same proportions.'],
-  answerSummary: { headline: 'A factor below one is a reduction, and still a similarity.', text: 'It shrinks towards the origin.' },
+  answerSummary: { headline: 'A factor below one is a reduction, and still a similarity.', text: 'It shrinks toward the origin.' },
   hint: 'Is the fraction above or below one?',
   feedback: 'Angles survive every dilation, whatever the factor.',
 });
@@ -7308,6 +7387,7 @@ mk('8.3C', 'image-under-a-rational-factor', {
 });
 
 mk('8.3C', 'length-after-a-rational-dilation', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Two rods along an axis run ${{x}}$ and ${{x2}}$ units from the origin, and the first is dilated by $\\frac{{{p}}}{{{q}}}$. How long is its image?',
@@ -7336,13 +7416,14 @@ mk('8.3C', 'length-after-a-rational-dilation', {
   reasoning: ['${{x}}$ divided by ${{q}}$ is ${{u}}$.', 'Multiplying by ${{p}}$ gives an image of ${{answer}}$ units.'],
   answerSummary: { headline: 'A rational factor divides then multiplies.', text: 'The image is ${{answer}}$ units.' },
   hint: 'Deal with the bottom of the fraction first.',
-  feedback: 'That is the second rod, which was not dilated.',
+  feedback: 'Use the first rod, and multiply its length by the whole fraction.',
 });
 
 mk('8.3C', 'fraction-factor-read-as-an-enlargement', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says a factor of $\\frac{{{p}}}{{{q}}}$ enlarges a figure because ${{p}}$ and ${{q}}$ are both above one. What is wrong?',
+  prompt: 'A student says a factor of $\\frac{{{p}}}{{{q}}}$ enlarges a figure because ${{p}}$ and ${{q}}$ are both whole numbers above one. What is wrong?',
   generator: {
     parameters: {
       q: { type: 'int', min: 3, max: 9 },
@@ -7350,7 +7431,7 @@ mk('8.3C', 'fraction-factor-read-as-an-enlargement', {
       u: { type: 'int', min: 3, max: 12 },
     },
     derived: { p: 'q-drop', side: 'q*u', image: '(q-drop)*u' },
-    constraints: [],
+    constraints: ['q-drop>1'],
   },
   choices: [
     { label: 'The factor is $\\frac{{{p}}}{{{q}}}$, which is below one, so a side of ${{side}}$ shrinks to ${{image}}$.', correct: true },
@@ -7393,6 +7474,7 @@ mk('8.4A', 'slope-from-a-different-pair', {
 });
 
 mk('8.4A', 'why-the-triangles-agree', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'verbal',
   prompt: 'Why do slope triangles drawn between different pairs of points on one line give the same ratio?',
@@ -7411,7 +7493,7 @@ mk('8.4A', 'why-the-triangles-agree', {
     { label: 'The rises are equal, so the ratios must match.', error: 'partialTotal' },
     { label: 'The ratio only matches when the points are equally spaced.', error: 'ratioReversed' },
   ],
-  reasoning: ['A run of ${{g}}$ carries a rise of ${{rise}}$; a run ${{f}}$ times as long carries ${{bigRise}}$.', 'Both triangles have the same angles, so multiplying the run multiplies the rise to match.'],
+  reasoning: ['If a run of ${{g}}$ rises ${{rise}}$, a run ${{f}}$ times as long rises ${{bigRise}}$.', 'Both triangles have the same angles, so multiplying the run multiplies the rise to match.'],
   answerSummary: { headline: 'Similar triangles, not equal ones, is what keeps the ratio fixed.', text: 'They are similar.' },
   hint: 'Are the triangles the same size, or the same shape?',
   feedback: 'Equal sides would need the points equally spaced, which is not required.',
@@ -7489,9 +7571,10 @@ mk('8.4A', 'slope-read-from-a-table', {
 });
 
 mk('8.4A', 'steeper-looking-stretch', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says a longer stretch of a line has a larger slope. What is wrong?',
+  prompt: 'A line rises ${{rise1}}$ over a run of ${{g1}}$, and a student says a longer stretch of it has a larger slope. What is wrong?',
   generator: {
     parameters: {
       m: { type: 'int', min: 2, max: 12 },
@@ -7505,7 +7588,7 @@ mk('8.4A', 'steeper-looking-stretch', {
     { label: 'A run of ${{g2}}$ carries a rise of ${{rise2}}$, and ${{rise2}}$ over ${{g2}}$ is still ${{m}}$.', correct: true },
     { label: 'Nothing is wrong, because the rise grows from ${{rise1}}$ to ${{rise2}}$.', error: 'partialTotal' },
     { label: 'The slope shrinks instead, because the run grows faster.', error: 'ratioReversed' },
-    { label: 'Slope can only be measured between neighbouring points.', error: 'operationInverted' },
+    { label: 'Slope can only be measured between neighboring points.', error: 'operationInverted' },
   ],
   reasoning: ['The rise does grow, but so does the run, and by the same factor.', 'Slope is their ratio, so it stays at ${{m}}$ however far apart the points are.'],
   answerSummary: { headline: 'Both parts of the ratio grow together.', text: 'The slope stays ${{m}}$.' },
@@ -7517,6 +7600,7 @@ mk('8.4A', 'steeper-looking-stretch', {
 // Proportional relationships and the unit rate as slope.
 
 mk('8.4B', 'cost-per-unit-from-a-point', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'context',
   prompt: 'A cost graph passes through the origin and $({{w}}, {{c}})$, where ${{w}}$ is a weight in kg. What is the cost per kg?',
@@ -7544,10 +7628,11 @@ mk('8.4B', 'cost-per-unit-from-a-point', {
   reasoning: ['The line goes through the origin, so the cost is proportional to the weight.', '${{c}} \\div {{w}} = {{answer}}$ for every point on it.'],
   answerSummary: { headline: 'On a proportional graph the unit rate is the slope.', text: 'It is ${{answer}}$ per kg.' },
   hint: 'What does one kilogram cost?',
-  feedback: 'That is the cost of ${{w}}$ kg, not of one.',
+  feedback: 'Divide the cost by the weight to get the cost of one kilogram.',
 });
 
 mk('8.4B', 'what-makes-a-relationship-proportional', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'verbal',
   prompt: 'Which is true of every proportional relationship?',
@@ -7565,13 +7650,14 @@ mk('8.4B', 'what-makes-a-relationship-proportional', {
     { label: 'Its graph passes through the origin, straight or not.', error: 'operationInverted' },
     { label: 'Its graph rises by a fixed amount rather than a fixed factor.', error: 'ratioReversed' },
   ],
-  reasoning: ['At $x = {{x}}$ the value is ${{y}}$, and doubling $x$ doubles it to ${{doubled}}$.', 'That only happens when the line is straight and starts at the origin.'],
+  reasoning: ['For $y = {{k}}x$, $x = {{x}}$ gives ${{y}}$, and doubling $x$ doubles it to ${{doubled}}$.', 'That only happens when the line is straight and starts at the origin.'],
   answerSummary: { headline: 'Proportional needs both: straight, and through the origin.', text: 'A straight line through the origin.' },
   hint: 'What must happen to $y$ when $x$ doubles?',
   feedback: 'A straight line that misses the origin is linear but not proportional.',
 });
 
 mk('8.4B', 'which-set-of-pairs-is-proportional', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'orderedPairs',
   prompt: 'Which pair of records could come from a proportional relationship?',
@@ -7593,7 +7679,7 @@ mk('8.4B', 'which-set-of-pairs-is-proportional', {
     { label: plain('({{x1}}, {{y1}}) \\text{ and } ({{x2}}, {{y2}})'), correct: true },
     { label: plain('({{x1}}, {{a1}}) \\text{ and } ({{x2}}, {{a2}})'), error: 'partialTotal' },
     { label: plain('({{x1}}, {{y1}}) \\text{ and } ({{x2}}, {{off}})'), error: 'offByOneStep' },
-    { label: plain('({{y1}}, {{x1}}) \\text{ and } ({{y2}}, {{x2}})'), error: 'ratioReversed' },
+    { label: plain('({{x1}}, {{y1}}) \\text{ and } ({{y2}}, {{x2}})'), error: 'ratioReversed' },
   ],
   reasoning: ['Both records must divide out to the same rate: ${{y1}} \\div {{x1}} = {{k}}$ and ${{y2}} \\div {{x2}} = {{k}}$.', 'The pair with a fixed ${{b}}$ added has a different quotient in each record.'],
   answerSummary: { headline: 'Proportional means one quotient across every record.', text: 'The pair $({{x1}}, {{y1}})$ and $({{x2}}, {{y2}})$.' },
@@ -7602,6 +7688,7 @@ mk('8.4B', 'which-set-of-pairs-is-proportional', {
 });
 
 mk('8.4B', 'value-further-along-a-proportional-graph', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A proportional graph passes through $({{a}}, {{b}})$, and a second graph through $({{c}}, {{other}})$. On the first, what is $y$ at $x = {{c}}$?',
@@ -7630,13 +7717,14 @@ mk('8.4B', 'value-further-along-a-proportional-graph', {
   reasoning: ['${{b}} \\div {{a}} = {{k}}$, so the rate is ${{k}}$.', 'At $x = {{c}}$ that gives ${{k}} \\times {{c}} = {{answer}}$.'],
   answerSummary: { headline: 'Find the rate from the point you have, then apply it.', text: '$y = {{answer}}$.' },
   hint: 'What is the value at $x = 1$?',
-  feedback: 'That belongs to the second graph.',
+  feedback: 'Use the first graph, and find its value at $x = 1$.',
 });
 
 mk('8.4B', 'straight-does-not-mean-proportional', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says every straight-line graph is proportional. What is wrong?',
+  prompt: 'A student says $y = {{k}}x + {{b}}$ is proportional because its graph is straight. What is wrong?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 9 },
@@ -7647,7 +7735,7 @@ mk('8.4B', 'straight-does-not-mean-proportional', {
     constraints: [],
   },
   choices: [
-    { label: 'A line missing the origin fails: doubling $x$ gives ${{twiceX}}$, not ${{doubled}}$.', correct: true },
+    { label: 'It misses the origin: from $x = {{x}}$, doubling $x$ gives ${{twiceX}}$, not ${{doubled}}$.', correct: true },
     { label: 'Nothing is wrong, because every straight line has a constant slope.', error: 'partialTotal' },
     { label: 'Only curved graphs can be proportional.', error: 'operationInverted' },
     { label: 'A straight line is proportional only when its slope is one.', error: 'ratioReversed' },
@@ -7697,9 +7785,10 @@ mk('8.4C', 'rate-and-start-from-a-table', {
 });
 
 mk('8.4C', 'what-the-starting-value-means', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'context',
-  prompt: 'A tank fills so that $y = {{m}}x + {{b}}$ litres after $x$ minutes. What does ${{b}}$ describe?',
+  prompt: 'A tank fills so that $y = {{m}}x + {{b}}$ liters after $x$ minutes. What does ${{b}}$ describe?',
   generator: {
     parameters: {
       m: { type: 'int', min: 2, max: 20 },
@@ -7715,7 +7804,7 @@ mk('8.4C', 'what-the-starting-value-means', {
     { label: 'How much is in the tank after ${{x}}$ minutes.', error: 'partialTotal' },
     { label: 'How many minutes the filling lasts.', error: 'operationInverted' },
   ],
-  reasoning: ['After ${{x}}$ minutes the inflow has added ${{added}}$ litres and the tank holds ${{total}}$.', 'The ${{b}}$ is there at $x = 0$, before any minute has passed.'],
+  reasoning: ['After ${{x}}$ minutes the inflow has added ${{added}}$ liters and the tank holds ${{total}}$.', 'The ${{b}}$ is there at $x = 0$, before any minute has passed.'],
   answerSummary: { headline: 'The constant is the reading before the rate starts acting.', text: 'What was already in the tank.' },
   hint: 'What does the rule give when $x$ is zero?',
   feedback: 'The rate per minute is the number multiplying $x$.',
@@ -7798,16 +7887,22 @@ mk('8.4C', 'starting-value-from-a-table', {
 });
 
 mk('8.4C', 'first-row-read-as-the-intercept', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student reads the starting value as the first $y$ in a table beginning at $x = {{x1}}$. What is wrong?',
+  prompt: 'A student says this line has starting value ${{y1}}$, the first $y$ in the table. What is wrong?',
+  stimulus: {
+    kind: 'table',
+    title: 'Recorded values',
+    table: { headers: ['x', 'y'], rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}']] },
+  },
   generator: {
     parameters: {
       m: { type: 'int', min: 2, max: 12 },
       b: { type: 'int', min: 3, max: 30 },
       x1: { type: 'int', min: 2, max: 6 },
     },
-    derived: { y1: 'm*x1+b', back: 'm*x1' },
+    derived: { y1: 'm*x1+b', back: 'm*x1', x2: 'x1+1', y2: 'm*x1+m+b' },
     constraints: [],
   },
   choices: [
@@ -7863,9 +7958,10 @@ mk('8.5A', 'constant-of-proportionality-from-a-table', {
 });
 
 mk('8.5A', 'equation-for-a-proportional-situation', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'context',
-  prompt: 'Cable costs $\\${{k}}$ a metre with no other charge. Which equation gives the cost $y$ of $x$ metres?',
+  prompt: 'Cable costs $\\${{k}}$ a meter with no other charge. Which equation gives the cost $y$ of $x$ meters?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 20 },
@@ -7880,13 +7976,14 @@ mk('8.5A', 'equation-for-a-proportional-situation', {
     { label: plain('y = {{k}}x + {{k}}'), error: 'partialTotal' },
     { label: plain('x = {{k}}y'), error: 'ratioReversed' },
   ],
-  reasoning: ['Each metre adds $\\${{k}}$ and nothing is charged on top.', 'So ${{x}}$ metres cost $\\${{cost}}$, which is ${{k}}$ times $x$.'],
+  reasoning: ['Each meter adds $\\${{k}}$ and nothing is charged on top.', 'So ${{x}}$ meters cost $\\${{cost}}$, which is ${{k}}$ times $x$.'],
   answerSummary: { headline: 'No fixed charge means no constant term.', text: 'It is $y = {{k}}x$.' },
-  hint: 'Is there anything to pay before the first metre?',
-  feedback: 'A constant term would be a charge that applies at zero metres.',
+  hint: 'Is there anything to pay before the first meter?',
+  feedback: 'A constant term would be a charge that applies at zero meters.',
 });
 
 mk('8.5A', 'which-pairs-share-one-constant', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'orderedPairs',
   prompt: 'Which two records share a single constant of proportionality?',
@@ -7909,7 +8006,7 @@ mk('8.5A', 'which-pairs-share-one-constant', {
     { label: plain('({{x1}}, {{y1}}) \\text{ and } ({{x2}}, {{y2}})'), correct: true },
     { label: plain('({{x1}}, {{y1}}) \\text{ and } ({{x2}}, {{shifted}})'), error: 'partialTotal' },
     { label: plain('({{x1}}, {{y1}}) \\text{ and } ({{x1}}, {{swapped}})'), error: 'offByOneStep' },
-    { label: plain('({{y1}}, {{x1}}) \\text{ and } ({{y2}}, {{x2}})'), error: 'ratioReversed' },
+    { label: plain('({{x1}}, {{y1}}) \\text{ and } ({{y2}}, {{x2}})'), error: 'ratioReversed' },
   ],
   reasoning: ['${{y1}} \\div {{x1}} = {{k}}$ and ${{y2}} \\div {{x2}} = {{k}}$, so both records agree.', 'A record with ${{b}}$ added on top divides out to something else.'],
   answerSummary: { headline: 'One constant has to work for every record, not just one.', text: 'The pair $({{x1}}, {{y1}})$ and $({{x2}}, {{y2}})$.' },
@@ -7918,9 +8015,10 @@ mk('8.5A', 'which-pairs-share-one-constant', {
 });
 
 mk('8.5A', 'value-from-the-constant', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'Rope costs $\\${{k}}$ a metre and chain $\\${{other}}$ a metre. What do ${{x}}$ metres of rope cost?',
+  prompt: 'Rope costs $\\${{k}}$ a meter and chain $\\${{other}}$ a meter. What do ${{x}}$ meters of rope cost?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 15 },
@@ -7943,10 +8041,10 @@ mk('8.5A', 'value-from-the-constant', {
     { label: money('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Each metre of rope costs $\\${{k}}$.', '${{x}}$ metres therefore cost $\\${{answer}}$.'],
+  reasoning: ['Each meter of rope costs $\\${{k}}$.', '${{x}}$ meters therefore cost $\\${{answer}}$.'],
   answerSummary: { headline: 'A proportional cost is the rate times the amount.', text: 'It costs $\\${{answer}}$.' },
   hint: 'Which of the two prices applies to rope?',
-  feedback: 'That total belongs to the chain.',
+  feedback: 'Use the price of rope, and multiply it by the number of meters.',
 });
 
 mk('8.5A', 'constant-term-in-a-proportional-claim', {
@@ -8040,6 +8138,7 @@ mk('8.5B', 'equation-for-a-table-that-misses-the-origin', {
 });
 
 mk('8.5B', 'gap-between-two-plans', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'Two plans both charge $\\${{m}}$ a month, with joining fees of $\\${{b1}}$ and $\\${{b2}}$. After ${{x}}$ months, how much more is the first?',
@@ -8055,9 +8154,9 @@ mk('8.5B', 'gap-between-two-plans', {
       b1: 'b2+g',
       answer: 'g',
       d_operationInverted: 'b2+b2+g',
-      d_arithmeticSlip: 'g-m',
+      d_arithmeticSlip: 'abs(g-m)',
     },
-    constraints: [],
+    constraints: ['g!=m', 'g!=2*m', 'm!=2*g'],
   },
   choices: [
     { label: money('{{answer}}'), correct: true },
@@ -8066,7 +8165,7 @@ mk('8.5B', 'gap-between-two-plans', {
     { label: money('{{m}}'), error: 'usedGivenValue' },
   ],
   reasoning: ['Both plans charge the same each month, so the monthly part cancels.', 'Only the joining fees differ, by $\\${{answer}}$, and that gap never changes.'],
-  answerSummary: { headline: 'Equal rates leave a gap that does not grow with time.', text: 'The first is $\\${{answer}}$ more, whatever ${{x}}$ is.' },
+  answerSummary: { headline: 'Equal rates leave a gap that does not grow with time.', text: 'The first is $\\${{answer}}$ more after any number of months.' },
   hint: 'What is different between the two plans?',
   feedback: 'The monthly charge is the same on both, so it cannot open a gap.',
 });
@@ -8124,6 +8223,7 @@ mk('8.5B', 'fee-left-out-of-the-equation', {
 // Direct variation.
 
 mk('8.5E', 'find-y-under-direct-variation', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: '$y$ varies directly with $x$, and $y = {{y1}}$ when $x = {{x1}}$. What is $y$ when $x = {{x2}}$?',
@@ -8151,7 +8251,7 @@ mk('8.5E', 'find-y-under-direct-variation', {
   reasoning: ['${{y1}} \\div {{x1}} = {{k}}$, so $y = {{k}}x$.', 'At $x = {{x2}}$ that gives ${{answer}}$.'],
   answerSummary: { headline: 'Find the constant first, then use it.', text: '$y = {{answer}}$.' },
   hint: 'What is $y$ when $x$ is one?',
-  feedback: 'That is the value at the first $x$, not the second.',
+  feedback: 'Find $y$ for one unit of $x$, then multiply by ${{x2}}$.',
 });
 
 mk('8.5E', 'find-x-under-direct-variation', {
@@ -8187,6 +8287,7 @@ mk('8.5E', 'find-x-under-direct-variation', {
 });
 
 mk('8.5E', 'stretch-of-a-spring', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A spring stretches ${{s1}}$ cm under ${{L1}}$ kg, and a second stretches ${{s2}}$ cm under the same load. How far does the first stretch under ${{L2}}$ kg?',
@@ -8215,7 +8316,7 @@ mk('8.5E', 'stretch-of-a-spring', {
   reasoning: ['The first spring stretches ${{s1}} \\div {{L1}} = {{k}}$ cm for each kilogram.', 'Under ${{L2}}$ kg that is ${{answer}}$ cm.'],
   answerSummary: { headline: 'Direct variation means a fixed amount per unit.', text: 'It stretches ${{answer}}$ cm.' },
   hint: 'How far does one kilogram stretch the first spring?',
-  feedback: 'That is the second spring, which is a different spring.',
+  feedback: 'Use the first spring. Find how far one kilogram stretches it.',
 });
 
 mk('8.5E', 'which-rule-is-direct-variation', {
@@ -8243,9 +8344,10 @@ mk('8.5E', 'which-rule-is-direct-variation', {
 });
 
 mk('8.5E', 'tripling-adds-three', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'In a direct variation a student says tripling $x$ adds $3$ to $y$. What is wrong?',
+  prompt: 'In $y = {{k}}x$ a student says tripling $x$ from ${{x}}$ adds $3$ to $y$. What is wrong?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 12 },
@@ -8258,7 +8360,7 @@ mk('8.5E', 'tripling-adds-three', {
     { label: 'Tripling $x$ triples $y$: from ${{y}}$ to ${{tripled}}$, not to ${{added}}$.', correct: true },
     { label: 'Nothing is wrong, because both changes make $y$ larger.', error: 'operationInverted' },
     { label: 'Tripling $x$ leaves $y$ alone, because the constant does the work.', error: 'partialTotal' },
-    { label: 'It adds $3$ only when the constant is $3$.', error: 'usedGivenValue' },
+    { label: 'It adds $3$ only when $x$ starts at $3$.', error: 'usedGivenValue' },
   ],
   reasoning: ['In $y = {{k}}x$ the output is a fixed multiple of the input.', 'Multiplying the input by three multiplies the output by three as well.'],
   answerSummary: { headline: 'Direct variation scales the output; it does not shift it.', text: '$y$ triples to ${{tripled}}$.' },
@@ -8270,6 +8372,7 @@ mk('8.5E', 'tripling-adds-three', {
 // Telling proportional from non-proportional across representations.
 
 mk('8.5F', 'is-this-situation-proportional', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'context',
   prompt: 'A printer charges $\\${{b}}$ for setup and $\\${{m}}$ a copy. Is the cost proportional to the number of copies?',
@@ -8283,9 +8386,9 @@ mk('8.5F', 'is-this-situation-proportional', {
     constraints: [],
   },
   choices: [
-    { label: 'No: doubling the copies gives $\\${{atTwoX}}$, not double $\\${{atX}}$.', correct: true },
+    { label: 'No: ${{x}}$ copies cost $\\${{atX}}$, but twice as many cost $\\${{atTwoX}}$.', correct: true },
     { label: 'Yes: the cost rises by the same $\\${{m}}$ for every extra copy.', error: 'partialTotal' },
-    { label: 'No: the cost per copy changes as more are printed.', error: 'operationInverted' },
+    { label: 'No: the cost goes up by a different amount for each copy.', error: 'operationInverted' },
     { label: 'Yes, as long as the setup charge is paid first.', error: 'ratioReversed' },
   ],
   reasoning: ['Proportional needs the cost to double when the copies do.', '${{x}}$ copies cost $\\${{atX}}$ and twice as many cost $\\${{atTwoX}}$, which is short of $\\${{doubled}}$.'],
@@ -8319,6 +8422,7 @@ mk('8.5F', 'which-equation-is-proportional', {
 });
 
 mk('8.5F', 'two-straight-graphs', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'verbal',
   prompt: 'Two graphs are straight lines and only one passes through the origin. What follows?',
@@ -8337,7 +8441,7 @@ mk('8.5F', 'two-straight-graphs', {
     { label: 'Only the one through the origin is linear; the other is not.', error: 'ratioReversed' },
     { label: 'Neither is proportional unless both pass through the origin.', error: 'operationInverted' },
   ],
-  reasoning: ['At $x = {{x}}$ one gives ${{through}}$ and the other ${{off}}$.', 'Both climb steadily, so both are linear, but only the first is zero at zero.'],
+  reasoning: ['Take $y = {{k}}x$ and $y = {{k}}x + {{b}}$: at $x = {{x}}$ they give ${{through}}$ and ${{off}}$.', 'Both climb steadily, so both are linear, but only the first is zero at zero.'],
   answerSummary: { headline: 'Every proportional graph is linear; not every linear graph is proportional.', text: 'Only the one through the origin.' },
   hint: 'Which of the two conditions does each graph meet?',
   feedback: 'Straightness alone settles linearity, not proportionality.',
@@ -8378,9 +8482,15 @@ mk('8.5F', 'row-that-breaks-proportionality', {
 });
 
 mk('8.5F', 'steady-increase-read-as-proportional', {
+  familyVersion: 3,
   courseId: 'grade8',
-  difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says a table is proportional because $y$ rises steadily. What is wrong?',
+  difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'table',
+  prompt: 'A student says the table is proportional because $y$ rises steadily. What is wrong?',
+  stimulus: {
+    kind: 'table',
+    title: 'Recorded values',
+    table: { headers: ['x', 'y'], rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}'], ['{{x3}}', '{{y3}}']] },
+  },
   generator: {
     parameters: {
       m: { type: 'int', min: 2, max: 12 },
@@ -8391,6 +8501,8 @@ mk('8.5F', 'steady-increase-read-as-proportional', {
       y1: 'm*x1+b',
       x2: 'x1+1',
       y2: 'm*x1+m+b',
+      x3: 'x1+2',
+      y3: 'm*x1+2*m+b',
     },
     constraints: [],
   },
@@ -8410,6 +8522,7 @@ mk('8.5F', 'steady-increase-read-as-proportional', {
 // Which relations are functions.
 
 mk('8.5G', 'which-set-of-pairs-is-a-function', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'orderedPairs',
   prompt: 'Which set of records is a function?',
@@ -8429,7 +8542,7 @@ mk('8.5G', 'which-set-of-pairs-is-a-function', {
     { label: plain('({{a}}, {{p}}), ({{b}}, {{q}}), ({{a}}, {{r}})'), error: 'partialTotal' },
     { label: plain('({{b}}, {{p}}), ({{b}}, {{q}}), ({{c}}, {{r}})'), error: 'ratioReversed' },
   ],
-  reasoning: ['A function gives each input exactly one output.', 'Only the first set uses ${{a}}$, ${{b}}$ and ${{c}}$ once each.'],
+  reasoning: ['A function gives each input exactly one output.', 'Only the set with inputs ${{a}}$, ${{b}}$ and ${{c}}$ uses each input once.'],
   answerSummary: { headline: 'One output per input, no exceptions.', text: 'The set with three different inputs.' },
   hint: 'Look for an input that appears twice.',
   feedback: 'An input paired with two different outputs breaks the rule.',
@@ -8547,6 +8660,7 @@ mk('8.5G', 'shared-output-called-a-failure', {
 // Which real situations are proportional and which are not.
 
 mk('8.5H', 'which-situation-is-proportional', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'verbal',
   prompt: 'Which of these situations is proportional?',
@@ -8560,18 +8674,19 @@ mk('8.5H', 'which-situation-is-proportional', {
     constraints: [],
   },
   choices: [
-    { label: 'Cloth at $\\${{k}}$ a metre with no other charge.', correct: true },
+    { label: 'Cloth at $\\${{k}}$ a meter with no other charge.', correct: true },
     { label: 'A taxi charging $\\${{b}}$ to start and $\\${{k}}$ a km.', error: 'partialTotal' },
     { label: 'A phone plan of $\\${{b}}$ a month whatever the usage.', error: 'operationInverted' },
-    { label: 'A pool draining from $\\${{b}}$ litres at ${{k}}$ litres a minute.', error: 'signError' },
+    { label: 'A pool draining from ${{b}}$ liters at ${{k}}$ liters a minute.', error: 'signError' },
   ],
-  reasoning: ['${{x}}$ metres of cloth cost $\\${{plain}}$, and no metres cost nothing.', 'Each of the others is worth something at zero, so none of them passes through the origin.'],
-  answerSummary: { headline: 'Proportional situations charge nothing for nothing.', text: 'The cloth by the metre.' },
-  hint: 'What does each situation cost when the amount is zero?',
+  reasoning: ['${{x}}$ meters of cloth cost $\\${{plain}}$, and no meters cost nothing.', 'Each of the others is worth something at zero, so none of them passes through the origin.'],
+  answerSummary: { headline: 'Proportional situations charge nothing for nothing.', text: 'The cloth by the meter.' },
+  hint: 'What is each one worth when the amount is zero?',
   feedback: 'A starting charge puts the graph above the origin.',
 });
 
 mk('8.5H', 'which-situation-is-not-proportional', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'verbal',
   prompt: 'Three of these are proportional and one is not. Which is the odd one out?',
@@ -8586,9 +8701,9 @@ mk('8.5H', 'which-situation-is-not-proportional', {
   },
   choices: [
     { label: 'A delivery of $\\${{b}}$ plus $\\${{k}}$ an item.', correct: true },
-    { label: 'Wire at $\\${{k}}$ a metre.', error: 'partialTotal' },
+    { label: 'Wire at $\\${{k}}$ a meter.', error: 'partialTotal' },
     { label: 'Pay at $\\${{k}}$ an hour with no bonus.', error: 'operationInverted' },
-    { label: 'Fuel at $\\${{k}}$ a litre.', error: 'ratioReversed' },
+    { label: 'Fuel at $\\${{k}}$ a liter.', error: 'ratioReversed' },
   ],
   reasoning: ['The three by-the-unit charges all cost nothing for nothing and double when the amount doubles.', 'The delivery costs $\\${{b}}$ before any item is bought, so ${{x}}$ items cost $\\${{withFee}}$ rather than $\\${{plain}}$.'],
   answerSummary: { headline: 'The fixed charge is what breaks it.', text: 'The delivery with a fee.' },
@@ -8597,9 +8712,10 @@ mk('8.5H', 'which-situation-is-not-proportional', {
 });
 
 mk('8.5H', 'cost-of-a-proportional-service', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
-  prompt: 'Wire costs $\\${{k}}$ a metre and rope $\\${{other}}$ a metre, both with no other charge. What do ${{x}}$ metres of wire cost?',
+  prompt: 'Wire costs $\\${{k}}$ a meter and rope $\\${{other}}$ a meter, both with no other charge. What do ${{x}}$ meters of wire cost?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 15 },
@@ -8621,13 +8737,14 @@ mk('8.5H', 'cost-of-a-proportional-service', {
     { label: money('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: money('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['With no fixed charge the cost is proportional to the length.', '${{x}}$ metres at $\\${{k}}$ come to $\\${{answer}}$.'],
+  reasoning: ['With no fixed charge the cost is proportional to the length.', '${{x}}$ meters at $\\${{k}}$ come to $\\${{answer}}$.'],
   answerSummary: { headline: 'A proportional cost is the rate times the amount.', text: 'It costs $\\${{answer}}$.' },
   hint: 'Which of the two rates applies to wire?',
-  feedback: 'That total is for the rope.',
+  feedback: 'Use the price of wire, and multiply it by the number of meters.',
 });
 
 mk('8.5H', 'table-of-a-real-situation', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'table',
   prompt: 'The table records a taxi fare. Is the fare proportional to the distance?',
@@ -8654,16 +8771,17 @@ mk('8.5H', 'table-of-a-real-situation', {
     { label: 'No: the fare per km grows as the trip lengthens.', error: 'operationInverted' },
     { label: 'Yes: every fare divides by its distance to give $\\${{m}}$.', error: 'ratioReversed' },
   ],
-  reasoning: ['Each extra kilometre adds $\\${{m}}$, so the fare is linear.', 'A ${{x1}}$ km trip costs $\\${{y1}}$ rather than $\\${{m}}$ times ${{x1}}$, because $\\${{b}}$ is charged before the meter runs.'],
-  answerSummary: { headline: 'A flag fall makes a fare linear but not proportional.', text: 'Not proportional.' },
-  hint: 'What would a trip of zero kilometres cost?',
-  feedback: 'A constant increase per kilometre is not the same as a constant quotient.',
+  reasoning: ['Each extra kilometer adds $\\${{m}}$, so the fare is linear.', 'A ${{x1}}$ km trip costs $\\${{y1}}$ rather than $\\${{m}}$ times ${{x1}}$, because $\\${{b}}$ is charged before the meter runs.'],
+  answerSummary: { headline: 'A starting charge makes a fare linear but not proportional.', text: 'Not proportional.' },
+  hint: 'What would a trip of zero kilometers cost?',
+  feedback: 'A constant increase per kilometer is not the same as a constant quotient.',
 });
 
 mk('8.5H', 'doubling-the-amount', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student says a $\\${{b}}$ callout plus $\\${{k}}$ an hour is proportional because the hourly rate never changes. What is wrong?',
+  prompt: 'A student says a $\\${{b}}$ service charge plus $\\${{k}}$ an hour is proportional because the hourly rate never changes. What is wrong?',
   generator: {
     parameters: {
       b: { type: 'int', min: 10, max: 80, step: 5 },
@@ -8674,12 +8792,12 @@ mk('8.5H', 'doubling-the-amount', {
     constraints: [],
   },
   choices: [
-    { label: 'Doubling the hours takes the bill to $\\${{atTwoH}}$, not to double $\\${{atH}}$.', correct: true },
+    { label: '${{h}}$ hours cost $\\${{atH}}$, but twice as many cost $\\${{atTwoH}}$, not double.', correct: true },
     { label: 'Nothing is wrong, because a fixed rate is what proportional means.', error: 'partialTotal' },
-    { label: 'The hourly rate does change once the callout is paid.', error: 'operationInverted' },
-    { label: 'It is proportional only when the callout is larger than the rate.', error: 'usedGivenValue' },
+    { label: 'The hourly rate does change once the service charge is paid.', error: 'operationInverted' },
+    { label: 'It is proportional only when the service charge is larger than the rate.', error: 'usedGivenValue' },
   ],
-  reasoning: ['${{h}}$ hours cost $\\${{atH}}$, and twice as many cost $\\${{atTwoH}}$.', 'Doubling the bill would need $\\${{doubled}}$, so the callout is counted once but ought to double.'],
+  reasoning: ['${{h}}$ hours cost $\\${{atH}}$, and twice as many cost $\\${{atTwoH}}$.', 'Doubling the bill would need $\\${{doubled}}$, so the service charge is counted once but ought to double.'],
   answerSummary: { headline: 'A fixed charge is paid once however long the job runs.', text: 'The bill does not double.' },
   hint: 'Work out the bill for twice as many hours.',
   feedback: 'The rate really is fixed; that alone does not make it proportional.',
@@ -8811,6 +8929,7 @@ mk('8.5I', 'equation-from-a-graph-reading', {
 });
 
 mk('8.5I', 'rate-and-constant-swapped', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'From a line crossing at ${{b}}$ with slope ${{m}}$ a student writes $y = {{b}}x + {{m}}$. What is wrong?',
@@ -8823,7 +8942,7 @@ mk('8.5I', 'rate-and-constant-swapped', {
     constraints: ['m!=b'],
   },
   choices: [
-    { label: 'That line crosses at ${{atZeroWrong}}$, not ${{atZeroRight}}$: the two numbers are the wrong way round.', correct: true },
+    { label: 'That line crosses at ${{atZeroWrong}}$, not ${{atZeroRight}}$: the two numbers are the wrong way around.', correct: true },
     { label: 'Nothing is wrong, because both numbers appear in the equation.', error: 'operationInverted' },
     { label: 'The slope should be negative, because the line was read backwards.', error: 'signError' },
     { label: 'The equation needs a third number for the crossing point.', error: 'partialTotal' },
@@ -8838,6 +8957,7 @@ mk('8.5I', 'rate-and-constant-swapped', {
 // V = Bh for a cylinder.
 
 mk('8.6A', 'what-b-stands-for', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'verbal',
   prompt: 'In $V = Bh$ for a cylinder, what does $B$ stand for?',
@@ -8851,17 +8971,18 @@ mk('8.6A', 'what-b-stands-for', {
   },
   choices: [
     { label: 'The area of the circular base.', correct: true },
-    { label: 'The distance round the base.', error: 'areaPerimeterSwap' },
+    { label: 'The distance around the base.', error: 'areaPerimeterSwap' },
     { label: 'The radius of the base.', error: 'partialTotal' },
     { label: 'The area of the curved surface.', error: 'operationInverted' },
   ],
   reasoning: ['A cylinder is its base carried straight up through its height.', 'With radius ${{r}}$ the base covers ${{rsq}}\\pi$, so the volume is ${{vol}}\\pi$.'],
   answerSummary: { headline: 'B is an area, which is why V = Bh gives a volume.', text: 'The area of the circular base.' },
   hint: 'What must $B$ measure for $Bh$ to be a volume?',
-  feedback: 'A distance round is a length, and a length times a height is an area.',
+  feedback: 'A distance around is a length, and a length times a height is an area.',
 });
 
 mk('8.6A', 'volume-from-base-and-height', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'Two tanks have base areas ${{B}}$ and ${{B2}}$ square cm, and the first stands ${{h}}$ cm tall. What is its volume?',
@@ -8885,10 +9006,10 @@ mk('8.6A', 'volume-from-base-and-height', {
     { label: plain('{{d_offByOneStep}}'), error: 'offByOneStep' },
     { label: plain('{{B2}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Each centimetre of height adds another ${{B}}$ cubic cm.', 'Over ${{h}}$ cm that gives ${{answer}}$.'],
+  reasoning: ['Each centimeter of height adds another ${{B}}$ cubic cm.', 'Over ${{h}}$ cm that gives ${{answer}}$.'],
   answerSummary: { headline: 'Base area times height, with no other factor.', text: 'It holds ${{answer}}$ cubic cm.' },
-  hint: 'What does one centimetre of height contribute?',
-  feedback: 'That is the second tank, and a base area is not a volume.',
+  hint: 'What does one centimeter of height contribute?',
+  feedback: 'Use the first tank, and multiply its base area by its height.',
 });
 
 mk('8.6A', 'cylinder-volume-from-the-radius', {
@@ -8916,6 +9037,7 @@ mk('8.6A', 'cylinder-volume-from-the-radius', {
 });
 
 mk('8.6A', 'height-from-volume-and-base', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A tank of base area ${{B}}$ square cm holds ${{V}}$ cubic cm, and a second tank stands ${{h2}}$ cm tall. How tall is the first?',
@@ -8941,16 +9063,17 @@ mk('8.6A', 'height-from-volume-and-base', {
     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
     { label: plain('{{h2}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['Each centimetre of height holds ${{B}}$ cubic cm.', '${{V}} \\div {{B}} = {{answer}}$ cm.'],
+  reasoning: ['Each centimeter of height holds ${{B}}$ cubic cm.', '${{V}} \\div {{B}} = {{answer}}$ cm.'],
   answerSummary: { headline: 'Volume divided by base area gives the height.', text: 'It is ${{answer}}$ cm tall.' },
-  hint: 'How much does one centimetre of height hold?',
-  feedback: 'That is the second tank.',
+  hint: 'How much does one centimeter of height hold?',
+  feedback: 'Divide the volume of the first tank by its base area.',
 });
 
 mk('8.6A', 'circumference-used-as-the-base', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student puts the distance round the base in for $B$ in $V = Bh$. What is wrong?',
+  prompt: 'A cylinder has radius ${{r}}$ and height ${{h}}$, and a student puts the distance around the base in for $B$ in $V = Bh$. What is wrong?',
   generator: {
     parameters: {
       r: { type: 'int', min: 2, max: 12 },
@@ -8960,9 +9083,9 @@ mk('8.6A', 'circumference-used-as-the-base', {
     constraints: [],
   },
   choices: [
-    { label: '$B$ must be an area: ${{rsq}}\\pi$, not the ${{twoR}}\\pi$ round the outside.', correct: true },
+    { label: '$B$ must be an area: ${{rsq}}\\pi$, not the ${{twoR}}\\pi$ around the outside.', correct: true },
     { label: 'Nothing is wrong, because both describe the base.', error: 'operationInverted' },
-    { label: 'The distance round is right but should be halved first.', error: 'partialTotal' },
+    { label: 'The distance around is right but should be halved first.', error: 'partialTotal' },
     { label: 'The height should be squared instead, to make up the difference.', error: 'exponentError' },
   ],
   reasoning: ['A length times a height gives an area, not a volume: ${{wrong}}\\pi$ is the curved surface.', 'Using the base area ${{rsq}}\\pi$ gives the volume ${{vol}}\\pi$.'],
@@ -8999,6 +9122,7 @@ mk('8.6B', 'cone-formula-from-the-cylinder', {
 });
 
 mk('8.6B', 'volume-of-a-cone', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'Two cones stand ${{h}}$ cm tall, with radii ${{r}}$ and ${{r2}}$ cm. What is the volume of the first?',
@@ -9026,10 +9150,11 @@ mk('8.6B', 'volume-of-a-cone', {
   reasoning: ['The first base covers ${{r}} \\times {{r}}$ times $\\pi$, and the cylinder around it holds ${{d_forgotFinalStep}}\\pi$.', 'A cone holds a third of that: ${{answer}}\\pi$ cubic cm.'],
   answerSummary: { headline: 'Square the radius, multiply by the height, then take a third.', text: 'It holds ${{answer}}\\pi$ cubic cm.' },
   hint: 'What would the surrounding cylinder hold?',
-  feedback: 'That is the cylinder, not the cone.',
+  feedback: 'Use the radius of the first cone, and take one third of the cylinder.',
 });
 
 mk('8.6B', 'cylinder-from-a-known-cone', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Two cones hold ${{c}}$ and ${{c2}}$ cubic cm. What does a cylinder with the base and height of the first cone hold?',
@@ -9055,10 +9180,11 @@ mk('8.6B', 'cylinder-from-a-known-cone', {
   reasoning: ['Three cone-fulls fill the matching cylinder.', 'Three lots of ${{c}}$ is ${{answer}}$ cubic cm.'],
   answerSummary: { headline: 'Going from cone to cylinder multiplies by three.', text: 'It holds ${{answer}}$ cubic cm.' },
   hint: 'How many cone-fulls does the cylinder take?',
-  feedback: 'That is the second cone.',
+  feedback: 'Use the first cone. How many times would it fill the cylinder?',
 });
 
 mk('8.6B', 'what-three-pourings-establish', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'verbal',
   prompt: 'Three cone-fulls of water exactly fill a cylinder of the same radius and height. What does that establish?',
@@ -9076,16 +9202,17 @@ mk('8.6B', 'what-three-pourings-establish', {
     { label: 'That the two hold the same, because their bases and heights match.', error: 'partialTotal' },
     { label: 'That a cone holds a third of the base area rather than of the volume.', error: 'operationInverted' },
   ],
-  reasoning: ['Each pouring adds ${{cone}}\\pi$, so after two the cylinder holds ${{afterTwo}}\\pi$ with one to go.', 'Three equal pourings filling ${{cyl}}\\pi$ means each is a third of it.'],
+  reasoning: ['With radius ${{r}}$ and height ${{h}}$, each pouring adds ${{cone}}\\pi$, so after two the cylinder holds ${{afterTwo}}\\pi$ with one to go.', 'Three equal pourings filling ${{cyl}}\\pi$ means each is a third of it.'],
   answerSummary: { headline: 'The pouring is the formula demonstrated.', text: 'A cone is a third: $\\frac{\\pi r^2 h}{3}$.' },
   hint: 'What does it mean that exactly three fill it?',
   feedback: 'The cylinder is the larger of the two.',
 });
 
 mk('8.6B', 'thirding-the-radius', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'For a cone a student divides the radius by three and then uses the cylinder formula. What is wrong?',
+  prompt: 'For a cone of radius ${{r}}$ and height ${{h}}$ a student divides the radius by three, then uses the cylinder formula. What is wrong?',
   generator: {
     parameters: {
       r: { type: 'int', min: 3, max: 12, step: 3 },
@@ -9100,14 +9227,14 @@ mk('8.6B', 'thirding-the-radius', {
     constraints: [],
   },
   choices: [
-    { label: 'The thirding applies to the volume, not the radius: that gives ${{wrong}}\\pi$ instead of ${{right}}\\pi$.', correct: true },
+    { label: 'Divide the volume by three, not the radius. The volume is ${{right}}\\pi$, not ${{wrong}}\\pi$.', correct: true },
     { label: 'Nothing is wrong, because dividing the radius divides the volume too.', error: 'operationInverted' },
-    { label: 'The height should be divided by three instead of the radius.', error: 'partialTotal' },
+    { label: 'The radius should be multiplied by three instead of divided.', error: 'partialTotal' },
     { label: 'The radius should be divided by nine, because it is squared.', error: 'exponentError' },
   ],
   reasoning: ['A radius of ${{r}}$ cut to ${{third}}$ is squared, so the base shrinks nine times over rather than three.', 'The third belongs at the end, to the finished volume.'],
   answerSummary: { headline: 'Divide the volume by three, not one of the lengths.', text: 'The volume is ${{right}}\\pi$.' },
-  hint: 'What does squaring do to a thirded radius?',
+  hint: 'What does squaring do to a radius divided by three?',
   feedback: 'Dividing the radius by three divides the base by nine.',
 });
 
@@ -9190,6 +9317,7 @@ mk('8.6C', 'area-of-the-third-square', {
 });
 
 mk('8.6C', 'length-of-the-longest-side', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A brace runs corner to corner across a right angle whose sides are ${{a}}$ and ${{b}}$ cm, beside a rod of ${{other}}$ cm. How long is the brace?',
@@ -9205,7 +9333,7 @@ mk('8.6C', 'length-of-the-longest-side', {
       b: '2*n*(n+d)',
       answer: '(n+d)*(n+d)+n*n',
       d_operationInverted: '(n+d)*(n+d)-n*n+2*n*(n+d)',
-      d_signError: '2*n*(n+d)-((n+d)*(n+d)-n*n)',
+      d_signError: 'abs(2*n*(n+d)-((n+d)*(n+d)-n*n))',
     },
     constraints: [],
   },
@@ -9254,6 +9382,7 @@ mk('8.6C', 'testing-for-a-right-angle', {
 });
 
 mk('8.6C', 'adding-the-sides-instead', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student adds the two shorter sides to find the longest. What is wrong?',
@@ -9278,7 +9407,7 @@ mk('8.6C', 'adding-the-sides-instead', {
   ],
   reasoning: ['Going straight across is shorter than going along two sides.', 'The theorem balances areas, so the squares are what add: ${{c}}$ rather than ${{sum}}$.'],
   answerSummary: { headline: 'The theorem adds areas, not lengths.', text: 'The longest side is ${{c}}$.' },
-  hint: 'Compare the diagonal of a rectangle with going round two sides.',
+  hint: 'Compare the diagonal of a rectangle with going around two sides.',
   feedback: 'A diagonal is shorter than the two sides it replaces, not longer.',
 });
 
@@ -9286,6 +9415,7 @@ mk('8.6C', 'adding-the-sides-instead', {
 // Volumes of cylinders, cones and spheres.
 
 mk('8.7A', 'volume-of-a-cylinder', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'A drum of radius ${{r}}$ cm sits beside one of radius ${{r2}}$ cm, both ${{h}}$ cm tall. What is the volume of the first drum?',
@@ -9312,10 +9442,11 @@ mk('8.7A', 'volume-of-a-cylinder', {
   reasoning: ['The first base covers ${{r}} \\times {{r}}$ times $\\pi$.', 'Carried up ${{h}}$ cm that fills ${{answer}}\\pi$ cubic cm.'],
   answerSummary: { headline: 'Square the radius, then multiply by the height.', text: 'It holds ${{answer}}\\pi$ cubic cm.' },
   hint: 'What area does the base cover?',
-  feedback: 'That is the second drum.',
+  feedback: 'Use the radius of the first drum, and square it.',
 });
 
 mk('8.7A', 'volume-of-a-sphere', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'Two spheres have radii ${{r}}$ and ${{r2}}$ cm. What is the volume of the first?',
@@ -9328,7 +9459,7 @@ mk('8.7A', 'volume-of-a-sphere', {
       t: { type: 'int', min: 2, max: 5 },
       t2: { type: 'int', min: 1, max: 6 },
     },
-    derived: {
+    derived: { cube: '27*t*t*t',
       r: '3*t', r2: '3*t2',
       answer: '36*t*t*t',
       d_exponentError: '36*t*t',
@@ -9343,10 +9474,10 @@ mk('8.7A', 'volume-of-a-sphere', {
     { label: plain('{{d_operationInverted}}\\pi'), error: 'operationInverted' },
     { label: plain('{{d_usedGivenValue}}\\pi'), error: 'usedGivenValue' },
   ],
-  reasoning: ['A sphere holds $\\frac{4}{3}\\pi r^3$, and ${{r}}$ cubed is $27t^3$ with $t = {{t}}$.', 'Four thirds of that is ${{answer}}$, so the first sphere holds ${{answer}}\\pi$ cubic cm.'],
+  reasoning: ['A sphere holds $\\frac{4}{3}\\pi r^3$, and ${{r}}$ cubed is ${{cube}}$.', 'Four thirds of ${{cube}}$ is ${{answer}}$, so the first sphere holds ${{answer}}\\pi$ cubic cm.'],
   answerSummary: { headline: 'Cube the radius, then take four thirds.', text: 'It holds ${{answer}}\\pi$ cubic cm.' },
   hint: 'The radius is cubed, not squared.',
-  feedback: 'That is the second sphere.',
+  feedback: 'Use the radius of the first sphere, and cube it before multiplying.',
 });
 
 mk('8.7A', 'which-of-the-two-holds-more', {
@@ -9379,6 +9510,7 @@ mk('8.7A', 'which-of-the-two-holds-more', {
 });
 
 mk('8.7A', 'height-of-a-drum', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A drum of radius ${{r}}$ cm holds ${{V}}\\pi$ cubic cm, and a second drum stands ${{h2}}$ cm tall. How tall is the first?',
@@ -9406,8 +9538,8 @@ mk('8.7A', 'height-of-a-drum', {
   ],
   reasoning: ['The base covers ${{r}} \\times {{r}}$ times $\\pi$.', 'Dividing ${{V}}\\pi$ by that base leaves a height of ${{answer}}$ cm.'],
   answerSummary: { headline: 'Volume divided by base area gives the height.', text: 'It is ${{answer}}$ cm tall.' },
-  hint: 'What does one centimetre of height hold?',
-  feedback: 'That is the second drum.',
+  hint: 'What does one centimeter of height hold?',
+  feedback: 'Divide the volume of the first drum by the area of its base.',
 });
 
 mk('8.7A', 'diameter-used-as-the-radius', {
@@ -9445,9 +9577,10 @@ mk('8.7A', 'diameter-used-as-the-radius', {
 // which is the connection the standard asks for.
 
 mk('8.7B', 'curved-surface-unrolled', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'verbal',
-  prompt: 'The curved surface of a cylinder is unrolled flat. What shape results, and what are its sides?',
+  prompt: 'The curved surface of a cylinder of radius ${{r}}$ and height ${{h}}$ is unrolled flat. What shape results, and what are its sides?',
   generator: {
     parameters: {
       r: { type: 'int', min: 3, max: 12 },
@@ -9462,16 +9595,17 @@ mk('8.7B', 'curved-surface-unrolled', {
     { label: 'A circle of radius ${{r}}$, repeated twice.', error: 'areaPerimeterSwap' },
     { label: 'A rectangle, ${{rsq}}\\pi$ round by ${{h}}$ tall.', error: 'exponentError' },
   ],
-  reasoning: ['Cutting the tube straight down and flattening it leaves a rectangle.', 'Its width is the way round the base, ${{twoR}}\\pi$, and its height is the ${{h}}$ of the cylinder.'],
+  reasoning: ['Cutting the tube straight down and flattening it leaves a rectangle.', 'Its width is the distance around the base, ${{twoR}}\\pi$, and its height is the ${{h}}$ of the cylinder.'],
   answerSummary: { headline: 'The curved surface is a rectangle as wide as the base is round.', text: '${{twoR}}\\pi$ by ${{h}}$.' },
-  hint: 'What distance does one trip round the base cover?',
+  hint: 'What distance does one trip around the base cover?',
   feedback: 'The circles are the two ends, not the curved part.',
 });
 
 mk('8.7B', 'lateral-surface-of-a-cylinder', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
-  prompt: 'Two tins stand ${{h}}$ cm tall, with radii ${{r}}$ and ${{r2}}$ cm. What is the label area round the first?',
+  prompt: 'Two cans stand ${{h}}$ cm tall, with radii ${{r}}$ and ${{r2}}$ cm. What is the label area around the first?',
   generator: {
     parameters: {
       // The second tin is drawn separately, so its label crosses the key.
@@ -9493,13 +9627,14 @@ mk('8.7B', 'lateral-surface-of-a-cylinder', {
     { label: plain('{{d_areaPerimeterSwap}}\\pi'), error: 'areaPerimeterSwap' },
     { label: plain('{{d_usedGivenValue}}\\pi'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The label is a rectangle ${{answer}}\\pi$ wide when unrolled... more precisely $2\\pi r$ round by ${{h}}$ tall.', 'That comes to ${{answer}}\\pi$ square cm, with no ends included.'],
-  answerSummary: { headline: 'Lateral surface is the way round times the height.', text: 'It is ${{answer}}\\pi$ square cm.' },
+  reasoning: ['Unrolled, the label is a rectangle $2 \\times {{r}}\\pi$ cm wide and ${{h}}$ cm tall.', 'Its area is ${{answer}}\\pi$ square cm, with no ends included.'],
+  answerSummary: { headline: 'Lateral surface is the distance around times the height.', text: 'It is ${{answer}}\\pi$ square cm.' },
   hint: 'A label wraps the side but not the lid.',
   feedback: 'Adding the two ends gives the total surface, not the label.',
 });
 
 mk('8.7B', 'total-surface-of-a-cylinder', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'symbolic',
   prompt: 'Which expression gives the total surface area of a cylinder of radius $r$ and height $h$?',
@@ -9520,10 +9655,11 @@ mk('8.7B', 'total-surface-of-a-cylinder', {
   reasoning: ['The curved part covers $2\\pi r h$, which is ${{lateral}}\\pi$ when $r = {{r}}$ and $h = {{h}}$.', 'Two circular ends add $2\\pi r^2$, or ${{ends}}\\pi$ more, for ${{total}}\\pi$ altogether.'],
   answerSummary: { headline: 'Curved surface plus two ends.', text: 'It is $2\\pi r h + 2\\pi r^2$.' },
   hint: 'How many flat faces does a cylinder have?',
-  feedback: 'One end leaves the tin open at the top.',
+  feedback: 'One end leaves the can open at the top.',
 });
 
 mk('8.7B', 'lateral-surface-of-a-triangular-prism', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'context',
   prompt: 'Two prisms share a triangular end of sides ${{a}}$, ${{b}}$ and ${{c}}$ cm, and run ${{L}}$ and ${{L2}}$ cm long. What is the lateral surface of the first?',
@@ -9552,16 +9688,17 @@ mk('8.7B', 'lateral-surface-of-a-triangular-prism', {
     { label: plain('{{d_arithmeticSlip}}'), error: 'arithmeticSlip' },
     { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The three rectangles round the sides have widths ${{a}}$, ${{b}}$ and ${{c}}$, totalling ${{perim}}$.', 'Each is ${{L}}$ cm long, so together they cover ${{answer}}$ square cm.'],
+  reasoning: ['The three rectangles around the sides have widths ${{a}}$, ${{b}}$ and ${{c}}$, totaling ${{perim}}$.', 'Each is ${{L}}$ cm long, so together they cover ${{answer}}$ square cm.'],
   answerSummary: { headline: 'Lateral surface is the perimeter of the end times the length.', text: 'It is ${{answer}}$ square cm.' },
   hint: 'How many rectangles wrap a triangular prism?',
-  feedback: 'That is the second prism, which is a different length.',
+  feedback: 'Add the three end sides, then multiply by the length of the first prism.',
 });
 
 mk('8.7B', 'ends-left-out-of-the-total', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student gives the total surface of a tin as $2\\pi r h$. What is wrong?',
+  prompt: 'For a closed can of radius ${{r}}$ and height ${{h}}$ a student gives the total surface as $2\\pi r h$. What is wrong?',
   generator: {
     parameters: {
       r: { type: 'int', min: 2, max: 12 },
@@ -9576,9 +9713,9 @@ mk('8.7B', 'ends-left-out-of-the-total', {
     { label: 'One end should be added, giving ${{lateral}}\\pi$ plus half of ${{ends}}\\pi$.', error: 'offByOneStep' },
     { label: 'The expression measures a volume rather than a surface.', error: 'areaPerimeterSwap' },
   ],
-  reasoning: ['$2\\pi r h$ is the label round the side, which is the lateral surface.', 'A closed tin also has a base and a lid, each covering $\\pi r^2$.'],
+  reasoning: ['$2\\pi r h$ is the label around the side, which is the lateral surface.', 'A closed can also has a base and a lid, each covering $\\pi r^2$.'],
   answerSummary: { headline: 'Lateral leaves the ends out; total puts them back.', text: 'The total is ${{total}}\\pi$ square cm.' },
-  hint: 'What does a tin have besides its side?',
+  hint: 'What does a can have besides its side?',
   feedback: 'A cylinder has two flat circular faces.',
 });
 
@@ -9586,9 +9723,10 @@ mk('8.7B', 'ends-left-out-of-the-total', {
 // Using the theorem, and its converse, on real problems.
 
 mk('8.7C', 'ladder-against-a-wall', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
-  prompt: 'A ${{c}}$ m ladder stands ${{a}}$ m out from a wall, beside a ${{other}}$ m pole. How high up the wall does it reach?',
+  prompt: 'A ladder ${{c}}$ m long stands ${{a}}$ m out from a wall, beside a pole of ${{other}}$ m. How high up the wall does it reach?',
   generator: {
     parameters: {
       n: { type: 'int', min: 1, max: 4 },
@@ -9618,9 +9756,10 @@ mk('8.7C', 'ladder-against-a-wall', {
 });
 
 mk('8.7C', 'diagonal-of-a-rectangle', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
-  prompt: 'A gate is ${{a}}$ cm by ${{b}}$ cm, and a brace of ${{other}}$ cm is to hand. How long is the gate diagonal?',
+  prompt: "A gate is ${{a}}$ inches by ${{b}}$ inches, and a spare brace is ${{other}}$ inches long. How long is the gate's diagonal?",
   generator: {
     parameters: {
       n: { type: 'int', min: 1, max: 4 },
@@ -9632,7 +9771,7 @@ mk('8.7C', 'diagonal-of-a-rectangle', {
       b: '2*n*(n+d)',
       answer: '(n+d)*(n+d)+n*n',
       d_operationInverted: '(n+d)*(n+d)-n*n+2*n*(n+d)',
-      d_signError: '2*n*(n+d)-((n+d)*(n+d)-n*n)',
+      d_signError: 'abs(2*n*(n+d)-((n+d)*(n+d)-n*n))',
     },
     constraints: [],
   },
@@ -9642,13 +9781,14 @@ mk('8.7C', 'diagonal-of-a-rectangle', {
     { label: plain('{{d_signError}}'), error: 'signError' },
     { label: plain('{{other}}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['The diagonal closes a right angle whose sides are ${{a}}$ and ${{b}}$.', 'Adding the squares and taking the root gives ${{answer}}$ cm.'],
-  answerSummary: { headline: 'A diagonal is the longest side of the triangle it makes.', text: 'It is ${{answer}}$ cm.' },
+  reasoning: ['The diagonal closes a right angle whose sides are ${{a}}$ and ${{b}}$.', 'Adding the squares and taking the root gives ${{answer}}$ inches.'],
+  answerSummary: { headline: 'A diagonal is the longest side of the triangle it makes.', text: 'It is ${{answer}}$ inches.' },
   hint: 'The two sides of the gate meet at a right angle.',
   feedback: 'Going along both sides is longer than cutting across.',
 });
 
 mk('8.7C', 'does-the-converse-hold', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'verbal',
   prompt: 'A frame has sides ${{a}}$, ${{b}}$ and ${{c}}$ cm. Is its corner square?',
@@ -9667,7 +9807,7 @@ mk('8.7C', 'does-the-converse-hold', {
       csq: '((n+d)*(n+d)+n*n+off)*((n+d)*(n+d)+n*n+off)',
       right: '(n+d)*(n+d)+n*n',
     },
-    constraints: [],
+    constraints: ['a+b>c'],
   },
   choices: [
     { label: 'No: ${{asq}}$ and ${{bsq}}$ total less than ${{csq}}$, so the corner is open.', correct: true },
@@ -9748,6 +9888,7 @@ mk('8.7C', 'subtracting-when-adding-was-needed', {
 // Distance between two points on the coordinate plane.
 
 mk('8.7D', 'distance-between-two-points', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'orderedPairs',
   prompt: 'A route runs from $({{x1}}, {{y1}})$ to $({{x2}}, {{y2}})$ and on to $({{x3}}, {{y3}})$. How long is the first leg?',
@@ -9783,7 +9924,7 @@ mk('8.7D', 'distance-between-two-points', {
   reasoning: ['Along the first leg $x$ moves ${{run}}$ and $y$ moves ${{rise}}$.', 'Those are the legs of a right angle, so the leg itself measures ${{answer}}$.'],
   answerSummary: { headline: 'The two coordinate changes are the legs; the distance is the longest side.', text: 'The first leg is ${{answer}}$ long.' },
   hint: 'How far does each coordinate move on the first leg?',
-  feedback: 'That is the second leg of the route.',
+  feedback: 'Use the first leg only. How far does each coordinate move?',
 });
 
 mk('8.7D', 'why-the-theorem-applies', {
@@ -9881,9 +10022,10 @@ mk('8.7D', 'points-on-one-horizontal-line', {
 });
 
 mk('8.7D', 'adding-the-two-moves', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student finds the distance by adding the horizontal and vertical moves. What is wrong?',
+  prompt: 'Two points are ${{run}}$ across and ${{rise}}$ up from each other, and a student adds the two moves to find the distance. What is wrong?',
   generator: {
     parameters: {
       n: { type: 'int', min: 1, max: 4 },
@@ -9898,9 +10040,9 @@ mk('8.7D', 'adding-the-two-moves', {
     constraints: [],
   },
   choices: [
-    { label: 'That measures going round the corner: ${{sum}}$ rather than the ${{dist}}$ straight across.', correct: true },
+    { label: 'That measures going around the corner: ${{sum}}$ rather than the ${{dist}}$ straight across.', correct: true },
     { label: 'Nothing is wrong, because both moves are covered either way.', error: 'operationInverted' },
-    { label: 'The moves should be subtracted, giving the difference of ${{run}}$ and ${{rise}}$.', error: 'signError' },
+    { label: 'The moves should be subtracted instead of added.', error: 'signError' },
     { label: 'The moves should be multiplied, because area is involved.', error: 'areaPerimeterSwap' },
   ],
   reasoning: ['Walking ${{run}}$ across and then ${{rise}}$ up covers ${{sum}}$ in total.', 'The straight line cuts the corner, and the theorem gives it as ${{dist}}$.'],
@@ -9927,7 +10069,7 @@ mk('8.8A', 'equation-for-two-plans-meeting', {
       m1: 'm2+rise',
       b2: 'b1+drop',
     },
-    constraints: [],
+    constraints: ['rise!=drop'],
   },
   choices: [
     { label: plain('{{m1}}x + {{b1}} = {{m2}}x + {{b2}}'), correct: true },
@@ -9973,6 +10115,7 @@ mk('8.8A', 'situation-behind-an-equation', {
 });
 
 mk('8.8A', 'inequality-with-both-sides', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'Plan A costs $\\${{m1}}$ a month plus $\\${{b1}}$; Plan B costs $\\${{m2}}$ a month plus $\\${{b2}}$. Which inequality says A is cheaper?',
@@ -9984,7 +10127,7 @@ mk('8.8A', 'inequality-with-both-sides', {
       drop: { type: 'int', min: 5, max: 40, step: 5 },
     },
     derived: { m1: 'm2+rise', b2: 'b1+drop', atOneA: 'm2+rise+b1', atOneB: 'm2+b1+drop' },
-    constraints: [],
+    constraints: ['drop>rise'],
   },
   choices: [
     { label: plain('{{m1}}x + {{b1}} < {{m2}}x + {{b2}}'), correct: true },
@@ -9999,9 +10142,10 @@ mk('8.8A', 'inequality-with-both-sides', {
 });
 
 mk('8.8A', 'inequality-from-a-balance', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'table',
-  prompt: 'The left pan tips down. Which inequality says so?',
+  prompt: 'Every box has mass $x$ kg and the left pan tips down. Which inequality says so?',
   stimulus: {
     kind: 'table',
     title: 'What each pan holds',
@@ -10024,7 +10168,7 @@ mk('8.8A', 'inequality-from-a-balance', {
       leftTotal: '(q+more)*v+a',
       rightTotal: 'q*v+a+more*v-slack',
     },
-    constraints: [],
+    constraints: ['b>1'],
   },
   choices: [
     { label: plain('{{p}}x + {{a}} > {{q}}x + {{b}}'), correct: true },
@@ -10039,9 +10183,10 @@ mk('8.8A', 'inequality-from-a-balance', {
 });
 
 mk('8.8A', 'unknown-collected-too-early', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'For two plans a student writes ${{m1}}x = {{m2}}x$ and drops the fees. What is wrong?',
+  prompt: 'To match $\\${{b1}}$ plus $\\${{m1}}$ a month with $\\${{b2}}$ plus $\\${{m2}}$ a month, a student writes ${{m1}}x = {{m2}}x$. What is wrong?',
   generator: {
     parameters: {
       m2: { type: 'int', min: 2, max: 14 },
@@ -10056,9 +10201,9 @@ mk('8.8A', 'unknown-collected-too-early', {
     { label: 'The fees are part of each cost: it should read ${{m1}}x + {{b1}} = {{m2}}x + {{b2}}$.', correct: true },
     { label: 'Nothing is wrong, because the fees are the same on both sides.', error: 'partialTotal' },
     { label: 'The fees belong on the same side, added together.', error: 'operationInverted' },
-    { label: 'The equation is right but has no solution.', error: 'usedGivenValue' },
+    { label: 'The equation is right, and the plans match at the start.', error: 'usedGivenValue' },
   ],
-  reasoning: ['The fees differ, $\\${{b1}}$ against $\\${{b2}}$, so they cannot cancel.', 'Each side has to state that plan cost in full before the two are set equal.'],
+  reasoning: ['The fees differ, $\\${{b1}}$ against $\\${{b2}}$, so they cannot cancel.', 'Each side has to state the full cost of one plan before the two are set equal.'],
   answerSummary: { headline: 'Only equal terms cancel, and these are not equal.', text: 'It should be ${{m1}}x + {{b1}} = {{m2}}x + {{b2}}$.' },
   hint: 'Are the two fees the same amount?',
   feedback: 'Terms cancel across an equals sign only when they match.',
@@ -10101,6 +10246,7 @@ mk('8.8C', 'solve-with-x-on-both-sides', {
 });
 
 mk('8.8C', 'cost-where-two-plans-meet', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'Plan A is $\\${{b1}}$ plus $\\${{m1}}$ a month, Plan B $\\${{b2}}$ plus $\\${{m2}}$, and Plan C a flat $\\${{flat}}$. What do A and B cost where they match?',
@@ -10131,7 +10277,7 @@ mk('8.8C', 'cost-where-two-plans-meet', {
   reasoning: ['Plan A gains $\\${{rise}}$ a month, so it closes the fee gap after ${{v}}$ months.', 'At that point Plan A has cost $\\${{m1}} \\times {{v}} + \\${{b1}} = \\${{answer}}$.'],
   answerSummary: { headline: 'Find when they meet, then work out what that costs.', text: 'They both cost $\\${{answer}}$.' },
   hint: 'Find the month first, then the money.',
-  feedback: 'That is Plan C, which never enters the comparison.',
+  feedback: 'Find the month when A and B match, then the cost in that month.',
 });
 
 mk('8.8C', 'no-solution-or-every-value', {
@@ -10160,9 +10306,10 @@ mk('8.8C', 'no-solution-or-every-value', {
 });
 
 mk('8.8C', 'total-mass-on-a-pan', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 2, taskType: 'representationTranslation', representation: 'table',
-  prompt: 'The two pans balance, and a third holds ${{spare}}$ kg. What does the left pan hold altogether?',
+  prompt: 'The two pans balance, every box has the same mass, and a third pan holds ${{spare}}$ kg. What does the left pan hold altogether?',
   stimulus: {
     kind: 'table',
     title: 'What each pan holds',
@@ -10198,10 +10345,11 @@ mk('8.8C', 'total-mass-on-a-pan', {
   reasoning: ['Taking ${{q}}$ boxes off each pan leaves ${{more}}$ boxes against ${{more}} \\times {{v}}$ loose kilograms, so a box weighs ${{v}}$ kg.', 'The left pan then holds ${{p}} \\times {{v}} + {{a}} = {{answer}}$ kg.'],
   answerSummary: { headline: 'Solve for one box, then total the pan.', text: 'The left pan holds ${{answer}}$ kg.' },
   hint: 'Find one box first, then add everything on the left.',
-  feedback: 'That is what one box weighs, not the whole pan.',
+  feedback: 'Find one box first, then total everything on the left pan.',
 });
 
 mk('8.8C', 'cancelling-unequal-terms', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'Solving ${{m1}}x + {{b1}} = {{m2}}x + {{b2}}$ a student cancels the two $x$ terms outright. What is wrong?',
@@ -10223,7 +10371,7 @@ mk('8.8C', 'cancelling-unequal-terms', {
     { label: 'They are unequal: taking ${{m2}}x$ off both sides leaves ${{rise}}x$, not nothing.', correct: true },
     { label: 'Nothing is wrong, because both sides contain an $x$ term.', error: 'partialTotal' },
     { label: 'The $x$ terms should be added instead, giving a larger coefficient.', error: 'operationInverted' },
-    { label: 'The constants should have been cancelled first.', error: 'orderOfOperations' },
+    { label: 'The constants should have been canceled first.', error: 'orderOfOperations' },
   ],
   reasoning: ['Only equal quantities cancel, and ${{m1}}x$ is larger than ${{m2}}x$.', 'Removing the smaller from both sides leaves ${{rise}}x$ facing a gap of ${{gap}}$.'],
   answerSummary: { headline: 'Subtract the smaller term from both sides; do not delete both.', text: '${{rise}}x$ is left over.' },
@@ -10237,6 +10385,7 @@ mk('8.8C', 'cancelling-unequal-terms', {
 // lines cut by a transversal, and the angle-angle criterion.
 
 mk('8.8D', 'exterior-angle-of-a-triangle', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'context',
   prompt: 'Two interior angles of a triangle are ${{a}}^\\circ$ and ${{b}}^\\circ$. What is the exterior angle at the third vertex?',
@@ -10264,10 +10413,11 @@ mk('8.8D', 'exterior-angle-of-a-triangle', {
   reasoning: ['The third interior angle is $180 - {{a}} - {{b}} = {{third}}$.', 'The exterior angle beside it makes a straight line, so it is $180 - {{third}} = {{answer}}$, the other two added.'],
   answerSummary: { headline: 'An exterior angle equals the two interior angles it is not beside.', text: 'It is ${{answer}}^\\circ$.' },
   hint: 'Work out the third interior angle first.',
-  feedback: 'That is the interior angle at that vertex, not the exterior one.',
+  feedback: 'The exterior angle and the interior angle beside it add to $180^\\circ$.',
 });
 
 mk('8.8D', 'angles-on-a-transversal', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'verbal',
   prompt: 'Parallel lines are cut by a transversal and one angle measures ${{a}}^\\circ$. Which statement is true?',
@@ -10277,18 +10427,19 @@ mk('8.8D', 'angles-on-a-transversal', {
     constraints: [],
   },
   choices: [
-    { label: 'Each corresponding angle is also ${{a}}^\\circ$, and each co-interior angle is ${{supp}}^\\circ$.', correct: true },
-    { label: 'Each corresponding angle is ${{supp}}^\\circ$, and each co-interior angle is ${{a}}^\\circ$.', error: 'ratioReversed' },
+    { label: 'Each corresponding angle is also ${{a}}^\\circ$, and each same-side interior angle is ${{supp}}^\\circ$.', correct: true },
+    { label: 'Each corresponding angle is ${{supp}}^\\circ$, and each same-side interior angle is ${{a}}^\\circ$.', error: 'ratioReversed' },
     { label: 'Every angle formed is ${{a}}^\\circ$, because the lines are parallel.', error: 'partialTotal' },
     { label: 'Each corresponding angle is ${{twice}}^\\circ$, twice the one given.', error: 'operationInverted' },
   ],
-  reasoning: ['Sliding along the transversal carries an angle onto its corresponding partner unchanged.', 'A co-interior angle sits beside that partner on a straight line, so it makes up ${{supp}}$.'],
-  answerSummary: { headline: 'Corresponding angles match; co-interior angles make a straight line.', text: '${{a}}^\\circ$ and ${{supp}}^\\circ$.' },
-  hint: 'Which pairs are equal and which pairs add to a straight line?',
+  reasoning: ['Sliding along the transversal carries an angle onto its corresponding partner unchanged.', 'Same-side interior angles add to $180^\\circ$, so each one is ${{supp}}^\\circ$.'],
+  answerSummary: { headline: 'Corresponding angles match; same-side interior angles add to $180^\\circ$.', text: '${{a}}^\\circ$ and ${{supp}}^\\circ$.' },
+  hint: 'Which pairs are equal, and which pairs add to $180^\\circ$?',
   feedback: 'The eight angles come in two sizes, not one.',
 });
 
 mk('8.8D', 'why-the-angles-total-180', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'verbal',
   prompt: 'A line is drawn through one vertex of a triangle parallel to the opposite side. What does that show?',
@@ -10302,17 +10453,18 @@ mk('8.8D', 'why-the-angles-total-180', {
   },
   choices: [
     { label: 'The three angles lie along a straight line, so they total $180^\\circ$.', correct: true },
-    { label: 'The triangle is similar to itself, so its angles are fixed.', error: 'operationInverted' },
-    { label: 'The two base angles are equal, so the third is ${{third}}^\\circ$.', error: 'partialTotal' },
+    { label: 'The parallel line makes a right angle with each side.', error: 'operationInverted' },
+    { label: 'The two base angles are always equal.', error: 'partialTotal' },
     { label: 'The angles total $360^\\circ$, because a full turn is made.', error: 'arithmeticSlip' },
   ],
-  reasoning: ['The two base angles reappear at the vertex as alternate angles, ${{a}}$ and ${{b}}$.', 'With the vertex angle between them they fill a straight line: ${{pair}} + {{third}} = 180$.'],
+  reasoning: ['The two base angles, say ${{a}}^\\circ$ and ${{b}}^\\circ$, reappear at the vertex as alternate angles.', 'With the vertex angle between them they fill a straight line: ${{pair}} + {{third}} = 180$.'],
   answerSummary: { headline: 'The parallel line gathers all three angles onto one straight line.', text: 'They total $180^\\circ$.' },
   hint: 'Which angles reappear at the vertex, and why?',
   feedback: 'A straight line is half a full turn.',
 });
 
 mk('8.8D', 'two-matching-angles', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'symbolic',
   prompt: 'One triangle has angles ${{a}}^\\circ$ and ${{b}}^\\circ$; another has ${{a}}^\\circ$ and ${{c}}^\\circ$. What follows?',
@@ -10332,11 +10484,12 @@ mk('8.8D', 'two-matching-angles', {
   ],
   reasoning: ['The first triangle has a third angle of $180 - {{a}} - {{b}} = {{c}}$.', 'The second therefore has ${{a}}$, ${{c}}$ and ${{b}}$ as well, so all three angles agree.'],
   answerSummary: { headline: 'Two matching angles force the third, which is why two are enough.', text: 'They are similar.' },
-  hint: 'What is each triangle third angle?',
+  hint: "What is each triangle's third angle?",
   feedback: 'Equal angles fix the shape but not the size.',
 });
 
 mk('8.8D', 'corresponding-called-supplementary', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student says corresponding angles on a transversal add to $180^\\circ$. What is wrong?',
@@ -10351,9 +10504,9 @@ mk('8.8D', 'corresponding-called-supplementary', {
     { label: 'They add to $360^\\circ$, because there are two lines.', error: 'arithmeticSlip' },
     { label: 'They are equal only when the transversal is perpendicular.', error: 'partialTotal' },
   ],
-  reasoning: ['Corresponding angles sit in matching positions and are equal.', 'The pairs that add to $180^\\circ$ are the co-interior ones, ${{a}}$ with ${{supp}}$.'],
+  reasoning: ['Corresponding angles sit in matching positions and are equal.', 'The pairs that add to $180^\\circ$ are the same-side interior ones, ${{a}}$ with ${{supp}}$.'],
   answerSummary: { headline: 'Equal and supplementary are different relationships.', text: 'Corresponding angles are equal.' },
-  hint: 'Which pair sits on a straight line together?',
+  hint: 'Which pairs sit in matching positions?',
   feedback: 'Only some of the pairs are supplementary.',
 });
 
@@ -10361,6 +10514,7 @@ mk('8.8D', 'corresponding-called-supplementary', {
 // Where two graphed lines meet.
 
 mk('8.9', 'what-the-crossing-point-means', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'verbal',
   prompt: 'Two lines are graphed and cross once. What does the crossing point give?',
@@ -10376,7 +10530,7 @@ mk('8.9', 'what-the-crossing-point-means', {
       b2: 'b1-rise*v',
       y: 'm1*v+b1',
     },
-    constraints: [],
+    constraints: ['b2!=0'],
   },
   choices: [
     { label: 'The one pair of values satisfying both equations at once.', correct: true },
@@ -10384,13 +10538,14 @@ mk('8.9', 'what-the-crossing-point-means', {
     { label: 'The point where both lines cross the vertical axis.', error: 'operationInverted' },
     { label: 'The average of the two lines at that value of $x$.', error: 'ratioReversed' },
   ],
-  reasoning: ['A point on a line satisfies that line equation, so a point on both satisfies both.', 'Here that point is $({{v}}, {{y}})$, which works in each equation separately.'],
+  reasoning: ['A point on a line satisfies the equation of that line, so a point on both satisfies both.', 'For $y = {{m1}}x + {{b1}}$ and $y = {{m2}}x {{b2|signed}}$ that point is $({{v}}, {{y}})$.'],
   answerSummary: { headline: 'A crossing point belongs to both lines, so it solves both equations.', text: 'The pair satisfying both.' },
   hint: 'What is true of every point on a graphed line?',
   feedback: 'Each line meets the vertical axis at its own place.',
 });
 
 mk('8.9', 'verify-a-candidate-point', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Does $({{v}}, {{y}})$ satisfy both $y = {{m1}}x + {{b1}}$ and $y = {{m2}}x + {{b2}}$?',
@@ -10408,7 +10563,7 @@ mk('8.9', 'verify-a-candidate-point', {
       firstOnly: 'm1*v+b1',
       secondAtV: 'm1*v+rise*v+b1-rise*v',
     },
-    constraints: [],
+    constraints: ['b1-rise*v!=0'],
   },
   choices: [
     { label: 'Yes: both equations give ${{y}}$ at $x = {{v}}$.', correct: true },
@@ -10423,6 +10578,7 @@ mk('8.9', 'verify-a-candidate-point', {
 });
 
 mk('8.9', 'where-the-two-lines-meet', {
+  familyVersion: 4,
   courseId: 'grade8',
   difficultyBand: 3, dok: 2, taskType: 'application', representation: 'orderedPairs',
   prompt: 'Where do $y = {{m1}}x + {{b1}}$ and $y = {{m2}}x + {{b2}}$ cross?',
@@ -10440,7 +10596,7 @@ mk('8.9', 'where-the-two-lines-meet', {
       swappedY: 'm1*v+b1+rise',
       atZero: 'b1',
     },
-    constraints: ['v!=y'],
+    constraints: ['v!=y', 'b2!=0'],
   },
   choices: [
     { label: plain('({{v}}, {{y}})'), correct: true },
@@ -10451,7 +10607,7 @@ mk('8.9', 'where-the-two-lines-meet', {
   reasoning: ['Setting the two right sides equal gives $x = {{v}}$.', 'Putting ${{v}}$ back into either equation gives $y = {{y}}$.'],
   answerSummary: { headline: 'Solve for x first, then substitute to get y.', text: 'They cross at $({{v}}, {{y}})$.' },
   hint: 'When are the two right sides equal?',
-  feedback: 'That is where the first line meets the vertical axis.',
+  feedback: 'Set the two right sides equal to find $x$, then find $y$.',
 });
 
 mk('8.9', 'lines-that-never-meet', {
@@ -10494,9 +10650,10 @@ mk('8.9', 'lines-that-never-meet', {
 });
 
 mk('8.9', 'checked-in-one-equation-only', {
+  familyVersion: 3,
   courseId: 'grade8',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student checks a candidate point in the first equation only and calls it the solution. What is wrong?',
+  prompt: 'For $y = {{m1}}x + {{b1}}$ and $y = {{m2}}x {{b2|signed}}$ a student checks a point in the first equation only and calls it the solution. What is wrong?',
   generator: {
     parameters: {
       m1: { type: 'int', min: 2, max: 9 },
@@ -10512,7 +10669,7 @@ mk('8.9', 'checked-in-one-equation-only', {
       firstAtOther: 'm1*v+m1*off+b1',
       secondAtOther: 'm1*v+m1*off+rise*off+b1',
     },
-    constraints: [],
+    constraints: ['b2!=0'],
   },
   choices: [
     { label: 'Every point on the first line passes that test: at $x = {{other}}$ the lines give ${{firstAtOther}}$ and ${{secondAtOther}}$.', correct: true },
@@ -10705,7 +10862,7 @@ mk('A.2B', 'point-slope-form', {
     derived: { b: 'y1-m*x1' },
     // One distractor puts x1 where the slope belongs, so the two must differ or
     // it reproduces the key exactly.
-    constraints: ['x1!=y1', 'x1!=m'],
+    constraints: ['x1!=y1', 'x1!=m', 'b!=0'],
   },
   choices: [
     { label: plain('y - {{y1}} = {{m}}(x - {{x1}})'), correct: true },
@@ -10720,6 +10877,7 @@ mk('A.2B', 'point-slope-form', {
 });
 
 mk('A.2B', 'slope-intercept-from-a-point', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'A line of slope ${{m}}$ passes through $({{x1}}, {{y1}})$. What is its slope-intercept form?',
@@ -10736,7 +10894,7 @@ mk('A.2B', 'slope-intercept-from-a-point', {
     },
     // Three distractors are all constants sitting after the same slope term, so
     // each pair has to be kept apart by hand.
-    constraints: ['b!=y1', 'b!=swapped', 'swapped!=y1'],
+    constraints: ['b!=y1', 'b!=swapped', 'swapped!=y1', 'b!=0', 'swapped!=0'],
   },
   choices: [
     { label: plain('y = {{m}}x + {{b}}'), correct: true },
@@ -10814,6 +10972,7 @@ mk('A.2B', 'same-line-in-another-form', {
 });
 
 mk('A.2B', 'signs-in-point-slope', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'For the point $({{x1}}, {{y1}})$ a student writes $y + {{y1}} = {{m}}(x + {{x1}})$. What is wrong?',
@@ -10839,16 +10998,17 @@ mk('A.2B', 'signs-in-point-slope', {
   reasoning: ['Point-slope form reads $y - y_1 = m(x - x_1)$, with each coordinate subtracted.', 'Writing plus signs puts $-{{x1}}$ and $-{{y1}}$ in place of the point given.'],
   answerSummary: { headline: 'The minus signs in the form are what carry the point.', text: 'It should subtract both coordinates.' },
   hint: 'Substitute the point and see whether both sides come to zero.',
-  feedback: 'Expanding keeps the error rather than cancelling it.',
+  feedback: 'Expanding keeps the error rather than canceling it.',
 });
 
 // ================================================================ A.2C
 // Writing a line from a table, a graph or a description, in standard form.
 
 mk('A.2C', 'standard-form-from-a-description', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'verbal',
-  prompt: 'Tickets cost $\\${{a}}$ and programmes $\\${{b}}$, and a group spends $\\${{c}}$ altogether. Which equation says so?',
+  prompt: 'Tickets cost $\\${{a}}$ and programs $\\${{b}}$, and a group spends $\\${{c}}$ on $x$ tickets and $y$ programs. Which equation says so?',
   generator: {
     parameters: {
       a: { type: 'int', min: 4, max: 25 },
@@ -10865,9 +11025,9 @@ mk('A.2C', 'standard-form-from-a-description', {
     { label: plain('{{sum}}(x + y) = {{c}}'), error: 'operationInverted' },
     { label: plain('{{a}}x + {{b}}y + {{c}} = 0'), error: 'signError' },
   ],
-  reasoning: ['Each ticket adds $\\${{a}}$ and each programme $\\${{b}}$.', 'The two contributions together come to the $\\${{c}}$ spent.'],
+  reasoning: ['Each ticket adds $\\${{a}}$ and each program $\\${{b}}$.', 'The two contributions together come to the $\\${{c}}$ spent.'],
   answerSummary: { headline: 'Standard form puts both variable terms on one side and the total on the other.', text: 'It is ${{a}}x + {{b}}y = {{c}}$.' },
-  hint: 'What does each ticket contribute, and what does each programme?',
+  hint: 'What does each ticket contribute, and what does each program?',
   feedback: 'The two prices are different, so they cannot share one bracket.',
 });
 
@@ -10985,6 +11145,7 @@ mk('A.2C', 'standard-form-from-two-plotted-points', {
   feedback: 'Check your equation against both points, not just one.',
 });
 mk('A.2C', 'coefficients-attached-to-the-wrong-variable', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'For chairs at ${{a}}$ minutes and tables at ${{b}}$ minutes a student writes ${{b}}x + {{a}}y = {{c}}$, with $x$ the chairs. What is wrong?',
@@ -11007,7 +11168,7 @@ mk('A.2C', 'coefficients-attached-to-the-wrong-variable', {
     { label: 'The times are right but the total should be on the left.', error: 'signError' },
     { label: 'The equation needs a third term for the total time.', error: 'partialTotal' },
   ],
-  reasoning: ['A coefficient says how long one of that item takes, so it belongs with that item count.', 'Swapping them charges table times to chairs and the other way round.'],
+  reasoning: ['A coefficient says how long one of that item takes, so it belongs with the count of that item.', 'Swapping them charges table times to chairs and the other way around.'],
   answerSummary: { headline: 'A coefficient belongs to the variable it measures.', text: 'It should be ${{a}}x + {{b}}y = {{c}}$.' },
   hint: 'Work out the total time both ways for a small batch.',
   feedback: 'Appearing in the equation is not enough; each must be in the right place.',
@@ -11020,6 +11181,7 @@ mk('A.2C', 'coefficients-attached-to-the-wrong-variable', {
 // build it, solve it for either letter, and read it out of a ratio form.
 
 mk('A.2D', 'variation-equation-from-a-point', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: '$y$ varies directly with $x$, and $y = {{y1}}$ when $x = {{x1}}$. Which equation is the variation?',
@@ -11040,7 +11202,7 @@ mk('A.2D', 'variation-equation-from-a-point', {
   reasoning: ['A direct variation is $y = kx$, so $k = {{y1}} \\div {{x1}} = {{k}}$.', 'Adding a fixed amount would fit this one point but no other.'],
   answerSummary: { headline: 'The constant is the quotient of the two given values, not either one of them.', text: 'It is $y = {{k}}x$.' },
   hint: 'What must $x$ be multiplied by to reach $y$?',
-  feedback: 'That rule happens to fit the given point, but it is not a direct variation.',
+  feedback: 'A direct variation has the form $y = kx$, with nothing added.',
 });
 
 mk('A.2D', 'solve-a-variation-for-x', {
@@ -11099,6 +11261,7 @@ mk('A.2D', 'equation-from-a-variation-table', {
 });
 
 mk('A.2D', 'value-after-an-increase', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'The load on a belt varies directly with time, and reaches ${{y1}}$ kg in ${{x1}}$ minutes. How much is on it after ${{d}}$ more minutes?',
@@ -11126,10 +11289,11 @@ mk('A.2D', 'value-after-an-increase', {
   reasoning: ['The belt carries ${{y1}} \\div {{x1}} = {{k}}$ kg a minute.', 'Over ${{x1}} + {{d}}$ minutes that is ${{total}}$ kg.'],
   answerSummary: { headline: 'Find the rate, then apply it to the whole new time.', text: 'It carries ${{total}}$ kg.' },
   hint: 'How much does one minute carry?',
-  feedback: 'That is the load added by the extra minutes alone.',
+  feedback: 'Count the whole time, from the start to the end of the extra minutes.',
 });
 
 mk('A.2D', 'constant-taken-upside-down', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'For a variation through $({{x1}}, {{y1}})$ a student writes $y = \\frac{{{x1}}}{{{y1}}}x$. What is wrong?',
@@ -11147,10 +11311,10 @@ mk('A.2D', 'constant-taken-upside-down', {
     { label: 'The rule needs a constant added on the end as well.', error: 'partialTotal' },
     { label: 'The constant is right, but the two letters should be swapped.', error: 'ratioReversed' },
   ],
-  reasoning: ['Substituting $x = {{x1}}$ into the student rule gives ${{x1}}$ back, not ${{y1}}$.', 'The constant must be ${{y1}} \\div {{x1}} = {{k}}$.'],
+  reasoning: ['Put $x = {{x1}}$ into the wrong rule. It does not give ${{y1}}$, so the rule misses the point.', 'The constant must be ${{y1}} \\div {{x1}} = {{k}}$.'],
   answerSummary: { headline: 'The constant of variation is $y \\div x$, in that order.', text: 'The rule should be $y = {{k}}x$.' },
-  hint: 'Put the given $x$ into the student rule and see what comes out.',
-  feedback: 'Using both numbers is not enough; they have to be the right way round.',
+  hint: 'Put the given $x$ into the wrong rule and see what comes out.',
+  feedback: 'Using both numbers is not enough; they have to be the right way around.',
 });
 
 // ================================================================ A.2E
@@ -11160,6 +11324,7 @@ mk('A.2D', 'constant-taken-upside-down', {
 // the result, and the parallel/perpendicular confusion.
 
 mk('A.2E', 'parallel-through-a-point', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Which line passes through $({{x1}}, {{y1}})$ and is parallel to $y = {{m}}x + {{c}}$?',
@@ -11171,7 +11336,7 @@ mk('A.2E', 'parallel-through-a-point', {
       y1: { type: 'int', min: 1, max: 20 },
     },
     derived: { b: 'y1-m*x1', wrongB: 'y1+m*x1' },
-    constraints: ['b!=c', 'c!=m', 'wrongB!=c'],
+    constraints: ['b!=c', 'c!=m', 'wrongB!=c', 'b!=0'],
   },
   choices: [
     { label: plain('y = {{m}}x + {{b}}'), correct: true },
@@ -11186,6 +11351,7 @@ mk('A.2E', 'parallel-through-a-point', {
 });
 
 mk('A.2E', 'which-line-is-parallel', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'Which line is parallel to ${{a}}x + {{b}}y = {{c}}$?',
@@ -11208,7 +11374,7 @@ mk('A.2E', 'which-line-is-parallel', {
   reasoning: ['Two lines in this form are parallel when the $x$ and $y$ coefficients keep the same ratio.', 'Only the constant may change, and it must change or the line is the same one.'],
   answerSummary: { headline: 'Same coefficients, different constant.', text: 'It is ${{a}}x + {{b}}y = {{c2}}$.' },
   hint: 'What has to stay the same, and what has to differ?',
-  feedback: 'That is the given line itself, not a line parallel to it.',
+  feedback: 'Keep the slope the same, and make sure it is a different line.',
 });
 
 mk('A.2E', 'parallel-path-in-context', {
@@ -11331,6 +11497,7 @@ mk('A.2F', 'perpendicular-through-a-point', {
 });
 
 mk('A.2F', 'perpendicular-slope-from-standard-form', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'What is the slope of a line perpendicular to ${{a}}x + {{b}}y = {{c}}$?',
@@ -11357,7 +11524,7 @@ mk('A.2F', 'perpendicular-slope-from-standard-form', {
   reasoning: ['Solving for $y$ gives a slope of $-\\frac{{{a}}}{{{b}}}$.', 'The perpendicular slope turns that over and negates it, leaving $\\frac{{{b}}}{{{a}}}$.'],
   answerSummary: { headline: 'Read the slope out of standard form first, then invert and negate it.', text: 'It is $\\frac{{{b}}}{{{a}}}$.' },
   hint: 'What is the slope of the given line itself?',
-  feedback: 'That is the slope of the given line itself, not the perpendicular one.',
+  feedback: 'Find the slope of the given line, then flip it and change its sign.',
 });
 
 mk('A.2F', 'is-this-pair-perpendicular', {
@@ -11454,6 +11621,7 @@ mk('A.2F', 'perpendicular-given-the-same-slope', {
 // its shape alone.
 
 mk('A.2G', 'equation-of-a-horizontal-line', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 1, dok: 1, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Which equation describes the horizontal line through $({{x1}}, {{y1}})$?',
@@ -11474,7 +11642,7 @@ mk('A.2G', 'equation-of-a-horizontal-line', {
   reasoning: ['A horizontal line holds $y$ fixed while $x$ takes any value.', 'The point sits at height ${{y1}}$, so that is the value $y$ holds.'],
   answerSummary: { headline: 'A horizontal line fixes $y$; a vertical line fixes $x$.', text: 'It is $y = {{y1}}$.' },
   hint: 'Which coordinate stays the same all along a horizontal line?',
-  feedback: 'That equation fixes $x$, which draws a vertical line.',
+  feedback: 'On a horizontal line, every point has the same $y$-value.',
 });
 
 mk('A.2G', 'slope-between-two-points-that-share-an-x', {
@@ -11536,6 +11704,7 @@ mk('A.2G', 'line-through-points-that-share-an-x', {
 });
 
 mk('A.2G', 'line-midway-between-two-verticals', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'Two vertical rails stand at $x = {{p}}$ and $x = {{q}}$. Which equation describes the rail placed midway between them?',
@@ -11562,7 +11731,7 @@ mk('A.2G', 'line-midway-between-two-verticals', {
   reasoning: ['Halfway between ${{p}}$ and ${{q}}$ is $({{p}} + {{q}}) \\div 2 = {{mid}}$.', 'The new rail is vertical too, so its equation fixes $x$.'],
   answerSummary: { headline: 'Average the two positions, and keep the vertical form.', text: 'It is $x = {{mid}}$.' },
   hint: 'What is the average of the two positions?',
-  feedback: 'That is the gap between the rails, not the position of the middle one.',
+  feedback: 'Add the two positions, then divide by $2$.',
 });
 
 mk('A.2G', 'horizontal-line-called-undefined', {
@@ -11593,9 +11762,10 @@ mk('A.2G', 'horizontal-line-called-undefined', {
 // solution point.
 
 mk('A.2I', 'system-from-a-count-and-a-total', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'verbal',
-  prompt: 'A canteen sold ${{n}}$ items in all, sandwiches at $\\${{a}}$ and soups at $\\${{b}}$, taking $\\${{t}}$. Which system says so?',
+  prompt: 'A cafeteria sold ${{n}}$ items in all, $x$ sandwiches at $\\${{a}}$ and $y$ soups at $\\${{b}}$, taking $\\${{t}}$. Which system says so?',
   generator: {
     parameters: {
       a: { type: 'int', min: 3, max: 12 },
@@ -11767,6 +11937,7 @@ mk('A.3A', 'slope-from-standard-form', {
 });
 
 mk('A.3A', 'hourly-rate-from-point-slope-form', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'application', representation: 'context',
   prompt: 'A repair bill follows $y - {{y1}} = {{m}}(x - {{x1}})$, where $x$ is hours. What is the hourly rate?',
@@ -11791,10 +11962,11 @@ mk('A.3A', 'hourly-rate-from-point-slope-form', {
   reasoning: ['In point-slope form the number multiplying the bracket is the slope.', 'A slope of ${{m}}$ means the bill climbs $\\${{m}}$ for each extra hour.'],
   answerSummary: { headline: 'The multiplier outside the bracket is the rate.', text: 'It is ${{m}}$ an hour.' },
   hint: 'Which number is multiplying the bracket that holds $x$?',
-  feedback: 'That is one recorded bill, not the rate at which it grows.',
+  feedback: 'The rate is the number that multiplies the part with $x$.',
 });
 
 mk('A.3A', 'slope-when-solved-for-x', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'What is the slope of the line $x = {{a}}y + {{b}}$?',
@@ -11818,7 +11990,7 @@ mk('A.3A', 'slope-when-solved-for-x', {
   reasoning: ['Making $y$ the subject gives $y = \\frac{x - {{b}}}{{{a}}}$.', 'The number multiplying $x$ is then $\\frac{1}{{{a}}}$.'],
   answerSummary: { headline: 'An equation solved for $x$ gives the reciprocal of the slope, not the slope.', text: 'It is $\\frac{1}{{{a}}}$.' },
   hint: 'Rearrange until $y$ stands alone.',
-  feedback: 'That is how much $x$ changes per unit of $y$, which is the other way round.',
+  feedback: 'Slope is the change in $y$ for each unit of $x$. Solve for $y$ first.',
 });
 
 mk('A.3A', 'which-line-falls-fastest', {
@@ -11906,6 +12078,7 @@ mk('A.3C', 'where-a-line-crosses-the-horizontal-axis', {
 });
 
 mk('A.3C', 'zero-of-a-linear-function', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'What is the zero of $f(x) = {{m}}x - {{p}}$?',
@@ -11926,7 +12099,7 @@ mk('A.3C', 'zero-of-a-linear-function', {
   reasoning: ['A zero is the input that makes the output nothing, so ${{m}}x - {{p}} = 0$.', 'That gives ${{m}}x = {{p}}$, so $x = {{z}}$.'],
   answerSummary: { headline: 'A zero of a function is where its value, not its input, is nothing.', text: 'It is ${{z}}$.' },
   hint: 'What must $f(x)$ equal at a zero?',
-  feedback: 'That is the constant in the rule, not the input that cancels it.',
+  feedback: 'Set the rule equal to $0$ and solve for $x$.',
 });
 
 mk('A.3C', 'reading-the-vertical-crossing-off-a-table', {
@@ -11966,9 +12139,10 @@ mk('A.3C', 'reading-the-vertical-crossing-off-a-table', {
 });
 
 mk('A.3C', 'what-the-horizontal-crossing-stands-for', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A tank holds $y = {{b}} - {{m}}x$ litres after $x$ minutes. What does the crossing on the horizontal axis stand for?',
+  prompt: 'A tank holds $y = {{b}} - {{m}}x$ liters after $x$ minutes. What does the crossing on the horizontal axis stand for?',
   generator: {
     parameters: {
       m: { type: 'int', min: 2, max: 9 },
@@ -11979,11 +12153,11 @@ mk('A.3C', 'what-the-horizontal-crossing-stands-for', {
   },
   choices: [
     { label: 'The tank is empty after ${{t}}$ minutes.', correct: true },
-    { label: 'The tank holds ${{b}}$ litres at the start.', error: 'ratioReversed' },
-    { label: 'The tank loses ${{m}}$ litres every minute.', error: 'partialTotal' },
+    { label: 'The tank holds ${{b}}$ liters at the start.', error: 'ratioReversed' },
+    { label: 'The tank loses ${{m}}$ liters every minute.', error: 'partialTotal' },
     { label: 'The tank is empty after ${{b}}$ minutes.', error: 'usedGivenValue' },
   ],
-  reasoning: ['The horizontal axis is where $y$, the litres held, is zero.', 'Setting ${{b}} - {{m}}x = 0$ gives $x = {{t}}$ minutes.'],
+  reasoning: ['The horizontal axis is where $y$, the liters held, is zero.', 'Setting ${{b}} - {{m}}x = 0$ gives $x = {{t}}$ minutes.'],
   answerSummary: { headline: 'A crossing on the horizontal axis is where the quantity runs out.', text: 'The tank is empty at ${{t}}$ minutes.' },
   hint: 'What is $y$ at that crossing, and what does $y$ measure here?',
   feedback: 'The starting amount is the crossing on the other axis.',
@@ -12047,11 +12221,12 @@ mk('A.3F', 'the-same-line-written-twice', {
 });
 
 mk('A.3F', 'between-which-rows-the-lines-cross', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'table',
   // The crossing deliberately falls between two tabulated values of x: reading
   // it off exactly is impossible, which is what estimating from a graph means.
-  prompt: 'Between which two values of $x$ do the two lines cross?',
+  prompt: 'Between which two neighboring values of $x$ do the two lines cross?',
   stimulus: {
     kind: 'table',
     title: 'Recorded values',
@@ -12116,6 +12291,7 @@ mk('A.3F', 'lines-that-meet-on-the-vertical-axis', {
 });
 
 mk('A.3F', 'about-when-two-plans-cost-the-same', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'Plan A costs $\\${{f1}}$ plus $\\${{m1}}$ a month and Plan B $\\${{f2}}$ plus $\\${{m2}}$. After about how many months do they match?',
@@ -12123,8 +12299,8 @@ mk('A.3F', 'about-when-two-plans-cost-the-same', {
     parameters: {
       m1: { type: 'int', min: 3, max: 9 },
       // gain doubles as the crossing choice, so it shares the range of whole.
-      gain: { type: 'int', min: 2, max: 9 },
-      whole: { type: 'int', min: 2, max: 9 },
+      gain: { type: 'int', min: 3, max: 9 },
+      whole: { type: 'int', min: 2, max: 10 },
       f2: { type: 'int', min: 10, max: 40 },
     },
     // The crossing is put a little past a whole month, so the honest answer is
@@ -12150,7 +12326,7 @@ mk('A.3F', 'about-when-two-plans-cost-the-same', {
   reasoning: ['Plan A starts $\\${{headStart}}$ ahead, and Plan B gains $\\${{gain}}$ a month on it.', 'That gap closes a little after ${{whole}}$ months, so ${{whole}}$ is the nearest whole month.'],
   answerSummary: { headline: 'Divide the head start by the monthly gain, then round to the nearest month.', text: 'After about ${{whole}}$ months.' },
   hint: 'How much does the gap between the two plans shrink each month?',
-  feedback: 'That is the monthly difference, not the number of months it takes.',
+  feedback: 'Divide the gap between the starting fees by the monthly difference.',
 });
 
 mk('A.3F', 'parallel-lines-said-to-meet-later', {
@@ -12490,6 +12666,7 @@ mk('A.5B', 'how-many-days-a-budget-covers', {
 });
 
 mk('A.5B', 'direction-kept-after-a-negative-divide', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'From $-{{a}}x < {{q}}$ a student writes $x < {{negS}}$. What is wrong?',
@@ -12509,7 +12686,7 @@ mk('A.5B', 'direction-kept-after-a-negative-divide', {
   ],
   reasoning: ['Dividing both sides by a negative number swaps which side is larger.', 'The value $-{{s}}$ is right, but the direction must turn with it.'],
   answerSummary: { headline: 'Dividing both sides by the same number is not enough when that number is negative.', text: 'It should be $x > {{negS}}$.' },
-  hint: 'Test a value that the student answer allows in the original inequality.',
+  hint: 'Test a value that the wrong answer allows in the original inequality.',
   feedback: 'Same divisor on both sides is correct; the direction is what was missed.',
 });
 
@@ -12546,9 +12723,10 @@ mk('A.5C', 'elimination-when-a-coefficient-matches', {
 });
 
 mk('A.5C', 'what-to-multiply-to-eliminate', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'conceptual', representation: 'symbolic',
-  prompt: 'To eliminate $x$ from ${{a}}x + {{b}}y = {{c1}}$ and ${{a2}}x + {{d}}y = {{c2}}$, what should the first be multiplied by?',
+  prompt: 'To eliminate $x$ from ${{a}}x + {{b}}y = {{c1}}$ and ${{a2}}x + {{d}}y = {{c2}}$, what should the first be multiplied by before the two are added?',
   generator: {
     parameters: {
       a: { type: 'int', min: 2, max: 6 },
@@ -12577,6 +12755,7 @@ mk('A.5C', 'what-to-multiply-to-eliminate', {
 });
 
 mk('A.5C', 'how-many-of-the-cheaper-ticket', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A group bought ${{n}}$ tickets for $\\${{t}}$ in all, at $\\${{a}}$ and $\\${{b}}$ each. How many of the $\\${{b}}$ tickets were bought?',
@@ -12604,8 +12783,8 @@ mk('A.5C', 'how-many-of-the-cheaper-ticket', {
   ],
   reasoning: ['If every ticket cost $\\${{a}}$ the total would be $\\${{a}} \\times {{n}}$, which overshoots the $\\${{t}}$ paid.', 'Each cheaper ticket saves $\\${{gap}}$, and the overshoot divides by ${{gap}}$ to give ${{y}}$ of them.'],
   answerSummary: { headline: 'Price everything at one rate, then divide the overshoot by the difference.', text: 'There were ${{y}}$ of them.' },
-  hint: 'What would the whole group cost at the dearer price?',
-  feedback: 'That is how many of the other kind were bought.',
+  hint: 'What would the whole group cost at the higher price?',
+  feedback: 'Check which ticket the question asks about: the $\\${{b}}$ one.',
 });
 
 mk('A.5C', 'the-equation-substitution-leaves', {
@@ -12621,7 +12800,7 @@ mk('A.5C', 'the-equation-substitution-leaves', {
       c: { type: 'int', min: 20, max: 90 },
     },
     derived: { bm: 'b*m', bp: 'b*p', abm: 'a+b*m', noB: 'a+m' },
-    constraints: ['a!=b', 'abm!=noB'],
+    constraints: ['a!=b', 'abm!=noB', 'c!=bp'],
   },
   choices: [
     { label: plain('{{abm}}x + {{bp}} = {{c}}'), correct: true },
@@ -12671,6 +12850,7 @@ mk('A.5C', 'equations-added-without-matching-first', {
 // family asks what domain a situation would sensibly allow.
 
 mk('A.6A', 'domain-of-a-quadratic-rule', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'What is the domain of $f(x) = {{a}}x^2 + {{b}}x + {{c}}$?',
@@ -12685,7 +12865,7 @@ mk('A.6A', 'domain-of-a-quadratic-rule', {
   },
   choices: [
     { label: 'Every real number, since any value of $x$ can be squared and combined.', correct: true },
-    { label: 'Only the numbers from ${{c}}$ upwards, where the rule starts.', error: 'usedGivenValue' },
+    { label: 'Only the numbers from ${{c}}$ upward, where the rule starts.', error: 'usedGivenValue' },
     { label: 'Only numbers that are not negative, because of the square.', error: 'signError' },
     { label: 'Only whole numbers, since the coefficients are whole numbers.', error: 'partialTotal' },
   ],
@@ -12696,9 +12876,10 @@ mk('A.6A', 'domain-of-a-quadratic-rule', {
 });
 
 mk('A.6A', 'range-above-a-known-minimum', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
-  prompt: 'A quadratic opens upwards and its least value is ${{k}}$. What is its range?',
+  prompt: 'A quadratic opens upward and its least value is ${{k}}$. What is its range?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 30 },
@@ -12708,18 +12889,19 @@ mk('A.6A', 'range-above-a-known-minimum', {
     constraints: ['k!=other'],
   },
   choices: [
-    { label: 'Every number from ${{k}}$ upwards.', correct: true },
+    { label: 'Every number from ${{k}}$ upward.', correct: true },
     { label: 'Every number up to ${{k}}$.', error: 'operationInverted' },
     { label: 'Every real number, as it is for the inputs.', error: 'ratioReversed' },
-    { label: 'Every number from ${{negK}}$ upwards.', error: 'signError' },
+    { label: 'Every number from ${{negK}}$ upward.', error: 'signError' },
   ],
-  reasoning: ['Opening upwards means the curve turns at its lowest point and rises on both sides.', 'It therefore reaches ${{k}}$ and everything above it, and nothing below.'],
-  answerSummary: { headline: 'An upward parabola starts at its minimum and climbs without limit.', text: 'Every number from ${{k}}$ upwards.' },
+  reasoning: ['Opening upward means the curve turns at its lowest point and rises on both sides.', 'It therefore reaches ${{k}}$ and everything above it, and nothing below.'],
+  answerSummary: { headline: 'An upward parabola starts at its minimum and climbs without limit.', text: 'Every number from ${{k}}$ upward.' },
   hint: 'Which way does the curve go on either side of its lowest point?',
-  feedback: 'That range belongs to a parabola opening downwards from a maximum.',
+  feedback: 'The curve opens upward, so no output is below the least value.',
 });
 
 mk('A.6A', 'range-below-a-known-maximum', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'verbal',
   // The maximum is named through the turning point rather than stated outright,
@@ -12736,7 +12918,7 @@ mk('A.6A', 'range-below-a-known-maximum', {
   choices: [
     { label: 'Every number up to ${{k}}$.', correct: true },
     { label: 'Every number up to ${{h}}$.', error: 'ratioReversed' },
-    { label: 'Every number from ${{k}}$ upwards.', error: 'operationInverted' },
+    { label: 'Every number from ${{k}}$ upward.', error: 'operationInverted' },
     { label: 'Every number between ${{h}}$ and ${{k}}$.', error: 'partialTotal' },
   ],
   reasoning: ['The turning point of a downward parabola is its highest point, at height ${{k}}$.', 'The curve falls away on both sides, so it takes ${{k}}$ and everything below.'],
@@ -12786,6 +12968,7 @@ mk('A.6A', 'how-often-a-value-is-reached', {
 });
 
 mk('A.6A', 'domain-given-in-place-of-the-range', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'For an upward parabola with least value ${{k}}$ a student gives the range as every real number. What is wrong?',
@@ -12804,9 +12987,9 @@ mk('A.6A', 'domain-given-in-place-of-the-range', {
     { label: 'The range should be every number up to ${{k}}$ instead.', error: 'operationInverted' },
   ],
   reasoning: ['Any $x$ may be put in, which is what makes the domain every real number.', 'The outputs are held above ${{k}}$ by the turning point, so the range is not.'],
-  answerSummary: { headline: 'A quadratic takes every input but not every output.', text: 'The range is every number from ${{k}}$ upwards.' },
+  answerSummary: { headline: 'A quadratic takes every input but not every output.', text: 'The range is every number from ${{k}}$ upward.' },
   hint: 'Which of the two, inputs or outputs, does the turning point limit?',
-  feedback: 'Carrying on forever sideways does not mean carrying on forever downwards.',
+  feedback: 'Carrying on forever sideways does not mean carrying on forever downward.',
 });
 
 // ================================================================ A.7A
@@ -12892,6 +13075,7 @@ mk('A.7A', 'vertex-from-the-axis-of-symmetry', {
 });
 
 mk('A.7A', 'vertex-read-from-symmetric-values', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'table',
   // The table is symmetric about the turning point, so the vertex is found by
@@ -12920,10 +13104,10 @@ mk('A.7A', 'vertex-read-from-symmetric-values', {
     { label: plain('({{x1}}, {{y1}})'), error: 'usedGivenValue' },
     { label: plain('({{h}}, {{y2}})'), error: 'offByOneStep' },
   ],
-  reasoning: ['The outputs repeat either side of $x = {{h}}$, so the curve is symmetric about it.', 'The turning point is the row at that centre, $({{h}}, {{k}})$.'],
+  reasoning: ['The outputs repeat either side of $x = {{h}}$, so the curve is symmetric about it.', 'The turning point is the row at that center, $({{h}}, {{k}})$.'],
   answerSummary: { headline: 'Matching outputs either side of a row put the turning point on that row.', text: 'It is $({{h}}, {{k}})$.' },
   hint: 'Which row has the same output on both sides of it?',
-  feedback: 'That row is one step from the centre, so it is not the turning point.',
+  feedback: 'Find the row with equal outputs on both sides of it.',
 });
 
 mk('A.7A', 'axis-taken-without-dividing', {
@@ -13028,9 +13212,10 @@ mk('A.7B', 'a-factor-that-appears-twice', {
 });
 
 mk('A.7B', 'which-rule-has-these-zeros', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A projectile is at ground level after ${{r}}$ and ${{s}}$ seconds. Which rule gives its height?',
+  prompt: 'A ball is thrown from the ground at ${{r}}$ seconds and lands at ${{s}}$ seconds. Which rule gives its height?',
   generator: {
     parameters: {
       r: { type: 'int', min: 1, max: 5 },
@@ -13049,10 +13234,11 @@ mk('A.7B', 'which-rule-has-these-zeros', {
   reasoning: ['Ground level means a height of zero, so ${{r}}$ and ${{s}}$ are the zeros of the rule.', 'Brackets that empty at those two times are $(t - {{r}})$ and $(t - {{s}})$.'],
   answerSummary: { headline: 'Where a height is zero, the rule has a factor that empties.', text: 'It is $h = -{{a}}(t - {{r}})(t - {{s}})$.' },
   hint: 'What is the height at each of the two named times?',
-  feedback: 'That rule is at ground level at $0$ and ${{gap}}$ seconds, not at the two times given.',
+  feedback: 'The height must be $0$ at both of the given times.',
 });
 
 mk('A.7B', 'zeros-read-straight-out-of-the-brackets', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'For $y = (x - {{r}})(x + {{s}})$ a student gives the zeros as $-{{r}}$ and ${{s}}$. What is wrong?',
@@ -13065,7 +13251,7 @@ mk('A.7B', 'zeros-read-straight-out-of-the-brackets', {
     constraints: ['r!=s'],
   },
   choices: [
-    { label: 'Both signs are the wrong way round: the zeros are ${{r}}$ and ${{negS}}$.', correct: true },
+    { label: 'Both signs are the wrong way around: the zeros are ${{r}}$ and ${{negS}}$.', correct: true },
     { label: 'Nothing is wrong, since those are the numbers written in the brackets.', error: 'usedGivenValue' },
     { label: 'Only the first is wrong; the second bracket does give a zero at ${{s}}$.', error: 'partialTotal' },
     { label: 'The zeros should be ${{r}}$ and ${{s}}$, with no minus signs at all.', error: 'operationInverted' },
@@ -13082,6 +13268,7 @@ mk('A.7B', 'zeros-read-straight-out-of-the-brackets', {
 // square roots, factoring, the formula, and completing the square.
 
 mk('A.8A', 'solve-by-taking-square-roots', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Solve $x^2 = {{sq}}$.',
@@ -13099,7 +13286,7 @@ mk('A.8A', 'solve-by-taking-square-roots', {
   reasoning: ['Both ${{m}}$ and $-{{m}}$ square to ${{sq}}$.', 'A squared unknown therefore has two solutions, not one.'],
   answerSummary: { headline: 'Taking a square root of both sides admits a negative solution as well.', text: 'It is $\\pm {{m}}$.' },
   hint: 'Is there a negative number that also squares to ${{sq}}$?',
-  feedback: 'That is one of the two solutions, but not both of them.',
+  feedback: 'Two numbers square to ${{sq}}$, one positive and one negative.',
 });
 
 mk('A.8A', 'solve-by-factoring', {
@@ -13132,9 +13319,10 @@ mk('A.8A', 'solve-by-factoring', {
 });
 
 mk('A.8A', 'when-a-projectile-lands', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A stone thrown from ground level has height $h = {{v}}t - {{a}}t^2$ metres. After how many seconds does it land?',
+  prompt: 'A toy rocket leaves the ground, and its height is $h = {{v}}t - {{a}}t^2$ feet. After how many seconds does it land?',
   generator: {
     parameters: {
       // a shares t's range so it falls on either side of the key evenly, and
@@ -13153,13 +13341,14 @@ mk('A.8A', 'when-a-projectile-lands', {
     { label: plain('{{highest}}'), error: 'partialTotal' },
     { label: plain('{{a}}'), error: 'operationInverted' },
   ],
-  reasoning: ['Landing means $h = 0$, so $t({{v}} - {{a}}t) = 0$.', 'The stone is at ground level at $t = 0$ and again at $t = {{v}} \\div {{a}} = {{t}}$.'],
+  reasoning: ['Landing means $h = 0$, so $t({{v}} - {{a}}t) = 0$.', 'The rocket is at ground level at $t = 0$ and again at $t = {{v}} \\div {{a}} = {{t}}$.'],
   answerSummary: { headline: 'Factor out the common $t$; the second bracket gives the landing time.', text: 'After ${{t}}$ seconds.' },
   hint: 'What is common to both terms of the height rule?',
-  feedback: 'That is when the stone is highest, which is halfway through the flight.',
+  feedback: 'The rocket lands when its height is $0$ again, after the start.',
 });
 
 mk('A.8A', 'completing-the-square', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'Which is $x^2 + {{b}}x + {{c}}$ written as a completed square?',
@@ -13169,7 +13358,7 @@ mk('A.8A', 'completing-the-square', {
       c: { type: 'int', min: 2, max: 25 },
     },
     derived: { b: '2*h', hsq: 'h*h', k: 'c-h*h', wrongK: 'c-2*h' },
-    constraints: ['c!=hsq', 'k!=wrongK', 'h!=c'],
+    constraints: ['c!=hsq', 'k!=wrongK', 'h!=c', 'wrongK!=0'],
   },
   choices: [
     { label: plain('(x + {{h}})^2 + {{k}}'), correct: true },
@@ -13211,6 +13400,7 @@ mk('A.8A', 'only-the-positive-root-given', {
 // backwards from a known total.
 
 mk('A.10A', 'add-two-quadratics', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Add $({{a}}x^2 + {{b}}x + {{c}})$ and $({{d}}x^2 + {{e}}x + {{f}})$.',
@@ -13228,7 +13418,7 @@ mk('A.10A', 'add-two-quadratics', {
   },
   choices: [
     { label: plain('{{sa}}x^2 + {{sb}}x + {{sc}}'), correct: true },
-    { label: plain('{{da}}x^2 + {{db}}x + {{dc}}'), error: 'signError' },
+    { label: plain('{{da|coef}}x^2 + {{db|coef}}x + {{dc}}'), error: 'signError' },
     { label: plain('{{sa}}x^4 + {{sb}}x^2 + {{sc}}'), error: 'exponentError' },
     { label: plain('{{whole}}x^2'), error: 'operationInverted' },
   ],
@@ -13239,6 +13429,7 @@ mk('A.10A', 'add-two-quadratics', {
 });
 
 mk('A.10A', 'subtract-a-quadratic', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Subtract $({{d}}x^2 + {{e}}x + {{f}})$ from $({{a}}x^2 + {{b}}x + {{c}})$.',
@@ -13257,18 +13448,19 @@ mk('A.10A', 'subtract-a-quadratic', {
     constraints: ['ga!=gb', 'gb!=gc'],
   },
   choices: [
-    { label: plain('{{ga}}x^2 + {{gb}}x + {{gc}}'), correct: true },
+    { label: plain('{{ga|coef}}x^2 + {{gb|coef}}x + {{gc}}'), correct: true },
     { label: plain('{{sa}}x^2 + {{sb}}x + {{sc}}'), error: 'signError' },
-    { label: plain('{{ha}}x^2 + {{hb}}x + {{hc}}'), error: 'partialTotal' },
-    { label: plain('{{ra}}x^2 + {{rb}}x + {{rc}}'), error: 'ratioReversed' },
+    { label: plain('{{ha|coef}}x^2 + {{hb}}x + {{hc}}'), error: 'partialTotal' },
+    { label: plain('{{ra|coef}}x^2 {{rb|xterm}} {{rc|signed}}'), error: 'ratioReversed' },
   ],
-  reasoning: ['The subtraction applies to every term in the second bracket, not just its first.', 'Term by term that leaves ${{ga}}x^2 + {{gb}}x + {{gc}}$.'],
-  answerSummary: { headline: 'A minus in front of a bracket changes the sign of everything inside it.', text: 'It is ${{ga}}x^2 + {{gb}}x + {{gc}}$.' },
+  reasoning: ['The subtraction applies to every term in the second bracket, not just its first.', 'Term by term that leaves ${{ga|coef}}x^2 + {{gb|coef}}x + {{gc}}$.'],
+  answerSummary: { headline: 'A minus in front of a bracket changes the sign of everything inside it.', text: 'It is ${{ga|coef}}x^2 + {{gb|coef}}x + {{gc}}$.' },
   hint: 'What happens to the ${{e}}x$ term when the bracket is removed?',
   feedback: 'Only the first term had its sign changed; the other two were added.',
 });
 
 mk('A.10A', 'perimeter-of-an-algebraic-rectangle', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A rectangle is ${{a}}x + {{b}}$ long and ${{c}}x + {{d}}$ wide. What is its perimeter?',
@@ -13293,10 +13485,11 @@ mk('A.10A', 'perimeter-of-an-algebraic-rectangle', {
   reasoning: ['A perimeter counts each side twice, so it is $2({{a}}x + {{b}}) + 2({{c}}x + {{d}})$.', 'Collecting gives ${{px}}x + {{pk}}$.'],
   answerSummary: { headline: 'Both pairs of sides are doubled, constants included.', text: 'It is ${{px}}x + {{pk}}$.' },
   hint: 'How many sides of each length does a rectangle have?',
-  feedback: 'That adds one of each side, which is half the way round.',
+  feedback: 'That adds one of each side, which is half the distance around.',
 });
 
 mk('A.10A', 'the-polynomial-that-completes-a-sum', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic',
   prompt: 'What must be added to $({{a}}x^2 + {{b}}x + {{c}})$ to give $({{sa}}x^2 + {{sb}}x + {{sc}})$?',
@@ -13321,7 +13514,7 @@ mk('A.10A', 'the-polynomial-that-completes-a-sum', {
   reasoning: ['The missing polynomial is the total minus what is already there.', 'Term by term that is ${{ga}}x^2 + {{gb}}x + {{gc}}$.'],
   answerSummary: { headline: 'Work backwards by subtracting the part you already have from the total.', text: 'It is ${{ga}}x^2 + {{gb}}x + {{gc}}$.' },
   hint: 'How much does each term still need?',
-  feedback: 'That is the total itself, which would double what is already there.',
+  feedback: 'Subtract the polynomial you start with from the total, term by term.',
 });
 
 mk('A.10A', 'minus-applied-to-the-first-term-only', {
@@ -13400,6 +13593,7 @@ mk('A.10B', 'square-of-a-binomial', {
 });
 
 mk('A.10B', 'area-of-a-rectangle-with-algebraic-sides', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A rectangle is ${{a}}x + {{b}}$ long and $x + {{c}}$ wide. What is its area?',
@@ -13425,7 +13619,7 @@ mk('A.10B', 'area-of-a-rectangle-with-algebraic-sides', {
   reasoning: ['Area is length times width, so every term of one side meets every term of the other.', 'The cross products give ${{mid}}x$ and the constants give ${{last}}$.'],
   answerSummary: { headline: 'An algebraic area is a product, so all four term pairs appear.', text: 'It is ${{a}}x^2 + {{mid}}x + {{last}}$.' },
   hint: 'How many pairs of terms have to be multiplied?',
-  feedback: 'Adding the sides gives a distance round the shape, not the space inside it.',
+  feedback: 'Adding the sides gives a distance around the shape, not the space inside it.',
 });
 
 mk('A.10B', 'monomial-across-a-trinomial', {
@@ -13480,6 +13674,7 @@ mk('A.10B', 'a-square-taken-term-by-term', {
 // rather than a term that happens to appear.
 
 mk('A.10C', 'divide-a-quadratic-by-a-binomial', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'What is $(x^2 + {{sum}}x + {{product}}) \\div (x + {{p}})$?',
@@ -13500,13 +13695,14 @@ mk('A.10C', 'divide-a-quadratic-by-a-binomial', {
   reasoning: ['The quadratic factors as $(x + {{p}})(x + {{q}})$, since ${{p}}$ and ${{q}}$ add to ${{sum}}$ and multiply to ${{product}}$.', 'Dividing by $(x + {{p}})$ leaves the other factor.'],
   answerSummary: { headline: 'Dividing by one factor leaves the other one behind.', text: 'It is $x + {{q}}$.' },
   hint: 'What does the quadratic factor into?',
-  feedback: 'That is the divisor itself, not what is left after dividing by it.',
+  feedback: 'Factor the quadratic, then cancel the factor you divide by.',
 });
 
 mk('A.10C', 'quotient-when-one-factor-is-known', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
-  prompt: 'If $x^2 - {{diff}}x - {{product}} = (x + {{p}})(x - {{q}})$, what is it divided by $(x - {{q}})$?',
+  prompt: 'If $x^2 - {{diff|coef}}x - {{product}} = (x + {{p}})(x - {{q}})$, what is it divided by $(x - {{q}})$?',
   generator: {
     parameters: {
       p: { type: 'int', min: 2, max: 10 },
@@ -13524,10 +13720,11 @@ mk('A.10C', 'quotient-when-one-factor-is-known', {
   reasoning: ['A product divided by one of its factors is whatever the other factor is.', 'Here that other factor is $(x + {{p}})$, exactly as written.'],
   answerSummary: { headline: 'Once the factors are on show, division just removes one of them.', text: 'It is $x + {{p}}$.' },
   hint: 'Which factor is left when the divisor is taken away?',
-  feedback: 'That is the factor being divided by, so it is the one that disappears.',
+  feedback: 'The factor you divide by cancels. Which one is left?',
 });
 
 mk('A.10C', 'the-other-side-of-a-rectangle', {
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A rectangle has area ${{a}}x^2 + {{mid}}x + {{last}}$ and is $x + {{c}}$ wide. How long is it?',
@@ -13538,7 +13735,7 @@ mk('A.10C', 'the-other-side-of-a-rectangle', {
       c: { type: 'int', min: 2, max: 11 },
     },
     derived: { mid: 'a*c+b', last: 'b*c', ac: 'a*c' },
-    constraints: ['b!=c', 'a!=b', 'b!=mid', 'b!=last', 'b!=ac'],
+    constraints: ['b!=c', 'a!=b', 'b!=mid', 'b!=last', 'b!=ac', 'mid!=last'],
   },
   choices: [
     { label: plain('{{a}}x + {{b}}'), correct: true },
@@ -13549,7 +13746,7 @@ mk('A.10C', 'the-other-side-of-a-rectangle', {
   reasoning: ['Length is area divided by width, so the area must factor with $(x + {{c}})$ as one side.', 'The other side is ${{a}}x + {{b}}$, since ${{b}} \\times {{c}} = {{last}}$ and ${{a}} \\times {{c}} + {{b}} = {{mid}}$.'],
   answerSummary: { headline: 'Divide the area by the side you know to get the side you do not.', text: 'It is ${{a}}x + {{b}}$.' },
   hint: 'What must multiply $x + {{c}}$ to give a constant term of ${{last}}$?',
-  feedback: 'That is the width again, and the two sides are different.',
+  feedback: 'Length times width must give the area. Check by multiplying.',
 });
 
 mk('A.10C', 'dividing-out-a-common-factor', {
@@ -13578,6 +13775,7 @@ mk('A.10C', 'dividing-out-a-common-factor', {
 });
 
 mk('A.10C', 'a-term-cancelled-instead-of-a-factor', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'From $\\frac{x^2 + {{sum}}x + {{product}}}{x + {{p}}}$ a student cancels the $x$ terms and writes ${{sum}}x + {{product}}$. What is wrong?',
@@ -13590,9 +13788,9 @@ mk('A.10C', 'a-term-cancelled-instead-of-a-factor', {
     constraints: ['p!=q', 'q!=sum'],
   },
   choices: [
-    { label: 'Only whole factors may be cancelled: the top factors as $(x + {{p}})(x + {{q}})$, leaving $x + {{q}}$.', correct: true },
+    { label: 'Only whole factors may be canceled: the top factors as $(x + {{p}})(x + {{q}})$, leaving $x + {{q}}$.', correct: true },
     { label: 'Nothing is wrong, because $x$ appears on the top and on the bottom.', error: 'usedGivenValue' },
-    { label: 'The cancelling is right but the ${{product}}$ should have gone too.', error: 'partialTotal' },
+    { label: 'The canceling is right but the ${{product}}$ should have gone too.', error: 'partialTotal' },
     { label: 'The fraction cannot be simplified at all, since the top has three terms.', error: 'operationInverted' },
   ],
   reasoning: ['Cancelling removes a factor of the whole top and the whole bottom, not a term of each.', 'Once the top is factored, $(x + {{p}})$ really is a factor and may go.'],
@@ -13660,6 +13858,7 @@ mk('A.10D', 'take-out-the-greatest-common-factor', {
 });
 
 mk('A.10D', 'two-forms-agreeing-at-every-value', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'interpretation', representation: 'table',
   prompt: 'Which expression agrees with the recorded values at every row?',
@@ -13684,7 +13883,7 @@ mk('A.10D', 'two-forms-agreeing-at-every-value', {
   },
   choices: [
     { label: plain('{{k}}({{a}}x + {{b}})'), correct: true },
-    { label: plain('{{k}}{{a}}x + {{b}}'), error: 'partialTotal' },
+    { label: plain('{{ka}}x + {{b}}'), error: 'partialTotal' },
     { label: plain('{{ka}}x + {{kb}}x'), error: 'operationInverted' },
     { label: plain('{{a}}x + {{kb}}'), error: 'forgotFinalStep' },
   ],
@@ -13695,9 +13894,10 @@ mk('A.10D', 'two-forms-agreeing-at-every-value', {
 });
 
 mk('A.10D', 'a-bill-written-two-ways', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: '${{k}}$ people each buy a ticket at $\\${{a}}$ and a programme at $\\${{b}}$. Which expression is not the total?',
+  prompt: '${{k}}$ people each buy a ticket at $\\${{a}}$ and a program at $\\${{b}}$. Which expression is not the total?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 9 },
@@ -13713,9 +13913,9 @@ mk('A.10D', 'a-bill-written-two-ways', {
     { label: plain('{{ka}} + {{kb}}'), error: 'partialTotal' },
     { label: plain('{{k}} \\times {{sum}}'), error: 'operationInverted' },
   ],
-  reasoning: ['Every person buys both items, so both prices are multiplied by ${{k}}$.', 'An expression that multiplies only the ticket price charges one programme for the whole group.'],
+  reasoning: ['Every person buys both items, so both prices are multiplied by ${{k}}$.', 'An expression that multiplies only the ticket price charges one program for the whole group.'],
   answerSummary: { headline: 'Distributing over a bracket means every term inside is multiplied.', text: '${{ka}} + {{b}}$ is not the total.' },
-  hint: 'How many programmes are bought altogether?',
+  hint: 'How many programs are bought altogether?',
   feedback: 'That expression is the bracketed form multiplied out correctly.',
 });
 
@@ -13924,6 +14124,7 @@ mk('A.10F', 'which-binomial-fits-the-pattern', {
 });
 
 mk('A.10F', 'difference-of-squares-with-a-coefficient', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Factor ${{aSq}}x^2 - {{bSq}}$.',
@@ -13944,7 +14145,7 @@ mk('A.10F', 'difference-of-squares-with-a-coefficient', {
   reasoning: ['${{aSq}}x^2$ is $({{a}}x)^2$ and ${{bSq}}$ is ${{b}}^2$.', 'The roots of the two squares are ${{a}}x$ and ${{b}}$, so those go in the brackets.'],
   answerSummary: { headline: 'Take the square root of each term, coefficient included.', text: 'It is $({{a}}x - {{b}})({{a}}x + {{b}})$.' },
   hint: 'What squares to give ${{aSq}}x^2$?',
-  feedback: 'Those are the squares themselves, not their roots.',
+  feedback: 'Each factor uses the square roots of ${{aSq}}$ and ${{bSq}}$.',
 });
 
 mk('A.10F', 'the-border-around-a-square', {
@@ -14019,6 +14220,7 @@ mk('A.11A', 'simplify-a-square-root', {
 });
 
 mk('A.11A', 'multiply-two-square-roots', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'Simplify $\\sqrt{{{a}}} \\times \\sqrt{{{b}}}$.',
@@ -14027,13 +14229,13 @@ mk('A.11A', 'multiply-two-square-roots', {
       k: { type: 'int', min: 2, max: 7 },
       m: { type: 'choice', values: [2, 3, 5, 6, 7] },
     },
-    derived: { a: 'k*m', b: 'k*m*m', product: 'k*k*m*m*m', outside: 'k*m', sum: 'k*m+k*m*m' },
+    derived: { noRoot: 'k*m*m', a: 'k*m', b: 'k*m*m', product: 'k*k*m*m*m', outside: 'k*m', sum: 'k*m+k*m*m' },
     constraints: ['k!=m'],
   },
   choices: [
     { label: plain('{{outside}}\\sqrt{{{m}}}'), correct: true },
     { label: plain('\\sqrt{{{sum}}}'), error: 'operationInverted' },
-    { label: plain('{{outside}}{{m}}'), error: 'forgotFinalStep' },
+    { label: plain('{{noRoot}}'), error: 'forgotFinalStep' },
     { label: plain('{{m}}\\sqrt{{{k}}}'), error: 'ratioReversed' },
   ],
   reasoning: ['Two roots multiply into one: $\\sqrt{{{a}}} \\times \\sqrt{{{b}}} = \\sqrt{{{product}}}$.', 'That leaves ${{outside}}\\sqrt{{{m}}}$ once the square factor is taken out.'],
@@ -14043,6 +14245,7 @@ mk('A.11A', 'multiply-two-square-roots', {
 });
 
 mk('A.11A', 'adding-roots-that-match', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'Simplify $\\sqrt{{{a}}} + \\sqrt{{{b}}}$.',
@@ -14052,14 +14255,14 @@ mk('A.11A', 'adding-roots-that-match', {
       q: { type: 'int', min: 2, max: 6 },
       m: { type: 'choice', values: [2, 3, 5, 6, 7] },
     },
-    derived: { a: 'p*p*m', b: 'q*q*m', total: 'p+q', sum: 'p*p*m+q*q*m', prod: 'p*q' },
+    derived: { noRoot: '(p+q)*m', a: 'p*p*m', b: 'q*q*m', total: 'p+q', sum: 'p*p*m+q*q*m', prod: 'p*q' },
     constraints: ['p!=q', 'total!=prod'],
   },
   choices: [
     { label: plain('{{total}}\\sqrt{{{m}}}'), correct: true },
     { label: plain('\\sqrt{{{sum}}}'), error: 'operationInverted' },
     { label: plain('{{prod}}\\sqrt{{{m}}}'), error: 'ratioReversed' },
-    { label: plain('{{total}}{{m}}'), error: 'forgotFinalStep' },
+    { label: plain('{{noRoot}}'), error: 'forgotFinalStep' },
   ],
   reasoning: ['Simplified, the two are ${{p}}\\sqrt{{{m}}}$ and ${{q}}\\sqrt{{{m}}}$.', 'They share the same root, so their multipliers add to ${{total}}$.'],
   answerSummary: { headline: 'Roots add only once what is underneath them matches.', text: 'It is ${{total}}\\sqrt{{{m}}}$.' },
@@ -14068,6 +14271,7 @@ mk('A.11A', 'adding-roots-that-match', {
 });
 
 mk('A.11A', 'diagonal-of-a-rectangle', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A rectangle is ${{w}}$ cm by ${{h}}$ cm. What is its diagonal, in exact form?',
@@ -14086,7 +14290,7 @@ mk('A.11A', 'diagonal-of-a-rectangle', {
     },
     // s must not be a perfect square, or the diagonal is a whole number and the
     // item stops being about exact form at all.
-    constraints: ['a!=b', 'floor(sqrt(s))*floor(sqrt(s))!=s'],
+    constraints: ['a!=b', 'floor(sqrt(s))*floor(sqrt(s))!=s', 's!=20'],
   },
   choices: [
     { label: plain('{{k}}\\sqrt{{{s}}}'), correct: true },
@@ -14101,6 +14305,7 @@ mk('A.11A', 'diagonal-of-a-rectangle', {
 });
 
 mk('A.11A', 'a-root-split-across-a-sum', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student writes $\\sqrt{{{a}} + {{b}}}$ as $\\sqrt{{{a}}} + \\sqrt{{{b}}}$. What is wrong?',
@@ -14120,7 +14325,7 @@ mk('A.11A', 'a-root-split-across-a-sum', {
   ],
   reasoning: ['Squaring ${{split}}$ gives more than ${{total}}$, because of the cross term.', 'A root passes through a product, but never through a sum.'],
   answerSummary: { headline: 'Roots distribute over multiplication, never over addition.', text: '$\\sqrt{{{total}}}$ is not ${{split}}$.' },
-  hint: 'Square the student answer and compare it with ${{total}}$.',
+  hint: 'Square ${{split}}$ and compare it with ${{total}}$.',
   feedback: 'Both being perfect squares is what makes the mistake tempting, not what makes it right.',
 });
 
@@ -14130,6 +14335,7 @@ mk('A.11A', 'a-root-split-across-a-sum', {
 // past zero, and the rational one through the radical form it is equal to.
 
 mk('A.11B', 'multiply-and-divide-powers', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Simplify $\\frac{x^{{{a}}} \\times x^{{{b}}}}{x^{{{c}}}}$.',
@@ -14140,7 +14346,7 @@ mk('A.11B', 'multiply-and-divide-powers', {
       c: { type: 'int', min: 3, max: 20 },
     },
     derived: { e: 'a+b-c', mult: 'a*b-c', added: 'a+b+c', prod: 'a*b' },
-    constraints: ['a!=b', 'e!=mult', 'e!=added', 'e!=prod', 'mult!=added', 'added!=prod'],
+    constraints: ['a!=b', 'e!=mult', 'e!=added', 'e!=prod', 'mult!=added', 'added!=prod', 'e>1', 'mult>1'],
   },
   choices: [
     { label: plain('x^{{{e}}}'), correct: true },
@@ -14179,16 +14385,17 @@ mk('A.11B', 'power-of-a-power', {
 });
 
 mk('A.11B', 'a-radical-as-a-rational-exponent', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'Which is another way to write $\\sqrt[{{n}}]{x^{{{m}}}}$?',
   generator: {
     parameters: {
-      n: { type: 'int', min: 2, max: 6 },
+      n: { type: 'int', min: 3, max: 6 },
       m: { type: 'int', min: 2, max: 11 },
     },
     derived: { prod: 'm*n' },
-    constraints: ['m!=n'],
+    constraints: ['m!=n', 'gcd(m,n)==1'],
   },
   choices: [
     { label: plain('x^{\\frac{{{m}}}{{{n}}}}'), correct: true },
@@ -14198,7 +14405,7 @@ mk('A.11B', 'a-radical-as-a-rational-exponent', {
   ],
   reasoning: ['A root of order ${{n}}$ is the same as raising to the power $\\frac{1}{{{n}}}$.', 'Applying that to $x^{{{m}}}$ multiplies the exponents, giving $\\frac{{{m}}}{{{n}}}$.'],
   answerSummary: { headline: 'The root order goes underneath; the power inside goes on top.', text: 'It is $x^{\\frac{{{m}}}{{{n}}}}$.' },
-  hint: 'What power is a ${{n}}$th root equal to?',
+  hint: 'What power of $x$ is the same as $\\sqrt[{{n}}]{x}$?',
   feedback: 'The order of the root belongs in the denominator, not the numerator.',
 });
 
@@ -14288,6 +14495,7 @@ mk('A.12A', 'is-this-table-a-function', {
 });
 
 mk('A.12A', 'which-set-of-pairs-is-a-function', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'orderedPairs',
   prompt: 'Which set of pairs is a function?',
@@ -14307,7 +14515,7 @@ mk('A.12A', 'which-set-of-pairs-is-a-function', {
     { label: plain('\\{({{a}}, {{p}}), ({{a2}}, {{q}}), ({{a}}, {{p2}})\\}'), error: 'ratioReversed' },
     { label: plain('\\{({{a}}, {{p}}), ({{a}}, {{p2}}), ({{a}}, {{q}})\\}'), error: 'usedGivenValue' },
   ],
-  reasoning: ['A set of pairs is a function when no first coordinate is repeated.', 'Only the first set has three different first coordinates.'],
+  reasoning: ['A set of pairs is a function when no first coordinate is repeated.', 'Only the set with first coordinates ${{a}}$, ${{a2}}$ and ${{a3}}$ repeats none.'],
   answerSummary: { headline: 'Check the first coordinates for repeats; the second ones may repeat freely.', text: 'The set with three different first coordinates.' },
   hint: 'Which coordinate is not allowed to repeat?',
   feedback: 'A repeated first coordinate with different partners breaks the rule.',
@@ -14339,9 +14547,10 @@ mk('A.12A', 'which-rule-is-not-a-function', {
 });
 
 mk('A.12A', 'a-relation-described-in-words', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'verbal',
-  prompt: 'Each of ${{n}}$ lockers is assigned to exactly one pupil, and some pupils have two. Is locker to pupil a function?',
+  prompt: 'Each of ${{n}}$ lockers is assigned to exactly one student, and some students have two. Is locker to student a function?',
   generator: {
     parameters: {
       n: { type: 'int', min: 20, max: 90 },
@@ -14351,14 +14560,14 @@ mk('A.12A', 'a-relation-described-in-words', {
     constraints: ['n!=p'],
   },
   choices: [
-    { label: 'Yes: each locker leads to one pupil, which is all a function needs.', correct: true },
-    { label: 'No, because some pupils are reached by two different lockers.', error: 'operationInverted' },
-    { label: 'No, because there are more lockers than pupils.', error: 'usedGivenValue' },
-    { label: 'Yes, but only if every pupil has exactly one locker.', error: 'ratioReversed' },
+    { label: 'Yes: each locker leads to one student, which is all a function needs.', correct: true },
+    { label: 'No, because some students are reached by two different lockers.', error: 'operationInverted' },
+    { label: 'No, because there are more lockers than students.', error: 'usedGivenValue' },
+    { label: 'Yes, but only if every student has exactly one locker.', error: 'ratioReversed' },
   ],
-  reasoning: ['Going from locker to pupil, each locker has exactly one destination.', 'Two lockers sharing a pupil is a repeated output, which a function allows.'],
+  reasoning: ['Going from locker to student, each locker has exactly one destination.', 'Two lockers sharing a student is a repeated output, which a function allows.'],
   answerSummary: { headline: 'A function may send several inputs to one output, never one input to several.', text: 'Yes, it is a function.' },
-  hint: 'Which way round is the relation being read?',
+  hint: 'Which is the input here, the locker or the student?',
   feedback: 'Sharing an output is allowed; the rule is about inputs.',
 });
 
@@ -14452,6 +14661,7 @@ mk('A.12B', 'evaluate-at-a-negative-input', {
 });
 
 mk('A.12B', 'read-a-function-value-from-a-table', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'table',
   prompt: 'The table gives $f$. What is $f({{v}})$?',
@@ -14482,13 +14692,14 @@ mk('A.12B', 'read-a-function-value-from-a-table', {
   reasoning: ['Find the row where $x$ is ${{v}}$.', 'The value beside it in the $f(x)$ column is ${{out}}$.'],
   answerSummary: { headline: 'Read across from the input to the output column.', text: 'It is ${{out}}$.' },
   hint: 'Which row has ${{v}}$ in the input column?',
-  feedback: 'That is the input itself, not what the function gives back.',
+  feedback: 'Find ${{v}}$ in the input column, then read the output beside it.',
 });
 
 mk('A.12B', 'a-charge-worked-out-from-a-rule', {
+  familyVersion: 3,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A hire costs $C(d) = {{a}}d + {{b}}$ dollars for $d$ days. What does a hire of ${{v}}$ days cost?',
+  prompt: 'A rental costs $C(d) = {{a}}d + {{b}}$ dollars for $d$ days. What does a rental of ${{v}}$ days cost?',
   generator: {
     parameters: {
       a: { type: 'int', min: 8, max: 25 },
@@ -14698,6 +14909,7 @@ mk('A2.4D', 'complete-the-square-with-a-leading-coefficient', {
 });
 
 mk('A2.4D', 'vertex-found-by-completing-the-square', {
+  familyVersion: 4,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'symbolic',
   prompt: 'What is the vertex of $y = {{a}}x^2 - {{b}}x + {{c}}$?',
@@ -14708,7 +14920,7 @@ mk('A2.4D', 'vertex-found-by-completing-the-square', {
       c: { type: 'int', min: 3, max: 40 },
     },
     derived: { b: '2*a*h', k: 'c-a*h*h', negH: '0-h', negK: '0-c+a*h*h' },
-    constraints: ['h!=k', 'h!=c', 'k!=c', 'h!=a'],
+    constraints: ['h!=k', 'h!=c', 'k!=c', 'h!=a', 'k!=0'],
   },
   choices: [
     { label: plain('({{h}}, {{k}})'), correct: true },
@@ -14719,10 +14931,11 @@ mk('A2.4D', 'vertex-found-by-completing-the-square', {
   reasoning: ['Completing the square gives ${{a}}(x - {{h}})^2 + {{k}}$.', 'The bracket is zero at $x = {{h}}$, where $y = {{k}}$.'],
   answerSummary: { headline: 'Vertex form shows the turning point directly, once the square is completed.', text: 'It is $({{h}}, {{k}})$.' },
   hint: 'What does the expression become once it is written as a square plus a constant?',
-  feedback: 'That is the constant of the original form, not the height at the turning point.',
+  feedback: 'Complete the square first. The number left over gives the height of the vertex.',
 });
 
 mk('A2.4D', 'which-trinomial-is-already-a-perfect-square', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'Which of these is already a perfect square?',
@@ -14744,10 +14957,11 @@ mk('A2.4D', 'which-trinomial-is-already-a-perfect-square', {
   reasoning: ['A perfect square needs a constant that is the square of half the middle coefficient.', 'Half of ${{b}}$ is ${{h}}$, and ${{h}}^2 = {{hSq}}$.'],
   answerSummary: { headline: 'The constant must be the square of half the middle coefficient, exactly.', text: 'It is $x^2 + {{b}}x + {{hSq}}$.' },
   hint: 'Halve each middle coefficient and square it.',
-  feedback: 'That constant is close to the right one but not equal to it.',
+  feedback: 'Halve the middle coefficient and square it. That must equal the constant.',
 });
 
 mk('A2.4D', 'least-value-of-a-cost-rule', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'context',
   prompt: 'A cost follows $C = {{a}}x^2 - {{b}}x + {{c}}$. What is the least cost?',
@@ -14769,7 +14983,7 @@ mk('A2.4D', 'least-value-of-a-cost-rule', {
   reasoning: ['Completing the square gives $C = {{a}}(x - {{h}})^2 + {{k}}$.', 'The square is never negative, so the least cost is ${{k}}$, reached at $x = {{h}}$.'],
   answerSummary: { headline: 'In vertex form the constant is the least value, not the starting value.', text: 'It is ${{k}}$.' },
   hint: 'What is the smallest the squared bracket can be?',
-  feedback: 'That is the cost at $x = 0$, which is not where the minimum is.',
+  feedback: 'The least cost comes where the squared part is $0$, not at $x = 0$.',
 });
 
 mk('A2.4D', 'the-square-completed-without-the-coefficient', {
@@ -14881,9 +15095,10 @@ mk('A2.4F', 'quadratic-with-the-formula', {
 });
 
 mk('A2.4F', 'time-from-a-depth-formula', {
+  familyVersion: 4,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A depth follows $d = \\sqrt{{{k}}t}$ metres after $t$ minutes. Which formula gives the time from the depth?',
+  prompt: 'A depth follows $d = \\sqrt{{{k}}t}$ meters after $t$ minutes. Which formula gives the time from the depth?',
   generator: {
     parameters: { k: { type: 'int', min: 2, max: 12 } },
     derived: { kSq: 'k*k' },
@@ -14898,7 +15113,7 @@ mk('A2.4F', 'time-from-a-depth-formula', {
   reasoning: ['Squaring both sides gives $d^2 = {{k}}t$.', 'Dividing by ${{k}}$ leaves $t = \\frac{d^2}{{{k}}}$.'],
   answerSummary: { headline: 'Square to clear the root, then divide by what multiplies the variable.', text: 'It is $t = \\frac{d^2}{{{k}}}$.' },
   hint: 'What does $d^2$ come to?',
-  feedback: 'Squaring the right side does not square the ${{k}}$, which is outside the root.',
+  feedback: 'The ${{k}}$ is inside the root, so squaring gives ${{k}}t$. The ${{k}}$ is not squared.',
 });
 
 mk('A2.4F', 'squaring-before-the-root-is-alone', {
@@ -15141,9 +15356,10 @@ mk('A2.6B', 'cube-root-with-a-coefficient', {
 });
 
 mk('A2.6B', 'side-of-a-cubical-tank', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A cubical tank holds ${{v}}$ cubic metres and a second holds ${{k}}$ times as much. What is the side of the second?',
+  prompt: 'A cubical tank holds ${{v}}$ cubic meters and a second holds ${{k}}$ times as much. What is the side of the second?',
   generator: {
     parameters: {
       // The volume factor crosses the answer as m^2 passes s, so the side
@@ -15164,7 +15380,7 @@ mk('A2.6B', 'side-of-a-cubical-tank', {
     { label: plain('{{k}}'), error: 'usedGivenValue' },
   ],
   reasoning: ['The first side is $\\sqrt[3]{{{v}}} = {{s}}$.', 'Multiplying the volume by ${{k}}$ multiplies the side by $\\sqrt[3]{{{k}}} = {{m}}$, giving ${{side}}$.'],
-  answerSummary: { headline: 'A volume multiplier acts on a side through its cube root.', text: 'It is ${{side}}$ metres.' },
+  answerSummary: { headline: 'A volume multiplier acts on a side through its cube root.', text: 'It is ${{side}}$ meters.' },
   hint: 'What does multiplying a volume by ${{k}}$ do to the side?',
   feedback: 'The side grows by the cube root of the volume factor, not by the factor itself.',
 });
@@ -15197,6 +15413,7 @@ mk('A2.6B', 'a-cube-root-checked-for-extraneous-roots', {
 // asks what the graph does when a coefficient moves.
 
 mk('A2.6E', 'solve-a-linear-absolute-value-equation', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Solve $\\left|{{a}}x - {{b}}\\right| = {{c}}$.',
@@ -15220,7 +15437,7 @@ mk('A2.6E', 'solve-a-linear-absolute-value-equation', {
   reasoning: ['The bars mean ${{a}}x - {{b}}$ is either ${{c}}$ or $-{{c}}$.', 'Those give $x = {{high}}$ and $x = {{low}}$.'],
   answerSummary: { headline: 'An absolute value equal to a positive number splits into two equations.', text: 'They are ${{high}}$ and ${{low}}$.' },
   hint: 'What two values can the inside take?',
-  feedback: 'That is one of the two solutions; the negative case gives another.',
+  feedback: 'The inside can equal ${{c}}$ or $-{{c}}$, so solve both cases.',
 });
 
 mk('A2.6E', 'an-absolute-value-set-equal-to-a-negative', {
@@ -15274,6 +15491,7 @@ mk('A2.6E', 'isolate-the-bars-before-splitting', {
 });
 
 mk('A2.6E', 'where-a-distance-reaches-a-value', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 2, taskType: 'interpretation', representation: 'table',
   prompt: 'The table gives $\\left|x - {{p}}\\right|$. At which values of $x$ does it equal ${{d}}$?',
@@ -15301,9 +15519,9 @@ mk('A2.6E', 'where-a-distance-reaches-a-value', {
     { label: plain('{{low}} \\text{ and } {{doubled}}'), error: 'offByOneStep' },
   ],
   reasoning: ['The value ${{d}}$ appears twice, once on each side of $x = {{p}}$.', 'Those rows are $x = {{low}}$ and $x = {{high}}$.'],
-  answerSummary: { headline: 'A distance of ${{d}}$ is reached on both sides of the centre.', text: 'They are ${{low}}$ and ${{high}}$.' },
+  answerSummary: { headline: 'A distance of ${{d}}$ is reached on both sides of the center.', text: 'They are ${{low}}$ and ${{high}}$.' },
   hint: 'How many rows hold the value ${{d}}$?',
-  feedback: 'The centre is where the value is zero, not ${{d}}$.',
+  feedback: 'The center is where the value is zero, not ${{d}}$.',
 });
 
 mk('A2.6E', 'only-the-positive-case-taken', {
@@ -15412,6 +15630,7 @@ mk('A2.6I', 'a-sum-with-one-denominator', {
 });
 
 mk('A2.6I', 'sharing-a-job-between-two-rates', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A pump fills a tank in ${{t}}$ minutes, so ${{n}}$ tanks take ${{total}}$ minutes. How many tanks does it fill in ${{q}}$ minutes?',
@@ -15433,7 +15652,7 @@ mk('A2.6I', 'sharing-a-job-between-two-rates', {
   reasoning: ['One tank takes ${{t}}$ minutes, so the number of tanks is the time divided by ${{t}}$.', 'That gives ${{q}} \\div {{t}} = {{answer}}$ tanks.'],
   answerSummary: { headline: 'A proportion between time and tanks divides one by the rate.', text: 'It fills ${{answer}}$ tanks.' },
   hint: 'How long does a single tank take?',
-  feedback: 'Multiplying the time by the rate scales the wrong way round.',
+  feedback: 'Multiplying the time by the rate scales the wrong way around.',
 });
 
 mk('A2.6I', 'a-denominator-cleared-from-one-term-only', {
@@ -15494,6 +15713,7 @@ mk('A2.6L', 'constant-of-inverse-variation', {
 });
 
 mk('A2.6L', 'find-y-under-inverse-variation', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'symbolic',
   prompt: '$y$ varies inversely with $x$, and $y = {{y1}}$ when $x = {{x1}}$. What is $y$ when $x = {{x2}}$?',
@@ -15518,7 +15738,7 @@ mk('A2.6L', 'find-y-under-inverse-variation', {
   reasoning: ['The product is fixed at ${{x1}} \\times {{y1}} = {{k}}$.', 'At $x = {{x2}}$ that gives $y = {{k}} \\div {{x2}} = {{y2}}$.'],
   answerSummary: { headline: 'Multiplying x by a factor divides y by the same factor.', text: 'It is ${{y2}}$.' },
   hint: 'What is the fixed product, and what does it give at the new $x$?',
-  feedback: 'That is one of the two $x$ values, not a $y$ value at all.',
+  feedback: 'The product $xy$ stays the same. Divide it by the new $x$.',
 });
 
 mk('A2.6L', 'which-table-varies-inversely', {
@@ -15556,6 +15776,7 @@ mk('A2.6L', 'which-table-varies-inversely', {
 });
 
 mk('A2.6L', 'extra-workers-to-finish-sooner', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   // Asking for the number of workers outright gave this family the same
@@ -15583,13 +15804,14 @@ mk('A2.6L', 'extra-workers-to-finish-sooner', {
   reasoning: ['The job needs ${{w1}} \\times {{d1}} = {{k}}$ worker-days, so ${{d2}}$ days needs ${{w2}}$ workers.', 'That is ${{w2}} - {{w1}} = {{extra}}$ more than the crew already has.'],
   answerSummary: { headline: 'Work out the crew the shorter time needs, then take off the crew already there.', text: 'It needs ${{extra}}$ more.' },
   hint: 'How many workers would the shorter time need altogether?',
-  feedback: 'That is the whole crew required, not the extra on top of the one already working.',
+  feedback: 'The question asks for extra workers, not the whole crew.',
 });
 
 mk('A2.6L', 'inverse-treated-as-direct', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'For an inverse variation a student says doubling $x$ doubles $y$. What is wrong?',
+  prompt: 'In the inverse variation $xy = {{k}}$ a student says doubling $x$ doubles $y$. What is wrong?',
   generator: {
     parameters: {
       x: { type: 'int', min: 2, max: 12 },
@@ -15747,6 +15969,7 @@ mk('A2.7B', 'a-missing-degree-filled-in', {
 // about the roots.
 
 mk('A2.7C', 'divide-a-cubic-by-a-binomial', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'procedural', representation: 'symbolic',
   prompt: 'What is $(x^3 + {{t2}}x^2 + {{t1}}x + {{t0}}) \\div (x + {{p}})$?',
@@ -15768,10 +15991,11 @@ mk('A2.7C', 'divide-a-cubic-by-a-binomial', {
   reasoning: ['The cubic factors as $(x + {{p}})(x^2 + {{b}}x + {{c}})$.', 'Dividing by $(x + {{p}})$ leaves the quadratic factor.'],
   answerSummary: { headline: 'Dividing by one factor leaves the other one behind.', text: 'It is $x^2 + {{b}}x + {{c}}$.' },
   hint: 'What quadratic multiplies $(x + {{p}})$ to give this cubic?',
-  feedback: 'Those coefficients belong to the cubic, not to the quotient.',
+  feedback: 'Check by multiplying: your answer times the divisor must give the cubic.',
 });
 
 mk('A2.7C', 'the-remainder-of-a-division', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 2, dok: 2, taskType: 'conceptual', representation: 'symbolic',
   prompt: 'Dividing $x^3 + {{t2}}x^2 + {{t1}}x + {{t0e}}$ by $x + {{p}}$, what is the remainder?',
@@ -15796,10 +16020,11 @@ mk('A2.7C', 'the-remainder-of-a-division', {
   reasoning: ['The cubic is $(x + {{p}})(x^2 + {{b}}x + {{c}})$ plus ${{r}}$.', 'That extra ${{r}}$ is what the division cannot absorb.'],
   answerSummary: { headline: 'The remainder is whatever is left once the divisor has been taken out as often as it goes.', text: 'It is ${{r}}$.' },
   hint: 'What does $(x + {{p}})(x^2 + {{b}}x + {{c}})$ come to, and how far is that from the cubic?',
-  feedback: 'That is the constant term of the cubic, not what is left over.',
+  feedback: 'The remainder is what is left over after the whole division.',
 });
 
 mk('A2.7C', 'divide-by-a-quadratic', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Divide $x^4 + {{u3}}x^3 + {{u2}}x^2 + {{u1}}x + {{u0}}$ by $x^2 + {{b}}x + {{c}}$.',
@@ -15826,10 +16051,11 @@ mk('A2.7C', 'divide-by-a-quadratic', {
   reasoning: ['The quartic factors as $(x^2 + {{b}}x + {{c}})(x^2 + {{m}}x + {{n}})$.', 'Dividing by the first leaves the second.'],
   answerSummary: { headline: 'A quartic divided by a quadratic leaves a quadratic.', text: 'It is $x^2 + {{m}}x + {{n}}$.' },
   hint: 'What quadratic multiplies the divisor to give the quartic?',
-  feedback: 'That is the divisor itself, not what is left after dividing by it.',
+  feedback: 'Check by multiplying: your answer times the divisor must give the first polynomial.',
 });
 
 mk('A2.7C', 'height-of-a-box-from-its-volume', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A box of volume $x^3 + {{t2}}x^2 + {{t1}}x + {{t0}}$ has a base of $x + {{p}}$ by $x + {{b}}$. How tall is it?',
@@ -15852,7 +16078,7 @@ mk('A2.7C', 'height-of-a-box-from-its-volume', {
   reasoning: ['Volume is the three sides multiplied, so the height is the volume divided by the base.', 'The remaining factor is $x + {{c}}$, since ${{p}} \\times {{b}} \\times {{c}} = {{t0}}$.'],
   answerSummary: { headline: 'Divide the volume by the two known sides to get the third.', text: 'It is $x + {{c}}$.' },
   hint: 'What third bracket multiplies the base to give this volume?',
-  feedback: 'That is the whole constant term, which is all three constants multiplied.',
+  feedback: 'Divide the volume by both sides of the base.',
 });
 
 mk('A2.7C', 'a-missing-degree-skipped-in-long-division', {
@@ -15933,6 +16159,7 @@ mk('A2.7D', 'is-this-a-factor', {
 });
 
 mk('A2.7D', 'the-factors-that-remain', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'symbolic',
   prompt: 'Given that $x + {{p}}$ is a factor of $x^3 + {{t2}}x^2 + {{t1}}x + {{t0}}$, what are the other two?',
@@ -15954,10 +16181,11 @@ mk('A2.7D', 'the-factors-that-remain', {
   reasoning: ['Dividing by $x + {{p}}$ leaves a quadratic that factors as $(x + {{b}})(x + {{c}})$.', 'Their constants multiply with ${{p}}$ to give ${{t0}}$.'],
   answerSummary: { headline: 'One known factor reduces a cubic to a quadratic.', text: 'They are $(x + {{b}})$ and $(x + {{c}})$.' },
   hint: 'What must the three constants multiply to?',
-  feedback: 'Those signs would make the constant term negative.',
+  feedback: 'Multiply all three factors out and check every term, not just the last one.',
 });
 
 mk('A2.7D', 'sides-of-a-crate-from-its-volume', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'interpretation', representation: 'context',
   prompt: 'A crate has volume $x^3 + {{t2}}x^2 + {{t1}}x + {{t0}}$. Which three lengths could its sides be?',
@@ -15979,7 +16207,7 @@ mk('A2.7D', 'sides-of-a-crate-from-its-volume', {
   reasoning: ['A volume is the three sides multiplied, so the sides are the linear factors.', 'Those constants multiply to ${{t0}}$ and add to ${{t2}}$.'],
   answerSummary: { headline: 'Factoring a volume recovers the three sides that produced it.', text: 'They are $x + {{p}}$, $x + {{b}}$ and $x + {{c}}$.' },
   hint: 'What three numbers multiply to ${{t0}}$ and add to ${{t2}}$?',
-  feedback: 'Those are coefficients of the volume, not lengths that multiply to give it.',
+  feedback: 'The three sides must multiply to give the whole volume.',
 });
 
 mk('A2.7D', 'a-common-factor-left-behind', {
@@ -16099,6 +16327,7 @@ mk('A2.7E', 'volume-left-in-a-hollow-cube', {
 });
 
 mk('A2.7E', 'cubes-treated-like-squares', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'A student factors $x^3 - {{cube}}$ as $(x - {{m}})(x + {{m}})$. What is wrong?',
@@ -16110,7 +16339,7 @@ mk('A2.7E', 'cubes-treated-like-squares', {
   choices: [
     { label: 'That is the pattern for squares. Cubes give $(x - {{m}})(x^2 + {{m}}x + {{sq}})$.', correct: true },
     { label: 'Nothing is wrong, since both brackets use the cube root ${{m}}$.', error: 'usedGivenValue' },
-    { label: 'The signs should be the other way round in the two brackets.', error: 'signError' },
+    { label: 'The signs should be the other way around in the two brackets.', error: 'signError' },
     { label: 'The second bracket should be $(x + {{cube}})$ instead.', error: 'partialTotal' },
   ],
   reasoning: ['Multiplying out $(x - {{m}})(x + {{m}})$ gives $x^2 - {{sq}}$, which is a quadratic.', 'A cubic needs a quadratic second bracket, not a linear one.'],
@@ -16126,6 +16355,7 @@ mk('A2.7E', 'cubes-treated-like-squares', {
 // the behaviour of the function.
 
 mk('A2.7F', 'simplify-a-rational-expression', {
+  familyVersion: 4,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Simplify $\\frac{x^2 + {{sum}}x + {{product}}}{x + {{p}}}$.',
@@ -16144,12 +16374,13 @@ mk('A2.7F', 'simplify-a-rational-expression', {
     { label: plain('{{sum}}x + {{product}}'), error: 'operationInverted' },
   ],
   reasoning: ['The top factors as $(x + {{p}})(x + {{q}})$.', 'The shared bracket cancels, leaving $x + {{q}}$.'],
-  answerSummary: { headline: 'Factor first; only a whole factor may be cancelled.', text: 'It is $x + {{q}}$.' },
+  answerSummary: { headline: 'Factor first; only a whole factor may be canceled.', text: 'It is $x + {{q}}$.' },
   hint: 'What does the numerator factor into?',
-  feedback: 'That is the bracket that cancels, not the one that survives.',
+  feedback: 'Factor the top, then cancel the factor it shares with the bottom.',
 });
 
 mk('A2.7F', 'multiply-two-rational-expressions', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 2, dok: 2, taskType: 'procedural', representation: 'symbolic',
   prompt: 'Simplify $\\frac{x + {{a}}}{x + {{b}}} \\times \\frac{x + {{b}}}{x + {{c}}}$.',
@@ -16171,10 +16402,11 @@ mk('A2.7F', 'multiply-two-rational-expressions', {
   reasoning: ['Multiplying puts both numerators over both denominators.', 'The $x + {{b}}$ appears on both lines and cancels, leaving $\\frac{x + {{a}}}{x + {{c}}}$.'],
   answerSummary: { headline: 'A factor on both lines cancels, whichever fraction it came from.', text: 'It is $\\frac{x + {{a}}}{x + {{c}}}$.' },
   hint: 'Which bracket appears on both the top and the bottom?',
-  feedback: 'Check which bracket is left on the bottom after cancelling.',
+  feedback: 'Check which bracket is left on the bottom after canceling.',
 });
 
 mk('A2.7F', 'divide-a-quadratic-fraction', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'Write $\\frac{x^2 + {{sum}}x + {{product}}}{x + {{c}}} \\div (x + {{p}})$ in its simplest form.',
@@ -16194,12 +16426,13 @@ mk('A2.7F', 'divide-a-quadratic-fraction', {
     { label: plain('\\frac{x + {{sum}}}{x + {{c}}}'), error: 'partialTotal' },
   ],
   reasoning: ['Dividing by $x + {{p}}$ multiplies by $\\frac{1}{x + {{p}}}$, and the top factors as $(x + {{p}})(x + {{q}})$.', 'The $x + {{p}}$ cancels, leaving $\\frac{x + {{q}}}{x + {{c}}}$.'],
-  answerSummary: { headline: 'Factor the top before cancelling; only a whole factor may go.', text: 'It is $\\frac{x + {{q}}}{x + {{c}}}$.' },
+  answerSummary: { headline: 'Factor the top before canceling; only a whole factor may go.', text: 'It is $\\frac{x + {{q}}}{x + {{c}}}$.' },
   hint: 'What does the numerator factor into?',
   feedback: 'Leaving it unfactored hides the bracket that cancels.',
 });
 
 mk('A2.7F', 'the-other-side-of-a-plate', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
   prompt: 'A plate of area ${{aSq}}x^2 - {{mSq}}$ has one side ${{a}}x + {{m}}$. What is the other?',
@@ -16220,7 +16453,7 @@ mk('A2.7F', 'the-other-side-of-a-plate', {
   reasoning: ['The area is a difference of two squares, $({{a}}x)^2 - {{m}}^2$.', 'It factors as $({{a}}x + {{m}})({{a}}x - {{m}})$, so the other side is ${{a}}x - {{m}}$.'],
   answerSummary: { headline: 'A difference of squares splits into the sum and the difference of the roots.', text: 'It is ${{a}}x - {{m}}$.' },
   hint: 'What squares to give ${{aSq}}x^2$, and what to give ${{mSq}}$?',
-  feedback: 'That is the side you were given, and the two sides differ.',
+  feedback: 'Divide the area by the side you know.',
 });
 
 mk('A2.7F', 'the-wrong-fraction-turned-over', {
@@ -16323,9 +16556,10 @@ mk('A2.7G', 'multiply-two-variable-radicals', {
 });
 
 mk('A2.7G', 'the-side-of-a-square-plot', {
+  familyVersion: 4,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A square plot has area ${{sq}}x^{{{e}}}$ square metres. How long is its side, for $x \\ge 0$?',
+  prompt: 'A square plot has area ${{sq}}x^{{{e}}}$ square meters. How long is its side, for $x \\ge 0$?',
   generator: {
     parameters: {
       k: { type: 'int', min: 2, max: 9 },
@@ -16340,10 +16574,10 @@ mk('A2.7G', 'the-side-of-a-square-plot', {
     { label: plain('{{k}}x^{{{e}}}'), error: 'exponentError' },
     { label: plain('{{quarter}}x^{{{half}}}'), error: 'operationInverted' },
   ],
-  reasoning: ['A square of side $s$ has area $s^2$, so the side is the square root of the area.', 'That is ${{k}}x^{{{half}}}$ metres.'],
-  answerSummary: { headline: 'The side of a square is the root of its area, coefficient and power together.', text: 'It is ${{k}}x^{{{half}}}$ metres.' },
+  reasoning: ['A square of side $s$ has area $s^2$, so the side is the square root of the area.', 'That is ${{k}}x^{{{half}}}$ meters.'],
+  answerSummary: { headline: 'The side of a square is the root of its area, coefficient and power together.', text: 'It is ${{k}}x^{{{half}}}$ meters.' },
   hint: 'What squares to give ${{sq}}x^{{{e}}}$?',
-  feedback: 'That coefficient squares to something far larger than ${{sq}}$.',
+  feedback: 'Take the square root of the coefficient, and halve the exponent.',
 });
 
 mk('A2.7G', 'a-root-taken-of-the-exponent', {
@@ -16377,6 +16611,7 @@ mk('A2.7G', 'a-root-taken-of-the-exponent', {
 // nothing here asks which inputs an expression will accept.
 
 mk('A2.7H', 'evaluate-a-rational-exponent', {
+  familyVersion: 4,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'procedural', representation: 'symbolic',
   prompt: 'What is ${{base}}^{\\frac{{{num}}}{{{den}}}}$?',
@@ -16400,10 +16635,10 @@ mk('A2.7H', 'evaluate-a-rational-exponent', {
     { label: plain('{{base}}'), error: 'usedGivenValue' },
     { label: plain('{{timesDen}}'), error: 'operationInverted' },
   ],
-  reasoning: ['The denominator takes the ${{den}}$th root of ${{base}}$, which is ${{r}}$.', 'The numerator then raises that to the power ${{num}}$, giving ${{answer}}$.'],
+  reasoning: ['The bottom number names the root. Since ${{r}}^{{{den}}} = {{base}}$, that root is ${{r}}$.', 'The top number is the power, and ${{r}}^{{{num}}} = {{answer}}$.'],
   answerSummary: { headline: 'The denominator is the root; the numerator is the power.', text: 'It is ${{answer}}$.' },
   hint: 'Take the root first, then apply the power.',
-  feedback: 'That is the root on its own, before the power is applied.',
+  feedback: 'Take the root first, then raise it to the power.',
 
 });
 
@@ -16435,13 +16670,14 @@ mk('A2.7H', 'multiply-with-rational-exponents', {
 });
 
 mk('A2.7H', 'a-rational-exponent-as-a-radical', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 2, dok: 2, taskType: 'representationTranslation', representation: 'symbolic',
   prompt: 'Which radical equals $x^{\\frac{{{m}}}{{{n}}}}$?',
   generator: {
     parameters: {
-      m: { type: 'int', min: 2, max: 9 },
-      n: { type: 'int', min: 2, max: 6 },
+      m: { type: 'int', min: 3, max: 9 },
+      n: { type: 'int', min: 3, max: 6 },
     },
     derived: { prod: 'm*n' },
     constraints: ['m!=n', 'gcd(m,n)==1'],
@@ -16459,9 +16695,10 @@ mk('A2.7H', 'a-rational-exponent-as-a-radical', {
 });
 
 mk('A2.7H', 'scaling-a-cube-by-a-rational-power', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'application', representation: 'context',
-  prompt: 'A cube of side ${{s}}$ metres is scaled so its volume becomes ${{ratio}}$ times as large. What is the new side?',
+  prompt: 'A cube of side ${{s}}$ meters is scaled so its volume becomes ${{ratio}}$ times as large. What is the new side?',
   generator: {
     parameters: {
       s: { type: 'int', min: 2, max: 12 },
@@ -16476,16 +16713,17 @@ mk('A2.7H', 'scaling-a-cube-by-a-rational-power', {
     { label: plain('{{ratio}}'), error: 'usedGivenValue' },
     { label: plain('{{overScaled}}'), error: 'operationInverted' },
   ],
-  reasoning: ['A side scales by the volume ratio raised to the power $\\frac{1}{3}$.', '${{ratio}}^{\\frac{1}{3}} = {{f}}$, so the new side is ${{s}} \\times {{f}} = {{side}}$ metres.'],
-  answerSummary: { headline: 'A length scales by the cube root of the volume factor, not the factor itself.', text: 'It is ${{side}}$ metres.' },
+  reasoning: ['A side scales by the volume ratio raised to the power $\\frac{1}{3}$.', '${{ratio}}^{\\frac{1}{3}} = {{f}}$, so the new side is ${{s}} \\times {{f}} = {{side}}$ meters.'],
+  answerSummary: { headline: 'A length scales by the cube root of the volume factor, not the factor itself.', text: 'It is ${{side}}$ meters.' },
   hint: 'What power of the volume factor applies to a length?',
   feedback: 'Scaling the side by the whole volume factor makes the volume grow far too much.',
 });
 
 mk('A2.7H', 'numerator-and-denominator-swapped', {
+  familyVersion: 3,
   courseId: 'algebra2',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
-  prompt: 'A student reads ${{base}}^{\\frac{{{num}}}{{{den}}}}$ as the ${{num}}$th root of ${{base}}$ raised to ${{den}}$. What is wrong?',
+  prompt: 'For ${{base}}^{\\frac{{{num}}}{{{den}}}}$, a student uses ${{num}}$ as the root and ${{den}}$ as the power. What is wrong?',
   generator: {
     parameters: {
       r: { type: 'int', min: 2, max: 6 },
@@ -16496,9 +16734,9 @@ mk('A2.7H', 'numerator-and-denominator-swapped', {
     constraints: ['num!=den', 'gcd(num,den)==1'],
   },
   choices: [
-    { label: 'The two are the wrong way round: the ${{den}}$th root comes first, then the power ${{num}}$, giving ${{answer}}$.', correct: true },
+    { label: 'The two are swapped: ${{den}}$ is the root and ${{num}}$ is the power, giving ${{answer}}$.', correct: true },
     { label: 'Nothing is wrong, since both numbers are used somewhere.', error: 'usedGivenValue' },
-    { label: 'Both should be roots, so it is the ${{num}}$th root of the ${{den}}$th root.', error: 'operationInverted' },
+    { label: 'Both numbers name roots, so two roots should be taken in a row.', error: 'operationInverted' },
     { label: 'The fraction should be turned over before either step.', error: 'ratioReversed' },
   ],
   reasoning: ['In a rational exponent the denominator is always the root and the numerator always the power.', 'Swapping them changes the value unless the two happen to be equal.'],

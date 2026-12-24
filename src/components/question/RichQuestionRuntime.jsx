@@ -718,6 +718,7 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
           // boundary is unchanged. Corrections and the teacher's preview of a
           // Test show every part.
           partByPart={policy.secure && executionScope === 'student'}
+          secureTest={policy.secure}
           // The host's words for an item that cannot be drawn (`itemFailure`,
           // see the export below): a tool that throws inside the engine meets
           // them too, and not the engine's own panel.

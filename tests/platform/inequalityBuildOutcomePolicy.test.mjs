@@ -221,10 +221,11 @@ test('where outcomes are withheld, whether a Check moves the student on never de
 });
 
 test('the reasoning checks and the vertex magnet ask the gate before judging anything', () => {
-  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point)) => {', 'const vertexIncludedExpected', 'test point report');
+  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {', 'const vertexIncludedExpected', 'test point report');
   const withheld = point.indexOf('if (!buildGate.verdictsShown) {');
   assert.ok(withheld > -1 && withheld < point.indexOf('const expectedMembership = membership(point);'), 'no membership is computed before the withheld return');
   assert.ok(point.indexOf("'Correct — every part of your reasoning") > withheld);
+  assert.ok(point.indexOf('but it is not a solution') > point.indexOf('const expectedMembership = membership(point);'), 'whether the point is a solution is a verdict too');
   const vertex = region(mode, 'const vertexReport = (vertex) => {', 'const classificationReport', 'vertex report');
   const vertexWithheld = vertex.indexOf('if (!buildGate.verdictsShown) {');
   assert.ok(vertexWithheld > -1 && vertexWithheld < vertex.indexOf('vertexIncludedExpected(vertex)'), 'not even whether the tap is a true corner');
@@ -248,9 +249,9 @@ test("the boundary questions under the student's own point follow the student's 
   assert.doesNotMatch(own, /workingConstraints|expected/, 'never against the answer');
   assert.match(mode, /const studentProbeIndex = \(point\) => \(buildGate\.probeFromOwnLines \? ownBoundaryIndex\(point\) : onBoundaryIndex\(point\)\);/);
   assert.match(mode, /showBoundaryProbe=\{boundaryProbeEnabled && studentProbeIndex\(studentTestPoint\) >= 0\}/, 'shown for the same boundary...');
-  assert.match(mode, /const studentReport = studentPointChecked \? pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\)\) : null;/, '...that the report expects answered');
-  assert.match(region(mode, 'const checkReasoning = (phase) => {', '\n  };', 'checkReasoning'), /pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\)\)/);
-  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point)) => {', 'const expectedMembership', 'test point report');
+  assert.match(mode, /const studentReport = studentPointChecked \? pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\), studentPointMustSolve, true\) : null;/, '...that the report expects answered');
+  assert.match(region(mode, 'const checkReasoning = (phase) => {', '\n  };', 'checkReasoning'), /pointReport\(studentTestPoint, studentPointResponse, studentProbeIndex\(studentTestPoint\), studentPointMustSolve, true\)/);
+  const point = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {', 'const expectedMembership', 'test point report');
   assert.match(point, /!boundaryProbeEnabled \|\| probeIndex < 0 \|\|/, 'completion asks for the boundary answers exactly when they were on screen');
   // A teacher's point is the question's own content, probed and graded against the truth.
   assert.match(mode, /showBoundaryProbe=\{boundaryProbeEnabled && onBoundaryIndex\(\[teacherTestPoint\.x, teacherTestPoint\.y\]\) >= 0\}/);

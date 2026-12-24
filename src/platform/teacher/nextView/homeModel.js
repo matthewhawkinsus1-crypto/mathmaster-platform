@@ -20,12 +20,13 @@
  */
 import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePresence.js';
 import { getPeriodWindow } from '../../../assignmentLifecycle.js';
-import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
 import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
-import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
-import { openFollowUps, waitingWord } from './waitingModel.js';
+// The two halves of openIntegrityReviewList.js: that file is the classic Home's, which this Home does not fetch.
+import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
+import { integrityReviewRows } from '../studentSupportSignals.js';
+import { WAITING, openFollowUps, waitingWord } from './waitingModel.js';
 import { districtSwitchOn, isTestClass } from './teacherPlaces.js';
-import { WAITING } from '../../supports/waitingQuestions.js';
 import { DISTRICT_WORDS } from './districtWords.js';
 
 export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
@@ -73,6 +74,13 @@ export const buildHomeDay = ({ classes = [], students = [], classSchedule = null
   };
 };
 
+/** The classes whose period has no bell time on any day: Home can never show one in session. */
+export const classesWithoutBells = ({ classes = [], classSchedule = null } = {}) => {
+  const days = [classSchedule, ...Object.values(classSchedule?.daySchedules || {}), ...Object.values(classSchedule?.modifiedSchedules || {})];
+  const timed = (period) => days.some((day) => { const bell = day?.periods?.[period]; return bell?.start && bell.end && bell.enabled !== false; });
+  return list(classes).filter((entry) => entry?.status !== 'archived' && !isTestClass(entry) && !timed(entry?.period));
+};
+
 /** The class Home shows as in session: the one the teacher chose if it is on, else the first one on. */
 export const classInSession = (day, activeClassId = null) => (
   day.inSession.find((entry) => entry.classId && entry.classId === activeClassId) || day.inSession[0] || null
@@ -111,6 +119,7 @@ export const buildHomeRoom = ({
       status: row.headline,
       tone: asked || (needsYou && !stuck) ? 'danger' : needsYou || row.severity === LIVE_SEVERITY.WATCH ? 'warning' : 'ok',
       group,
+      notStarted,
       asked,
       answered: row.counts?.answered ?? 0,
       accuracy: row.counts?.accuracy ?? null,
@@ -130,7 +139,8 @@ export const buildHomeRoom = ({
       total: roster.length,
       needsYou: count(ROOM_FILTER.NEEDS_YOU),
       working: count(ROOM_FILTER.WORKING),
-      notStarted: count(ROOM_FILTER.NOT_STARTED),
+      // Every row that reads "Not started", those who need you too: the box and the labels agree.
+      notStarted: rows.filter((row) => row.notStarted).length,
       absent: absentRows.length,
     },
   };
@@ -140,6 +150,7 @@ export const roomRowsFor = (room, filter) => {
   if (!room) return [];
   if (filter === ROOM_FILTER.ABSENT) return room.absentRows;
   if (filter === ROOM_FILTER.ALL) return room.rows;
+  if (filter === ROOM_FILTER.NOT_STARTED) return room.rows.filter((row) => row.notStarted);
   return room.rows.filter((row) => row.group === filter);
 };
 
@@ -150,14 +161,19 @@ export const roomRowsFor = (room, filter) => {
  *   { tab }                       open that screen
  *   { tab, classId }              ... on that class
  *   { studentId }                 open that student
+ *   { administration }            open Administration (a root administrator's), where classes are given
  *   { assignmentId, classId, studentId }   open that student's work
  *
  * Counted from what Home already holds. Grade-export bookkeeping is not here
  * (audit finding 3: 149 of 152 Action Center rows were that).
  */
 export const NEEDS_YOU_KIND = Object.freeze({
-  INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention',
+  INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
 });
+
+/** The alerts Home counts and lists: the students on no roster have a line of their own there, and so has a teacher with no class. */
+const SAID_ON_HOME = ['unplaceableStudents', 'noClasses'];
+export const attentionRows = (queue) => list(queue).filter((alert) => !SAID_ON_HOME.includes(alert.rule));
 
 /*
  * `supportEvents` and `parentContacts` are the waiting reads' (./waitingModel.js
@@ -166,13 +182,13 @@ export const NEEDS_YOU_KIND = Object.freeze({
  * (the newest 750 events of every kind) is not what is counted here: an older
  * open review or follow-up was in neither the count nor the rows.
  */
-export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [] } = {}) => {
+export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], allClasses = classes, isRootAdmin = false } = {}) => {
   const events = list(supportEvents);
   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
   const rows = [];
 
-  openIntegrityReviewList(events).forEach((review) => {
+  integrityReviewRows(events, openIntegrityReviews(events)).forEach((review) => {
     const classId = classIdOf(review.studentId);
     rows.push({
       key: `integrity:${review.key}`,
@@ -199,16 +215,37 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
     });
   });
 
-  const attention = list(needsAttention);
+  // Students on no roster (their period belongs to two classes): no screen lists them, so this row is the only word of them.
+  // Told by every class of the school: the other class may be a colleague's. The rows above are of this teacher's own classes.
+  const unplacedIds = unplaceableStudents({ students, classes: allClasses }).map((student) => student.id);
+  const unplaced = unplacedIds.length;
+  if (unplaced) {
+    rows.push({
+      key: 'roster',
+      kind: NEEDS_YOU_KIND.ROSTER,
+      title: `${unplaced} student${unplaced === 1 ? ' is' : 's are'} not on any class roster`,
+      studentId: null,
+      studentIds: unplacedIds,
+      detail: `Two classes share their period. ${isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again`,
+      // Only a root administrator has Administration; for anyone else the button would do nothing.
+      ...(isRootAdmin ? { action: 'Administration', target: { administration: true } } : { action: 'Open Students', target: { tab: 'students', allClasses: true } }),
+    });
+  }
+
+  // The students on no roster have their own line above.
+  const attention = attentionRows(needsAttention);
   if (attention.length) {
+    // Students, not alerts: one alert can name several students, two can name the same one, and one about the platform names none.
+    const about = new Set(attention.flatMap((alert) => (alert.students?.length ? alert.students : [alert]).map((entry) => entry.studentId)).filter(Boolean)).size;
     rows.push({
       key: 'attention',
       kind: NEEDS_YOU_KIND.ATTENTION,
-      title: `${attention.length} student${attention.length === 1 ? '' : 's'} to check on`,
+      title: about ? `${about} student${about === 1 ? '' : 's'} to check on` : 'Something to check',
       studentId: null,
-      detail: 'Falling behind, missing work or a weekly goal at risk',
-      action: 'See who',
-      target: { tab: 'students' },
+      detail: about ? 'Falling behind, missing work or a weekly goal at risk' : 'About the platform, not a student',
+      // Names and reasons stay behind a press: Home is often on the projector.
+      action: about ? 'See who' : 'See what',
+      target: { attention: true },
     });
   }
   return rows;
@@ -242,6 +279,8 @@ const FAMILIES_CARD_HOLDS_PLAIN = 'Follow-ups, reward requests';
 
 export const gradingWaiting = ({
   needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, slow = false, questionsSlow = false, retests = NO_RETESTS,
+  // Held Recoveries are read from each student's grades: false where only the light roster is held.
+  heldKnown = true,
 } = {}) => {
   const known = (value) => (Object.values(WAITING).includes(value) ? value : WAITING.LOADING);
   const reviewStatus = known(reviews);
@@ -276,8 +315,8 @@ export const gradingWaiting = ({
     retestStatus,
     retests: retestStatus === WAITING.READY ? retestCount : null,
     count: integrity + questionCount + retestCount,
-    line: parts.length ? parts.join(' · ') : 'Nothing waiting',
-    nothingWaiting: status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
+    line: parts.length ? parts.join(' · ') : heldKnown ? 'Nothing waiting' : 'No review, question or retest waiting',
+    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount === 0,
   };
 };
 
@@ -324,19 +363,19 @@ export const buildHomeJobs = ({
   day, needsYou = [], questions = null, reviews = WAITING.READY, reviewsComplete = true, followUpsComplete = true, slow = false, questionsSlow = false,
   retests = NO_RETESTS, teams = null,
   // The district's feature switches; left out, the current district's. Tests pass another district's.
-  switches = undefined,
+  switches = undefined, heldKnown = true,
 } = {}) => {
   const gradebookSync = districtSwitchOn('gradebookSync', switches);
   const failureNotices = districtSwitchOn('failureNotices', switches);
   const current = day?.inSession?.[0] || null;
   const next = day?.next || null;
-  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests });
+  const grading = gradingWaiting({ needsYou, questions, reviews, reviewsComplete, slow, questionsSlow, retests, heldKnown });
   const family = needsYou.filter((row) => row.kind === NEEDS_YOU_KIND.FAMILY).length;
   return [
     {
       id: 'class',
       label: 'Run class',
-      line: current ? `${current.name} is in session` : next ? `Next: ${next.name}` : 'No more classes today',
+      line: current ? `${current.name} is in session` : next ? `Next: ${next.name}` : day?.classes?.length ? 'No more classes today' : 'No class on the bell schedule today',
       hint: 'Attendance, live lesson, Warm-Ups, who is stuck',
       count: 0,
       target: current ? { live: true, classId: current.classId, classPeriod: current.classPeriod } : { tab: 'classesWorkspace', classId: next?.classId || null, classPeriod: next?.classPeriod || null },

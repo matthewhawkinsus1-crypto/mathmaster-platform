@@ -7,6 +7,7 @@ import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import {
+  intervalRowOrder,
   intervalTruth,
   normalizeRows,
   pairKey,
@@ -160,7 +161,12 @@ export default function LinearTableWorkbench({ questionData = {}, onAction }) {
     });
   };
 
-  const [i, j] = selectedRows.length === 2 ? selectedRows : [null, null];
+  // The interval always runs from the smaller x to the larger, whichever row
+  // was tapped first: that is the interval the grader reads (intervalTruth), so
+  // a title in tapping order asked for signs the grader marked wrong.
+  const [i, j] = selectedRows.length === 2
+    ? intervalRowOrder(rows, selectedRows)
+    : [null, null];
   const truth = i != null && j != null ? intervalTruth(rows[i], rows[j]) : null;
   const currentKey = i != null && j != null ? pairKey(i, j) : null;
   const alreadyRecorded = currentKey != null && evidence.some((entry, index) => (

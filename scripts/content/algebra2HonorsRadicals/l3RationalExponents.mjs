@@ -314,7 +314,7 @@ const classwork = [
   },
   {
     questionId: 'a2r3-cw-6',
-    ...teks('A2.7G', 'A2.6B'),
+    ...teks('A2.7G', 'A.11B'),
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
@@ -623,7 +623,7 @@ const practice = [
   },
   {
     questionId: 'a2r3-p-6',
-    ...teks('A2.7G', 'A2.6B'),
+    ...teks('A2.7G', 'A.11B'),
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
@@ -712,7 +712,7 @@ const practice = [
   },
   {
     questionId: 'a2r3-p-7',
-    ...teks('A2.7G', 'A2.6B'),
+    ...teks('A2.7G', 'A.11B'),
     studentActions: ['multipleResponses'],
     dok: 3,
     difficultyBand: 4,

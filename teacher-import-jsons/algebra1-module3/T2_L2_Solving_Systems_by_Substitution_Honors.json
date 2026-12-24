@@ -770,17 +770,17 @@
           "responses": [
             {
               "id": "money",
-              "label": "An equation for the money spent",
-              "answer": "4x + 4y = 20",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "label": "An expression for the money spent, in dollars (it equals 20)",
+              "answer": "4x+4y",
+              "inputProfile": "expression",
+              "gradingMode": "equivalentExpression"
             },
             {
               "id": "tickets",
-              "label": "An equation for the number of tickets",
-              "answer": "x + y = 5",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "label": "An expression for the number of tickets (it equals 5)",
+              "answer": "x+y",
+              "inputProfile": "expression",
+              "gradingMode": "equivalentExpression"
             },
             {
               "id": "slope",
@@ -980,7 +980,7 @@
           ],
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "Activity 2.3 — Writing and Solving Systems. The admission fee for a fair is $7 for an adult and $5 for a child under the age of 5. There are 449 people at the fair, and they pay $2,768 in admission fees. Let x be the number of adults and y the number of children.",
+          "prompt": "Activity 2.3 — Writing and Solving Systems. The admission fee for a fair is $7 for an adult and $5 for a child under the age of 5. There are 449 people at the fair, and they pay $2,767 in admission fees. Let x be the number of adults and y the number of children.",
           "responses": [
             {
               "id": "people",
@@ -992,7 +992,7 @@
             {
               "id": "fees",
               "label": "An equation for the admission fees, in dollars",
-              "answer": "7x + 5y = 2768",
+              "answer": "7x + 5y = 2767",
               "inputProfile": "equation",
               "equivalence": "polynomialRelation"
             },
@@ -1002,7 +1002,7 @@
               "type": "choice",
               "options": [
                 "x + y = 449, because x and y each have a coefficient of 1",
-                "7x + 5y = 2768, because it has the larger numbers",
+                "7x + 5y = 2767, because it has the larger numbers",
                 "Neither — substitution needs an equation already solved for y",
                 "Both are equally easy"
               ],
@@ -1033,10 +1033,10 @@
           "solutionReview": {
             "reasoning": [
               "People: x + y = 449.",
-              "Fees: 7x + 5y = 2768.",
+              "Fees: 7x + 5y = 2767.",
               "x + y = 449 is easiest to solve for a variable: y = 449 − x."
             ],
-            "commonError": "Writing 5x + 7y = 2768 — adults pay $7."
+            "commonError": "Writing 5x + 7y = 2767 — adults pay $7."
           }
         },
         {
@@ -2280,7 +2280,7 @@
             "reasoning": [
               "System E: y = 3x − 7, so 2x + 5(3x − 7) = 16 → 17x = 51 → x = 3, y = 2.",
               "System F: x = 3y + 5 needs no division.",
-              "System G: every coefficient is 2, 3, 5 or −2, so isolating any variable creates fractions (elimination, next lesson, avoids them)."
+              "System G: every coefficient is 2, 3, 5 or −2, so isolating any variable makes fractions."
             ],
             "commonError": "Isolating the first variable you see instead of the one with a coefficient of 1 or −1."
           }

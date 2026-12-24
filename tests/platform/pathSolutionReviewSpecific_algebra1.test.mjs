@@ -65,30 +65,30 @@ const PINNED = {
     'mm_A_2A_v2_discrete-mapping-domain-range': { sha256: '283e5182882345b39cd95976507668f293449458b39435a0f83b84b18b61e2bf', derived: { base: { x1: 'x0+1', x2: 'x0+2', x3: 'x0+3', y0: 'm*x0+b', y1: 'm*x1+b', y2: 'm*x2+b', y3: 'm*x3+b' }, variants: [] } },
   },
   'A.3D': {
-    'mm_A_3D_v2_graph-solid-above': { sha256: '92857549071b7ba5574e21973a0b09ef54b5464973fddd86de0274c513f6be8f', derived: { base: null, variants: [] } },
-    'mm_A_3D_v2_graph-dashed-below': { sha256: 'fc5d0060390f3cd51b4ab710778f65bba90468dc6a1409fe531175adc16a0790', derived: { base: null, variants: [] } },
-    'mm_A_3D_v2_graph-solid-below': { sha256: '8a06087d5c1411b2e1c325d3f78ef6041814319cc13a256e88485963b61ff082', derived: { base: null, variants: [null, { m: 'rise/run' }] } },
-    'mm_A_3D_v2_graph-dashed-above': { sha256: 'b55cfc882469a516913616e21b7384d8155af9aef5f321db27fe37fc4a97d2cb', derived: { base: null, variants: [] } },
+    'mm_A_3D_v2_graph-solid-above': { sha256: 'efcaa0bf70fb75fd2653da1d67d227abcea1e92e506400b76eb7a6029c334011', derived: { base: null, variants: [] } },
+    'mm_A_3D_v2_graph-dashed-below': { sha256: 'd86ed844795d56e9ecd0138dccb353ec1e03537d61c3e7c707ab869c6c87c94b', derived: { base: null, variants: [] } },
+    'mm_A_3D_v2_graph-solid-below': { sha256: '1f22f1b8237ffe8e0ce7da729096cec29875d2cc1ab1ff02a22042e444cc6e20', derived: { base: null, variants: [null, { m: 'rise/run' }] } },
+    'mm_A_3D_v2_graph-dashed-above': { sha256: '55a5c798b2504f545b968395c482c1f35282030180a1f62877abbf8026604520', derived: { base: null, variants: [] } },
   },
   'A.3H': {
-    'mm_A_3H_v2_system-solid-overlap': { sha256: '555a513b416f8ed1c99a96d86a9df6294125bf4b6dc0384f495a366e97ae4383', derived: { base: null, variants: [null, { upper: 'lower+gap' }] } },
-    'mm_A_3H_v2_system-dashed-overlap': { sha256: '0b91783e55b28e8f971b654517287918a5a8e203947f76372c69ae2aecdcaa4a', derived: { base: null, variants: [null, { m1: 'rise1/run1', m2: 'rise2/run2' }] } },
-    'mm_A_3H_v2_system-mixed-boundaries': { sha256: '8e242cb84e945c014cdb33550232ffef138811bd3f12c4593a3bdd9b59014820', derived: { base: null, variants: [] } },
-    'mm_A_3H_v2_system-context-feasible-region': { sha256: 'cb935745e1954742fd183c18d1febafa84e2a41f49f20e4cfdf5309723267841', derived: { base: null, variants: [] } },
-    'mm_A_3H_v2_system-error-no-overlap': { sha256: '5a13c790d9ed9f46cef79d861b6184ca4ba8c8a2b453de660312821b40b1f016', derived: { base: null, variants: [] } },
+    'mm_A_3H_v2_system-solid-overlap': { sha256: 'ca88da6e7d5ee4cefec7bb7f98c5425fc39dbde0e5e9cdc6f5dbf7689787edd2', derived: { base: null, variants: [null, { upper: 'lower+gap' }] } },
+    'mm_A_3H_v2_system-dashed-overlap': { sha256: 'a9b515da2acd8e8c78dc7fc0286dc66aaeee900e55bf89905d95921fadda4809', derived: { base: null, variants: [null, { m1: 'rise1/run1', m2: 'rise2/run2' }] } },
+    'mm_A_3H_v2_system-mixed-boundaries': { sha256: '480507155662ef686e9f71f35f195c8b903bcabd5b8eb8466055cdd5b2e82ce2', derived: { base: null, variants: [] } },
+    'mm_A_3H_v2_system-context-feasible-region': { sha256: 'ba0992d9039559a27bdf4c4a0be2cfc2ebd8c07870a92c04608cc4b89462e291', derived: { base: null, variants: [] } },
+    'mm_A_3H_v2_system-error-no-overlap': { sha256: '62970948af3cd9355a2246ae0ad9848b6a8d7f593ad41b1eaf13bfb18fe255f4', derived: { base: null, variants: [] } },
   },
   'A.4A': {
-    'mm_A_4A_v2_correlation-negative-noisy': { sha256: '6e63803fc92acb69136c88d76f01dfe1dee62cd7a64bfc2fadd29a8089d9db6b', derived: { base: { y0: 'b', y1: 'b-m+1', y2: 'b-2*m-1', y3: 'b-3*m+1', y4: 'b-4*m-1' }, variants: [] } },
+    'mm_A_4A_v2_correlation-negative-noisy': { sha256: '01f4b6234bb46313546c00302e83d1320b2103eb2bf827d6d875028eb6e0648d', derived: { base: { y0: 'b', y1: 'b-m+1', y2: 'b-2*m-1', y3: 'b-3*m+1', y4: 'b-4*m-1' }, variants: [] } },
   },
   'A.4B': {
-    'mm_A_4B_v2_confounder-season': { sha256: '8a188329c986cc78793a851fe4674b05ac36cdf9fb6bb9baffa0b568944bc3e0', derived: { base: null, variants: [] } },
-    'mm_A_4B_v2_random-assignment': { sha256: 'aa6225efced3b955968764cbb72e17c7bda0cfc2653679c5b3ea0de641226a77', derived: { base: null, variants: [] } },
-    'mm_A_4B_v2_observational-limit': { sha256: '98bc92560bcef440954181884732771916906f53c57c2fb88d4256b760ecdb6a', derived: { base: null, variants: [] } },
-    'mm_A_4B_v2_headline-error': { sha256: 'f35d08b604877f51b6e299b703e337753e5f07ddba212082eaff0f6a5d6462ac', derived: { base: null, variants: [null, null] } },
-    'mm_A_4B_v2_improve-evidence': { sha256: 'dbb7562e41a04cbef079ae7fd872081a10da823731e11dbd270e554a8574d274', derived: { base: null, variants: [null, null] } },
+    'mm_A_4B_v2_confounder-season': { sha256: 'cf72da3468ef5571a6800859f409c74e872fd1e6042490ef381a26cf827b49a7', derived: { base: null, variants: [] } },
+    'mm_A_4B_v2_random-assignment': { sha256: '8aef51bbc1344b718707ab90756eb46800ef177d68da8f17d4ddd42e7b02790c', derived: { base: null, variants: [] } },
+    'mm_A_4B_v2_observational-limit': { sha256: 'd79fbaac8d075d13a1b6b3bc06ff99e736b66ed26a15ac5afe19d30b608b1d5f', derived: { base: null, variants: [] } },
+    'mm_A_4B_v2_headline-error': { sha256: 'b4b0c557866f7e57d42781ffcfedc06a80f4a569575fa71aaf34c2c5928ddb6b', derived: { base: null, variants: [null, null] } },
+    'mm_A_4B_v2_improve-evidence': { sha256: 'c7cd9928943ed0d192d288af1f7f422bfdaadc41833626e41c6d3e328b0080dc', derived: { base: null, variants: [null, null] } },
   },
   'A.5C': {
-    'mm_A_5C_v2_classify-identical': { sha256: 'dbfbb683bb4c2b8259d0841046f9405c227feca2ce9e0f26a42293ea78b294b1', derived: { base: null, variants: [] } },
+    'mm_A_5C_v2_classify-identical': { sha256: '142572cbe24df260de6f304cb50c6ca7e480e18269a2ca81661614d6520010fe', derived: { base: null, variants: [] } },
   },
   'A.12A': {
     'mm_A_12A_v2_table-function': { sha256: 'd767130a955fde5f6b705dbfe3384d83a18a8c3b0c46ee0a21b78a57fe0c9b77', derived: { base: null, variants: [] } },
@@ -154,7 +154,9 @@ const containsRun = (haystack, needle, size) => {
 };
 
 // Evaluate a rendered "3x+ 1" / "-1x- 4" right-hand side at x.
-const rhsAt = (expression, x) => math.evaluate(String(expression).replace(/\s+/g, '').replace(/(\d)x/g, '$1*x'), { x });
+// A fractional slope is printed as a typeset fraction: `\frac{2}{3}x`, `-\frac{1}{4}x`.
+const rhsAt = (expression, x) => math.evaluate(String(expression).replace(/\s+/g, '')
+  .replace(/\\frac\{(-?\d+)\}\{(\d+)\}x/g, '($1/$2)*x').replace(/(\d)x/g, '$1*x'), { x });
 
 const relationHolds = (relation, lhs, rhs) => ({
   '>': lhs > rhs, '>=': lhs >= rhs, '<': lhs < rhs, '<=': lhs <= rhs,
@@ -241,7 +243,7 @@ const singleInequalityOracle = (q) => {
   const side = relation.includes('>') ? 'above' : 'below';
   const r = q.solutionReview;
   const allowed = [0, 1, b, m];
-  const implied = /implied by (-?\d+)\/(\d+)/.exec(q.prompt);
+  const implied = /\\frac\{(-?\d+)\}\{(\d+)\}x.*use its exact rise and run/.exec(q.prompt);
   let rise = null;
   let run = null;
   if (implied) {
@@ -411,7 +413,7 @@ ORACLES['mm_A_3H_v2_system-error-no-overlap'] = (q) => {
 
 ORACLES['mm_A_4A_v2_correlation-negative-noisy'] = (q) => {
   const points = q.points.map((point) => [Number(point.x), Number(point.y)]);
-  assert.equal(+(/the first point is \$\(0,(-?\d+)\)\$/.exec(q.prompt)[1]), points[0][1]);
+  assert.equal(+(/^The first point in this data set is \$\(0,(-?\d+)\)\$/.exec(q.prompt)[1]), points[0][1]);
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
   const xbar = math.mean(xs);
