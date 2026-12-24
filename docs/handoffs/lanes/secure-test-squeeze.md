@@ -1,7 +1,8 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
 - **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). **The owner said yes to five of them on 24 December;** the strip and the two for row 353 still wait. [Which, exactly](#the-owners-yes-of-24-december-q347-against-these-patches)
-- **Newest (17:20 UTC):** **the full suite is green on the landing order** with the four sheet patches and the strip, on main `c31cb695c453` (tree `5327278cb4ca`): 22,490 run, 0 fail, 2 skipped. CI's 82 browser jobs run now on the same order on main `7ce89961f5ce`; which ones wait for the newest main is in the README. They run with the rig that draws in CI's fonts and gives each job its own cache. Main has moved to `5083a3cd6aac`; everything applies, ledger 0.
+- **Newest (24 December, 08:20 UTC):** every run owed on main `df50a21a8c9c` is done and green. The scratchpad patch is free to land; the four sheets wait only for the owner's word on two differences.
+- **23 December, 17:20 UTC:** **the full suite is green on the landing order** with the four sheet patches and the strip, on main `c31cb695c453` (tree `5327278cb4ca`): 22,490 run, 0 fail, 2 skipped. CI's 82 browser jobs run now on the same order on main `7ce89961f5ce`; which ones wait for the newest main is in the README. They run with the rig that draws in CI's fonts and gives each job its own cache. Main has moved to `5083a3cd6aac`; everything applies, ledger 0.
 - **The new patch:** `ASSIGNMENT-SHEET-FORMULAS-FIT`. With large text the reference sheet cut formulas at its edge, on main, and worse with this lane's phone patch held sideways. The three sheet patches land only with it.
 - **For the owner to choose:** [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg).
 - **The two browser jobs that were red** on `0d0883f236ff` (`student-runtime-3`, `pass3-student-screens-2`) **pass** on `5327278cb4ca`, run alone with the cured rig. The reds came while this lane ran other checkouts from the same packages; which of load or shared caches caused them is not known.
@@ -52,7 +53,21 @@ The first contradicts the page's words on small phones. The other three are left
 | `TEST-SCRATCHPAD-KEEPS-DRAWING` | `2d9bd0073882`, **new** | `70b6eae2eb73` | 0, 0 |
 | the scratchpad patch alone, if the four still wait | the same file | `f046e0001557` | 0 |
 
-**On `df50a21a8c9c`** (24 December, 06:05 UTC; its CI had not finished), both with the same sha256: the four `4331df03015b`, the scratchpad patch after them `599cd4c9ff89`, the scratchpad patch alone `326d85482d8f`. Ledger 0 on each step and against main. Nine platform test files pass: 66 of 66 on the scratchpad patch alone, 70 of 70 on both. No file is shared with the nine merges. Two of them meet these screens: 969 (Escape on the graphing calculator) and 959 (the coordinate plane). `TEST-ONE-TOOL-FOR-LARGE-TEXT`, both forms, no longer applies because of 969; it is not approved and needed a new cut anyway. **Every run not started yet uses this main.** The full suite and the emulator commands stand on `60a4f37aa616`.
+**On `df50a21a8c9c`** (24 December, 06:05 UTC), both with the same sha256: the four `4331df03015b`, the scratchpad patch after them `599cd4c9ff89`, the scratchpad patch alone `326d85482d8f`. Ledger 0 on each step and against main. Nine platform test files pass: 66 of 66 on the scratchpad patch alone, 70 of 70 on both. No file is shared with the nine merges. Two of them meet these screens: 969 (Escape on the graphing calculator) and 959 (the coordinate plane). `TEST-ONE-TOOL-FOR-LARGE-TEXT`, both forms, no longer applies because of 969; it is not approved and needed a new cut anyway. **Every run not started yet uses this main.** The full suite and the emulator commands stand on `60a4f37aa616`.
+
+**The runs owed on `df50a21a8c9c` are done (24 December, 08:20 UTC), and CI is green on that main (run 51521541943, read by the lead). The scratchpad patch has nothing left to run.** Browser jobs ran in CI's fonts, with the old rig (before its alarm was changed); no request reached an outside host.
+
+| Run | Scratchpad patch alone, `326d85482d8f` | Both, `599cd4c9ff89` | Main alone, `1219022437d2` |
+| --- | --- | --- | --- |
+| `pass3-secure-screens`, as CI runs it | pass | pass | pass |
+| the same with the still window (not CI) | pass | pass | pass |
+| `pass3-test-cycle-rich-tools` | pass | pass | pass |
+| `student-runtime-2` (graphing calculator, 969) | pass | pass | pass |
+| `secureExamScratchpad.mjs`, by hand | 20 of 20 | 20 of 20 | not run |
+| `assignmentReferenceSheetRoom.mjs`, by hand | no sheet patch in it | 58 of 58 | not run |
+| First load against main, by content | 0 bytes, no file changed | 0 bytes, no file changed | |
+
+**The full suite, tools, plain checks and emulator commands were not run again on this main:** they stand on `60a4f37aa616`, and there the scratchpad patch had the four sheets on top. CI on the pull request has the last word.
 
 **The browser run on `f02804896642` is finished (06:38 UTC): 51 jobs, 46 pass, 5 always red in this rig.** Four are the `forced-colours` jobs, each only on the self-test's `math-fixed-colour` case; their certification test passes. The rig's notes give the newer browser here as the likely cause, not proved. The fifth is `teams-family-emails`: two of its tests answer an outside address themselves and the block marks that; every check passes and nothing left the sealed network. **CI has the last word on these five.** `student-teacher-journeys/teacher` was red once: the browser closed 5 seconds into `recoveryDraftCrossDeviceJourneys.mjs`. Run again with nothing beside it, that test passed, 100 checks. Why the browser closed is not known. It was not run on main alone.
 
@@ -69,7 +84,18 @@ The first contradicts the page's words on small phones. The other three are left
 | Patch | What a teacher sees | Checked in |
 | --- | --- | --- |
 | `TEST-SCRATCHPAD-KEEPS-DRAWING` | nothing new: a teacher's preview keeps no drawing, and a test holds that | not needed, student only |
-| the four sheets | the same sheet a student gets, when a teacher opens one from a question they are reviewing | **neither view yet.** By reading only, no difference is expected: the new view restyles buttons on its Tests and Mastery screens, and the sheet is drawn outside every screen. **Owed on `498674247c56`, classic and new, before the four are ready** |
+| the four sheets | the same sheet a student gets, when a teacher previews a lesson and presses References | **both views, on `df50a21a8c9c`, main and with the four** (below) |
+
+**The teacher's preview, checked 24 December, about 08:15 UTC.** Harness lesson with made-up people, five sizes, main and tree `4331df03015b`. **Classic and new view measured the same at every size.** What the four change for a teacher:
+
+| Size | Main | With the four |
+| --- | --- | --- |
+| 1440 by 900, 1366 by 768, 1024 by 768 | beside the question | no difference |
+| 768 by 1024 | the sheet lies over the question, 10 of its 16 parts reach under it, the answer box's middle is covered | the question moves over, nothing under the sheet |
+| 390 by 844 | the sheet covers the task and the answer box | it takes the lower 42%; task and answer box stay in sight |
+
+- **One new thing, on the phone:** the blue "Teacher review" button now lies over the sheet's lower right corner. On main the sheet covers that button. It hides no formula for good: scrolled to the end, only the line naming the source is partly under it. Students have no such button. [Main and patch at both sizes](secure-test-squeeze/shots/18-teacher-preview-new-view.jpg)
+- **Not checked:** a teacher's phone held sideways, large text in the preview, and other places a teacher may open a question.
 
 **The risk left:** three pull requests moved main under most of that run (`QuestionEngine.jsx`, `RichQuestionRuntime.jsx`, `App.css` and `tokens.css` among them). Only the browser jobs that open a secure Test or the reference sheet run again here; CI on the pull request has the last word on the rest.
 
@@ -87,7 +113,7 @@ The first contradicts the page's words on small phones. The other three are left
 
 **The scratchpad patch's full suite on this main ran with the four on top, not alone.**
 
-**Still owed, on the approved set without the strip, on the newest main** (the full suite, tools, plain checks and emulator commands are done): the browser jobs that load a file the strip or the scratchpad patch changes, `secureExamNavigation` as CI runs it and with the still window (main alone too), and first-load bytes.
+**Nothing more is owed on the approved set** unless main moves: see the table for `df50a21a8c9c` above.
 
 **The 27 browser jobs to repeat on the approved set,** decided by following each check's imports to the three files that differ (`AssignmentReferenceSheet.jsx`, `SecureExamContainer.jsx`, `RichQuestionRuntime.jsx`). A job is in if its page loads the scratchpad files at once, or if it opens a secure Test or the STAAR screen, which load one of the files when opened:
 - every `accessibility-certification` job but the keyboard sweeps and the teacher accessibility sweeps
@@ -245,6 +271,7 @@ In `secure-test-squeeze/rig/`, built from the first-hour and Safari lanes' rigs.
 | --- | --- | --- | --- | --- | --- |
 | Digital SAT practice test with a wide tool in it, 1400 wide and up, tools left open while moving (row 353) | The question is one word a line, or a tool covers its start | yes | student, once a practice test has such a question | `src/components/assessment/examToolDrawerHooks.js` (patch 1) | made-up student and question |
 | Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-QUESTION`) | found by this lane's audit, made-up lesson |
+| Phone, a teacher previews a lesson and presses References, with the four sheet patches | The blue "Teacher review" button lies over the sheet's lower right corner; the formulas scroll clear of it | no | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx:587` (its place on the screen) | harness lesson with made-up people |
 | Phone, ordinary assignment, press References | The sheet covers the whole question, so formulas and numbers are never seen together | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-ON-A-PHONE`) | made-up lesson |
 | The same sheet, phone, text at 200% | A long formula runs past the right edge of the sheet | no | student | the same file | made-up lesson |
 | My Math Path, Corrections or Recovery: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | `PathSessionPlayer.jsx`, `TestCycleCorrections.jsx` and `SectionRecoveryRunner.jsx:264` give the scratchpad nowhere to keep pages | made-up questions |

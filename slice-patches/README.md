@@ -4,6 +4,8 @@ A safeguard with two forms of one change (below), and six separate ones at the e
 
 **24 December: the owner said yes (Q347) to the four sheet patches (`FOUR-JOINED`) and to `TEST-SCRATCHPAD-KEEPS-DRAWING`.** The strip, patch 1 and form 2 are not in that yes and still wait. "Waits for the owner" further down is older than this line. The scratchpad patch was cut again for main `498674247c56`: `2d9bd007388237694c59904dfec9337bf4df6c4c67de59c5b521ca926cb6e68d`, tree `f046e0001557` alone on that main, `70b6eae2eb73` after the four. Only a ledger record differs from `3b2dc93ef8b0`, which the rest of this page describes. `TEST-SCRATCHPAD-KEEPS-DRAWING-AFTER-SHEETS` is dead. [The table](../docs/handoffs/lanes/secure-test-squeeze.md#the-owners-yes-of-24-december-q347-against-these-patches)
 
+**On main `df50a21a8c9c`** both approved patches apply with the same sha256 (trees `326d85482d8f` scratchpad alone, `4331df03015b` the four, `599cd4c9ff89` both), and every run owed there is green. [Results](../docs/handoffs/lanes/secure-test-squeeze.md#the-owners-yes-of-24-december-q347-against-these-patches)
+
 Main has moved since most were cut. [Where each stands on the newest main](#on-the-newest-main).
 
 Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then form 2, as two pull requests. **Form 1 is withdrawn** and kept on file only. Patch 1 and form 2 wait for the owner's yes.
