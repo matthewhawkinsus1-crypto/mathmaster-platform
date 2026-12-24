@@ -6,7 +6,7 @@
 
 | Patch | Row | Covered? | What the owner's pages say, and what the patch does |
 | --- | --- | --- | --- |
-| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `c74ca7383ddc` | 167 | **Yes,** this exact file is named | The same: each line a card, words wrap, buttons as wide as the card, only under 768 pixels, no words changed |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `c74ca7383ddc` | 167 | **Yes,** this exact file is named. It applies only after landing file 04, which is on the integrator's account | The same: each line a card, words wrap, buttons as wide as the card, only under 768 pixels, no words changed |
 | `BELL-SCHEDULE-PHONE` `8c5e8caaaa53` | 446, part | **Yes,** this exact file is named | The same: each period a card with its times in sight, only under 768, no words changed |
 | A, `VERDICT-READABLE-IN-DARK` `2c66b6dcf519`; after the 26, `bdccc3150c07` | 475 | **Yes.** The first file is named; the second differs in a ledger record only | The page names "Incorrect — review below". The patch cures "Almost — review below" in the same place too |
 | B, `VERDICT-IN-SIGHT-ON-A-PHONE` `185975bf8859` | 476, option A | **Yes on a phone,** this exact file is named. **Two things it also does are not on the page,** below | On a phone the page stops at the verdict, with the student's own answer under it. No new cut is needed for that |
@@ -82,7 +82,7 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **First load, against main `5083a3cd6aac`,** by content: the whole ruled order adds nothing. Sign-in 0 bytes; student home and teacher home each 502 bytes less (74 less compressed), which is the 26. **Against the 26 alone, A, B, the bar patch and L together: 0 bytes, no file changed.**
 
-**The emulator suites were begun here on `494627bb618f` and stopped after one minute or two,** when the lead ruled that the tree to deliver is `b7037f41988d`. They run there, one at a time, each in a network with no way out.
+**The emulator suites were begun here on `494627bb618f` and stopped after about three minutes, with none finished,** when the lead ruled that the tree to deliver is `b7037f41988d`. They run there, one at a time, each in a network with no way out.
 
 - **The squeeze lane's tree does hold these exact patches.** Its two sheet files (`3294c5909dba…` and `c4eeaecd69c3…`), applied to my trees, give its own top trees: `191d9e97daca` becomes `1d73a31df128` on main `7ce89961f5ce`, and `494627bb618f` becomes `f65920f80845` on `5083a3cd6aac`. My trees are made from A `bdccc3150c07…`, B `185975bf8859…`, the bar patch `039301c24a2d…` and L `b51a6fc93602…`.
 - Its finished emulator run is on `1d73a31df128`. The one on the newest main was not in when my suite ended, so by the lead's rule I run them myself.
