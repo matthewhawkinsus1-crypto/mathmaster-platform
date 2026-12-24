@@ -2,9 +2,10 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 24 December 2026, 01:30 UTC: every patch in both teacher views
+## 24 December 2026, 01:26 UTC: every patch in both teacher views
 
 Checked on `498674247c56`: **classic and new, all twelve.** Rows 37 and 53 on their own tree `744645f5a4cb`, at 1366 and 390 wide; the ten held ones with all twelve on together, at 1366 only. The real app on the repository's in-memory teacher harness, with made-up people. A call to a real Firebase host was refused and logged before any page of the app was opened; after that no page asked for another host, and there were no page errors. Words were compared by program. This was not run in CI's fonts, so it says nothing about layout there.
+Parts of it ran beside the browser list, so any new red there from 01:16 to 01:26 is run again alone.
 
 | Patch | Classic view | New view | Same? |
 | --- | --- | --- | --- |
