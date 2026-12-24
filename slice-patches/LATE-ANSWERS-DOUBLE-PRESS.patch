@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/late-answers-double-press.md b/docs/plans/switch-ledger/notes/late-answers-double-press.md
 new file mode 100644
-index 0000000000..d89733e716
+index 0000000000..30da047b90
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-answers-double-press.md
 @@ -0,0 +1,15 @@
@@ -10,7 +10,7 @@ index 0000000000..d89733e716
 +
 +**What was wrong:** not counting a late answer is final, so the list asks "This cannot be undone here. Yes, do not count / Cancel". The question took the place of the button that asked: the keyboard was already on "Yes", and on the classic Home at laptop width "Yes" came up under the pointer. Enter twice, Enter held down, Space twice, or a double click where "Yes" came up made the decision, for every answer in the row.
 +
-+**What changes:** The row stays exactly as it is, and the question opens on a line of its own under it. A second click lands on "Do not count" again and does nothing. The keyboard goes to Cancel, which comes before "Yes" now; a double or a held key does nothing there; and Cancel gives the keyboard back to "Do not count".
++**What changes:** the row stays exactly as it is, and the question opens on a line of its own under it. For the 0.6 seconds after it opens, no press in the list is heard, so a double press does nothing wherever it lands: another row's question may close above and move the rows. A held key does nothing either. The keyboard goes to Cancel, which comes before "Yes" now, without the page jumping, and Cancel gives it back to "Do not count". The pause and the still page are audit three's: without them a double click at the foot of the window marked another student's answers.
 +
 +**What does not:** what counting or not counting does, what is sent, and "Count them", which still counts at once.
 +
@@ -20,27 +20,27 @@ index 0000000000..d89733e716
 +
 +Held by `tests/platform/lateAnswersDoublePress.test.mjs` and, with real keys and clicks in both teacher views, `tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs` (both red without the change). No workflow runs the second one yet.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
-index 4695a144f7..32ca61780d 100644
+index 4695a144f7..736cd7eaf4 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
 @@ -1,3 +1,11 @@
  [
 -{"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +{"key":"0afe9b80bd9e8e34","at":"+6","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
-+{"key":"0b472b938f966505","at":"+29","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
-+{"key":"0cde1f9cc6bc59f6","at":"+122,8","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
-+{"key":"15fb048dcc09389f","at":"+13,3","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
-+{"key":"165bdc8b688b634f","at":"+110,2","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
-+{"key":"2598ad3c5e0e5ee1","at":"+108","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
-+{"key":"3ba8c022cb37a8a4","at":"+117,4","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"15baf18046322b4d","at":"+13,9","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"165bdc8b688b634f","at":"+120,2","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"3ba8c022cb37a8a4","at":"+127,4","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
 +{"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"9cfd585dcbff8a19","at":"+75,15","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"}
++{"key":"79fe0e8b0cdbb510","at":"+118","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"83c724537442524f","at":"+35","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"c6f467f3912c1c18","at":"+132,8","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"},
++{"key":"ed1c75d6fdb55f8d","at":"+81,19","box":"d","what":"\"Do not count\" asks first and a double press never answers (accessibility review, P61); notes/late-answers-double-press.md"}
  ]
 diff --git a/src/components/teacher/LateAnswersPanel.jsx b/src/components/teacher/LateAnswersPanel.jsx
-index 9f66237246..8165751352 100644
+index 9f66237246..2886c73b87 100644
 --- a/src/components/teacher/LateAnswersPanel.jsx
 +++ b/src/components/teacher/LateAnswersPanel.jsx
-@@ -3,13 +3,16 @@
+@@ -3,13 +3,22 @@
   * teacher counts them. The server decides what is listed and what counting
   * does (functions/gradingFunctions.js reviewLateAnswers).
   */
@@ -52,48 +52,58 @@ index 9f66237246..8165751352 100644
  import './next/teacherNext.css';
  import { LATE_ANSWERS_PER_REQUEST, decisionText, groupLateAnswers, questionsText } from '../../platform/teacher/lateAnswers.js';
  
-+// How soon a second press of a key is the first one's double.
++// How soon a second press is the first one's double.
 +const SAME_PRESS_MS = 600;
++// The keyboard to a button, and no more of the page moved than it takes to show it: a plain focus() scrolls it to the
++// middle of the window, with another student's row under a pointer still clicking.
++const takeKeyboard = (button) => {
++  button?.focus({ preventScroll: true });
++  button?.scrollIntoView({ block: 'nearest' });
++};
 +
  const clock = (value) => (value ? new Date(value).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'an unknown time');
  
  /**
-@@ -23,6 +26,7 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+@@ -23,6 +32,7 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
    const [asking, setAsking] = useState('');
    const [notice, setNotice] = useState('');
    const latest = useRef(0);
-+  const asked = useRef({ at: 0, by: null });
++  const asked = useRef({ at: -SAME_PRESS_MS, by: null });
  
    const load = useCallback(async () => {
      latest.current += 1;
-@@ -68,6 +72,21 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+@@ -68,6 +78,25 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
      await load();
    };
  
 +  // "Do not count" is final, so the press that asks never answers. The question is a line of its own under the row,
-+  // which stays as it was: a second click lands on "Do not count" again. The keyboard goes to Cancel, where a double
-+  // or a held press does nothing, and comes back from it.
++  // which stays as it was, and for a moment the whole list hears no press: a question open above closes as this one
++  // opens, so other buttons can come under the pointer. The keyboard goes to Cancel, and comes back from it.
 +  const ask = (event, key) => {
 +    if (asking === key) return;
 +    asked.current = { at: performance.now(), by: event.currentTarget };
 +    setAsking(key);
 +  };
 +  const cancel = () => {
-+    if (performance.now() - asked.current.at < SAME_PRESS_MS) return;
 +    setAsking('');
 +    asked.current.by?.focus();
++  };
++  const ignoreDouble = (event) => {
++    if (performance.now() - asked.current.at >= SAME_PRESS_MS) return;
++    event.preventDefault();
++    event.stopPropagation();
 +  };
 +  const ignoreHeldKey = (event) => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); };
 +
    if (quiet && !notice && rows.length === 0 && state.status !== 'failed') return null;
    return (
      <section aria-labelledby="late-answers-title" className="tn-needs">
-@@ -86,27 +105,28 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
+@@ -86,27 +115,28 @@ export default function LateAnswersPanel({ classIds = [], identityIndex = null,
        {state.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={load}>Try again</button></p>}
        {state.status === 'ready' && rows.length === 0 && <p className="tn-empty">No answer is waiting.</p>}
        <p role="status" className="tw-small">{notice}</p>
 -      <ul className="tn-needs__list">
-+      <ul className="tn-needs__list" onKeyDown={ignoreHeldKey}>
++      <ul className="tn-needs__list" onClickCapture={ignoreDouble} onKeyDown={ignoreHeldKey}>
          {rows.map((row) => (
 -          <li key={row.key} className="tn-needs__row">
 +          <Fragment key={row.key}>
@@ -123,7 +133,7 @@ index 9f66237246..8165751352 100644
 +          {asking === row.key && (
 +            <li className="tn-needs__row" style={{ justifyContent: 'flex-end' }}>
 +              <span className="tw-small">This cannot be undone here.</span>
-+              <button type="button" className="tw-btn tw-btn--sm" autoFocus disabled={Boolean(busy)} onClick={cancel}>Cancel</button>
++              <button type="button" className="tw-btn tw-btn--sm" ref={takeKeyboard} disabled={Boolean(busy)} onClick={cancel}>Cancel</button>
 +              <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => decide(row, false)}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
 +            </li>
 +          )}
@@ -163,10 +173,10 @@ index 471782aaea..619c6166f4 100644
        .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
 diff --git a/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
 new file mode 100644
-index 0000000000..28c854f061
+index 0000000000..c6b62f10a3
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/lateAnswersDoublePress.mjs
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,185 @@
 +// "DO NOT COUNT" ASKS FIRST, HOWEVER IT IS PRESSED (WCAG 3.3.4) — in the real app, with real keys and clicks.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -179,8 +189,9 @@ index 0000000000..28c854f061
 +// not count / Cancel" first. The question once came up under the same button: Enter twice, Enter held down, Space twice or a
 +// double click answered it. Here each of those leaves the answer waiting and the question open, the keyboard on Cancel if a
 +// key asked; a press meant for "Yes" still works; Cancel gives the keyboard back; and at any width "Do not count" stays
-+// where it was pressed, with "Yes" never drawn over it. The classic Home and the new view's To review, 1366 and 390
-+// wide, light and dark.
++// where it was pressed, with "Yes" never drawn over it. Then a dozen rows: another row's question open above, and the
++// button at the window's foot, where the page once jumped and the second click marked another student's answers (audit
++// three). The classic Home and the new view's To review, 1366 and 390 wide, light and dark.
 +import path from 'node:path';
 +import { newSchoolContext } from './schoolClock.mjs';
 +
@@ -194,6 +205,7 @@ index 0000000000..28c854f061
 +let passed = 0;
 +const expect = (label, condition, detail) => { if (condition) passed += 1; else findings.push(`${label}: ${detail}`); };
 +const RECEIPT = 'studentSubmissionReceipts/late-double';
++const EVERY = Array.from({ length: 12 }, (_, at) => (at ? `${RECEIPT}-${at + 1}` : RECEIPT));
 +const NEW_VIEW = 'mathmaster:newTeacherView:harness-teacher-uid';
 +
 +const open = async (view, viewport, colorScheme) => {
@@ -203,16 +215,16 @@ index 0000000000..28c854f061
 +  await page.goto(`${PAGE}?reset=1&p3Over=1`, { timeout: 180_000 });
 +  const nav = page.locator(view === 'new' ? 'nav[aria-label="Teacher places"]' : 'nav[aria-label="Teacher dashboard navigation"]');
 +  await nav.waitFor({ state: 'attached', timeout: 120_000 });
-+  const hold = () => page.evaluate((receipt) => {
++  const hold = (receipts) => page.evaluate((held) => {
 +    const store = window.__mmHarnessStore;
-+    const studentId = store.paths('grades/').find((entry) => store.get(entry).classId === 'c-alg2-p3').split('/')[1];
++    const students = [...new Set(store.paths('grades/').filter((entry) => store.get(entry).classId === 'c-alg2-p3').map((entry) => entry.split('/')[1]))];
 +    const closedAt = Date.now() - 2 * 3_600_000;
-+    store.set(receipt, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId: 'a-yesterday', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 3_600_000 });
-+  }, RECEIPT);
++    held.forEach((receipt, at) => store.set(receipt, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId: students[at % 3], assignmentId: ['a-yesterday', 'a-today', 'late-third', 'late-fourth'][Math.floor(at / 3)], questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 3_600_000 + at * 1000 }));
++  }, receipts);
 +  await page.getByRole('heading', view === 'new' ? { name: /^Good (morning|afternoon|evening)$/ } : { name: 'Live Class', exact: true }).waitFor({ timeout: 120_000 });
 +  // The panel asks for its list as it is opened: leave it and come back.
-+  const show = async () => {
-+    await hold();
++  const show = async (receipts = [RECEIPT]) => {
++    await hold(receipts);
 +    if (view === 'new') {
 +      await nav.locator('button[data-place="home"]').first().evaluate((button) => button.click());
 +      await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
@@ -225,10 +237,10 @@ index 0000000000..28c854f061
 +      await nav.locator('button[title="Home"]').evaluate((button) => button.click());
 +    }
 +    const button = page.locator('section[aria-labelledby="late-answers-title"] li').getByRole('button', { name: 'Do not count', exact: true });
-+    await button.waitFor({ timeout: 30_000 });
++    await button.nth(receipts.length - 1).waitFor({ timeout: 30_000 });
 +    // Nothing is moving under the pointer.
 +    await page.waitForTimeout(700);
-+    await button.scrollIntoViewIfNeeded();
++    await button.first().scrollIntoViewIfNeeded();
 +    return button;
 +  };
 +  return { context, page, show };
@@ -306,6 +318,44 @@ index 0000000000..28c854f061
 +    expect(`${view} ${width}`, Math.abs(after.x - box.x) < 1 && Math.abs(after.y - box.y) < 1, `"Do not count" moved from under the pointer (${after.x < 0 ? 'it is gone' : JSON.stringify([box, after].map((b) => [b.x, b.y].map(Math.round)))})`);
 +    expect(`${view} ${width}`, !over, `"Yes" is drawn over where "Do not count" was (${JSON.stringify([box, yes].map((b) => [b.x, b.y, b.width, b.height].map(Math.round)))})`);
 +  }
++
++  // A dozen rows wait. No double click, wherever it lands, decides for any of them.
++  await page.evaluate((receipt) => window.__mmHarnessStore.set(receipt, { disposition: 'accepted' }), RECEIPT);
++  const decided = () => page.evaluate((receipts) => receipts.map((receipt) => window.__mmHarnessStore.get(receipt).disposition).filter((is) => is !== 'held-for-teacher').join(), EVERY);
++  const PLACES = { 'left edge': (box) => box.x + 4, middle: (box) => box.x + box.width / 2, 'right edge': (box) => box.x + box.width - 4 };
++  // Another row's question open above: it closes as this one opens, and the rows below it move up a line.
++  await page.setViewportSize({ width: 1366, height: 900 });
++  for (const [place, x] of Object.entries(PLACES)) {
++    for (const [first, then] of [[0, 1], [0, 2], [1, 2], [2, 0]]) {
++      const buttons = await show(EVERY);
++      await buttons.nth(first).click();
++      await page.waitForTimeout(900);
++      const box = await buttons.nth(then).boundingBox();
++      await page.mouse.dblclick(x(box), box.y + box.height / 2);
++      await page.waitForTimeout(900);
++      expect(`${view}, row ${first + 1} asked, row ${then + 1} double-clicked at its ${place}`, await decided() === '', `an answer was decided (${await decided()})`);
++      expect(`${view}, row ${first + 1} asked, row ${then + 1} double-clicked at its ${place}`, await buttons.evaluateAll((all, at) => all[at]?.getAttribute('aria-expanded'), then) === 'true', 'its question is not open');
++    }
++  }
++  // The button at the window's foot: its question opens below the window, and the page moves up by that line at
++  // most. A jump would bring another student's buttons under the pointer.
++  for (const height of [768, 700, 640, 560]) {
++    await page.setViewportSize({ width: 1366, height });
++    for (const above of [0, 5]) {
++      const buttons = await show(EVERY);
++      await buttons.first().evaluate((button, gap) => { button.scrollIntoView({ block: 'end' }); window.scrollBy(0, gap); }, above);
++      await page.waitForTimeout(200);
++      const box = await buttons.first().boundingBox();
++      const where = `${view} ${height} high, the button ${Math.round(height - box.y - box.height)} px from the foot`;
++      await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
++      await page.waitForTimeout(900);
++      expect(where, await decided() === '', `an answer was decided (${await decided()})`);
++      const [moved] = await buttons.evaluateAll((all, from) => all.map((one) => Math.round(from - one.getBoundingClientRect().y)), box.y);
++      expect(where, Math.abs(moved) <= 60, `the page jumped by ${moved} px`);
++      const cancel = (await page.getByRole('button', { name: 'Cancel', exact: true }).evaluateAll((all) => all.map((one) => { const { y, height: tall } = one.getBoundingClientRect(); return { y, height: tall }; })))[0];
++      expect(where, cancel && cancel.y >= 0 && cancel.y + cancel.height <= height, 'the question is out of sight');
++    }
++  }
 +  await context.close();
 +}
 +await browser.close();
@@ -314,10 +364,10 @@ index 0000000000..28c854f061
 +process.exit(findings.length ? 1 : 0);
 diff --git a/tests/platform/lateAnswersDoublePress.test.mjs b/tests/platform/lateAnswersDoublePress.test.mjs
 new file mode 100644
-index 0000000000..e42ae23c59
+index 0000000000..264269ef70
 --- /dev/null
 +++ b/tests/platform/lateAnswersDoublePress.test.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,105 @@
 +// "DO NOT COUNT" ASKS FIRST, AND THE PRESS THAT ASKS NEVER ANSWERS (accessibility review, P61; WCAG 3.3.4).
 +//
 +// Not counting a late answer is final. The question once took the place of the button that asked, so a double press
@@ -373,19 +423,35 @@ index 0000000000..e42ae23c59
 +  assert.deepEqual(labels(view), ['Count them', 'Do not count']);
 +  press('Do not count');
 +  assert.deepEqual(labels(view), ['Count them', 'Do not count', 'Cancel', 'Yes, do not count']);
-+  assert.equal(button('Cancel').props.autoFocus, true);
++  // By hand and not by autoFocus, which scrolls Cancel to the middle of the window: the second click of a double then
++  // fell on another student's "Count them" (audit three).
++  assert.equal(button('Cancel').props.autoFocus, undefined);
++  const calls = [];
++  button('Cancel').props.ref({ focus: (how) => calls.push(['focus', how]), scrollIntoView: (how) => calls.push(['scrollIntoView', how]) });
++  assert.deepEqual(calls, [['focus', { preventScroll: true }], ['scrollIntoView', { block: 'nearest' }]]);
 +  assert.equal(button('Do not count').props['aria-expanded'], true);
 +  // A line of its own under the row: with the buttons unmoved, a second click cannot reach it.
 +  const lines = every(view.output, (node) => node.type === 'li').map((line) => every(line, (node) => node.type === 'button').map((node) => node.props.children));
 +  assert.deepEqual(lines, [['Count them', 'Do not count'], ['Cancel', 'Yes, do not count']]);
 +});
 +
-+test('a second press, on the button or on Cancel, leaves the question open and decides nothing', async (t) => {
++// The whole list, not Cancel alone: a question open above closes as this one opens, and the rows move under the pointer
++// (audit three). Caught on the way down, before any button hears it.
++test('for a moment after the question opens the whole list hears no click; then it does', async (t) => {
 +  const { view, press, later } = await open(t);
++  const heard = () => {
++    let stops = 0;
++    const stop = () => { stops += 1; };
++    every(view.output, (node) => node.type === 'ul')[0].props.onClickCapture({ preventDefault() {}, stopPropagation: stop });
++    return stops === 0;
++  };
++  assert.equal(heard(), true);
 +  press('Do not count');
-+  later(120);
++  const said = [0, 120, 250, 229].map((ms) => { later(ms); return heard(); });
++  assert.deepEqual(said, [false, false, false, false]);
++  later(1);
++  assert.equal(heard(), true);
 +  press('Do not count');
-+  press('Cancel');
 +  assert.equal(labels(view).length, 4);
 +  assert.deepEqual(globalThis.__late.decided, []);
 +});
