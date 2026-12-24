@@ -4,6 +4,8 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 
 | File | sha256 starts | What it is | Use it? | Seen by the audit | Owner's yes |
 |---|---|---|---|---|---|
+| `export-says-late-answers-wait.patch` | `b0b2fc9a865e` | Grade Export says when a late answer waits (P82) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
+| `grades-say-late-answer-waits.patch` | `2d3ede31c492` | The student's Grades says so too (P81) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `assign-to-class-dead-end.patch` | `3d6f623687d8` | Assign to class (finding 2) | **ON MAIN** through #922; nothing left to land | Yes: TAKE | Yes, Q203 |
 | `assign-to-class-focus-on-1c.patch` | `327429d16548` | The keyboard starts in the first box | **USE**, once #901 and #922 are both in, with their shared record sorted by key | Yes: confirmed, with both trees | Not yet |
 | `assign-to-class-focus-over-926.patch` | `46646fc0082f` | The row above on main `498674247c56` (#925, #926), where its ledger records met others. Only the records are joined; code and tests are the same | **USE this one** on that main and later. Ledger 0; it applies with the ten and with the other two re-cuts. Its browser checks: by the audit, next column | Yes: TAKE once the owner says yes; journey N passes there | Not yet |

@@ -1,0 +1,341 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index eb6ea0cbf..d45bb209d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -1,22 +1,32 @@
+ [
+ {"key":"044224bc783d3a75","at":"+497,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"0cd6de0686ae97d3","at":"+162","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
+ {"key":"1145d765bd9b4ec7","at":"+938","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"14764bcd63ca8dfd","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1bef53433f2aae56","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
++{"key":"2fd18213f2ab4dc4","at":"+1032,3","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"4a1a0ce12416359e","at":"+135,3","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"9074db1a4cef13b4","at":"+124","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
++{"key":"9204159209a49d2b","at":"+1060,2","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
++{"key":"93d2e45b9e3310b2","at":"+621,6","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
++{"key":"945bb34e5c34b349","at":"+541,3","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"b5f170607b2f74e0","at":"+54,2","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
++{"key":"bc3559586db47d28","at":"+604","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"eee24e18b3722727","at":"+899,2","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
++{"key":"efb337c63e7f577a","at":"+164","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"},
+ {"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/useExportLateAnswers.js.json b/docs/plans/switch-ledger/src/components/teacher/useExportLateAnswers.js.json
+new file mode 100644
+index 000000000..9174e90ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/useExportLateAnswers.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e144deefb9b34538","at":"+1,38 (added)","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/exportLateAnswers.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/exportLateAnswers.js.json
+new file mode 100644
+index 000000000..2e916de77
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/exportLateAnswers.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"46f8444b69f6612a","at":"+1,54 (added)","box":"a","what":"Grade Export names the students whose late answer waits for the teacher, and says where to decide; no grade, file or button changes. Needs the owner's yes"}
++]
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index fcf4ef6d7..6680708ea 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -51,6 +51,8 @@ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+ import useGradeTransferUnits from './useGradeTransferUnits.js';
++import useExportLateAnswers from './useExportLateAnswers.js';
++import { lateAnswersLine, lateStudentsOf, readyDetail, reviewLateLine } from '../../platform/gradeTransfer/exportLateAnswers.js';
+ import { lessonsSynced, lessonsToRelabel, syncedWords } from '../../platform/teacher/nextView/filesModel.js';
+ import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
+ import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
+@@ -119,6 +121,7 @@ const NO_STUDENTS = Object.freeze([]);
+  */
+ const ExportRow = memo(function ExportRow({
+   unit, summary, checked, canSelect, busy, stateLoaded, periodLabel, peopleLabels, actions, opensAssignment, opensGrades, synced = false,
++  lateStatus, lateLabels = '', newView = false,
+ }) {
+   const { toggleSelected, openReview, markUploaded, downloadAgain, onOpenAssignment, onOpenGrades } = actions;
+   const status = synced ? SYNCED.row : exportStatusLabel(summary);
+@@ -129,6 +132,9 @@ const ExportRow = memo(function ExportRow({
+     .some((part) => part.state === TRANSFER_STATE.UPDATE_REQUIRED && (part.rows || []).length > 0);
+   const people = unitPeople(unit);
+   const names = peopleLabels ? peopleLabels.split(NAME_SEPARATOR) : [];
++  const lateNames = lateLabels ? lateLabels.split(NAME_SEPARATOR) : [];
++  const lateLine = lateAnswersLine({ names: lateNames, newView });
++  const detail = (summary?.status === EXPORT_STATUS.READY && !synced && readyDetail({ status: lateStatus, names: lateNames })) || status.detail;
+   return (
+     <div className="tw-export-row" data-export-status={summary?.status}>
+       <input
+@@ -153,8 +159,9 @@ const ExportRow = memo(function ExportRow({
+           {summary?.fullRowCount || 0} finalized grade{summary?.fullRowCount === 1 ? '' : 's'}
+           {unit.extensionCount > 0 && <> · {unit.extensionCount} held for extensions</>}
+           {summary?.exportCount > 0 && <> · exported {summary.exportCount} time{summary.exportCount === 1 ? '' : 's'}</>}
+-          {' · '}{status.detail}
++          {' · '}{detail}
+         </div>
++        {lateLine && <div className="tw-export-row__meta tw-strong" data-late-answers={lateNames.length}>{lateLine}</div>}
+         {people.length > 0 && (
+           <details style={{ marginTop: 4 }}>
+             <summary className="tw-small tw-link" style={{ display: 'inline' }}>Held back, excused or needing review ({people.length})</summary>
+@@ -531,6 +538,9 @@ export default function GradeTransferCenter({
+   // ID 101410" rather than the bare id.
+   const identityIndex = useMemo(() => studentIdentityIndexFor(students || []), [students]);
+   const personLabel = useCallback((row) => transferStudentLabel(row, identityIndex), [identityIndex]);
++  // Late answers that wait for the teacher are in no grade yet: the lesson and the review step say so.
++  const late = useExportLateAnswers(!view || view === 'files' ? authorizedClassIds.join('|') : '');
++  const lateNamesOf = (unit) => lateStudentsOf(late.byLesson, unit).map((studentId) => personLabel({ studentId }));
+   // The TEAMS gradebook copy names its students by district ID only.
+   const studentIdBySis = useMemo(() => studentIdsBySis(projectedStudents, authoritativeSisStudentId), [projectedStudents]);
+   const studentIdForSis = useCallback((sis) => studentIdBySis.get(String(sis ?? '').trim()) || '', [studentIdBySis]);
+@@ -591,6 +601,7 @@ export default function GradeTransferCenter({
+   });
+ 
+   const openReview = (requested, title) => {
++    late.reload(); // One may have arrived since the list was drawn.
+     // The list as the records are now, not as it was last drawn: a grade
+     // that changed a moment ago is in the file.
+     const current = new Map(currentList().units.map((unit) => [unit.key, unit]));
+@@ -607,6 +618,12 @@ export default function GradeTransferCenter({
+     setPlan({ ...built, title, packageId: id('package') });
+   };
+ 
++  const planLate = plan ? reviewLateLine({
++    status: late.status,
++    lessons: plan.entries.map(({ unit }) => ({ title: plan.entries.length === 1 ? unit.assignmentTitle : `${unit.classLabel} · ${unit.assignmentTitle}`, names: lateNamesOf(unit) })),
++    newView: view === 'files',
++  }) : '';
++
+   const runExport = async () => {
+     if (!plan) return;
+     setBusy(true);
+@@ -1012,6 +1029,9 @@ export default function GradeTransferCenter({
+               opensAssignment={Boolean(onOpenAssignment)}
+               opensGrades={Boolean(onOpenGrades)}
+               synced={synced.has(unit.key)}
++              lateStatus={late.status}
++              lateLabels={lateNamesOf(unit).join(NAME_SEPARATOR)}
++              newView={view === 'files'}
+             />
+           ))}
+         </section>
+@@ -1037,7 +1057,8 @@ export default function GradeTransferCenter({
+             <dt>Assignments</dt><dd>{plan.assignmentTitles.length === 1 ? plan.assignmentTitles[0] : `${plan.assignmentTitles.length} assignments`}</dd>
+             {plan.periodLabels.length > 0 && <><dt>Marking period</dt><dd>{plan.periodLabels.join(', ')}</dd></>}
+             <dt>Files</dt><dd>{plan.fileCount} CSV file{plan.fileCount === 1 ? '' : 's'} · {plan.gradeCount} student grade{plan.gradeCount === 1 ? '' : 's'}</dd>
+-            <dt>Held back</dt><dd>{plan.withheld.length ? `${plan.withheld.length} with an active extension (${plan.withheld.map(personLabel).join(', ')})` : 'None'}</dd>
++            {(plan.withheld.length > 0 || !planLate) && <><dt>Held back</dt><dd>{plan.withheld.length ? `${plan.withheld.length} with an active extension (${plan.withheld.map(personLabel).join(', ')})` : 'None'}</dd></>}
++            {planLate && <><dt>Late answers</dt><dd data-late-answers>{planLate}</dd></>}
+             {plan.excused.length > 0 && <><dt>Excused</dt><dd>{plan.excused.length} (no numeric grade is sent)</dd></>}
+             <dt>In {EXPORT_WORDS.gradebook}</dt><dd>{!plan.overwrite
+               ? 'Answer NO to “Overwrite existing grades?” — first export for these files.'
+diff --git a/src/components/teacher/useExportLateAnswers.js b/src/components/teacher/useExportLateAnswers.js
+new file mode 100644
+index 000000000..5b9ae0864
+--- /dev/null
++++ b/src/components/teacher/useExportLateAnswers.js
+@@ -0,0 +1,38 @@
++import { useCallback, useEffect, useRef, useState } from 'react';
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../firebase.js';
++import { LATE_ANSWER_CLASSES_PER_REQUEST, LATE_CHECK, studentsWithLateAnswers } from '../../platform/gradeTransfer/exportLateAnswers.js';
++
++// listLateAnswers (services/persistenceRecoveryService.js), asked here: sharing that file with this screen named it in
++// the first load's list of files.
++const listLateAnswers = async (classIds) => (await httpsCallable(functions, 'reviewLateAnswers')({ action: 'list', classIds })).data;
++
++/**
++ * The late answers waiting in these classes, for the Grade Export screen.
++ * `classKey` is the class ids joined by "|"; '' asks for nothing. `reload` asks again.
++ */
++export default function useExportLateAnswers(classKey) {
++  const [state, setState] = useState({ status: LATE_CHECK.LOADING, byLesson: null });
++  const latest = useRef(0);
++  const reload = useCallback(async () => {
++    latest.current += 1;
++    const request = latest.current;
++    const ids = classKey ? classKey.split('|') : [];
++    setState((current) => ({ ...current, status: LATE_CHECK.LOADING }));
++    try {
++      const parts = [];
++      for (let at = 0; at < ids.length; at += LATE_ANSWER_CLASSES_PER_REQUEST) parts.push(ids.slice(at, at + LATE_ANSWER_CLASSES_PER_REQUEST));
++      const lists = await Promise.all(parts.map((classIds) => listLateAnswers(classIds)));
++      // A list cut short cannot say that a lesson has none.
++      const status = lists.some((list) => list.truncated) ? LATE_CHECK.FAILED : LATE_CHECK.READY;
++      if (request === latest.current) setState({ status, byLesson: studentsWithLateAnswers(lists.flatMap((list) => list.answers)) });
++    } catch {
++      if (request === latest.current) setState({ status: LATE_CHECK.FAILED, byLesson: null });
++    }
++  }, [classKey]);
++  useEffect(() => {
++    reload();
++    return () => { latest.current += 1; };
++  }, [reload]);
++  return { ...state, reload };
++}
+diff --git a/src/platform/gradeTransfer/exportLateAnswers.js b/src/platform/gradeTransfer/exportLateAnswers.js
+new file mode 100644
+index 000000000..1f680310d
+--- /dev/null
++++ b/src/platform/gradeTransfer/exportLateAnswers.js
+@@ -0,0 +1,54 @@
++/*
++ * LATE ANSWERS THAT WAIT FOR THE TEACHER, BESIDE THE GRADES BEING EXPORTED.
++ *
++ * An answer that arrived after the close is in no grade until the teacher
++ * decides (functions/shared/lateArrivals.mjs). The export changes nothing for
++ * it: it only says which students have one, and where to decide.
++ */
++export const LATE_CHECK = Object.freeze({ LOADING: 'loading', READY: 'ready', FAILED: 'failed' });
++/** The classes one request may name (LATE_ANSWERS_CLASS_LIMIT, functions/gradingFunctions.js). */
++export const LATE_ANSWER_CLASSES_PER_REQUEST = 30;
++
++const keyOf = (classId, assignmentId) => `${classId}::${assignmentId}`;
++
++/** Each lesson's students with an answer waiting: Map(class::assignment -> [studentId]). */
++export const studentsWithLateAnswers = (answers = []) => {
++  const found = new Map();
++  (Array.isArray(answers) ? answers : []).forEach(({ classId, assignmentId, studentId }) => {
++    const key = keyOf(classId, assignmentId);
++    const students = found.get(key) || [];
++    if (!students.includes(studentId)) found.set(key, [...students, studentId]);
++  });
++  return found;
++};
++
++export const lateStudentsOf = (byLesson, unit) => byLesson?.get(keyOf(unit.classId, unit.assignmentId)) || [];
++
++/** Where the teacher decides: the new view lists them in Grading, the usual one on Home. */
++export const lateAnswersPlace = (newView) => `${newView ? 'in Grading, To review' : 'on Home'}, under “Answers that arrived after the close”`;
++
++const answersFrom = (names) => `${names.length} student${names.length === 1 ? ' has an answer' : 's have answers'} waiting for your decision: ${names.join(', ')}.`;
++
++/** The line under a lesson, or ''. */
++export const lateAnswersLine = ({ names = [], newView = false } = {}) => (
++  names.length ? `${answersFrom(names)} These grades do not count ${names.length === 1 ? 'it' : 'them'} yet. Decide ${lateAnswersPlace(newView)}.` : ''
++);
++
++/** What stands in place of "Final grades are ready to export.", or null while that is true. */
++export const readyDetail = ({ status = LATE_CHECK.READY, names = [] } = {}) => {
++  if (names.length) return 'Late answers are waiting: decide before you export.';
++  if (status === LATE_CHECK.LOADING) return 'Checking for late answers…';
++  if (status === LATE_CHECK.FAILED) return 'Late answers could not be checked.';
++  return null;
++};
++
++/** The review step's line for the lessons in the file, or '' when nothing waits. */
++export const reviewLateLine = ({ status = LATE_CHECK.READY, lessons = [], newView = false } = {}) => {
++  const waiting = lessons.filter((lesson) => lesson.names.length);
++  if (waiting.length) {
++    return `${waiting.map((lesson) => `${lesson.title}: ${lesson.names.join(', ')}`).join('; ')}. The files do not count these answers, so a grade in them may change. Decide ${lateAnswersPlace(newView)}, then export.`;
++  }
++  if (status === LATE_CHECK.LOADING) return 'Checking…';
++  if (status === LATE_CHECK.FAILED) return `Could not be checked. Look ${lateAnswersPlace(newView)}, before you send these grades.`;
++  return '';
++};
+diff --git a/tests/platform/exportSaysLateAnswersWait.test.mjs b/tests/platform/exportSaysLateAnswersWait.test.mjs
+new file mode 100644
+index 000000000..7bb962a0b
+--- /dev/null
++++ b/tests/platform/exportSaysLateAnswersWait.test.mjs
+@@ -0,0 +1,83 @@
++// GRADE EXPORT SAYS WHEN A LATE ANSWER WAITS FOR THE TEACHER.
++//
++// An answer that arrived after the close is in no grade until the teacher decides. Grade Export said "Final grades are
++// ready to export." and, in its last step, "Held back: None", with such an answer waiting. It now names the lesson and
++// the student in both places and says where to decide. No grade, file or button changes.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import {
++  LATE_ANSWER_CLASSES_PER_REQUEST, LATE_CHECK, lateAnswersLine, lateStudentsOf, readyDetail, reviewLateLine, studentsWithLateAnswers,
++} from '../../src/platform/gradeTransfer/exportLateAnswers.js';
++import { EXPORT_STATUS, exportStatusLabel } from '../../src/platform/gradeTransfer/gradeTransferHistory.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++const screen = read('src/components/teacher/GradeTransferCenter.jsx');
++const row = region(screen, 'const ExportRow = memo(', 'const TEAMS_VIEW_TITLE');
++
++const answers = [
++  { classId: 'c1', assignmentId: 'a1', studentId: '901', receiptId: 'r1' },
++  { classId: 'c1', assignmentId: 'a1', studentId: '901', receiptId: 'r2' },
++  { classId: 'c1', assignmentId: 'a1', studentId: '902', receiptId: 'r3' },
++  { classId: 'c2', assignmentId: 'a1', studentId: '903', receiptId: 'r4' },
++];
++
++test('each lesson of each class has its own students, once each', () => {
++  const found = studentsWithLateAnswers(answers);
++  assert.deepEqual(lateStudentsOf(found, { classId: 'c1', assignmentId: 'a1' }), ['901', '902']);
++  assert.deepEqual(lateStudentsOf(found, { classId: 'c2', assignmentId: 'a1' }), ['903']);
++  assert.deepEqual(lateStudentsOf(found, { classId: 'c1', assignmentId: 'a2' }), []);
++  assert.deepEqual(lateStudentsOf(null, { classId: 'c1', assignmentId: 'a1' }), []);
++});
++
++test('the lesson names who waits and where to decide, in each view', () => {
++  assert.equal(lateAnswersLine({ names: ['Eli Frost'] }),
++    '1 student has an answer waiting for your decision: Eli Frost. These grades do not count it yet. Decide on Home, under “Answers that arrived after the close”.');
++  assert.equal(lateAnswersLine({ names: ['Eli Frost', 'Fay Lund'], newView: true }),
++    '2 students have answers waiting for your decision: Eli Frost, Fay Lund. These grades do not count them yet. Decide in Grading, To review, under “Answers that arrived after the close”.');
++  assert.equal(lateAnswersLine({ names: [] }), '');
++});
++
++test('"Final grades are ready to export." stands only when it is known that none waits', () => {
++  assert.equal(readyDetail({ status: LATE_CHECK.READY, names: [] }), null);
++  for (const status of [LATE_CHECK.LOADING, LATE_CHECK.FAILED]) {
++    assert.ok(readyDetail({ status, names: [] }), status);
++    assert.doesNotMatch(readyDetail({ status, names: [] }), /ready to export/);
++  }
++  assert.match(readyDetail({ status: LATE_CHECK.READY, names: ['Eli Frost'] }), /decide before you export/);
++  assert.equal(exportStatusLabel({ status: EXPORT_STATUS.READY }).detail, 'Final grades are ready to export.', 'the words it stands in place of');
++});
++
++test('the last step names lesson and student, and says so when it could not look', () => {
++  const lessons = [{ title: 'Square roots', names: ['Eli Frost'] }, { title: 'Slope', names: [] }];
++  assert.equal(reviewLateLine({ lessons }), 'Square roots: Eli Frost. The files do not count these answers, so a grade in them may change. Decide on Home, under “Answers that arrived after the close”, then export.');
++  assert.equal(reviewLateLine({ lessons: [{ title: 'Slope', names: [] }] }), '');
++  assert.match(reviewLateLine({ status: LATE_CHECK.FAILED, lessons: [] }), /^Could not be checked\./);
++  assert.equal(reviewLateLine({ status: LATE_CHECK.LOADING, lessons: [] }), 'Checking…');
++});
++
++test('the screen draws them: the lesson\'s line, and the last step without "None" while one waits', () => {
++  assert.match(row, /const detail = \(summary\?\.status === EXPORT_STATUS\.READY && !synced && readyDetail\(\{ status: lateStatus, names: lateNames \}\)\) \|\| status\.detail;/);
++  assert.match(row, /\{' · '\}\{detail\}/);
++  assert.doesNotMatch(row, /\{' · '\}\{status\.detail\}/);
++  assert.match(row, /const lateLine = lateAnswersLine\(\{ names: lateNames, newView \}\);/);
++  assert.match(screen, /lateLabels=\{lateNamesOf\(unit\)\.join\(NAME_SEPARATOR\)\}/);
++  assert.match(row, /\{lateLine && <div [^>]*>\{lateLine\}<\/div>\}/);
++  assert.match(screen, /\{\(plan\.withheld\.length > 0 \|\| !planLate\) && <><dt>Held back<\/dt>/);
++  assert.match(screen, /\{planLate && <><dt>Late answers<\/dt><dd data-late-answers>\{planLate\}<\/dd><\/>\}/);
++  // Asked again as the last step opens, and only where the files are.
++  assert.match(region(screen, 'const openReview = (', 'const planLate ='), /late\.reload\(\);/);
++  assert.match(screen, /useExportLateAnswers\(!view \|\| view === 'files' \? authorizedClassIds\.join\('\|'\) : ''\)/);
++});
++
++test('the export itself is as it was: nothing about late answers reaches a file, a count or a button', () => {
++  assert.doesNotMatch(region(screen, 'const runExport = async', 'const downloadAgain = async'), /\blate\b|planLate/);
++  assert.match(screen, /const selectable = \(unit\) => Boolean\(summaries\.get\(unit\.key\)\?\.canExport\) && stateLoaded;/);
++});
++
++test('one request names no more classes than the server takes', () => {
++  const server = readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8');
++  assert.equal(LATE_ANSWER_CLASSES_PER_REQUEST, Number(server.match(/const LATE_ANSWERS_CLASS_LIMIT = (\d+);/)[1]));
++  assert.match(read('src/components/teacher/useExportLateAnswers.js'), /ids\.slice\(at, at \+ LATE_ANSWER_CLASSES_PER_REQUEST\)/);
++});

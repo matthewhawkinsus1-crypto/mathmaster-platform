@@ -46,6 +46,8 @@ The first run on the six had 6 red and the run on main a few more, all in one st
 
 **The other nine in the run:** 362 `sign-in-no-firebase-text`, `sign-in-numeric-error-code`, 364 `teacher-form-after-failed-sign-in`, 365 `slow-sign-in-way-on-over-925`, 363 `password-reset-no-connection`, 438 `grades-caught-up`, 451 `bell-schedule-save-words`, `assignment-panel-presence`, `step-keeps-the-cursor-over-926`.
 
+**The six sign-in patches alone on `df50a21a8c9c`,** tree `25c59881496b`, rig `c37cab0f2`, 07:19 to 07:52 UTC, 24 December: sign-in journeys on a built site **91 of 91**; the browser jobs `teacher` and `teacher-new-view` **2 of 2 pass**, no alarm.
+
 ## Read first
 
 1. **A new teacher in a district that already has classes is shown other teachers' classes as their own, and the controls work** (finding 1). This is the one that can touch real students in today's district.
@@ -854,6 +856,37 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 ### The nine in CI's fonts on `474dd9eef5ed`, before the list moved to the new main
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
+
+## Two drafts: other screens say when a late answer waits (P82, P81)
+
+Written 24 December, 08:01 UTC. HELD, neither has the owner's yes. Cut on main `df50a21a8c9c`, each alone; they also apply together, in either order. Searched first: no branch has either. **P83 is not cut here: it exists,** `HOME-SAYS-LATE-ANSWERS-WAIT.patch` on `claude/lane-blank-submit`.
+
+**What a teacher would send today** (files downloaded once, emulators): Eli answered the Practice wrongly before the close and rightly without a connection; Fay's only answer waits. `Practice.csv` holds Eli's district ID with 0. Fay is in none of the four files.
+
+| | `export-says-late-answers-wait.patch` (P82) | `grades-say-late-answer-waits.patch` (P81) |
+|---|---|---|
+| sha256, tree alone | `b0b2fc9a865e`, `e04f125fea95` | `2d3ede31c492`, `3cd8f3c2127b` |
+| Both, tree | `a500ad0e7537` | |
+| Files | `GradeTransferCenter.jsx`; new `useExportLateAnswers.js`, `gradeTransfer/exportLateAnswers.js` | `StudentGradeCenter.jsx`, `GradeSectionBreakdown.jsx`; new `useLateAnswersWaiting.js`, `student/lateAnswersWaiting.js` |
+| Not touched | Grading code, server functions, rules, the new view's own files | The same |
+| Before | "Final grades are ready to export."; in the window "HELD BACK None" | "CLOSED — NOT COUNTED", "Not counted — this closed with no recorded work, so it is practice only now.", "Not attempted", "0 pending" |
+| After | On the lesson: "Late answers are waiting: decide before you export." and "1 student has an answer waiting for your decision: Eli Frost. These grades do not count it yet. Decide on Home, under “Answers that arrived after the close”." In the window, in place of "Held back None": "Late answers: Short Square Roots Check: Eli Frost. The files do not count these answers, so a grade in them may change. Decide …, then export." The new view says "in Grading, To review" for "on Home" | "WAITING FOR YOUR TEACHER", "Not counted yet — your answer arrived after this closed. Your teacher will decide if it counts.", "Nothing counted yet", "1 pending". Beside a grade: "An answer arrived after this closed and is not in this grade yet. Your teacher will decide if it counts." |
+| If it cannot be read | "Late answers could not be checked." in place of "ready to export" | Today's words |
+| Does not change | Any grade, file, count or button. The teacher can still export | Any grade, average or button |
+| Cost | One more request when the screen opens, and one when the window opens | One more read when Grades opens |
+| First load, by content | 0 bytes | 0 bytes |
+| Own tests | 7, red when any of 9 parts is broken | 6, red when any of 6 parts is broken |
+| Ledger, `switchLedger.test.mjs` | 0 (12 hunks, box a), 0 | 0 (7 hunks, box a), 0 |
+| Seen | Usual view at 1366 and 390, new view at 1366, before the last change of words ("Not in these grades yet." and "Not in these files." stood there) | 1366 and 390 |
+
+**Still untrue after P81 (SHOWN):** "See results" on that row opens a page that says "Not counted — this closed with no recorded work" and "the grade above can no longer change." **Not looked at (READ):** Automatic TEAMS sync does not ask about waiting answers either.
+
+**Under way on both together** (`a500ad0e7537`): the full suite, and six browser jobs on rig `c37cab0f2`.
+
+**For the owner, in plain words**
+
+1. P82: when a student's answer came in after the close and waits for the teacher, should Grade Export name the student and lesson and say where to decide, instead of "Final grades are ready to export" and "Held back: None"? The teacher can still export.
+2. P81: should the student's Grades say "Waiting for your teacher" for that assignment, instead of "Closed, not counted" and "no recorded work"?
 
 ## Patches asked for by the lead
 
